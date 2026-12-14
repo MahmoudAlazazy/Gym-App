@@ -1,4 +1,11 @@
+# The generated localizations are written into the source tree, not into the
+# synthetic `package:flutter_gen` package: Flutter 3.32 removed that package, so
+# on a newer SDK an import of flutter_gen does not resolve at all. Keeping the
+# output inside lib/ means the same import works on every SDK and in tests.
 arb-dir: lib/l10n
 template-arb-file: app_en.arb
 output-localization-file: app_localizations.dart
+output-class: AppLocalizations
 nullable-getter: false
+synthetic-package: false
+output-dir: lib/l10n/generated

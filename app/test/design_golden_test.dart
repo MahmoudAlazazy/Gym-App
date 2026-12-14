@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_app/core/services/document_picker.dart';
 import 'package:gym_app/core/ui/theme/app_colors.dart';
@@ -13,8 +12,10 @@ import 'package:gym_app/features/auth/presentation/screens/choose_account_type_s
 import 'package:gym_app/features/auth/presentation/screens/register_screen.dart';
 import 'package:gym_app/features/catalogue/domain/entities/catalogue_exercise.dart';
 import 'package:gym_app/features/catalogue/presentation/screens/exercise_browse_screen.dart';
+import 'package:gym_app/features/checkout/presentation/screens/checkout_screen.dart';
 import 'package:gym_app/features/coach_clients/domain/entities/coach_client.dart';
 import 'package:gym_app/features/coach_clients/presentation/screens/client_detail_screen.dart';
+import 'package:gym_app/features/coach_clients/presentation/screens/coach_clients_screen.dart';
 import 'package:gym_app/features/coach_onboarding/domain/entities/coach_application.dart';
 import 'package:gym_app/features/coach_onboarding/presentation/screens/become_coach_screen.dart';
 import 'package:gym_app/features/coach_onboarding/presentation/screens/coach_registration_screen.dart';
@@ -24,11 +25,14 @@ import 'package:gym_app/features/coach_onboarding/presentation/widgets/frosted_d
 import 'package:gym_app/features/coach_onboarding/presentation/widgets/frosted_overlay.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coach_profile_screen.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coaches_screen.dart';
+import 'package:gym_app/features/form_check/presentation/screens/form_check_screen.dart';
 import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
 import 'package:gym_app/features/meals/domain/entities/meal_entry.dart';
 import 'package:gym_app/features/meals/domain/entities/nutrition_target.dart';
 import 'package:gym_app/features/meals/presentation/screens/meal_check_in_screen.dart';
 import 'package:gym_app/features/meals/presentation/screens/meal_log_screen.dart';
+import 'package:gym_app/features/memberships/domain/entities/membership_plan.dart';
+import 'package:gym_app/features/memberships/presentation/screens/memberships_screen.dart';
 import 'package:gym_app/features/onboarding/domain/entities/goal_profile.dart';
 import 'package:gym_app/features/onboarding/presentation/screens/days_screen.dart';
 import 'package:gym_app/features/onboarding/presentation/screens/goal_screen.dart';
@@ -52,6 +56,7 @@ import 'package:gym_app/features/workouts/presentation/screens/workout_plan_scre
 import 'package:gym_app/features/workouts/presentation/widgets/assign_program_sheet.dart';
 import 'package:gym_app/features/workouts/presentation/widgets/exercise_title.dart';
 import 'package:gym_app/features/workouts/presentation/widgets/muscle_map_body.dart';
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 /// Design regression tests.
 ///
@@ -609,6 +614,37 @@ void main() {
             const CoachClient(id: 'demo-client-2', fullName: 'Omar Hassan'),
           ),
         ),
+        physical: const Size(672, 1456));
+  });
+
+  testWidgets('checkout', (tester) async {
+    await shoot(
+        tester,
+        'checkout',
+        const CheckoutScreen(
+          coachName: 'Ahmed Khaled',
+          plan: MembershipPlan(
+            id: 'demo-pro',
+            name: 'Pro',
+            priceMinor: 129900,
+            intervalMonths: 3,
+            sessionsPerMonth: 4,
+          ),
+        ),
+        physical: const Size(672, 1456));
+  });
+
+  testWidgets('form check', (tester) async {
+    await shoot(tester, 'form-check', const FormCheckScreen(), physical: const Size(672, 1456));
+  });
+
+  testWidgets('memberships', (tester) async {
+    await shoot(tester, 'memberships', const MembershipsScreen(),
+        physical: const Size(672, 1456));
+  });
+
+  testWidgets('coach client list', (tester) async {
+    await shoot(tester, 'coach-clients', const CoachClientsScreen(),
         physical: const Size(672, 1456));
   });
 

@@ -1,0 +1,265 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/ui/theme/app_colors.dart';
+import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/screen_header.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../domain/entities/membership_plan.dart';
+import '../memberships_controller.dart';
+
+/// Reference: "MEMBERSHIPS" - his tier structure, EGP prices, reached from
+/// Profile. Checkout is not connected yet, so choosing a tier says so plainly
+/// instead of pretending a payment happened.
+class MembershipsScreen extends StatefulWidget {
+  const MembershipsScreen({super.key, this.controller});
+
+  final MembershipsController? controller;
+
+  @override
+  State<MembershipsScreen> createState() => _MembershipsScreenState();
+}
+
+class _MembershipsScreenState extends State<MembershipsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    final controller = widget.controller;
+    if (controller != null && !controller.isDemo) {
+      controller.load();
+    }
+  }
+
+  MembershipOffers get _view => widget.controller?.offers ?? _demoOffers;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = widget.controller;
+    if (controller == null) return _body();
+    return AnimatedBuilder(animation: controller, builder: (context, _) => _body());
+  }
+
+  Widget _body() {
+    final active = _view.active;
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(12, 34, 12, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  BackChevron(onTap: () => Navigator.of(context).maybePop()),
+                  const SizedBox(width: 8),
+                  Text('MEMBERSHIPS',
+                      style: AppTypography.screenTitle.copyWith(fontSize: 26, height: 0.95)),
+                ],
+              ),
+              if (_view.coachName != null) ...[
+                const SizedBox(height: 6),
+                Text('With ${_view.coachName}',
+                    style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
+              ],
+              const SizedBox(height: 20),
+              if (active != null) ...[
+                _activeCard(active),
+                const SizedBox(height: 18),
+              ],
+              if (_view.plans.isEmpty)
+                _emptyState()
+              else ...[
+                Text('Choose a tier',
+                    style: AppTypography.sectionTitle.copyWith(fontSize: 15)),
+                const SizedBox(height: 12),
+                for (final plan in _view.plans) ...[
+                  _planCard(plan, current: active?.planName == plan.name),
+                  const SizedBox(height: 12),
+                ],
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _activeCard(ActiveMembership active) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0x33E6171F)),
+        gradient: const LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [Color(0xFF7A1216), Color(0xFF3A0C0E), Color(0xFF141414)],
+          stops: [0, 0.55, 1],
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('CURRENT MEMBERSHIP',
+              style: AppTypography.label.copyWith(
+                  fontSize: 10.5, letterSpacing: 1.2, color: AppColors.textMuted)),
+          const SizedBox(height: 8),
+          Text(active.planName,
+              style: AppTypography.title.copyWith(fontSize: 19, letterSpacing: -0.3)),
+          const SizedBox(height: 3),
+          Text(
+            '${Formatters.egp(active.priceMinor)}'
+            '${active.intervalMonths == 1 ? ' / month' : ' / ${active.intervalMonths} months'}',
+            style: AppTypography.subtitle.copyWith(fontSize: 12.5, color: const Color(0xFFE8D6D6)),
+          ),
+          if (active.renewsOn != null) ...[
+            const SizedBox(height: 6),
+            Text('Renews ${Formatters.dateShort(active.renewsOn!)}',
+                style: AppTypography.caption.copyWith(fontSize: 11.5)),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _planCard(MembershipPlan plan, {required bool current}) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: current ? AppColors.red : AppColors.hairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(plan.name,
+                    style: AppTypography.title.copyWith(fontSize: 17, letterSpacing: -0.2)),
+              ),
+              Text(
+                '${Formatters.egp(plan.priceMinor)}'
+                '${plan.isMonthly ? ' / mo' : ' / ${plan.intervalMonths} mo'}',
+                style: AppTypography.label.copyWith(fontSize: 14, color: AppColors.red),
+              ),
+            ],
+          ),
+          if (plan.description != null) ...[
+            const SizedBox(height: 4),
+            Text(plan.description!,
+                style: AppTypography.subtitle.copyWith(fontSize: 12.5, height: 1.45)),
+          ],
+          if (plan.features.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            for (final feature in plan.features)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 5),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(top: 2),
+                      child: Icon(Icons.check_rounded, size: 14, color: AppColors.green),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(feature,
+                          style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 40,
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: current ? null : () => _choose(plan),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: current ? AppColors.surfaceRaised : AppColors.red,
+                disabledBackgroundColor: AppColors.surfaceRaised,
+                elevation: 0,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              child: Text(
+                current ? 'Your current tier' : 'Choose ${plan.name}',
+                style: AppTypography.label.copyWith(
+                    fontSize: 13, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _emptyState() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.hairline),
+      ),
+      child: Text(
+        _view.hasCoach
+            ? '${_view.coachName} has not published a tier yet.'
+            : 'No tiers yet. Memberships come from your coach, so this fills in once you have one.',
+        style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5),
+      ),
+    );
+  }
+
+  void _choose(MembershipPlan plan) {
+    // Checkout is interface only for now: nothing is charged, and the screen
+    // says exactly that rather than showing a success it did not earn.
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Payments are not connected yet, so ${plan.name} was not purchased.',
+          style: AppTypography.subtitle.copyWith(fontSize: 12.5, color: Colors.white),
+        ),
+        backgroundColor: AppColors.surfaceRaised,
+      ),
+    );
+  }
+}
+
+/// What the screen shows with no backend: his three tiers, at his prices.
+const _demoOffers = MembershipOffers(
+  coachName: 'Ahmed Khaled',
+  plans: [
+    MembershipPlan(
+      id: 'demo-basic',
+      name: 'Basic',
+      priceMinor: 49900,
+      intervalMonths: 1,
+      description: 'The program and the log, on your own.',
+      sessionsPerMonth: 0,
+      features: ['A training program from your coach', 'Exercise library and logs'],
+    ),
+    MembershipPlan(
+      id: 'demo-pro',
+      name: 'Pro',
+      priceMinor: 129900,
+      intervalMonths: 3,
+      description: 'Program plus a monthly review.',
+      sessionsPerMonth: 4,
+      features: ['Everything in Basic', 'Monthly check-in with your coach', 'Meal photo review'],
+    ),
+    MembershipPlan(
+      id: 'demo-elite',
+      name: 'Elite',
+      priceMinor: 249900,
+      intervalMonths: 3,
+      description: 'Direct access, adjusted every week.',
+      sessionsPerMonth: 12,
+      features: ['Everything in Pro', 'Weekly plan adjustments', 'Direct chat with your coach'],
+    ),
+  ],
+);

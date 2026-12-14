@@ -25,6 +25,10 @@ import '../../features/credits/data/datasources/attribution_remote_data_source.d
 import '../../features/credits/data/repositories/attribution_repository_impl.dart';
 import '../../features/credits/domain/repositories/attribution_repository.dart';
 import '../../features/credits/domain/usecases/load_attributions.dart';
+import '../../features/form_check/data/datasources/form_check_remote_data_source.dart';
+import '../../features/form_check/data/repositories/form_check_repository_impl.dart';
+import '../../features/form_check/domain/repositories/form_check_repository.dart';
+import '../../features/form_check/domain/usecases/send_form_check_clip.dart';
 import '../../features/home/data/datasources/home_remote_data_source.dart';
 import '../../features/home/data/repositories/home_repository_impl.dart';
 import '../../features/home/domain/repositories/home_repository.dart';
@@ -33,6 +37,10 @@ import '../../features/meals/data/datasources/meal_remote_data_source.dart';
 import '../../features/meals/data/repositories/meal_repository_impl.dart';
 import '../../features/meals/domain/repositories/meal_repository.dart';
 import '../../features/meals/domain/usecases/meal_usecases.dart';
+import '../../features/memberships/data/datasources/membership_remote_data_source.dart';
+import '../../features/memberships/data/repositories/membership_repository_impl.dart';
+import '../../features/memberships/domain/repositories/membership_repository.dart';
+import '../../features/memberships/domain/usecases/load_membership_offers.dart';
 import '../../features/onboarding/data/datasources/goal_profile_remote_data_source.dart';
 import '../../features/onboarding/data/repositories/goal_profile_repository_impl.dart';
 import '../../features/onboarding/domain/repositories/goal_profile_repository.dart';
@@ -69,6 +77,8 @@ abstract final class ServiceLocator {
   static WeekPlanRepository? _weekPlanRepository;
   static CoachClientsRepository? _coachClientsRepository;
   static AttributionRepository? _attributionRepository;
+  static MembershipRepository? _membershipRepository;
+  static FormCheckRepository? _formCheckRepository;
 
   /// Call once from main() after Supabase.initialize.
   static void init() {
@@ -93,6 +103,10 @@ abstract final class ServiceLocator {
         CoachClientsRepositoryImpl(CoachClientsRemoteDataSource(client));
     _attributionRepository =
         AttributionRepositoryImpl(AttributionRemoteDataSource(client));
+    _membershipRepository =
+        MembershipRepositoryImpl(MembershipRemoteDataSource(client));
+    _formCheckRepository =
+        FormCheckRepositoryImpl(FormCheckRemoteDataSource(client));
   }
 
   static CatalogueRepository? get catalogueRepository => _catalogueRepository;
@@ -182,6 +196,16 @@ abstract final class ServiceLocator {
   static LoadMyClients? get loadMyClients {
     final repo = _coachClientsRepository;
     return repo == null ? null : LoadMyClients(repo);
+  }
+
+  static SendFormCheckClip? get sendFormCheckClip {
+    final repo = _formCheckRepository;
+    return repo == null ? null : SendFormCheckClip(repo);
+  }
+
+  static LoadMembershipOffers? get loadMembershipOffers {
+    final repo = _membershipRepository;
+    return repo == null ? null : LoadMembershipOffers(repo);
   }
 
   static LoadAttributions? get loadAttributions {

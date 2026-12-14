@@ -1,0 +1,181 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/ui/theme/app_colors.dart';
+import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/screen_header.dart';
+import '../../domain/entities/coach_client.dart';
+import '../coach_clients_controller.dart';
+
+/// The coach's own clients. A client appears here while his subscription is
+/// active, which is the same rule that lets the coach read his profile at all.
+class CoachClientsScreen extends StatefulWidget {
+  const CoachClientsScreen({super.key, this.controller, this.onOpen});
+
+  final CoachClientsController? controller;
+  final void Function(CoachClient client)? onOpen;
+
+  @override
+  State<CoachClientsScreen> createState() => _CoachClientsScreenState();
+}
+
+class _CoachClientsScreenState extends State<CoachClientsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    final controller = widget.controller;
+    if (controller != null && !controller.isDemo) {
+      controller.load();
+    }
+  }
+
+  List<CoachClient> get _clients => widget.controller?.clients ?? _demoClients;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = widget.controller;
+    if (controller == null) return _body();
+    return AnimatedBuilder(animation: controller, builder: (context, _) => _body());
+  }
+
+  Widget _body() {
+    final clients = _clients;
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 30, 12, 0),
+              child: Row(
+                children: [
+                  BackChevron(onTap: () => Navigator.of(context).maybePop()),
+                  const SizedBox(width: 8),
+                  Text('MY CLIENTS',
+                      style: AppTypography.screenTitle.copyWith(fontSize: 26, height: 0.95)),
+                  const Spacer(),
+                  Text(
+                    '${clients.length}',
+                    style: AppTypography.title.copyWith(fontSize: 18, color: AppColors.textMuted),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: clients.isEmpty
+                  ? Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 24, 12, 0),
+                      child: _emptyState(),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(12, 18, 12, 20),
+                      itemCount: clients.length,
+                      separatorBuilder: (context, index) => const SizedBox(height: 10),
+                      itemBuilder: (context, index) => _clientCard(clients[index]),
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _clientCard(CoachClient client) {
+    final name = client.fullName ?? 'Unnamed client';
+    return GestureDetector(
+      onTap: () => widget.onOpen?.call(client),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.hairline),
+        ),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 22,
+              backgroundColor: AppColors.surfaceRaised,
+              child: Text(
+                client.initial ?? '?',
+                style: AppTypography.title.copyWith(fontSize: 17),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.title.copyWith(fontSize: 15.5)),
+                  const SizedBox(height: 3),
+                  Text(
+                    _subtitle(client),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.subtitle.copyWith(fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text('${client.sessionsThisWeek}',
+                    style: AppTypography.title.copyWith(fontSize: 16, color: AppColors.red)),
+                Text('this week',
+                    style: AppTypography.caption.copyWith(fontSize: 10)),
+                if (client.programWeek != null && client.programWeeks != null) ...[
+                  const SizedBox(height: 3),
+                  Text('wk ${client.programWeek}/${client.programWeeks}',
+                      style: AppTypography.caption.copyWith(fontSize: 10)),
+                ],
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// What is true about him, and nothing that is not: a client with no program
+  /// says so rather than showing an empty week.
+  String _subtitle(CoachClient client) =>
+      client.hasProgram ? client.programTitle! : 'No program assigned yet';
+
+  Widget _emptyState() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.hairline),
+      ),
+      child: Text(
+        'No clients yet. A client shows up here while his subscription is active, '
+        'so this fills in when someone subscribes to you.',
+        style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5),
+      ),
+    );
+  }
+}
+
+/// The list with no backend: two clients in different states, one with a
+/// program and one without.
+final List<CoachClient> _demoClients = [
+  CoachClient(
+    id: 'demo-client-1',
+    fullName: 'Mahmoud Mohamed',
+    goal: 'build_muscle',
+    programTitle: 'Hypertrophy block A',
+    programWeek: 2,
+    programWeeks: 4,
+    sessionsThisWeek: 3,
+    lastTrainedOn: DateTime(2026, 12, 13),
+  ),
+  const CoachClient(id: 'demo-client-2', fullName: 'Omar Hassan', sessionsThisWeek: 1),
+];

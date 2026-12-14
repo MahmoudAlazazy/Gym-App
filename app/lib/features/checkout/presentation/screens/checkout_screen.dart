@@ -1,0 +1,157 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/ui/theme/app_colors.dart';
+import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/screen_header.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../../memberships/domain/entities/membership_plan.dart';
+
+/// Checkout, as an interface only.
+///
+/// He parked payment on purpose, so this screen shows exactly what would be
+/// bought and exactly what is missing: no card field pretends to work, and the
+/// button says payments are not connected. Nothing here charges anything.
+class CheckoutScreen extends StatelessWidget {
+  const CheckoutScreen({super.key, required this.plan, this.coachName});
+
+  final MembershipPlan plan;
+  final String? coachName;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 34, 12, 0),
+              child: Row(
+                children: [
+                  BackChevron(onTap: () => Navigator.of(context).maybePop()),
+                  const SizedBox(width: 8),
+                  Text('CHECKOUT',
+                      style: AppTypography.screenTitle.copyWith(fontSize: 26, height: 0.95)),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(12, 20, 12, 12),
+                children: [
+                  _card(
+                    title: 'WHAT YOU ARE BUYING',
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(plan.name,
+                            style: AppTypography.title.copyWith(fontSize: 18, letterSpacing: -0.2)),
+                        if (coachName != null) ...[
+                          const SizedBox(height: 3),
+                          Text('With $coachName',
+                              style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
+                        ],
+                        const SizedBox(height: 10),
+                        _row('Price',
+                            Formatters.egp(plan.priceMinor) +
+                                (plan.isMonthly ? ' / month' : ' / ${plan.intervalMonths} months')),
+                        _row('Billed', plan.isMonthly ? 'Monthly' : 'Every ${plan.intervalMonths} months'),
+                        if (plan.sessionsPerMonth != null && plan.sessionsPerMonth! > 0)
+                          _row('Sessions', '${plan.sessionsPerMonth} a month'),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _card(
+                    title: 'PAYMENT METHOD',
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.credit_card_outlined,
+                                size: 18, color: AppColors.textMuted),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text('Card payment is not connected yet',
+                                  style: AppTypography.label.copyWith(fontSize: 13.5)),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'The app is built to take payment through Paymob, and that is parked by his '
+                          'decision for now. Nothing is charged and no card details are collected here.',
+                          style: AppTypography.subtitle.copyWith(fontSize: 12.5, height: 1.5),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
+              child: SizedBox(
+                height: 48,
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: null,
+                  style: ElevatedButton.styleFrom(
+                    disabledBackgroundColor: AppColors.surfaceRaised,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  child: Text(
+                    'Payments are not connected yet',
+                    style: AppTypography.label.copyWith(
+                        fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textMuted),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _card({required String title, required Widget child}) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.hairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title,
+              style: AppTypography.label.copyWith(
+                  fontSize: 10.5, letterSpacing: 1.2, color: AppColors.textDim)),
+          const SizedBox(height: 10),
+          child,
+        ],
+      ),
+    );
+  }
+
+  Widget _row(String label, String value) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 110,
+              child: Text(label, style: AppTypography.subtitle.copyWith(fontSize: 12)),
+            ),
+            Expanded(
+              child: Text(value,
+                  style: AppTypography.label.copyWith(fontSize: 13.5, fontWeight: FontWeight.w600)),
+            ),
+          ],
+        ),
+      );
+}

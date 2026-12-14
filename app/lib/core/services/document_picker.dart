@@ -51,6 +51,29 @@ class DocumentPicker {
   /// The bucket's own limit, so an oversized file is refused before the upload.
   static const int maxBytes = 10 * 1024 * 1024;
 
+  /// A form-check clip: what a phone records, not a document.
+  static const List<String> videoExtensions = ['mp4', 'mov', 'm4v'];
+
+  /// The clips bucket's own limit.
+  static const int maxVideoBytes = 60 * 1024 * 1024;
+
+  Future<PickedDocument?> pickVideo() async {
+    final result = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: videoExtensions,
+      withData: true,
+    );
+    if (result == null || result.files.isEmpty) return null;
+    final file = result.files.first;
+    final bytes = file.bytes;
+    if (bytes == null) return null;
+    return PickedDocument(
+      name: file.name,
+      extension: (file.extension ?? 'mp4').toLowerCase(),
+      bytes: bytes,
+    );
+  }
+
   Future<PickedDocument?> pick() async {
     final result = await FilePicker.pickFiles(
       type: FileType.custom,
