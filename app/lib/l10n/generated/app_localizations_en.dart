@@ -883,6 +883,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatEmptyTitle => 'No messages yet';
 
   @override
+  String planCoachLine(String name) {
+    return 'Coach: $name';
+  }
+
+  @override
   String get profileTitle => 'Profile';
 
   @override

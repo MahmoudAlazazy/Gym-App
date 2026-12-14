@@ -883,6 +883,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chatEmptyTitle => 'لسه مفيش رسائل';
 
   @override
+  String planCoachLine(String name) {
+    return 'المدرب: $name';
+  }
+
+  @override
   String get profileTitle => 'حسابي';
 
   @override

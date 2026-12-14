@@ -1763,6 +1763,12 @@ abstract class AppLocalizations {
   /// **'No messages yet'**
   String get chatEmptyTitle;
 
+  /// No description provided for @planCoachLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach: {name}'**
+  String planCoachLine(String name);
+
   /// No description provided for @profileTitle.
   ///
   /// In en, this message translates to:

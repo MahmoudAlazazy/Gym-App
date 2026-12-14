@@ -428,6 +428,14 @@
   "retry": "Try again",
   "notificationsEmptyTitle": "No notifications yet",
   "chatEmptyTitle": "No messages yet",
+  "planCoachLine": "Coach: {name}",
+  "@planCoachLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "profileTitle": "Profile",
   "signOut": "Sign out",
   "languageStoredOnDevice": "Stored on this device. It stays after you close the app.",

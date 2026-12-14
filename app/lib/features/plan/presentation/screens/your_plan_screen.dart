@@ -72,6 +72,13 @@ final WeekPlan _demoWeek = WeekPlan(
 class _YourPlanScreenState extends State<YourPlanScreen> {
   static const List<String> _weekday = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
+  /// The same weekdays in Arabic. A calendar strip in Arabic that says "Mon" is
+  /// half a translation, and it reorders inside the line besides.
+  static const List<String> _weekdayAr = ['اثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت', 'أحد'];
+
+  List<String> _weekdayLabels(BuildContext context) =>
+      Localizations.localeOf(context).languageCode == 'ar' ? _weekdayAr : _weekday;
+
   int _day = 1;
 
   @override
@@ -130,7 +137,8 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                       Text(
                         _view.coachName == null
                             ? 'No coach yet'
-                            : 'Coach: ${_view.coachName}',
+                            : AppLocalizations.of(context)
+                                .planCoachLine(_view.coachName ?? ''),
                         style: AppTypography.subtitle.copyWith(fontSize: 12.5),
                       ),
                     ],
@@ -148,8 +156,8 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                     for (var i = 0; i < 7; i++)
                       Column(
                         children: [
-                          Text(
-                            _weekday[i],
+                          ScriptText(
+                            _weekdayLabels(context)[i],
                             style: AppTypography.subtitle.copyWith(
                               fontSize: 12,
                               color: i == _day ? Colors.white : AppColors.textSecondary,
@@ -317,7 +325,8 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
             children: [
               ScriptText(title, style: AppTypography.title.copyWith(fontSize: 19, letterSpacing: -0.3)),
               const SizedBox(height: 3),
-              Text(meta, style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
+              ScriptText(
+                  meta, style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
             ],
           ),
           const Spacer(),
@@ -353,7 +362,9 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                 ScriptText(title, style: AppTypography.title.copyWith(fontSize: 16)),
                 if (meta != null) ...[
                   const SizedBox(height: 2),
-                  Text(meta, style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
+                  ScriptText(
+                  meta,
+                      style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
                 ],
               ],
             ),

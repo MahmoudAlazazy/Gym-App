@@ -421,6 +421,7 @@
   "retry": "جرّب تاني",
   "notificationsEmptyTitle": "لسه مفيش إشعارات",
   "chatEmptyTitle": "لسه مفيش رسائل",
+  "planCoachLine": "المدرب: {name}",
   "profileTitle": "حسابي",
   "signOut": "تسجيل الخروج",
   "languageStoredOnDevice": "محفوظة على الجهاز ده. بتفضل زي ما هي بعد ما تقفل التطبيق.",
