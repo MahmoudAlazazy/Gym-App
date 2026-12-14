@@ -1797,4 +1797,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String setsByReps(int sets, int reps) {
     return '$sets SETS X $reps REPS';
   }
+
+  @override
+  String get workoutSaveFailed => 'We could not save this workout. Try again.';
 }

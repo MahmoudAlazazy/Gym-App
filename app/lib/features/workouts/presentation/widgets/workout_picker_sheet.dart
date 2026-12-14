@@ -64,7 +64,7 @@ class _WorkoutPickerSheetState extends State<WorkoutPickerSheet> {
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Text('${AppLocalizations.of(context).workoutsError} $_error',
+                child: Text(AppLocalizations.of(context).workoutsError,
                     style: AppTypography.subtitle.copyWith(fontSize: 13)),
               ),
             for (final w in _items)

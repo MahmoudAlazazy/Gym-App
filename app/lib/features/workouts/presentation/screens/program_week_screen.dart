@@ -250,7 +250,7 @@ class _ProgramWeekScreenState extends State<ProgramWeekScreen> {
     result.fold(
       (programId) => widget.onAssignRequested?.call(programId),
       (error) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('${AppLocalizations.of(context).programSaveFailed} ${error.message}'),
+        content: Text(AppLocalizations.of(context).programSaveFailed),
         backgroundColor: AppColors.surfaceCard,
       )),
     );

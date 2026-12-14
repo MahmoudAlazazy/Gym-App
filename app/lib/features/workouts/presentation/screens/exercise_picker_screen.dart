@@ -222,7 +222,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                   ? Center(
                       child: Padding(
                         padding: const EdgeInsets.all(24),
-                        child: Text('${AppLocalizations.of(context).catalogueError} $_error',
+                        child: Text(AppLocalizations.of(context).catalogueError,
                             textAlign: TextAlign.center,
                             style: AppTypography.subtitle.copyWith(fontSize: 13)),
                       ),

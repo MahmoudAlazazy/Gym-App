@@ -115,7 +115,7 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
         widget.onSave?.call(title, _items);
         Navigator.of(context).maybePop();
       },
-      (error) => _toast('Could not save: ${error.message}'),
+      (error) => _toast(AppLocalizations.of(context).workoutSaveFailed),
     );
   }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
@@ -61,7 +62,7 @@ class LoadErrorState extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
-              child: ScriptText(retryLabel ?? 'Try again',
+              child: ScriptText(retryLabel ?? AppLocalizations.of(context).retry,
                   style: AppTypography.label
                       .copyWith(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.red)),
             ),

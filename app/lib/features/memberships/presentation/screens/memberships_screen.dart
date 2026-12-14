@@ -124,7 +124,7 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
           ),
           if (active.renewsOn != null) ...[
             const SizedBox(height: 6),
-            Text(AppLocalizations.of(context).renewsOn(Formatters.dateShort(active.renewsOn!)),
+            Text(AppLocalizations.of(context).renewsOn(Formatters.dateShort(active.renewsOn!, arabic: Localizations.localeOf(context).languageCode == 'ar')),
                 style: AppTypography.caption.copyWith(fontSize: 11.5)),
           ],
         ],

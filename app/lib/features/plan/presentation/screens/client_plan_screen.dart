@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:gym_app/core/ui/widgets/forward_arrow.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../workouts/domain/repositories/session_repository.dart';
 import '../../../workouts/presentation/widgets/exercise_title.dart';
 
@@ -21,10 +23,6 @@ class ClientPlanScreen extends StatelessWidget {
   final String coachName;
   final void Function(AssignedSession session)? onOpenSession;
 
-  static const _months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-  ];
   static const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
   @override
@@ -108,7 +106,8 @@ class ClientPlanScreen extends StatelessWidget {
                     color: const Color(0xFF1C1C1C),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Text('$day ${s.scheduledFor.day} ${_months[s.scheduledFor.month - 1]}',
+                  child: Text('$day ${s.scheduledFor.day} '
+                      '${Formatters.monthName(s.scheduledFor, arabic: Localizations.localeOf(context).languageCode == 'ar')}',
                       style: AppTypography.label.copyWith(
                           fontSize: 11, color: AppColors.textSecondary)),
                 ),

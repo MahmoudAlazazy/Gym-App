@@ -865,5 +865,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "workoutSaveFailed": "We could not save this workout. Try again."
 }

@@ -3430,6 +3430,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{sets} SETS X {reps} REPS'**
   String setsByReps(int sets, int reps);
+
+  /// No description provided for @workoutSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not save this workout. Try again.'**
+  String get workoutSaveFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

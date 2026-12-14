@@ -138,7 +138,7 @@ class _CoachApplicationFlowState extends State<CoachApplicationFlow> {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Text('${t.notSaved}: $error',
+                          child: Text(t.notSaved,
                               style: AppTypography.caption.copyWith(
                                   fontSize: 12, color: AppColors.textPrimary)),
                         ),

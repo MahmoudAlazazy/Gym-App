@@ -7,6 +7,17 @@ abstract final class Formatters {
 
   static const List<String> _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
+  /// The same two lists in Arabic. A date is not a proper noun, so an Arabic
+  /// screen gets Arabic month and weekday names rather than "Dec" and "Sun".
+  static const List<String> _monthsAr = [
+    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+  ];
+
+  static const List<String> _weekdaysAr = [
+    'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد',
+  ];
+
   /// 129900 -> "$1,299"
   static String money(int cents, {String symbol = r'$'}) {
     final whole = cents ~/ 100;
@@ -45,12 +56,19 @@ abstract final class Formatters {
     return '$value';
   }
 
-  static String weekdayShort(DateTime date) => _weekdays[date.weekday - 1];
+  static String weekdayShort(DateTime date, {bool arabic = false}) =>
+      (arabic ? _weekdaysAr : _weekdays)[date.weekday - 1];
 
   static String dayNumber(DateTime date) => '${date.day}';
 
-  static String dateShort(DateTime date) => '${_months[date.month - 1]} ${date.day}';
+  /// Just the month: "Dec", or "ديسمبر" on an Arabic screen.
+  static String monthName(DateTime date, {bool arabic = false}) =>
+      (arabic ? _monthsAr : _months)[date.month - 1];
 
-  /// 45 -> "45 min"
-  static String minutes(int? value) => value == null ? '' : '$value min';
+  static String dateShort(DateTime date, {bool arabic = false}) =>
+      '${(arabic ? _monthsAr : _months)[date.month - 1]} ${date.day}';
+
+  /// 45 -> "45 min", or "45 دقيقة" on an Arabic screen.
+  static String minutes(int? value, {bool arabic = false}) =>
+      value == null ? '' : (arabic ? '$value دقيقة' : '$value min');
 }

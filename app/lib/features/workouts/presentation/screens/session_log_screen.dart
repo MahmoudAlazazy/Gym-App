@@ -190,7 +190,7 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
     if (!mounted) return;
     result.fold((_) {}, (error) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('${AppLocalizations.of(context).setSaveFailed} ${entry.setNumber}: ${error.message}'),
+        content: Text(AppLocalizations.of(context).setSaveFailed),
         backgroundColor: AppColors.surfaceCard,
       ));
     });
@@ -209,7 +209,7 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
     if (!mounted) return;
     result.fold((_) {}, (error) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('${AppLocalizations.of(context).saveThatFailed} ${error.message}'),
+        content: Text(AppLocalizations.of(context).saveThatFailed),
         backgroundColor: AppColors.surfaceCard,
       ));
     });

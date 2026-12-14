@@ -1824,4 +1824,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String setsByReps(int sets, int reps) {
     return '$sets جولات × $reps تكرار';
   }
+
+  @override
+  String get workoutSaveFailed => 'مش قادرين نحفظ التمرين دلوقتي. جرّب تاني.';
 }
