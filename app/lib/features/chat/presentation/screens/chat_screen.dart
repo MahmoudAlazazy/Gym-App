@@ -213,7 +213,8 @@ class _ChatScreenState extends State<ChatScreen> {
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                       itemCount: _messages.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 8),
-                      itemBuilder: (context, index) => _bubble(_messages[index]),
+                      itemBuilder: (context, index) =>
+                          _bubble(_messages[index], showReceipts: !demo),
                     ),
             ),
             // Typing is presence, so it is only ever shown while the other
@@ -332,7 +333,7 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  Widget _bubble(ChatMessage message) {
+  Widget _bubble(ChatMessage message, {required bool showReceipts}) {
     final mine = message.fromMe;
     return Align(
       alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
@@ -362,8 +363,9 @@ class _ChatScreenState extends State<ChatScreen> {
                     color: mine ? Colors.white : const Color(0xFFDCDCDE),
                   )),
             // The sender's tick reads the row's own timestamps, so it can only
-            // say what actually happened to that message.
-            if (mine) ...[
+            // say what actually happened to that message. Demo bubbles carry no
+            // tick at all: nothing was sent, so there is nothing to report.
+            if (mine && showReceipts) ...[
               const SizedBox(height: 3),
               _tick(message.receipt),
             ],
