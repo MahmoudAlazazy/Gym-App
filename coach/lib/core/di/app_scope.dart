@@ -77,8 +77,8 @@ class AppScope extends InheritedWidget {
 
   /// One place decides who answers for the account, the dashboard and the chat:
   /// the API when a base URL is configured, Supabase when not.
-  static CoachRepository _coachRepository(SupabaseClient client) {
-    if (!ApiConfig.isConfigured) return SupabaseCoachRepository(client);
+  static CoachRepository _coachRepository(SupabaseClient? client) {
+    if (!ApiConfig.isConfigured) return SupabaseCoachRepository(client!);
     final tokens = SecureTokenStore();
     return ApiCoachRepository(
       api: ApiClient(tokenStore: tokens, baseUrl: ApiConfig.normalizedBaseUrl),
@@ -94,56 +94,56 @@ class AppScope extends InheritedWidget {
     ));
   }
 
-  static CoachApplicationRepository _applicationRepository(SupabaseClient client) {
-    if (!ApiConfig.isConfigured) return SupabaseCoachApplicationRepository(client);
+  static CoachApplicationRepository _applicationRepository(SupabaseClient? client) {
+    if (!ApiConfig.isConfigured) return SupabaseCoachApplicationRepository(client!);
     return ApiCoachApplicationRepository(
       ApiClient(tokenStore: tokens, baseUrl: ApiConfig.normalizedBaseUrl),
       tokens,
     );
   }
 
-  static SessionsRepository _sessionsRepository(SupabaseClient client) {
-    if (!ApiConfig.isConfigured) return SupabaseSessionsRepository(client);
+  static SessionsRepository _sessionsRepository(SupabaseClient? client) {
+    if (!ApiConfig.isConfigured) return SupabaseSessionsRepository(client!);
     return ApiSessionsRepository(ApiClient(
       tokenStore: tokens,
       baseUrl: ApiConfig.normalizedBaseUrl,
     ));
   }
 
-  static AssignmentsRepository _assignmentsRepository(SupabaseClient client) {
-    if (!ApiConfig.isConfigured) return SupabaseAssignmentsRepository(client);
+  static AssignmentsRepository _assignmentsRepository(SupabaseClient? client) {
+    if (!ApiConfig.isConfigured) return SupabaseAssignmentsRepository(client!);
     return ApiAssignmentsRepository(ApiClient(
       tokenStore: tokens,
       baseUrl: ApiConfig.normalizedBaseUrl,
     ));
   }
 
-  static ProgramsRepository _programsRepository(SupabaseClient client) {
-    if (!ApiConfig.isConfigured) return SupabaseProgramsRepository(client);
+  static ProgramsRepository _programsRepository(SupabaseClient? client) {
+    if (!ApiConfig.isConfigured) return SupabaseProgramsRepository(client!);
     return ApiProgramsRepository(ApiClient(
       tokenStore: tokens,
       baseUrl: ApiConfig.normalizedBaseUrl,
     ));
   }
 
-  static ClientsRepository _clientsRepository(SupabaseClient client) {
-    if (!ApiConfig.isConfigured) return SupabaseClientsRepository(client);
+  static ClientsRepository _clientsRepository(SupabaseClient? client) {
+    if (!ApiConfig.isConfigured) return SupabaseClientsRepository(client!);
     return ApiClientsRepository(ApiClient(
       tokenStore: tokens,
       baseUrl: ApiConfig.normalizedBaseUrl,
     ));
   }
 
-  static MealsRepository _mealsRepository(SupabaseClient client) {
-    if (!ApiConfig.isConfigured) return SupabaseMealsRepository(client);
+  static MealsRepository _mealsRepository(SupabaseClient? client) {
+    if (!ApiConfig.isConfigured) return SupabaseMealsRepository(client!);
     return ApiMealsRepository(ApiClient(
       tokenStore: tokens,
       baseUrl: ApiConfig.normalizedBaseUrl,
     ));
   }
 
-  static ChatRepository _chatRepository(SupabaseClient client) {
-    if (!ApiConfig.isConfigured) return SupabaseChatRepository(client);
+  static ChatRepository _chatRepository(SupabaseClient? client) {
+    if (!ApiConfig.isConfigured) return SupabaseChatRepository(client!);
     return ApiChatRepository(ApiClient(
       tokenStore: tokens,
       baseUrl: ApiConfig.normalizedBaseUrl,
@@ -159,7 +159,7 @@ class AppScope extends InheritedWidget {
 
   /// Wires the real project when it is configured, the demo backend when it is
   /// not.
-  factory AppScope.live(SupabaseClient client, {required Widget child}) {
+  factory AppScope.live(SupabaseClient? client, {required Widget child}) {
     return AppScope(
       coach: _coachRepository(client),
       home: _homeSource(),
@@ -194,9 +194,16 @@ class AppScope extends InheritedWidget {
   }
 
   /// Picks the wiring for this build.
+  ///
+  /// The API is where the coach lives and its address has a default, so a plain
+  /// `flutter run` on a fresh clone is live: nothing has to be created first.
+  /// The Supabase client is only for the repositories that still read the old
+  /// project, and it exists only when those credentials are present. The demo
+  /// wiring is for a build with neither.
   static Widget forThisBuild({required Widget child}) {
-    if (!AppConfig.isConfigured) return AppScope.demo(child: child);
-    return AppScope.live(Supabase.instance.client, child: child);
+    final client = AppConfig.isConfigured ? Supabase.instance.client : null;
+    if (!ApiConfig.isConfigured && client == null) return AppScope.demo(child: child);
+    return AppScope.live(client, child: child);
   }
 
   @override
