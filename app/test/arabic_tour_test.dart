@@ -204,7 +204,7 @@ class _Memberships implements MembershipRepository {
 class _Home implements HomeRepository {
   @override
   Future<HomeOverview> load({required DateTime today}) async => const HomeOverview(
-        firstName: 'Mahmoud',
+        firstName: 'محمود',
         coach: CoachSummary(id: 'coach-1', name: 'أحمد خالد', headline: 'مدرب قوة'),
         today: TodayWorkout(
           assignmentId: 'a1',
@@ -225,7 +225,7 @@ class _Home implements HomeRepository {
 class _Clients implements CoachClientsRepository {
   @override
   Future<List<CoachClient>> myClients() async => const [
-        CoachClient(id: 'c1', fullName: 'Mahmoud Mohamed', programTitle: 'دفع وسحب وأرجل', programWeek: 3, programWeeks: 8),
+        CoachClient(id: 'c1', fullName: 'محمود محمد', programTitle: 'دفع وسحب وأرجل', programWeek: 3, programWeeks: 8),
         CoachClient(id: 'c2', fullName: 'Sara Ali', programTitle: 'خسارة دهون', programWeek: 1, programWeeks: 6),
       ];
 
@@ -286,7 +286,7 @@ ProfileController _profile({required bool coach}) => ProfileController(
       loadCurrentUser: LoadCurrentUser(_Auth(AppUser(
         id: coach ? 'coach-1' : 'client-1',
         role: coach ? UserRole.coach : UserRole.client,
-        fullName: coach ? 'أحمد خالد' : 'Mahmoud Mohamed',
+        fullName: coach ? 'أحمد خالد' : 'محمود محمد',
         phone: '01023117751',
       ))),
       loadMyApplication: LoadMyCoachApplication(_Applications()),
