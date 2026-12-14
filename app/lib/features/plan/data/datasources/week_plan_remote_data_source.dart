@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../domain/entities/week_plan.dart';
+import 'week_plan_data_source.dart';
 
 /// The client's program for the current week.
 ///
@@ -8,11 +9,12 @@ import '../../domain/entities/week_plan.dart';
 /// `workout_assignments` names it, and `client_has_program()` is what lets him
 /// read the program and its days at all. Every query selects named columns and
 /// they run together; nothing here loads a table whole.
-class WeekPlanRemoteDataSource {
+class WeekPlanRemoteDataSource implements WeekPlanDataSource {
   const WeekPlanRemoteDataSource(this._client);
 
   final SupabaseClient _client;
 
+  @override
   Future<WeekPlan?> current({required DateTime today}) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {

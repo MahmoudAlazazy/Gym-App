@@ -63,6 +63,7 @@ import '../../features/onboarding/data/datasources/goal_profile_remote_data_sour
 import '../../features/onboarding/data/repositories/goal_profile_repository_impl.dart';
 import '../../features/onboarding/domain/repositories/goal_profile_repository.dart';
 import '../../features/onboarding/domain/usecases/goal_usecases.dart';
+import '../../features/plan/data/datasources/api_week_plan_data_source.dart';
 import '../../features/plan/data/datasources/week_plan_remote_data_source.dart';
 import '../../features/plan/data/repositories/week_plan_repository_impl.dart';
 import '../../features/plan/domain/repositories/week_plan_repository.dart';
@@ -148,7 +149,11 @@ abstract final class ServiceLocator {
           ? ApiHomeDataSource(CachedApiClient(apiClient))
           : HomeRemoteDataSource(client),
     );
-    _weekPlanRepository = WeekPlanRepositoryImpl(WeekPlanRemoteDataSource(client));
+    _weekPlanRepository = WeekPlanRepositoryImpl(
+      ApiConfig.isConfigured
+          ? ApiWeekPlanDataSource(CachedApiClient(apiClient))
+          : WeekPlanRemoteDataSource(client),
+    );
     _coachClientsRepository =
         CoachClientsRepositoryImpl(CoachClientsRemoteDataSource(client));
     _attributionRepository =

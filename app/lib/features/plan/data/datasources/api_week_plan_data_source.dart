@@ -1,0 +1,66 @@
+import '../../../../core/network/api_cache.dart';
+import '../../domain/entities/week_plan.dart';
+import 'week_plan_data_source.dart';
+
+/// The week plan over the FIT CLUB API.
+///
+/// The server does the shaping the app used to do in Dart: which week of the
+/// programme today falls in, the coach's name, and each day's assignment status.
+/// Five minutes of cache, because a coach can edit the plan during a session and
+/// a client should not be looking at yesterday's version for longer than that;
+/// any write under /api/v1/client drops it.
+class ApiWeekPlanDataSource implements WeekPlanDataSource {
+  ApiWeekPlanDataSource(this._api);
+
+  final CachedApiClient _api;
+
+  static const Duration ttl = Duration(minutes: 5);
+
+  @override
+  Future<WeekPlan?> current({required DateTime today}) async {
+    final data = await _api.get('/api/v1/client/program', ttl: ttl);
+    final map = data is Map ? data.map((key, value) => MapEntry('$key', value)) : const <String, dynamic>{};
+    final program = _map(map['program']);
+    if (program.isEmpty) return null;
+
+    final weeks = (program['weeks'] as num?)?.toInt() ?? 4;
+    final weekIndex = (map['week_index'] as num?)?.toInt() ?? 1;
+    final days = map['days'];
+    final monday = DateTime(today.year, today.month, today.day)
+        .subtract(Duration(days: today.weekday - 1));
+
+    final sessions = <PlanSession>[];
+    if (days is List) {
+      for (final entry in days) {
+        if (entry is! Map) continue;
+        final row = entry.map((key, value) => MapEntry('$key', value));
+        final dayOfWeek = (row['day_of_week'] as num?)?.toInt();
+        if (dayOfWeek == null) continue;
+        sessions.add(PlanSession(
+          date: monday.add(Duration(days: dayOfWeek - 1)),
+          dayOfWeek: dayOfWeek,
+          label: row['label'] as String?,
+          workoutId: row['workout_id'] as String?,
+          title: row['workout_title'] as String?,
+          durationMinutes: (row['duration_minutes'] as num?)?.toInt(),
+          exerciseCount: (row['exercise_count'] as num?)?.toInt() ?? 0,
+          done: (row['assignment_status'] as String?) == 'done',
+        ));
+      }
+    }
+
+    return WeekPlan(
+      weekIndex: weekIndex,
+      weeks: weeks,
+      coachName: program['coach_name'] as String?,
+      programTitle: program['title'] as String?,
+      sessions: sessions,
+    );
+  }
+
+  Map<String, dynamic> _map(Object? value) {
+    if (value is Map<String, dynamic>) return value;
+    if (value is Map) return value.map((key, item) => MapEntry('$key', item));
+    return const <String, dynamic>{};
+  }
+}
