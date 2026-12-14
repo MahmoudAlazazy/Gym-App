@@ -97,6 +97,66 @@ route({
 });
 
 route({
+  method: 'put',
+  path: '/api/coach/application/draft',
+  tag: 'Coach',
+  summary: 'Save the application as it is being filled in',
+  description:
+    'The coach app saves each step as it is filled, so a half-written application survives closing the app. One draft row per coach, replaced on every save. Submitting replaces it with the pending application.',
+  auth: 'coach',
+  body: z.object({
+    full_name: z.string().trim().max(120).nullable().optional(),
+    email: z.string().trim().max(200).nullable().optional(),
+    phone: z.string().trim().max(32).nullable().optional(),
+    date_of_birth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use yyyy-mm-dd').nullable().optional(),
+    country: z.string().trim().max(80).nullable().optional(),
+    specialities: z.array(z.string().trim().min(1).max(60)).max(12).optional(),
+    years_experience: z.coerce.number().int().min(0).max(70).nullable().optional(),
+    certifications: z.string().trim().max(1000).nullable().optional(),
+    bio: z.string().trim().max(2000).nullable().optional(),
+    verification_url: z.string().trim().max(500).nullable().optional(),
+  }),
+  handler: async ({ body, user }: Ctx) => {
+    const open = await one<any>(
+      `select id, status from api.coach_applications where coach_id = $1 and status in ('pending','approved') limit 1`,
+      [user!.id],
+    );
+    if (open) throw conflict('Your application is already with the reviewers.', 'application_locked');
+    const row = await one<any>(
+      `insert into api.coach_applications
+         (coach_id, full_name, email, phone, date_of_birth, country, specialities, years_experience, certifications, bio, verification_url, status)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'draft')
+       on conflict (coach_id) where status = 'draft' do update set
+         full_name = coalesce(excluded.full_name, api.coach_applications.full_name),
+         email = coalesce(excluded.email, api.coach_applications.email),
+         phone = coalesce(excluded.phone, api.coach_applications.phone),
+         date_of_birth = coalesce(excluded.date_of_birth, api.coach_applications.date_of_birth),
+         country = coalesce(excluded.country, api.coach_applications.country),
+         specialities = case when cardinality(excluded.specialities) > 0 then excluded.specialities else api.coach_applications.specialities end,
+         years_experience = coalesce(excluded.years_experience, api.coach_applications.years_experience),
+         certifications = coalesce(excluded.certifications, api.coach_applications.certifications),
+         bio = coalesce(excluded.bio, api.coach_applications.bio),
+         verification_url = coalesce(excluded.verification_url, api.coach_applications.verification_url)
+       returning *`,
+      [
+        user!.id,
+        body.full_name ?? null,
+        body.email ?? null,
+        body.phone ?? null,
+        body.date_of_birth ?? null,
+        body.country ?? null,
+        body.specialities ?? [],
+        body.years_experience ?? null,
+        body.certifications ?? null,
+        body.bio ?? null,
+        body.verification_url ?? null,
+      ],
+    );
+    return { application: row, message: 'Draft saved.' };
+  },
+});
+
+route({
   method: 'post',
   path: '/api/coach/application',
   tag: 'Coach',
@@ -173,6 +233,8 @@ route({
           body.phone,
           body.full_name,
         ]);
+        // The draft has become the application, so it must not linger beside it.
+        await q(`delete from api.coach_applications where coach_id = $1 and status = 'draft'`, [user!.id]);
         return { application: row, message: 'Application sent. An admin reviews it and the answer arrives by email.' };
       },
     }),
@@ -186,7 +248,9 @@ route({
   auth: 'coach',
   handler: async ({ user }: Ctx) => {
     const items = await q<any>(`select * from api.coach_applications where coach_id = $1 order by created_at desc`, [user!.id]);
-    return { items, latest: items[0] ?? null };
+    const draft = items.find((a: any) => a.status === 'draft') ?? null;
+    const submitted = items.find((a: any) => a.status !== 'draft') ?? null;
+    return { items, latest: submitted ?? draft, draft, submitted };
   },
 });
 
@@ -208,10 +272,39 @@ route({
     }
     const items = await q<any>(
       `select u.id, u.email, u.full_name, u.phone, u.avatar_url,
-              s.id as subscription_id, s.status as subscription_status, s.current_period_end,
+              s.id as subscription_id, s.status as subscription_status,
+              s.current_period_end, s.created_at as joined_on,
+              p.name as plan_name,
               (select count(*)::int from api.workout_assignments a where a.client_id = u.id and a.coach_id = $1 and a.status = 'done') as workouts_done,
-              (select max(created_at) from api.chat_messages m where m.client_id = u.id and m.coach_id = $1) as last_message_at
+              (select count(*)::int from api.workout_assignments a
+                where a.client_id = u.id and a.coach_id = $1 and a.status = 'done'
+                  and a.scheduled_for >= date_trunc('week', current_date)::date) as sessions_this_week,
+              (select max(a.scheduled_for) from api.workout_assignments a
+                where a.client_id = u.id and a.coach_id = $1 and a.status = 'done') as last_trained_on,
+              (select max(m.created_at) from api.chat_messages m where m.client_id = u.id and m.coach_id = $1) as last_message_at,
+              (select m.body from api.chat_messages m where m.client_id = u.id and m.coach_id = $1
+                order by m.created_at desc limit 1) as last_message,
+              (select count(*)::int from api.chat_messages m
+                where m.client_id = u.id and m.coach_id = $1 and m.sender_id = u.id and m.read_at is null) as unread_messages,
+              tp.id as program_id, tp.title as program_title, tp.weeks as program_weeks,
+              tp.created_at as program_started_at,
+              nx.scheduled_for as next_session_on, nx.title as next_session_title,
+              gp.goal, gp.weight_kg, gp.height_cm, gp.age, gp.experience_level,
+              gp.days_per_week, gp.place, gp.injuries, gp.notes,
+              gp.created_at as answers_at
          from api.subscriptions s join api.users u on u.id = s.client_id
+         left join api.plans p on p.id = s.plan_id
+         left join lateral (select t.* from api.training_programs t
+                             where t.client_id = u.id and t.coach_id = $1 and t.is_active
+                             order by t.created_at desc limit 1) tp on true
+         left join lateral (select a.scheduled_for, w.title from api.workout_assignments a
+                             join api.workouts w on w.id = a.workout_id
+                            where a.client_id = u.id and a.coach_id = $1
+                              and a.status in ('scheduled','in_progress')
+                              and a.scheduled_for >= current_date
+                            order by a.scheduled_for asc limit 1) nx on true
+         left join lateral (select g.* from api.goal_profiles g
+                             where g.client_id = u.id order by g.created_at desc limit 1) gp on true
         where s.coach_id = $1 and s.status in ('active','past_due') ${clause}
         order by u.full_name`,
       params,
@@ -238,12 +331,22 @@ route({
       [params.id, user!.id],
     );
     const assignments = await q<any>(
-      `select a.id, a.scheduled_for, a.status, w.title from api.workout_assignments a join api.workouts w on w.id = a.workout_id
-        where a.client_id = $1 and a.coach_id = $2 order by a.scheduled_for desc limit 10`,
+      `select a.id, a.scheduled_for, a.status, a.program_id, a.created_at,
+              w.title, tp.title as program_title,
+              (a.status <> 'scheduled' or a.scheduled_for <= current_date) as sent
+         from api.workout_assignments a
+         join api.workouts w on w.id = a.workout_id
+         left join api.training_programs tp on tp.id = a.program_id
+        where a.client_id = $1 and a.coach_id = $2
+        order by a.scheduled_for desc limit 60`,
       [params.id, user!.id],
     );
     const meals = await q<any>(
-      `select * from api.meal_entries where client_id = $1 order by created_at desc limit 10`,
+      `select e.*, m.name as library_meal_name
+         from api.meal_entries e
+         left join api.meals m on m.id = e.meal_id
+        where e.client_id = $1
+        order by e.created_at desc limit 10`,
       [params.id],
     );
     return { client, goal_profile: goal, nutrition_targets: targets, program, recent_assignments: assignments, recent_meals: meals };
@@ -401,11 +504,27 @@ route({
   auth: 'coach-approved',
   handler: async ({ user }: Ctx) => {
     const items = await q<any>(
-      `select w.*, (select count(*)::int from api.workout_exercises e where e.workout_id = w.id) as exercise_count
+      `select w.*, (select count(*)::int from api.workout_exercises e where e.workout_id = w.id) as exercise_count,
+              (select coalesce(sum(e.sets),0)::int from api.workout_exercises e where e.workout_id = w.id) as total_sets,
+              (select count(*)::int from api.workout_assignments a
+                where a.workout_id = w.id and a.coach_id = $1
+                  and a.scheduled_for >= date_trunc('week', current_date)::date) as assigned_this_week
          from api.workouts w where w.coach_id = $1 order by w.created_at desc`,
       [user!.id],
     );
-    return { items };
+    const exercises = await q<any>(
+      `select e.workout_id, e.name, e.sets, e.reps, e.rest_seconds, e.target_muscle, e.notes
+         from api.workout_exercises e join api.workouts w on w.id = e.workout_id
+        where w.coach_id = $1 order by e.position_index, e.created_at`,
+      [user!.id],
+    );
+    const byWorkout = new Map<string, any[]>();
+    for (const exercise of exercises) {
+      const list = byWorkout.get(exercise.workout_id) ?? [];
+      list.push(exercise);
+      byWorkout.set(exercise.workout_id, list);
+    }
+    return { items: items.map((w: any) => ({ ...w, exercises: byWorkout.get(w.id) ?? [] })) };
   },
 });
 
@@ -481,21 +600,72 @@ route({
   auth: 'coach-approved',
   body: z.object({
     title: z.string().trim().min(2).max(120).optional(),
-    description: z.string().trim().max(1000).optional(),
+    description: z.string().trim().max(1000).nullable().optional(),
     level: z.enum(['beginner', 'intermediate', 'advanced']).optional(),
-    duration_minutes: z.coerce.number().int().min(5).max(300).optional(),
-    cover_url: z.string().trim().max(500).optional(),
+    duration_minutes: z.coerce.number().int().min(5).max(300).nullable().optional(),
+    cover_url: z.string().trim().max(500).nullable().optional(),
+    exercises: z
+      .array(
+        z.object({
+          catalogue_id: z.string().trim().max(40).nullable().optional(),
+          name: z.string().trim().min(2).max(120),
+          sets: z.coerce.number().int().min(1).max(20).default(3),
+          reps: z.string().trim().max(20).default('10'),
+          rest_seconds: z.coerce.number().int().min(0).max(600).default(60),
+          target_muscle: z.string().trim().max(60).nullable().optional(),
+          video_url: z.string().trim().max(500).nullable().optional(),
+          notes: z.string().trim().max(500).nullable().optional(),
+        }),
+      )
+      .max(40)
+      .optional(),
   }),
   handler: async ({ params, body, user }: Ctx) => {
     await workoutOwned(user!.id, params.id);
+    const sets: string[] = [];
+    const values: unknown[] = [params.id, user!.id];
+    const add = (column: string, value: unknown) => {
+      values.push(value);
+      sets.push(`${column} = $${values.length}`);
+    };
+    if (body.title !== undefined) add('title', body.title);
+    if (body.description !== undefined) add('description', body.description);
+    if (body.level !== undefined) add('level', body.level);
+    if (body.duration_minutes !== undefined) add('duration_minutes', body.duration_minutes);
+    if (body.cover_url !== undefined) add('cover_url', body.cover_url);
+    sets.push('updated_at = now()');
     const row = await one<any>(
-      `update api.workouts set title = coalesce($3,title), description = coalesce($4,description),
-         level = coalesce($5,level), duration_minutes = coalesce($6,duration_minutes),
-         cover_url = coalesce($7,cover_url), updated_at = now()
-       where id = $1 and coach_id = $2 returning *`,
-      [params.id, user!.id, body.title ?? null, body.description ?? null, body.level ?? null, body.duration_minutes ?? null, body.cover_url ?? null],
+      `update api.workouts set ${sets.join(', ')} where id = $1 and coach_id = $2 returning *`,
+      values,
     );
-    return { workout: row };
+
+    // The editor saves the whole exercise list, so when it sends one it replaces
+    // what is there: an exercise the coach removed must not survive the save.
+    let exercises = null;
+    if (body.exercises) {
+      const list = body.exercises as Array<Record<string, any>>;
+      await q(
+        `with cleared as (delete from api.workout_exercises where workout_id = $1)
+         insert into api.workout_exercises (workout_id, catalogue_id, name, sets, reps, rest_seconds, target_muscle, video_url, notes, position_index)
+         select $1, grid.catalogue_id, grid.name, grid.sets, grid.reps, grid.rest_seconds, grid.target_muscle, grid.video_url, grid.notes, grid.position_index
+           from unnest($2::text[], $3::text[], $4::int[], $5::text[], $6::int[], $7::text[], $8::text[], $9::text[], $10::int[])
+             as grid(catalogue_id, name, sets, reps, rest_seconds, target_muscle, video_url, notes, position_index)`,
+        [
+          params.id,
+          list.map((e) => e.catalogue_id ?? null),
+          list.map((e) => e.name),
+          list.map((e) => e.sets ?? 3),
+          list.map((e) => e.reps ?? '10'),
+          list.map((e) => e.rest_seconds ?? 60),
+          list.map((e) => e.target_muscle ?? null),
+          list.map((e) => e.video_url ?? null),
+          list.map((e) => e.notes ?? null),
+          list.map((_, index) => index),
+        ],
+      );
+      exercises = await q<any>(`select * from api.workout_exercises where workout_id = $1 order by position_index`, [params.id]);
+    }
+    return { workout: row, exercises };
   },
 });
 
@@ -572,14 +742,22 @@ route({
     workout_id: uuid,
     client_id: uuid,
     scheduled_for: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).default(today()),
+    program_id: uuid.optional(),
   }),
   handler: async ({ body, user }: Ctx) => {
     await assertCoachOwnsClient(user!.id, body.client_id);
     await workoutOwned(user!.id, body.workout_id);
+    if (body.program_id) {
+      const program = await one<any>(`select id from api.training_programs where id = $1 and coach_id = $2`, [
+        body.program_id,
+        user!.id,
+      ]);
+      if (!program) throw badRequest('No such programme for this coach');
+    }
     const row = await one<any>(
-      `insert into api.workout_assignments (workout_id, client_id, coach_id, scheduled_for)
-       values ($1,$2,$3,$4) returning *`,
-      [body.workout_id, body.client_id, user!.id, body.scheduled_for],
+      `insert into api.workout_assignments (workout_id, client_id, coach_id, scheduled_for, program_id)
+       values ($1,$2,$3,$4,$5) returning *`,
+      [body.workout_id, body.client_id, user!.id, body.scheduled_for, body.program_id ?? null],
     );
     return { assignment: row };
   },
@@ -591,7 +769,14 @@ route({
   tag: 'Coach',
   summary: 'Assignments I handed out',
   auth: 'coach-approved',
-  query: z.object({ client_id: uuid.optional(), status: z.enum(['scheduled', 'in_progress', 'done', 'skipped']).optional() }),
+  query: z.object({
+    client_id: uuid.optional(),
+    status: z.enum(['scheduled', 'in_progress', 'done', 'skipped']).optional(),
+    from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    sort: z.enum(['asc', 'desc']).default('desc'),
+    limit: z.coerce.number().int().min(1).max(200).default(100),
+  }),
   handler: async ({ query, user }: Ctx) => {
     const params: unknown[] = [user!.id];
     const where = [`a.coach_id = $1`];
@@ -603,10 +788,23 @@ route({
       params.push(query.status);
       where.push(`a.status = $${params.length}`);
     }
+    if (query.from) {
+      params.push(query.from);
+      where.push(`a.scheduled_for >= $${params.length}`);
+    }
+    if (query.to) {
+      params.push(query.to);
+      where.push(`a.scheduled_for <= $${params.length}`);
+    }
+    const order = query.sort === 'asc' ? 'asc' : 'desc';
     const items = await q<any>(
-      `select a.*, w.title, u.full_name as client_name from api.workout_assignments a
-         join api.workouts w on w.id = a.workout_id join api.users u on u.id = a.client_id
-        where ${where.join(' and ')} order by a.scheduled_for desc limit 100`,
+      `select a.*, w.title, u.full_name as client_name, tp.title as program_title,
+              w.duration_minutes
+         from api.workout_assignments a
+         join api.workouts w on w.id = a.workout_id
+         join api.users u on u.id = a.client_id
+         left join api.training_programs tp on tp.id = a.program_id
+        where ${where.join(' and ')} order by a.scheduled_for ${order} limit ${query.limit}`,
       params,
     );
     return { items };
@@ -621,11 +819,31 @@ route({
   auth: 'coach-approved',
   handler: async ({ user }: Ctx) => {
     const items = await q<any>(
-      `select p.*, u.full_name as client_name from api.training_programs p left join api.users u on u.id = p.client_id
+      `select p.*, u.full_name as client_name,
+              (select count(distinct a.client_id)::int from api.workout_assignments a where a.program_id = p.id) as assigned_clients
+         from api.training_programs p left join api.users u on u.id = p.client_id
         where p.coach_id = $1 order by p.created_at desc`,
       [user!.id],
     );
-    return { items };
+    const days = await q<any>(
+      `select d.program_id, d.week_index, d.day_of_week, d.workout_id, d.label,
+              w.title as workout_title,
+              (select count(*)::int from api.workout_exercises e where e.workout_id = d.workout_id) as exercise_count,
+              (select coalesce(sum(e.sets),0)::int from api.workout_exercises e where e.workout_id = d.workout_id) as total_sets
+         from api.program_days d
+         join api.training_programs p on p.id = d.program_id
+         left join api.workouts w on w.id = d.workout_id
+        where p.coach_id = $1
+        order by d.week_index, d.day_of_week`,
+      [user!.id],
+    );
+    const byProgram = new Map<string, any[]>();
+    for (const day of days) {
+      const list = byProgram.get(day.program_id) ?? [];
+      list.push(day);
+      byProgram.set(day.program_id, list);
+    }
+    return { items: items.map((p: any) => ({ ...p, days: byProgram.get(p.id) ?? [] })) };
   },
 });
 
@@ -650,6 +868,133 @@ route({
       [user!.id, body.client_id ?? null, body.title, body.goal ?? null, body.weeks, body.notes ?? null],
     );
     return { program: row };
+  },
+});
+
+route({
+  method: 'patch',
+  path: '/api/coach/programs/:id',
+  tag: 'Coach',
+  summary: 'Rename a programme, change its length, its goal or its notes',
+  auth: 'coach-approved',
+  body: z.object({
+    title: z.string().trim().min(2).max(120).optional(),
+    weeks: z.coerce.number().int().min(1).max(52).optional(),
+    goal: z.string().trim().max(80).nullable().optional(),
+    notes: z.string().trim().max(2000).nullable().optional(),
+  }),
+  handler: async ({ params, body, user }: Ctx) => {
+    const sets: string[] = [];
+    const values: unknown[] = [params.id, user!.id];
+    if (body.title !== undefined) {
+      values.push(body.title);
+      sets.push(`title = $${values.length}`);
+    }
+    if (body.weeks !== undefined) {
+      values.push(body.weeks);
+      sets.push(`weeks = $${values.length}`);
+    }
+    if (body.goal !== undefined) {
+      values.push(body.goal);
+      sets.push(`goal = $${values.length}`);
+    }
+    if (body.notes !== undefined) {
+      values.push(body.notes);
+      sets.push(`notes = $${values.length}`);
+    }
+    if (!sets.length) throw badRequest('Nothing to change');
+    sets.push('updated_at = now()');
+    const row = await one<any>(
+      `update api.training_programs set ${sets.join(', ')} where id = $1 and coach_id = $2 returning *`,
+      values,
+    );
+    if (!row) throw notFound('No such programme for this coach');
+    return { program: row };
+  },
+});
+
+route({
+  method: 'put',
+  path: '/api/coach/programs/:id/days',
+  tag: 'Coach',
+  summary: 'Write a programme\'s whole day grid',
+  description: 'The grid is replaced, not merged: a day turned back into a rest day has no row afterwards.',
+  auth: 'coach-approved',
+  body: z.object({
+    days: z
+      .array(
+        z.object({
+          week_index: z.coerce.number().int().min(1).max(52),
+          day_of_week: z.coerce.number().int().min(1).max(7),
+          workout_id: uuid.nullable().optional(),
+          label: z.string().trim().max(60).nullable().optional(),
+        }),
+      )
+      .max(400),
+  }),
+  handler: async ({ params, body, user }: Ctx) => {
+    const program = await one<any>(`select id, weeks from api.training_programs where id = $1 and coach_id = $2`, [
+      params.id,
+      user!.id,
+    ]);
+    if (!program) throw notFound('No such programme for this coach');
+    const seen = new Set<string>();
+    for (const day of body.days) {
+      const key = `${day.week_index}-${day.day_of_week}`;
+      if (seen.has(key)) throw badRequest(`Week ${day.week_index} day ${day.day_of_week} appears twice`);
+      seen.add(key);
+      if (day.week_index > program.weeks) {
+        throw badRequest(`Week ${day.week_index} is past the ${program.weeks} weeks of this programme`);
+      }
+      if (!day.workout_id && !day.label?.trim()) {
+        throw badRequest(`Week ${day.week_index} day ${day.day_of_week} has neither a session nor a label; leave rest days out`);
+      }
+    }
+    const grid = body.days as Array<{ week_index: number; day_of_week: number; workout_id?: string | null; label?: string | null }>;
+    const workoutIds = [...new Set(grid.map((d) => d.workout_id).filter((id): id is string => Boolean(id)))];
+    if (workoutIds.length) {
+      const owned = await one<any>(
+        `select count(*)::int as count from api.workouts where coach_id = $1 and id = any($2::uuid[])`,
+        [user!.id, workoutIds],
+      );
+      if (Number(owned?.count ?? 0) !== workoutIds.length) throw badRequest('One of those sessions is not yours');
+    }
+    await q(
+      `with cleared as (delete from api.program_days where program_id = $1)
+       insert into api.program_days (program_id, week_index, day_of_week, workout_id, label)
+       select $1, grid.week_index, grid.day_of_week, grid.workout_id, grid.label
+         from unnest($2::int[], $3::int[], $4::uuid[], $5::text[]) as grid(week_index, day_of_week, workout_id, label)`,
+      [
+        params.id,
+        body.days.map((d: any) => d.week_index),
+        body.days.map((d: any) => d.day_of_week),
+        body.days.map((d: any) => d.workout_id ?? null),
+        body.days.map((d: any) => (d.label?.trim() ? d.label.trim() : null)),
+      ],
+    );
+    const days = await q<any>(
+      `select d.week_index, d.day_of_week, d.workout_id, d.label, w.title as workout_title
+         from api.program_days d left join api.workouts w on w.id = d.workout_id
+        where d.program_id = $1 order by d.week_index, d.day_of_week`,
+      [params.id],
+    );
+    return { days, message: 'Grid saved.' };
+  },
+});
+
+route({
+  method: 'delete',
+  path: '/api/coach/programs/:id',
+  tag: 'Coach',
+  summary: 'Delete a programme and its grid',
+  auth: 'coach-approved',
+  handler: async ({ params, user }: Ctx) => {
+    const row = await one<any>(`delete from api.training_programs where id = $1 and coach_id = $2 returning id`, [
+      params.id,
+      user!.id,
+    ]);
+    if (!row) throw notFound('No such programme for this coach');
+    return { status: 'deleted', id: row.id };
   },
 });
 
@@ -1042,13 +1387,12 @@ route({
     );
     // The home screen draws a session row from exactly these fields, so the
     // payload carries them all rather than making the app invent the rest.
-    const sessionColumns = `s.id, s.client_id, s.title, s.starts_at, s.ends_at, s.status, s.program_id,
-              p.title as program_title, u.full_name as client_name`;
+    const sessionColumns = `s.id, s.client_id, s.title, s.starts_at, s.ends_at, s.status,
+              null::uuid as program_id, null::text as program_title, u.full_name as client_name`;
     const todaySessions = await q<any>(
       `select ${sessionColumns}
          from api.sessions s
          join api.users u on u.id = s.client_id
-         left join api.programs p on p.id = s.program_id
         where s.coach_id = $1 and s.starts_at::date = current_date and s.status = 'scheduled'
         order by s.starts_at`,
       [user!.id],
@@ -1057,7 +1401,6 @@ route({
       `select ${sessionColumns}
          from api.sessions s
          join api.users u on u.id = s.client_id
-         left join api.programs p on p.id = s.program_id
         where s.coach_id = $1 and s.status in ('scheduled','in_progress') and s.starts_at > now()
         order by s.starts_at
         limit 1`,
