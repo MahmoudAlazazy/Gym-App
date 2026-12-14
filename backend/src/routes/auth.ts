@@ -100,9 +100,9 @@ route({
   method: 'post',
   path: '/api/auth/register',
   tag: 'Auth',
-  summary: 'Start a signup: emails a 6-digit code and a confirmation link',
+  summary: 'Sign up: creates the account, or emails a code first when verification is required',
   description:
-    'The account is **not** created here. It is created only when the emailed code or link is used (POST /api/auth/verify-email or the link). Answer says which address the mail went to and how long the code lives.',
+    'With `REQUIRE_EMAIL_VERIFICATION=true` the account is **not** created here: it is created only when the emailed code or link is used (POST /api/auth/verify-email). With it false (the launch-phase setting, used because no sender is verified yet) the account is created and marked active immediately, the answer carries the token pair, and the email address is **unverified** until verification is switched back on.',
   auth: 'public',
   body: registerBody,
   responses: { '409': 'That email already has an account', '429': 'Too many attempts' },
@@ -124,6 +124,35 @@ route({
     }
 
     const passwordHash = await hashPassword(body.password);
+
+    // Launch phase: no sender is verified yet, so the account is created and
+    // the person is signed in straight away. The email is left unverified on
+    // purpose and the whole code flow below stays intact for the day
+    // REQUIRE_EMAIL_VERIFICATION goes back to true.
+    if (!env.requireEmailVerification) {
+      const created = await createVerifiedAccount(
+        body.email,
+        passwordHash,
+        body.full_name ?? null,
+        body.role,
+        body.phone ?? null,
+      );
+      const tokens = await issueTokens(
+        { id: created.id, role: created.role, email: created.email },
+        req.headers['user-agent'],
+      );
+      const user = await getUserById(created.id);
+      return {
+        status: 'account_created',
+        email_verified: false,
+        message: 'Account created. Email confirmation is switched off for now, so you can sign in.',
+        email: body.email,
+        role: created.role,
+        user: publicUser(user as AuthUser),
+        ...tokens,
+      };
+    }
+
     const code = randomCode(6);
     const token = randomToken(32);
     const expiresAt = addMinutes(env.verificationCodeTtlMinutes);
