@@ -360,8 +360,11 @@ route({
       [user!.id],
     );
     const suggested = await one<any>(
-      `select * from api.nutrition_targets where client_id = $1 and approved_at is null order by created_at desc limit 1`,
-      [user!.id],
+      `select * from api.nutrition_targets
+        where client_id = $1 and approved_at is null
+          and ($2::timestamptz is null or created_at > $2::timestamptz)
+        order by created_at desc limit 1`,
+      [user!.id, approved?.created_at ?? null],
     );
     return { approved, waiting_for_coach: suggested };
   },
