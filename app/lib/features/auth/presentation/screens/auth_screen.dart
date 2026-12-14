@@ -44,7 +44,12 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return Column(
+    // The switch sits above the child screen's own Scaffold, so this paints the
+    // strip behind it. Without it that strip is the unpainted canvas, which
+    // reads as a white band across the top of the login screen.
+    return ColoredBox(
+      color: AppColors.background,
+      child: Column(
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
@@ -65,6 +70,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 ),
         ),
       ],
+      ),
     );
   }
 

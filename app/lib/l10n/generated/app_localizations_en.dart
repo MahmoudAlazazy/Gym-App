@@ -327,12 +327,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orWord => 'or';
 
   @override
-  String get continueWithApple => 'Continue with Apple';
-
-  @override
-  String get continueWithGoogle => 'Continue with Google';
-
-  @override
   String get createYourAccount => 'Create Your Account';
 
   @override
@@ -340,12 +334,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orContinueWith => 'or continue with';
-
-  @override
-  String get google => 'Google';
-
-  @override
-  String get apple => 'Apple';
 
   @override
   String get checkoutTitle => 'CHECKOUT';

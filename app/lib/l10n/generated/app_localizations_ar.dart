@@ -327,12 +327,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get orWord => 'أو';
 
   @override
-  String get continueWithApple => 'كمّل بآبل';
-
-  @override
-  String get continueWithGoogle => 'كمّل بجوجل';
-
-  @override
   String get createYourAccount => 'اعمل حسابك';
 
   @override
@@ -340,12 +334,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get orContinueWith => 'أو كمّل بـ';
-
-  @override
-  String get google => 'جوجل';
-
-  @override
-  String get apple => 'آبل';
 
   @override
   String get checkoutTitle => 'الدفع';

@@ -7,6 +7,8 @@ import 'package:gym_app/core/services/document_picker.dart';
 import 'package:gym_app/core/ui/theme/app_colors.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/core/ui/theme/app_typography.dart';
+import 'package:gym_app/features/auth/domain/entities/account_type.dart';
+import 'package:gym_app/features/auth/presentation/screens/auth_screen.dart';
 import 'package:gym_app/features/auth/presentation/screens/choose_account_type_screen.dart';
 import 'package:gym_app/features/auth/presentation/screens/register_screen.dart';
 import 'package:gym_app/features/catalogue/domain/entities/catalogue_exercise.dart';
@@ -465,6 +467,15 @@ void main() {
 
   testWidgets('home', (tester) async {
     await shoot(tester, 'home', const HomeScreen(), physical: const Size(672, 1456));
+  });
+
+  testWidgets('auth sign in', (tester) async {
+    await shoot(
+      tester,
+      'auth-sign-in',
+      const AuthScreen(accountType: AccountType.client),
+      physical: const Size(672, 1456),
+    );
   });
 
   testWidgets('register', (tester) async {

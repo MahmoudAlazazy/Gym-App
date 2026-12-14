@@ -731,18 +731,6 @@ abstract class AppLocalizations {
   /// **'or'**
   String get orWord;
 
-  /// No description provided for @continueWithApple.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue with Apple'**
-  String get continueWithApple;
-
-  /// No description provided for @continueWithGoogle.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue with Google'**
-  String get continueWithGoogle;
-
   /// No description provided for @createYourAccount.
   ///
   /// In en, this message translates to:
@@ -760,18 +748,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'or continue with'**
   String get orContinueWith;
-
-  /// No description provided for @google.
-  ///
-  /// In en, this message translates to:
-  /// **'Google'**
-  String get google;
-
-  /// No description provided for @apple.
-  ///
-  /// In en, this message translates to:
-  /// **'Apple'**
-  String get apple;
 
   /// No description provided for @checkoutTitle.
   ///
