@@ -130,7 +130,7 @@ export default function PeoplePage() {
         /admin_accounts|PGRST202|does not exist|schema cache/i.test(accounts.error.message) ? (
           <Notice tone="warn" title={t('دوال الحسابات ليس على المشروع بعد')}>
             {' '}{t('هذه الشاشة تنادي')}{' '}<code className="rounded bg-white/5 px-1.5 py-0.5">admin_accounts()</code>{t('، وهو في')}{' '}
-            <code className="rounded bg-white/5 px-1.5 py-0.5">supabase/23-admin-people.sql</code>{t('. شغّل هذا الملف ثم أعد التحميل.')}{' '}</Notice>
+            <code className="rounded bg-white/5 px-1.5 py-0.5">/api/admin/users</code>{t('. أعد المحاولة بعد شوية.')}{' '}</Notice>
         ) : (
           <EmptyState
             title={t('تعذّرت قراءة الحسابات')}

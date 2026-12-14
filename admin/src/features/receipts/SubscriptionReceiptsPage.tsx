@@ -223,7 +223,7 @@ export default function SubscriptionReceiptsPage() {
         isMissingSchema(queue.error.message) ? (
           <Notice tone="warn" title={t('أعمدة الإيصال ليس على المشروع بعد')}>
             {' '}{t('هذه الشاشة تحتاج أعمدة الإيصال التي يضيفها ملف الإيصالات إلى جدول الاشتراكات. شغّل')}{' '}
-            <code className="rounded bg-white/5 px-1.5 py-0.5">supabase/20-subscription-receipts.sql</code>{t(' ثم أعد التحميل.')}{' '}</Notice>
+            <code className="rounded bg-white/5 px-1.5 py-0.5">/api/admin/receipts</code>{t(' ثم أعد المحاولة.')}{' '}</Notice>
         ) : (
           <EmptyState
             icon="alert"

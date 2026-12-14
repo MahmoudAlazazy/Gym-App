@@ -117,7 +117,7 @@ export default function OverviewPage() {
 
       {data?.subscriptionsLookBlocked ? (
         <Notice tone="warn" title={t('الاشتراكات تبدو محجوبة لا فارغة')}>
-          {' '}{t('المدربون يعدّون')}{' '}{counted(data.clientsCountedByCoaches, 'client')} {' '}{t('بينهم، ومشغّل قاعدة البيانات يبقي هذا العدد متوافقًا مع الاشتراكات النشطة، لكن حساب الأدمن هذا يقرأ')}{' '}{counted(data.activeSubscriptions, 'subscription')} {' '}{t('فقط. هذه بصمة سياسة أدمن ناقصة، لا منصة بلا مشتركين. شغّل')}{' '}<code className="rounded bg-white/5 px-1.5 py-0.5">supabase/19-admin-console.sql</code>.
+          {' '}{t('وعدد الاشتراكات النشطة اللي الـAPI بيرجّعه')}{' '}{counted(data.activeSubscriptions, 'subscription')} {' '}{t('فقط. لو الرقم ده صفر وعندك عملاء، فالمشكلة في قراءة الاشتراكات مش في المنصة.')}
         </Notice>
       ) : null}
 

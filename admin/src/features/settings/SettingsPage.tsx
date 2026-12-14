@@ -129,8 +129,8 @@ export default function SettingsPage() {
           title={settings.data.status === 'missing-table' ? t('جدول الإعدادات غير موجود') : t('صف الإعدادات ناقص')}
         >
           {settings.data.status === 'missing-table'
-            ? 'Run supabase/19-admin-console.sql in the Supabase SQL editor. It creates platform_settings with one row and its admin policies, and changes nothing else.'
-            : 'The platform_settings table exists but its single row is gone. Re-run supabase/19-admin-console.sql: it re-inserts the row and touches nothing else.'}
+            ? 'GET /api/admin/settings did not answer. The rates live in the API, so this is a read problem, not a missing table.'
+            : 'GET /api/admin/settings answered without a commission row.'}
         </Notice>
       </div>
     );

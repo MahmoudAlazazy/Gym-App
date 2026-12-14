@@ -7,7 +7,7 @@ import { AppShell } from './AppShell';
 import { BootScreen, PageSkeleton } from './BootScreen';
 import { ConfigMissing } from './ConfigMissing';
 import { RequireRole, RequireSession } from './RequireRole';
-import { hasSupabaseConfig } from '../lib/supabase';
+import { hasApiConfig } from '../lib/api';
 import { EmptyState } from '../ui/EmptyState';
 import { ScreenHeader } from '../ui/ScreenHeader';
 import { t } from '../lib/copy';
@@ -43,7 +43,7 @@ function admin(node: React.ReactNode) {
 }
 
 export function App() {
-  if (!hasSupabaseConfig) {
+  if (!hasApiConfig) {
     return (
       <LocaleProvider>
         <ConfigMissing />

@@ -121,12 +121,14 @@ const uuid = zod_1.z.string().uuid();
         status: zod_1.z.enum(['active', 'suspended']).optional(),
         full_name: zod_1.z.string().trim().min(1).max(120).optional(),
         role: zod_1.z.enum(['client', 'coach', 'admin']).optional(),
+        avatar_url: zod_1.z.string().trim().max(500).nullable().optional(),
     }),
     handler: async ({ params, body, user }) => {
         if (params.id === user.id && body.status === 'suspended')
             throw (0, util_1.badRequest)('You cannot suspend your own admin account.');
-        const row = await (0, db_1.one)(`update api.users set status = coalesce($2,status), full_name = coalesce($3,full_name), role = coalesce($4,role), updated_at = now()
-        where id = $1 returning id, email, role, full_name, status`, [params.id, body.status ?? null, body.full_name ?? null, body.role ?? null]);
+        const row = await (0, db_1.one)(`update api.users set status = coalesce($2,status), full_name = coalesce($3,full_name), role = coalesce($4,role),
+              avatar_url = case when $5::boolean then $6 else avatar_url end, updated_at = now()
+        where id = $1 returning id, email, role, full_name, status, avatar_url`, [params.id, body.status ?? null, body.full_name ?? null, body.role ?? null, body.avatar_url !== undefined, body.avatar_url ?? null]);
         if (!row)
             throw (0, util_1.notFound)('No such account');
         if (body.role === 'coach') {
@@ -494,16 +496,22 @@ const uuid = zod_1.z.string().uuid();
     description: 'Writes one notification row per recipient; push delivery is a worker concern and both apps read these rows.',
     auth: 'admin',
     body: zod_1.z.object({
-        title: zod_1.z.string().trim().min(2).max(120),
-        body: zod_1.z.string().trim().max(2000).optional(),
+        title: zod_1.z.string().trim().min(2).max(120).optional(),
+        body: zod_1.z.string().trim().min(1).max(2000),
         audience: zod_1.z.enum(['all', 'client', 'coach']).default('all'),
+        user_ids: zod_1.z.array(uuid).max(500).optional(),
     }),
     handler: async ({ body, user }) => {
-        const recipients = await (0, db_1.q)(body.audience === 'all'
-            ? `select id from api.users where status = 'active'`
-            : `select id from api.users where status = 'active' and role = $1`, body.audience === 'all' ? [] : [body.audience]);
+        // The console picks people by name, so it sends their ids; a role audience
+        // stays for a send that means "everyone" or "every coach".
+        const recipients = body.user_ids && body.user_ids.length > 0
+            ? await (0, db_1.q)(`select id from api.users where status = 'active' and id = any($1::uuid[])`, [body.user_ids])
+            : await (0, db_1.q)(body.audience === 'all'
+                ? `select id from api.users where status = 'active'`
+                : `select id from api.users where status = 'active' and role = $1`, body.audience === 'all' ? [] : [body.audience]);
+        const title = body.title ?? body.body.slice(0, 60);
         for (const r of recipients) {
-            await (0, db_1.q)(`insert into api.notifications (user_id, kind, title, body, data) values ($1,'announcement',$2,$3,$4)`, [r.id, body.title, body.body ?? null, JSON.stringify({ from: user.id })]);
+            await (0, db_1.q)(`insert into api.notifications (user_id, kind, title, body, data) values ($1,'announcement',$2,$3,$4)`, [r.id, title, body.body, JSON.stringify({ from: user.id })]);
         }
         await (0, util_1.audit)({
             actorId: user.id,
@@ -511,7 +519,7 @@ const uuid = zod_1.z.string().uuid();
             action: 'announcement.send',
             entity: 'notification',
             entityId: null,
-            details: { audience: body.audience, recipients: recipients.length },
+            details: { audience: body.audience, user_ids: body.user_ids?.length ?? null, recipients: recipients.length },
         });
         return { status: 'sent', recipients: recipients.length };
     },

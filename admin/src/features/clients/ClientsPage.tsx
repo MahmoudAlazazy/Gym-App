@@ -64,7 +64,7 @@ export default function ClientsPage() {
       {clients.data?.subscriptionsLookBlocked ? (
         <Notice tone="warn" title={t('الاشتراكات تبدو محجوبة لا فارغة')}>
           {' '}{t('كل عميل في هذه الصفحة بلا اشتراك. هذا شكل سياسة قراءة ناقصة للأدمن: الصفوف موجودة، وهذا الحساب لا يراها. شغّل')}{' '}
-          <code className="rounded bg-white/5 px-1.5 py-0.5">supabase/19-admin-console.sql</code>.
+          <code className="rounded bg-white/5 px-1.5 py-0.5">/api/admin/users</code>.
         </Notice>
       ) : null}
 

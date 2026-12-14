@@ -26,11 +26,10 @@ export default defineConfig({
     target: 'es2022',
     rollupOptions: {
       output: {
-        // Three stable vendors, cached across deploys, so a change to one screen
-        // never re-downloads React or the Supabase client.
+        // Stable vendors, cached across deploys, so a change to one screen never
+        // re-downloads React or the router.
         manualChunks(id: string) {
           if (!id.includes('node_modules')) return undefined;
-          if (id.includes('@supabase')) return 'supabase';
           if (id.includes('react-router') || id.includes('@remix-run')) return 'router';
           if (id.includes('@tanstack')) return 'query';
           if (id.includes('react') || id.includes('scheduler')) return 'react';
