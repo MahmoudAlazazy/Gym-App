@@ -4,6 +4,7 @@ import { t } from '../lib/copy';
 export interface AdminClientRow {
   id: string;
   name: string;
+  avatarUrl: string | null;
   coachName: string | null;
   subscriptionStatus: SubscriptionStatus | null;
   planName: string | null;

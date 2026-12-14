@@ -1,6 +1,7 @@
 export interface CoachRow {
   id: string;
   name: string;
+  avatarUrl: string | null;
   headline: string | null;
   city: string | null;
   isListed: boolean;

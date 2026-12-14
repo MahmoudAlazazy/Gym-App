@@ -1,94 +1,59 @@
 import type { AdminClientRow } from '../domain/client';
 import type { SubscriptionStatus } from '../lib/database.types';
-import { supabase } from '../lib/supabase';
+import { api } from '../lib/api';
 
 export const CLIENTS_PAGE_SIZE = 20;
 
 export interface ClientPage {
   rows: AdminClientRow[];
   total: number;
-  /** True when clients exist on coaches but no subscription row was readable. */
+  /** True when clients exist but none carries a subscription row. */
   subscriptionsLookBlocked: boolean;
 }
 
+interface ApiAccount {
+  id: string;
+  full_name: string | null;
+  avatar_url: string | null;
+  created_at: string;
+  subscription_status: SubscriptionStatus | null;
+  plan_name: string | null;
+  coach_name: string | null;
+  goal: string | null;
+}
+
+/**
+ * The client list, from the API.
+ *
+ * The account read already carries the newest subscription, the plan and the
+ * coach, so one request fills the table and the search and paging happen over
+ * that answer.
+ */
 export async function listClients(params: { search: string; page: number }): Promise<ClientPage> {
+  const accounts = await api.get<{ items: ApiAccount[]; total: number }>(
+    '/api/v1/admin/users?role=client&limit=100',
+  );
+
+  const term = params.search.trim().toLowerCase();
+  const rows: AdminClientRow[] = accounts.items
+    .map((row) => ({
+      id: row.id,
+      name: row.full_name?.trim() || 'Unnamed',
+      avatarUrl: row.avatar_url ?? null,
+      coachName: row.coach_name,
+      subscriptionStatus: row.subscription_status,
+      planName: row.plan_name,
+      goal: (row.goal as AdminClientRow['goal']) ?? null,
+      goalComplete: Boolean(row.goal),
+      joinedAt: row.created_at,
+    }))
+    .filter((row) => term.length === 0 || row.name.toLowerCase().includes(term))
+    .sort((a, b) => (a.joinedAt < b.joinedAt ? 1 : -1));
+
   const from = params.page * CLIENTS_PAGE_SIZE;
-  let query = supabase()
-    .from('profiles')
-    .select('id, full_name, created_at', { count: 'exact' })
-    .eq('role', 'client')
-    .order('created_at', { ascending: false })
-    .range(from, from + CLIENTS_PAGE_SIZE - 1);
-
-  const term = params.search.trim();
-  if (term.length > 0) query = query.ilike('full_name', `%${term}%`);
-
-  const { data, error, count } = await query;
-  if (error) throw new Error(error.message);
-  if (!data || data.length === 0) return { rows: [], total: count ?? 0, subscriptionsLookBlocked: false };
-
-  const ids = data.map((row) => row.id);
-
-  const [subs, goals] = await Promise.all([
-    supabase()
-      .from('subscriptions')
-      .select('client_id, status, plan_id, coach_id, started_at, created_at')
-      .in('client_id', ids)
-      .order('created_at', { ascending: false }),
-    supabase().from('current_goal_profile').select('client_id, goal, completed_at').in('client_id', ids),
-  ]);
-  if (subs.error) throw new Error(subs.error.message);
-  if (goals.error) throw new Error(goals.error.message);
-
-  const currentSub = new Map<string, { status: SubscriptionStatus; planId: string; coachId: string }>();
-  for (const sub of subs.data ?? []) {
-    const existing = currentSub.get(sub.client_id);
-    if (!existing || (existing.status !== 'active' && sub.status === 'active')) {
-      currentSub.set(sub.client_id, { status: sub.status, planId: sub.plan_id, coachId: sub.coach_id });
-    }
-  }
-
-  const planIds = [...new Set([...currentSub.values()].map((sub) => sub.planId))];
-  const coachIds = [...new Set([...currentSub.values()].map((sub) => sub.coachId))];
-
-  const [plans, coachNames, coachProfiles] = await Promise.all([
-    planIds.length > 0 ? supabase().from('plans').select('id, name').in('id', planIds) : Promise.resolve({ data: [], error: null }),
-    coachIds.length > 0
-      ? supabase().from('coaches').select('id, display_name').in('id', coachIds)
-      : Promise.resolve({ data: [], error: null }),
-    coachIds.length > 0
-      ? supabase().from('profiles').select('id, full_name').in('id', coachIds)
-      : Promise.resolve({ data: [], error: null }),
-  ]);
-  if (plans.error) throw new Error(plans.error.message);
-  if (coachNames.error) throw new Error(coachNames.error.message);
-  if (coachProfiles.error) throw new Error(coachProfiles.error.message);
-
-  const planNames = new Map((plans.data ?? []).map((plan) => [plan.id, plan.name]));
-  const names = new Map<string, string>();
-  for (const profile of coachProfiles.data ?? []) if (profile.full_name) names.set(profile.id, profile.full_name);
-  for (const coach of coachNames.data ?? []) if (coach.display_name) names.set(coach.id, coach.display_name);
-
-  const goalRows = new Map((goals.data ?? []).map((row) => [row.client_id, row]));
-
-  const rows = data.map((profile): AdminClientRow => {
-    const sub = currentSub.get(profile.id);
-    const goal = goalRows.get(profile.id);
-    return {
-      id: profile.id,
-      name: profile.full_name?.trim() || 'Unnamed',
-      coachName: sub ? names.get(sub.coachId) ?? null : null,
-      subscriptionStatus: sub?.status ?? null,
-      planName: sub ? planNames.get(sub.planId) ?? null : null,
-      goal: goal?.goal ?? null,
-      goalComplete: Boolean(goal?.completed_at),
-      joinedAt: profile.created_at,
-    };
-  });
-
   return {
-    rows,
-    total: count ?? rows.length,
+    rows: rows.slice(from, from + CLIENTS_PAGE_SIZE),
+    total: rows.length,
     subscriptionsLookBlocked: rows.length > 0 && rows.every((row) => row.subscriptionStatus === null),
   };
 }

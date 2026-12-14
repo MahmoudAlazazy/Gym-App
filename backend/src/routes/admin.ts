@@ -90,7 +90,15 @@ route({
     const total = await one<{ count: string }>(`select count(*)::text as count from api.users ${clause}`, params);
     const items = await q<any>(
       `select u.id, u.email, u.role, u.full_name, u.phone, u.avatar_url, u.status, u.email_verified_at, u.created_at,
-              c.approval_status as coach_status
+              c.approval_status as coach_status, c.is_listed as coach_listed,
+              (select count(*)::int from api.subscriptions s where s.coach_id = u.id and s.status = 'active') as active_subscriptions,
+              (select s.status from api.subscriptions s where s.client_id = u.id
+                order by (s.status = 'active') desc, s.created_at desc limit 1) as subscription_status,
+              (select p.name from api.subscriptions s join api.plans p on p.id = s.plan_id where s.client_id = u.id
+                order by (s.status = 'active') desc, s.created_at desc limit 1) as plan_name,
+              (select ku.full_name from api.subscriptions s join api.users ku on ku.id = s.coach_id where s.client_id = u.id
+                order by (s.status = 'active') desc, s.created_at desc limit 1) as coach_name,
+              (select g.goal from api.goal_profiles g where g.client_id = u.id order by g.created_at desc limit 1) as goal
          from api.users u left join api.coaches c on c.user_id = u.id ${clause}
         order by u.created_at desc limit ${limit} offset ${offset}`,
       params,

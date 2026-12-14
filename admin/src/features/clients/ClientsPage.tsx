@@ -15,6 +15,7 @@ import { ScreenHeader } from '../../ui/ScreenHeader';
 import { SearchInput } from '../../ui/SearchInput';
 import { RowsSkeleton } from '../../ui/Skeleton';
 import { t, tt } from '../../lib/copy';
+import { Avatar } from '../../ui/Avatar';
 
 const STATUS_TONE = {
   active: 'green',
@@ -101,9 +102,12 @@ export default function ClientsPage() {
                 {clients.data.rows.map((client) => (
                   <tr key={client.id} className="border-b border-hairline transition-colors last:border-b-0 hover:bg-white/[0.03]">
                     <td className="px-4 py-3">
-                      <Link to={`/clients/${client.id}`} className="font-medium text-fg hover:text-red">
-                        {client.name}
-                      </Link>
+                      <div className="flex items-center gap-3">
+                        <Avatar name={client.name} src={client.avatarUrl} size={34} />
+                        <Link to={`/clients/${client.id}`} className="font-medium text-fg hover:text-red">
+                          {client.name}
+                        </Link>
+                      </div>
                     </td>
                     <td className="px-4 py-3 text-fg-secondary">{client.coachName ?? <span className="text-fg-dim">{t('بدون مدرب')}</span>}</td>
                     <td className="px-4 py-3">

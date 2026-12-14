@@ -177,7 +177,7 @@ export default function PeoplePage() {
                         <tr className="border-b border-hairline/60 transition-colors last:border-0 hover:bg-white/[0.02]">
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-2.5">
-                              <Avatar name={account.fullName ?? account.email ?? '?'} size={28} />
+                              <Avatar name={account.fullName ?? account.email ?? '?'} src={account.avatarUrl} size={28} />
                               <div className="min-w-0">
                                 <p className="flex items-center gap-2 truncate text-[13px] text-fg">
                                   {account.fullName?.trim() || t('لا يوجد اسم على البروفايل')}
