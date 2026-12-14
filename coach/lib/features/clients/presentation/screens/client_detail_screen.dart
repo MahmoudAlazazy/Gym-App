@@ -322,7 +322,7 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
                     runSpacing: 7,
                     children: [
                       if (AnswerLabels.goal(l, inputs.goal) != null)
-                        _factChip(AnswerLabels.goal(l, inputs.goal)!),
+                        _factChip('${l.goal}: ${AnswerLabels.goal(l, inputs.goal)!}'),
                       if (inputs.weightKg != null)
                         _factChip('${l.weightKg}: ${l.kgUnit('${inputs.weightKg!.round()}')}'),
                       if (inputs.heightCm != null)

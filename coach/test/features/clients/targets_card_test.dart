@@ -37,6 +37,7 @@ void main() {
     expect(find.text('P 150 · C 268 · F 68'), findsOneWidget);
     // The inputs the coach judges the numbers by, not just the numbers.
     expect(find.text('Worked out from'), findsOneWidget);
+    expect(find.text('Goal: Build muscle'), findsOneWidget);
     expect(find.text('Weight: 78 kg'), findsOneWidget);
     expect(find.text('Height: 178 cm'), findsOneWidget);
 
