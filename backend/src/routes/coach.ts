@@ -440,7 +440,8 @@ route({
   auth: 'coach-approved',
   handler: async ({ user }: Ctx) => {
     const items = await q<any>(
-      `select w.*, (select count(*)::int from api.workout_exercises e where e.workout_id = w.id) as exercise_count
+      `select w.*, (select count(*)::int from api.workout_exercises e where e.workout_id = w.id) as exercise_count,
+              (select coalesce(sum(e.sets),0)::int from api.workout_exercises e where e.workout_id = w.id) as total_sets
          from api.workouts w where w.coach_id = $1 order by w.created_at desc`,
       [user!.id],
     );
@@ -660,11 +661,31 @@ route({
   auth: 'coach-approved',
   handler: async ({ user }: Ctx) => {
     const items = await q<any>(
-      `select p.*, u.full_name as client_name from api.training_programs p left join api.users u on u.id = p.client_id
+      `select p.*, u.full_name as client_name,
+              (select count(distinct a.client_id)::int from api.workout_assignments a where a.program_id = p.id) as assigned_clients
+         from api.training_programs p left join api.users u on u.id = p.client_id
         where p.coach_id = $1 order by p.created_at desc`,
       [user!.id],
     );
-    return { items };
+    const days = await q<any>(
+      `select d.program_id, d.week_index, d.day_of_week, d.workout_id, d.label,
+              w.title as workout_title,
+              (select count(*)::int from api.workout_exercises e where e.workout_id = d.workout_id) as exercise_count,
+              (select coalesce(sum(e.sets),0)::int from api.workout_exercises e where e.workout_id = d.workout_id) as total_sets
+         from api.program_days d
+         join api.training_programs p on p.id = d.program_id
+         left join api.workouts w on w.id = d.workout_id
+        where p.coach_id = $1
+        order by d.week_index, d.day_of_week`,
+      [user!.id],
+    );
+    const byProgram = new Map<string, any[]>();
+    for (const day of days) {
+      const list = byProgram.get(day.program_id) ?? [];
+      list.push(day);
+      byProgram.set(day.program_id, list);
+    }
+    return { items: items.map((p: any) => ({ ...p, days: byProgram.get(p.id) ?? [] })) };
   },
 });
 
@@ -689,6 +710,133 @@ route({
       [user!.id, body.client_id ?? null, body.title, body.goal ?? null, body.weeks, body.notes ?? null],
     );
     return { program: row };
+  },
+});
+
+route({
+  method: 'patch',
+  path: '/api/coach/programs/:id',
+  tag: 'Coach',
+  summary: 'Rename a programme, change its length, its goal or its notes',
+  auth: 'coach-approved',
+  body: z.object({
+    title: z.string().trim().min(2).max(120).optional(),
+    weeks: z.coerce.number().int().min(1).max(52).optional(),
+    goal: z.string().trim().max(80).nullable().optional(),
+    notes: z.string().trim().max(2000).nullable().optional(),
+  }),
+  handler: async ({ params, body, user }: Ctx) => {
+    const sets: string[] = [];
+    const values: unknown[] = [params.id, user!.id];
+    if (body.title !== undefined) {
+      values.push(body.title);
+      sets.push(`title = $${values.length}`);
+    }
+    if (body.weeks !== undefined) {
+      values.push(body.weeks);
+      sets.push(`weeks = $${values.length}`);
+    }
+    if (body.goal !== undefined) {
+      values.push(body.goal);
+      sets.push(`goal = $${values.length}`);
+    }
+    if (body.notes !== undefined) {
+      values.push(body.notes);
+      sets.push(`notes = $${values.length}`);
+    }
+    if (!sets.length) throw badRequest('Nothing to change');
+    sets.push('updated_at = now()');
+    const row = await one<any>(
+      `update api.training_programs set ${sets.join(', ')} where id = $1 and coach_id = $2 returning *`,
+      values,
+    );
+    if (!row) throw notFound('No such programme for this coach');
+    return { program: row };
+  },
+});
+
+route({
+  method: 'put',
+  path: '/api/coach/programs/:id/days',
+  tag: 'Coach',
+  summary: 'Write a programme\'s whole day grid',
+  description: 'The grid is replaced, not merged: a day turned back into a rest day has no row afterwards.',
+  auth: 'coach-approved',
+  body: z.object({
+    days: z
+      .array(
+        z.object({
+          week_index: z.coerce.number().int().min(1).max(52),
+          day_of_week: z.coerce.number().int().min(1).max(7),
+          workout_id: uuid.nullable().optional(),
+          label: z.string().trim().max(60).nullable().optional(),
+        }),
+      )
+      .max(400),
+  }),
+  handler: async ({ params, body, user }: Ctx) => {
+    const program = await one<any>(`select id, weeks from api.training_programs where id = $1 and coach_id = $2`, [
+      params.id,
+      user!.id,
+    ]);
+    if (!program) throw notFound('No such programme for this coach');
+    const seen = new Set<string>();
+    for (const day of body.days) {
+      const key = `${day.week_index}-${day.day_of_week}`;
+      if (seen.has(key)) throw badRequest(`Week ${day.week_index} day ${day.day_of_week} appears twice`);
+      seen.add(key);
+      if (day.week_index > program.weeks) {
+        throw badRequest(`Week ${day.week_index} is past the ${program.weeks} weeks of this programme`);
+      }
+      if (!day.workout_id && !day.label?.trim()) {
+        throw badRequest(`Week ${day.week_index} day ${day.day_of_week} has neither a session nor a label; leave rest days out`);
+      }
+    }
+    const grid = body.days as Array<{ week_index: number; day_of_week: number; workout_id?: string | null; label?: string | null }>;
+    const workoutIds = [...new Set(grid.map((d) => d.workout_id).filter((id): id is string => Boolean(id)))];
+    if (workoutIds.length) {
+      const owned = await one<any>(
+        `select count(*)::int as count from api.workouts where coach_id = $1 and id = any($2::uuid[])`,
+        [user!.id, workoutIds],
+      );
+      if (Number(owned?.count ?? 0) !== workoutIds.length) throw badRequest('One of those sessions is not yours');
+    }
+    await q(
+      `with cleared as (delete from api.program_days where program_id = $1)
+       insert into api.program_days (program_id, week_index, day_of_week, workout_id, label)
+       select $1, grid.week_index, grid.day_of_week, grid.workout_id, grid.label
+         from unnest($2::int[], $3::int[], $4::uuid[], $5::text[]) as grid(week_index, day_of_week, workout_id, label)`,
+      [
+        params.id,
+        body.days.map((d: any) => d.week_index),
+        body.days.map((d: any) => d.day_of_week),
+        body.days.map((d: any) => d.workout_id ?? null),
+        body.days.map((d: any) => (d.label?.trim() ? d.label.trim() : null)),
+      ],
+    );
+    const days = await q<any>(
+      `select d.week_index, d.day_of_week, d.workout_id, d.label, w.title as workout_title
+         from api.program_days d left join api.workouts w on w.id = d.workout_id
+        where d.program_id = $1 order by d.week_index, d.day_of_week`,
+      [params.id],
+    );
+    return { days, message: 'Grid saved.' };
+  },
+});
+
+route({
+  method: 'delete',
+  path: '/api/coach/programs/:id',
+  tag: 'Coach',
+  summary: 'Delete a programme and its grid',
+  auth: 'coach-approved',
+  handler: async ({ params, user }: Ctx) => {
+    const row = await one<any>(`delete from api.training_programs where id = $1 and coach_id = $2 returning id`, [
+      params.id,
+      user!.id,
+    ]);
+    if (!row) throw notFound('No such programme for this coach');
+    return { status: 'deleted', id: row.id };
   },
 });
 
