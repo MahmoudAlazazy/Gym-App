@@ -69,7 +69,7 @@ class _ProgramWeekScreenState extends State<ProgramWeekScreen> {
   late int _week = widget.week;
 
   static const _names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  static const _namesAr = ['اثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت', 'أحد'];
+  static const _namesAr = ['اتنين', 'تلات', 'أربع', 'خميس', 'جمعة', 'سبت', 'حد'];
 
   List<String> _dayNames(BuildContext context) =>
       Localizations.localeOf(context).languageCode == 'ar' ? _namesAr : _names;
@@ -94,9 +94,9 @@ class _ProgramWeekScreenState extends State<ProgramWeekScreen> {
                   Expanded(
                     child: Text(
                         widget.programTitle ?? AppLocalizations.of(context).demoProgramTitle,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.title.copyWith(fontSize: 18)),
+                        style: AppTypography.title.copyWith(fontSize: 18, height: 1.05)),
                   ),
                   if (widget.createProgram == null) const DemoBadge(),
                 ],

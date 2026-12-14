@@ -112,7 +112,8 @@ class _TargetsScreenState extends State<TargetsScreen> {
                       children: [
                         _input(AppLocalizations.of(context).targetsWeight,
                             inputs.usedFallbackWeight
-                                ? '${inputs.weightKg.round()} kg (no weight on file, so 75 kg)'
+                                ? AppLocalizations.of(context)
+                                    .targetsWeightFallback(inputs.weightKg.round())
                                 : AppLocalizations.of(context).targetsWeightKg('${inputs.weightKg.round()}')),
                         _input(AppLocalizations.of(context).targetsGoal, _goalLabel(inputs.goal, AppLocalizations.of(context))),
                         _input(AppLocalizations.of(context).targetsTrainingDays,
@@ -121,10 +122,7 @@ class _TargetsScreenState extends State<TargetsScreen> {
                                 : AppLocalizations.of(context).targetsDaysAWeek(inputs.daysPerWeek!)),
                         const SizedBox(height: 6),
                         Text(
-                          'Energy = weight x (30 + 0.9 per training day), then the goal moves it '
-                          '(lose 20% off, get in shape 10% off, build 10% on). Protein is 2.0 g per kg '
-                          'when cutting and 1.8 otherwise, fat is 25% of the calories, carbohydrate is '
-                          'the rest.',
+                          AppLocalizations.of(context).targetsWhyBody,
                           style: AppTypography.subtitle.copyWith(fontSize: 12, height: 1.5),
                         ),
                       ],

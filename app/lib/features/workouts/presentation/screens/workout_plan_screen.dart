@@ -227,13 +227,16 @@ class WorkoutPlanScreen extends StatelessWidget {
         const Icon(Icons.accessibility_new, size: 18, color: Colors.white),
         const SizedBox(width: 12),
         Expanded(
-          child: Text(name.toUpperCase(),
+          child: Text(name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.label.copyWith(
                   fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 0.2)),
         ),
-        Text(sets.toUpperCase(),
+        const SizedBox(width: 10),
+        Text(sets,
+            maxLines: 1,
+            overflow: TextOverflow.clip,
             style: AppTypography.subtitle.copyWith(
                 fontSize: 10.5, letterSpacing: 0.3, color: AppColors.textSecondary)),
       ],

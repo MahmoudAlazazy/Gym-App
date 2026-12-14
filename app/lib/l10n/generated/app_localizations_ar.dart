@@ -72,7 +72,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get exercisesClear => 'مسح';
 
   @override
-  String get exercisesEmpty => 'لا يوجد تمرين مطابق.';
+  String get exercisesEmpty => 'مفيش تمرين مطابق للفلتر ده.';
+
+  @override
+  String get sessionLogEmpty => 'مفيش تمارين في التمرينة دي. المدرب لسه ما ضافهاش.';
+
+  @override
+  String get clientNameFallback => 'عميل من غير اسم';
+
+  @override
+  String get macroProtein => 'بروتين';
+
+  @override
+  String get macroCarb => 'كارب';
+
+  @override
+  String get macroFat => 'دهون';
+
+  @override
+  String get targetsWhyBody => 'السعرات = الوزن × (30 + 0.9 لكل يوم تمرين)، وبعدين الهدف بيحرّكها: التنشيف بينزّل 20%، اللياقة 10%، والتضخيم بيزوّد 10%. البروتين 2 جرام لكل كيلو في التنشيف و1.8 في غير كده، الدهون 25% من السعرات، والكارب الباقي.';
+
+  @override
+  String targetsWeightFallback(int kg) {
+    return '$kg كجم (مفيش وزن مسجل، فحسبناها 75 كجم)';
+  }
 
   @override
   String get exercisesError => 'تعذر تحميل قائمة التمارين.';
@@ -182,7 +205,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notes => 'ملاحظات';
 
   @override
-  String get notesHint => 'غدا بعد التمرين - ٥٥٠ كالوري';
+  String get notesHint => 'غدًا بعد التمرين - 550 كالوري';
 
   @override
   String get sendMealToCoach => 'ابعت الأكلة للمدرب';
@@ -437,7 +460,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get openSource => 'مفتوح المصدر';
 
   @override
-  String get openSourceBody => 'فلاتر والحزم المكتوبة في pubspec.yaml، كل واحدة بترخيصها.';
+  String get openSourceBody => 'فلاتر والحزم اللي التطبيق مستخدمها، كل واحدة بترخيصها.';
 
   @override
   String get formCheckTitle => 'مراجعة الأداء';
@@ -1681,7 +1704,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get checkoutParked => 'التطبيق مبني للدفع عن طريق Paymob، والدفع متوقف دلوقتي. مفيش أي مبلغ بيتحسب ومفيش بيانات كارت بتتاخد هنا.';
+  String get checkoutParked => 'التطبيق مبني للدفع عن طريق فوري، والدفع متوقف دلوقتي. مفيش أي مبلغ بيتحسب ومفيش بيانات كارت بتتاخد هنا.';
 
   @override
   String get checkoutNotConnected => 'الدفع لسه مش متوصل';
@@ -1763,7 +1786,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get creditsIntro => 'فيديوهات التمارين بيرفعها المدربين ومستضافة على التخزين بتاعنا. مفيش أي فيديو تابع لطرف تالت بيتعاد توزيعه في التطبيق.';
 
   @override
-  String get creditsFlutter => 'فلاتر والحزم المكتوبة في pubspec.yaml، كل واحدة بترخيصها.';
+  String get creditsFlutter => 'فلاتر والحزم اللي التطبيق مستخدمها، كل واحدة بترخيصها.';
 
   @override
   String get sessionWord => 'تمرين';

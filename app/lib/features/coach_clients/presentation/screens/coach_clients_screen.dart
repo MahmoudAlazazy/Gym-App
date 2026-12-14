@@ -73,7 +73,7 @@ class _CoachClientsScreenState extends State<CoachClientsScreen> {
                       padding: const EdgeInsets.fromLTRB(12, 18, 12, 20),
                       itemCount: clients.length,
                       separatorBuilder: (context, index) => const SizedBox(height: 10),
-                      itemBuilder: (context, index) => _clientCard(clients[index]),
+                      itemBuilder: (context, index) => _clientCard(context, clients[index]),
                     ),
             ),
           ],
@@ -82,8 +82,8 @@ class _CoachClientsScreenState extends State<CoachClientsScreen> {
     );
   }
 
-  Widget _clientCard(CoachClient client) {
-    final name = client.fullName ?? 'Unnamed client';
+  Widget _clientCard(BuildContext context, CoachClient client) {
+    final name = client.fullName ?? AppLocalizations.of(context).clientNameFallback;
     return GestureDetector(
       onTap: () => widget.onOpen?.call(client),
       child: Container(

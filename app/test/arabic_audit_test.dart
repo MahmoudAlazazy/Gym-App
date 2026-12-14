@@ -27,9 +27,6 @@ const _allowed = <String>[
   'Pro',
   'Elite',
   'Basic',
-  // Product and file names that stay as they are, inside an Arabic sentence.
-  'Paymob',
-  'pubspec.yaml',
 ];
 
 /// Exercise names stay Latin on purpose: a coach and a client in Egypt say

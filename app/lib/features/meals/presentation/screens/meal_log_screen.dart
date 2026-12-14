@@ -131,11 +131,11 @@ class MealLogScreen extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              _macro('P', totals.proteinG, t?.proteinG),
+              _macro(AppLocalizations.of(context).macroProtein, totals.proteinG, t?.proteinG),
               const SizedBox(width: 14),
-              _macro('C', totals.carbG, t?.carbG),
+              _macro(AppLocalizations.of(context).macroCarb, totals.carbG, t?.carbG),
               const SizedBox(width: 14),
-              _macro('F', totals.fatG, t?.fatG),
+              _macro(AppLocalizations.of(context).macroFat, totals.fatG, t?.fatG),
               const Spacer(),
               if (t == null)
                 Text(AppLocalizations.of(context).noTargetYet,
@@ -147,9 +147,9 @@ class MealLogScreen extends StatelessWidget {
     );
   }
 
-  Widget _macro(String letter, double value, double? target) {
+  Widget _macro(String label, double value, double? target) {
     return Text(
-      target == null ? '$letter ${value.round()}' : '$letter ${value.round()}/${target.round()}',
+      target == null ? '$label ${value.round()}' : '$label ${value.round()}/${target.round()}',
       style: AppTypography.caption.copyWith(fontSize: 11.5, color: AppColors.textSecondary),
     );
   }

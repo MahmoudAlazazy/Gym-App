@@ -124,12 +124,23 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
             ),
             const SizedBox(height: 12),
             Expanded(
-              child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                itemCount: _items.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
-                itemBuilder: (context, i) => _card(i),
-              ),
+              child: _items.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(28),
+                        child: Text(
+                          AppLocalizations.of(context).sessionLogEmpty,
+                          textAlign: TextAlign.center,
+                          style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5),
+                        ),
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                      itemCount: _items.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 10),
+                      itemBuilder: (context, i) => _card(i),
+                    ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),

@@ -227,6 +227,48 @@ abstract class AppLocalizations {
   /// **'No exercise matches that.'**
   String get exercisesEmpty;
 
+  /// No description provided for @sessionLogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no exercises in this session yet. Your coach has not added them.'**
+  String get sessionLogEmpty;
+
+  /// No description provided for @clientNameFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed client'**
+  String get clientNameFallback;
+
+  /// No description provided for @macroProtein.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein'**
+  String get macroProtein;
+
+  /// No description provided for @macroCarb.
+  ///
+  /// In en, this message translates to:
+  /// **'Carbs'**
+  String get macroCarb;
+
+  /// No description provided for @macroFat.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat'**
+  String get macroFat;
+
+  /// No description provided for @targetsWhyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy = weight x (30 + 0.9 per training day), then the goal moves it (lose 20% off, get in shape 10% off, build 10% on). Protein is 2.0 g per kg when cutting and 1.8 otherwise, fat is 25% of the calories, carbohydrate is the rest.'**
+  String get targetsWhyBody;
+
+  /// No description provided for @targetsWeightFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'{kg} kg (no weight on file, so 75 kg)'**
+  String targetsWeightFallback(int kg);
+
   /// No description provided for @exercisesError.
   ///
   /// In en, this message translates to:
@@ -3164,7 +3206,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkoutParked.
   ///
   /// In en, this message translates to:
-  /// **'The app is built to take payment through Paymob, and that is parked for now. Nothing is charged and no card details are collected here.'**
+  /// **'The app is built to take payment through Fawry, and that is parked for now. Nothing is charged and no card details are collected here.'**
   String get checkoutParked;
 
   /// No description provided for @checkoutNotConnected.

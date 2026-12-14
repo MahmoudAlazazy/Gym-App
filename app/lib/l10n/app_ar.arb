@@ -21,7 +21,21 @@
   "exercisesEquipment": "الأدوات",
   "exercisesAny": "الكل",
   "exercisesClear": "مسح",
-  "exercisesEmpty": "لا يوجد تمرين مطابق.",
+  "exercisesEmpty": "مفيش تمرين مطابق للفلتر ده.",
+  "sessionLogEmpty": "مفيش تمارين في التمرينة دي. المدرب لسه ما ضافهاش.",
+  "clientNameFallback": "عميل من غير اسم",
+  "macroProtein": "بروتين",
+  "macroCarb": "كارب",
+  "macroFat": "دهون",
+  "targetsWhyBody": "السعرات = الوزن × (30 + 0.9 لكل يوم تمرين)، وبعدين الهدف بيحرّكها: التنشيف بينزّل 20%، اللياقة 10%، والتضخيم بيزوّد 10%. البروتين 2 جرام لكل كيلو في التنشيف و1.8 في غير كده، الدهون 25% من السعرات، والكارب الباقي.",
+  "targetsWeightFallback": "{kg} كجم (مفيش وزن مسجل، فحسبناها 75 كجم)",
+  "@targetsWeightFallback": {
+    "placeholders": {
+      "kg": {
+        "type": "int"
+      }
+    }
+  },
   "exercisesError": "تعذر تحميل قائمة التمارين.",
   "exercisesShown": "{count} ظاهر",
   "@exercisesShown": {
@@ -64,7 +78,7 @@
   "mealType": "نوع الأكلة",
   "retake": "غيّر الصورة",
   "notes": "ملاحظات",
-  "notesHint": "غدا بعد التمرين - ٥٥٠ كالوري",
+  "notesHint": "غدًا بعد التمرين - 550 كالوري",
   "sendMealToCoach": "ابعت الأكلة للمدرب",
   "addPhotoPrompt": "ضيف صورة للأكلة",
   "changePhoto": "غيّر الصورة",
@@ -149,7 +163,7 @@
   "noThirdPartyData": "مفيش بيانات تمارين من طرف تالت متضمنة لحد دلوقتي.",
   "mediaTitle": "الوسائط",
   "openSource": "مفتوح المصدر",
-  "openSourceBody": "فلاتر والحزم المكتوبة في pubspec.yaml، كل واحدة بترخيصها.",
+  "openSourceBody": "فلاتر والحزم اللي التطبيق مستخدمها، كل واحدة بترخيصها.",
   "formCheckTitle": "مراجعة الأداء",
   "exerciseWord": "التمرين",
   "formCheckExerciseHint": "بنش برس بالبار",
@@ -748,7 +762,7 @@
   "checkoutEveryMonths": "كل {months} شهور",
   "checkoutSessions": "الحصص",
   "checkoutSessionsAMonth": "{count} في الشهر",
-  "checkoutParked": "التطبيق مبني للدفع عن طريق Paymob، والدفع متوقف دلوقتي. مفيش أي مبلغ بيتحسب ومفيش بيانات كارت بتتاخد هنا.",
+  "checkoutParked": "التطبيق مبني للدفع عن طريق فوري، والدفع متوقف دلوقتي. مفيش أي مبلغ بيتحسب ومفيش بيانات كارت بتتاخد هنا.",
   "checkoutNotConnected": "الدفع لسه مش متوصل",
   "@checkoutPerMonths": {
     "placeholders": {
@@ -809,7 +823,7 @@
   "demoProgramTitle": "محمود - برنامج 4 أسابيع",
   "clientPlanEmpty": "مدربك لسه مبعملش خطة. هتظهر هنا أول ما يبعتها.",
   "creditsIntro": "فيديوهات التمارين بيرفعها المدربين ومستضافة على التخزين بتاعنا. مفيش أي فيديو تابع لطرف تالت بيتعاد توزيعه في التطبيق.",
-  "creditsFlutter": "فلاتر والحزم المكتوبة في pubspec.yaml، كل واحدة بترخيصها.",
+  "creditsFlutter": "فلاتر والحزم اللي التطبيق مستخدمها، كل واحدة بترخيصها.",
   "sessionWord": "تمرين",
   "notAnswered": "مش متجاوب",
   "goalLoseWeightLower": "خسارة الوزن",

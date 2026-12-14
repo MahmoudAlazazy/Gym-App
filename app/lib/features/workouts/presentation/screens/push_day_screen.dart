@@ -13,11 +13,13 @@ class PushDayScreen extends StatelessWidget {
 
   static const List<String> _muscles = ['صدر', 'أكتاف', 'ترايسبس'];
 
-  static const List<List<String>> _exercises = [
-    ['Bench Press', '4 x 10', 'assets/images/ex1.jpg'],
-    ['Incline Dumbbell Press', '4 x 10', 'assets/images/ex2.jpg'],
-    ['Shoulder Press', '3 x 12', 'assets/images/ex3.jpg'],
-    ['Triceps Pushdown', '4 x 12', 'assets/images/ex4.jpg'],
+  /// Name, sets, reps, demo clip. The sets line is built by the localisation so
+  /// it reads "4 جولات × 10 تكرار" instead of the bidi-mangled "x 10 4".
+  static const List<(String, int, int, String)> _exercises = [
+    ('Bench Press', 4, 10, 'assets/images/ex1.jpg'),
+    ('Incline Dumbbell Press', 4, 10, 'assets/images/ex2.jpg'),
+    ('Shoulder Press', 3, 12, 'assets/images/ex3.jpg'),
+    ('Triceps Pushdown', 4, 12, 'assets/images/ex4.jpg'),
   ];
 
   @override
@@ -81,9 +83,10 @@ class PushDayScreen extends StatelessWidget {
                         children: [
                           for (var i = 0; i < _exercises.length; i++) ...[
                             _row(
-                              title: _exercises[i][0],
-                              meta: _exercises[i][1],
-                              asset: _exercises[i][2],
+                              title: _exercises[i].$1,
+                              meta: AppLocalizations.of(context)
+                                  .setsByReps(_exercises[i].$2, _exercises[i].$3),
+                              asset: _exercises[i].$4,
                             ),
                             if (i != _exercises.length - 1)
                               const Divider(color: AppColors.hairline, height: 1),

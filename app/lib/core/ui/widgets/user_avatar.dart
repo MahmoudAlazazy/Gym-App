@@ -92,14 +92,20 @@ class UserAvatar extends StatelessWidget {
 
   Widget _initials() {
     final initial = initialOf(name);
-    return initial == null
-        ? Icon(Icons.person_outline, size: size * 0.5, color: AppColors.textDim)
-        : Text(
-            initial,
-            style: AppTypography.title.copyWith(
-              fontSize: size * 0.38,
-              color: Colors.white,
-            ),
-          );
+    if (initial == null) {
+      return Icon(Icons.person_outline, size: size * 0.5, color: AppColors.textDim);
+    }
+    // An Arabic initial is drawn by Cairo: the condensed display face has no
+    // Arabic of its own, and its fallback drops the hamza off an أ at small
+    // sizes. A Latin initial keeps the condensed face it was designed for.
+    final arabic = RegExp(r'[\u0600-\u06FF]').hasMatch(initial);
+    return Text(
+      initial,
+      style: AppTypography.title.copyWith(
+        fontFamily: arabic ? 'Cairo' : null,
+        fontSize: size * 0.38,
+        color: Colors.white,
+      ),
+    );
   }
 }

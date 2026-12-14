@@ -75,6 +75,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exercisesEmpty => 'No exercise matches that.';
 
   @override
+  String get sessionLogEmpty => 'There are no exercises in this session yet. Your coach has not added them.';
+
+  @override
+  String get clientNameFallback => 'Unnamed client';
+
+  @override
+  String get macroProtein => 'Protein';
+
+  @override
+  String get macroCarb => 'Carbs';
+
+  @override
+  String get macroFat => 'Fat';
+
+  @override
+  String get targetsWhyBody => 'Energy = weight x (30 + 0.9 per training day), then the goal moves it (lose 20% off, get in shape 10% off, build 10% on). Protein is 2.0 g per kg when cutting and 1.8 otherwise, fat is 25% of the calories, carbohydrate is the rest.';
+
+  @override
+  String targetsWeightFallback(int kg) {
+    return '$kg kg (no weight on file, so 75 kg)';
+  }
+
+  @override
   String get exercisesError => 'Could not load the catalogue.';
 
   @override
@@ -1654,7 +1677,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get checkoutParked => 'The app is built to take payment through Paymob, and that is parked for now. Nothing is charged and no card details are collected here.';
+  String get checkoutParked => 'The app is built to take payment through Fawry, and that is parked for now. Nothing is charged and no card details are collected here.';
 
   @override
   String get checkoutNotConnected => 'Payments are not connected yet';

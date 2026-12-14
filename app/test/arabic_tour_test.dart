@@ -89,8 +89,11 @@ Future<void> _loadFonts() async {
 }
 
 Future<void> _shoot(WidgetTester tester, String name, Widget screen) async {
-  tester.view.physicalSize = const Size(672, 1600);
-  tester.view.devicePixelRatio = 2.0;
+  // 3x device pixel ratio for the same 336x800 logical phone: at deck size a
+  // one-pixel hamza or madda in a 2x capture disappears, so every capture that
+  // can go into the deck is rendered at 3x.
+  tester.view.physicalSize = const Size(1008, 2400);
+  tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(MaterialApp(
     debugShowCheckedModeBanner: false,
@@ -127,7 +130,7 @@ class _Auth implements AuthRepository {
 class _Applications implements CoachApplicationRepository {
   @override
   Future<CoachApplication?> mine() async => const CoachApplication(
-        fullName: 'Ahmed Khaled',
+        fullName: 'أحمد خالد',
         email: 'ahmed@example.com',
         phone: '01023117751',
         country: 'Egypt',
@@ -184,13 +187,13 @@ class _Memberships implements MembershipRepository {
           MembershipPlan(
               id: 'p2', coachId: 'coach-1', name: 'Pro', priceMinor: 129900, intervalMonths: 3),
         ],
-        coachName: 'Ahmed Khaled',
+        coachName: 'أحمد خالد',
         active: ActiveMembership(
           planName: 'Pro',
           priceMinor: 129900,
           intervalMonths: 3,
           status: 'active',
-          coachName: 'Ahmed Khaled',
+          coachName: 'أحمد خالد',
         ),
       );
 
@@ -202,7 +205,7 @@ class _Home implements HomeRepository {
   @override
   Future<HomeOverview> load({required DateTime today}) async => const HomeOverview(
         firstName: 'Mahmoud',
-        coach: CoachSummary(id: 'coach-1', name: 'Ahmed Khaled', headline: 'مدرب قوة'),
+        coach: CoachSummary(id: 'coach-1', name: 'أحمد خالد', headline: 'مدرب قوة'),
         today: TodayWorkout(
           assignmentId: 'a1',
           workoutId: 'w1',
@@ -283,7 +286,7 @@ ProfileController _profile({required bool coach}) => ProfileController(
       loadCurrentUser: LoadCurrentUser(_Auth(AppUser(
         id: coach ? 'coach-1' : 'client-1',
         role: coach ? UserRole.coach : UserRole.client,
-        fullName: coach ? 'Ahmed Khaled' : 'Mahmoud Mohamed',
+        fullName: coach ? 'أحمد خالد' : 'Mahmoud Mohamed',
         phone: '01023117751',
       ))),
       loadMyApplication: LoadMyCoachApplication(_Applications()),

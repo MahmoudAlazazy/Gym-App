@@ -300,7 +300,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                 height: 46,
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () => widget.onDone?.call(_selected),
+                  onPressed: _selected.isEmpty ? null : () => widget.onDone?.call(_selected),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.red,
                     elevation: 0,

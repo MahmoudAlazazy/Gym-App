@@ -22,6 +22,20 @@
   "exercisesAny": "Any",
   "exercisesClear": "Clear",
   "exercisesEmpty": "No exercise matches that.",
+  "sessionLogEmpty": "There are no exercises in this session yet. Your coach has not added them.",
+  "clientNameFallback": "Unnamed client",
+  "macroProtein": "Protein",
+  "macroCarb": "Carbs",
+  "macroFat": "Fat",
+  "targetsWhyBody": "Energy = weight x (30 + 0.9 per training day), then the goal moves it (lose 20% off, get in shape 10% off, build 10% on). Protein is 2.0 g per kg when cutting and 1.8 otherwise, fat is 25% of the calories, carbohydrate is the rest.",
+  "targetsWeightFallback": "{kg} kg (no weight on file, so 75 kg)",
+  "@targetsWeightFallback": {
+    "placeholders": {
+      "kg": {
+        "type": "int"
+      }
+    }
+  },
   "exercisesError": "Could not load the catalogue.",
   "exercisesShown": "{count} shown",
   "@exercisesShown": {
@@ -762,7 +776,7 @@
   "checkoutEveryMonths": "Every {months} months",
   "checkoutSessions": "Sessions",
   "checkoutSessionsAMonth": "{count} a month",
-  "checkoutParked": "The app is built to take payment through Paymob, and that is parked for now. Nothing is charged and no card details are collected here.",
+  "checkoutParked": "The app is built to take payment through Fawry, and that is parked for now. Nothing is charged and no card details are collected here.",
   "checkoutNotConnected": "Payments are not connected yet",
   "@checkoutPerMonths": {
     "placeholders": {
