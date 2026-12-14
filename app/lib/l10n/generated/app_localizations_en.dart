@@ -1231,16 +1231,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get onboardingTitleTwoA => 'RUN TOWARDS A';
+
+  @override
+  String get onboardingTitleTwoB => 'HEALTHIER';
+
+  @override
+  String get onboardingTitleTwoC => 'YOU';
+
+  @override
   String get onboardingTitleOne => 'PICK YOUR';
 
   @override
   String get onboardingBodyOne => 'Real coaches, real plans,\nreal progress';
 
   @override
-  String get onboardingTitleTwo => 'TRAIN WITH A PLAN';
-
-  @override
-  String get onboardingBodyTwo => 'Your coach writes the week,\nyou log every set';
+  String get onboardingBodyTwo => 'Every run, every set, tracked as you go.';
 
   @override
   String get onboardingTitleThree => 'WATCH IT WORK';

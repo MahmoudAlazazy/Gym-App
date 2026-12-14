@@ -54,11 +54,8 @@ void main() {
 
   test('the dot count equals the slide count', () {
     expect(OnboardingScreen.slides.length, 3);
-    final titles = OnboardingScreen.slides.map((s) => s.$2).toSet();
-    final images = OnboardingScreen.slides.map((s) => s.$1).toSet();
-    // Every slide has its own copy and its own artwork.
-    expect(titles.length, 3);
-    expect(images.length, 3);
+    // Every slide has its own artwork.
+    expect(OnboardingScreen.slides.toSet().length, 3);
   });
 
   test('a Latin string lays out left to right inside an Arabic app', () {
@@ -96,7 +93,7 @@ void main() {
         // precaching only the first page's images would capture black frames.
         await tester.runAsync(() async {
           final context = tester.element(find.byType(OnboardingScreen));
-          for (final (asset, _, _) in OnboardingScreen.slides) {
+          for (final asset in OnboardingScreen.slides) {
             await precacheImage(AssetImage(asset), context);
           }
         });

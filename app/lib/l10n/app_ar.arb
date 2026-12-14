@@ -568,10 +568,12 @@
       }
     }
   },
+  "onboardingTitleTwoA": "اركض نحو",
+  "onboardingTitleTwoB": "نسخة أصح",
+  "onboardingTitleTwoC": "منك",
   "onboardingTitleOne": "اختار",
   "onboardingBodyOne": "مدربين حقيقيين وخطط مخصوصة،\nوتقدّم تشوفه",
-  "onboardingTitleTwo": "اتمرن بخطة",
-  "onboardingBodyTwo": "مدربك بيكتب الأسبوع،\nوإنت بتسجّل كل سِت",
+  "onboardingBodyTwo": "كل جولة وكل تكرار متسجلين أول بأول.",
   "onboardingTitleThree": "شوف الفرق",
   "onboardingBodyThree": "صور وفيديوهات وأرقام،\nفي مكان واحد",
   "onboardingFinish": "يلا نبدأ",

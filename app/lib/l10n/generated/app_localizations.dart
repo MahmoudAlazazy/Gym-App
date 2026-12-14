@@ -2435,6 +2435,24 @@ abstract class AppLocalizations {
   /// **'{price} / month'**
   String pricePerMonth(String price);
 
+  /// No description provided for @onboardingTitleTwoA.
+  ///
+  /// In en, this message translates to:
+  /// **'RUN TOWARDS A'**
+  String get onboardingTitleTwoA;
+
+  /// No description provided for @onboardingTitleTwoB.
+  ///
+  /// In en, this message translates to:
+  /// **'HEALTHIER'**
+  String get onboardingTitleTwoB;
+
+  /// No description provided for @onboardingTitleTwoC.
+  ///
+  /// In en, this message translates to:
+  /// **'YOU'**
+  String get onboardingTitleTwoC;
+
   /// No description provided for @onboardingTitleOne.
   ///
   /// In en, this message translates to:
@@ -2447,16 +2465,10 @@ abstract class AppLocalizations {
   /// **'Real coaches, real plans,\nreal progress'**
   String get onboardingBodyOne;
 
-  /// No description provided for @onboardingTitleTwo.
-  ///
-  /// In en, this message translates to:
-  /// **'TRAIN WITH A PLAN'**
-  String get onboardingTitleTwo;
-
   /// No description provided for @onboardingBodyTwo.
   ///
   /// In en, this message translates to:
-  /// **'Your coach writes the week,\nyou log every set'**
+  /// **'Every run, every set, tracked as you go.'**
   String get onboardingBodyTwo;
 
   /// No description provided for @onboardingTitleThree.

@@ -582,10 +582,12 @@
       }
     }
   },
+  "onboardingTitleTwoA": "RUN TOWARDS A",
+  "onboardingTitleTwoB": "HEALTHIER",
+  "onboardingTitleTwoC": "YOU",
   "onboardingTitleOne": "PICK YOUR",
   "onboardingBodyOne": "Real coaches, real plans,\nreal progress",
-  "onboardingTitleTwo": "TRAIN WITH A PLAN",
-  "onboardingBodyTwo": "Your coach writes the week,\nyou log every set",
+  "onboardingBodyTwo": "Every run, every set, tracked as you go.",
   "onboardingTitleThree": "WATCH IT WORK",
   "onboardingBodyThree": "Photos, videos and numbers,\nin one place",
   "onboardingFinish": "GET STARTED",

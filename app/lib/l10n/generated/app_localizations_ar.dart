@@ -1231,16 +1231,22 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get onboardingTitleTwoA => 'اركض نحو';
+
+  @override
+  String get onboardingTitleTwoB => 'نسخة أصح';
+
+  @override
+  String get onboardingTitleTwoC => 'منك';
+
+  @override
   String get onboardingTitleOne => 'اختار';
 
   @override
   String get onboardingBodyOne => 'مدربين حقيقيين وخطط مخصوصة،\nوتقدّم تشوفه';
 
   @override
-  String get onboardingTitleTwo => 'اتمرن بخطة';
-
-  @override
-  String get onboardingBodyTwo => 'مدربك بيكتب الأسبوع،\nوإنت بتسجّل كل سِت';
+  String get onboardingBodyTwo => 'كل جولة وكل تكرار متسجلين أول بأول.';
 
   @override
   String get onboardingTitleThree => 'شوف الفرق';

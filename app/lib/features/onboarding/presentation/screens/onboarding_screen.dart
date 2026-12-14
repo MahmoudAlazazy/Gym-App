@@ -1,11 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:gym_app/l10n/generated/app_localizations.dart';
+import 'package:gym_app/l10n/generated/app_localizations_en.dart';
 
 import '../../../../core/ui/navigation/app_routes.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
 import '../../../../core/ui/widgets/script_text.dart';
+
+/// One line of a slide's headline. The accent line is the red one and is set
+/// larger than the lines around it.
+class _Headline {
+  const _Headline(this.text, {this.accent = false});
+
+  final String text;
+  final bool accent;
+}
 
 /// The walkthrough: three slides, each with its own artwork and its own two
 /// lines, and one dot per slide.
@@ -19,12 +28,12 @@ class OnboardingScreen extends StatefulWidget {
 
   final VoidCallback? onSkip;
 
-  /// One entry per slide: artwork, the first headline line, and an optional
-  /// second line that is drawn in red under it. Images are the owner's artwork.
-  static const slides = <(String, String, String?)>[
-    ('assets/images/onboard_hero.jpg', 'onboardingTitleOne', 'slideOneTitleAccent'),
-    ('assets/images/hero_workout_plan.jpg', 'slideTwoTitle', null),
-    ('assets/images/formcheck.jpg', 'slideThreeTitle', null),
+  /// One entry per slide: the artwork, and nothing else. The headline for each
+  /// slide is built from copy in [_headlines].
+  static const slides = <String>[
+    'assets/images/onboard_hero.jpg',
+    'assets/images/onboard_run.jpg',
+    'assets/images/formcheck.jpg',
   ];
 
   @override
@@ -52,9 +61,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
+    // The walkthrough is English only, start to finish, whatever language the
+    // app is running: it is his artwork and his copy, and it is laid out left
+    // to right even in the Arabic build.
+    final l = AppLocalizationsEn();
     final bottomInset = MediaQuery.of(context).padding.bottom;
-    return Scaffold(
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
         fit: StackFit.expand,
@@ -66,7 +80,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             itemBuilder: (context, i) => _slide(i, l),
           ),
           Positioned(
-            top: 8 + MediaQuery.of(context).padding.top,
+            top: 22 + MediaQuery.of(context).padding.top,
             right: 22,
             child: GestureDetector(
               onTap: widget.onSkip ??
@@ -113,23 +127,30 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
         ],
       ),
+      ),
     );
   }
 
-  Widget _slide(int i, AppLocalizations l) {
-    final (image, _, accentKey) = OnboardingScreen.slides[i];
-    final copy = [
-      (l.onboardingTitleOne, l.onboardingBodyOne),
-      (l.onboardingTitleTwo, l.onboardingBodyTwo),
-      (l.onboardingTitleThree, l.onboardingBodyThree),
-    ][i];
-    final accent = accentKey == null
-        ? null
-        : [l.slideOneTitleAccent, null, null][i];
+  /// The headline for a slide: one entry per line, and the line marked accent
+  /// is the red one, set larger than the others.
+  List<_Headline> _headlines(int i, AppLocalizationsEn l) => [
+        [_Headline(l.onboardingTitleOne), _Headline(l.slideOneTitleAccent, accent: true)],
+        [
+          _Headline(l.onboardingTitleTwoA),
+          _Headline(l.onboardingTitleTwoB, accent: true),
+          _Headline(l.onboardingTitleTwoC),
+        ],
+        [_Headline(l.onboardingTitleThree)],
+      ][i];
+
+  Widget _slide(int i, AppLocalizationsEn l) {
+    final lines = _headlines(i, l);
+    final body = [l.onboardingBodyOne, l.onboardingBodyTwo, l.onboardingBodyThree][i];
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(image, fit: BoxFit.cover, alignment: const Alignment(0, -0.25)),
+        Image.asset(OnboardingScreen.slides[i],
+            fit: BoxFit.cover, alignment: const Alignment(0, -0.25)),
         const DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -154,66 +175,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // The headline is the reference's two-line shape: the first line
-              // white, the second red, both in the heavy italic display face.
-              if (accent == null)
-                ScriptText(copy.$1,
-                    style: AppTypography.heroTitle.copyWith(color: Colors.white))
-              else if (ScriptText.isArabic(copy.$1) ||
-                  ScriptText.isArabic(accent))
-                // Arabic does not share the Latin display face's leading: the
-                // fallback face has taller ascenders and deeper descenders, so
-                // it gets its own size and line height and a gap between the
-                // lines. Both lines are stretched to one box so their right
-                // edges sit on the same margin.
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(copy.$1,
-                        textAlign: TextAlign.start,
-                        style: AppTypography.heroTitle.copyWith(
-                            fontSize: 56, height: 1.0)),
-                    const SizedBox(height: 13),
-                    // The fallback face gives ر and ك different side bearings,
-                    // so equal boxes leave the ink 10px apart. The nudge puts
-                    // both right edges on the same margin.
-                    Transform.translate(
-                      offset: const Offset(5, 0),
-                      child: Text(accent,
-                          textAlign: TextAlign.start,
-                          style: AppTypography.heroTitle.copyWith(
-                              fontSize: 56,
-                              height: 1.0,
-                              color: AppColors.red)),
-                    ),
-                  ],
-                )
-              else
-                // One paragraph with a red second line, so both lines share the
-                // display face's leading instead of stacking two text blocks.
-                Text.rich(
-                  TextSpan(children: [
-                    TextSpan(
-                        text: copy.$1,
-                        style: const TextStyle(color: Colors.white)),
-                    const TextSpan(
-                        text: '\n',
-                        style: TextStyle(color: Colors.white)),
-                    TextSpan(
-                        text: accent, style: const TextStyle(color: AppColors.red)),
-                  ]),
-                  style: AppTypography.heroTitle,
-                ),
+              _headlineBlock(lines, slant: i == 1),
               // The display face's descenders reach below its line box, so the
-              // two-line headline needs more room before the red rule than the
-              // one-line slides do.
-              SizedBox(height: accent == null ? 14 : 26),
+              // headline needs room before the red rule, more so when the block
+              // is slanted.
+              SizedBox(height: lines.length == 1 ? 14 : (i == 1 ? 34 : 26)),
               Container(width: 62, height: 3, color: AppColors.red),
               const SizedBox(height: 16),
               SizedBox(
                 width: 250,
                 child: ScriptText(
-                  copy.$2,
+                  body,
                   style: AppTypography.subtitle.copyWith(
                     fontSize: 16.5,
                     height: 1.55,
@@ -227,6 +199,34 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       ],
     );
   }
+
+  /// The headline block: the display face on its own tight leading, one line
+  /// per entry, the accent line red and set larger.
+  Widget _headlineBlock(List<_Headline> lines, {required bool slant}) {
+    final block = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < lines.length; i++) ...[
+          if (i > 0) SizedBox(height: slant ? 8 : 0),
+          _headlineLine(lines[i], lines[i].accent ? 58 : 46, slant),
+        ],
+      ],
+    );
+    if (!slant) return block;
+    // The reference slants the block with the photo, so the lines follow the
+    // treadmill's line instead of sitting flat.
+    return Transform.rotate(angle: -0.045, child: block);
+  }
+
+  Widget _headlineLine(_Headline line, double size, bool slant) => Text(
+        line.text,
+        textAlign: TextAlign.start,
+        style: AppTypography.heroTitle.copyWith(
+          fontSize: size,
+          height: slant ? 0.92 : 0.90,
+          color: line.accent ? AppColors.red : Colors.white,
+        ),
+      );
 
   Widget _dot(bool active) => AnimatedContainer(
         duration: const Duration(milliseconds: 180),
