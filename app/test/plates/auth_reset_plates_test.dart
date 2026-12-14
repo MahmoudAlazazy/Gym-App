@@ -31,6 +31,9 @@ const _client = AppUser(id: 'u1', role: UserRole.client, fullName: 'Mahmoud');
 /// Behaves the way the server does: it mails a code, the right code sets the
 /// password, a wrong or expired one is refused with the server's own sentence.
 class _Server implements AuthRepository {
+  _Server({this.mailFails = false});
+
+  final bool mailFails;
   static const expectedCode = '123456';
 
   @override
@@ -55,7 +58,13 @@ class _Server implements AuthRepository {
   Future<void> resendVerification({required String email}) async {}
 
   @override
-  Future<void> forgotPassword({required String email}) async {}
+  Future<void> forgotPassword({required String email}) async {
+    if (mailFails) {
+      throw const AppException(
+          'The reset email could not be sent right now. Try again in a few minutes.',
+          code: 'email_delivery_failed');
+    }
+  }
 
   @override
   Future<void> resetPassword({
@@ -73,8 +82,8 @@ class _Server implements AuthRepository {
   Future<void> signOut() async {}
 }
 
-AuthController _controller() {
-  final server = _Server();
+AuthController _controller({bool mailFails = false}) {
+  final server = _Server(mailFails: mailFails);
   return AuthController(
     signIn: SignIn(server),
     signUp: SignUp(server),
@@ -188,8 +197,8 @@ void main() {
   testWidgets('plate 03 - reset, code and new password filled', (tester) async {
     await pumpScreen(tester, ResetPasswordScreen(controller: _controller()));
     await reachCodeStep(tester);
-    await tester.enterText(find.byType(TextField).at(1), '123456');
-    await tester.enterText(find.byType(TextField).at(2), 'Str0ngPassw0rd');
+    await tester.enterText(find.byType(TextField).at(0), '123456');
+    await tester.enterText(find.byType(TextField).at(1), 'Str0ngPassw0rd');
     await tester.pumpAndSettle();
     await shoot(tester, 'reset-03-filled');
   });
@@ -197,8 +206,8 @@ void main() {
   testWidgets('plate 04 - wrong or expired code', (tester) async {
     await pumpScreen(tester, ResetPasswordScreen(controller: _controller()));
     await reachCodeStep(tester);
-    await tester.enterText(find.byType(TextField).at(1), '000000');
-    await tester.enterText(find.byType(TextField).at(2), 'Str0ngPassw0rd');
+    await tester.enterText(find.byType(TextField).at(0), '000000');
+    await tester.enterText(find.byType(TextField).at(1), 'Str0ngPassw0rd');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save and sign in'));
     await tester.pumpAndSettle();
@@ -216,8 +225,8 @@ void main() {
       ),
     );
     await reachCodeStep(tester);
-    await tester.enterText(find.byType(TextField).at(1), '123456');
-    await tester.enterText(find.byType(TextField).at(2), 'Str0ngPassw0rd');
+    await tester.enterText(find.byType(TextField).at(0), '123456');
+    await tester.enterText(find.byType(TextField).at(1), 'Str0ngPassw0rd');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save and sign in'));
     await tester.pump();
@@ -254,5 +263,14 @@ void main() {
   testWidgets('plate 10 - register, reached from sign-in', (tester) async {
     await pumpScreen(tester, RegisterScreen(controller: _controller()));
     await shoot(tester, 'reset-10-register');
+  });
+
+  testWidgets('plate 11 - the reset email could not be sent', (tester) async {
+    await pumpScreen(tester, ResetPasswordScreen(controller: _controller(mailFails: true)));
+    await tester.enterText(find.byType(TextField).first, 'mahmoud@fitclub.app');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Send the code'));
+    await tester.pumpAndSettle();
+    await shoot(tester, 'reset-11-mail-failed');
   });
 }
