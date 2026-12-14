@@ -21,6 +21,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/material_icon_font.dart';
+
 import 'fixtures/seeded_backend.dart';
 
 /// The six captures the deck uses, rendered from the real widgets at the same
@@ -62,11 +64,8 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-800-italic.ttf',
   ]);
 
-  final iconFile = File(
-    '${Platform.environment['HOME']}/sdk/flutter/bin/cache/artifacts/material_fonts/'
-    'MaterialIcons-Regular.otf',
-  );
-  if (iconFile.existsSync()) {
+  final iconFile = materialIconFont();
+  if (iconFile != null) {
     final bytes = await iconFile.readAsBytes();
     final loader = FontLoader('MaterialIcons')
       ..addFont(Future.value(ByteData.view(bytes.buffer)));

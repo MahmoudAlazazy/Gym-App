@@ -26,6 +26,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/material_icon_font.dart';
+
 /// Design regression tests.
 ///
 /// Every screen is rendered from the real widget tree at 672 x 1456 (a 336 x
@@ -60,11 +62,8 @@ Future<void> _loadFonts() async {
   ]);
 
   // Icons render as empty boxes in a widget test unless their font is loaded.
-  final iconFile = File(
-    '${Platform.environment['HOME']}/sdk/flutter/bin/cache/artifacts/material_fonts/'
-    'MaterialIcons-Regular.otf',
-  );
-  if (iconFile.existsSync()) {
+  final iconFile = materialIconFont();
+  if (iconFile != null) {
     final bytes = await iconFile.readAsBytes();
     final loader = FontLoader('MaterialIcons')
       ..addFont(Future.value(ByteData.view(bytes.buffer)));
