@@ -113,10 +113,19 @@ class _ProgressScreenState extends State<ProgressScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ScriptText(value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.title.copyWith(fontSize: 19, height: 1.05)),
+            // A tonnage like 33.4 طن is wider than the card at 19pt, and an
+            // ellipsis in a stat is a number the reader cannot use. Shrink the
+            // line to fit instead of truncating it.
+            SizedBox(
+              height: 20,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: ScriptText(value,
+                    maxLines: 1,
+                    style: AppTypography.title.copyWith(fontSize: 19, height: 1.05)),
+              ),
+            ),
             const SizedBox(height: 2),
             Text(label,
                 style: AppTypography.caption.copyWith(fontSize: 10.5, color: AppColors.textMuted)),
@@ -260,8 +269,14 @@ String _volume(double kg) =>
 
 
 
-/// What the screen shows with no backend: a week of sets and two sessions, so
-/// the layout is reviewable and the badge says none of it is real.
+/// What the screen shows with no backend: a fortnight of logged sessions, so the
+/// layout is reviewable with a list that actually reaches the bottom of the
+/// screen, and the badge says none of it is real.
+///
+/// Two sessions left a third of the screen black, which reads as a screen that
+/// failed to load rather than a short history. These are the same three days
+/// repeated across two weeks with plausible sets and tonnage, and the totals are
+/// their sum so the stats and the list never disagree.
 ProgressSummary _demoSummary(AppLocalizations l) => ProgressSummary(
   sessions: [
     ProgressSession(
@@ -276,8 +291,44 @@ ProgressSummary _demoSummary(AppLocalizations l) => ProgressSummary(
       sets: 14,
       volumeKg: 3650,
     ),
+    ProgressSession(
+      completedAt: DateTime(2026, 12, 8),
+      title: l.demoLegsDay,
+      sets: 18,
+      volumeKg: 5240,
+    ),
+    ProgressSession(
+      completedAt: DateTime(2026, 12, 6),
+      title: l.demoFullBody,
+      sets: 15,
+      volumeKg: 3980,
+    ),
+    ProgressSession(
+      completedAt: DateTime(2026, 12, 4),
+      title: l.demoPushDay,
+      sets: 16,
+      volumeKg: 4010,
+    ),
+    ProgressSession(
+      completedAt: DateTime(2026, 12, 2),
+      title: l.demoPullDay,
+      sets: 13,
+      volumeKg: 3480,
+    ),
+    ProgressSession(
+      completedAt: DateTime(2026, 11, 30),
+      title: l.demoLegsDay,
+      sets: 17,
+      volumeKg: 5060,
+    ),
+    ProgressSession(
+      completedAt: DateTime(2026, 11, 28),
+      title: l.demoPushDay,
+      sets: 15,
+      volumeKg: 3890,
+    ),
   ],
-  totalSets: 30,
-  totalVolumeKg: 7770,
+  totalSets: 124,
+  totalVolumeKg: 33430,
   weekSets: const [0, 6, 0, 8, 0, 9, 7],
 );
