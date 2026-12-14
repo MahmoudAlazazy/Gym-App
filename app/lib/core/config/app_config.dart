@@ -23,7 +23,9 @@ abstract final class AppConfig {
 
   static const String brandLineOne = 'FIT';
   static const String brandLineTwo = 'CLUB';
-  static const String brandTagline = 'Train with a real coach';
+  /// The line under the wordmark. Arabic in the Arabic build; the wordmark
+  /// itself stays Latin.
+  static const String brandTagline = 'اتمرن مع مدرب حقيقي';
 
   static bool get hasUrl => supabaseUrl.trim().isNotEmpty;
   static bool get hasAnonKey => supabaseAnonKey.trim().isNotEmpty;

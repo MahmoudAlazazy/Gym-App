@@ -138,7 +138,7 @@
   "lastSession": "آخر تمرينة",
   "assignProgram": "حدد برنامج",
   "myClients": "عملائي",
-  "thisWeek": "الأسبوع ده",
+  "thisWeek": "التزام الأسبوع ده",
   "years": "سنين",
   "clients": "عميل",
   "about": "عنه",
@@ -245,7 +245,7 @@
       }
     }
   },
-  "weekShort": "أسبوع {week}/{total}",
+  "weekShort": "الأسبوع {week}/{total}",
   "@weekShort": {
     "placeholders": {
       "week": {

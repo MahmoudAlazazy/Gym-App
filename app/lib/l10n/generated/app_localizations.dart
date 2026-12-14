@@ -884,7 +884,7 @@ abstract class AppLocalizations {
   /// No description provided for @thisWeek.
   ///
   /// In en, this message translates to:
-  /// **'this week'**
+  /// **'Commitment this week'**
   String get thisWeek;
 
   /// No description provided for @years.
@@ -1358,7 +1358,7 @@ abstract class AppLocalizations {
   /// No description provided for @weekShort.
   ///
   /// In en, this message translates to:
-  /// **'wk {week}/{total}'**
+  /// **'Week {week}/{total}'**
   String weekShort(int week, Object total);
 
   /// No description provided for @sentToCoach.

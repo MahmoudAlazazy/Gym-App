@@ -138,7 +138,7 @@
   "lastSession": "LAST SESSION",
   "assignProgram": "Assign a program",
   "myClients": "MY CLIENTS",
-  "thisWeek": "this week",
+  "thisWeek": "Commitment this week",
   "years": "Years",
   "clients": "Clients",
   "about": "About",
@@ -245,7 +245,7 @@
       }
     }
   },
-  "weekShort": "wk {week}/{total}",
+  "weekShort": "Week {week}/{total}",
   "@weekShort": {
     "placeholders": {
       "week": {

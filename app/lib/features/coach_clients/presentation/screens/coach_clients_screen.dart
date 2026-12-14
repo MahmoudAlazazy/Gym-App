@@ -101,8 +101,11 @@ class _CoachClientsScreenState extends State<CoachClientsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // The client's name is the one thing that must never be cut:
+                  // it gets two lines before an ellipsis, and the plan title
+                  // under it gives way first.
                   Text(name,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.title.copyWith(fontSize: 15.5)),
                   const SizedBox(height: 3),
@@ -122,11 +125,15 @@ class _CoachClientsScreenState extends State<CoachClientsScreen> {
                 ScriptText(
                   '${client.sessionsThisWeek}',
                     style: AppTypography.title.copyWith(fontSize: 16, color: AppColors.red)),
-                Text(AppLocalizations.of(context).thisWeek,
+                // ScriptText isolates the Arabic run, so a small caption keeps
+                // its letters joined and the 3/8 cannot reorder.
+                ScriptText(AppLocalizations.of(context).thisWeek,
                     style: AppTypography.caption.copyWith(fontSize: 10)),
                 if (client.programWeek != null && client.programWeeks != null) ...[
                   const SizedBox(height: 3),
-                  Text(AppLocalizations.of(context).weekShort(client.programWeek!, client.programWeeks!),
+                  ScriptText(
+                      AppLocalizations.of(context)
+                          .weekShort(client.programWeek!, client.programWeeks!),
                       style: AppTypography.caption.copyWith(fontSize: 10)),
                 ],
               ],

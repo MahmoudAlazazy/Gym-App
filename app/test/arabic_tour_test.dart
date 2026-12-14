@@ -147,9 +147,9 @@ class _Directory implements CoachDirectoryRepository {
       const [
         Coach(
           id: 'coach-1',
-          headline: 'Strength and conditioning',
+          headline: 'قوة وتجهيز بدني',
           displayName: 'Ahmed Khaled',
-          specialty: 'Strength',
+          specialty: 'قوة',
           yearsExperience: 8,
           rating: 4.9,
           reviewsCount: 42,
@@ -157,9 +157,9 @@ class _Directory implements CoachDirectoryRepository {
         ),
         Coach(
           id: 'coach-2',
-          headline: 'Fat loss',
+          headline: 'خسارة دهون',
           displayName: 'Sara Ali',
-          specialty: 'Fat Loss',
+          specialty: 'خسارة دهون',
           yearsExperience: 5,
           rating: 4.7,
           reviewsCount: 18,
@@ -202,11 +202,11 @@ class _Home implements HomeRepository {
   @override
   Future<HomeOverview> load({required DateTime today}) async => const HomeOverview(
         firstName: 'Mahmoud',
-        coach: CoachSummary(id: 'coach-1', name: 'Ahmed Khaled', headline: 'Strength Coach'),
+        coach: CoachSummary(id: 'coach-1', name: 'Ahmed Khaled', headline: 'مدرب قوة'),
         today: TodayWorkout(
           assignmentId: 'a1',
           workoutId: 'w1',
-          title: 'Push Day',
+          title: 'يوم دفع',
           durationMinutes: 45,
           exerciseCount: 4,
         ),
@@ -222,8 +222,8 @@ class _Home implements HomeRepository {
 class _Clients implements CoachClientsRepository {
   @override
   Future<List<CoachClient>> myClients() async => const [
-        CoachClient(id: 'c1', fullName: 'Mahmoud Mohamed', programTitle: 'Push Pull Legs', programWeek: 3, programWeeks: 8),
-        CoachClient(id: 'c2', fullName: 'Sara Ali', programTitle: 'Fat Loss', programWeek: 1, programWeeks: 6),
+        CoachClient(id: 'c1', fullName: 'Mahmoud Mohamed', programTitle: 'دفع وسحب وأرجل', programWeek: 3, programWeeks: 8),
+        CoachClient(id: 'c2', fullName: 'Sara Ali', programTitle: 'خسارة دهون', programWeek: 1, programWeeks: 6),
       ];
 
   @override

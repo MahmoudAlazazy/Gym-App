@@ -402,7 +402,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get myClients => 'عملائي';
 
   @override
-  String get thisWeek => 'الأسبوع ده';
+  String get thisWeek => 'التزام الأسبوع ده';
 
   @override
   String get years => 'سنين';
@@ -648,7 +648,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String weekShort(int week, Object total) {
-    return 'أسبوع $week/$total';
+    return 'الأسبوع $week/$total';
   }
 
   @override
