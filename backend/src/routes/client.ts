@@ -373,21 +373,54 @@ route({
   method: 'get',
   path: '/api/client/program',
   tag: 'Client',
-  summary: 'My active training programme with its week days',
+  summary: 'The programme I was sent: current week, coach name, and that week\'s days with their assignment status',
   auth: 'client',
   handler: async ({ user }: Ctx) => {
-    const program = await one<any>(
-      `select * from api.training_programs where client_id = $1 and is_active order by created_at desc limit 1`,
+    // Shaped for the plan screen: the programme the client was actually sent,
+    // which week of it he is in today, the coach's name, and that week's days
+    // with their assignment status. The app no longer has to work the week out
+    // from a sent_at it cannot see.
+    const assignment = await one<any>(
+      `select program_id, sent_at, created_at from api.workout_assignments
+        where client_id = $1 and program_id is not null order by created_at desc limit 1`,
       [user!.id],
     );
-    if (!program) return { program: null, days: [] };
-    const days = await q<any>(
-      `select d.*, w.title as workout_title, w.level, w.duration_minutes
-         from api.program_days d left join api.workouts w on w.id = d.workout_id
-        where d.program_id = $1 order by d.week_index, d.day_of_week`,
-      [program.id],
+    if (!assignment) return { program: null, week_index: null, days: [] };
+
+    const program = await one<any>(
+      `select p.id, p.title, p.weeks, p.coach_id, u.full_name as coach_name
+         from api.training_programs p left join api.users u on u.id = p.coach_id
+        where p.id = $1`,
+      [assignment.program_id],
     );
-    return { program, days };
+    if (!program) return { program: null, week_index: null, days: [] };
+
+    const weeks = Number(program.weeks ?? 4) || 4;
+    const sentAt = new Date(assignment.sent_at ?? assignment.created_at).getTime();
+    const elapsedDays = Math.floor((Date.now() - sentAt) / 86_400_000);
+    const weekIndex = Math.min(weeks, Math.max(1, Math.floor(elapsedDays / 7) + 1));
+
+    const days = await q<any>(
+      `select d.id, d.day_of_week, d.label, d.workout_id,
+              w.title as workout_title, w.level, w.duration_minutes,
+              (select count(*)::int from api.workout_exercises we where we.workout_id = d.workout_id) as exercise_count,
+              a.id as assignment_id, a.status as assignment_status, a.scheduled_for
+         from api.program_days d
+         left join api.workouts w on w.id = d.workout_id
+         left join api.workout_assignments a
+                on a.client_id = $1 and a.workout_id = d.workout_id
+               and a.scheduled_for >= date_trunc('week', current_date)::date
+               and a.scheduled_for < date_trunc('week', current_date)::date + 7
+        where d.program_id = $2 and d.week_index = $3
+        order by d.day_of_week`,
+      [user!.id, program.id, weekIndex],
+    );
+
+    return {
+      program: { id: program.id, title: program.title, weeks, coach_name: program.coach_name ?? null },
+      week_index: weekIndex,
+      days,
+    };
   },
 });
 
