@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -14,6 +13,7 @@ import 'package:gym_app/features/auth/presentation/screens/auth_screen.dart';
 import 'package:gym_app/features/auth/presentation/screens/choose_account_type_screen.dart';
 import 'package:gym_app/features/auth/presentation/screens/register_screen.dart';
 import 'package:gym_app/features/auth/presentation/screens/sign_in_screen.dart';
+import 'package:gym_app/features/chat/presentation/screens/chat_screen.dart';
 import 'package:gym_app/features/coach_clients/domain/entities/coach_client.dart';
 import 'package:gym_app/features/coach_clients/domain/repositories/coach_clients_repository.dart';
 import 'package:gym_app/features/coach_clients/domain/usecases/load_my_clients.dart';
@@ -29,7 +29,6 @@ import 'package:gym_app/features/coaches/domain/usecases/load_coaches.dart';
 import 'package:gym_app/features/coaches/presentation/coaches_controller.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coach_profile_screen.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coaches_screen.dart';
-import 'package:gym_app/features/chat/presentation/screens/chat_screen.dart';
 import 'package:gym_app/features/form_check/presentation/screens/form_check_screen.dart';
 import 'package:gym_app/features/home/domain/entities/home_overview.dart';
 import 'package:gym_app/features/home/domain/repositories/home_repository.dart';

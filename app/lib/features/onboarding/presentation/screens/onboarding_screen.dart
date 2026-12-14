@@ -196,9 +196,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     TextSpan(
                         text: copy.$1,
                         style: const TextStyle(color: Colors.white)),
-                    TextSpan(
+                    const TextSpan(
                         text: '\n',
-                        style: const TextStyle(color: Colors.white)),
+                        style: TextStyle(color: Colors.white)),
                     TextSpan(
                         text: accent, style: const TextStyle(color: AppColors.red)),
                   ]),

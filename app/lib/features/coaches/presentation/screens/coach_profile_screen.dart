@@ -3,10 +3,10 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
-import '../../../../core/ui/widgets/user_avatar.dart';
-import '../../domain/entities/coach.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
+import '../../../../core/ui/widgets/user_avatar.dart';
+import '../../domain/entities/coach.dart';
 
 /// What the coaches list hands the profile route: the coach, the name the card
 /// showed, and his bundled artwork when the directory has no uploaded photo.
