@@ -367,6 +367,53 @@ route({
   },
 });
 
+route({
+  method: 'post',
+  path: '/api/client/targets',
+  tag: 'Client',
+  summary: 'Suggest nutrition targets for my coach to approve',
+  description: 'The numbers are stored unapproved: they are a suggestion, and only a coach approval makes them the target.',
+  auth: 'client',
+  body: z.object({
+    energy_kcal: z.coerce.number().min(500).max(8000),
+    protein_g: z.coerce.number().min(0).max(500),
+    carb_g: z.coerce.number().min(0).max(1000),
+    fat_g: z.coerce.number().min(0).max(400),
+    fibre_g: z.coerce.number().min(0).max(200).optional(),
+    inputs: z
+      .object({
+        weight_kg: z.coerce.number().min(20).max(400).optional(),
+        goal: z.string().trim().max(40).optional(),
+        days_per_week: z.coerce.number().int().min(0).max(7).optional(),
+        height_cm: z.coerce.number().min(80).max(260).optional(),
+        age: z.coerce.number().int().min(10).max(100).optional(),
+        used_fallback_weight: z.boolean().optional(),
+      })
+      .optional(),
+  }),
+  handler: async ({ body, user }: Ctx) => {
+    const coachId = await myCoachId(user!.id);
+    if (!coachId) throw badRequest('You have no coach yet, so there is nobody to approve a target.');
+    const row = await one<any>(
+      `insert into api.nutrition_targets
+         (client_id, coach_id, effective_from, energy_kcal, protein_g, carb_g, fat_g, fibre_g, source, inputs)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,'client_suggestion',$9) returning *`,
+      [
+        user!.id,
+        coachId,
+        today(),
+        body.energy_kcal,
+        body.protein_g,
+        body.carb_g,
+        body.fat_g,
+        body.fibre_g ?? null,
+        body.inputs ? JSON.stringify(body.inputs) : null,
+      ],
+    );
+    return { target: row, message: 'Suggestion sent. It becomes your target when your coach approves it.' };
+  },
+});
+
 /* ------------------------------ programme + workouts ------------------------------ */
 
 route({
