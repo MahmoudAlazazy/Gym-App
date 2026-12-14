@@ -172,11 +172,16 @@ class HomeScreen extends StatelessWidget {
   Widget _sessionRow(BuildContext context, AppLocalizations l, Assignment assignment) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => ClientDetailScreen(clientId: assignment.clientId),
-        ),
-      ),
+      onTap: () async {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => ClientDetailScreen(clientId: assignment.clientId),
+          ),
+        );
+        // Assigning a session from that screen changes today's count and the
+        // next session: the dashboard reads them again instead of going stale.
+        await controller?.load();
+      },
       child: Container(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
         decoration: BoxDecoration(
@@ -231,21 +236,32 @@ class HomeScreen extends StatelessWidget {
       (
         label: l.quickAssign,
         icon: Icons.assignment_turned_in_outlined,
-        action: () => AssignSheet.show(context),
+        // The sheet puts a session on a client's calendar, which is exactly
+        // what today's count and the next session are: reload on the way back.
+        action: () async {
+          await AssignSheet.show(context);
+          await controller?.load();
+        },
       ),
       (
         label: l.quickProgram,
         icon: Icons.calendar_view_week_outlined,
-        action: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const ProgramEditorScreen()),
-            ),
+        action: () async {
+          await Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const ProgramEditorScreen()),
+          );
+          await controller?.load();
+        },
       ),
       (
         label: l.quickMeal,
         icon: Icons.add_a_photo_outlined,
-        action: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => MealEditorScreen(repository: scope.meals)),
-            ),
+        action: () async {
+          await Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => MealEditorScreen(repository: scope.meals)),
+          );
+          await controller?.load();
+        },
       ),
       (
         label: l.quickChat,
@@ -299,9 +315,12 @@ class HomeScreen extends StatelessWidget {
   Widget _libraryCard(BuildContext context, AppLocalizations l) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const ProgramsScreen()),
-      ),
+      onTap: () async {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const ProgramsScreen()),
+        );
+        await controller?.load();
+      },
       child: Container(
         padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
         decoration: BoxDecoration(

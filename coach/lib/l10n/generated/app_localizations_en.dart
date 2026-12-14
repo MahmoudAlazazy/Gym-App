@@ -1123,4 +1123,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get continueLabel => 'Continue';
+
+  @override
+  String get specialityStrength => 'Strength';
+
+  @override
+  String get specialityFatLoss => 'Fat loss';
+
+  @override
+  String get specialityMobility => 'Mobility';
+
+  @override
+  String get specialityHiit => 'HIIT';
+
+  @override
+  String get specialityBodybuilding => 'Bodybuilding';
+
+  @override
+  String get specialityPowerlifting => 'Powerlifting';
+
+  @override
+  String get specialityHomeTraining => 'Home training';
+
+  @override
+  String get specialityPostpartum => 'Postpartum';
+
+  @override
+  String get countryEgypt => 'Egypt';
+
+  @override
+  String get countrySaudiArabia => 'Saudi Arabia';
+
+  @override
+  String get countryUnitedArabEmirates => 'United Arab Emirates';
+
+  @override
+  String get countryKuwait => 'Kuwait';
+
+  @override
+  String get countryQatar => 'Qatar';
+
+  @override
+  String get countryJordan => 'Jordan';
+
+  @override
+  String get countryBahrain => 'Bahrain';
+
+  @override
+  String get countryOman => 'Oman';
+
+  @override
+  String get countryMorocco => 'Morocco';
+
+  @override
+  String get countryTunisia => 'Tunisia';
+
+  @override
+  String get countryAlgeria => 'Algeria';
+
+  @override
+  String get countryOther => 'Other';
 }

@@ -122,10 +122,13 @@ class ClientsScreen extends StatelessWidget {
   Widget _card(BuildContext context, AppLocalizations l, CoachClient client) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-            builder: (_) => ClientDetailScreen(clientId: client.id)),
-      ),
+      onTap: () async {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+              builder: (_) => ClientDetailScreen(clientId: client.id)),
+        );
+        await controller?.load();
+      },
       child: Container(
         padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
         decoration: BoxDecoration(

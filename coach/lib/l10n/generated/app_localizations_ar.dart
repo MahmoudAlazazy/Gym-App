@@ -1138,4 +1138,64 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get continueLabel => 'كمّل';
+
+  @override
+  String get specialityStrength => 'قوة';
+
+  @override
+  String get specialityFatLoss => 'تنشيف';
+
+  @override
+  String get specialityMobility => 'مرونة';
+
+  @override
+  String get specialityHiit => 'هاي إنتنسيتي';
+
+  @override
+  String get specialityBodybuilding => 'بادي بلدنج';
+
+  @override
+  String get specialityPowerlifting => 'باور لفتنج';
+
+  @override
+  String get specialityHomeTraining => 'تمرين في البيت';
+
+  @override
+  String get specialityPostpartum => 'ما بعد الولادة';
+
+  @override
+  String get countryEgypt => 'مصر';
+
+  @override
+  String get countrySaudiArabia => 'السعودية';
+
+  @override
+  String get countryUnitedArabEmirates => 'الإمارات';
+
+  @override
+  String get countryKuwait => 'الكويت';
+
+  @override
+  String get countryQatar => 'قطر';
+
+  @override
+  String get countryJordan => 'الأردن';
+
+  @override
+  String get countryBahrain => 'البحرين';
+
+  @override
+  String get countryOman => 'عمان';
+
+  @override
+  String get countryMorocco => 'المغرب';
+
+  @override
+  String get countryTunisia => 'تونس';
+
+  @override
+  String get countryAlgeria => 'الجزائر';
+
+  @override
+  String get countryOther => 'دولة تانية';
 }

@@ -2068,6 +2068,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue'**
   String get continueLabel;
+
+  /// No description provided for @specialityStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get specialityStrength;
+
+  /// No description provided for @specialityFatLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat loss'**
+  String get specialityFatLoss;
+
+  /// No description provided for @specialityMobility.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobility'**
+  String get specialityMobility;
+
+  /// No description provided for @specialityHiit.
+  ///
+  /// In en, this message translates to:
+  /// **'HIIT'**
+  String get specialityHiit;
+
+  /// No description provided for @specialityBodybuilding.
+  ///
+  /// In en, this message translates to:
+  /// **'Bodybuilding'**
+  String get specialityBodybuilding;
+
+  /// No description provided for @specialityPowerlifting.
+  ///
+  /// In en, this message translates to:
+  /// **'Powerlifting'**
+  String get specialityPowerlifting;
+
+  /// No description provided for @specialityHomeTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Home training'**
+  String get specialityHomeTraining;
+
+  /// No description provided for @specialityPostpartum.
+  ///
+  /// In en, this message translates to:
+  /// **'Postpartum'**
+  String get specialityPostpartum;
+
+  /// No description provided for @countryEgypt.
+  ///
+  /// In en, this message translates to:
+  /// **'Egypt'**
+  String get countryEgypt;
+
+  /// No description provided for @countrySaudiArabia.
+  ///
+  /// In en, this message translates to:
+  /// **'Saudi Arabia'**
+  String get countrySaudiArabia;
+
+  /// No description provided for @countryUnitedArabEmirates.
+  ///
+  /// In en, this message translates to:
+  /// **'United Arab Emirates'**
+  String get countryUnitedArabEmirates;
+
+  /// No description provided for @countryKuwait.
+  ///
+  /// In en, this message translates to:
+  /// **'Kuwait'**
+  String get countryKuwait;
+
+  /// No description provided for @countryQatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Qatar'**
+  String get countryQatar;
+
+  /// No description provided for @countryJordan.
+  ///
+  /// In en, this message translates to:
+  /// **'Jordan'**
+  String get countryJordan;
+
+  /// No description provided for @countryBahrain.
+  ///
+  /// In en, this message translates to:
+  /// **'Bahrain'**
+  String get countryBahrain;
+
+  /// No description provided for @countryOman.
+  ///
+  /// In en, this message translates to:
+  /// **'Oman'**
+  String get countryOman;
+
+  /// No description provided for @countryMorocco.
+  ///
+  /// In en, this message translates to:
+  /// **'Morocco'**
+  String get countryMorocco;
+
+  /// No description provided for @countryTunisia.
+  ///
+  /// In en, this message translates to:
+  /// **'Tunisia'**
+  String get countryTunisia;
+
+  /// No description provided for @countryAlgeria.
+  ///
+  /// In en, this message translates to:
+  /// **'Algeria'**
+  String get countryAlgeria;
+
+  /// No description provided for @countryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get countryOther;
 }
 
 class _AppLocalizationsDelegate

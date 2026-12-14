@@ -49,32 +49,36 @@ class CoachRegistrationScreen extends StatefulWidget {
 }
 
 class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
-  static const _specialityOptions = [
-    'Strength',
-    'Fat loss',
-    'Mobility',
-    'HIIT',
-    'Bodybuilding',
-    'Powerlifting',
-    'Home training',
-    'Postpartum',
-  ];
+  /// Stored value, and the word shown for it in the current language. The
+  /// stored value stays the English one so the admin console and the coach
+  /// directory read the same thing whatever language the coach registered in.
+  List<(String, String)> _specialityOptions(AppLocalizations t) => [
+        ('Strength', t.specialityStrength),
+        ('Fat loss', t.specialityFatLoss),
+        ('Mobility', t.specialityMobility),
+        ('HIIT', t.specialityHiit),
+        ('Bodybuilding', t.specialityBodybuilding),
+        ('Powerlifting', t.specialityPowerlifting),
+        ('Home training', t.specialityHomeTraining),
+        ('Postpartum', t.specialityPostpartum),
+      ];
 
-  /// The countries the app offers today. Egypt first because that is the market.
-  static const _countries = [
-    'Egypt',
-    'Saudi Arabia',
-    'United Arab Emirates',
-    'Kuwait',
-    'Qatar',
-    'Jordan',
-    'Bahrain',
-    'Oman',
-    'Morocco',
-    'Tunisia',
-    'Algeria',
-    'Other',
-  ];
+  /// The countries the app offers today, Egypt first because that is the
+  /// market. Same shape as the specialities: stored English, shown localized.
+  List<(String, String)> _countries(AppLocalizations t) => [
+        ('Egypt', t.countryEgypt),
+        ('Saudi Arabia', t.countrySaudiArabia),
+        ('United Arab Emirates', t.countryUnitedArabEmirates),
+        ('Kuwait', t.countryKuwait),
+        ('Qatar', t.countryQatar),
+        ('Jordan', t.countryJordan),
+        ('Bahrain', t.countryBahrain),
+        ('Oman', t.countryOman),
+        ('Morocco', t.countryMorocco),
+        ('Tunisia', t.countryTunisia),
+        ('Algeria', t.countryAlgeria),
+        ('Other', t.countryOther),
+      ];
 
   late var _step = widget.initialStep;
   late final _name = TextEditingController(text: widget.initial?.fullName ?? '');
@@ -171,10 +175,11 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
   }
 
   Future<void> _pickCountry() async {
+    final t = AppLocalizations.of(context);
     final chosen = await showFrosted<String>(
       context: context,
       sheet: true,
-      builder: (_) => _CountrySheet(countries: _countries, selected: _country),
+      builder: (_) => _CountrySheet(countries: _countries(t), selected: _country),
     );
     if (chosen != null) setState(() => _country = chosen);
   }
@@ -348,29 +353,29 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final s in _specialityOptions)
+            for (final (value, label) in _specialityOptions(t))
               GestureDetector(
                 onTap: () => setState(() {
-                  _specialities.contains(s)
-                      ? _specialities.remove(s)
-                      : _specialities.add(s);
+                  _specialities.contains(value)
+                      ? _specialities.remove(value)
+                      : _specialities.add(value);
                 }),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                   decoration: BoxDecoration(
-                    color: _specialities.contains(s)
+                    color: _specialities.contains(value)
                         ? AppColors.wineDeep
                         : AppColors.surfaceSunken,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                        color: _specialities.contains(s)
+                        color: _specialities.contains(value)
                             ? AppColors.red
                             : AppColors.surfaceRaised),
                   ),
-                  child: Text(s,
+                  child: Text(label,
                       style: AppTypography.label.copyWith(
                           fontSize: 12.5,
-                          color: _specialities.contains(s)
+                          color: _specialities.contains(value)
                               ? AppColors.textPrimary
                               : AppColors.textSecondary)),
                 ),
@@ -507,7 +512,8 @@ class _StepHeader extends StatelessWidget {
 class _CountrySheet extends StatefulWidget {
   const _CountrySheet({required this.countries, this.selected});
 
-  final List<String> countries;
+  /// Stored value and the word for it in the current language.
+  final List<(String, String)> countries;
   final String? selected;
 
   @override
@@ -529,7 +535,9 @@ class _CountrySheetState extends State<_CountrySheet> {
     final q = _query.text.trim().toLowerCase();
     final shown = q.isEmpty
         ? widget.countries
-        : widget.countries.where((c) => c.toLowerCase().contains(q)).toList();
+        : widget.countries
+            .where((c) => c.$2.toLowerCase().contains(q) || c.$1.toLowerCase().contains(q))
+            .toList();
 
     return FrostedPanel(
       child: Column(
@@ -592,16 +600,16 @@ class _CountrySheetState extends State<_CountrySheet> {
               shrinkWrap: true,
               itemCount: shown.length,
               itemBuilder: (context, i) {
-                final c = shown[i];
-                final selected = c == widget.selected;
+                final (value, label) = shown[i];
+                final selected = value == widget.selected;
                 return InkWell(
-                  onTap: () => Navigator.of(context).pop(c),
+                  onTap: () => Navigator.of(context).pop(value),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
                     child: Row(
                       children: [
                         Expanded(
-                          child: Text(c,
+                          child: Text(label,
                               style: AppTypography.bodyText.copyWith(
                                   fontSize: 14,
                                   color: selected
