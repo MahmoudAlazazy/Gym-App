@@ -1,3 +1,6 @@
+@Tags(['golden'])
+library;
+
 import 'package:fit_club_coach/core/i18n/count_label.dart';
 import 'package:fit_club_coach/core/ui/theme/app_colors.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';

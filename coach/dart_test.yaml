@@ -1,0 +1,10 @@
+# Golden images compare pixels. They are recorded on a machine with the platform's
+# own font rendering, and a container or CI box rasterises text differently, so the
+# comparison fails there on a one-percent anti-aliasing difference even when the
+# screen is correct. The tag lets a normal run skip them instead of reporting red:
+#
+#   flutter test --exclude-tags golden     # the suite that must be green
+#   flutter test --update-goldens --tags golden   # re-record on a machine that can
+tags:
+  golden:
+    description: Pixel comparisons of captured screens; they need the reference font rendering.
