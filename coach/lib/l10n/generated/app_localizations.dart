@@ -1754,7 +1754,7 @@ abstract class AppLocalizations {
   /// No description provided for @reapplyLine.
   ///
   /// In en, this message translates to:
-  /// **'Send the application again from the Gym App, with a clearer document this time.'**
+  /// **'If you want to try again, contact the admin.'**
   String get reapplyLine;
 }
 

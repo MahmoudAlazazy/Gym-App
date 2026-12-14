@@ -977,6 +977,5 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reviewNoteLabel => 'ملاحظة الأدمن';
 
   @override
-  String get reapplyLine =>
-      'ابعت الطلب تاني من تطبيق Gym App، ومعاه شهادة أوضح.';
+  String get reapplyLine => 'لو عايز تحاول تاني، كلّم الأدمن.';
 }

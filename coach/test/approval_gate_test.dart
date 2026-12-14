@@ -94,7 +94,7 @@ void main() {
     expect(find.text('مرفوض'), findsOneWidget);
     // and no button that would read the same rejected row forever
     expect(find.text('اتأكد تاني'), findsNothing);
-    expect(find.textContaining('ابعت الطلب تاني'), findsOneWidget);
+    expect(find.textContaining('كلّم الأدمن'), findsOneWidget);
   });
 
   testWidgets('an account with no application is still told it is not a coach account',

@@ -962,6 +962,5 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewNoteLabel => 'NOTE FROM THE ADMIN';
 
   @override
-  String get reapplyLine =>
-      'Send the application again from the Gym App, with a clearer document this time.';
+  String get reapplyLine => 'If you want to try again, contact the admin.';
 }
