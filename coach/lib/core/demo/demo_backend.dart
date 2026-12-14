@@ -512,6 +512,7 @@ class DemoBackend
       yearsExperience: yearsExperience ?? current.yearsExperience,
       rating: current.rating,
       clientsCount: current.clientsCount,
+      application: current.application,
     );
     return _profile!;
   }

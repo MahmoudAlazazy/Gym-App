@@ -931,4 +931,52 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get coachOnboardingSkip => 'تخطي';
+
+  @override
+  String get pendingApproval => 'حسابك في انتظار موافقة الأدمن';
+
+  @override
+  String get pendingApprovalBody =>
+      'تطبيق الكوتش بيفتح بعد ما الأدمن يوافق على حسابك. جرّب تاني بعد كده، أو ادخل تاني بعدين.';
+
+  @override
+  String get applicationRejectedTitle => 'طلبك ما اتوافقش عليه.';
+
+  @override
+  String get applicationRejectedBody =>
+      'ادخل بحساب تاني، أو كلّم الأدمن تسأله إيه اللي محتاج يتصلح.';
+
+  @override
+  String get checkAgain => 'اتأكد تاني';
+
+  @override
+  String get statusDraft => 'لسه ما اتبعتش';
+
+  @override
+  String get statusPending => 'قيد المراجعة';
+
+  @override
+  String get statusApproved => 'تمت الموافقة';
+
+  @override
+  String get statusRejected => 'مرفوض';
+
+  @override
+  String get submittedOn => 'اتبعت في';
+
+  @override
+  String get exerciseNameHint => 'بنش برس';
+
+  @override
+  String get mealNameHint => 'فراخ ورز';
+
+  @override
+  String get signInMissingFields => 'اكتب الإيميل والباسورد.';
+
+  @override
+  String get reviewNoteLabel => 'ملاحظة الأدمن';
+
+  @override
+  String get reapplyLine =>
+      'ابعت الطلب تاني من تطبيق Gym App، ومعاه شهادة أوضح.';
 }

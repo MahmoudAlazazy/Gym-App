@@ -66,7 +66,8 @@ class HomeScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
             children: [
               CoachHeader(
-                eyebrow: l.homeGreeting(name.isEmpty ? l.coachRole : name),
+                eyebrow: l.homeGreeting(
+                    name.isEmpty ? l.coachRole : '\u2068$name\u2069'),
                 title: l.homeTitle,
                 avatarName: name.isEmpty ? null : name,
                 avatarUrl: profile?.avatarUrl,

@@ -1666,6 +1666,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skip'**
   String get coachOnboardingSkip;
+
+  /// No description provided for @pendingApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is waiting for admin approval.'**
+  String get pendingApproval;
+
+  /// No description provided for @pendingApprovalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The coach app opens once the admin approves your account. Check again after that, or sign in again later.'**
+  String get pendingApprovalBody;
+
+  /// No description provided for @applicationRejectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach application was not approved.'**
+  String get applicationRejectedTitle;
+
+  /// No description provided for @applicationRejectedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with another account, or contact the admin to ask what to fix.'**
+  String get applicationRejectedBody;
+
+  /// No description provided for @checkAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get checkAgain;
+
+  /// No description provided for @statusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Not submitted yet'**
+  String get statusDraft;
+
+  /// No description provided for @statusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending review'**
+  String get statusPending;
+
+  /// No description provided for @statusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get statusApproved;
+
+  /// No description provided for @statusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get statusRejected;
+
+  /// No description provided for @submittedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get submittedOn;
+
+  /// No description provided for @exerciseNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bench Press'**
+  String get exerciseNameHint;
+
+  /// No description provided for @mealNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Chicken and rice'**
+  String get mealNameHint;
+
+  /// No description provided for @signInMissingFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email and password.'**
+  String get signInMissingFields;
+
+  /// No description provided for @reviewNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'NOTE FROM THE ADMIN'**
+  String get reviewNoteLabel;
+
+  /// No description provided for @reapplyLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the application again from the Gym App, with a clearer document this time.'**
+  String get reapplyLine;
 }
 
 class _AppLocalizationsDelegate

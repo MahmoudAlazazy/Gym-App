@@ -327,7 +327,7 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
                     key: const ValueKey<String>('exercise-name'),
                     label: l.exerciseName,
                     controller: name,
-                    hint: 'Bench Press'),
+                    hint: l.exerciseNameHint),
                 const SizedBox(height: 12),
                 Row(
                   children: [

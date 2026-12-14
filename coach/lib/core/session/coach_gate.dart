@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../features/auth/presentation/screens/awaiting_approval_screen.dart';
 import '../../features/auth/presentation/screens/not_a_coach_screen.dart';
 import '../../features/auth/presentation/screens/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/sign_in_screen.dart';
@@ -82,6 +83,9 @@ class _CoachGateState extends State<CoachGate> {
             return SignInScreen(session: session);
           case SessionStage.notCoach:
             return NotACoachScreen(session: session);
+          case SessionStage.notApproved:
+            // Signed in, not a coach yet: the real status, and nothing behind it.
+            return AwaitingApprovalScreen(session: session);
           case SessionStage.ready:
             final l = AppLocalizations.of(context);
             return RootShell(

@@ -40,13 +40,18 @@ class _SignInScreenState extends State<SignInScreen> {
     final email = _email.text.trim();
     final password = _password.text;
     if (email.isEmpty || password.isEmpty) {
-      _toast(l.signInFailed);
+      // A missing field is not a failed sign-in: it says what is missing.
+      _toast(l.signInMissingFields);
       return;
     }
     FocusScope.of(context).unfocus();
     final ok = await widget.session.signIn(email: email, password: password);
     if (!mounted) return;
-    if (!ok && widget.session.stage != SessionStage.notCoach) {
+    // A coach whose account is not approved yet is not a failed sign-in: the
+    // gate is already showing him why he is waiting, so nothing is toasted here.
+    if (!ok &&
+        widget.session.stage != SessionStage.notCoach &&
+        widget.session.stage != SessionStage.notApproved) {
       _toast(l.signInFailed);
     }
   }

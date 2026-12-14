@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../domain/coach_application_state.dart';
 import '../domain/coach_profile.dart';
 
 /// The coach's account: who is signed in, his profile row, and his public coach
@@ -131,6 +132,20 @@ class SupabaseCoachRepository implements CoachRepository {
       coach = null;
     }
 
+    // His application row, if he ever started one. RLS lets him read only his
+    // own row; an older project without the table simply has none.
+    CoachApplicationState? application;
+    try {
+      final row2 = await _db
+          .from('coach_applications')
+          .select('status, submitted_at, reviewed_at, review_note')
+          .eq('user_id', id)
+          .maybeSingle();
+      if (row2 != null) application = CoachApplicationState.fromRow(row2);
+    } on PostgrestException {
+      application = null;
+    }
+
     final profile = CoachProfile(
       id: row['id'] as String,
       role: (row['role'] as String?) ?? 'client',
@@ -145,6 +160,7 @@ class SupabaseCoachRepository implements CoachRepository {
       rating: (coach?['rating'] as num?)?.toDouble(),
       clientsCount: (coach?['clients_count'] as num?)?.toInt(),
       isListed: (coach?['is_listed'] as bool?) ?? true,
+      application: application,
     );
     _cached = profile;
     return profile;

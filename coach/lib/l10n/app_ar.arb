@@ -487,5 +487,20 @@
   "coachOnboardingThreeBody": "الشات والتقدّم،\nعلى شاشة واحدة",
   "coachOnboardingFinish": "يلا نبدأ",
   "coachOnboardingNext": "الخطوة الجاية",
-  "coachOnboardingSkip": "تخطي"
+  "coachOnboardingSkip": "تخطي",
+  "pendingApproval": "حسابك في انتظار موافقة الأدمن",
+  "pendingApprovalBody": "تطبيق الكوتش بيفتح بعد ما الأدمن يوافق على حسابك. جرّب تاني بعد كده، أو ادخل تاني بعدين.",
+  "applicationRejectedTitle": "طلبك ما اتوافقش عليه.",
+  "applicationRejectedBody": "ادخل بحساب تاني، أو كلّم الأدمن تسأله إيه اللي محتاج يتصلح.",
+  "checkAgain": "اتأكد تاني",
+  "statusDraft": "لسه ما اتبعتش",
+  "statusPending": "قيد المراجعة",
+  "statusApproved": "تمت الموافقة",
+  "statusRejected": "مرفوض",
+  "submittedOn": "اتبعت في",
+  "exerciseNameHint": "بنش برس",
+  "mealNameHint": "فراخ ورز",
+  "signInMissingFields": "اكتب الإيميل والباسورد.",
+  "reviewNoteLabel": "ملاحظة الأدمن",
+  "reapplyLine": "ابعت الطلب تاني من تطبيق Gym App، ومعاه شهادة أوضح."
 }

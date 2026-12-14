@@ -2,6 +2,9 @@ import 'dart:io';
 
 import 'package:fit_club_coach/core/di/app_scope.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
+import 'package:fit_club_coach/features/auth/domain/coach_application_state.dart';
+import 'package:fit_club_coach/features/auth/domain/coach_profile.dart';
+import 'package:fit_club_coach/features/auth/presentation/screens/awaiting_approval_screen.dart';
 import 'package:fit_club_coach/features/auth/presentation/screens/not_a_coach_screen.dart';
 import 'package:fit_club_coach/features/auth/presentation/screens/onboarding_screen.dart';
 import 'package:fit_club_coach/features/auth/presentation/screens/sign_in_screen.dart';
@@ -37,7 +40,8 @@ import 'support/material_icon_font.dart';
 /// densities write to deck/<n>x/ so they never overwrite the 2x plates.
 ///
 /// They come from the seeded fixture rather than demo mode, so no DEMO badge is
-/// on any of them, and the numbers on screen are the fixture's own.
+/// on any of them, and the numbers on screen are the fixture's own. They are
+/// English, because English is what the app opens in.
 Future<void> _loadFonts() async {
   Future<void> load(String family, List<String> assets) async {
     final loader = FontLoader(family);
@@ -81,6 +85,34 @@ double _deckDpr() {
   return parsed;
 }
 
+/// A coach who signed in but is not approved yet, so the waiting screen can be
+/// captured from the real widget with the real status on it.
+class _WaitingBackend extends SeededBackend {
+  _WaitingBackend(this.status);
+
+  final CoachApplicationStatus status;
+
+  CoachProfile get _waiting => CoachProfile(
+        id: 'acct-1',
+        role: 'client',
+        fullName: 'محمود محمد',
+        application: CoachApplicationState(
+          status: status,
+          submittedAt: DateTime(2026, 12, 10),
+          reviewNote: status == CoachApplicationStatus.rejected
+              ? 'الشهادة مش واضحة، ابعتها تاني بجودة أعلى.'
+              : null,
+        ),
+      );
+
+  @override
+  Future<CoachProfile?> loadSignedIn() async => _waiting;
+
+  @override
+  Future<CoachProfile> signIn({required String email, required String password}) async =>
+      _waiting;
+}
+
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -91,7 +123,7 @@ void main() {
   final deckDir = dpr == 2.0 ? 'deck' : 'deck/${dpr.toStringAsFixed(0)}x';
 
   Future<void> shoot(WidgetTester tester, String name, Widget screen, SeededBackend backend,
-      {Locale locale = const Locale('ar')}) async {
+      {Locale locale = const Locale('en')}) async {
     tester.view.physicalSize = Size(336 * dpr, 728 * dpr);
     tester.view.devicePixelRatio = dpr;
     addTearDown(tester.view.reset);
@@ -226,4 +258,31 @@ void main() {
       );
     });
   }
+
+  testWidgets('14 awaiting approval en', (tester) async {
+    final backend = _WaitingBackend(CoachApplicationStatus.pending);
+    final session = SessionController(backend);
+    await session.restore();
+    await shoot(tester, 'coach-14-awaiting-en',
+        AwaitingApprovalScreen(session: session), backend,
+        locale: const Locale('en'));
+  });
+
+  testWidgets('15 awaiting approval ar', (tester) async {
+    final backend = _WaitingBackend(CoachApplicationStatus.pending);
+    final session = SessionController(backend);
+    await session.restore();
+    await shoot(tester, 'coach-15-awaiting-ar',
+        AwaitingApprovalScreen(session: session), backend,
+        locale: const Locale('ar'));
+  });
+
+  testWidgets('16 rejected ar', (tester) async {
+    final backend = _WaitingBackend(CoachApplicationStatus.rejected);
+    final session = SessionController(backend);
+    await session.restore();
+    await shoot(tester, 'coach-16-rejected-ar',
+        AwaitingApprovalScreen(session: session), backend,
+        locale: const Locale('ar'));
+  });
 }

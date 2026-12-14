@@ -275,7 +275,7 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
                       key: const ValueKey<String>('meal-name-en'),
                       label: l.nameEn,
                       controller: _nameEn,
-                      hint: 'Chicken and rice'),
+                      hint: l.mealNameHint),
                   const SizedBox(height: 14),
                   SectionCard(
                     title: l.nutritionNumbers,

@@ -487,5 +487,20 @@
   "coachOnboardingThreeBody": "Their chat, their progress,\none screen",
   "coachOnboardingFinish": "GET STARTED",
   "coachOnboardingNext": "NEXT",
-  "coachOnboardingSkip": "Skip"
+  "coachOnboardingSkip": "Skip",
+  "pendingApproval": "Your account is waiting for admin approval.",
+  "pendingApprovalBody": "The coach app opens once the admin approves your account. Check again after that, or sign in again later.",
+  "applicationRejectedTitle": "Your coach application was not approved.",
+  "applicationRejectedBody": "Sign in with another account, or contact the admin to ask what to fix.",
+  "checkAgain": "Check again",
+  "statusDraft": "Not submitted yet",
+  "statusPending": "Pending review",
+  "statusApproved": "Approved",
+  "statusRejected": "Rejected",
+  "submittedOn": "Sent",
+  "exerciseNameHint": "Bench Press",
+  "mealNameHint": "Chicken and rice",
+  "signInMissingFields": "Enter your email and password.",
+  "reviewNoteLabel": "NOTE FROM THE ADMIN",
+  "reapplyLine": "Send the application again from the Gym App, with a clearer document this time."
 }

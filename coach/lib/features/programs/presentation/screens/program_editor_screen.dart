@@ -216,12 +216,14 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
                     title: l.weeksLabel,
                     child: Row(
                       children: [
-                        // In RTL the leading edge is the right one, so the
-                        // increment sits there and the decrement on the left.
-                        _stepper(Icons.add, () {
-                          if (_weeks >= 52) return;
-                          setState(() => _weeks += 1);
-                        }),
+                        // The increment sits on the trailing edge of the row:
+                        // the right one in Arabic, the right one in English too,
+                        // because the order below is resolved by direction
+                        // rather than by which child is written first.
+                        if (Directionality.of(context) == TextDirection.ltr)
+                          _stepper(Icons.remove, _decrement),
+                        if (Directionality.of(context) == TextDirection.rtl)
+                          _stepper(Icons.add, _increment),
                         Expanded(
                           child: Center(
                             child: ScriptText('$_weeks',
@@ -232,13 +234,10 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
                                     color: AppColors.red)),
                           ),
                         ),
-                        _stepper(Icons.remove, () {
-                          if (_weeks <= 1) return;
-                          setState(() {
-                            _weeks -= 1;
-                            if (_week > _weeks) _week = _weeks;
-                          });
-                        }),
+                        if (Directionality.of(context) == TextDirection.ltr)
+                          _stepper(Icons.add, _increment),
+                        if (Directionality.of(context) == TextDirection.rtl)
+                          _stepper(Icons.remove, _decrement),
                       ],
                     ),
                   ),
@@ -488,6 +487,19 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
       } else {
         _days.remove('$_week-$weekday');
       }
+    });
+  }
+
+  void _increment() {
+    if (_weeks >= 52) return;
+    setState(() => _weeks += 1);
+  }
+
+  void _decrement() {
+    if (_weeks <= 1) return;
+    setState(() {
+      _weeks -= 1;
+      if (_week > _weeks) _week = _weeks;
     });
   }
 

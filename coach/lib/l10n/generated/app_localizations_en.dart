@@ -915,4 +915,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachOnboardingSkip => 'Skip';
+
+  @override
+  String get pendingApproval => 'Your account is waiting for admin approval.';
+
+  @override
+  String get pendingApprovalBody =>
+      'The coach app opens once the admin approves your account. Check again after that, or sign in again later.';
+
+  @override
+  String get applicationRejectedTitle =>
+      'Your coach application was not approved.';
+
+  @override
+  String get applicationRejectedBody =>
+      'Sign in with another account, or contact the admin to ask what to fix.';
+
+  @override
+  String get checkAgain => 'Check again';
+
+  @override
+  String get statusDraft => 'Not submitted yet';
+
+  @override
+  String get statusPending => 'Pending review';
+
+  @override
+  String get statusApproved => 'Approved';
+
+  @override
+  String get statusRejected => 'Rejected';
+
+  @override
+  String get submittedOn => 'Sent';
+
+  @override
+  String get exerciseNameHint => 'Bench Press';
+
+  @override
+  String get mealNameHint => 'Chicken and rice';
+
+  @override
+  String get signInMissingFields => 'Enter your email and password.';
+
+  @override
+  String get reviewNoteLabel => 'NOTE FROM THE ADMIN';
+
+  @override
+  String get reapplyLine =>
+      'Send the application again from the Gym App, with a clearer document this time.';
 }

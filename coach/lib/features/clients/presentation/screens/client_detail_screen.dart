@@ -167,6 +167,7 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
                   children: [
                     if (client.planName != null) ...[
                       Container(
+                        constraints: const BoxConstraints(minWidth: 38),
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
                         decoration: BoxDecoration(
                           color: const Color(0x1AE6171F),

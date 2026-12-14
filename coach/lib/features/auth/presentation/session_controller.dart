@@ -1,9 +1,10 @@
 import 'package:flutter/foundation.dart';
 
 import '../data/coach_repository.dart';
+import '../domain/coach_application_state.dart';
 import '../domain/coach_profile.dart';
 
-enum SessionStage { loading, signedOut, ready, notCoach }
+enum SessionStage { loading, signedOut, ready, notCoach, notApproved }
 
 enum SignInFailure { invalidCredentials, notCoach, network }
 
@@ -92,16 +93,38 @@ class SessionController extends ChangeNotifier {
     }
   }
 
+  /// What the gate should do with this account.
+  ///
+  /// The role is the authority: only a coach row opens the app. When the account
+  /// is not one, his application row says why - waiting, never submitted, or
+  /// turned down - and that is shown instead of a dashboard with nothing in it.
   void _apply(CoachProfile? profile) {
     _profile = profile;
     if (profile == null) {
       _stage = SessionStage.signedOut;
-    } else if (profile.isCoach) {
-      _stage = SessionStage.ready;
-    } else {
-      _stage = SessionStage.notCoach;
+      return;
     }
+    final application = profile.application;
+    // The database gates coach work on coach_applications.status = 'approved'
+    // (public.is_approved_coach()), not on the role alone. An account that is a
+    // coach but whose application is not approved would open a dashboard where
+    // every save is refused, so it is shown the waiting screen instead. A coach
+    // account with no application row at all is one that predates the
+    // application flow, and it keeps working.
+    final approved =
+        application == null || application.status == CoachApplicationStatus.approved;
+    if (profile.isCoach && approved) {
+      _stage = SessionStage.ready;
+      return;
+    }
+    _stage = application == null ? SessionStage.notCoach : SessionStage.notApproved;
   }
+
+  /// Re-reads the account. This is what the "check again" button calls, so a
+  /// coach who has just been approved gets in without reinstalling the app.
+  Future<void> refresh() => restore();
+
+  CoachApplicationState? get application => _profile?.application;
 
   SignInFailure _classify(Object error) {
     final text = error.toString().toLowerCase();

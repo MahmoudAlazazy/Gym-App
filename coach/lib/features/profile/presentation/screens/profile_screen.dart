@@ -145,7 +145,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       label: l.cityLabel, controller: _city)),
                               const SizedBox(width: 8),
                               SizedBox(
-                                width: 60,
+                                // Wide enough for "Years of experience" on one
+                                // line: at 60 it broke inside the word.
+                                width: 92,
                                 child: CoachField(
                                   label: l.yearsLabel,
                                   controller: _years,
