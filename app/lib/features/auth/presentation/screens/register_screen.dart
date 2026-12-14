@@ -5,7 +5,6 @@ import '../../../../core/error/app_exception.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../onboarding/presentation/widgets/questionnaire_scaffold.dart';
-import '../../domain/entities/account_type.dart';
 import '../auth_controller.dart';
 
 /// "Create Your Account" - the client's own reference, step 1 of his five.
@@ -21,7 +20,6 @@ class RegisterScreen extends StatefulWidget {
     this.onSignedUp,
     this.onGoToSignIn,
     this.initialEmail,
-    this.accountType = AccountType.client,
   });
 
   final AuthController? controller;
@@ -35,10 +33,6 @@ class RegisterScreen extends StatefulWidget {
 
   /// Carried over from the account type screen, so he does not type it twice.
   final String? initialEmail;
-
-  /// The branch he picked. Defaults to client, which is what the database does
-  /// with every new account: a coach exists only after an admin approves one.
-  final AccountType accountType;
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -91,10 +85,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
 
     final controller = widget.controller;
-    if (controller == null) {
-      // No backend: nothing is created, and the screen says so instead of
-      // pretending an account exists.
-      setState(() => _notice = t.demoNothingSaved);
+    if (controller == null || !controller.canSignUp) {
+      // No backend in this build: nothing is created, and the screen says so
+      // instead of blaming the account. Without this the missing use case comes
+      // back as a plain false and reads as a failed sign-up.
+      setState(() => _notice = t.signUpNoBackend);
       return;
     }
 
@@ -126,11 +121,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (message.contains('already') || message.contains('exists')) {
         return t.emailAlreadyUsed;
       }
+      if (message.contains('rate limit') || message.contains('too many')) {
+        return t.signUpRateLimited;
+      }
+      if (message.contains('invalid') && message.contains('email')) {
+        return t.signUpEmailRejected;
+      }
       if (message.contains('password')) return t.passwordRejected;
+      if (message.contains('socket') ||
+          message.contains('connection') ||
+          message.contains('network') ||
+          message.contains('timed out')) {
+        return t.signUpNoConnection;
+      }
+      // Anything else is the server talking to us in its own words. Better a
+      // true sentence in English than a generic one that says nothing.
       return failure.message;
     }
     if (failure != null) return failure.toString();
-    return t.signUpFailed;
+    // No failure object and no session: the screen still has to say what to do.
+    return t.signUpNoConnection;
   }
 
   /// A real toggle, not decoration: it flips both password fields.

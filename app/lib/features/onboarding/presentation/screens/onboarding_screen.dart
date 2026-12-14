@@ -57,7 +57,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           duration: const Duration(milliseconds: 260), curve: Curves.easeOut);
       return;
     }
-    Navigator.of(context).pushReplacementNamed(AppRoutes.chooseAccountType);
+    Navigator.of(context).pushReplacementNamed(AppRoutes.auth);
   }
 
   @override
@@ -83,7 +83,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             child: GestureDetector(
               onTap: widget.onSkip ??
                   () => Navigator.of(context)
-                      .pushReplacementNamed(AppRoutes.chooseAccountType),
+                      .pushReplacementNamed(AppRoutes.auth),
               child: ScriptText(l.skip,
                   style: AppTypography.label
                       .copyWith(fontSize: 16, fontWeight: FontWeight.w600)),

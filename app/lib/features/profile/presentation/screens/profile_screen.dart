@@ -65,7 +65,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final t = AppLocalizations.of(context);
     final controller = widget.controller;
     final name = controller?.name ?? widget.userName;
-    final isCoach = controller?.isCoach ?? false;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -81,7 +80,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   style: AppTypography.screenTitleFor(Directionality.of(context))
                       .copyWith(fontSize: 24)),
               const SizedBox(height: 20),
-              _header(context, t, controller, name, isCoach),
+              _header(context, t, controller, name),
               if (controller?.photoFailed ?? false) ...[
                 const SizedBox(height: 10),
                 Text(t.photoFailed,
@@ -93,33 +92,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _detail(t.profileName, name),
                 _detail(t.profilePhone, controller?.phone),
               ]),
-              if (isCoach) ...[
-                const SizedBox(height: 20),
-                _section(t.coachingDetails, [
-                  _detail(
-                    t.profileYears,
-                    controller?.yearsExperience == null
-                        ? null
-                        : t.profileYearsValue(controller!.yearsExperience!),
-                  ),
-                  _detail(
-                    t.profileSpecialities,
-                    (controller?.specialities ?? const []).isEmpty
-                        ? null
-                        : controller!.specialities.join(' · '),
-                  ),
-                  _detail(
-                    t.profilePlanPrice,
-                    controller?.planPriceMinor == null
-                        ? null
-                        : Formatters.egp(controller!.planPriceMinor!),
-                  ),
-                  _detail(t.profileVerification,
-                      (controller?.hasIdOnFile ?? false) ? t.profileOnFile : null),
-                ]),
-              ] else ...[
-                const SizedBox(height: 20),
-                _section(t.profileYourCoach, [
+              const SizedBox(height: 20),
+              _section(t.profileYourCoach, [
                   _coachRow(t, controller?.coachName),
                 ]),
                 const SizedBox(height: 20),
@@ -137,8 +111,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         : '${controller!.active!.planName} · '
                             '${Formatters.egp(controller.active!.priceMinor)}',
                   ),
-                ]),
-              ],
+              ]),
               const SizedBox(height: 20),
               _section(t.profilePreferences, [
                 Padding(
@@ -210,11 +183,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     AppLocalizations t,
     ProfileController? controller,
     String? name,
-    bool isCoach,
   ) {
     final canChange = controller != null && !controller.isDemo;
-    final specialities = controller?.specialities ?? const <String>[];
-    final role = isCoach ? t.profileRoleCoach : t.profileRoleClient;
+    final role = t.profileRoleClient;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -251,15 +222,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 style: AppTypography.subtitle
                     .copyWith(fontSize: 12.5, color: AppColors.textSecondary),
               ),
-              if (isCoach && specialities.isNotEmpty) ...[
-                const SizedBox(height: 2),
-                ScriptText(
-                  specialities.join(', '),
-                  style: AppTypography.caption
-                      .copyWith(fontSize: 11.5, color: AppColors.textDim),
-                  maxLines: 2,
-                ),
-              ],
               const SizedBox(height: 8),
               if (canChange)
                 GestureDetector(

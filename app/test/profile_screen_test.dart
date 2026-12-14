@@ -9,12 +9,6 @@ import 'package:gym_app/core/ui/widgets/user_avatar.dart';
 import 'package:gym_app/features/auth/domain/entities/app_user.dart';
 import 'package:gym_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:gym_app/features/auth/domain/usecases/auth_usecases.dart';
-import 'package:gym_app/features/coach_onboarding/domain/entities/coach_application.dart';
-import 'package:gym_app/features/coach_onboarding/domain/repositories/coach_application_repository.dart';
-import 'package:gym_app/features/coach_onboarding/domain/usecases/load_my_coach_application.dart';
-import 'package:gym_app/features/coaches/domain/entities/coach.dart';
-import 'package:gym_app/features/coaches/domain/repositories/coach_directory_repository.dart';
-import 'package:gym_app/features/coaches/domain/usecases/load_coaches.dart';
 import 'package:gym_app/features/memberships/domain/entities/membership_plan.dart';
 import 'package:gym_app/features/memberships/domain/repositories/membership_repository.dart';
 import 'package:gym_app/features/memberships/domain/usecases/load_membership_offers.dart';
@@ -131,38 +125,7 @@ class _Auth implements AuthRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
-class _Applications implements CoachApplicationRepository {
-  @override
-  Future<CoachApplication?> mine() async => const CoachApplication(
-        fullName: 'Ahmed Khaled',
-        email: 'ahmed@example.com',
-        phone: '01023117751',
-        country: 'Egypt',
-        specialities: ['Strength', 'Conditioning'],
-        yearsExperience: 8,
-        certifications: 'NSCA-CSCS',
-        verificationPath: 'user/id.pdf',
-        status: CoachApplicationStatus.approved,
-      );
 
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
-}
-
-class _Directory implements CoachDirectoryRepository {
-  @override
-  Future<Coach?> byId(String id) async => const Coach(
-        id: 'coach-1',
-        headline: 'Strength coach',
-        displayName: 'Ahmed Khaled',
-        specialty: 'Strength',
-        yearsExperience: 8,
-        priceMinor: 129900,
-      );
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
-}
 
 class _Memberships implements MembershipRepository {
   @override
@@ -191,17 +154,14 @@ class _Avatars implements AvatarRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
-ProfileController _controller({required bool coach, required bool photo}) =>
-    ProfileController(
+ProfileController _controller({required bool photo}) => ProfileController(
       loadCurrentUser: LoadCurrentUser(_Auth(AppUser(
-        id: coach ? 'coach-1' : 'client-1',
-        role: coach ? UserRole.coach : UserRole.client,
-        fullName: coach ? 'Ahmed Khaled' : 'Mahmoud Mohamed',
+        id: 'client-1',
+        role: UserRole.client,
+        fullName: 'Mahmoud Mohamed',
         phone: '01023117751',
         avatarUrl: photo ? 'https://example.test/avatar.jpg?v=1' : null,
       ))),
-      loadMyApplication: LoadMyCoachApplication(_Applications()),
-      loadCoach: LoadCoach(_Directory()),
       loadOffers: LoadMembershipOffers(_Memberships()),
       avatarRepository: _Avatars(),
     );
@@ -209,10 +169,10 @@ ProfileController _controller({required bool coach, required bool photo}) =>
 void main() {
   setUpAll(_loadFonts);
 
-  for (final coach in [false, true]) {
+  {
     for (final photo in [true, false]) {
       for (final locale in [const Locale('en'), const Locale('ar')]) {
-        final label = '${coach ? 'coach' : 'client'}-${photo ? 'photo' : 'nophoto'}'
+        final label = 'client-${photo ? 'photo' : 'nophoto'}'
             '-${locale.languageCode}';
         testWidgets('profile, $label', (tester) async {
           final photoBytes = File('assets/images/avatar.jpg').readAsBytesSync();
@@ -223,7 +183,7 @@ void main() {
           tester.view.devicePixelRatio = 2.0;
           addTearDown(tester.view.reset);
 
-          final controller = _controller(coach: coach, photo: photo);
+          final controller = _controller(photo: photo);
           await controller.load();
 
           await tester.pumpWidget(MaterialApp(
@@ -245,7 +205,7 @@ void main() {
           });
           await tester.pump();
           // What the page is, not just what it looks like.
-          expect(find.text(coach ? 'COACHING DETAILS' : 'YOUR COACH'),
+          expect(find.text('YOUR COACH'),
               locale.languageCode == 'en' ? findsOneWidget : findsNothing);
           expect(find.byType(UserAvatar), findsWidgets);
           await expectLater(find.byType(MaterialApp),

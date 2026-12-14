@@ -32,6 +32,11 @@ class AuthController extends Controller {
   /// With no use cases there is no backend; the app runs on fixtures.
   bool get isDemo => _loadCurrentUser == null;
 
+  /// True when this build has somewhere to send a new account. A screen must
+  /// ask this rather than assume: with no use case the answer comes back false
+  /// and means "not configured", which is not the same as "the server said no".
+  bool get canSignUp => _signUp != null;
+
   Future<bool> restore() async {
     final useCase = _loadCurrentUser;
     if (useCase == null) return false;

@@ -7,24 +7,12 @@ import 'package:gym_app/core/services/document_picker.dart';
 import 'package:gym_app/core/ui/theme/app_colors.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/core/ui/theme/app_typography.dart';
-import 'package:gym_app/features/auth/domain/entities/account_type.dart';
 import 'package:gym_app/features/auth/presentation/screens/auth_screen.dart';
-import 'package:gym_app/features/auth/presentation/screens/choose_account_type_screen.dart';
 import 'package:gym_app/features/auth/presentation/screens/register_screen.dart';
 import 'package:gym_app/features/catalogue/domain/entities/catalogue_exercise.dart';
 import 'package:gym_app/features/catalogue/presentation/screens/exercise_browse_screen.dart';
 import 'package:gym_app/features/chat/presentation/screens/chat_screen.dart';
 import 'package:gym_app/features/checkout/presentation/screens/checkout_screen.dart';
-import 'package:gym_app/features/coach_clients/domain/entities/coach_client.dart';
-import 'package:gym_app/features/coach_clients/presentation/screens/client_detail_screen.dart';
-import 'package:gym_app/features/coach_clients/presentation/screens/coach_clients_screen.dart';
-import 'package:gym_app/features/coach_onboarding/domain/entities/coach_application.dart';
-import 'package:gym_app/features/coach_onboarding/presentation/screens/become_coach_screen.dart';
-import 'package:gym_app/features/coach_onboarding/presentation/screens/coach_registration_screen.dart';
-import 'package:gym_app/features/coach_onboarding/presentation/screens/coach_registration_success_screen.dart';
-import 'package:gym_app/features/coach_onboarding/presentation/widgets/coach_decor.dart';
-import 'package:gym_app/features/coach_onboarding/presentation/widgets/frosted_date_picker.dart';
-import 'package:gym_app/features/coach_onboarding/presentation/widgets/frosted_overlay.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coach_profile_screen.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coaches_screen.dart';
 import 'package:gym_app/features/form_check/presentation/screens/form_check_screen.dart';
@@ -53,7 +41,6 @@ import 'package:gym_app/features/plan/presentation/screens/your_plan_screen.dart
 import 'package:gym_app/features/progress/presentation/screens/progress_screen.dart';
 import 'package:gym_app/features/targets/domain/target_calculator.dart';
 import 'package:gym_app/features/targets/presentation/screens/targets_screen.dart';
-import 'package:gym_app/features/workouts/domain/plan_seed.dart';
 import 'package:gym_app/features/workouts/domain/repositories/session_repository.dart';
 import 'package:gym_app/features/workouts/presentation/screens/exercise_detail_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/exercise_picker_screen.dart';
@@ -140,52 +127,6 @@ CatalogueExercise _liveRow(String id) =>
 
 /// A label burned into the frame, so nobody has to take our word for what the
 /// picture is.
-
-/// Pumps [screen], opens [target], and captures the whole app including the
-/// route on top. Used for the two frosted pickers, where the point of the
-/// golden is the blur reading against the artwork behind it.
-Future<void> _shootOpened(
-  WidgetTester tester,
-  String name,
-  Widget screen, {
-  required Finder target,
-  required Size physical,
-  required double dpr,
-  double topInset = 0,
-}) async {
-  tester.view.physicalSize = physical;
-  tester.view.devicePixelRatio = dpr;
-  addTearDown(tester.view.reset);
-
-  await tester.pumpWidget(MaterialApp(
-    debugShowCheckedModeBanner: false,
-    builder: topInset == 0
-        ? null
-        : (context, child) => MediaQuery(
-              data: MediaQuery.of(context).copyWith(padding: EdgeInsets.only(top: topInset)),
-              child: child!,
-            ),
-    theme: AppTheme.dark,
-    locale: const Locale('en'),
-    supportedLocales: const [Locale('en'), Locale('ar')],
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    home: screen,
-  ));
-
-  await tester.runAsync(() async {
-    for (final element in find.byType(Image).evaluate()) {
-      final widget = element.widget as Image;
-      await precacheImage(widget.image, element);
-    }
-  });
-  await tester.pump(const Duration(milliseconds: 200));
-
-  await tester.tap(target.first);
-  await tester.pumpAndSettle();
-
-  await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
-}
-
 Widget _labelled(String text, Widget child,
     {bool top = false, double bottom = 26}) {
   return Stack(
@@ -288,32 +229,8 @@ Map<String, dynamic> _arabicSampleRow(String id) {
   return raw.firstWhere((r) => (r as Map)['id'] == id) as Map<String, dynamic>;
 }
 
-void _noop() {}
 
 /// A client who filled the questionnaire in: what the coach's list hands the
-/// detail screen.
-final CoachClient _answeredClient = CoachClient(
-  id: 'demo-client',
-  fullName: 'Mahmoud Mohamed',
-  goal: 'build_muscle',
-  goalProfile: GoalProfile(
-    createdAt: DateTime(2026, 12, 10),
-    completedAt: DateTime(2026, 12, 10),
-    answers: const GoalAnswers(
-      goal: FitnessGoal.buildMuscle,
-      weightKg: 78,
-      heightCm: 178,
-      age: 24,
-      experience: ExperienceLevel.intermediate,
-      daysPerWeek: 4,
-      environment: TrainingEnvironment.gym,
-      injuries: 'Left knee aches on deep squats. Prefers a box squat.',
-      preferredTime: 'evening',
-      complete: true,
-    ),
-  ),
-);
-
 void main() {
   setUpAll(() async {
     MuscleMapBody.primeForTest(jsonDecode(
@@ -447,14 +364,6 @@ void main() {
     await shoot(tester, 'onboarding', const OnboardingScreen());
   });
 
-  testWidgets('account type', (tester) async {
-    await shoot(
-      tester,
-      'account-type',
-      const ChooseAccountTypeScreen(),
-      physical: const Size(672, 1456),
-    );
-  });
 
   testWidgets('coaches', (tester) async {
     await shoot(tester, 'coaches', const CoachesScreen(), physical: const Size(672, 1456));
@@ -481,7 +390,7 @@ void main() {
     await shoot(
       tester,
       'auth-sign-in',
-      const AuthScreen(accountType: AccountType.client),
+      const AuthScreen(),
       physical: const Size(672, 1456),
     );
   });
@@ -490,7 +399,7 @@ void main() {
     await shoot(
       tester,
       'auth-login',
-      const AuthScreen(accountType: AccountType.client),
+      const AuthScreen(),
       physical: const Size(672, 1456),
       taps: const ['Sign in'],
     );
@@ -592,19 +501,6 @@ void main() {
         physical: const Size(672, 1456));
   });
 
-  testWidgets('workout builder, started from his answers', (tester) async {
-    await shoot(
-        tester,
-        'workout-builder-seeded',
-        WorkoutBuilderScreen(
-          seed: PlanSeed.fromGoalProfile(_answeredClient.goalProfile),
-          items: [
-            BuilderItem(catalogueId: '0025', name: 'barbell bench press'),
-            BuilderItem(catalogueId: '0301', name: 'dumbbell incline press'),
-          ],
-        ),
-        physical: const Size(672, 1456));
-  });
 
   testWidgets('program week', (tester) async {
     await shoot(tester, 'program-week', ProgramWeekScreen(weeks: 6, onAssign: () {}), physical: const Size(672, 1456));
@@ -645,35 +541,7 @@ void main() {
         physical: const Size(672, 1456));
   });
 
-  testWidgets('client detail', (tester) async {
-    // Built from the client row the coach's list carries, so the render proves
-    // the mapping from the goal profile and not just the layout.
-    await shoot(
-        tester,
-        'client-detail',
-        ClientDetailScreen(
-          onAssign: () {},
-          profile: ClientProfile.fromClient(_answeredClient),
-          programTitle: 'Hypertrophy block A',
-          programWeek: 2,
-          programWeeks: 4,
-          lastSession: 'Push Day - 4 of 4 exercises done, bench 60 kg x 10',
-        ),
-        physical: const Size(672, 1456));
-  });
 
-  testWidgets('client detail, no answers yet', (tester) async {
-    await shoot(
-        tester,
-        'client-detail-no-answers',
-        ClientDetailScreen(
-          onAssign: () {},
-          profile: ClientProfile.fromClient(
-            const CoachClient(id: 'demo-client-2', fullName: 'Omar Hassan'),
-          ),
-        ),
-        physical: const Size(672, 1456));
-  });
 
   testWidgets('membership confirmation, receipt picked', (tester) async {
     await shoot(
@@ -763,10 +631,6 @@ void main() {
         physical: const Size(672, 1456));
   });
 
-  testWidgets('coach client list', (tester) async {
-    await shoot(tester, 'coach-clients', const CoachClientsScreen(),
-        physical: const Size(672, 1456));
-  });
 
   testWidgets('muscle map', (tester) async {
     await shoot(
@@ -969,208 +833,23 @@ void main() {
   });
 
 
-  // His coach-flow sheet is three phones in one 1536x1024 image. Each phone is
-  // 466x978 px; at 390pt wide that is a 1.195 pixel ratio, so these goldens are
-  // captured at his canvas size and compare 1:1 with the crop.
-  const coachPhysical = Size(466, 978);
-  const coachDpr = 466 / 390;
 
-  testWidgets('become a coach', (tester) async {
-    await shoot(
-        tester,
-        'become-a-coach',
-        const BecomeCoachScreen(onRegister: _noop),
-        physical: coachPhysical,
-        dpr: coachDpr,
-        topInset: 44,
-        footer: 'REAL RENDER - coach entry: hero, benefit cards, red pill');
-  });
 
-  testWidgets('coach registration receipt step', (tester) async {
-    // A receipt he has just picked: the preview is drawn from the same bytes
-    // the upload sends, so what the golden shows is what the admin receives.
-    final receipt = File('test/fixtures/transfer_receipt.jpg').readAsBytesSync();
-    await shoot(
-        tester,
-        'coach-registration-step3-receipt',
-        CoachRegistrationScreen(
-          initialStep: 2,
-          initial: CoachApplication(
-            fullName: 'Ahmed Khaled',
-            email: 'ahmed.khaled@example.com',
-            phone: '0102 311 7751',
-            country: 'Egypt',
-            dateOfBirth: DateTime(1996, 4, 18),
-          ),
-          onPickDocument: () async => StoredDocument(
-            path: 'coach-docs/receipt.jpg',
-            name: 'transfer_receipt.jpg',
-            bytes: receipt,
-            extension: 'jpg',
-          ),
-        ),
-        tap: 'Upload the receipt photo',
-        physical: coachPhysical,
-        dpr: coachDpr,
-        topInset: 44,
-        footer: 'REAL RENDER - step 3 of 3, the transfer receipt picked and previewed');
-  });
 
-  testWidgets('coach registration personal step', (tester) async {
-    await shoot(
-        tester,
-        'coach-registration-step1',
-        CoachRegistrationScreen(
-          initial: CoachApplication(
-            fullName: 'Ahmed Khaled',
-            email: 'ahmed.khaled@example.com',
-            phone: '0102 311 7751',
-            country: 'Egypt',
-            dateOfBirth: DateTime(1996, 4, 18),
-          ),
-        ),
-        physical: coachPhysical,
-        dpr: coachDpr,
-        topInset: 44,
-        footer: 'REAL RENDER - step 1 of 3, personal information, pickers filled');
-  });
 
-  testWidgets('coach registration professional step', (tester) async {
-    await shoot(
-        tester,
-        'coach-registration',
-        const CoachRegistrationScreen(
-          initialStep: 1,
-          initial: CoachApplication(
-            fullName: 'Ahmed Khaled',
-            email: 'ahmed.khaled@example.com',
-            phone: '0102 311 7751',
-            country: 'Egypt',
-            dateOfBirth: null,
-            specialities: ['Strength', 'Fat loss', 'Mobility'],
-            yearsExperience: 10,
-            certifications: 'NASM-CPT, CSCS',
-            bio: 'Ten years coaching lifters from their first squat to their '
-                'first meet. Programs built around your week, not mine.',
-          ),
-        ),
-        physical: coachPhysical,
-        dpr: coachDpr,
-        topInset: 44,
-        footer: 'REAL RENDER - step 2 of 3, specialities, experience, '
-            'certifications and bio filled');
-  });
+
 
   // The same two steps again at real phone size, 1008x2400, so the copy can be
   // read at native resolution instead of a downscaled sheet crop.
-  testWidgets('coach registration step 2 at phone size', (tester) async {
-    await shoot(
-        tester,
-        'coach-registration-step2-3x',
-        const CoachRegistrationScreen(
-          initialStep: 1,
-          initial: CoachApplication(
-            fullName: 'Ahmed Khaled',
-            email: 'ahmed.khaled@example.com',
-            phone: '0102 311 7751',
-            country: 'Egypt',
-            specialities: ['Strength', 'Fat loss', 'Mobility'],
-            yearsExperience: 10,
-            certifications: 'NASM-CPT, CSCS',
-            bio: 'Ten years coaching lifters from their first squat to their '
-                'first meet. Programs built around your week, not mine.',
-          ),
-        ),
-        physical: const Size(1008, 2400),
-        dpr: 3,
-        topInset: 44);
-  });
 
-  testWidgets('coach registration step 3 at phone size', (tester) async {
-    final receipt = File('test/fixtures/transfer_receipt.jpg').readAsBytesSync();
-    await shoot(
-        tester,
-        'coach-registration-step3-3x',
-        CoachRegistrationScreen(
-          initialStep: 2,
-          initial: CoachApplication(
-            fullName: 'Ahmed Khaled',
-            email: 'ahmed.khaled@example.com',
-            phone: '0102 311 7751',
-            country: 'Egypt',
-            dateOfBirth: DateTime(1996, 4, 18),
-            specialities: ['Strength', 'Fat loss', 'Mobility'],
-            yearsExperience: 10,
-            certifications: 'NASM-CPT, CSCS',
-            bio: 'Ten years coaching lifters from their first squat to their '
-                'first meet. Programs built around your week, not mine.',
-          ),
-          onPickDocument: () async => StoredDocument(
-            path: 'coach-docs/nasm-cpt.jpg',
-            name: 'nasm-cpt.jpg',
-            bytes: receipt,
-            extension: 'jpg',
-          ),
-        ),
-        tap: 'Upload the receipt photo',
-        physical: const Size(1008, 2400),
-        dpr: 3,
-        topInset: 44);
-  });
 
-  testWidgets('coach registration success', (tester) async {
-    await shoot(
-        tester,
-        'coach-registration-success',
-        const CoachRegistrationSuccessScreen(onGoToDashboard: _noop),
-        physical: coachPhysical,
-        dpr: coachDpr,
-        topInset: 0);
-  });
 
   // The two pickers, opened over his gym artwork so the blur can be judged
   // where the image is busiest.
-  testWidgets('coach date picker (frosted)', (tester) async {
-    await _shootOpened(tester, 'coach-date-picker', const CoachRegistrationScreen(),
-        target: find.textContaining('Date of Birth'),
-        physical: coachPhysical,
-        dpr: coachDpr,
-        topInset: 44);
-  });
 
-  testWidgets('coach country sheet (frosted)', (tester) async {
-    await _shootOpened(tester, 'coach-country-sheet', const CoachRegistrationScreen(),
-        target: find.textContaining('Country'),
-        physical: coachPhysical,
-        dpr: coachDpr,
-        topInset: 44);
-  });
 
   // A month that starts on a Sunday, over the artwork: day 1 must sit in the
   // first column. This is the visual half of the calendar-grid unit test.
-  testWidgets('date picker, month starting on Sunday', (tester) async {
-    await shoot(
-        tester,
-        'coach-date-picker-sunday',
-        Stack(
-          children: [
-            const GymBackdrop(),
-            Center(
-              child: FrostedPanel(
-                child: FrostedDatePicker(
-                  initialDate: DateTime(2026, 11, 1),
-                  firstDate: DateTime(1940),
-                  lastDate: DateTime(2030, 12, 31),
-                  title: 'Date of Birth',
-                ),
-              ),
-            ),
-          ],
-        ),
-        physical: coachPhysical,
-        dpr: coachDpr,
-        topInset: 44);
-  });
 }
 
 /// Two decisions and one already read, so the golden shows the badge, the

@@ -118,13 +118,13 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                       ),
                       Positioned(
                         left: 15,
-                        top: 47,
+                        top: MediaQuery.of(context).padding.top + 8,
                         child: BackChevron(onTap: () => Navigator.of(context).maybePop()),
                       ),
-                      const Positioned(
+                      Positioned(
                         right: 28,
-                        top: 47,
-                        child: Icon(Icons.ios_share, size: 22, color: Colors.white),
+                        top: MediaQuery.of(context).padding.top + 8,
+                        child: const Icon(Icons.ios_share, size: 22, color: Colors.white),
                       ),
                     ],
                   ),
@@ -138,21 +138,35 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          Text(widget._headline ??
-                                  AppLocalizations.of(context).demoCoachHeadline,
-                              style: AppTypography.subtitle
-                                  .copyWith(fontSize: 13.5, color: Colors.white)),
+                          Flexible(
+                            child: Text(widget._headline ??
+                                    AppLocalizations.of(context).demoCoachHeadline,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.subtitle
+                                    .copyWith(fontSize: 13.5, color: Colors.white)),
+                          ),
                           const SizedBox(width: 7),
-                          const Icon(Icons.star_rounded, size: 18, color: AppColors.gold),
-                          const SizedBox(width: 4),
-                          ScriptText(
-                              (widget.coach?.rating ?? 4.9).toStringAsFixed(1),
-                              style: AppTypography.label.copyWith(
-                                  fontSize: 13.5, fontWeight: FontWeight.w600)),
-                          const SizedBox(width: 4),
-                          ScriptText(
-                              '(${Formatters.compact(widget.coach?.reviewsCount ?? 0)})',
-                              style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
+                          // A rating with no reviews behind it is not a number,
+                          // it is decoration. Print it only when somebody
+                          // actually rated him.
+                          if ((widget.coach?.reviewsCount ?? 0) > 0) ...[
+                            const Icon(Icons.star_rounded,
+                                size: 18, color: AppColors.gold),
+                            const SizedBox(width: 4),
+                            ScriptText(
+                                (widget.coach?.rating ?? 0).toStringAsFixed(1),
+                                style: AppTypography.label.copyWith(
+                                    fontSize: 13.5, fontWeight: FontWeight.w600)),
+                            const SizedBox(width: 4),
+                            ScriptText(
+                                '(${Formatters.compact(widget.coach!.reviewsCount)})',
+                                style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
+                          ] else
+                            Flexible(
+                              child: ScriptText(
+                                  AppLocalizations.of(context).noReviewsYet,
+                                  style: AppTypography.subtitle.copyWith(fontSize: 13)),
+                            ),
                         ],
                       ),
                       const SizedBox(height: 23),
@@ -169,13 +183,16 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                                         widget.coach?.yearsExperience ?? 5))),
                           ),
                           const SizedBox(width: 10),
-                          Expanded(
-                            child: _statTile(
-                                icon: Icons.people_alt_outlined,
-                                value: ScriptText.isolateRuns(
-                                    '${Formatters.count(widget.coach?.clientsCount ?? 4200)} '
-                                    '${AppLocalizations.of(context).statClientsUnit}')),
-                          ),
+                          // No count on the record means no tile: a made-up
+                          // 4,200 next to a real name is a lie with a font.
+                          if ((widget.coach?.clientsCount ?? 0) > 0)
+                            Expanded(
+                              child: _statTile(
+                                  icon: Icons.people_alt_outlined,
+                                  value: ScriptText.isolateRuns(
+                                      '${Formatters.count(widget.coach!.clientsCount)} '
+                                      '${AppLocalizations.of(context).statClientsUnit}')),
+                            ),
                         ],
                       ),
                       const SizedBox(height: 14),

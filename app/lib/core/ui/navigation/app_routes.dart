@@ -4,19 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
-import '../../../features/auth/domain/entities/account_type.dart';
 import '../../../features/auth/presentation/auth_controller.dart';
 import '../../../features/auth/presentation/screens/auth_screen.dart';
-import '../../../features/auth/presentation/screens/choose_account_type_screen.dart';
 import '../../../features/auth/presentation/screens/register_screen.dart';
 import '../../../features/auth/presentation/screens/sign_in_screen.dart';
 import '../../../features/chat/presentation/chat_controller.dart';
 import '../../../features/chat/presentation/screens/chat_screen.dart';
-import '../../../features/coach_clients/domain/entities/coach_client.dart';
-import '../../../features/coach_clients/presentation/coach_clients_controller.dart';
-import '../../../features/coach_clients/presentation/screens/client_detail_screen.dart';
-import '../../../features/coach_clients/presentation/screens/coach_clients_screen.dart';
-import '../../../features/coach_onboarding/presentation/coach_application_flow.dart';
 import '../../../features/coaches/domain/entities/coach.dart';
 import '../../../features/coaches/presentation/coaches_controller.dart';
 import '../../../features/coaches/presentation/screens/coach_profile_screen.dart';
@@ -59,25 +52,20 @@ import 'root_shell.dart';
 abstract final class AppRoutes {
   static const String splash = '/';
   static const String onboarding = '/onboarding';
-  static const String chooseAccountType = '/account-type';
   static const String formCheck = '/form-check';
   static const String notifications = '/notifications';
   static const String coaches = '/coaches';
   static const String coachProfile = '/coach-profile';
-  static const String becomeCoach = '/become-a-coach';
   static const String register = '/register';
   static const String signIn = '/sign-in';
   static const String auth = '/auth';
   static const String questionnaire = '/questionnaire';
   static const String home = '/home';
   static const String memberships = '/memberships';
-  static const String coachClients = '/coach/clients';
   static const String profile = '/profile';
   static const String yourPlan = '/plan';
   static const String progress = '/progress';
   static const String chat = '/chat';
-  static const String coachPending = '/coach/pending';
-  static const String clientDetail = '/coach/client';
   static const String targets = '/coach/client/targets';
   static const String programWeek = '/coach/program';
   static const String workoutBuilder = '/coach/workout';
@@ -92,9 +80,6 @@ abstract final class AppRoutes {
         SessionDestination.onboarding => onboarding,
         SessionDestination.clientQuestionnaire => questionnaire,
         SessionDestination.clientHome => home,
-        SessionDestination.coachPending => coachPending,
-        SessionDestination.coachClients => coachClients,
-        SessionDestination.coachApplicationForm => becomeCoach,
         SessionDestination.missingSchema => missingSchema,
       };
 
@@ -113,10 +98,8 @@ abstract final class AppRoutes {
     if (requested == null) return splash;
     return switch (requested) {
       'onboarding' => onboarding,
-      'account-type' => chooseAccountType,
       'coaches' => coaches,
       'coach-profile' => coachProfile,
-      'become-a-coach' => becomeCoach,
       _ => splash,
     };
   }
@@ -136,8 +119,6 @@ abstract final class AppRoutes {
   static Widget _profileScreen(BuildContext context) => ProfileScreen(
         controller: ProfileController(
           loadCurrentUser: ServiceLocator.loadCurrentUser,
-          loadMyApplication: ServiceLocator.loadMyCoachApplication,
-          loadCoach: ServiceLocator.loadCoach,
           loadOffers: ServiceLocator.loadMembershipOffers,
           avatarRepository: ServiceLocator.avatarRepository,
         ),
@@ -172,7 +153,6 @@ abstract final class AppRoutes {
                 save: ServiceLocator.saveFormCheckClip,
               ),
             ),
-        chooseAccountType: (_) => const ChooseAccountTypeScreen(),
         coaches: (_) => CoachesScreen(
               controller: CoachesController(ServiceLocator.loadCoaches),
             ),
@@ -193,46 +173,26 @@ abstract final class AppRoutes {
             onSubscribe: () => Navigator.of(context).pushNamed(memberships),
           );
         },
-        becomeCoach: (context) => CoachApplicationFlow(
-              submitApplication: ServiceLocator.submitCoachApplication,
-              uploadDocument: ServiceLocator.uploadCoachDocument,
-              notifications: ServiceLocator.notificationPresenter,
-              // An application is not a coach account: the admin approves first,
-              // so the end of the flow is the sign-in screen, not the dashboard.
-              onDone: () => unawaited(
-                  Navigator.of(context).pushReplacementNamed(signIn)),
+        // This app makes clients: a coach registers in the coach app, so there
+        // is no fork to ask about and no coach destination to send him to.
+        auth: (context) => AuthScreen(
+              controller: _authController(),
+              onSignedUp: () => unawaited(
+                  Navigator.of(context).pushReplacementNamed(questionnaire)),
+              onSignedIn: () => unawaited(_afterSignIn(context)),
             ),
-        auth: (context) {
-          final type = AccountType.parse(
-              ModalRoute.of(context)?.settings.arguments as String?);
-          return AuthScreen(
-            accountType: type,
-            controller: _authController(),
-            onSignedUp: (chosen) => unawaited(Navigator.of(context).pushReplacementNamed(
-              chosen == AccountType.coach ? becomeCoach : questionnaire,
-            )),
-            onSignedIn: () => unawaited(_afterSignIn(context)),
-          );
-        },
         signIn: (context) => SignInScreen(
               controller: _authController(),
               onSignedIn: () => unawaited(Navigator.of(context).pushReplacementNamed(home)),
               onRegister: () => unawaited(Navigator.of(context).pushReplacementNamed(register)),
             ),
-        register: (context) {
-          // The fork he picked on the previous screen arrives as an argument.
-          final type = AccountType.parse(
-              ModalRoute.of(context)?.settings.arguments as String?);
-          return RegisterScreen(
-            controller: _authController(),
-            accountType: type,
-            onSignedUp: () => unawaited(Navigator.of(context).pushReplacementNamed(
-              type == AccountType.coach ? becomeCoach : questionnaire,
-            )),
-            onGoToSignIn: () => unawaited(
-                Navigator.of(context).pushReplacementNamed(signIn)),
-          );
-        },
+        register: (context) => RegisterScreen(
+              controller: _authController(),
+              onSignedUp: () => unawaited(
+                  Navigator.of(context).pushReplacementNamed(questionnaire)),
+              onGoToSignIn: () => unawaited(
+                  Navigator.of(context).pushReplacementNamed(signIn)),
+            ),
         questionnaire: (context) => QuestionnaireFlow(
               controller: GoalProfileController(
                 load: ServiceLocator.loadGoalProfile,
@@ -310,30 +270,6 @@ abstract final class AppRoutes {
                 submit: ServiceLocator.submitMembershipRequest,
               ),
             ),
-        // A client row opens that client: the row already had an onOpen hook
-        // that nothing supplied, so tapping did nothing.
-        coachClients: (context) => CoachClientsScreen(
-              controller: CoachClientsController(ServiceLocator.loadMyClients),
-              onOpen: (client) => Navigator.of(context).pushNamed(
-                clientDetail,
-                arguments: ClientProfile.fromClient(client),
-              ),
-            ),
-        clientDetail: (context) {
-          final args = ModalRoute.of(context)?.settings.arguments;
-          final profile = args is ClientProfile
-              ? args
-              : ClientProfile.fromClient(
-                  const CoachClient(id: 'demo-client', fullName: 'Omar Hassan'));
-          return ClientDetailScreen(
-            profile: profile,
-            onAssign: () => Navigator.of(context).pushNamed(programWeek),
-            onTargets: () => Navigator.of(context).pushNamed(
-              targets,
-              arguments: profile.name,
-            ),
-          );
-        },
         targets: (context) {
           final name = ModalRoute.of(context)?.settings.arguments as String?;
           return TargetsScreen(
@@ -382,10 +318,6 @@ abstract final class AppRoutes {
                   },
           );
         },
-        coachPending: (context) => CoachPendingScreen(
-              onBackToApp: () =>
-                  Navigator.of(context).pushReplacementNamed(memberships),
-            ),
         missingSchema: (context) {
           final decision =
               ModalRoute.of(context)?.settings.arguments as SessionDecision?;

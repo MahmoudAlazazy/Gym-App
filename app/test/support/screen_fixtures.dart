@@ -20,30 +20,15 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gym_app/core/services/video_picker.dart';
-import 'package:gym_app/features/auth/domain/entities/account_type.dart';
 import 'package:gym_app/features/auth/domain/entities/app_user.dart';
 import 'package:gym_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:gym_app/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:gym_app/features/auth/presentation/screens/auth_screen.dart';
-import 'package:gym_app/features/auth/presentation/screens/choose_account_type_screen.dart';
 import 'package:gym_app/features/auth/presentation/screens/register_screen.dart';
 import 'package:gym_app/features/auth/presentation/screens/sign_in_screen.dart';
 import 'package:gym_app/features/catalogue/presentation/screens/exercise_browse_screen.dart';
 import 'package:gym_app/features/chat/presentation/screens/chat_screen.dart';
 import 'package:gym_app/features/checkout/presentation/screens/checkout_screen.dart';
-import 'package:gym_app/features/coach_clients/domain/entities/coach_client.dart';
-import 'package:gym_app/features/coach_clients/domain/repositories/coach_clients_repository.dart';
-import 'package:gym_app/features/coach_clients/domain/usecases/load_my_clients.dart';
-import 'package:gym_app/features/coach_clients/presentation/coach_clients_controller.dart';
-import 'package:gym_app/features/coach_clients/presentation/screens/client_detail_screen.dart';
-import 'package:gym_app/features/coach_clients/presentation/screens/coach_clients_screen.dart';
-import 'package:gym_app/features/coach_onboarding/domain/entities/coach_application.dart';
-import 'package:gym_app/features/coach_onboarding/domain/repositories/coach_application_repository.dart';
-import 'package:gym_app/features/coach_onboarding/domain/usecases/load_my_coach_application.dart';
-import 'package:gym_app/features/coach_onboarding/presentation/coach_application_flow.dart';
-import 'package:gym_app/features/coach_onboarding/presentation/screens/become_coach_screen.dart';
-import 'package:gym_app/features/coach_onboarding/presentation/screens/coach_registration_screen.dart';
-import 'package:gym_app/features/coach_onboarding/presentation/screens/coach_registration_success_screen.dart';
 import 'package:gym_app/features/coaches/domain/entities/coach.dart';
 import 'package:gym_app/features/coaches/domain/repositories/coach_directory_repository.dart';
 import 'package:gym_app/features/coaches/domain/usecases/load_coaches.dart';
@@ -108,22 +93,6 @@ class _Auth implements AuthRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
-class _Applications implements CoachApplicationRepository {
-  @override
-  Future<CoachApplication?> mine() async => const CoachApplication(
-        fullName: 'أحمد خالد',
-        email: 'ahmed@example.com',
-        phone: '01023117751',
-        country: 'Egypt',
-        specialities: ['Strength'],
-        yearsExperience: 8,
-        verificationPath: 'user/id.pdf',
-        status: CoachApplicationStatus.approved,
-      );
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
-}
 
 class _Directory implements CoachDirectoryRepository {
   @override
@@ -196,22 +165,6 @@ class _Home implements HomeRepository {
       );
 }
 
-class _Clients implements CoachClientsRepository {
-  @override
-  Future<List<CoachClient>> myClients() async => const [
-        CoachClient(
-            id: 'c1',
-            fullName: 'Mahmoud Mohamed',
-            programTitle: 'دفع وسحب وأرجل',
-            programWeek: 3,
-            programWeeks: 8),
-        CoachClient(
-            id: 'c2', fullName: 'سارة علي', programTitle: 'خسارة دهون', programWeek: 1, programWeeks: 6),
-      ];
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
-}
 
 class _Notifications implements NotificationsGateway {
   @override
@@ -261,15 +214,13 @@ class _Avatars implements AvatarRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
-ProfileController _profile({required bool coach}) => ProfileController(
-      loadCurrentUser: LoadCurrentUser(_Auth(AppUser(
-        id: coach ? 'coach-1' : 'client-1',
-        role: coach ? UserRole.coach : UserRole.client,
-        fullName: coach ? 'أحمد خالد' : 'Mahmoud Mohamed',
+ProfileController _profile() => ProfileController(
+      loadCurrentUser: LoadCurrentUser(_Auth(const AppUser(
+        id: 'client-1',
+        role: UserRole.client,
+        fullName: 'Mahmoud Mohamed',
         phone: '01023117751',
       ))),
-      loadMyApplication: LoadMyCoachApplication(_Applications()),
-      loadCoach: LoadCoach(_Directory()),
       loadOffers: LoadMembershipOffers(_Memberships()),
       avatarRepository: _Avatars(),
     );
@@ -359,14 +310,11 @@ class RouteRecorder extends NavigatorObserver {
 Map<String, Widget Function(BuildContext)> allScreens() => {
       'splash': (_) => const SplashScreen(),
       'onboarding': (c) => OnboardingScreen(onSkip: () => _open(c, 'skip')),
-      'choose-account-type': (_) => const ChooseAccountTypeScreen(),
       'auth': (c) => AuthScreen(
-            accountType: AccountType.client,
-            onSignedUp: (_) => _open(c, 'signed-up'),
+            onSignedUp: () => _open(c, 'signed-up'),
             onSignedIn: () => _open(c, 'signed-in'),
           ),
       'register': (c) => RegisterScreen(
-            accountType: AccountType.client,
             onSignedUp: () => _open(c, 'signed-up'),
             onGoToSignIn: () => _open(c, 'sign-in'),
           ),
@@ -390,7 +338,7 @@ Map<String, Widget Function(BuildContext)> allScreens() => {
       'progress': (_) => const ProgressScreen(),
       'chat': (c) => ChatScreen(onCheckInMeal: () => _open(c, 'meal-check-in')),
       'profile': (c) => ProfileScreen(
-            controller: _profile(coach: false),
+            controller: _profile(),
             onOpenMemberships: () => _open(c, 'memberships'),
             onOpenFormCheck: () => _open(c, 'form-check'),
             onSignOut: () async {
@@ -405,21 +353,6 @@ Map<String, Widget Function(BuildContext)> allScreens() => {
             photoAsset: 'assets/images/coach1.jpg',
             onSubscribe: () => _open(c, 'memberships'),
           ),
-      'become-coach': (c) => BecomeCoachScreen(
-            onRegister: () => _open(c, 'register'),
-            onLogin: () => _open(c, 'sign-in'),
-          ),
-      'coach-application': (c) =>
-          CoachApplicationFlow(submitApplication: null, onDone: () => _open(c, 'done')),
-      'coach-registration': (c) => CoachRegistrationScreen(
-            onSubmit: (_) => _open(c, 'submitted'),
-            onPickDocument: () async {
-              _open(c, 'pick-document');
-              return null;
-            },
-          ),
-      'coach-registration-success': (c) =>
-          CoachRegistrationSuccessScreen(onGoToDashboard: () => _open(c, 'dashboard')),
       'memberships': (_) =>
           MembershipsScreen(controller: MembershipsController(LoadMembershipOffers(_Memberships()))),
       'membership-confirmation': (c) => MembershipConfirmationScreen(
@@ -454,15 +387,6 @@ Map<String, Widget Function(BuildContext)> allScreens() => {
       'client-plan': (c) => ClientPlanScreen(
             sessions: const [],
             onOpenSession: (_) => _open(c, 'session'),
-          ),
-      'client-detail': (c) => ClientDetailScreen(
-            onAssign: () => _open(c, 'assign'),
-            profile: ClientProfile.fromClient(const CoachClient(
-                id: 'c1', fullName: 'Mahmoud Mohamed', programTitle: 'دفع وسحب وأرجل')),
-          ),
-      'coach-clients': (c) => CoachClientsScreen(
-            controller: CoachClientsController(LoadMyClients(_Clients())),
-            onOpen: (_) => _open(c, 'client'),
           ),
       'targets': (c) => TargetsScreen(
             clientName: 'Mahmoud Mohamed',

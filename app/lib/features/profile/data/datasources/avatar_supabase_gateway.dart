@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../../core/data/write_result.dart';
+
 /// The storage half of a profile photo: one bucket, one path per person, and
 /// the profile column that points at it.
 ///
@@ -35,7 +37,12 @@ class AvatarSupabaseGateway {
     // instead of reusing the one it cached for the old one.
     final url = _client.storage.from(bucket).getPublicUrl(path);
     final versioned = '$url?v=${DateTime.now().millisecondsSinceEpoch}';
-    await _client.from('profiles').update({'avatar_url': versioned}).eq('id', userId);
+    final rows = await _client
+        .from('profiles')
+        .update({'avatar_url': versioned})
+        .eq('id', userId)
+        .select('id');
+    ensureWritten(rows.cast<Map<String, dynamic>>());
     return versioned;
   }
 }
