@@ -26,7 +26,8 @@ route({
         )
       : null;
     const todayWorkout = await one<any>(
-      `select a.id, a.status, a.scheduled_for, w.title, w.duration_minutes
+      `select a.id, a.status, a.scheduled_for, w.id as workout_id, w.title, w.duration_minutes, w.level,
+              (select count(*)::int from api.workout_exercises we where we.workout_id = w.id) as exercise_count
          from api.workout_assignments a join api.workouts w on w.id = a.workout_id
         where a.client_id = $1 and a.scheduled_for = current_date
         order by a.created_at desc limit 1`,
