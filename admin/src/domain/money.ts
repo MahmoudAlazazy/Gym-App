@@ -15,7 +15,13 @@ export function sumCents(values: (number | null)[]): number {
 /** "December 2026" from a month view row ("2026-12-01"). */
 export function formatMonth(value: string): string {
   const date = new Date(`${value.slice(0, 10)}T00:00:00`);
-  return new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' }).format(date);
+  return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { month: 'long', year: 'numeric' }).format(date);
+}
+
+/** "ديسمبر" alone: the axis has no room for the year, and a three-letter cut collides with weekday names. */
+export function formatMonthName(value: string): string {
+  const date = new Date(`${value.slice(0, 10)}T00:00:00`);
+  return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { month: 'long' }).format(date);
 }
 
 export function currentMonthIso(): string {

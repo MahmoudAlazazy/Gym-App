@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { CLIENTS_PAGE_SIZE, listClients } from '../../data/clients';
-import { GOAL_LABELS } from '../../domain/client';
+import { GOAL_LABELS, STATUS_LABELS } from '../../domain/client';
 import { formatDay } from '../../lib/format';
+import { counted } from '../../lib/arabic';
 import { useDebounced } from '../../lib/useDebounced';
 import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
@@ -36,90 +38,93 @@ export default function ClientsPage() {
   return (
     <div className="space-y-6">
       <ScreenHeader
-        eyebrow="Clients"
-        title="Every client"
+        eyebrow="العملاء"
+        title="كل العملاء"
         subtitle={
           clients.data
-            ? `${clients.data.total} ${clients.data.total === 1 ? 'account' : 'accounts'} with role client, newest first.`
-            : 'Loading the client accounts.'
+            ? `${counted(clients.data.total, 'account')}، الأحدث أولًا.`
+            : 'جارٍ تحميل الحسابات.'
         }
       />
 
       <div className="max-w-sm">
         <SearchInput
-          label="Search clients by name"
+          label="ابحث باسم العميل"
           value={search}
           onChange={(value) => {
             setSearch(value);
             setPage(0);
           }}
-          placeholder="Search by name"
+          placeholder="ابحث بالاسم"
         />
       </div>
 
       {clients.data?.subscriptionsLookBlocked ? (
-        <Notice tone="warn" title="Subscriptions look hidden, not empty">
-          Every client on this page shows no subscription at all. That is what a missing admin read policy looks like: the rows exist, this
-          account cannot see them. Run <code className="rounded bg-white/5 px-1.5 py-0.5">supabase/19-admin-console.sql</code>.
+        <Notice tone="warn" title="الاشتراكات تبدو محجوبة لا فارغة">
+          كل عميل في هذه الصفحة بلا اشتراك. هذا شكل سياسة قراءة ناقصة للأدمن: الصفوف موجودة، وهذا الحساب لا يراها. شغّل{' '}
+          <code className="rounded bg-white/5 px-1.5 py-0.5">supabase/19-admin-console.sql</code>.
         </Notice>
       ) : null}
 
       {clients.isError ? (
         <EmptyState
-          title="Could not load the clients"
+          title="تعذّرت قراءة العملاء"
           body={clients.error.message}
-          action={<Button variant="secondary" onClick={() => void clients.refetch()}>Try again</Button>}
+          action={<Button variant="secondary" onClick={() => void clients.refetch()}>أعد المحاولة</Button>}
         />
       ) : clients.isPending ? (
         <RowsSkeleton />
       ) : clients.data.rows.length === 0 ? (
         <EmptyState
-          title={debounced ? 'No client with that name' : 'No client accounts yet'}
+          title={debounced ? 'لا يوجد عميل بهذا الاسم' : 'لا يوجد عملاء بعد'}
           body={
             debounced
-              ? `Nobody matches "${debounced}".`
-              : 'Every account starts as a client: the app creates the profile row on sign-up. If accounts exist and this list is empty, the admin read policy is missing.'
+              ? `لا يوجد حساب بهذا الاسم "${debounced}".`
+              : 'كل حساب يبدأ عميلًا: التطبيق ينشئ صف الملف الشخصي عند التسجيل. إذا وُجدت حسابات وهذه القائمة فارغة، فسياسة قراءة الأدمن ناقصة.'
           }
         />
       ) : (
         <>
-          <div className="overflow-hidden rounded-[20px] border border-hairline">
-            <table className="w-full border-collapse text-left text-[13px]">
+          <div className="table-frame reveal">
+            <table className="data-table">
               <thead>
-                <tr className="border-b border-hairline bg-white/[0.02]">
-                  <th className="px-4 py-3 font-semibold text-fg-secondary">Client</th>
-                  <th className="px-4 py-3 font-semibold text-fg-secondary">Coach</th>
-                  <th className="px-4 py-3 font-semibold text-fg-secondary">Subscription</th>
-                  <th className="px-4 py-3 font-semibold text-fg-secondary">Goal</th>
-                  <th className="px-4 py-3 text-right font-semibold text-fg-secondary">Joined</th>
+                <tr>
+                  <th className="px-4 py-3 font-semibold text-fg-secondary">العميل</th>
+                  <th className="px-4 py-3 font-semibold text-fg-secondary">المدرب</th>
+                  <th className="px-4 py-3 font-semibold text-fg-secondary">الاشتراك</th>
+                  <th className="px-4 py-3 font-semibold text-fg-secondary">الهدف</th>
+                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">انضم</th>
                 </tr>
               </thead>
               <tbody>
                 {clients.data.rows.map((client) => (
-                  <tr key={client.id} className="border-b border-hairline last:border-b-0">
-                    <td className="px-4 py-3 font-medium text-fg">{client.name}</td>
-                    <td className="px-4 py-3 text-fg-secondary">{client.coachName ?? <span className="text-fg-dim">none</span>}</td>
+                  <tr key={client.id} className="border-b border-hairline transition-colors last:border-b-0 hover:bg-white/[0.03]">
+                    <td className="px-4 py-3">
+                      <Link to={`/clients/${client.id}`} className="font-medium text-fg hover:text-red">
+                        {client.name}
+                      </Link>
+                    </td>
+                    <td className="px-4 py-3 text-fg-secondary">{client.coachName ?? <span className="text-fg-dim">بدون مدرب</span>}</td>
                     <td className="px-4 py-3">
                       {client.subscriptionStatus ? (
                         <span className="flex items-center gap-2">
-                          <Badge tone={STATUS_TONE[client.subscriptionStatus]}>{client.subscriptionStatus.replace('_', ' ')}</Badge>
+                          <Badge tone={STATUS_TONE[client.subscriptionStatus]}>{STATUS_LABELS[client.subscriptionStatus]}</Badge>
                           {client.planName ? <span className="text-[11px] text-fg-dim">{client.planName}</span> : null}
                         </span>
                       ) : (
-                        <span className="text-[11px] text-fg-dim">no subscription</span>
+                        <span className="text-[11px] text-fg-dim">بدون اشتراك</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-fg-secondary">
                       {client.goal ? (
-                        <span>
+                        <span className={client.goalComplete ? undefined : 'text-fg-dim'}>
                           {GOAL_LABELS[client.goal]}
-                          {client.goalComplete ? '' : <span className="text-[11px] text-gold"> (draft)</span>}
                         </span>
                       ) : (
-                        <span className="text-[11px] text-fg-dim">no answers</span>
+                        <span className="text-fg-dim">—</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-right text-[11px] text-fg-dim">{formatDay(client.joinedAt)}</td>
+                    <td className="num px-4 py-3 text-end text-[11px] text-fg-dim">{formatDay(client.joinedAt)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -130,7 +135,7 @@ export default function ClientsPage() {
             pageSize={CLIENTS_PAGE_SIZE}
             total={clients.data.total}
             onPage={setPage}
-            noun={clients.data.total === 1 ? 'client' : 'clients'}
+            kind="client"
           />
         </>
       )}

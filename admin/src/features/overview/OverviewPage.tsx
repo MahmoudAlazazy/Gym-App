@@ -1,8 +1,18 @@
+import { useIdentity } from '../../app/identity';
+import CoachOverview from './CoachOverview';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { loadOverview } from '../../data/overview';
+import { loadOverview, type CountRead } from '../../data/overview';
+import type { CoachEarningRow, PaymentRow } from '../../data/money';
+import type { PaymentStatus } from '../../lib/database.types';
 import { formatCents } from '../../domain/money';
 import { commission } from '../../domain/commission';
+import { formatDay } from '../../lib/format';
+import { counted } from '../../lib/arabic';
+import { PAYMENT_STATUS_LABELS } from '../../domain/subscription';
+import { Badge } from '../../ui/Badge';
+import { Card, CardHeader } from '../../ui/Card';
+import { CountUp } from '../../ui/CountUp';
 import { EmptyState } from '../../ui/EmptyState';
 import { Notice } from '../../ui/Notice';
 import { ScreenHeader } from '../../ui/ScreenHeader';
@@ -11,13 +21,31 @@ import { Button } from '../../ui/Button';
 import { Skeleton } from '../../ui/Skeleton';
 import { SignupChart } from './SignupChart';
 
+const PAYMENT_TONE: Record<PaymentStatus, 'green' | 'gold' | 'red' | 'neutral'> = {
+  paid: 'green',
+  refunded: 'gold',
+  failed: 'red',
+  pending: 'neutral',
+};
+
+function statusWord(status: string): string {
+  return PAYMENT_STATUS_LABELS[status] ?? '—';
+}
+
+const LINK_CLASS = 'text-[11px] font-semibold text-red hover:text-white';
+
 export default function OverviewPage() {
+  // One console, two scopes: a coach's overview is his own numbers, and every
+  // read behind it is scoped by the policies rather than by a role check here.
+  const identity = useIdentity();
+  if (identity.role === 'coach') return <CoachOverview />;
+
   const overview = useQuery({ queryKey: ['overview'], queryFn: loadOverview });
 
   if (overview.isError) {
     return (
       <EmptyState
-        title="Could not read the platform"
+        title="تعذّرت قراءة المنصة"
         body={overview.error.message}
         action={
           <Button variant="secondary" onClick={() => void overview.refetch()}>
@@ -31,49 +59,55 @@ export default function OverviewPage() {
   const data = overview.data;
   const revenueCommission =
     data?.revenueThisMonth ? commission(data.commission, 'client_payment', data.revenueThisMonth.grossCents) : null;
+  const signupTotal = data ? data.signups.reduce((sum, week) => sum + week.count, 0) : 0;
 
   return (
     <div className="space-y-6">
       <ScreenHeader
-        eyebrow="Overview"
-        title="The platform"
-        subtitle="Counts come from the tables the app writes. Money comes only from payments, the one table with a real transaction amount."
+        eyebrow="الرئيسية"
+        title="المنصة"
+        subtitle="ملخص أداء المنصة خلال الفترة الحالية."
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {!data ? (
           Array.from({ length: 4 }, (_, index) => <StatCardSkeleton key={index} />)
         ) : (
           <>
-            <StatCard label="Coaches" value={data.coaches} hint={`${data.clientsCountedByCoaches} clients counted across them`} />
-            <StatCard label="Clients" value={data.clients} hint="profiles with role client" />
+            <StatCard label="المدربون" value={data.coaches} hint={`${counted(data.clientsCountedByCoaches, 'client')} موزعون عليهم`} />
+            <StatCard label="العملاء" value={data.clients} hint={`${counted(data.clients, 'account')} على المنصة`} />
             <StatCard
-              label="Active subscriptions"
-              value={data.subscriptionsLookBlocked ? 'hidden' : data.activeSubscriptions}
+              label="اشتراكات نشطة"
+              value={data.subscriptionsLookBlocked ? 'محجوب' : data.activeSubscriptions}
               tone={data.subscriptionsLookBlocked ? 'muted' : 'default'}
               hint={
                 data.subscriptionsLookBlocked
-                  ? 'Coaches count clients but no subscription row is readable'
-                  : 'status = active'
+                  ? 'المدربون يعدّون عملاء، ولا صف اشتراك واحد مقروء'
+                  : 'قيد التشغيل'
               }
             />
             <StatCard
-              label="Revenue this month"
+              label="إيراد هذا الشهر"
               value={
                 data.revenueUnavailable
-                  ? 'not available'
+                  ? 'غير متاح'
                   : data.revenueThisMonth
-                    ? formatCents(data.revenueThisMonth.grossCents, data.revenueThisMonth.currency)
+                    ? data.revenueThisMonth.grossCents
                     : '—'
+              }
+              format={
+                data.revenueThisMonth
+                  ? (cents) => formatCents(cents, data.revenueThisMonth!.currency)
+                  : undefined
               }
               tone={data.revenueUnavailable ? 'muted' : 'default'}
               hint={
                 data.revenueUnavailable === 'view-missing'
-                  ? 'The revenue view is not on the project yet'
+                  ? 'عرض الإيرادات ليس على المشروع بعد'
                   : data.revenueUnavailable === 'blocked'
-                    ? 'The admin read policy on payments is missing'
+                    ? 'صلاحية قراءة المدفوعات للأدمن ناقصة'
                     : data.revenueThisMonth
-                      ? `${data.revenueThisMonth.paymentCount} paid ${data.revenueThisMonth.paymentCount === 1 ? 'payment' : 'payments'}`
+                      ? `${counted(data.revenueThisMonth.paymentCount, 'payment')} مدفوعة`
                       : undefined
               }
             />
@@ -82,57 +116,65 @@ export default function OverviewPage() {
       </div>
 
       {data?.subscriptionsLookBlocked ? (
-        <Notice tone="warn" title="Subscriptions look hidden, not empty">
-          Coaches report {data.clientsCountedByCoaches} clients between them, which a trigger keeps in step with active subscriptions, but
-          this admin account can read {data.activeSubscriptions} subscription rows. That is the signature of a missing admin policy rather
-          than a platform with no subscribers. Run <code className="rounded bg-white/5 px-1.5 py-0.5">supabase/19-admin-console.sql</code>.
+        <Notice tone="warn" title="الاشتراكات تبدو محجوبة لا فارغة">
+          المدربون يعدّون {counted(data.clientsCountedByCoaches, 'client')} بينهم، ومشغّل قاعدة البيانات يبقي هذا العدد متوافقًا مع
+          الاشتراكات النشطة، لكن حساب الأدمن هذا يقرأ {counted(data.activeSubscriptions, 'subscription')} فقط. هذه بصمة سياسة أدمن ناقصة،
+          لا منصة بلا مشتركين. شغّل <code className="rounded bg-white/5 px-1.5 py-0.5">supabase/19-admin-console.sql</code>.
         </Notice>
       ) : null}
 
       {data?.settingsIssue ? (
-        <Notice tone={data.settingsIssue === 'denied' ? 'error' : 'warn'} title="Commission is not readable">
+        <Notice tone={data.settingsIssue === 'denied' ? 'error' : 'warn'} title="العمولة غير مقروءة">
           {data.settingsIssue === 'missing-table'
-            ? 'The settings table is not on the project yet, so the console cannot know either rate. Money screens show gross only.'
+            ? 'جدول الإعدادات ليس على المشروع بعد، فالكونسول لا يعرف أي نسبة. شاشات المدفوعات تعرض الإجمالي فقط.'
             : data.settingsIssue === 'no-row'
-              ? 'The settings table exists but the platform row is missing.'
-              : 'The admin read policy on platform_settings is missing, so the rates cannot be read.'}{' '}
+              ? 'جدول الإعدادات موجود فقط صف المنصة ناقص.'
+              : 'صلاحية قراءة إعدادات المنصة للأدمن ناقصة، فالنسب غير مقروءة.'}{' '}
           <Link to="/settings" className="font-semibold text-fg underline decoration-white/30 underline-offset-2">
-            Open settings
+            افتح الإعدادات
           </Link>
         </Notice>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <div>
-          <p className="eyebrow text-[10px]">New sign-ups, last 12 weeks</p>
-          {data ? (
-            <SignupChart weeks={data.signups} truncated={data.signupsTruncated} />
-          ) : (
-            <div className="mt-3 h-40 animate-pulse rounded-[20px] bg-white/[0.04]" />
-          )}
-        </div>
+      <div className="reveal grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <Card>
+          <div className="px-5 pt-5">
+            <span className="label text-fg-secondary">تسجيلات جديدة، آخر 12 أسبوع</span>
+            {data ? (
+              <p className="num mt-1.5 text-[11px] text-fg-dim">
+                {counted(signupTotal, 'account', { one: 'جديد', two: 'جديدان', few: 'جديدة', many: 'جديدًا' })}
+              </p>
+            ) : null}
+          </div>
+          <div className="px-5 pb-5">
+            {data ? (
+              <SignupChart weeks={data.signups} truncated={data.signupsTruncated} />
+            ) : (
+              <div className="mt-4 h-40 animate-pulse rounded-xl bg-white/[0.04]" />
+            )}
+          </div>
+        </Card>
 
-        <div>
-          <p className="eyebrow text-[10px]">Commission</p>
-          <div className="mt-3 rounded-[20px] border border-hairline bg-surface px-5 py-4">
+        <Card>
+          <CardHeader label="العمولة" action={<Link to="/settings" className={LINK_CLASS}>تعديل</Link>} />
+          <div className="px-5 pb-5">
             {!data ? (
-              <div className="space-y-2">
+              <div className="mt-4 space-y-2">
                 <Skeleton className="h-4 w-32" />
                 <Skeleton className="h-3 w-40" />
               </div>
             ) : data.commission.percentCoachSubscription === null && data.commission.percentClientPayment === null ? (
               <>
-                <p className="text-lg font-semibold text-fg-dim">Not configured</p>
+                <p className="mt-3 text-lg font-semibold text-fg-dim">غير مُهيّأ</p>
                 <p className="mt-1 text-[11px] leading-relaxed text-fg-dim">
-                  Neither rate is set, so nothing here is split. The numbers are not settled yet; the settings row holds them, and no
-                  number is guessed in its place.
+                  لا نسبة محددة، فلا شيء يُقسَم هنا. الأرقام لم تُثبَّت بعد: صف الإعدادات هو مكانها، ولا يُخترع رقم بدلًا منها.
                 </p>
               </>
             ) : (
               <>
-                <dl className="space-y-1.5">
+                <dl className="mt-3 space-y-1.5">
                   <div className="flex items-baseline justify-between gap-3">
-                    <dt className="text-[11px] text-fg-dim">Coach subscription</dt>
+                    <dt className="text-[11px] text-fg-dim">اشتراك المدرب</dt>
                     <dd className="text-sm font-semibold text-fg">
                       {data.commission.percentCoachSubscription === null
                         ? 'not set'
@@ -140,7 +182,7 @@ export default function OverviewPage() {
                     </dd>
                   </div>
                   <div className="flex items-baseline justify-between gap-3">
-                    <dt className="text-[11px] text-fg-dim">Client payment</dt>
+                    <dt className="text-[11px] text-fg-dim">دفع العميل</dt>
                     <dd className="text-sm font-semibold text-fg">
                       {data.commission.percentClientPayment === null ? 'not set' : `${data.commission.percentClientPayment}%`}
                     </dd>
@@ -148,27 +190,172 @@ export default function OverviewPage() {
                 </dl>
                 <p className="mt-2 text-[11px] text-fg-dim">
                   {data.commission.basis === null
-                    ? 'No basis set, so neither applies yet.'
+                    ? 'لا يوجد أساس محدد، فلا تُطبَّق عمولة.'
                     : data.commission.basis === 'both'
-                      ? 'On coach subscriptions and client payments.'
+                      ? 'على اشتراكات المدربين ومدفوعات العملاء.'
                       : data.commission.basis === 'coach_subscription'
-                        ? 'On the coach subscription only.'
-                        : 'On the client payment only.'}
+                        ? 'على اشتراك المدرب فقط.'
+                        : 'على دفع العميل فقط.'}
                 </p>
                 {data.revenueThisMonth && revenueCommission?.ok ? (
                   <p className="mt-3 text-[13px] text-fg-secondary">
-                    This month: {formatCents(revenueCommission.amountCents, data.revenueThisMonth.currency)} commission on{' '}
-                    {formatCents(data.revenueThisMonth.grossCents, data.revenueThisMonth.currency)} of client payments.
+                    هذا الشهر: {formatCents(revenueCommission.amountCents, data.revenueThisMonth.currency)} من أصل{' '}
+                    {formatCents(data.revenueThisMonth.grossCents, data.revenueThisMonth.currency)} من مدفوعات العملاء.
                   </p>
                 ) : null}
               </>
             )}
             <Link to="/settings" className="mt-3 inline-block text-xs font-semibold text-red hover:text-white">
-              Edit the settings
+              عدّل الإعدادات
             </Link>
           </div>
-        </div>
+        </Card>
+      </div>
+
+      <div className="reveal grid gap-4 lg:grid-cols-3">
+        <Card>
+          <CardHeader label="محتاج انتباهك" />
+          <div className="px-5 pb-5">
+            {!data ? (
+              <div className="mt-4 space-y-3">
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
+              </div>
+            ) : (
+              <div className="mt-4 space-y-4">
+                <QueueLine
+                  label="طلبات المدربين"
+                  read={data.pendingApplications}
+                  linkLabel="افتح الطلبات"
+                  to="/applications"
+                />
+                <QueueLine
+                  label="إيصالات الاشتراك"
+                  read={data.pendingReceipts}
+                  linkLabel="افتح الإيصالات"
+                  to="/receipts"
+                />
+              </div>
+            )}
+          </div>
+        </Card>
+
+        <Card>
+          <CardHeader label="آخر المدفوعات" action={<Link to="/money" className={LINK_CLASS}>افتح المدفوعات</Link>} />
+          <div className="px-5 pb-5">
+            {!data ? (
+              <div className="mt-4 space-y-2">
+                {Array.from({ length: 3 }, (_, index) => (
+                  <Skeleton key={index} className="h-9 w-full" />
+                ))}
+              </div>
+            ) : (
+              <LatestMoney read={data.latestPayments} />
+            )}
+          </div>
+        </Card>
+
+        <Card>
+          <CardHeader label="أعلى المدربين إيرادًا" action={<Link to="/money" className={LINK_CLASS}>افتح المدفوعات</Link>} />
+          <div className="px-5 pb-5">
+            {!data ? (
+              <div className="mt-4 space-y-2">
+                {Array.from({ length: 3 }, (_, index) => (
+                  <Skeleton key={index} className="h-9 w-full" />
+                ))}
+              </div>
+            ) : (
+              <TopCoaches read={data.topCoaches} />
+            )}
+          </div>
+        </Card>
       </div>
     </div>
+  );
+}
+
+function QueueLine({ label, read, linkLabel, to }: { label: string; read: CountRead; linkLabel: string; to: string }) {
+  return (
+    <div>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-[11px] text-fg-dim">{label}</p>
+          {read.state === 'ok' ? (
+            read.count > 0 ? (
+              <p className="stat-value mt-1 text-fg">
+                <CountUp value={read.count} />
+              </p>
+            ) : (
+              <p className="mt-1 text-sm font-semibold text-fg-dim">لا شيء بانتظار المراجعة</p>
+            )
+          ) : (
+            <p className="mt-1 text-sm font-semibold text-gold">تعذّرت قراءته</p>
+          )}
+          {read.state === 'ok' && read.count > 0 ? (
+            <p className="text-[11px] text-fg-dim">بانتظار قرار</p>
+          ) : null}
+        </div>
+        {read.state === 'ok' && read.count > 0 ? (
+          <Link to={to} className={LINK_CLASS}>
+            {linkLabel}
+          </Link>
+        ) : null}
+      </div>
+      {read.state === 'unreadable' ? (
+        <p className="mt-1 text-[11px] leading-relaxed text-fg-dim">{read.reason}</p>
+      ) : null}
+    </div>
+  );
+}
+
+function LatestMoney({ read }: { read: { state: 'ok'; rows: PaymentRow[] } | { state: 'unreadable'; reason: string } }) {
+  if (read.state === 'unreadable') {
+    return <p className="mt-3 text-[13px] leading-relaxed text-fg-secondary">{read.reason}</p>;
+  }
+  if (read.rows.length === 0) {
+    return <p className="mt-3 text-[13px] text-fg-secondary">لا توجد دفعة مسجّلة بعد.</p>;
+  }
+  return (
+    <ul className="mt-3 divide-y divide-white/5">
+      {read.rows.map((row) => (
+        <li key={row.id} className="flex items-start justify-between gap-3 py-2.5">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[13px] text-fg">{row.clientName ?? 'اسم العميل غير مقروء'}</p>
+            {row.coachName ? <p className="truncate text-[11px] text-fg-dim">المدرب {row.coachName}</p> : null}
+            {row.planName ? <p className="truncate text-[11px] text-fg-dim">{row.planName}</p> : null}
+          </div>
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            <p className="num text-[13px] font-semibold text-fg">{formatCents(row.amountCents, row.currency)}</p>
+            <p className="text-[11px] text-fg-dim">{formatDay(row.createdAt)}</p>
+            <Badge tone={PAYMENT_TONE[row.status]}>{statusWord(row.status)}</Badge>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function TopCoaches({ read }: { read: { state: 'ok'; rows: CoachEarningRow[] } | { state: 'unreadable'; reason: string } }) {
+  if (read.state === 'unreadable') {
+    return <p className="mt-3 text-[13px] leading-relaxed text-fg-secondary">{read.reason}</p>;
+  }
+  if (read.rows.length === 0) {
+    return <p className="mt-3 text-[13px] text-fg-secondary">لا يوجد مدرب عليه إيراد مسجّل بعد.</p>;
+  }
+  return (
+    <ol className="mt-3 space-y-2.5">
+      {read.rows.map((row, index) => (
+        <li key={row.coachId} className="flex items-center gap-3">
+          <span className="num w-4 text-[11px] text-fg-dim">{index + 1}</span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[13px] text-fg">{row.name}</p>
+            <p className="text-[11px] text-fg-dim">
+              {counted(row.paymentCount, 'payment')} مدفوعة
+            </p>
+          </div>
+          <p className="num shrink-0 text-[13px] font-semibold text-fg">{formatCents(row.grossCents, row.currency)}</p>
+        </li>
+      ))}
+    </ol>
   );
 }

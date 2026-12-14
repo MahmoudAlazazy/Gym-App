@@ -9,6 +9,7 @@
  */
 
 export type Role = 'client' | 'coach' | 'admin';
+export type AccountStatus = 'active' | 'suspended';
 export type SubscriptionStatus = 'pending' | 'active' | 'past_due' | 'canceled' | 'expired' | 'rejected';
 export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';
 export type ApplicationStatus = 'draft' | 'pending' | 'approved' | 'rejected';
@@ -30,11 +31,14 @@ export type Database = {
       profiles: Table<{
         id: string;
         role: Role;
+        status: AccountStatus;
         full_name: string | null;
         phone: string | null;
         avatar_url: string | null;
         created_at: string;
         updated_at: string;
+        /** Null until the apps write it (supabase/25-last-seen.sql adds it). */
+        last_seen_at: string | null;
       }>;
       coaches: Table<{
         id: string;
@@ -127,6 +131,34 @@ export type Database = {
         completed_at: string | null;
         created_at: string;
       }>;
+      /** The four things a person does that the console reads as activity. */
+      workout_logs: Table<{
+        id: string;
+        client_id: string;
+        assignment_id: string;
+        completed_at: string;
+      }>;
+      meal_photos: Table<{
+        id: string;
+        client_id: string;
+        coach_id: string;
+        created_at: string;
+      }>;
+      workout_clips: Table<{
+        id: string;
+        client_id: string;
+        coach_id: string;
+        created_at: string;
+      }>;
+      chat_messages: Table<{
+        id: string;
+        client_id: string;
+        coach_id: string;
+        sender_id: string;
+        body: string | null;
+        created_at: string;
+        read_at: string | null;
+      }>;
       platform_settings: Table<{
         id: string;
         commission_percent_coach_subscription: number | null;
@@ -134,6 +166,25 @@ export type Database = {
         commission_basis: CommissionBasis | null;
         updated_at: string;
         updated_by: string | null;
+      }>;
+      /**
+       * The app's own inbox table (24-notifications.sql). The console never
+       * inserts into it directly: there is no insert grant, and every row it
+       * writes goes through admin_send_announcement(). `batch_id` is the column
+       * that makes a send to everyone one line in the console.
+       */
+      notifications: Table<{
+        id: string;
+        user_id: string;
+        kind: 'application_approved' | 'application_rejected' | 'subscription_approved' | 'subscription_rejected' | 'announcement';
+        /** Null on an announcement: the app writes its own heading for that kind. */
+        title: string | null;
+        body: string | null;
+        application_id: string | null;
+        subscription_id: string | null;
+        batch_id: string | null;
+        read_at: string | null;
+        created_at: string;
       }>;
     };
     Views: {
@@ -183,6 +234,38 @@ export type Database = {
           p_note?: string | null;
         };
         Returns: { id: string; status: string } | null;
+      };
+      /** Every account with its email, for the People screen. Admin only, checked inside. */
+      admin_accounts: {
+        Args: {
+          p_search?: string | null;
+          p_role?: string | null;
+          p_status?: string | null;
+          p_limit?: number;
+          p_offset?: number;
+        };
+        Returns: {
+          id: string;
+          full_name: string | null;
+          email: string | null;
+          phone: string | null;
+          role: Role;
+          status: AccountStatus;
+          created_at: string;
+          coach_listed: boolean | null;
+          active_subscriptions: number;
+          total_count: number;
+        }[];
+      };
+      /** Role change with the self and last-admin guards inside the function. */
+      admin_set_role: {
+        Args: { p_user: string; p_role: string };
+        Returns: { id: string; role: Role; status: AccountStatus } | null;
+      };
+      /** Suspend or restore, which also bans or unbans the sign-in. */
+      admin_set_status: {
+        Args: { p_user: string; p_suspended: boolean };
+        Returns: { id: string; role: Role; status: AccountStatus } | null;
       };
     };
     Enums: Record<string, never>;

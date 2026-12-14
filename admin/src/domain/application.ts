@@ -16,13 +16,14 @@ export interface CoachApplication {
   status: ApplicationStatus;
   submittedAt: string | null;
   reviewedAt: string | null;
+  reviewedByName: string | null;
   reviewNote: string | null;
   createdAt: string;
 }
 
 export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
-  draft: 'Draft',
-  pending: 'Pending',
-  approved: 'Approved',
-  rejected: 'Rejected',
+  draft: 'مسودة',
+  pending: 'تحت المراجعة',
+  approved: 'مقبول',
+  rejected: 'مرفوض',
 };

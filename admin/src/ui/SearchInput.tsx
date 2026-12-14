@@ -10,7 +10,7 @@ interface SearchInputProps {
 export function SearchInput({ value, onChange, placeholder, label }: SearchInputProps) {
   return (
     <div className="relative">
-      <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-fg-dim">
+      <span className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-fg-dim">
         <Icon name="search" size={16} />
       </span>
       <input
@@ -19,14 +19,14 @@ export function SearchInput({ value, onChange, placeholder, label }: SearchInput
         aria-label={label}
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
-        className="h-11 w-full rounded-xl border border-hairline bg-field pl-10 pr-9 text-sm text-fg placeholder:text-fg-dim focus:border-hairline-strong focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
+        className="h-11 w-full rounded-xl border border-hairline bg-field ps-10 pe-9 text-sm text-fg placeholder:text-fg-dim focus:border-hairline-strong focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
       />
       {value.length > 0 ? (
         <button
           type="button"
           onClick={() => onChange('')}
-          aria-label="Clear search"
-          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-fg-dim hover:text-fg"
+          aria-label="امسح البحث"
+          className="absolute end-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-fg-dim hover:text-fg"
         >
           <Icon name="close" size={14} />
         </button>

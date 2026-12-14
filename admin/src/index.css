@@ -1,5 +1,32 @@
 @import 'tailwindcss';
 
+/* Arabic first: Cairo, the face the two apps use for Arabic, as one variable
+   file per subset. Cairo carries Latin digits too, so a number never falls back
+   to a different face inside Arabic text. */
+@font-face {
+  font-family: 'Cairo';
+  src: url('/fonts/cairo-arabic.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'Cairo';
+  src: url('/fonts/cairo-latin-ext.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Cairo';
+  src: url('/fonts/cairo-latin.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 @font-face {
   font-family: 'Barlow Condensed';
   src: url('/fonts/BarlowCondensed-800.woff2') format('woff2');
@@ -51,6 +78,181 @@
 }
 
 @theme {
+  /* Design system tokens. Elevation, radius and the type scale live here so a
+     screen cannot invent its own: two levels of surface, three radii, one
+     curve, one duration. */
+  --radius-card: 22px;
+  --radius-panel: 18px;
+  --radius-inner: 14px;
+  --shadow-lift: 0 40px 70px -48px rgba(0, 0, 0, 1), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  --shadow-row: 0 16px 30px -22px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --shadow-frame: 0 24px 44px -30px rgba(0, 0, 0, 1);
+}
+
+@layer components {
+  /* A label: small, uppercase, letter-spaced, muted. Never a heading. */
+  .label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--color-fg-dim);
+  }
+
+  /* The short red rule under a page heading, borrowed from the app. */
+  .rule-red {
+    display: block;
+    width: 3rem;
+    height: 2px;
+    background: var(--color-red);
+  }
+
+  /* An in-page section heading, in the app's display face. */
+  .section-heading {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-style: italic;
+    text-transform: uppercase;
+    font-size: 22px;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    color: var(--color-fg);
+  }
+
+  /* The frame a data table sits in: a surface, so it is not a bare bordered box. */
+  .table-frame {
+    overflow: hidden;
+    border-radius: var(--radius-panel);
+    border: 1px solid var(--color-hairline);
+    border-top-color: rgba(255, 255, 255, 0.13);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.008) 100%);
+    box-shadow: var(--shadow-frame);
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: start;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .data-table thead th {
+    padding: 10px 16px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--color-fg-dim);
+    background: rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid var(--color-hairline);
+    white-space: nowrap;
+  }
+  .data-table tbody td {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+    vertical-align: top;
+  }
+  .data-table tbody tr {
+    transition: background-color var(--duration-quick) var(--ease-out-soft);
+  }
+  .data-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .data-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  /* A filter chip: one shape for every queue in the console. */
+  .chip {
+    flex-shrink: 0;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    padding: 6px 8px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    text-transform: uppercase;
+    color: var(--color-fg-dim);
+    transition:
+      color var(--duration-quick) var(--ease-out-soft),
+      background-color var(--duration-quick) var(--ease-out-soft),
+      border-color var(--duration-quick) var(--ease-out-soft);
+  }
+  .chip:hover {
+    color: var(--color-fg-secondary);
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .chip[aria-pressed='true'] {
+    border-color: rgba(230, 23, 31, 0.4);
+    background: rgba(230, 23, 31, 0.12);
+    color: var(--color-red);
+  }
+
+  /* The band a decision lives in, pinned to the bottom of a detail pane. */
+  .band {
+    border-top: 1px solid var(--color-hairline);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0) 100%);
+  }
+
+  /* A message that carries information: a surface with a coloured leading edge. */
+  .notice {
+    border-radius: var(--radius-panel);
+    border: 1px solid var(--color-hairline);
+    border-top-color: rgba(255, 255, 255, 0.13);
+    border-inline-start-width: 2px;
+    border-inline-start-color: var(--color-hairline-strong);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.008) 100%);
+    box-shadow: var(--shadow-frame);
+    padding: 14px 16px;
+  }
+  .notice-warn {
+    border-inline-start-color: rgba(255, 197, 61, 0.7);
+  }
+  .notice-error {
+    border-inline-start-color: rgba(230, 23, 31, 0.7);
+  }
+
+  /* A number a person types as a rate: no browser spinner, the unit is ours. */
+  .no-spin::-webkit-outer-spin-button,
+  .no-spin::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .no-spin {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  /* The initials square a detail pane opens with. */
+  .monogram {
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-inner);
+    border: 1px solid rgba(230, 23, 31, 0.3);
+    background: rgba(230, 23, 31, 0.11);
+    color: var(--color-red);
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+
+  /* A framed document: the receipt a decision is about. */
+  .frame-doc {
+    border-radius: var(--radius-panel);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.012) 100%);
+    box-shadow: var(--shadow-frame);
+  }
+
+  /* A quote from a person, marked with the platform's red on its leading edge. */
+  .quote {
+    border-inline-start: 2px solid rgba(230, 23, 31, 0.6);
+    padding-inline-start: 1rem;
+  }
+}
+
+@theme {
   --color-ink: #050505;
   --color-ink-raised: #0b0b0b;
   --color-surface: #111111;
@@ -66,8 +268,8 @@
   --color-fg-dim: #6e6e70;
   --color-hairline: rgba(255, 255, 255, 0.09);
   --color-hairline-strong: rgba(255, 255, 255, 0.15);
-  --font-display: 'Barlow Condensed', 'Inter', sans-serif;
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Cairo', 'Barlow Condensed', sans-serif;
+  --font-sans: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
@@ -111,4 +313,227 @@
   line-height: 0.92;
   letter-spacing: 0.01em;
   text-transform: uppercase;
+}
+
+/* ----------------------------------------------------------------------------
+   Motion and type, one system.
+   Everything here is CSS: no animation library ships with this console. The
+   durations are short on purpose (a screen should feel placed, not performed),
+   and prefers-reduced-motion turns all of it off at the bottom of the file.
+---------------------------------------------------------------------------- */
+@theme {
+  --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out-sharp: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-enter: 520ms;
+  --duration-quick: 180ms;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes grow-bar {
+  from {
+    transform: scaleY(0.02);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: var(--dash, 2000);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes wipe {
+  /* Revealed from the right edge leftward, the direction the chart draws in. */
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* A page enters as a block: the shell wraps every route in this. */
+@utility page-enter {
+  animation: rise var(--duration-enter) var(--ease-out-soft) both;
+}
+
+/* Children rise in sequence. Set --i on each child (index), or use .stagger
+   which numbers the first twelve for you. */
+@utility reveal {
+  animation: rise var(--duration-enter) var(--ease-out-soft) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+
+.stagger > * {
+  animation: rise var(--duration-enter) var(--ease-out-soft) both;
+}
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 55ms; }
+.stagger > *:nth-child(3) { animation-delay: 110ms; }
+.stagger > *:nth-child(4) { animation-delay: 165ms; }
+.stagger > *:nth-child(5) { animation-delay: 220ms; }
+.stagger > *:nth-child(6) { animation-delay: 275ms; }
+.stagger > *:nth-child(7) { animation-delay: 330ms; }
+.stagger > *:nth-child(8) { animation-delay: 385ms; }
+.stagger > *:nth-child(n + 9) { animation-delay: 440ms; }
+
+/* Interactive surfaces lift instead of jumping. */
+@utility lift {
+  transition:
+    transform var(--duration-quick) var(--ease-out-soft),
+    border-color var(--duration-quick) var(--ease-out-soft),
+    background-color var(--duration-quick) var(--ease-out-soft),
+    box-shadow var(--duration-quick) var(--ease-out-soft);
+}
+.lift:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.9);
+}
+
+/* Figures line up in columns and never shift when they count up. */
+@utility num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* The scale. Display sizes are the condensed italic; body sizes are Inter. */
+@utility stat-value {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.65rem, 1.35rem + 0.9vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+@utility section-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-fg);
+}
+
+/* The second level of the page. A surface is not a flat rectangle: a soft
+   vertical gradient, a hairline that is brighter along the top edge, and a
+   shadow that reads as a lift off the page rather than a border on it. */
+@utility surface-raised {
+  border: 1px solid var(--color-hairline);
+  border-top-color: rgba(255, 255, 255, 0.16);
+  background-image: linear-gradient(180deg, #1a1a1a 0%, #0d0d0d 100%);
+  box-shadow:
+    0 40px 70px -48px rgba(0, 0, 0, 1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+/* The selected row of a review list: the same lift, one step above the card it
+   sits on, so the selection reads as a surface and not as a colour swap. */
+@utility row-selected {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.03) 100%);
+  box-shadow:
+    0 16px 30px -22px rgba(0, 0, 0, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+@utility hairline-top {
+  border-top: 1px solid var(--color-hairline);
+}
+
+/* The detail pane of a master-detail screen: a short deliberate rise each time
+   the selection changes, so the change of subject is felt, not a jump. */
+@keyframes pane-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.pane-enter {
+  animation: pane-in 240ms var(--ease-out-soft) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+  .lift:hover {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Arabic typography
+   The console's edge came from uppercase, letter-spacing and an italic condensed
+   face. Arabic has none of those: letterspacing breaks the joins, there is no
+   case, and the italic is a Latin form. So the Latin styling is switched off
+   for the Arabic document rather than removed, and the display weight does the
+   work instead. Unlayered on purpose, so it wins over the utility classes.
+--------------------------------------------------------------------------- */
+html[dir='rtl'] .label,
+html[dir='rtl'] .eyebrow,
+html[dir='rtl'] .section-heading,
+html[dir='rtl'] .display-title,
+html[dir='rtl'] .chip,
+html[dir='rtl'] .data-table thead th,
+html[dir='rtl'] .tracking-\[0\.1em\],
+html[dir='rtl'] .tracking-\[0\.14em\],
+html[dir='rtl'] .tracking-wide {
+  text-transform: none;
+  letter-spacing: normal;
+  font-style: normal;
+}
+
+html[dir='rtl'] .label {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+html[dir='rtl'] .section-heading {
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.35;
+}
+
+html[dir='rtl'] .display-title {
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+/* A number is read left to right even in Arabic text. */
+html[dir='rtl'] .num,
+html[dir='rtl'] .data-table td {
+  font-feature-settings: 'tnum';
 }

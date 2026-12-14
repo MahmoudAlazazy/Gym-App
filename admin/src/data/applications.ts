@@ -19,7 +19,7 @@ export async function listApplications(params: {
   let query = supabase()
     .from('coach_applications')
     .select(
-      'id, user_id, full_name, email, phone, country, date_of_birth, specialities, years_experience, certifications, bio, verification_path, status, submitted_at, reviewed_at, review_note, created_at' as const,
+      'id, user_id, full_name, email, phone, country, date_of_birth, specialities, years_experience, certifications, bio, verification_path, status, submitted_at, reviewed_at, reviewed_by, review_note, created_at' as const,
       { count: 'exact' },
     )
     .order('submitted_at', { ascending: false, nullsFirst: false })
@@ -32,6 +32,17 @@ export async function listApplications(params: {
   ]);
   if (pageResult.error) throw new Error(pageResult.error.message);
   if (allResult.error) throw new Error(allResult.error.message);
+
+  // Who decided each row. A missing profile is a readable state of its own, not a
+  // blank name: the reviewer column is set to null when that account is gone.
+  const reviewerIds = [
+    ...new Set((pageResult.data ?? []).map((row) => row.reviewed_by).filter((id): id is string => Boolean(id))),
+  ];
+  const reviewers =
+    reviewerIds.length > 0
+      ? await supabase().from('profiles').select('id, full_name').in('id', reviewerIds)
+      : { data: [], error: null };
+  const reviewerName = new Map((reviewers.data ?? []).map((row) => [row.id, row.full_name]));
 
   return {
     rows: (pageResult.data ?? []).map((row) => ({
@@ -50,6 +61,7 @@ export async function listApplications(params: {
       status: row.status,
       submittedAt: row.submitted_at,
       reviewedAt: row.reviewed_at,
+      reviewedByName: row.reviewed_by ? reviewerName.get(row.reviewed_by) ?? null : null,
       reviewNote: row.review_note,
       createdAt: row.created_at,
     })),

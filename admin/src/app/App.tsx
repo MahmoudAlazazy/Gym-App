@@ -1,21 +1,28 @@
 import { lazy, Suspense } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Button } from '../ui/Button';
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './AuthProvider';
 import { AppShell } from './AppShell';
 import { BootScreen, PageSkeleton } from './BootScreen';
 import { ConfigMissing } from './ConfigMissing';
-import { RequireAdmin } from './RequireAdmin';
+import { RequireRole, RequireSession } from './RequireRole';
 import { hasSupabaseConfig } from '../lib/supabase';
 import { EmptyState } from '../ui/EmptyState';
+import { ScreenHeader } from '../ui/ScreenHeader';
 
 const SignInPage = lazy(() => import('../features/auth/SignInPage'));
 const OverviewPage = lazy(() => import('../features/overview/OverviewPage'));
 const CoachesPage = lazy(() => import('../features/coaches/CoachesPage'));
+const CoachDetailPage = lazy(() => import('../features/coaches/CoachDetailPage'));
 const ClientsPage = lazy(() => import('../features/clients/ClientsPage'));
+const ClientDetailPage = lazy(() => import('../features/clients/ClientDetailPage'));
+const SubscriptionsPage = lazy(() => import('../features/subscriptions/SubscriptionsPage'));
+const PeoplePage = lazy(() => import('../features/people/PeoplePage'));
 const MoneyPage = lazy(() => import('../features/money/MoneyPage'));
 const ApplicationsPage = lazy(() => import('../features/applications/ApplicationsPage'));
 const SubscriptionReceiptsPage = lazy(() => import('../features/receipts/SubscriptionReceiptsPage'));
+const NotificationsPage = lazy(() => import('../features/notifications/NotificationsPage'));
 const SettingsPage = lazy(() => import('../features/settings/SettingsPage'));
 
 const queryClient = new QueryClient({
@@ -28,13 +35,20 @@ function page(node: React.ReactNode) {
   return <Suspense fallback={<PageSkeleton />}>{node}</Suspense>;
 }
 
+/** A screen only an admin opens. The guard redirects; the policies do the rest. */
+function admin(node: React.ReactNode) {
+  return <RequireRole roles={['admin']}>{page(node)}</RequireRole>;
+}
+
 export function App() {
   if (!hasSupabaseConfig) return <ConfigMissing />;
 
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <BrowserRouter>
+        {/* Pages serves this app under /Gym-App/, so the router needs the same
+            prefix the build used. BASE_URL is "/" on a plain build. */}
+        <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>
           <Routes>
             <Route
               path="/signin"
@@ -44,22 +58,50 @@ export function App() {
                 </Suspense>
               }
             />
-            <Route element={<RequireAdmin />}>
+            <Route element={<RequireSession />}>
               <Route element={<AppShell />}>
                 <Route index element={<Navigate to="/overview" replace />} />
                 <Route path="/overview" element={page(<OverviewPage />)} />
-                <Route path="/coaches" element={page(<CoachesPage />)} />
+                <Route path="/coaches" element={admin(<CoachesPage />)} />
+                <Route path="/coaches/:coachId" element={admin(<CoachDetailPage />)} />
                 <Route path="/clients" element={page(<ClientsPage />)} />
+                <Route path="/clients/:clientId" element={page(<ClientDetailPage />)} />
+                <Route path="/subscriptions" element={page(<SubscriptionsPage />)} />
+                <Route path="/people" element={admin(<PeoplePage />)} />
                 <Route path="/money" element={page(<MoneyPage />)} />
-                <Route path="/applications" element={page(<ApplicationsPage />)} />
-                <Route path="/receipts" element={page(<SubscriptionReceiptsPage />)} />
-                <Route path="/settings" element={page(<SettingsPage />)} />
-                <Route path="*" element={<EmptyState title="Nothing here" body="That page does not exist in the console." />} />
+                <Route path="/applications" element={admin(<ApplicationsPage />)} />
+                <Route path="/receipts" element={admin(<SubscriptionReceiptsPage />)} />
+                <Route path="/notifications" element={admin(<NotificationsPage />)} />
+                <Route path="/settings" element={admin(<SettingsPage />)} />
+                <Route path="*" element={<NotFoundPage />} />
               </Route>
             </Route>
           </Routes>
         </BrowserRouter>
       </AuthProvider>
     </QueryClientProvider>
+  );
+}
+
+/** The not-found screen is the same system as every other: a header, a surface, a way back. */
+function NotFoundPage() {
+  return (
+    <div className="space-y-6">
+      <ScreenHeader
+        eyebrow="الصفحة"
+        title="الصفحة دي غير موجودة"
+        subtitle="هذا العنوان ليس من شاشات الكونسول. كل الشاشات في القائمة الجانبية، والرئيسية أسهل طريق للرجوع."
+      />
+      <EmptyState
+        icon="alert"
+        title="لا يوجد شيء هنا"
+        body="لا يوجد شاشة على العنوان ده. لو وصلت ليه من لينك جوه الكونسول، يأصبح ده عيب ولازم يتصلح."
+        action={
+          <Link to="/overview">
+            <Button variant="secondary">رجوع للرئيسية</Button>
+          </Link>
+        }
+      />
+    </div>
   );
 }

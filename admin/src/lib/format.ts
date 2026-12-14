@@ -1,6 +1,14 @@
-const DATE = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-const SHORT_DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
-const TIME = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
+/**
+ * Dates and numbers, in Arabic, with Latin digits.
+ *
+ * The two apps print Latin digits (prices read "EGP 1,500"), so the console does
+ * the same: Arabic words, Arabic month names, and the digits everyone in Egypt
+ * actually reads. `ar-EG-u-nu-latn` is what does it.
+ */
+const LOCALE = 'ar-EG-u-nu-latn';
+const DATE = new Intl.DateTimeFormat(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+const SHORT_DATE = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' });
+const TIME = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit' });
 
 /** A date-only column ("2026-12-14") is read as a local calendar day, not UTC. */
 export function parseDateOnly(value: string): Date {
@@ -20,28 +28,28 @@ export function formatShortDay(value: string | null): string {
 export function formatTimestamp(value: string | null): string {
   if (!value) return '—';
   const date = new Date(value);
-  return `${DATE.format(date)}, ${TIME.format(date)}`;
+  return `${DATE.format(date)}، ${TIME.format(date)}`;
 }
 
-/** "3 days ago", for the last-logged line. */
+/** "اليوم"، "أمس"، "قبل 3 أيام": how long ago, in words. */
 export function relativeDay(value: string | null): string {
-  if (!value) return 'never';
+  if (!value) return 'أبدًا';
   const then = new Date(value);
   const days = Math.floor((Date.now() - then.getTime()) / 86_400_000);
-  if (days <= 0) return 'today';
-  if (days === 1) return 'yesterday';
-  if (days < 30) return `${days} days ago`;
+  if (days <= 0) return 'اليوم';
+  if (days === 1) return 'أمس';
+  if (days < 30) return `قبل ${days} أيام`;
   const months = Math.floor(days / 30);
-  return months === 1 ? 'a month ago' : `${months} months ago`;
+  return months === 1 ? 'قبل شهر' : `قبل ${months} شهور`;
 }
 
 export function formatKg(value: number): string {
-  return `${new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 }).format(value)} kg`;
+  return `${new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 }).format(value)} كجم`;
 }
 
 export function formatWeight(value: number | null): string {
   if (value === null) return '—';
-  return new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }).format(value);
+  return new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 }).format(value);
 }
 
 export function todayIso(): string {

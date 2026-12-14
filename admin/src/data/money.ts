@@ -2,6 +2,9 @@ import type { PaymentStatus, SubscriptionStatus } from '../lib/database.types';
 import { supabase } from '../lib/supabase';
 
 export const MONEY_PAGE_SIZE = 20;
+// The payments list pages five at a time: a longer page makes the screen taller
+// than a printed page can hold, and the totals above it already carry the count.
+export const PAYMENTS_PAGE_SIZE = 5;
 
 export interface RevenueRow {
   month: string;
@@ -57,12 +60,12 @@ export interface PaymentPage {
 }
 
 export async function listPayments(page: number): Promise<PaymentPage> {
-  const from = page * MONEY_PAGE_SIZE;
+  const from = page * PAYMENTS_PAGE_SIZE;
   const { data, error, count } = await supabase()
     .from('payments')
     .select('id, created_at, amount_cents, currency, status, subscription_id, paymob_order_id', { count: 'exact' })
     .order('created_at', { ascending: false })
-    .range(from, from + MONEY_PAGE_SIZE - 1);
+    .range(from, from + PAYMENTS_PAGE_SIZE - 1);
   if (error) throw new Error(error.message);
   if (!data || data.length === 0) return { rows: [], total: count ?? 0 };
 

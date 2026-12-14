@@ -7,6 +7,7 @@ import { commission, commissionCovers } from '../../domain/commission';
 import { formatCents } from '../../domain/money';
 import { toCommissionConfig } from '../../domain/settings';
 import { useDebounced } from '../../lib/useDebounced';
+import { counted } from '../../lib/arabic';
 import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
 import { EmptyState } from '../../ui/EmptyState';
@@ -17,7 +18,7 @@ import { SearchInput } from '../../ui/SearchInput';
 import { RowsSkeleton } from '../../ui/Skeleton';
 
 const LISTING_TONE = { listed: 'green', hidden: 'gold', pending: 'neutral' } as const;
-const LISTING_LABEL = { listed: 'Listed', hidden: 'Hidden', pending: 'Not applied' } as const;
+const LISTING_LABEL = { listed: 'ظاهر', hidden: 'مخفي', pending: 'لم يقدّم' } as const;
 
 export default function CoachesPage() {
   const [search, setSearch] = useState('');
@@ -36,29 +37,29 @@ export default function CoachesPage() {
   return (
     <div className="space-y-6">
       <ScreenHeader
-        eyebrow="Coaches"
-        title="Every coach"
+        eyebrow="المدربين"
+        title="كل المدربين"
         subtitle={
           coaches.data
-            ? `${coaches.data.total} ${coaches.data.total === 1 ? 'coach' : 'coaches'} in the directory.`
-            : 'Loading the directory.'
+            ? `${counted(coaches.data.total, 'coach')} في الدليل.`
+            : 'جارٍ تحميل الدليل.'
         }
       />
 
       <div className="max-w-sm">
         <SearchInput
-          label="Search coaches by name"
+          label="ابحث باسم المدرب"
           value={search}
           onChange={(value) => {
             setSearch(value);
             setPage(0);
           }}
-          placeholder="Search by name"
+          placeholder="ابحث بالاسم"
         />
       </div>
 
       {coaches.data?.earningsUnavailable ? (
-        <Notice tone="warn" title="Earnings are not readable">
+        <Notice tone="warn" title="الإيرادات غير مقروءة">
           The coach_earnings view is missing, so the earnings column is blank rather than zero. Run{' '}
           <code className="rounded bg-white/5 px-1.5 py-0.5">supabase/19-admin-console.sql</code>.
         </Notice>
@@ -66,33 +67,33 @@ export default function CoachesPage() {
 
       {coaches.isError ? (
         <EmptyState
-          title="Could not load the coaches"
+          title="تعذّرت قراءة المدربين"
           body={coaches.error.message}
-          action={<Button variant="secondary" onClick={() => void coaches.refetch()}>Try again</Button>}
+          action={<Button variant="secondary" onClick={() => void coaches.refetch()}>أعد المحاولة</Button>}
         />
       ) : coaches.isPending ? (
         <RowsSkeleton />
       ) : coaches.data.rows.length === 0 ? (
         <EmptyState
-          title={debounced ? 'No coach with that name' : 'No coaches yet'}
+          title={debounced ? 'لا يوجد مدرب بهذا الاسم' : 'لا يوجد مدربون بعد'}
           body={
             debounced
-              ? `Nobody in the directory matches "${debounced}".`
-              : 'A coach appears here after an application is approved. The directory is written by that approval, not by hand.'
+              ? `لا يوجد مدرب في الدليل بالاسم "${debounced}".`
+              : 'المدرب يظهر هنا بعد قبول طلبه. الدليل يُكتب بالقبول، لا يدويًا.'
           }
         />
       ) : (
         <>
-          <div className="overflow-hidden rounded-[20px] border border-hairline">
-            <table className="w-full border-collapse text-left text-[13px]">
+          <div className="table-frame reveal">
+            <table className="data-table">
               <thead>
-                <tr className="border-b border-hairline bg-white/[0.02]">
-                  <th className="px-4 py-3 font-semibold text-fg-secondary">Coach</th>
-                  <th className="px-4 py-3 font-semibold text-fg-secondary">Listing</th>
-                  <th className="px-4 py-3 text-right font-semibold text-fg-secondary">Clients</th>
-                  <th className="px-4 py-3 text-right font-semibold text-fg-secondary">Gross paid</th>
-                  <th className="px-4 py-3 text-right font-semibold text-fg-secondary">
-                    {commissionApplies ? 'After commission' : 'Commission'}
+                <tr>
+                  <th className="px-4 py-3 font-semibold text-fg-secondary">المدرب</th>
+                  <th className="px-4 py-3 font-semibold text-fg-secondary">الظهور</th>
+                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">العملاء</th>
+                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">إجمالي المدفوع</th>
+                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">
+                    {commissionApplies ? 'بعد العمولة' : 'العمولة'}
                   </th>
                 </tr>
               </thead>
@@ -102,11 +103,11 @@ export default function CoachesPage() {
                   const split =
                     coach.grossCents !== null ? commission(config, 'coach_subscription', coach.grossCents) : null;
                   return (
-                    <tr key={coach.id} className="border-b border-hairline last:border-b-0">
+                    <tr key={coach.id} className="border-b border-hairline transition-colors last:border-b-0 hover:bg-white/[0.03]">
                       <td className="px-4 py-3">
                         <p className="font-medium text-fg">{coach.name}</p>
                         <p className="text-[11px] text-fg-dim">
-                          {[coach.headline, coach.city].filter(Boolean).join(' · ') || 'No headline yet'}
+                          {[coach.headline, coach.city].filter(Boolean).join(' · ') || 'لا يوجد وصف بعد'}
                         </p>
                       </td>
                       <td className="px-4 py-3">
@@ -115,10 +116,10 @@ export default function CoachesPage() {
                           {coach.reviewsCount} {coach.reviewsCount === 1 ? 'review' : 'reviews'} · {coach.rating.toFixed(1)}
                         </p>
                       </td>
-                      <td className="px-4 py-3 text-right text-fg">{coach.clientsCount}</td>
-                      <td className="px-4 py-3 text-right text-fg">
+                      <td className="num px-4 py-3 text-end text-fg">{coach.clientsCount}</td>
+                      <td className="num px-4 py-3 text-end text-fg">
                         {coach.grossCents === null ? (
-                          <span className="text-fg-dim">{coaches.data.earningsUnavailable ? 'not readable' : 'nothing yet'}</span>
+                          <span className="text-fg-dim">{coaches.data.earningsUnavailable ? 'unreadable' : 'nothing yet'}</span>
                         ) : (
                           formatCents(coach.grossCents, coach.currency)
                         )}
@@ -128,7 +129,7 @@ export default function CoachesPage() {
                           </p>
                         ) : null}
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="num px-4 py-3 text-end">
                         {coach.grossCents === null ? (
                           <span className="text-fg-dim">—</span>
                         ) : split?.ok ? (
@@ -150,7 +151,7 @@ export default function CoachesPage() {
             pageSize={COACHES_PAGE_SIZE}
             total={coaches.data.total}
             onPage={setPage}
-            noun={coaches.data.total === 1 ? 'coach' : 'coaches'}
+            kind="coach"
           />
         </>
       )}

@@ -1,0 +1,450 @@
+import { useMemo, useState } from 'react';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { listRecipients, listSent, refusedReason, sendAnnouncement, SENT_PAGE_SIZE, SENT_SCAN_LIMIT } from '../../data/announcements';
+import {
+  audienceLabel,
+  MESSAGE_LIMIT,
+  readLabel,
+  type Audience,
+  type Recipient,
+  type RecipientRole,
+} from '../../domain/announcement';
+import { formatTimestamp } from '../../lib/format';
+import { useDebounced } from '../../lib/useDebounced';
+import { Badge } from '../../ui/Badge';
+import { Button } from '../../ui/Button';
+import { Card, CardHeader } from '../../ui/Card';
+import { Icon } from '../../ui/Icon';
+import { Notice } from '../../ui/Notice';
+import { Pagination } from '../../ui/Pagination';
+import { ScreenHeader } from '../../ui/ScreenHeader';
+import { SearchInput } from '../../ui/SearchInput';
+import { Skeleton } from '../../ui/Skeleton';
+import { Textarea } from '../../ui/Field';
+import { cn } from '../../lib/cn';
+
+type Mode = RecipientRole | 'everyone';
+type Step = 'edit' | 'confirm' | 'sent';
+
+const MODES: { value: Mode; title: string; line: string }[] = [
+  { value: 'coach', title: 'مدرب', line: 'مدرب واحد، بالاسم.' },
+  { value: 'client', title: 'عميل', line: 'عميل واحد، بالاسم.' },
+  { value: 'everyone', title: 'الكل', line: 'كل حسابات المدربين والعملاء.' },
+];
+
+function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  const first = parts[0][0] ?? '';
+  const last = parts.length > 1 ? parts[parts.length - 1][0] ?? '' : '';
+  return (first + last).toUpperCase();
+}
+
+/** The line under a name in the picker: the email is what tells two people apart. */
+function recipientLine(recipient: Recipient): string {
+  const role = recipient.role === 'coach' ? 'المدرب' : 'العميل';
+  return recipient.email ? `${role} · ${recipient.email}` : `${role} · no email on the account`;
+}
+
+export default function NotificationsPage() {
+  const [body, setBody] = useState('');
+  const [mode, setMode] = useState<Mode | null>(null);
+  const [search, setSearch] = useState('');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [step, setStep] = useState<Step>('edit');
+  const [page, setPage] = useState(0);
+  const [sentSummary, setSentSummary] = useState<{ count: number; names: string[]; at: string } | null>(null);
+  const queryClient = useQueryClient();
+
+  const debouncedSearch = useDebounced(search, 250);
+
+  const recipients = useQuery({
+    queryKey: ['recipients', debouncedSearch],
+    queryFn: () => listRecipients(debouncedSearch),
+  });
+
+  const sent = useQuery({
+    queryKey: ['sent', page],
+    queryFn: () => listSent(page),
+    placeholderData: keepPreviousData,
+  });
+
+  const coaches = recipients.data?.coaches ?? [];
+  const clients = recipients.data?.clients ?? [];
+  const everyone = useMemo(() => [...coaches, ...clients], [coaches, clients]);
+  const suspendedCount = everyone.filter((row) => row.suspended).length;
+
+  const pool = mode === 'coach' ? coaches : mode === 'client' ? clients : [];
+  const selected = pool.find((row) => row.id === selectedId) ?? null;
+
+  const audience: Audience | null =
+    mode === 'everyone' ? { kind: 'everyone' } : selected ? { kind: 'one', recipient: selected } : null;
+
+  const trimmed = body.trim();
+  const canSend = trimmed.length > 0 && trimmed.length <= MESSAGE_LIMIT && audience !== null;
+
+  const send = useMutation({
+    mutationFn: () =>
+      sendAnnouncement(trimmed, audience?.kind === 'one' ? [audience.recipient.id] : everyone.map((row) => row.id)),
+    onSuccess: async (count) => {
+      setSentSummary({
+        count,
+        names: audience?.kind === 'one' ? [audience.recipient.name] : everyone.map((row) => row.name),
+        at: new Date().toISOString(),
+      });
+      setStep('sent');
+      setPage(0);
+      await queryClient.invalidateQueries({ queryKey: ['sent'] });
+    },
+  });
+
+  function chooseMode(next: Mode) {
+    setMode(next);
+    setSelectedId(null);
+    setSearch('');
+    setStep('edit');
+    send.reset();
+  }
+
+  function startOver() {
+    setBody('');
+    setMode(null);
+    setSelectedId(null);
+    setSearch('');
+    setStep('edit');
+    setSentSummary(null);
+    send.reset();
+  }
+
+  const sentRows = sent.data?.rows ?? [];
+  const sentTotal = sent.data?.total ?? 0;
+
+  const reason =
+    trimmed.length === 0
+      ? 'اكتب الرسالة الأول.'
+      : trimmed.length > MESSAGE_LIMIT
+        ? 'الرسالة عدّت الحد.'
+        : audience === null
+          ? 'اختر من سيستلمها.'
+          : null;
+
+  return (
+    <div className="space-y-6">
+      <ScreenHeader
+        eyebrow="الرسالةs"
+        title="الإشعارات"
+        subtitle="رسالة واحدة تُكتب هنا، وتظهر في قائمة الشخص وجرسه في التطبيق. لا تتحرك أي مبالغ."
+      />
+
+      <Card>
+        <CardHeader
+          label="الرسالة"
+          action={
+            <span className={cn('num text-[11px]', trimmed.length > MESSAGE_LIMIT ? 'text-red' : 'text-fg-dim')}>
+              {body.length.toLocaleString('en-GB')} / {MESSAGE_LIMIT.toLocaleString('en-GB')}
+            </span>
+          }
+        />
+
+        <div className="space-y-6 px-5 py-5">
+          <div>
+            <Textarea
+              value={body}
+              onChange={(event) => {
+                setBody(event.target.value);
+                if (step !== 'edit') setStep('edit');
+              }}
+              rows={6}
+              maxLength={MESSAGE_LIMIT}
+              aria-label="الرسالة"
+              placeholder="اكتب الرسالة كما هتقولها. بتوصل في التطبيق كما كتبتها بالضبط، بأي لغة."
+              className="min-h-36 text-[14px]"
+              disabled={step === 'sent'}
+            />
+            <p className="mt-2 text-[11px] leading-relaxed text-fg-dim">
+              No heading is needed: the app shows the message itself. This is a message, not a payment.
+            </p>
+          </div>
+
+          <div>
+            <p className="label">من سيستلمها</p>
+            <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
+              {MODES.map((option) => {
+                const active = mode === option.value;
+                const count =
+                  option.value === 'coach'
+                    ? `${coaches.length} ${coaches.length === 1 ? 'coach' : 'coaches'}`
+                    : option.value === 'client'
+                      ? `${clients.length} ${clients.length === 1 ? 'client' : 'clients'}`
+                      : `${everyone.length} ${everyone.length === 1 ? 'person' : 'people'}`;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => chooseMode(option.value)}
+                    aria-pressed={active}
+                    disabled={step === 'sent'}
+                    className={cn(
+                      'rounded-inner border px-3.5 py-3 text-start transition-colors disabled:opacity-60',
+                      active
+                        ? 'border-red/60 bg-red/[0.07]'
+                        : 'border-hairline bg-surface-alt hover:border-hairline-strong',
+                    )}
+                  >
+                    <span className="flex items-center justify-between gap-2">
+                      <span className={cn('text-[13px] font-semibold', active ? 'text-red' : 'text-fg')}>
+                        {option.title}
+                      </span>
+                      <span className="num text-[10.5px] text-fg-dim">{count}</span>
+                    </span>
+                    <span className="mt-1 block text-[11.5px] leading-relaxed text-fg-dim">{option.line}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {(mode === 'coach' || mode === 'client') && step !== 'sent' ? (
+            <div className="space-y-2.5">
+              <SearchInput
+                value={search}
+                onChange={setSearch}
+                label={`Search ${mode === 'coach' ? 'coaches' : 'clients'}`}
+                placeholder={mode === 'coach' ? 'ابحث باسم المدرب أو بريده' : 'ابحث باسم العميل أو بريده'}
+              />
+              {recipients.isPending ? (
+                <div className="space-y-1.5">
+                  {Array.from({ length: 3 }, (_, index) => (
+                    <Skeleton key={index} className="h-14 w-full rounded-inner" />
+                  ))}
+                </div>
+              ) : recipients.error ? (
+                <Notice tone="error" title="تعذّرت قراءة الحسابات">
+                  {String(recipients.error)}
+                </Notice>
+              ) : pool.length === 0 ? (
+                <p className="rounded-inner border border-hairline px-4 py-6 text-center text-[12.5px] text-fg-dim">
+                  {debouncedSearch.trim() === ''
+                    ? `There is no ${mode === 'coach' ? 'coach' : 'client'} account yet, so there is nobody to write to.`
+                    : `No ${mode === 'coach' ? 'coach' : 'client'} matches “${debouncedSearch.trim()}”.`}
+                </p>
+              ) : (
+                <div className="max-h-72 overflow-y-auto rounded-inner border border-hairline">
+                  {pool.map((recipient, index) => {
+                    const active = recipient.id === selectedId;
+                    return (
+                      <button
+                        key={recipient.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedId(recipient.id);
+                          setStep('edit');
+                        }}
+                        aria-pressed={active}
+                        className={cn(
+                          'flex w-full items-center gap-3 px-3.5 py-2.5 text-start transition-colors',
+                          index > 0 ? 'border-t border-hairline' : '',
+                          active ? 'row-selected' : 'hover:bg-white/[0.03]',
+                        )}
+                      >
+                        <span aria-hidden className="monogram h-9 w-9 text-[12px]">
+                          {initialsOf(recipient.name)}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="flex flex-wrap items-center gap-2">
+                            <span className={cn('truncate text-[13px] font-semibold', active ? 'text-fg' : 'text-fg-secondary')}>
+                              {recipient.name}
+                            </span>
+                            {recipient.suspended ? <Badge tone="red">موقوف</Badge> : null}
+                          </span>
+                          <span className="mt-0.5 block truncate text-[11px] text-fg-dim">{recipientLine(recipient)}</span>
+                        </span>
+                        {active ? (
+                          <span className="text-red">
+                            <Icon name="check" size={15} />
+                          </span>
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          ) : null}
+
+          {audience ? (
+            <div className="band rounded-inner px-4 py-3.5">
+              <p className="label text-fg-secondary">
+                About to notify
+                {audience.kind === 'everyone' ? (
+                  <span className="num ms-2 text-fg-dim">
+                    {everyone.length} {everyone.length === 1 ? 'person' : 'people'}
+                    {suspendedCount > 0 ? ` · ${suspendedCount} موقوف` : ''}
+                  </span>
+                ) : null}
+              </p>
+
+              {audience.kind === 'one' ? (
+                <div className="mt-2.5 flex items-center gap-3">
+                  <span aria-hidden className="monogram h-9 w-9 text-[12px]">
+                    {initialsOf(audience.recipient.name)}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-[13px] font-semibold text-fg">{audience.recipient.name}</p>
+                    <p className="mt-0.5 truncate text-[11px] text-fg-dim">{recipientLine(audience.recipient)}</p>
+                  </div>
+                  {audience.recipient.suspended ? <Badge tone="red">موقوف</Badge> : null}
+                </div>
+              ) : everyone.length === 0 ? (
+                <p className="mt-2 text-[12.5px] text-fg-dim">
+                  There is no coach or client account yet, so there is nobody to notify.
+                </p>
+              ) : (
+                <p className="mt-2 text-[12.5px] leading-relaxed text-fg-secondary">
+                  {everyone.map((row, index) => (
+                    <span key={row.id}>
+                      {index > 0 ? <span className="text-fg-dim">, </span> : null}
+                      <span className={row.suspended ? 'text-fg-dim' : undefined}>
+                        {row.name}
+                        {row.suspended ? ' (Suspended)' : ''}
+                      </span>
+                    </span>
+                  ))}
+                </p>
+              )}
+            </div>
+          ) : null}
+
+          {step === 'sent' && sentSummary ? (
+            <div className="rounded-inner border border-green/30 bg-green/[0.06] px-4 py-3.5">
+              <p className="flex items-center gap-2 text-[13px] font-semibold text-green">
+                <Icon name="check" size={15} />
+                Sent to {sentSummary.count === 1 ? sentSummary.names[0] : `${sentSummary.count} people`} at{' '}
+                {formatTimestamp(sentSummary.at)}
+              </p>
+              <p className="mt-1 text-[12px] leading-relaxed text-fg-secondary">
+                It is in {sentSummary.count === 1 ? 'his' : 'their'} list in the app now, and the row below records it.
+                Nobody was charged.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button size="sm" variant="secondary" onClick={startOver}>
+                  Write another message
+                </Button>
+              </div>
+            </div>
+          ) : step === 'confirm' && audience ? (
+            <div className="rounded-inner border border-red/40 bg-red/[0.05] px-4 py-3.5">
+              <p className="label text-red">راجع قبل ما تتبعت</p>
+              <p className="mt-2 text-[13px] text-fg">
+                {audience.kind === 'one'
+                  ? `This goes to ${audience.recipient.name} only, in ${audience.recipient.role === 'coach' ? 'his coach' : 'his client'} list.`
+                  : `This goes to all ${everyone.length} coach and client accounts at once.`}
+              </p>
+              <p className="quote mt-2.5 whitespace-pre-wrap text-[13px] leading-relaxed text-fg-secondary">{trimmed}</p>
+              {send.error ? (
+                <div className="mt-2.5">
+                  <p className="text-[12.5px] leading-relaxed text-red">It was not sent: {String(send.error)}</p>
+                  {refusedReason(String(send.error)) ? (
+                    <p className="mt-1 text-[11.5px] leading-relaxed text-fg-dim">{refusedReason(String(send.error))}</p>
+                  ) : null}
+                </div>
+              ) : null}
+              <div className="mt-3.5 flex flex-wrap items-center gap-2">
+                <Button size="sm" loading={send.isPending} onClick={() => send.mutate()}>
+                  {audience.kind === 'one'
+                    ? `Send to ${audience.recipient.name}`
+                    : `Send to all ${everyone.length}`}
+                </Button>
+                <Button size="sm" variant="secondary" onClick={() => setStep('edit')} disabled={send.isPending}>
+                  Back
+                </Button>
+                <span className="text-[11px] text-fg-dim">لا رجوع: الرسالة المرسلة تبقى في القائمة.</span>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-3">
+              <Button onClick={() => setStep('confirm')} disabled={!canSend}>
+                Review and send
+              </Button>
+              <span className="text-[11.5px] text-fg-dim">{reason ?? 'سترى بالضبط من سيستلمها قبل ما تتبعت.'}</span>
+            </div>
+          )}
+        </div>
+      </Card>
+
+      <Card>
+        <CardHeader
+          label="اتبعتت"
+          action={sentTotal > 0 ? <span className="num text-[11px] text-fg-dim">{sentTotal} sent</span> : undefined}
+        />
+
+        <p className="px-5 pt-2 text-[11.5px] leading-relaxed text-fg-dim">
+          Decisions you make on Applications and Receipts reach people's lists too. They are recorded on those screens,
+          not here.
+        </p>
+
+        <div className="px-5 pb-5 pt-3">
+          {sent.isPending ? (
+            <div className="space-y-1.5">
+              {Array.from({ length: 3 }, (_, index) => (
+                <Skeleton key={index} className="h-14 w-full rounded-inner" />
+              ))}
+            </div>
+          ) : sent.error ? (
+            <Notice tone="error" title="تعذّرت قراءة قايمة المرسل">
+              {String(sent.error)}
+            </Notice>
+          ) : sentRows.length === 0 ? (
+            <div className="rounded-inner border border-hairline px-4 py-9 text-center">
+              <p className="text-[13px] font-semibold text-fg-secondary">لا توجد رسالة أُرسلت بعد</p>
+              <p className="mx-auto mt-1.5 max-w-sm text-[11.5px] leading-relaxed text-fg-dim">
+                The first message you send appears here with the time it went, who it went to, and whether they opened
+                it.
+              </p>
+            </div>
+          ) : (
+            <div className="table-frame">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th className="w-44">التاريخ</th>
+                    <th className="w-56">لمين</th>
+                    <th>الرسالة</th>
+                    <th className="w-40">فُتحت</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sentRows.map((row) => (
+                    <tr key={row.batchId}>
+                      <td className="num whitespace-nowrap text-fg-secondary">{formatTimestamp(row.sentAt)}</td>
+                      <td className="text-fg-secondary">{audienceLabel(row)}</td>
+                      <td>
+                        <p className="line-clamp-2 max-w-xl text-fg-secondary">{row.body}</p>
+                      </td>
+                      <td className="whitespace-nowrap">
+                        <span className={row.readCount > 0 ? 'text-fg-secondary' : 'text-fg-dim'}>{readLabel(row)}</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {(sent.data?.scanned ?? 0) >= SENT_SCAN_LIMIT ? (
+            <p className="pt-2 text-[11px] leading-relaxed text-fg-dim">
+              Only the newest {SENT_SCAN_LIMIT.toLocaleString('en-GB')} messages were read, so a send older than that may
+              not be listed here.
+            </p>
+          ) : null}
+
+          {sentTotal > SENT_PAGE_SIZE ? (
+            <div className="pt-3">
+              <Pagination page={page} pageSize={SENT_PAGE_SIZE} total={sentTotal} onPage={setPage} kind="message" />
+            </div>
+          ) : null}
+        </div>
+      </Card>
+    </div>
+  );
+}

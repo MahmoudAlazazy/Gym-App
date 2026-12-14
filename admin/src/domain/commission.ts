@@ -21,14 +21,14 @@ export type CommissionOutcome =
   | { ok: false; reason: 'no-rate' | 'no-basis' | 'basis-mismatch' };
 
 export const BASIS_LABELS: Record<CommissionBasis, string> = {
-  coach_subscription: 'On the coach subscription only',
-  client_payment: 'On the client payment only',
-  both: 'On both',
+  coach_subscription: 'على اشتراك المدرب فقط',
+  client_payment: 'على دفع العميل فقط',
+  both: 'على الاتنين',
 };
 
 export const KIND_LABELS: Record<CommissionKind, string> = {
-  coach_subscription: 'Coach subscription',
-  client_payment: 'Client payment',
+  coach_subscription: 'اشتراك المدرب',
+  client_payment: 'دفع العميل',
 };
 
 /** The rate that applies to this kind of money, or null when none is set. */
@@ -55,10 +55,10 @@ export function commission(config: CommissionConfig, kind: CommissionKind, gross
 export function commissionReason(reason: 'no-rate' | 'no-basis' | 'basis-mismatch', kind?: CommissionKind): string {
   switch (reason) {
     case 'no-rate':
-      return kind ? `No ${KIND_LABELS[kind].toLowerCase()} rate set` : 'No rate set';
+      return kind ? `لا يوجد نسبة محددة لـ${KIND_LABELS[kind]}` : 'لا يوجد نسبة محددة';
     case 'no-basis':
-      return 'No commission basis set';
+      return 'لا يوجد أساس للعمولة';
     case 'basis-mismatch':
-      return 'The basis does not cover this money';
+      return 'أساس العمولة لا يشمل هذا المبلغ';
   }
 }

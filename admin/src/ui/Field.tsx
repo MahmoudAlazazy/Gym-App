@@ -8,7 +8,7 @@ const CONTROL =
 export function Field({ label, hint, htmlFor, children }: { label: string; hint?: string; htmlFor?: string; children: ReactNode }) {
   return (
     <div className="space-y-2">
-      <label htmlFor={htmlFor} className="eyebrow block">
+      <label htmlFor={htmlFor} className="label block">
         {label}
       </label>
       {children}
@@ -27,7 +27,7 @@ export function Textarea({ className, ...rest }: TextareaHTMLAttributes<HTMLText
 
 export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select className={cn(CONTROL, 'h-11 appearance-none px-3.5 pr-9', className)} {...rest}>
+    <select className={cn(CONTROL, 'h-11 appearance-none px-3.5 pe-9', className)} {...rest}>
       {children}
     </select>
   );

@@ -1,42 +1,53 @@
 import { supabase } from '../lib/supabase';
-import type { PendingReceipt, ReviewDecision } from '../domain/subscriptionReceipt';
+import type { PendingReceipt, ReceiptFilter, ReviewDecision } from '../domain/subscriptionReceipt';
+import type { SubscriptionStatus } from '../lib/database.types';
 
 export const RECEIPTS_PAGE_SIZE = 20;
 
 export interface ReceiptQueue {
   rows: PendingReceipt[];
   total: number;
+  /** Rows across every status, so an empty filter can be told from an unreadable table. */
+  totalAll: number;
 }
 
 const COLUMNS =
-  'id, client_id, coach_id, plan_id, receipt_path, receipt_uploaded_at, created_at' as const;
+  'id, client_id, coach_id, plan_id, status, receipt_path, receipt_uploaded_at, reviewed_at, reviewed_by, review_note, created_at' as const;
 
 /**
- * Pending subscriptions that have a receipt attached, newest upload first.
+ * Subscriptions that had a receipt to judge, newest first.
  *
- * One pending row per client is a database constraint, so this queue can never
- * show the same person twice. A subscription paid by card has no receipt and is
- * therefore not in the queue: it is active through the payment callback.
+ * Pending rows are the queue. `active` and `rejected` are the history: the
+ * decision, who made it and the note stay readable after the row leaves the
+ * queue. A subscription paid by card never had a receipt, so it is excluded in
+ * every filter by the receipt_path condition rather than by status.
  */
-export async function listPendingReceipts(page: number): Promise<ReceiptQueue> {
-  const from = page * RECEIPTS_PAGE_SIZE;
-  const { data, error, count } = await supabase()
+export async function listReceipts(params: { status: ReceiptFilter; page: number }): Promise<ReceiptQueue> {
+  const from = params.page * RECEIPTS_PAGE_SIZE;
+  let query = supabase()
     .from('subscriptions')
     .select(COLUMNS, { count: 'exact' })
-    .eq('status', 'pending')
     .not('receipt_path', 'is', null)
+    .order('reviewed_at', { ascending: false, nullsFirst: false })
     .order('receipt_uploaded_at', { ascending: false, nullsFirst: false })
     .order('created_at', { ascending: false })
     .range(from, from + RECEIPTS_PAGE_SIZE - 1);
+  if (params.status) query = query.eq('status', params.status);
 
-  if (error) throw new Error(error.message);
+  const [pageResult, allResult] = await Promise.all([
+    query,
+    supabase().from('subscriptions').select('*', { count: 'exact', head: true }).not('receipt_path', 'is', null),
+  ]);
+  if (pageResult.error) throw new Error(pageResult.error.message);
+  if (allResult.error) throw new Error(allResult.error.message);
 
-  const rows = data ?? [];
+  const rows = pageResult.data ?? [];
   const clientIds = [...new Set(rows.map((row) => row.client_id))];
   const coachIds = [...new Set(rows.map((row) => row.coach_id))];
   const planIds = [...new Set(rows.map((row) => row.plan_id))];
+  const reviewerIds = [...new Set(rows.map((row) => row.reviewed_by).filter((id): id is string => Boolean(id)))];
 
-  const [clients, coaches, plans] = await Promise.all([
+  const [clients, coaches, plans, reviewers] = await Promise.all([
     clientIds.length > 0
       ? supabase().from('profiles').select('id, full_name').in('id', clientIds)
       : Promise.resolve({ data: [], error: null }),
@@ -46,6 +57,9 @@ export async function listPendingReceipts(page: number): Promise<ReceiptQueue> {
     planIds.length > 0
       ? supabase().from('plans').select('id, name, price_cents, currency, interval_months').in('id', planIds)
       : Promise.resolve({ data: [], error: null }),
+    reviewerIds.length > 0
+      ? supabase().from('profiles').select('id, full_name').in('id', reviewerIds)
+      : Promise.resolve({ data: [], error: null }),
   ]);
 
   const clientName = new Map((clients.data ?? []).map((row) => [row.id, row.full_name]));
@@ -54,9 +68,11 @@ export async function listPendingReceipts(page: number): Promise<ReceiptQueue> {
   const profilesUnreadable = Boolean(clients.error);
   const coachName = new Map((coaches.data ?? []).map((row) => [row.id, row.display_name]));
   const plan = new Map((plans.data ?? []).map((row) => [row.id, row]));
+  const reviewerName = new Map((reviewers.data ?? []).map((row) => [row.id, row.full_name]));
 
   return {
-    total: count ?? rows.length,
+    total: pageResult.count ?? rows.length,
+    totalAll: allResult.count ?? rows.length,
     rows: rows.map((row) => {
       const tier = plan.get(row.plan_id);
       const name = clientName.get(row.client_id);
@@ -64,11 +80,12 @@ export async function listPendingReceipts(page: number): Promise<ReceiptQueue> {
         id: row.id,
         clientId: row.client_id,
         clientName: name ?? null,
-        clientNameState: profilesUnreadable || !clientName.has(row.client_id)
-          ? 'unreadable'
-          : name === null || name === undefined || name.trim() === ''
-            ? 'no-name'
-            : 'ok',
+        clientNameState:
+          profilesUnreadable || !clientName.has(row.client_id)
+            ? 'unreadable'
+            : name === null || name === undefined || name.trim() === ''
+              ? 'no-name'
+              : 'ok',
         coachName: coachName.get(row.coach_id) ?? null,
         planName: tier?.name ?? null,
         priceCents: tier?.price_cents ?? null,
@@ -77,6 +94,10 @@ export async function listPendingReceipts(page: number): Promise<ReceiptQueue> {
         receiptPath: row.receipt_path ?? '',
         uploadedAt: row.receipt_uploaded_at,
         createdAt: row.created_at,
+        status: row.status as SubscriptionStatus,
+        reviewedAt: row.reviewed_at,
+        reviewerName: row.reviewed_by ? reviewerName.get(row.reviewed_by) ?? null : null,
+        reviewNote: row.review_note,
       };
     }),
   };

@@ -1,13 +1,16 @@
+import type { SubscriptionStatus } from '../lib/database.types';
+
 export type ReviewDecision = 'active' | 'rejected';
 
-/**
- * One subscription waiting for the admin: a client transferred the money and
- * uploaded a picture of the receipt, so the row carries the object name in the
- * private `receipts` bucket.
- */
 /** Why a client's name may be missing, so the screen never guesses. */
 export type NameState = 'ok' | 'no-name' | 'unreadable';
 
+/**
+ * One subscription that had a receipt to judge: a client transferred the money
+ * and uploaded a picture, so the row carries the object name in the private
+ * `receipts` bucket. Pending rows are the queue; active and rejected rows are
+ * the history, and they keep the reviewer, the date and the note.
+ */
 export interface PendingReceipt {
   id: string;
   clientId: string;
@@ -21,16 +24,23 @@ export interface PendingReceipt {
   receiptPath: string;
   uploadedAt: string | null;
   createdAt: string;
+  status: SubscriptionStatus;
+  reviewedAt: string | null;
+  reviewerName: string | null;
+  reviewNote: string | null;
 }
 
+/** The filter the queue runs in. null is every receipt, decided or not. */
+export type ReceiptFilter = 'pending' | 'active' | 'rejected' | null;
+
 export const DECISION_LABELS: Record<ReviewDecision, string> = {
-  active: 'Approved',
-  rejected: 'Refused',
+  active: 'مقبول',
+  rejected: 'مرفوض',
 };
 
 export function tierLabel(row: Pick<PendingReceipt, 'planName' | 'intervalMonths'>): string {
-  if (!row.planName) return 'tier unknown';
+  if (!row.planName) return 'الخطة غير معروفة';
   const months = row.intervalMonths;
   if (months === null) return row.planName;
-  return months === 1 ? `${row.planName} · monthly` : `${row.planName} · every ${months} months`;
+  return months === 1 ? `${row.planName} · كل شهر` : `${row.planName} · كل ${months} شهور`;
 }

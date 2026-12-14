@@ -1,4 +1,5 @@
 import type { CommissionConfig } from '../domain/commission';
+import { earningsByCoach, listPayments, type CoachEarningRow, type PaymentRow } from './money';
 import { readSettings } from './settings';
 import { supabase } from '../lib/supabase';
 
@@ -12,6 +13,12 @@ export interface SignupWeek {
   weekStart: string;
   count: number;
 }
+
+/** A queue count: a number, or the reason it could not be read. Never a silent zero. */
+export type CountRead = { state: 'ok'; count: number } | { state: 'unreadable'; reason: string };
+
+/** A list: rows, or the reason it could not be read. */
+export type ListRead<T> = { state: 'ok'; rows: T[] } | { state: 'unreadable'; reason: string };
 
 export interface OverviewData {
   coaches: number;
@@ -27,10 +34,17 @@ export interface OverviewData {
   signupsTruncated: boolean;
   commission: CommissionConfig;
   settingsIssue: 'missing-table' | 'no-row' | 'denied' | null;
+  /** The two review queues, for the attention card. */
+  pendingApplications: CountRead;
+  pendingReceipts: CountRead;
+  latestPayments: ListRead<PaymentRow>;
+  topCoaches: ListRead<CoachEarningRow>;
 }
 
 const SIGNUP_WINDOW_WEEKS = 12;
 const SIGNUP_ROW_CAP = 1000;
+const LATEST_PAYMENTS = 5;
+const TOP_COACHES = 3;
 
 async function countRows(
   table: 'coaches' | 'profiles' | 'subscriptions',
@@ -43,10 +57,54 @@ async function countRows(
   return count ?? 0;
 }
 
+function toCount(result: { count: number | null; error: { message: string } | null }, what: string): CountRead {
+  return result.error
+    ? { state: 'unreadable', reason: `${what} could not be read: ${result.error.message}` }
+    : { state: 'ok', count: result.count ?? 0 };
+}
+
+async function readLatestPayments(): Promise<ListRead<PaymentRow>> {
+  try {
+    const page = await listPayments(0);
+    return { state: 'ok', rows: page.rows.slice(0, LATEST_PAYMENTS) };
+  } catch (error) {
+    return { state: 'unreadable', reason: `The latest payments could not be read: ${(error as Error).message}` };
+  }
+}
+
+async function readTopCoaches(): Promise<ListRead<CoachEarningRow>> {
+  try {
+    const read = await earningsByCoach();
+    if (read.unavailable === 'view-missing') {
+      return { state: 'unreadable', reason: 'The earnings view is not on the project yet, so no coach can be ranked.' };
+    }
+    if (read.unavailable === 'blocked') {
+      return { state: 'unreadable', reason: 'The admin read policy on payments is missing, so earnings cannot be ranked.' };
+    }
+    const ranked = read.rows
+      .filter((row) => row.grossCents > 0)
+      .sort((a, b) => b.grossCents - a.grossCents)
+      .slice(0, TOP_COACHES);
+    return { state: 'ok', rows: ranked };
+  } catch (error) {
+    return { state: 'unreadable', reason: `Coach earnings could not be read: ${(error as Error).message}` };
+  }
+}
+
 export async function loadOverview(): Promise<OverviewData> {
   const since = new Date(Date.now() - SIGNUP_WINDOW_WEEKS * 7 * 86_400_000).toISOString();
 
-  const [coaches, clients, activeSubscriptions, coachRows, signupRows, revenue, settings] = await Promise.all([
+  const [
+    coaches,
+    clients,
+    activeSubscriptions,
+    coachRows,
+    signupRows,
+    revenue,
+    settings,
+    applicationCount,
+    receiptCount,
+  ] = await Promise.all([
     countRows('coaches'),
     countRows('profiles', { column: 'role', value: 'client' }),
     countRows('subscriptions', { column: 'status', value: 'active' }),
@@ -59,10 +117,14 @@ export async function loadOverview(): Promise<OverviewData> {
       .limit(SIGNUP_ROW_CAP),
     supabase().from('platform_revenue_monthly').select('month, currency, gross_cents, payment_count'),
     readSettings(),
+    supabase().from('coach_applications').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
+    supabase().from('subscriptions').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
   ]);
 
   if (coachRows.error) throw new Error(coachRows.error.message);
   if (signupRows.error) throw new Error(signupRows.error.message);
+
+  const [latestPayments, topCoaches] = await Promise.all([readLatestPayments(), readTopCoaches()]);
 
   const clientsCountedByCoaches = (coachRows.data ?? []).reduce((sum, row) => sum + (row.clients_count ?? 0), 0);
 
@@ -119,5 +181,9 @@ export async function loadOverview(): Promise<OverviewData> {
       basis: settings.status === 'ok' ? settings.settings.commissionBasis : null,
     },
     settingsIssue: settings.status === 'ok' ? null : settings.status,
+    pendingApplications: toCount(applicationCount, 'The application queue'),
+    pendingReceipts: toCount(receiptCount, 'The receipt queue'),
+    latestPayments,
+    topCoaches,
   };
 }

@@ -1,50 +1,67 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useIdentity } from '../../app/identity';
 import { readSettings, saveSettings } from '../../data/settings';
+import { earningsByCoach, revenueByMonth } from '../../data/money';
 import type { CommissionBasis } from '../../lib/database.types';
-import { BASIS_LABELS } from '../../domain/commission';
+import { commission, commissionReason, type CommissionConfig } from '../../domain/commission';
+import { formatCents, formatMonth } from '../../domain/money';
 import { formatTimestamp } from '../../lib/format';
 import { Button } from '../../ui/Button';
-import { Card, CardHeader } from '../../ui/Card';
-import { Field, Input, Select } from '../../ui/Field';
+import { Card } from '../../ui/Card';
 import { EmptyState } from '../../ui/EmptyState';
 import { Notice } from '../../ui/Notice';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Skeleton } from '../../ui/Skeleton';
+import { cn } from '../../lib/cn';
 
 function parsePercent(value: string): number | null {
   const trimmed = value.trim();
   if (trimmed === '') return null;
-  return Number(trimmed);
+  const parsed = Number(trimmed);
+  return Number.isFinite(parsed) ? parsed : null;
 }
 
 function invalidPercent(value: string): boolean {
   const parsed = parsePercent(value);
-  return parsed !== null && (!Number.isFinite(parsed) || parsed < 0 || parsed > 100);
+  return parsed !== null && (parsed < 0 || parsed > 100);
 }
+
+/** One tap on a stepper from an empty field has to land on a usable number. */
+function step(value: string, delta: number): string {
+  const parsed = parsePercent(value);
+  if (parsed === null) return delta > 0 ? '1' : '';
+  const next = Math.min(100, Math.max(0, parsed + delta));
+  return String(Number(next.toFixed(1)));
+}
+
+const BASIS_OPTIONS: { value: CommissionBasis; label: string; line: string }[] = [
+  { value: 'coach_subscription', label: 'اشتراكات المدربين', line: 'نصيب من المبلغ الذي يدفعه العميل لخطة المدرب.' },
+  { value: 'client_payment', label: 'مدفوعات العملاء', line: 'نصيب من دفع العميل نفسه.' },
+  { value: 'both', label: 'الاتنين', line: 'نصيب من النوعين.' },
+];
 
 export default function SettingsPage() {
   const { userId } = useIdentity();
   const queryClient = useQueryClient();
   const settings = useQuery({ queryKey: ['settings'], queryFn: readSettings });
+  const revenue = useQuery({ queryKey: ['revenue'], queryFn: revenueByMonth });
+  const earnings = useQuery({ queryKey: ['earnings'], queryFn: earningsByCoach });
 
   const [coachPercent, setCoachPercent] = useState('');
   const [clientPercent, setClientPercent] = useState('');
   const [basis, setBasis] = useState<'' | CommissionBasis>('');
   const [saved, setSaved] = useState(false);
+  const [editing, setEditing] = useState(false);
+
+  const current = settings.data?.status === 'ok' ? settings.data.settings : null;
 
   useEffect(() => {
-    if (settings.data?.status !== 'ok') return;
-    const current = settings.data.settings;
-    setCoachPercent(
-      current.commissionPercentCoachSubscription === null ? '' : String(current.commissionPercentCoachSubscription),
-    );
-    setClientPercent(
-      current.commissionPercentClientPayment === null ? '' : String(current.commissionPercentClientPayment),
-    );
+    if (!current) return;
+    setCoachPercent(current.commissionPercentCoachSubscription === null ? '' : String(current.commissionPercentCoachSubscription));
+    setClientPercent(current.commissionPercentClientPayment === null ? '' : String(current.commissionPercentClientPayment));
     setBasis(current.commissionBasis ?? '');
-  }, [settings.data]);
+  }, [current]);
 
   const save = useMutation({
     mutationFn: () =>
@@ -61,30 +78,53 @@ export default function SettingsPage() {
     },
   });
 
+  // The money the two examples are worked out on, taken from what the Money
+  // screen already reads: this month's client payments, and what has been
+  // recorded against coaches.
+  const clientMoney = useMemo(() => {
+    const row = revenue.data?.rows[0] ?? null;
+    if (!row) return null;
+    return { cents: row.grossCents, currency: row.currency, month: row.month, payments: row.paymentCount };
+  }, [revenue.data]);
+
+  const coachMoney = useMemo(() => {
+    const rows = earnings.data?.rows ?? [];
+    if (rows.length === 0) return null;
+    const byCurrency = new Map<string, { cents: number; payments: number }>();
+    for (const row of rows) {
+      const entry = byCurrency.get(row.currency) ?? { cents: 0, payments: 0 };
+      entry.cents += row.grossCents;
+      entry.payments += row.paymentCount;
+      byCurrency.set(row.currency, entry);
+    }
+    const [currency, totals] = [...byCurrency.entries()].sort((a, b) => b[1].cents - a[1].cents)[0];
+    return { cents: totals.cents, currency, payments: totals.payments };
+  }, [earnings.data]);
+
   if (settings.isPending) {
     return (
       <div className="space-y-6">
-        <ScreenHeader eyebrow="Settings" title="Settings" />
-        <Skeleton className="h-64 w-full rounded-[20px]" />
+        <ScreenHeader eyebrow="الإعدادات" title="إعدادات المنصة" />
+        <Skeleton className="h-64 w-full rounded-card" />
       </div>
     );
   }
 
   if (settings.isError) {
-    return <EmptyState title="Could not read the settings" body={settings.error.message} />;
+    return <EmptyState icon="alert" title="تعذّرت قراءة الإعدادات" body={settings.error.message} />;
   }
 
   if (settings.data.status === 'denied') {
-    return <EmptyState title="The settings are not readable" body={settings.data.message} />;
+    return <EmptyState icon="alert" title="الإعدادات غير مقروءة" body={settings.data.message} />;
   }
 
   if (settings.data.status === 'missing-table' || settings.data.status === 'no-row') {
     return (
       <div className="space-y-6">
-        <ScreenHeader eyebrow="Settings" title="Settings" />
+        <ScreenHeader eyebrow="الإعدادات" title="إعدادات المنصة" />
         <Notice
           tone="warn"
-          title={settings.data.status === 'missing-table' ? 'The settings table is not there' : 'The settings row is missing'}
+          title={settings.data.status === 'missing-table' ? 'جدول الإعدادات غير موجود' : 'صف الإعدادات ناقص'}
         >
           {settings.data.status === 'missing-table'
             ? 'Run supabase/19-admin-console.sql in the Supabase SQL editor. It creates platform_settings with one row and its admin policies, and changes nothing else.'
@@ -94,100 +134,278 @@ export default function SettingsPage() {
     );
   }
 
-  const current = settings.data.settings;
+  const settingsRow = settings.data.settings;
+  const coachValue = parsePercent(coachPercent);
+  const clientValue = parsePercent(clientPercent);
   const coachInvalid = invalidPercent(coachPercent);
   const clientInvalid = invalidPercent(clientPercent);
   const anyInvalid = coachInvalid || clientInvalid;
 
+  const config: CommissionConfig = {
+    percentCoachSubscription: coachValue,
+    percentClientPayment: clientValue,
+    basis: basis === '' ? null : basis,
+  };
+
+  const nothingSet =
+    settingsRow.commissionPercentCoachSubscription === null &&
+    settingsRow.commissionPercentClientPayment === null &&
+    settingsRow.commissionBasis === null;
+  const showEditor = !nothingSet || editing;
+
+  function coachExample(): string {
+    if (earnings.data?.unavailable) {
+      return 'التي مسجّل على المدربين غير مقروء، فلا يوجد مثال نحسبه.';
+    }
+    if (!coachMoney) {
+      return 'لا توجد مدفوعات مدربين مسجّلة بعد، فلا مبلغ نحسب عليه النسبة.';
+    }
+    const gross = formatCents(coachMoney.cents, coachMoney.currency);
+    const count = `${coachMoney.payments} ${coachMoney.payments === 1 ? 'payment' : 'payments'}`;
+    if (coachValue === null) {
+      return `لا يوجد نسبة محددة, so nothing is taken. On the ${gross} recorded against coaches على ${count}, the platform keeps all of it.`;
+    }
+    const split = commission(config, 'coach_subscription', coachMoney.cents);
+    if (!split.ok) {
+      return `At ${coachValue}%, this would take ${formatCents(Math.round((coachMoney.cents * coachValue) / 100), coachMoney.currency)} of the ${gross} recorded against coaches, but ${commissionReason(
+        split.reason,
+        'coach_subscription',
+      ).toLowerCase()}, so nothing is taken yet.`;
+    }
+    return `On the ${gross} recorded against coaches على ${count}, ${coachValue}% takes ${formatCents(
+      split.amountCents,
+      coachMoney.currency,
+    )} and leaves the coach ${formatCents(split.netCents, coachMoney.currency)}.`;
+  }
+
+  function clientExample(): string {
+    if (revenue.data?.unavailable) {
+      return 'مدفوعات العملاء لهذا الشهر غير مقروءة، فلا يوجد مثال نحسبه.';
+    }
+    if (!clientMoney) {
+      return 'لا توجد دفعة عميل مسجّلة بعد، فلا مبلغ نحسب عليه النسبة.';
+    }
+    const gross = formatCents(clientMoney.cents, clientMoney.currency);
+    const month = formatMonth(clientMoney.month);
+    if (clientValue === null) {
+      return `لا يوجد نسبة محددة, so nothing is taken. On ${month}’s ${gross} of client payments, the platform keeps all of it.`;
+    }
+    const split = commission(config, 'client_payment', clientMoney.cents);
+    if (!split.ok) {
+      return `At ${clientValue}%, this would take ${formatCents(Math.round((clientMoney.cents * clientValue) / 100), clientMoney.currency)} of ${month}’s ${gross}, but ${commissionReason(
+        split.reason,
+        'client_payment',
+      ).toLowerCase()}, so nothing is taken yet.`;
+    }
+    return `On ${month}’s ${gross} of client payments, ${clientValue}% takes ${formatCents(
+      split.amountCents,
+      clientMoney.currency,
+    )} and leaves ${formatCents(split.netCents, clientMoney.currency)}.`;
+  }
+
   return (
     <div className="space-y-6">
       <ScreenHeader
-        eyebrow="Settings"
-        title="Platform settings"
-        subtitle="Two rates, one per kind of money. The money screens read them from here, and the arithmetic lives in one function."
+        eyebrow="الإعدادات"
+        title="إعدادات المنصة"
+        subtitle="نسبتان، واحدة لكل نوع من المدفوعات. تقرأهما شاشات المدفوعات من هنا."
       />
 
-      <Card className="pb-5">
-        <CardHeader label="Commission" />
-        <div className="grid gap-4 px-5 pt-4 sm:grid-cols-2">
-          <Field
-            label="Coach subscription rate"
-            htmlFor="commission-coach"
-            hint="Taken from what the client pays for a coach's plan."
-          >
-            <Input
-              id="commission-coach"
-              type="number"
-              min={0}
-              max={100}
-              step={0.5}
-              value={coachPercent}
-              onChange={(event) => {
-                setCoachPercent(event.target.value);
-                setSaved(false);
-              }}
-              placeholder="Not set"
-              aria-invalid={coachInvalid}
-            />
-          </Field>
-          <Field label="Client payment rate" htmlFor="commission-client" hint="Taken from a client's own payment.">
-            <Input
-              id="commission-client"
-              type="number"
-              min={0}
-              max={100}
-              step={0.5}
-              value={clientPercent}
-              onChange={(event) => {
-                setClientPercent(event.target.value);
-                setSaved(false);
-              }}
-              placeholder="Not set"
-              aria-invalid={clientInvalid}
-            />
-          </Field>
-          <div className="sm:col-span-2">
-            <Field label="Applies to" htmlFor="commission-basis" hint="Which of the two the platform takes a cut from.">
-              <Select
-                id="commission-basis"
-                value={basis}
-                onChange={(event) => {
-                  setBasis(event.target.value as '' | CommissionBasis);
-                  setSaved(false);
-                }}
-              >
-                <option value="">Not set</option>
-                {(Object.keys(BASIS_LABELS) as CommissionBasis[]).map((key) => (
-                  <option key={key} value={key}>
-                    {BASIS_LABELS[key]}
-                  </option>
-                ))}
-              </Select>
-            </Field>
+      {nothingSet && !editing ? (
+        <Card className="px-6 py-8">
+          <span className="monogram h-12 w-12">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+              <path d="M7 4.5a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2ZM17 14.3a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2ZM19 5 5 19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          </span>
+          <p className="display-title mt-4 text-[26px] text-fg">لا يوجد نسبة محددة</p>
+          <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-fg-secondary">
+            Until a rate is set, the platform takes nothing and every money screen shows gross only: the commission and net columns print
+            the reason instead of a number. Start with the coach subscription rate, because that is the money the coach plans bring in.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <Button onClick={() => setEditing(true)}>حدّد نسبة اشتراك المدرب</Button>
+            <span className="text-[11px] text-fg-dim">يمكنك تحدد النسبة التانية والأساس في نفس المرة.</span>
           </div>
-        </div>
+        </Card>
+      ) : null}
 
-        <div className="mt-5 flex flex-wrap items-center gap-3 px-5">
-          <Button loading={save.isPending} disabled={anyInvalid} onClick={() => save.mutate()}>
-            Save
-          </Button>
-          {saved ? <p className="text-xs text-green">Saved.</p> : null}
-          {anyInvalid ? <p className="text-xs text-red">A percentage is between 0 and 100.</p> : null}
-          {save.isError ? <p className="text-xs text-red">{save.error.message}</p> : null}
-        </div>
+      {showEditor ? (
+        <Card className="pb-5">
+          <div className="flex items-center justify-between gap-3 px-5 pt-5">
+            <span className="label text-fg-secondary">العمولة</span>
+            {nothingSet ? (
+              <button type="button" onClick={() => setEditing(false)} className="text-[11px] font-semibold text-fg-dim hover:text-fg">
+                Cancel
+              </button>
+            ) : null}
+          </div>
 
-        <p className="mt-4 px-5 text-[11px] text-fg-dim">
-          Last change {formatTimestamp(current.updatedAt)}
-          {current.updatedBy === userId ? ' by you' : current.updatedBy ? ' by another admin' : ''}.
-        </p>
-      </Card>
+          <div className="mt-5 space-y-6 px-5">
+            <RateRow
+              label="نسبة اشتراك المدرب"
+              source="تُخصم من المبلغ الذي يدفعه العميل لخطة المدرب."
+              value={coachPercent}
+              onChange={(next) => {
+                setCoachPercent(next);
+                setSaved(false);
+              }}
+              invalid={coachInvalid}
+              example={coachExample()}
+              exampleTone={coachValue === null ? 'dim' : 'default'}
+            />
 
-      <Notice title="How the rates are used">
-        Each rate is read from this row, and the arithmetic lives in one function (
-        <code className="rounded bg-white/5 px-1.5 py-0.5">domain/commission.ts</code>) that takes the kind of money. An empty rate, or a
-        basis that does not cover the money on screen, prints the reason and no number. Nothing is charged or transferred from this
-        console: it only reports.
-      </Notice>
+            <RateRow
+              label="نسبة دفع العميل"
+              source="تُخصم من دفع العميل نفسه، لا من خطة المدرب."
+              value={clientPercent}
+              onChange={(next) => {
+                setClientPercent(next);
+                setSaved(false);
+              }}
+              invalid={clientInvalid}
+              example={clientExample()}
+              exampleTone={clientValue === null ? 'dim' : 'default'}
+            />
+
+            <div>
+              <p className="label text-fg-secondary">بتتطبق على</p>
+              <p className="mt-1.5 text-[12.5px] leading-relaxed text-fg-dim">
+                Which of the two the platform takes a cut from. Nothing is taken until this is chosen.
+              </p>
+              <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                {BASIS_OPTIONS.map((option) => {
+                  const active = basis === option.value;
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => {
+                        setBasis(active ? '' : option.value);
+                        setSaved(false);
+                      }}
+                      className={cn(
+                        'rounded-inner border px-3.5 py-3 text-start transition-colors duration-200',
+                        active
+                          ? 'border-red/45 bg-red/[0.1]'
+                          : 'border-hairline bg-white/[0.02] hover:border-hairline-strong hover:bg-white/[0.04]',
+                      )}
+                    >
+                      <span className={cn('block text-[12.5px] font-semibold', active ? 'text-red' : 'text-fg')}>{option.label}</span>
+                      <span className="mt-1 block text-[11px] leading-snug text-fg-dim">{option.line}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              {basis === '' ? (
+                <p className="mt-2 text-[11px] text-fg-dim">لا يوجد اختيار بعد: لا تُطبَّق عمولة على أي مبلغ.</p>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="band mt-6 flex flex-wrap items-center gap-3 px-5 py-4">
+            <Button loading={save.isPending} disabled={anyInvalid} onClick={() => save.mutate()}>
+              Save
+            </Button>
+            {saved ? <p className="text-xs text-green">تم الحفظ.</p> : null}
+            {anyInvalid ? <p className="text-xs text-red">النسبة بين 0 و 100.</p> : null}
+            {save.isError ? <p className="text-xs text-red">{save.error.message}</p> : null}
+            <p className="ms-auto text-[11px] text-fg-dim">
+              Last change {formatTimestamp(settingsRow.updatedAt)}
+              {settingsRow.updatedBy === userId ? ' by you' : settingsRow.updatedBy ? ' by another admin' : ''}.
+            </p>
+          </div>
+        </Card>
+      ) : null}
     </div>
+  );
+}
+
+/** One rate: what it is taken from, the number with its unit, and what it would take. */
+function RateRow({
+  label,
+  source,
+  value,
+  onChange,
+  invalid,
+  example,
+  exampleTone,
+}: {
+  label: string;
+  source: string;
+  value: string;
+  onChange: (value: string) => void;
+  invalid: boolean;
+  example: string;
+  exampleTone: 'default' | 'dim';
+}) {
+  return (
+    <div className="grid gap-4 border-t border-hairline pt-5 first:border-0 first:pt-0 sm:grid-cols-[minmax(0,1fr)_19rem] sm:items-start">
+      <div>
+        <p className="label text-fg-secondary">{label}</p>
+        <p className="mt-1.5 max-w-sm text-[12.5px] leading-relaxed text-fg-dim">{source}</p>
+      </div>
+
+      <div>
+        <div className="flex items-center gap-1.5">
+          <StepButton label={`Lower the ${label.toLowerCase()}`} onClick={() => onChange(step(value, -1))} disabled={value.trim() === ''}>
+            −
+          </StepButton>
+          <div
+            className={cn(
+              'flex h-11 w-28 items-center gap-1.5 rounded-inner border bg-field px-3 transition-colors',
+              invalid ? 'border-red/60' : 'border-hairline-strong focus-within:border-red/50',
+            )}
+          >
+            <input
+              value={value}
+              onChange={(event) => onChange(event.target.value)}
+              inputMode="decimal"
+              aria-label={label}
+              aria-invalid={invalid}
+              placeholder="—"
+              className="num no-spin w-full min-w-0 bg-transparent text-end text-[17px] font-semibold text-fg outline-none placeholder:text-fg-dim/70"
+            />
+            <span className="text-[13px] font-semibold text-fg-dim">%</span>
+          </div>
+          <StepButton label={`Raise the ${label.toLowerCase()}`} onClick={() => onChange(step(value, 1))}>
+            +
+          </StepButton>
+        </div>
+        <p
+          className={cn(
+            'mt-2 text-[11.5px] leading-relaxed',
+            invalid ? 'text-red' : exampleTone === 'dim' ? 'text-fg-dim' : 'text-fg-secondary',
+          )}
+        >
+          {invalid ? 'النسبة بين 0 و 100.' : example}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function StepButton({
+  children,
+  label,
+  onClick,
+  disabled = false,
+}: {
+  children: React.ReactNode;
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      disabled={disabled}
+      className="grid h-11 w-9 shrink-0 place-items-center rounded-inner border border-hairline bg-white/[0.02] text-[15px] font-semibold text-fg-secondary transition-colors hover:border-hairline-strong hover:text-fg disabled:opacity-40"
+    >
+      {children}
+    </button>
   );
 }

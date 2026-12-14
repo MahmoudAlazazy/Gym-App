@@ -2,18 +2,27 @@ import { useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useIdentity } from '../../app/identity';
 import { RECEIPTS_BUCKET } from '../../data/receipts';
-import { RECEIPTS_PAGE_SIZE, listPendingReceipts, reviewReceipt } from '../../data/subscriptionReceipts';
-import { DECISION_LABELS, tierLabel, type PendingReceipt, type ReviewDecision } from '../../domain/subscriptionReceipt';
+import { RECEIPTS_PAGE_SIZE, listReceipts, reviewReceipt } from '../../data/subscriptionReceipts';
+import {
+  DECISION_LABELS,
+  tierLabel,
+  type PendingReceipt,
+  type ReceiptFilter,
+  type ReviewDecision,
+} from '../../domain/subscriptionReceipt';
 import { formatCents } from '../../domain/money';
 import { formatTimestamp } from '../../lib/format';
+import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
-import { Card } from '../../ui/Card';
 import { EmptyState } from '../../ui/EmptyState';
 import { Input } from '../../ui/Field';
+import { ActionBar, DetailEmpty, IdentityBand, MasterDetail, QueueRow } from '../../ui/MasterDetail';
+import { DetailMissing, DetailRow, DetailSection, DetailSections } from '../../ui/Detail';
 import { Notice } from '../../ui/Notice';
 import { Pagination } from '../../ui/Pagination';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Skeleton } from '../../ui/Skeleton';
+import { initials } from '../applications/ApplicationsPage';
 import { ReceiptPreview } from '../receipts/ReceiptPreview';
 
 /** A missing column means the receipt delta has not been run on this project. */
@@ -21,14 +30,36 @@ function isMissingSchema(message: string): boolean {
   return /receipt_path|reviewed_by|column .* does not exist|PGRST204|42703/i.test(message);
 }
 
+const FILTERS: { value: ReceiptFilter; label: string }[] = [
+  { value: 'pending', label: 'تحت المراجعة' },
+  { value: 'active', label: 'مقبول' },
+  { value: 'rejected', label: 'مرفوض' },
+  { value: null, label: 'الكل' },
+];
+
+const STATUS_BADGE = {
+  active: { tone: 'green', label: 'مقبول' },
+  rejected: { tone: 'red', label: 'مرفوض' },
+  pending: { tone: 'gold', label: 'تحت المراجعة' },
+} as const;
+
+/** The client's name as far as the console can honestly read it. */
+function clientLabel(row: PendingReceipt): string {
+  if (row.clientNameState === 'ok') return row.clientName ?? 'عميل من غير اسم';
+  if (row.clientNameState === 'no-name') return 'البروفايل من غير اسم';
+  return 'الاسم غير مقروء';
+}
+
 export default function SubscriptionReceiptsPage() {
   const identity = useIdentity();
+  const [status, setStatus] = useState<ReceiptFilter>('pending');
   const [page, setPage] = useState(0);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
   const queue = useQuery({
-    queryKey: ['receipt-queue', page],
-    queryFn: () => listPendingReceipts(page),
+    queryKey: ['receipt-queue', status, page],
+    queryFn: () => listReceipts({ status, page }),
     placeholderData: keepPreviousData,
   });
 
@@ -36,6 +67,7 @@ export default function SubscriptionReceiptsPage() {
     mutationFn: (input: { subscriptionId: string; decision: ReviewDecision; note: string | null }) =>
       reviewReceipt({ ...input, reviewerId: identity.userId }),
     onSuccess: async () => {
+      setSelectedId(null);
       await queryClient.invalidateQueries({ queryKey: ['receipt-queue'] });
       await queryClient.invalidateQueries({ queryKey: ['overview'] });
       await queryClient.invalidateQueries({ queryKey: ['money'] });
@@ -44,32 +76,158 @@ export default function SubscriptionReceiptsPage() {
   });
 
   const rows = queue.data?.rows ?? [];
+  const total = queue.data?.total ?? 0;
+  const totalAll = queue.data?.totalAll ?? 0;
+  const selected = rows.find((row) => row.id === selectedId) ?? null;
+
+  function onListKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key) || rows.length === 0) return;
+    event.preventDefault();
+    const index = rows.findIndex((row) => row.id === selectedId);
+    let next = index;
+    if (event.key === 'ArrowDown') next = index < 0 ? 0 : Math.min(index + 1, rows.length - 1);
+    if (event.key === 'ArrowUp') next = index < 0 ? 0 : Math.max(index - 1, 0);
+    if (event.key === 'Home') next = 0;
+    if (event.key === 'End') next = rows.length - 1;
+    if (rows[next]) setSelectedId(rows[next].id);
+  }
+
+  const emptyTitle =
+    status === 'pending'
+      ? 'لا يوجد إيصال مستني'
+      : status === 'active'
+        ? 'لا يوجد إيصال مقبول بعد'
+        : status === 'rejected'
+          ? 'لا يوجد إيصال تم الرفض'
+          : 'لا يوجد إيصال مرفوع بعد';
+
+  const list = (
+    <>
+      <div className="flex flex-nowrap gap-1 overflow-x-auto border-b border-hairline px-3 py-2.5">
+        {FILTERS.map((filter) => (
+          <button
+            key={filter.label}
+            type="button"
+            onClick={() => {
+              setStatus(filter.value);
+              setPage(0);
+              setSelectedId(null);
+            }}
+            aria-pressed={status === filter.value}
+            className="chip"
+          >
+            {filter.label}
+          </button>
+        ))}
+      </div>
+
+      {queue.isPending ? (
+        <div className="space-y-1.5 p-2">
+          {Array.from({ length: 5 }, (_, index) => (
+            <Skeleton key={index} className="h-[76px] w-full rounded-inner" />
+          ))}
+        </div>
+      ) : rows.length === 0 ? (
+        <div className="flex flex-1 items-center justify-center p-6 text-center">
+          <div>
+            <p className="text-sm font-semibold text-fg-secondary">{emptyTitle}</p>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-fg-dim">
+              {totalAll === 0
+                ? 'لا يوجد شيء بهذه الصورة وصل إلى هذا الجدول. العميل الذي يدفع بالبطاقة لا يظهر هنا: اشتراكه يُفعَّل من رد الدفع، دون إيصال يُراجع.'
+                : status === 'pending'
+                  ? `${totalAll} إيصال في الإجمالي، وكلهم تم اتخاذ القرار فيهم. اختر «الكل» تشوف السجل.`
+                  : `لا يوجد شيء في الفلتر ده. ${totalAll} إيصال في الإجمالي.`}
+            </p>
+          </div>
+        </div>
+      ) : (
+        <>
+          <div
+            role="listbox"
+            aria-label="الإيصالات"
+            tabIndex={0}
+            onKeyDown={onListKeyDown}
+            className="stagger flex-1 overflow-y-auto p-2 focus-visible:outline-offset-[-2px]"
+          >
+            {rows.map((row) => {
+              const badge = STATUS_BADGE[row.status === 'rejected' ? 'rejected' : row.status === 'active' ? 'active' : 'pending'];
+              return (
+                <QueueRow
+                  key={row.id}
+                  selected={row.id === selectedId}
+                  onSelect={() => setSelectedId(row.id)}
+                  title={clientLabel(row)}
+                  subtitle={[row.coachName ? `المدرب ${row.coachName}` : 'المدرب غير معروف', tierLabel(row)].filter(Boolean).join(' · ')}
+                  status={<Badge tone={badge.tone}>{badge.label}</Badge>}
+                  meta={
+                    <>
+                      <span>{formatCents(row.priceCents, row.currency)}</span>
+                      <span aria-hidden className="text-fg-dim/50">
+                        /
+                      </span>
+                      <span>{row.uploadedAt ? `uploaded ${formatTimestamp(row.uploadedAt)}` : `created ${formatTimestamp(row.createdAt)}`}</span>
+                    </>
+                  }
+                />
+              );
+            })}
+          </div>
+          <div className="border-t border-hairline px-3 py-2">
+            <Pagination
+              page={page}
+              pageSize={RECEIPTS_PAGE_SIZE}
+              total={total}
+              onPage={(next) => {
+                setPage(next);
+                setSelectedId(null);
+              }}
+              kind="receipt"
+            />
+          </div>
+        </>
+      )}
+    </>
+  );
+
+  const detail = selected ? (
+    <ReceiptDetail
+      key={selected.id}
+      row={selected}
+      busy={review.isPending && review.variables?.subscriptionId === selected.id}
+      result={review.isSuccess && review.variables?.subscriptionId === selected.id ? review.data : null}
+      onDecide={(decision, note) => review.mutate({ subscriptionId: selected.id, decision, note })}
+    />
+  ) : (
+    <DetailEmpty
+      title="لا يوجد شيء مختارة"
+      body="اختر إيصال من القايمة تقرا التحويل والعميل والخطة، وبعدها تقبله أو ترفضه فقطباب. الأسهم بتنقّل في الطابور."
+    />
+  );
 
   return (
     <div className="space-y-6">
       <ScreenHeader
-        eyebrow="Receipts"
-        title="Subscription receipts"
-        subtitle="A client transferred the money and uploaded the picture. Approving turns the subscription active and starts its period; refusing closes it with the reason on the record."
+        eyebrow="الإيصالات"
+        title="إيصالات الاشتراك"
+        subtitle="العميل حوّل المبلغ ورفع الصورة. القبول يفعّل الاشتراك ويبدأ فترته، والرفض يغلقه بالسبب على السجل. تبقى الإيصالات المقرر فيها هنا مع من قرر."
       />
 
       {review.isError ? (
-        <Notice tone="error" title="The decision did not go through">
+        <Notice tone="error" title="لم يتم القرار">
           {review.error.message}
         </Notice>
       ) : null}
 
       {queue.isError ? (
         isMissingSchema(queue.error.message) ? (
-          <Notice tone="warn" title="The receipt columns are not on this project yet">
-            {queue.error.message}
-            <br />
-            This screen reads subscriptions.receipt_path and the review columns, which the
-            subscription-receipts delta adds. Run it, then reload.
+          <Notice tone="warn" title="أعمدة الإيصال ليس على المشروع بعد">
+            This screen needs the receipt fields that the subscription-receipts delta adds to subscriptions. Run{' '}
+            <code className="rounded bg-white/5 px-1.5 py-0.5">supabase/20-subscription-receipts.sql</code>, then reload.
           </Notice>
         ) : (
           <EmptyState
-            title="Could not read the queue"
+            icon="alert"
+            title="تعذّرت قراءة الطابور"
             body={queue.error.message}
             action={
               <Button variant="secondary" onClick={() => void queue.refetch()}>
@@ -78,138 +236,144 @@ export default function SubscriptionReceiptsPage() {
             }
           />
         )
-      ) : queue.isPending ? (
-        <div className="space-y-3">
-          {Array.from({ length: 2 }, (_, index) => (
-            <Skeleton key={index} className="h-64 w-full rounded-[20px]" />
-          ))}
-        </div>
-      ) : rows.length === 0 ? (
-        <EmptyState
-          title="No receipt is waiting"
-          body={
-            queue.data.total === 0
-              ? 'Nothing is pending with a picture attached. A client who pays by card never appears here: his subscription goes active from the payment callback, with no receipt to judge.'
-              : 'No receipt on this page. Go back to the first page.'
-          }
-        />
       ) : (
-        <>
-          <div className="space-y-3">
-            {rows.map((row) => (
-              <ReceiptCard
-                key={row.id}
-                row={row}
-                busy={review.isPending && review.variables?.subscriptionId === row.id}
-                onDecide={(decision, note) => review.mutate({ subscriptionId: row.id, decision, note })}
-                result={
-                  review.isSuccess && review.variables?.subscriptionId === row.id ? review.data : null
-                }
-              />
-            ))}
-          </div>
-          <Pagination
-            page={page}
-            pageSize={RECEIPTS_PAGE_SIZE}
-            total={queue.data.total}
-            onPage={setPage}
-            noun={queue.data.total === 1 ? 'receipt' : 'receipts'}
-          />
-        </>
+        <MasterDetail list={list} detail={detail} />
       )}
     </div>
   );
 }
 
-function ReceiptCard(props: {
+function ReceiptDetail(props: {
   row: PendingReceipt;
   busy: boolean;
-  onDecide: (decision: ReviewDecision, note: string | null) => void;
   result: ReviewDecision | null;
+  onDecide: (decision: ReviewDecision, note: string | null) => void;
 }) {
   const { row } = props;
   const [note, setNote] = useState('');
   const when = row.uploadedAt ?? row.createdAt;
-
+  const decided = row.status !== 'pending';
+  const badge = STATUS_BADGE[row.status === 'rejected' ? 'rejected' : row.status === 'active' ? 'active' : 'pending'];
   return (
-    <Card className="p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-sm font-semibold text-fg" title={row.clientNameState === 'unreadable' ? 'The profiles row for this client was not readable. If the subscription is visible and the name is not, the admin select policy on profiles is the thing to check.' : undefined}>
-            {row.clientNameState === 'ok'
-              ? row.clientName
-              : row.clientNameState === 'no-name'
-                ? 'Profile has no name'
-                : 'Name not readable'}
-          </p>
-          <p className="mt-1 text-[11px] text-fg-dim">
-            {row.coachName ? `Coach ${row.coachName}` : 'coach unknown'} · {tierLabel(row)}
-          </p>
-        </div>
-        <div className="text-right">
-          <p className="text-sm font-semibold text-fg">{formatCents(row.priceCents, row.currency)}</p>
-          <p className="mt-1 text-[11px] text-fg-dim">
-            {row.uploadedAt ? `Uploaded ${formatTimestamp(row.uploadedAt)}` : `Created ${formatTimestamp(row.createdAt)}`}
-          </p>
-        </div>
+    <div className="pane-enter flex min-h-0 flex-1 flex-col">
+      <IdentityBand
+        initials={initials(row.clientName ?? null)}
+        name={clientLabel(row)}
+        status={<Badge tone={badge.tone}>{badge.label}</Badge>}
+        line={<>{row.uploadedAt ? `Uploaded ${formatTimestamp(row.uploadedAt)}` : `Created ${formatTimestamp(row.createdAt)}`}</>}
+      />
+
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <DetailSections>
+          <DetailSection label="الاشتراك">
+            <DetailRow label="المدرب">
+              {row.coachName ?? <DetailMissing>المدرب غير معروف</DetailMissing>}
+            </DetailRow>
+            <DetailRow label="Plan">{tierLabel(row)}</DetailRow>
+            <DetailRow label="القيمة" mono>
+              {row.priceCents === null ? <DetailMissing>لا يوجد سعر على الخطة</DetailMissing> : formatCents(row.priceCents, row.currency)}
+            </DetailRow>
+          </DetailSection>
+
+          <DetailSection label="الإيصال">
+            <DetailRow label="التحويل">
+              <div className="flex items-start gap-4">
+                <ReceiptPreview
+                  frame
+                  tall
+                  placeholderSize="small"
+                  path={row.receiptPath}
+                  bucket={RECEIPTS_BUCKET}
+                  amountLabel={row.priceCents === null ? null : formatCents(row.priceCents, row.currency)}
+                  alt={`التحويل إيصال مرفوع من ${row.clientName ?? 'the client'}`}
+                />
+                <div className="min-w-0 pt-0.5">
+                  <p className="text-[12px] leading-relaxed text-fg-dim">
+                    {row.receiptPath
+                      ? 'الصورة التي رفعها كإثبات للتحويل.'
+                      : 'لا يوجد إيصال مرفوع. القبول مرفوض من غيره.'}
+                  </p>
+                </div>
+              </div>
+            </DetailRow>
+          </DetailSection>
+
+          {decided ? (
+            <DetailSection label="القرار">
+              <DetailRow label="النتيجة">
+                {row.status === 'rejected' ? 'مرفوض' : 'مقبول'}
+                {row.reviewedAt ? ` on ${formatTimestamp(row.reviewedAt)}` : ', with no date on the record'}
+              </DetailRow>
+              <DetailRow label="بواسطة">
+                {row.reviewerName ?? <DetailMissing>حساب غير مقروء الآن</DetailMissing>}
+              </DetailRow>
+              <DetailRow label="ملاحظة">
+                {row.reviewNote ?? <DetailMissing>لا يوجد ملاحظة على القرار</DetailMissing>}
+              </DetailRow>
+            </DetailSection>
+          ) : null}
+        </DetailSections>
       </div>
 
-      <div className="mt-4 border-t border-hairline pt-4">
-        <p className="eyebrow text-[9px]">Transfer receipt</p>
-        <div className="mt-2">
-          <ReceiptPreview
-            path={row.receiptPath}
-            bucket={RECEIPTS_BUCKET}
-            emptyText="The subscription has no receipt attached."
-            emptyHint="Without one there is nothing to approve: refuse it and ask the client to upload the picture."
-            alt={`Transfer receipt uploaded by ${row.clientName ?? 'the client'}`}
-          />
-        </div>
-      </div>
+      <ActionBar>
+        {decided ? (
+          <div>
+            <p className="text-[13px] text-fg-secondary">
+              {row.status === 'rejected' ? 'مرفوض' : 'مقبول'}
+              {row.reviewedAt
+                ? ` on ${formatTimestamp(row.reviewedAt)}${row.reviewerName ? ` by ${row.reviewerName}` : ' by an account that is no longer readable'}`
+                : ', with no date or reviewer on the record'}
+            </p>
+            {row.reviewNote ? (
+              <p className="mt-1 text-[12px] leading-relaxed text-fg-dim">Note: {row.reviewNote}</p>
+            ) : (
+              <p className="mt-1 text-[11px] text-fg-dim">لا يوجد ملاحظة على القرار.</p>
+            )}
+          </div>
+        ) : (
+          <>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="min-w-48 flex-1">
+                <Input
+                  value={note}
+                  onChange={(event) => setNote(event.target.value)}
+                  placeholder="سبب الرفض، أو ملاحظة للسجل"
+                  aria-label="ملاحظة المراجعة"
+                />
+              </div>
+              <Button
+                size="sm"
+                loading={props.busy}
+                disabled={row.receiptPath === ''}
+                title={row.receiptPath === '' ? 'There is no receipt to approve.' : undefined}
+                onClick={() => props.onDecide('active', note.trim() === '' ? null : note.trim())}
+              >
+                Approve
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={props.busy || note.trim() === ''}
+                title={note.trim() === '' ? 'A refusal needs a reason: the reason is the record the client and the coach see.' : undefined}
+                onClick={() => props.onDecide('rejected', note.trim())}
+              >
+                Refuse
+              </Button>
+            </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-hairline pt-4">
-        <div className="min-w-48 flex-1">
-          <Input
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-            placeholder="Reason for a refusal, or a note for the record"
-            aria-label="Review note"
-          />
-        </div>
-        <Button
-          size="sm"
-          loading={props.busy}
-          disabled={row.receiptPath === ''}
-          title={row.receiptPath === '' ? 'There is no receipt to approve.' : undefined}
-          onClick={() => props.onDecide('active', note.trim() === '' ? null : note.trim())}
-        >
-          Approve
-        </Button>
-        <Button
-          size="sm"
-          variant="secondary"
-          disabled={props.busy || note.trim() === ''}
-          title={
-            note.trim() === ''
-              ? 'A refusal needs a reason: the reason is the record the client and the coach see.'
-              : undefined
-          }
-          onClick={() => props.onDecide('rejected', note.trim())}
-        >
-          Refuse
-        </Button>
-      </div>
+            {props.result ? (
+              <p className="mt-3 text-[13px] text-green">
+                {props.result === 'active'
+                  ? 'تم القبول. الاشتراك نشط وفترته بدأت، والمدرب أصبح بيحسبه عميل.'
+                  : 'تم الرفض. السبب على السطر والاشتراك غير نشط.'}
+                {` (${DECISION_LABELS[props.result]})`}
+              </p>
+            ) : null}
 
-      {props.result ? (
-        <p className="mt-3 text-[13px] text-green">
-          {props.result === 'active'
-            ? 'Approved. The subscription is active and its period started; the coach counts him as a client.'
-            : 'Refused. The reason is on the row and the subscription is not active.'}
-          {` (${DECISION_LABELS[props.result]})`}
-        </p>
-      ) : null}
-
-      <p className="mt-2 text-[11px] text-fg-dim">{when ? `In the queue since ${formatTimestamp(when)}.` : ''}</p>
-    </Card>
+            <p className="mt-2 text-[11px] text-fg-dim">{when ? `في الطابور من ${formatTimestamp(when)}.` : ''}</p>
+          </>
+        )}
+      </ActionBar>
+    </div>
   );
 }
