@@ -31,7 +31,8 @@ void main() {
   test('the choice is written to the device and read back after a restart', () async {
     final first = LocaleController();
     await first.load();
-    expect(first.locale.languageCode, 'en', reason: 'the test device is English');
+    expect(first.locale.languageCode, 'en',
+        reason: 'a fresh install opens in English, whatever the device says');
 
     await first.set(LocaleController.arabic);
 
