@@ -59,6 +59,11 @@ export const env = {
   elasticEmailApiKey: str('ELASTICEMAIL_API_KEY', ''),
   elasticEmailApiUrl: str('ELASTICEMAIL_API_URL', 'https://api.elasticemail.com/v4/emails/transactional'),
 
+  // Launch-phase switch. With this false a signup creates an active account
+  // immediately and returns a session, because no sender is verified yet. With
+  // it true the pending-registration + emailed code flow runs unchanged.
+  requireEmailVerification: bool('REQUIRE_EMAIL_VERIFICATION', false),
+
   // Force one transport ('smtp', 'mailjet', 'brevo', 'elasticemail' or 'log').
   // Empty picks the first provider that has credentials, so a key in the
   // environment is enough.
