@@ -78,14 +78,9 @@ class AwaitingApprovalScreen extends StatelessWidget {
                           .copyWith(fontSize: 19, height: 1.4),
                     ),
                     const SizedBox(height: 10),
-                    if (rejected)
-                      ScriptText(l.applicationRejectedBody,
-                          textAlign: TextAlign.center,
-                          style: AppTypography.subtitle.copyWith(
-                              fontSize: 13.5,
-                              height: 1.55,
-                              color: AppColors.textSecondary))
-                    else
+                    // Rejected: the headline and the admin's own note say it, so
+                    // no second paragraph of ours repeats or contradicts them.
+                    if (!rejected)
                       ScriptText(l.pendingApprovalBody,
                           textAlign: TextAlign.center,
                           style: AppTypography.subtitle.copyWith(
