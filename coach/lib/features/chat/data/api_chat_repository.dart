@@ -1,0 +1,73 @@
+import 'dart:async';
+
+import '../../../core/network/api_client.dart';
+import '../domain/chat_message.dart';
+import 'chat_repository.dart';
+
+/// The coach's inbox and threads, through the FIT CLUB API.
+///
+/// The API has no socket, so [watchThread] polls the same read: one authority,
+/// at the cost of up to [pollInterval] of freshness. Reading a thread marks the
+/// client's messages read on the server, which is why [markRead] only reads.
+class ApiChatRepository implements ChatRepository {
+  ApiChatRepository(this._api, {this.pollInterval = const Duration(seconds: 4)});
+
+  final ApiClient _api;
+  final Duration pollInterval;
+
+  DateTime? _at(Object? value) => value is String ? DateTime.tryParse(value)?.toLocal() : null;
+
+  @override
+  Future<List<Conversation>> loadConversations() async {
+    final data = await _api.get('/api/v1/coach/conversations');
+    final items = data is Map<String, dynamic> ? (data['items'] as List<dynamic>?) ?? const <dynamic>[] : const <dynamic>[];
+    return [
+      for (final row in items.whereType<Map<String, dynamic>>())
+        Conversation(
+          clientId: row['client_id'] as String? ?? '',
+          name: row['client_name'] as String? ?? '',
+          avatarUrl: row['avatar_url'] as String?,
+          lastBody: row['last_message'] as String?,
+          lastAt: _at(row['last_at']),
+          unread: (row['unread'] as num?)?.toInt() ?? 0,
+        ),
+    ];
+  }
+
+  @override
+  Future<List<ChatMessage>> loadThread(String clientId) async {
+    final data = await _api.get('/api/v1/coach/chat/$clientId', query: {'limit': 100});
+    final items = data is Map<String, dynamic> ? (data['items'] as List<dynamic>?) ?? const <dynamic>[] : const <dynamic>[];
+    return [
+      for (final row in items.whereType<Map<String, dynamic>>())
+        ChatMessage(
+          id: row['id'] as String? ?? '',
+          body: row['body'] as String? ?? '',
+          sentAt: _at(row['created_at']) ?? DateTime.now(),
+          // The thread belongs to this client; anything he did not send is mine.
+          fromMe: row['sender_id'] != clientId,
+          readAt: _at(row['read_at']),
+        ),
+    ];
+  }
+
+  @override
+  Stream<List<ChatMessage>> watchThread(String clientId) async* {
+    yield await loadThread(clientId);
+    yield* Stream<List<ChatMessage>>.periodic(pollInterval)
+        .asyncMap((_) => loadThread(clientId))
+        .handleError((Object _) {
+      // A failed poll leaves the last good thread on screen; the next tick retries.
+    });
+  }
+
+  @override
+  Future<void> send({required String clientId, required String body}) async {
+    await _api.post('/api/v1/coach/chat/$clientId', body: {'body': body});
+  }
+
+  @override
+  Future<void> markRead(String clientId) async {
+    await _api.get('/api/v1/coach/chat/$clientId', query: {'limit': 1});
+  }
+}
