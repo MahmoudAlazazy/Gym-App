@@ -97,7 +97,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
                 const SizedBox(height: 16),
                 PrimaryButton(
-                  label: l.nextCaps,
+                  // The last page finishes the walkthrough, so it says so: a
+                  // button labelled NEXT there promises another page.
+                  label: _index == OnboardingScreen.slides.length - 1
+                      ? l.onboardingFinish
+                      : l.nextCaps,
                   height: 56,
                   radius: 28,
                   icon: const Icon(Icons.arrow_forward, color: Colors.white, size: 22),

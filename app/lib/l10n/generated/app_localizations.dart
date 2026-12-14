@@ -2212,6 +2212,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photos, videos and numbers,\nin one place'**
   String get onboardingBodyThree;
+
+  /// No description provided for @onboardingFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'GET STARTED'**
+  String get onboardingFinish;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

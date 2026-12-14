@@ -1112,4 +1112,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingBodyThree => 'صور وفيديوهات وأرقام،\nفي مكان واحد';
+
+  @override
+  String get onboardingFinish => 'يلا نبدأ';
 }

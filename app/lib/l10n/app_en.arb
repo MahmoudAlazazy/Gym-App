@@ -523,5 +523,6 @@
   "onboardingTitleTwo": "TRAIN WITH A PLAN",
   "onboardingBodyTwo": "Your coach writes the week,\nyou log every set",
   "onboardingTitleThree": "WATCH IT WORK",
-  "onboardingBodyThree": "Photos, videos and numbers,\nin one place"
+  "onboardingBodyThree": "Photos, videos and numbers,\nin one place",
+  "onboardingFinish": "GET STARTED"
 }

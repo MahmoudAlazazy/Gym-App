@@ -1112,4 +1112,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBodyThree => 'Photos, videos and numbers,\nin one place';
+
+  @override
+  String get onboardingFinish => 'GET STARTED';
 }
