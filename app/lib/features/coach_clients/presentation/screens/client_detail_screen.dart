@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../onboarding/domain/entities/goal_profile.dart';
@@ -144,7 +144,7 @@ class ClientDetailScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
                 children: [
                   _card(
-                    title: 'FROM THE QUESTIONNAIRE',
+                    title: AppLocalizations.of(context).fromQuestionnaire,
                     child: profile.hasAnswers
                         ? Column(
                             children: [
@@ -186,7 +186,7 @@ class ClientDetailScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   _card(
-                    title: 'INJURIES / MEDICAL',
+                    title: AppLocalizations.of(context).injuriesMedical,
                     child: Text(
                       profile.injuryNote ?? 'Nothing reported.',
                       style: AppTypography.subtitle.copyWith(
@@ -199,9 +199,9 @@ class ClientDetailScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   _card(
-                    title: 'CURRENT PROGRAM',
+                    title: AppLocalizations.of(context).currentProgram,
                     child: programTitle == null
-                        ? Text('No program assigned yet.',
+                        ? Text(AppLocalizations.of(context).noProgramYet,
                             style: AppTypography.subtitle.copyWith(fontSize: 13))
                         : Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -209,7 +209,7 @@ class ClientDetailScreen extends StatelessWidget {
                               Text(programTitle!,
                                   style: AppTypography.label.copyWith(fontSize: 14)),
                               const SizedBox(height: 4),
-                              Text('Week $programWeek of $programWeeks',
+                              Text(AppLocalizations.of(context).weekOfProgram(programWeek!, programWeeks!),
                                   style: AppTypography.subtitle.copyWith(fontSize: 12)),
                             ],
                           ),
@@ -217,7 +217,7 @@ class ClientDetailScreen extends StatelessWidget {
                   if (lastSession != null) ...[
                     const SizedBox(height: 12),
                     _card(
-                      title: 'LAST SESSION',
+                      title: AppLocalizations.of(context).lastSession,
                       child: Text(lastSession!,
                           style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.4)),
                     ),
@@ -237,7 +237,7 @@ class ClientDetailScreen extends StatelessWidget {
                     elevation: 0,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: Text('Assign a program',
+                  child: Text(AppLocalizations.of(context).assignProgram,
                       style: AppTypography.label.copyWith(fontSize: 14.5, fontWeight: FontWeight.w700)),
                 ),
               ),

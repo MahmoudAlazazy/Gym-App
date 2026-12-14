@@ -216,7 +216,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get submitApplication => 'Submit for review';
 
   @override
-  String get registrationSuccessful => 'Registration Successful';
+  String get registrationSuccessful => 'Registration Successful!';
 
   @override
   String get underReview => 'Your application is under review. You can use the app now, but you cannot take clients until it is approved.';
@@ -319,4 +319,489 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get change => 'Change';
+
+  @override
+  String get continueLabel => 'Continue';
+
+  @override
+  String get orWord => 'or';
+
+  @override
+  String get continueWithApple => 'Continue with Apple';
+
+  @override
+  String get continueWithGoogle => 'Continue with Google';
+
+  @override
+  String get createYourAccount => 'Create Your Account';
+
+  @override
+  String get joinCommunity => 'Join the fitness community and start training today.';
+
+  @override
+  String get orContinueWith => 'or continue with';
+
+  @override
+  String get google => 'Google';
+
+  @override
+  String get apple => 'Apple';
+
+  @override
+  String get checkoutTitle => 'CHECKOUT';
+
+  @override
+  String get whatYouAreBuying => 'WHAT YOU ARE BUYING';
+
+  @override
+  String get paymentMethod => 'PAYMENT METHOD';
+
+  @override
+  String get cardNotConnected => 'Card payment is not connected yet';
+
+  @override
+  String get fromQuestionnaire => 'FROM THE QUESTIONNAIRE';
+
+  @override
+  String get injuriesMedical => 'INJURIES / MEDICAL';
+
+  @override
+  String get currentProgram => 'CURRENT PROGRAM';
+
+  @override
+  String get noProgramYet => 'No program assigned yet.';
+
+  @override
+  String get lastSession => 'LAST SESSION';
+
+  @override
+  String get assignProgram => 'Assign a program';
+
+  @override
+  String get myClients => 'MY CLIENTS';
+
+  @override
+  String get thisWeek => 'this week';
+
+  @override
+  String get years => 'Years';
+
+  @override
+  String get clients => 'Clients';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get plans => 'Plans';
+
+  @override
+  String get coachesTitle => 'COACHES';
+
+  @override
+  String get creditsTitle => 'Credits & Licences';
+
+  @override
+  String get exerciseData => 'Exercise data';
+
+  @override
+  String get noThirdPartyData => 'No third-party exercise data is bundled yet.';
+
+  @override
+  String get mediaTitle => 'Media';
+
+  @override
+  String get openSource => 'Open source';
+
+  @override
+  String get openSourceBody => 'Flutter and the packages listed in pubspec.yaml, under their own licences.';
+
+  @override
+  String get formCheckTitle => 'FORM CHECK';
+
+  @override
+  String get exerciseWord => 'Exercise';
+
+  @override
+  String get formCheckExerciseHint => 'Barbell bench press';
+
+  @override
+  String get welcomeBack => 'Welcome back,';
+
+  @override
+  String get messageWord => 'Message';
+
+  @override
+  String get startWord => 'Start';
+
+  @override
+  String get membershipsTitle => 'MEMBERSHIPS';
+
+  @override
+  String get chooseTier => 'Choose a tier';
+
+  @override
+  String get currentMembership => 'CURRENT MEMBERSHIP';
+
+  @override
+  String get daysQuestion => 'How many days per week can you work out?';
+
+  @override
+  String get goalTitle => 'Your Fitness Goal';
+
+  @override
+  String get goalSubtitle => 'Select the goal you want to reach.';
+
+  @override
+  String get egWeight => 'e.g. 70';
+
+  @override
+  String get egHeight => 'e.g. 175';
+
+  @override
+  String get egAge => 'e.g. 25';
+
+  @override
+  String get injuriesTitle => 'Any Injuries or Preferred Time?';
+
+  @override
+  String get injuriesSubtitle => 'Let us know if you have any.';
+
+  @override
+  String get injuryLabel => 'Any injury or medical condition?';
+
+  @override
+  String get preferredTime => 'Preferred workout time';
+
+  @override
+  String get optional => 'Optional';
+
+  @override
+  String get pickYour => 'PICK YOUR';
+
+  @override
+  String get coachWord => 'COACH';
+
+  @override
+  String get whereWorkout => 'Where do you work out?';
+
+  @override
+  String get atGym => 'At the Gym';
+
+  @override
+  String get atHome => 'At Home';
+
+  @override
+  String get yourPlanTitle => 'YOUR PLAN';
+
+  @override
+  String get nextUp => 'Next up';
+
+  @override
+  String get targetsTitle => 'TARGETS';
+
+  @override
+  String get whySuggested => 'WHY THE APP SUGGESTED THIS';
+
+  @override
+  String get currentTargetTitle => 'THE TARGET HE IS ON';
+
+  @override
+  String get pickExercises => 'Pick exercises';
+
+  @override
+  String get searchCatalogue => 'Search the catalogue';
+
+  @override
+  String get nothingMatches => 'Nothing matches those filters.';
+
+  @override
+  String get targetMuscle => 'TARGET';
+
+  @override
+  String get alsoWorked => 'ALSO WORKED';
+
+  @override
+  String get assignToClient => 'Assign to client';
+
+  @override
+  String get demoProgramNotSaved => 'Demo mode: this program was not saved or sent.';
+
+  @override
+  String get pushDayTitle => 'PUSH DAY';
+
+  @override
+  String get startWorkout => 'Start workout';
+
+  @override
+  String get demoSessionNotSaved => 'Demo mode: this session was not saved.';
+
+  @override
+  String get finishWorkout => 'Finish workout';
+
+  @override
+  String get kgUnit => 'kg';
+
+  @override
+  String get weightHint => 'weight';
+
+  @override
+  String get newWorkout => 'New workout';
+
+  @override
+  String get workoutNameHint => 'Workout name';
+
+  @override
+  String get noExercisesYet => 'No exercises yet. Add the first one.';
+
+  @override
+  String get addExercises => 'Add exercises';
+
+  @override
+  String get workoutPlanTitle => 'WORKOUT PLAN';
+
+  @override
+  String get pushDayTwoLines => 'PUSH\nDAY';
+
+  @override
+  String get focusWord => 'FOCUS';
+
+  @override
+  String get focusChestShouldersTriceps => 'CHEST, SHOULDERS\nTRICEPS';
+
+  @override
+  String get viewPlan => 'VIEW PLAN';
+
+  @override
+  String get caloriesBurned => 'CALORIES BURNED';
+
+  @override
+  String get kcalUnit => 'KCAL';
+
+  @override
+  String get assignToClientSheet => 'Assign to a client';
+
+  @override
+  String get clientWord => 'Client';
+
+  @override
+  String get startDate => 'Start date';
+
+  @override
+  String get noteToClient => 'Note to the client (optional)';
+
+  @override
+  String get noteToClientHint => 'Anything he should know before day one';
+
+  @override
+  String get sendProgram => 'Send program';
+
+  @override
+  String get loadingMuscleMap => 'Loading muscle map';
+
+  @override
+  String get pickWorkout => 'Pick a workout';
+
+  @override
+  String get restDay => 'Rest day';
+
+  @override
+  String withCoach(String name) {
+    return 'With $name';
+  }
+
+  @override
+  String renewsOn(String date) {
+    return 'Renews $date';
+  }
+
+  @override
+  String coachLine(String name) {
+    return 'Coach: $name';
+  }
+
+  @override
+  String weekOfProgram(int week, Object total) {
+    return 'Week $week of $total';
+  }
+
+  @override
+  String weekShort(int week, Object total) {
+    return 'wk $week/$total';
+  }
+
+  @override
+  String sentToCoach(String exercise) {
+    return 'Sent to your coach: $exercise';
+  }
+
+  @override
+  String kcalValue(String value) {
+    return '$value kcal';
+  }
+
+  @override
+  String pickedCount(int count) {
+    return '$count picked';
+  }
+
+  @override
+  String addToWorkout(int count) {
+    return 'Add $count to workout';
+  }
+
+  @override
+  String get catalogueError => 'Could not load the catalogue.';
+
+  @override
+  String get workoutsError => 'Could not load your workouts.';
+
+  @override
+  String weekNumber(int n) {
+    return 'Week $n';
+  }
+
+  @override
+  String get programSaveFailed => 'Could not save the program:';
+
+  @override
+  String setByCoach(String name) {
+    return 'Set by coach $name';
+  }
+
+  @override
+  String setsCount(int done, int total) {
+    return '$done/$total sets';
+  }
+
+  @override
+  String get setSaveFailed => 'Could not save set';
+
+  @override
+  String get saveThatFailed => 'Could not save that:';
+
+  @override
+  String setNumber(int number) {
+    return 'Set $number';
+  }
+
+  @override
+  String exerciseCount(int count) {
+    return '$count exercises';
+  }
+
+  @override
+  String get nextCaps => 'NEXT';
+
+  @override
+  String get confirmMembershipTitle => 'CONFIRM MEMBERSHIP';
+
+  @override
+  String get amountLabel => 'AMOUNT';
+
+  @override
+  String get periodLabel => 'PERIOD';
+
+  @override
+  String get periodMonthly => 'Every month';
+
+  @override
+  String periodMonths(int n) {
+    return '$n months';
+  }
+
+  @override
+  String get whatHappensNext => 'WHAT HAPPENS NEXT';
+
+  @override
+  String get nextStepTransfer => 'Transfer the amount to your coach, then keep the receipt.';
+
+  @override
+  String get nextStepUpload => 'Upload a picture of the receipt here.';
+
+  @override
+  String get nextStepReview => 'An admin reviews it. The membership becomes active after approval.';
+
+  @override
+  String get receiptSectionTitle => 'THE RECEIPT';
+
+  @override
+  String get uploadReceiptLabel => 'Upload the receipt picture';
+
+  @override
+  String get readingReceipt => 'Reading the picture...';
+
+  @override
+  String get receiptAttached => 'Receipt attached';
+
+  @override
+  String get receiptReadyToSend => 'Ready to send for review';
+
+  @override
+  String get changeReceipt => 'Replace';
+
+  @override
+  String get sendForReview => 'Send for review';
+
+  @override
+  String get sendingRequest => 'Sending...';
+
+  @override
+  String get receiptRequired => 'Pick the receipt picture first.';
+
+  @override
+  String get submitFailed => 'Could not send the request.';
+
+  @override
+  String get waitingTitle => 'WAITING FOR REVIEW';
+
+  @override
+  String get waitingBody => 'Your receipt is with the admin. The membership becomes active once it is approved.';
+
+  @override
+  String get demoReceiptNote => 'Demo: nothing was uploaded and nothing was saved.';
+
+  @override
+  String get pendingMembership => 'PENDING REVIEW';
+
+  @override
+  String get pendingBody => 'Waiting for the admin to review your receipt.';
+
+  @override
+  String choosePlan(String name) {
+    return 'Choose $name';
+  }
+
+  @override
+  String get yourCurrentTier => 'Your current tier';
+
+  @override
+  String noTiersCoach(String name) {
+    return '$name has not published a tier yet.';
+  }
+
+  @override
+  String get noTiersYet => 'No tiers yet. Memberships come from your coach, so this fills in once you have one.';
+
+  @override
+  String get perMonthShort => ' / mo';
+
+  @override
+  String get perMonthLong => ' / month';
+
+  @override
+  String perMonthsShort(int n) {
+    return ' / $n mo';
+  }
+
+  @override
+  String perMonths(int n) {
+    return ' / $n months';
+  }
+
+  @override
+  String get savingWorkout => 'Saving...';
+
+  @override
+  String get saveWorkout => 'Save workout';
 }

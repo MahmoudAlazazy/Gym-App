@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 
@@ -70,22 +70,22 @@ class WorkoutPlanScreen extends StatelessWidget {
                           ],
                         ),
                         const Spacer(),
-                        Text('WORKOUT PLAN',
+                        Text(AppLocalizations.of(context).workoutPlanTitle,
                             style: AppTypography.label.copyWith(
                                 fontSize: 11,
                                 letterSpacing: 1.6,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.red)),
                         const SizedBox(height: 8),
-                        Text('PUSH\nDAY',
+                        Text(AppLocalizations.of(context).pushDayTwoLines,
                             style: AppTypography.heroTitle.copyWith(
                                 fontSize: 44, height: 0.88, letterSpacing: 0.5)),
                         const SizedBox(height: 16),
-                        Text('FOCUS',
+                        Text(AppLocalizations.of(context).focusWord,
                             style: AppTypography.subtitle.copyWith(
                                 fontSize: 11, letterSpacing: 1.4, color: AppColors.textDim)),
                         const SizedBox(height: 6),
-                        Text('CHEST, SHOULDERS\nTRICEPS',
+                        Text(AppLocalizations.of(context).focusChestShouldersTriceps,
                             style: AppTypography.sectionTitle.copyWith(
                                 fontSize: 13, height: 1.3, letterSpacing: 0.5)),
                         const SizedBox(height: 16),
@@ -103,7 +103,7 @@ class WorkoutPlanScreen extends StatelessWidget {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text('VIEW PLAN',
+                                Text(AppLocalizations.of(context).viewPlan,
                                     style: AppTypography.label.copyWith(
                                         fontSize: 12.5,
                                         letterSpacing: 0.8,
@@ -168,7 +168,7 @@ class WorkoutPlanScreen extends StatelessWidget {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('CALORIES BURNED',
+                            Text(AppLocalizations.of(context).caloriesBurned,
                                 style: AppTypography.subtitle.copyWith(
                                     fontSize: 10.5, letterSpacing: 1.2, color: AppColors.textSecondary)),
                             const SizedBox(height: 4),
@@ -180,7 +180,7 @@ class WorkoutPlanScreen extends StatelessWidget {
                                     style: AppTypography.title.copyWith(
                                         fontSize: 30, letterSpacing: -0.5)),
                                 const SizedBox(width: 5),
-                                Text('KCAL',
+                                Text(AppLocalizations.of(context).kcalUnit,
                                     style: AppTypography.label.copyWith(
                                         fontSize: 12, color: AppColors.red)),
                               ],

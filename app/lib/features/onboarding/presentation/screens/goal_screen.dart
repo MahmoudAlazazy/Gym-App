@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../widgets/questionnaire_scaffold.dart';
 
@@ -26,8 +26,8 @@ class _GoalScreenState extends State<GoalScreen> {
   Widget build(BuildContext context) {
     return QuestionnaireScaffold(
       step: 2,
-      title: 'Your Fitness Goal',
-      subtitle: 'Select the goal you want to reach.',
+      title: AppLocalizations.of(context).goalTitle,
+      subtitle: AppLocalizations.of(context).goalSubtitle,
       actionLabel: 'Next',
       child: Column(
         children: [
@@ -50,25 +50,25 @@ class _GoalScreenState extends State<GoalScreen> {
             if (row == 0) const SizedBox(height: 12),
           ],
           const SizedBox(height: 22),
-          const QField(
+          QField(
             icon: Icons.monitor_weight_outlined,
             hint: 'Weight (kg)',
             keyboard: TextInputType.number,
-            trailing: Text('e.g. 70', style: TextStyle(fontSize: 12, color: AppColors.textDim)),
+            trailing: Text(AppLocalizations.of(context).egWeight, style: const TextStyle(fontSize: 12, color: AppColors.textDim)),
           ),
           const SizedBox(height: 12),
-          const QField(
+          QField(
             icon: Icons.straighten,
             hint: 'Height (cm)',
             keyboard: TextInputType.number,
-            trailing: Text('e.g. 175', style: TextStyle(fontSize: 12, color: AppColors.textDim)),
+            trailing: Text(AppLocalizations.of(context).egHeight, style: const TextStyle(fontSize: 12, color: AppColors.textDim)),
           ),
           const SizedBox(height: 12),
-          const QField(
+          QField(
             icon: Icons.cake_outlined,
             hint: 'Age',
             keyboard: TextInputType.number,
-            trailing: Text('e.g. 25', style: TextStyle(fontSize: 12, color: AppColors.textDim)),
+            trailing: Text(AppLocalizations.of(context).egAge, style: const TextStyle(fontSize: 12, color: AppColors.textDim)),
           ),
         ],
       ),

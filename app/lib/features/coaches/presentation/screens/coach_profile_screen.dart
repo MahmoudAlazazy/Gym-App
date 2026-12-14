@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
@@ -88,22 +88,22 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                       const SizedBox(height: 23),
                       Row(
                         children: [
-                          _statTile(icon: Icons.calendar_today_outlined, value: '5+', label: 'Years'),
+                          _statTile(icon: Icons.calendar_today_outlined, value: '5+', label: AppLocalizations.of(context).years),
                           const SizedBox(width: 10),
-                          _statTile(icon: Icons.people_alt_outlined, value: '4.2k', label: 'Clients'),
+                          _statTile(icon: Icons.people_alt_outlined, value: '4.2k', label: AppLocalizations.of(context).clients),
                           const SizedBox(width: 10),
                           _statTile(icon: Icons.fitness_center, value: '5 / Week', label: ''),
                         ],
                       ),
                       const SizedBox(height: 12),
-                      Text('About', style: AppTypography.sectionTitle.copyWith(fontSize: 20)),
+                      Text(AppLocalizations.of(context).about, style: AppTypography.sectionTitle.copyWith(fontSize: 20)),
                       const SizedBox(height: 2),
                       Text(
                         'Build muscle, burn fat and reach your fitness goals with personalized plans and expert guidance.',
                         style: AppTypography.bodyText.copyWith(fontSize: 13.5, height: 1.38),
                       ),
                       const SizedBox(height: 12),
-                      Text('Plans', style: AppTypography.sectionTitle.copyWith(fontSize: 20)),
+                      Text(AppLocalizations.of(context).plans, style: AppTypography.sectionTitle.copyWith(fontSize: 20)),
                       const SizedBox(height: 4),
                       Row(
                         children: [

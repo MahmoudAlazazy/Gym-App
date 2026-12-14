@@ -2,6 +2,19 @@
 -- 13 - Meals: food items, the client's log, meal photos, targets
 -- Run after supabase/schema.sql (and after 12-catalogue-ar.sql if you use it).
 --
+-- Two shapes have to coexist here: a project that never ran this file has
+-- public.meal_photos from schema.sql (coach_id NOT NULL, meal_type, note,
+-- calories, taken_at), and a fresh one gets the shape below. So the table is
+-- created if missing and then brought to the same shape with idempotent
+-- alter table statements, and the indexes are created after that, not before.
+--
+-- One deliberate change to an existing constraint: meal_photos.coach_id keeps
+-- its cascade from schema.sql only if you want a deleted coach to take his
+-- clients' photos with him. This file replaces that foreign key with
+-- on delete set null, because removing a coach must never delete the client's
+-- own food history. The constraint is found by column, not by name, so it works
+-- whatever schema.sql called it.
+--
 -- Design rules this file enforces:
 -- 1. Every logged entry carries its own numbers, frozen at log time. A catalogue
 --    food can change or disappear; history does not. A free-text meal is a first
@@ -14,6 +27,34 @@
 -- ============================================================
 
 begin;
+
+-- ------------------------------------------------------------
+-- 0. Preconditions. Refuse rather than half-apply on a project that is
+--    not ready, the same way 18 and 19 do.
+-- ------------------------------------------------------------
+do $$
+declare
+  v_missing text;
+  v_no_rls  text;
+begin
+  select string_agg(t, ', ') into v_missing
+    from unnest(array['profiles','coaches','subscriptions']) t
+   where not exists (select 1 from information_schema.tables
+                      where table_schema = 'public' and table_name = t);
+  if v_missing is not null then
+    raise exception 'STOP: these tables are missing: %. Run schema.sql first.', v_missing;
+  end if;
+
+  select string_agg(c.relname, ', ') into v_no_rls
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+   where n.nspname = 'public'
+     and c.relname in ('profiles','coaches','subscriptions')
+     and not c.relrowsecurity;
+  if v_no_rls is not null then
+    raise exception 'STOP: row level security is off on %.', v_no_rls;
+  end if;
+end $$;
 
 -- Arabic name search needs trigrams; 12-catalogue-ar.sql creates it too, and this
 -- is idempotent so the order of the two files does not matter.
@@ -68,10 +109,107 @@ create table if not exists public.meal_photos (
   created_at   timestamptz not null default now()
 );
 
+-- The shape the app writes, added to a table that may already exist from
+-- schema.sql. Nothing is dropped and nothing is renamed: meal_type, note,
+-- calories and taken_at stay where they are.
+alter table public.meal_photos
+  add column if not exists eaten_on   date not null default current_date,
+  add column if not exists meal_slot  text not null default 'lunch',
+  add column if not exists caption    text,
+  add column if not exists status     text not null default 'sent',
+  add column if not exists reviewed_at timestamptz;
+
+-- A client's own photo has no coach yet; the trigger below fills him in.
+alter table public.meal_photos alter column coach_id drop not null;
+
+do $$
+begin
+  if not exists (select 1 from pg_constraint
+                  where conrelid = 'public.meal_photos'::regclass
+                    and conname = 'meal_photos_meal_slot_check') then
+    alter table public.meal_photos add constraint meal_photos_meal_slot_check
+      check (meal_slot in ('breakfast','lunch','dinner','snack'));
+  end if;
+  if not exists (select 1 from pg_constraint
+                  where conrelid = 'public.meal_photos'::regclass
+                    and conname = 'meal_photos_status_check') then
+    alter table public.meal_photos add constraint meal_photos_status_check
+      check (status in ('sent','reviewed'));
+  end if;
+end $$;
+
+-- Backfill from the old columns, so a photo sent in March does not read as
+-- today at lunch. Guarded twice: it only touches rows that still look
+-- unbackfilled (eaten_on still on the default date while taken_at says
+-- otherwise, meal_slot still on the default while meal_type says otherwise),
+-- and it only runs when the old columns exist at all, so it is safe on a fresh
+-- project and safe to run again.
+do $$
+begin
+  if exists (select 1 from information_schema.columns
+              where table_schema = 'public' and table_name = 'meal_photos'
+                and column_name = 'taken_at') then
+    update public.meal_photos
+       set eaten_on = taken_at::date
+     where taken_at is not null
+       and eaten_on = current_date
+       and taken_at::date <> current_date;
+  end if;
+
+  if exists (select 1 from information_schema.columns
+              where table_schema = 'public' and table_name = 'meal_photos'
+                and column_name = 'meal_type') then
+    update public.meal_photos
+       set meal_slot = meal_type
+     where meal_slot = 'lunch'
+       and meal_type in ('breakfast', 'dinner', 'snack');
+  end if;
+end $$;
+
+-- The coach side reads by day, so this one is on eaten_on. Its name is its own:
+-- schema.sql already has meal_photos_coach_idx on (coach_id, created_at desc),
+-- and reusing that name would have made this index silently never build.
+create index if not exists meal_photos_coach_day_idx
+  on public.meal_photos (coach_id, eaten_on desc);
 create index if not exists meal_photos_client_day_idx
   on public.meal_photos (client_id, eaten_on desc);
-create index if not exists meal_photos_coach_idx
-  on public.meal_photos (coach_id, eaten_on desc);
+
+-- The coach foreign key: on delete set null, not cascade. Found by column, so
+-- it works whatever the constraint is called and however many times this runs.
+do $$
+declare
+  v_attnum  smallint;
+  v_setnull boolean;
+  v_con     record;
+begin
+  select attnum into v_attnum
+    from pg_attribute
+   where attrelid = 'public.meal_photos'::regclass and attname = 'coach_id';
+
+  select exists (
+    select 1 from pg_constraint
+     where conrelid = 'public.meal_photos'::regclass
+       and contype = 'f'
+       and confrelid = 'public.coaches'::regclass
+       and conkey = array[v_attnum]
+       and confdeltype = 'n'
+  ) into v_setnull;
+
+  if not v_setnull then
+    for v_con in
+      select conname from pg_constraint
+       where conrelid = 'public.meal_photos'::regclass
+         and contype = 'f'
+         and confrelid = 'public.coaches'::regclass
+         and conkey = array[v_attnum]
+    loop
+      execute format('alter table public.meal_photos drop constraint %I', v_con.conname);
+    end loop;
+    alter table public.meal_photos
+      add constraint meal_photos_coach_id_set_null
+      foreign key (coach_id) references public.coaches (id) on delete set null;
+  end if;
+end $$;
 
 -- ------------------------------------------------------------
 -- the client's log: one row per thing eaten, with a frozen snapshot
@@ -164,10 +302,53 @@ create trigger meal_entries_fill_coach
   before insert on public.meal_entries
   for each row execute function public.fill_coach_on_meal();
 
+drop trigger if exists meal_photos_fill_coach on public.meal_photos;
+create trigger meal_photos_fill_coach
+  before insert on public.meal_photos
+  for each row execute function public.fill_coach_on_meal();
+
 drop trigger if exists nutrition_targets_fill_coach on public.nutrition_targets;
 create trigger nutrition_targets_fill_coach
   before insert on public.nutrition_targets
   for each row execute function public.fill_coach_on_meal();
+
+-- ------------------------------------------------------------
+-- the meals bucket: private, the client's own folder
+-- ------------------------------------------------------------
+insert into storage.buckets (id, name, public)
+values ('meals', 'meals', false)
+on conflict (id) do nothing;
+
+drop policy if exists meals_insert_own on storage.objects;
+create policy meals_insert_own on storage.objects
+  for insert to authenticated
+  with check (
+    bucket_id = 'meals'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+drop policy if exists meals_select_party on storage.objects;
+create policy meals_select_party on storage.objects
+  for select to authenticated
+  using (
+    bucket_id = 'meals'
+    and (
+      (storage.foldername(name))[1] = auth.uid()::text
+      or exists (
+        select 1 from public.meal_photos p
+         where p.storage_path = storage.objects.name
+           and p.coach_id = auth.uid()
+      )
+    )
+  );
+
+drop policy if exists meals_delete_own on storage.objects;
+create policy meals_delete_own on storage.objects
+  for delete to authenticated
+  using (
+    bucket_id = 'meals'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
 
 -- ------------------------------------------------------------
 -- row level security
@@ -231,9 +412,88 @@ create policy nutrition_targets_read on public.nutrition_targets
   for select to authenticated
   using (client_id = auth.uid() or coach_id = auth.uid());
 
+-- A client may put his own suggestion in, and only as a suggestion: source
+-- 'suggested' with no approval. That is what makes "the app suggests, the coach
+-- approves" work without the app needing the coach's session.
+drop policy if exists nutrition_targets_client_suggest on public.nutrition_targets;
+create policy nutrition_targets_client_suggest on public.nutrition_targets
+  for insert to authenticated
+  with check (
+    client_id = auth.uid()
+    and source = 'suggested'
+    and approved_at is null
+    and approved_by is null
+  );
+
 drop policy if exists nutrition_targets_coach_write on public.nutrition_targets;
 create policy nutrition_targets_coach_write on public.nutrition_targets
   for all to authenticated
   using (coach_id = auth.uid()) with check (coach_id = auth.uid() and public.is_my_client(client_id));
+
+-- ------------------------------------------------------------
+-- 9. Self-check: everything this file promised is there.
+-- ------------------------------------------------------------
+do $$
+declare
+  v_missing text;
+begin
+  select string_agg(x, ', ') into v_missing
+    from (
+      select 'food_items' as x
+       where not exists (select 1 from information_schema.tables
+                          where table_schema='public' and table_name='food_items')
+      union all
+      select 'meal_entries'
+       where not exists (select 1 from information_schema.tables
+                          where table_schema='public' and table_name='meal_entries')
+      union all
+      select 'nutrition_targets'
+       where not exists (select 1 from information_schema.tables
+                          where table_schema='public' and table_name='nutrition_targets')
+      union all
+      select 'current_nutrition_target'
+       where not exists (select 1 from information_schema.views
+                          where table_schema='public' and table_name='current_nutrition_target')
+      union all
+      select 'meal_photos.eaten_on'
+       where not exists (select 1 from information_schema.columns
+                          where table_schema='public' and table_name='meal_photos'
+                            and column_name='eaten_on')
+      union all
+      select 'meal_photos.meal_slot'
+       where not exists (select 1 from information_schema.columns
+                          where table_schema='public' and table_name='meal_photos'
+                            and column_name='meal_slot')
+      union all
+      select 'meal_photos_coach_day_idx'
+       where not exists (select 1 from pg_indexes
+                          where schemaname='public' and tablename='meal_photos'
+                            and indexname='meal_photos_coach_day_idx')
+      union all
+      select 'meals bucket'
+       where not exists (select 1 from storage.buckets where id='meals')
+    ) q;
+  if v_missing is not null then
+    raise exception 'STOP: this file did not finish: %', v_missing;
+  end if;
+
+  if exists (select 1 from information_schema.columns
+              where table_schema='public' and table_name='meal_photos'
+                and column_name='coach_id' and is_nullable='NO') then
+    raise exception 'STOP: meal_photos.coach_id is still NOT NULL';
+  end if;
+
+  if not exists (select 1
+                   from pg_constraint c
+                   join pg_attribute a
+                     on a.attrelid = c.conrelid and a.attnum = any (c.conkey)
+                  where c.conrelid = 'public.meal_photos'::regclass
+                    and c.contype = 'f'
+                    and c.confrelid = 'public.coaches'::regclass
+                    and a.attname = 'coach_id'
+                    and c.confdeltype = 'n') then
+    raise exception 'STOP: meal_photos.coach_id still deletes with the coach';
+  end if;
+end $$;
 
 commit;

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/demo_badge.dart';
@@ -115,7 +115,7 @@ class _ProgramWeekScreenState extends State<ProgramWeekScreen> {
                           border: Border.all(
                               color: active ? AppColors.red : AppColors.hairlineStrong),
                         ),
-                        child: Text('Week $w',
+                        child: Text(AppLocalizations.of(context).weekNumber(w),
                             style: AppTypography.label.copyWith(
                                 fontSize: 12.5,
                                 color: active ? AppColors.red : Colors.white)),
@@ -179,7 +179,7 @@ class _ProgramWeekScreenState extends State<ProgramWeekScreen> {
                     elevation: 0,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: Text('Assign to client',
+                  child: Text(AppLocalizations.of(context).assignToClient,
                       style: AppTypography.label.copyWith(fontSize: 14.5, fontWeight: FontWeight.w700)),
                 ),
               ),
@@ -217,8 +217,8 @@ class _ProgramWeekScreenState extends State<ProgramWeekScreen> {
   Future<void> _assign() async {
     final createProgram = widget.createProgram;
     if (createProgram == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Demo mode: this program was not saved or sent.'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(AppLocalizations.of(context).demoProgramNotSaved),
         backgroundColor: AppColors.surfaceCard,
       ));
       widget.onAssign?.call();
@@ -238,7 +238,7 @@ class _ProgramWeekScreenState extends State<ProgramWeekScreen> {
     result.fold(
       (programId) => widget.onAssignRequested?.call(programId),
       (error) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Could not save the program: ${error.message}'),
+        content: Text('${AppLocalizations.of(context).programSaveFailed} ${error.message}'),
         backgroundColor: AppColors.surfaceCard,
       )),
     );

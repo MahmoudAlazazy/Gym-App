@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../domain/entities/exercise_attribution.dart';
@@ -20,21 +20,21 @@ class CreditsScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.background,
         elevation: 0,
-        title: Text('Credits & Licences',
+        title: Text(AppLocalizations.of(context).creditsTitle,
             style: AppTypography.title.copyWith(fontSize: 18)),
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: [
-          const Text('Exercise data', style: AppTypography.sectionTitle),
+          Text(AppLocalizations.of(context).exerciseData, style: AppTypography.sectionTitle),
           const SizedBox(height: 8),
           for (final a in attributions) _AttributionRow(attribution: a),
           if (attributions.isEmpty)
-            Text('No third-party exercise data is bundled yet.',
+            Text(AppLocalizations.of(context).noThirdPartyData,
                 style: AppTypography.subtitle.copyWith(fontSize: 13)),
           const SizedBox(height: 24),
-          const Text('Media', style: AppTypography.sectionTitle),
+          Text(AppLocalizations.of(context).mediaTitle, style: AppTypography.sectionTitle),
           const SizedBox(height: 8),
           Text(
             'Exercise clips are uploaded by coaches and hosted in our own storage. '
@@ -42,9 +42,9 @@ class CreditsScreen extends StatelessWidget {
             style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5),
           ),
           const SizedBox(height: 24),
-          const Text('Open source', style: AppTypography.sectionTitle),
+          Text(AppLocalizations.of(context).openSource, style: AppTypography.sectionTitle),
           const SizedBox(height: 8),
-          Text('Flutter and the packages listed in pubspec.yaml, under their own licences.',
+          Text(AppLocalizations.of(context).openSourceBody,
               style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5)),
         ],
       ),

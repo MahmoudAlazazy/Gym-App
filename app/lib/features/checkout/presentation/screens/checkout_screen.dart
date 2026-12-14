@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
@@ -31,7 +31,7 @@ class CheckoutScreen extends StatelessWidget {
                 children: [
                   BackChevron(onTap: () => Navigator.of(context).maybePop()),
                   const SizedBox(width: 8),
-                  Text('CHECKOUT',
+                  Text(AppLocalizations.of(context).checkoutTitle,
                       style: AppTypography.screenTitle.copyWith(fontSize: 26, height: 0.95)),
                 ],
               ),
@@ -41,7 +41,7 @@ class CheckoutScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(12, 20, 12, 12),
                 children: [
                   _card(
-                    title: 'WHAT YOU ARE BUYING',
+                    title: AppLocalizations.of(context).whatYouAreBuying,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -49,7 +49,7 @@ class CheckoutScreen extends StatelessWidget {
                             style: AppTypography.title.copyWith(fontSize: 18, letterSpacing: -0.2)),
                         if (coachName != null) ...[
                           const SizedBox(height: 3),
-                          Text('With $coachName',
+                          Text(AppLocalizations.of(context).withCoach(coachName!),
                               style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
                         ],
                         const SizedBox(height: 10),
@@ -64,7 +64,7 @@ class CheckoutScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   _card(
-                    title: 'PAYMENT METHOD',
+                    title: AppLocalizations.of(context).paymentMethod,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -74,7 +74,7 @@ class CheckoutScreen extends StatelessWidget {
                                 size: 18, color: AppColors.textMuted),
                             const SizedBox(width: 10),
                             Expanded(
-                              child: Text('Card payment is not connected yet',
+                              child: Text(AppLocalizations.of(context).cardNotConnected,
                                   style: AppTypography.label.copyWith(fontSize: 13.5)),
                             ),
                           ],

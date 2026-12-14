@@ -1,7 +1,6 @@
 import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
-
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../domain/energy_estimate.dart';
@@ -113,7 +112,7 @@ class _HomeScreenState extends State<HomeScreen> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Welcome back,', style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
+            Text(AppLocalizations.of(context).welcomeBack, style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
             const SizedBox(height: 1),
             Text(
               _view.firstName ?? 'there',
@@ -182,7 +181,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       elevation: 0,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
-                    child: Text('Message', style: AppTypography.label.copyWith(fontSize: 11.5, fontWeight: FontWeight.w700)),
+                    child: Text(AppLocalizations.of(context).messageWord, style: AppTypography.label.copyWith(fontSize: 11.5, fontWeight: FontWeight.w700)),
                   ),
                 ),
               ],
@@ -270,7 +269,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 padding: EdgeInsets.zero,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
-              child: Text('Start', style: AppTypography.label.copyWith(fontSize: 13, fontWeight: FontWeight.w700)),
+              child: Text(AppLocalizations.of(context).startWord, style: AppTypography.label.copyWith(fontSize: 13, fontWeight: FontWeight.w700)),
             ),
           ),
           const SizedBox(width: 6),

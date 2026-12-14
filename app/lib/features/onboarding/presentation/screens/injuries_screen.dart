@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../widgets/questionnaire_scaffold.dart';
@@ -12,21 +12,21 @@ class InjuriesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const QuestionnaireScaffold(
+    return QuestionnaireScaffold(
       step: 5,
-      title: 'Any Injuries or Preferred Time?',
-      subtitle: 'Let us know if you have any.',
+      title: AppLocalizations.of(context).injuriesTitle,
+      subtitle: AppLocalizations.of(context).injuriesSubtitle,
       actionLabel: 'Finish',
       child: Column(
         children: [
           _OptionalRow(
             icon: Icons.health_and_safety_outlined,
-            label: 'Any injury or medical condition?',
+            label: AppLocalizations.of(context).injuryLabel,
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           _OptionalRow(
             icon: Icons.schedule,
-            label: 'Preferred workout time',
+            label: AppLocalizations.of(context).preferredTime,
           ),
         ],
       ),
@@ -66,7 +66,7 @@ class _OptionalRow extends StatelessWidget {
                 style: AppTypography.label.copyWith(fontSize: 13.5, height: 1.25)),
           ),
           const SizedBox(width: 8),
-          Text('Optional', style: AppTypography.subtitle.copyWith(fontSize: 12)),
+          Text(AppLocalizations.of(context).optional, style: AppTypography.subtitle.copyWith(fontSize: 12)),
           const SizedBox(width: 4),
           const Icon(Icons.chevron_right, size: 20, color: AppColors.textDim),
         ],

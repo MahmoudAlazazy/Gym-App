@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/demo_badge.dart';
@@ -149,7 +149,7 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
                     child: Row(
                       children: [
                         Flexible(
-                          child: Text('New workout',
+                          child: Text(AppLocalizations.of(context).newWorkout,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.title.copyWith(fontSize: 19)),
@@ -161,7 +161,7 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
                       ],
                     ),
                   ),
-                  Text('${_items.length} exercises',
+                  Text(AppLocalizations.of(context).exerciseCount(_items.length),
                       style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
                 ],
               ),
@@ -187,7 +187,7 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
                         decoration: InputDecoration(
                           isDense: true,
                           border: InputBorder.none,
-                          hintText: 'Workout name',
+                          hintText: AppLocalizations.of(context).workoutNameHint,
                           hintStyle: AppTypography.subtitle.copyWith(fontSize: 13),
                         ),
                       ),
@@ -216,7 +216,7 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
             Expanded(
               child: _items.isEmpty
                   ? Center(
-                      child: Text('No exercises yet. Add the first one.',
+                      child: Text(AppLocalizations.of(context).noExercisesYet,
                           style: AppTypography.subtitle.copyWith(fontSize: 13)),
                     )
                   : ReorderableListView.builder(
@@ -241,7 +241,7 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   icon: const Icon(Icons.add, size: 18, color: Colors.white),
-                  label: Text('Add exercises',
+                  label: Text(AppLocalizations.of(context).addExercises,
                       style: AppTypography.label.copyWith(fontSize: 13.5)),
                 ),
               ),
@@ -258,7 +258,10 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
                     elevation: 0,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: Text(_saving ? 'Saving...' : 'Save workout',
+                  child: Text(
+                      _saving
+                          ? AppLocalizations.of(context).savingWorkout
+                          : AppLocalizations.of(context).saveWorkout,
                       style: AppTypography.label.copyWith(fontSize: 14.5, fontWeight: FontWeight.w700)),
                 ),
               ),

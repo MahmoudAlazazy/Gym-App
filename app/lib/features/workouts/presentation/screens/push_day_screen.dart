@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/app_chip.dart';
@@ -40,10 +40,10 @@ class PushDayScreen extends StatelessWidget {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('PUSH DAY',
+                            Text(AppLocalizations.of(context).pushDayTitle,
                                 style: AppTypography.screenTitle.copyWith(fontSize: 30, height: 0.95)),
                             const SizedBox(height: 5),
-                            Text('Coach: Ahmed Khaled',
+                            Text(AppLocalizations.of(context).coachLine('Ahmed Khaled'),
                                 style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
                           ],
                         ),
@@ -105,7 +105,7 @@ class PushDayScreen extends StatelessWidget {
                     elevation: 0,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
-                  child: Text('Start workout',
+                  child: Text(AppLocalizations.of(context).startWorkout,
                       style: AppTypography.label.copyWith(fontSize: 16, fontWeight: FontWeight.w700)),
                 ),
               ),

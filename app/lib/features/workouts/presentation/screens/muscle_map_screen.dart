@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../widgets/muscle_map_body.dart';
@@ -94,13 +94,13 @@ class _MuscleMapScreenState extends State<MuscleMapScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('TARGET', style: AppTypography.subtitle.copyWith(fontSize: 10.5, letterSpacing: 1.1)),
+                    Text(AppLocalizations.of(context).targetMuscle, style: AppTypography.subtitle.copyWith(fontSize: 10.5, letterSpacing: 1.1)),
                     const SizedBox(height: 4),
                     Text(widget.targetMuscle,
                         style: AppTypography.label.copyWith(fontSize: 14)),
                     if (widget.secondaryMuscles.isNotEmpty) ...[
                       const SizedBox(height: 10),
-                      Text('ALSO WORKED',
+                      Text(AppLocalizations.of(context).alsoWorked,
                           style: AppTypography.subtitle.copyWith(fontSize: 10.5, letterSpacing: 1.1)),
                       const SizedBox(height: 4),
                       Text(widget.secondaryMuscles.join(', '),

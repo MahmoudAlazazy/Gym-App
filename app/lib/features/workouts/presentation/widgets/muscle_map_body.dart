@@ -1,8 +1,7 @@
 import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 
 /// The body diagram behind the muscle map: outlines vendored as path data from
@@ -61,9 +60,9 @@ class _MuscleMapBodyState extends State<MuscleMapBody> {
       // Static, not a spinner: a running animation would never settle.
       return SizedBox(
         height: widget.height,
-        child: const Center(
-          child: Text('Loading muscle map',
-              style: TextStyle(color: AppColors.textDim, fontSize: 12)),
+        child: Center(
+          child: Text(AppLocalizations.of(context).loadingMuscleMap,
+              style: const TextStyle(color: AppColors.textDim, fontSize: 12)),
         ),
       );
     }

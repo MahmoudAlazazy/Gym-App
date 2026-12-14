@@ -319,4 +319,489 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get change => 'تغيير';
+
+  @override
+  String get continueLabel => 'كمّل';
+
+  @override
+  String get orWord => 'أو';
+
+  @override
+  String get continueWithApple => 'كمّل بآبل';
+
+  @override
+  String get continueWithGoogle => 'كمّل بجوجل';
+
+  @override
+  String get createYourAccount => 'اعمل حسابك';
+
+  @override
+  String get joinCommunity => 'انضم للمجتمع الرياضي وابدأ تمرينك النهارده.';
+
+  @override
+  String get orContinueWith => 'أو كمّل بـ';
+
+  @override
+  String get google => 'جوجل';
+
+  @override
+  String get apple => 'آبل';
+
+  @override
+  String get checkoutTitle => 'الدفع';
+
+  @override
+  String get whatYouAreBuying => 'بتشتري إيه';
+
+  @override
+  String get paymentMethod => 'طريقة الدفع';
+
+  @override
+  String get cardNotConnected => 'الدفع بالكارت لسه مش متوصل';
+
+  @override
+  String get fromQuestionnaire => 'من الاستبيان';
+
+  @override
+  String get injuriesMedical => 'إصابات / حالة طبية';
+
+  @override
+  String get currentProgram => 'البرنامج الحالي';
+
+  @override
+  String get noProgramYet => 'مفيش برنامج متحدد لسه.';
+
+  @override
+  String get lastSession => 'آخر تمرينة';
+
+  @override
+  String get assignProgram => 'حدد برنامج';
+
+  @override
+  String get myClients => 'عملائي';
+
+  @override
+  String get thisWeek => 'الأسبوع ده';
+
+  @override
+  String get years => 'سنين';
+
+  @override
+  String get clients => 'عميل';
+
+  @override
+  String get about => 'عنه';
+
+  @override
+  String get plans => 'الخطط';
+
+  @override
+  String get coachesTitle => 'المدربين';
+
+  @override
+  String get creditsTitle => 'الحقوق والتراخيص';
+
+  @override
+  String get exerciseData => 'بيانات التمارين';
+
+  @override
+  String get noThirdPartyData => 'مفيش بيانات تمارين من طرف تالت متضمنة لحد دلوقتي.';
+
+  @override
+  String get mediaTitle => 'الوسائط';
+
+  @override
+  String get openSource => 'مفتوح المصدر';
+
+  @override
+  String get openSourceBody => 'فلاتر والحزم المكتوبة في pubspec.yaml، كل واحدة بترخيصها.';
+
+  @override
+  String get formCheckTitle => 'مراجعة الأداء';
+
+  @override
+  String get exerciseWord => 'التمرين';
+
+  @override
+  String get formCheckExerciseHint => 'بنش برس بالبار';
+
+  @override
+  String get welcomeBack => 'أهلاً بيك،';
+
+  @override
+  String get messageWord => 'رسالة';
+
+  @override
+  String get startWord => 'ابدأ';
+
+  @override
+  String get membershipsTitle => 'العضويات';
+
+  @override
+  String get chooseTier => 'اختار الباقة';
+
+  @override
+  String get currentMembership => 'العضوية الحالية';
+
+  @override
+  String get daysQuestion => 'هتتمرن كام يوم في الأسبوع؟';
+
+  @override
+  String get goalTitle => 'هدفك الرياضي';
+
+  @override
+  String get goalSubtitle => 'اختار الهدف اللي عايز توصله.';
+
+  @override
+  String get egWeight => 'مثال: 70';
+
+  @override
+  String get egHeight => 'مثال: 175';
+
+  @override
+  String get egAge => 'مثال: 25';
+
+  @override
+  String get injuriesTitle => 'عندك إصابة ولا وقت مفضل؟';
+
+  @override
+  String get injuriesSubtitle => 'قولنا لو عندك حاجة.';
+
+  @override
+  String get injuryLabel => 'عندك إصابة أو حالة طبية؟';
+
+  @override
+  String get preferredTime => 'وقت التمرين المفضل';
+
+  @override
+  String get optional => 'اختياري';
+
+  @override
+  String get pickYour => 'اختار';
+
+  @override
+  String get coachWord => 'المدرب';
+
+  @override
+  String get whereWorkout => 'بتتمرن فين؟';
+
+  @override
+  String get atGym => 'في الجيم';
+
+  @override
+  String get atHome => 'في البيت';
+
+  @override
+  String get yourPlanTitle => 'خطتي';
+
+  @override
+  String get nextUp => 'اللي بعده';
+
+  @override
+  String get targetsTitle => 'الأهداف';
+
+  @override
+  String get whySuggested => 'التطبيق اقترح كده ليه';
+
+  @override
+  String get currentTargetTitle => 'الهدف اللي هو عليه';
+
+  @override
+  String get pickExercises => 'اختار تمارين';
+
+  @override
+  String get searchCatalogue => 'ابحث في الكتالوج';
+
+  @override
+  String get nothingMatches => 'مفيش حاجة مطابقة للفلاتر دي.';
+
+  @override
+  String get targetMuscle => 'المستهدف';
+
+  @override
+  String get alsoWorked => 'بيشتغل كمان';
+
+  @override
+  String get assignToClient => 'حددها لعميل';
+
+  @override
+  String get demoProgramNotSaved => 'وضع تجريبي: البرنامج ما اتحفظش ولا اتبعت.';
+
+  @override
+  String get pushDayTitle => 'يوم البوش';
+
+  @override
+  String get startWorkout => 'ابدأ التمرينة';
+
+  @override
+  String get demoSessionNotSaved => 'وضع تجريبي: التمرينة ما اتحفظتش.';
+
+  @override
+  String get finishWorkout => 'خلّص التمرينة';
+
+  @override
+  String get kgUnit => 'كجم';
+
+  @override
+  String get weightHint => 'الوزن';
+
+  @override
+  String get newWorkout => 'تمرينة جديدة';
+
+  @override
+  String get workoutNameHint => 'اسم التمرينة';
+
+  @override
+  String get noExercisesYet => 'مفيش تمارين لسه. ضيف أول واحد.';
+
+  @override
+  String get addExercises => 'ضيف تمارين';
+
+  @override
+  String get workoutPlanTitle => 'خطة التمرين';
+
+  @override
+  String get pushDayTwoLines => 'بوش\nيوم';
+
+  @override
+  String get focusWord => 'التركيز';
+
+  @override
+  String get focusChestShouldersTriceps => 'صدر، كتف\nتراي';
+
+  @override
+  String get viewPlan => 'شوف الخطة';
+
+  @override
+  String get caloriesBurned => 'السعرات المحروقة';
+
+  @override
+  String get kcalUnit => 'كالوري';
+
+  @override
+  String get assignToClientSheet => 'حددها لعميل';
+
+  @override
+  String get clientWord => 'العميل';
+
+  @override
+  String get startDate => 'تاريخ البداية';
+
+  @override
+  String get noteToClient => 'رسالة للعميل (اختياري)';
+
+  @override
+  String get noteToClientHint => 'أي حاجة لازم يعرفها قبل أول يوم';
+
+  @override
+  String get sendProgram => 'ابعت البرنامج';
+
+  @override
+  String get loadingMuscleMap => 'بيحمّل خريطة العضلات';
+
+  @override
+  String get pickWorkout => 'اختار تمرينة';
+
+  @override
+  String get restDay => 'يوم راحة';
+
+  @override
+  String withCoach(String name) {
+    return 'مع $name';
+  }
+
+  @override
+  String renewsOn(String date) {
+    return 'بتتجدد $date';
+  }
+
+  @override
+  String coachLine(String name) {
+    return 'المدرب: $name';
+  }
+
+  @override
+  String weekOfProgram(int week, Object total) {
+    return 'أسبوع $week من $total';
+  }
+
+  @override
+  String weekShort(int week, Object total) {
+    return 'أسبوع $week/$total';
+  }
+
+  @override
+  String sentToCoach(String exercise) {
+    return 'اتبعتت للمدرب: $exercise';
+  }
+
+  @override
+  String kcalValue(String value) {
+    return '$value كالوري';
+  }
+
+  @override
+  String pickedCount(int count) {
+    return '$count مختار';
+  }
+
+  @override
+  String addToWorkout(int count) {
+    return 'ضيف $count للتمرينة';
+  }
+
+  @override
+  String get catalogueError => 'مقدرناش نحمّل الكتالوج.';
+
+  @override
+  String get workoutsError => 'مقدرناش نحمّل تمارينك.';
+
+  @override
+  String weekNumber(int n) {
+    return 'أسبوع $n';
+  }
+
+  @override
+  String get programSaveFailed => 'مقدرناش نحفظ البرنامج:';
+
+  @override
+  String setByCoach(String name) {
+    return 'من المدرب $name';
+  }
+
+  @override
+  String setsCount(int done, int total) {
+    return '$done/$total سِت';
+  }
+
+  @override
+  String get setSaveFailed => 'مقدرناش نحفظ السِت';
+
+  @override
+  String get saveThatFailed => 'مقدرناش نحفظ ده:';
+
+  @override
+  String setNumber(int number) {
+    return 'سِت $number';
+  }
+
+  @override
+  String exerciseCount(int count) {
+    return '$count تمرين';
+  }
+
+  @override
+  String get nextCaps => 'الخطوة التالية';
+
+  @override
+  String get confirmMembershipTitle => 'تأكيد العضوية';
+
+  @override
+  String get amountLabel => 'المبلغ';
+
+  @override
+  String get periodLabel => 'المدة';
+
+  @override
+  String get periodMonthly => 'كل شهر';
+
+  @override
+  String periodMonths(int n) {
+    return '$n شهر';
+  }
+
+  @override
+  String get whatHappensNext => 'بيحصل إيه بعد كده';
+
+  @override
+  String get nextStepTransfer => 'حوّل المبلغ للمدرب واحتفظ بالإيصال.';
+
+  @override
+  String get nextStepUpload => 'ارفع صورة الإيصال هنا.';
+
+  @override
+  String get nextStepReview => 'الأدمن يراجعه. العضوية بتبقى فعّالة بعد الموافقة.';
+
+  @override
+  String get receiptSectionTitle => 'الإيصال';
+
+  @override
+  String get uploadReceiptLabel => 'ارفع صورة الإيصال';
+
+  @override
+  String get readingReceipt => 'بيقرأ الصورة...';
+
+  @override
+  String get receiptAttached => 'الإيصال مرفوع';
+
+  @override
+  String get receiptReadyToSend => 'جاهز للإرسال للمراجعة';
+
+  @override
+  String get changeReceipt => 'غيّر';
+
+  @override
+  String get sendForReview => 'ابعت للمراجعة';
+
+  @override
+  String get sendingRequest => 'بيتبعت...';
+
+  @override
+  String get receiptRequired => 'اختار صورة الإيصال الأول.';
+
+  @override
+  String get submitFailed => 'مقدرناش نبعت الطلب.';
+
+  @override
+  String get waitingTitle => 'مستني المراجعة';
+
+  @override
+  String get waitingBody => 'الإيصال وصل للأدمن. العضوية بتبقى فعّالة بعد الموافقة.';
+
+  @override
+  String get demoReceiptNote => 'تجريبي: مفيش حاجة اترفعت ولا اتحفظت.';
+
+  @override
+  String get pendingMembership => 'تحت المراجعة';
+
+  @override
+  String get pendingBody => 'مستني الأدمن يراجع الإيصال.';
+
+  @override
+  String choosePlan(String name) {
+    return 'اختار $name';
+  }
+
+  @override
+  String get yourCurrentTier => 'الباقة الحالية';
+
+  @override
+  String noTiersCoach(String name) {
+    return '$name لسه ما نزّلش باقة.';
+  }
+
+  @override
+  String get noTiersYet => 'مفيش باقات لسه. العضويات بتيجي من المدرب، فدي هتظهر لما يبقى عندك مدرب.';
+
+  @override
+  String get perMonthShort => ' / شهر';
+
+  @override
+  String get perMonthLong => ' / شهر';
+
+  @override
+  String perMonthsShort(int n) {
+    return ' / $n شهر';
+  }
+
+  @override
+  String perMonths(int n) {
+    return ' / $n شهر';
+  }
+
+  @override
+  String get savingWorkout => 'بيتحفظ...';
+
+  @override
+  String get saveWorkout => 'احفظ التمرينة';
 }

@@ -1,7 +1,6 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
-
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../catalogue/domain/entities/catalogue_exercise.dart';
@@ -137,10 +136,10 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text('Pick exercises',
+                    child: Text(AppLocalizations.of(context).pickExercises,
                         style: AppTypography.title.copyWith(fontSize: 19)),
                   ),
-                  Text('${_selected.length} picked',
+                  Text(AppLocalizations.of(context).pickedCount(_selected.length),
                       style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
                 ],
               ),
@@ -166,7 +165,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                         decoration: InputDecoration(
                           isDense: true,
                           border: InputBorder.none,
-                          hintText: 'Search the catalogue',
+                          hintText: AppLocalizations.of(context).searchCatalogue,
                           hintStyle: AppTypography.subtitle.copyWith(fontSize: 13),
                         ),
                       ),
@@ -195,7 +194,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                   if (_bodyPart != null || _equipment != null) ...[
                     const SizedBox(width: 8),
                     _filterChip(
-                      label: 'Clear',
+                      label: AppLocalizations.of(context).exercisesClear,
                       active: false,
                       onTap: () {
                         setState(() {
@@ -221,14 +220,14 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                   ? Center(
                       child: Padding(
                         padding: const EdgeInsets.all(24),
-                        child: Text('Could not load the catalogue. $_error',
+                        child: Text('${AppLocalizations.of(context).catalogueError} $_error',
                             textAlign: TextAlign.center,
                             style: AppTypography.subtitle.copyWith(fontSize: 13)),
                       ),
                     )
                   : visible.isEmpty
                   ? Center(
-                      child: Text('Nothing matches those filters.',
+                      child: Text(AppLocalizations.of(context).nothingMatches,
                           style: AppTypography.subtitle.copyWith(fontSize: 13)),
                     )
                   : ListView.separated(
@@ -302,7 +301,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                     elevation: 0,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: Text('Add ${_selected.length} to workout',
+                  child: Text(AppLocalizations.of(context).addToWorkout(_selected.length),
                       style: AppTypography.label.copyWith(fontSize: 14.5, fontWeight: FontWeight.w700)),
                 ),
               ),
@@ -323,7 +322,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
           padding: const EdgeInsets.symmetric(vertical: 8),
           children: [
             ListTile(
-              title: Text('Any', style: AppTypography.label.copyWith(fontSize: 14)),
+              title: Text(AppLocalizations.of(context).exercisesAny, style: AppTypography.label.copyWith(fontSize: 14)),
               onTap: () {
                 setState(() => assign(null));
                 Navigator.of(context).pop();

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
@@ -50,7 +50,7 @@ class _ChooseAccountTypeScreenState extends State<ChooseAccountTypeScreen> {
                 ],
               ),
               const SizedBox(height: 22),
-              const Text('Email Address', style: AppTypography.label),
+              Text(AppLocalizations.of(context).emailAddress, style: AppTypography.label),
               const SizedBox(height: 9),
               Container(
                 height: 54,
@@ -78,28 +78,28 @@ class _ChooseAccountTypeScreenState extends State<ChooseAccountTypeScreen> {
               const SizedBox(height: 18),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: PrimaryButton(label: 'Continue', height: 56, onPressed: () {}),
+                child: PrimaryButton(label: AppLocalizations.of(context).continueLabel, height: 56, onPressed: () {}),
               ),
               const SizedBox(height: 20),
-              const Row(
+              Row(
                 children: [
-                  Expanded(child: Divider(color: AppColors.hairlineStrong, height: 1, thickness: 1)),
+                  const Expanded(child: Divider(color: AppColors.hairlineStrong, height: 1, thickness: 1)),
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 11),
-                    child: Text('or', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                    padding: const EdgeInsets.symmetric(horizontal: 11),
+                    child: Text(AppLocalizations.of(context).orWord, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                   ),
-                  Expanded(child: Divider(color: AppColors.hairlineStrong, height: 1, thickness: 1)),
+                  const Expanded(child: Divider(color: AppColors.hairlineStrong, height: 1, thickness: 1)),
                 ],
               ),
               const SizedBox(height: 16),
-              const GhostButton(
-                label: 'Continue with Apple',
+              GhostButton(
+                label: AppLocalizations.of(context).continueWithApple,
                 height: 52,
-                leading: Icon(Icons.apple, color: Colors.white, size: 21),
+                leading: const Icon(Icons.apple, color: Colors.white, size: 21),
               ),
               const SizedBox(height: 11),
               GhostButton(
-                label: 'Continue with Google',
+                label: AppLocalizations.of(context).continueWithGoogle,
                 height: 52,
                 leading: Image.asset(
                   'assets/images/google_g.png',

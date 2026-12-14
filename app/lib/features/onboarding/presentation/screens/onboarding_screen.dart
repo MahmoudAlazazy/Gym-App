@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/navigation/app_routes.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -35,7 +35,7 @@ class OnboardingScreen extends StatelessWidget {
           Positioned(
             top: 8,
             right: 22,
-            child: Text('Skip', style: AppTypography.label.copyWith(fontSize: 16, fontWeight: FontWeight.w600)),
+            child: Text(AppLocalizations.of(context).skip, style: AppTypography.label.copyWith(fontSize: 16, fontWeight: FontWeight.w600)),
           ),
           Positioned(
             left: 22,
@@ -44,8 +44,8 @@ class OnboardingScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('PICK YOUR', style: AppTypography.heroTitle),
-                Text('COACH', style: AppTypography.heroTitle.copyWith(color: AppColors.red)),
+                Text(AppLocalizations.of(context).pickYour, style: AppTypography.heroTitle),
+                Text(AppLocalizations.of(context).coachWord, style: AppTypography.heroTitle.copyWith(color: AppColors.red)),
                 const SizedBox(height: 14),
                 Container(width: 62, height: 3, color: AppColors.red),
                 const SizedBox(height: 16),
@@ -79,7 +79,7 @@ class OnboardingScreen extends StatelessWidget {
             right: 22,
             bottom: 24,
             child: PrimaryButton(
-              label: 'NEXT',
+              label: AppLocalizations.of(context).nextCaps,
               height: 56,
               radius: 28,
               icon: const Icon(Icons.arrow_forward, color: Colors.white, size: 22),

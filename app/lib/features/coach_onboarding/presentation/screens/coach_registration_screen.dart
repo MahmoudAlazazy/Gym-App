@@ -6,6 +6,7 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/services/document_picker.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/receipt_picker.dart';
 import '../../domain/entities/coach_application.dart';
 import '../widgets/coach_decor.dart';
 import '../widgets/coach_fields.dart';
@@ -402,81 +403,19 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
         Text(t.verificationBody,
             style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5)),
         const SizedBox(height: 22),
-        GestureDetector(
+        ReceiptPicker(
           onTap: _pickDocument,
-          child: Container(
-            height: _thumbnail == null ? 58 : 148,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceSunken,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                  color: _document == null
-                      ? AppColors.surfaceRaised
-                      : AppColors.green),
-            ),
-            child: Row(
-              children: [
-                if (_thumbnail != null) ...[
-                  // What he picked, before he submits it: a receipt he cannot
-                  // read is a receipt the admin cannot read.
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.memory(
-                      _thumbnail!,
-                      width: 96,
-                      height: 120,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                ] else ...[
-                  Icon(
-                      _document == null
-                          ? Icons.upload_file_outlined
-                          : Icons.check_circle_outline,
-                      size: 18,
-                      color: _document == null
-                          ? AppColors.textMuted
-                          : AppColors.green),
-                  const SizedBox(width: 12),
-                ],
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                          _picking
-                              ? t.uploadingDocument
-                              : _document == null
-                                  ? t.uploadDocument
-                                  : (_documentName ?? t.documentAttached),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.bodyText.copyWith(fontSize: 13.5)),
-                      if (_document != null) ...[
-                        const SizedBox(height: 4),
-                        Text(t.receiptReady,
-                            style: AppTypography.caption.copyWith(
-                                fontSize: 11.5, color: AppColors.green)),
-                      ],
-                    ],
-                  ),
-                ),
-                if (_document != null)
-                  Text(t.change,
-                      style: AppTypography.label
-                          .copyWith(fontSize: 12, color: AppColors.red)),
-              ],
-            ),
-          ),
+          pickLabel: t.uploadDocument,
+          busyLabel: t.uploadingDocument,
+          attachedLabel: t.documentAttached,
+          readyLabel: t.receiptReady,
+          changeLabel: t.change,
+          thumbnail: _thumbnail,
+          fileName: _documentName,
+          picked: _document != null,
+          busy: _picking,
+          error: _documentError,
         ),
-        if (_documentError != null) ...[
-          const SizedBox(height: 10),
-          Text(_documentError!,
-              style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.red)),
-        ],
       ];
 }
 

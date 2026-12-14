@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../domain/entities/membership_plan.dart';
 import '../memberships_controller.dart';
+import 'membership_confirmation_screen.dart';
 
 /// Reference: "MEMBERSHIPS" - his tier structure, EGP prices, reached from
 /// Profile. Checkout is not connected yet, so choosing a tier says so plainly
@@ -52,13 +53,13 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
                 children: [
                   BackChevron(onTap: () => Navigator.of(context).maybePop()),
                   const SizedBox(width: 8),
-                  Text('MEMBERSHIPS',
+                  Text(AppLocalizations.of(context).membershipsTitle,
                       style: AppTypography.screenTitle.copyWith(fontSize: 26, height: 0.95)),
                 ],
               ),
               if (_view.coachName != null) ...[
                 const SizedBox(height: 6),
-                Text('With ${_view.coachName}',
+                Text(AppLocalizations.of(context).withCoach(_view.coachName!),
                     style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
               ],
               const SizedBox(height: 20),
@@ -66,10 +67,14 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
                 _activeCard(active),
                 const SizedBox(height: 18),
               ],
+              if (_view.pending != null) ...[
+                _pendingCard(_view.pending!),
+                const SizedBox(height: 18),
+              ],
               if (_view.plans.isEmpty)
                 _emptyState()
               else ...[
-                Text('Choose a tier',
+                Text(AppLocalizations.of(context).chooseTier,
                     style: AppTypography.sectionTitle.copyWith(fontSize: 15)),
                 const SizedBox(height: 12),
                 for (final plan in _view.plans) ...[
@@ -101,7 +106,7 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('CURRENT MEMBERSHIP',
+          Text(AppLocalizations.of(context).currentMembership,
               style: AppTypography.label.copyWith(
                   fontSize: 10.5, letterSpacing: 1.2, color: AppColors.textMuted)),
           const SizedBox(height: 8),
@@ -110,12 +115,12 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
           const SizedBox(height: 3),
           Text(
             '${Formatters.egp(active.priceMinor)}'
-            '${active.intervalMonths == 1 ? ' / month' : ' / ${active.intervalMonths} months'}',
+            '${active.intervalMonths == 1 ? AppLocalizations.of(context).perMonthLong : AppLocalizations.of(context).perMonths(active.intervalMonths)}',
             style: AppTypography.subtitle.copyWith(fontSize: 12.5, color: const Color(0xFFE8D6D6)),
           ),
           if (active.renewsOn != null) ...[
             const SizedBox(height: 6),
-            Text('Renews ${Formatters.dateShort(active.renewsOn!)}',
+            Text(AppLocalizations.of(context).renewsOn(Formatters.dateShort(active.renewsOn!)),
                 style: AppTypography.caption.copyWith(fontSize: 11.5)),
           ],
         ],
@@ -142,7 +147,7 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
               ),
               Text(
                 '${Formatters.egp(plan.priceMinor)}'
-                '${plan.isMonthly ? ' / mo' : ' / ${plan.intervalMonths} mo'}',
+                '${plan.isMonthly ? AppLocalizations.of(context).perMonthShort : AppLocalizations.of(context).perMonthsShort(plan.intervalMonths)}',
                 style: AppTypography.label.copyWith(fontSize: 14, color: AppColors.red),
               ),
             ],
@@ -186,7 +191,9 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
               child: Text(
-                current ? 'Your current tier' : 'Choose ${plan.name}',
+                current
+                    ? AppLocalizations.of(context).yourCurrentTier
+                    : AppLocalizations.of(context).choosePlan(plan.name),
                 style: AppTypography.label.copyWith(
                     fontSize: 13, fontWeight: FontWeight.w700),
               ),
@@ -208,23 +215,64 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
       ),
       child: Text(
         _view.hasCoach
-            ? '${_view.coachName} has not published a tier yet.'
-            : 'No tiers yet. Memberships come from your coach, so this fills in once you have one.',
+            ? AppLocalizations.of(context).noTiersCoach(_view.coachName!)
+            : AppLocalizations.of(context).noTiersYet,
         style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5),
       ),
     );
   }
 
-  void _choose(MembershipPlan plan) {
-    // Checkout is interface only for now: nothing is charged, and the screen
-    // says exactly that rather than showing a success it did not earn.
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Payments are not connected yet, so ${plan.name} was not purchased.',
-          style: AppTypography.subtitle.copyWith(fontSize: 12.5, color: Colors.white),
-        ),
-        backgroundColor: AppColors.surfaceRaised,
+  Future<void> _choose(MembershipPlan plan) async {
+    final controller = widget.controller;
+    final demo = controller == null || controller.isDemo;
+    await Navigator.of(context).push<void>(MaterialPageRoute<void>(
+      builder: (_) => MembershipConfirmationScreen(
+        plan: plan,
+        coachName: _view.coachName,
+        demo: demo,
+        onUploadReceipt: demo ? null : controller.uploadReceipt,
+        onSubmit: demo ? null : (path) => controller.submitReceipt(plan, path),
+      ),
+    ));
+    // Coming back from a real submission: re-read so the pending state shows.
+    if (!demo) await controller.load();
+  }
+
+  Widget _pendingCard(ActiveMembership pending) {
+    final l = AppLocalizations.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0x66FFC53D)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l.pendingMembership,
+              style: AppTypography.label.copyWith(
+                  fontSize: 10.5, letterSpacing: 1.2, color: AppColors.gold)),
+          const SizedBox(height: 8),
+          Text(pending.planName,
+              style: AppTypography.title.copyWith(fontSize: 19, letterSpacing: -0.3)),
+          const SizedBox(height: 3),
+          Text(
+            '${Formatters.egp(pending.priceMinor)}'
+            '${pending.intervalMonths == 1 ? l.perMonthLong : l.perMonths(pending.intervalMonths)}',
+            style: AppTypography.subtitle.copyWith(fontSize: 12.5),
+          ),
+          const SizedBox(height: 6),
+          Text(l.pendingBody,
+              style: AppTypography.caption.copyWith(fontSize: 11.5)),
+          if (pending.receiptPath != null) ...[
+            const SizedBox(height: 4),
+            Text('${l.receiptAttached} ✓',
+                style: AppTypography.caption
+                    .copyWith(fontSize: 11.5, color: AppColors.green)),
+          ],
+        ],
       ),
     );
   }
@@ -236,6 +284,7 @@ const _demoOffers = MembershipOffers(
   plans: [
     MembershipPlan(
       id: 'demo-basic',
+      coachId: 'demo-coach',
       name: 'Basic',
       priceMinor: 49900,
       intervalMonths: 1,
@@ -245,6 +294,7 @@ const _demoOffers = MembershipOffers(
     ),
     MembershipPlan(
       id: 'demo-pro',
+      coachId: 'demo-coach',
       name: 'Pro',
       priceMinor: 129900,
       intervalMonths: 3,
@@ -254,6 +304,7 @@ const _demoOffers = MembershipOffers(
     ),
     MembershipPlan(
       id: 'demo-elite',
+      coachId: 'demo-coach',
       name: 'Elite',
       priceMinor: 249900,
       intervalMonths: 3,

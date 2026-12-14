@@ -5,6 +5,7 @@
 class MembershipPlan {
   const MembershipPlan({
     required this.id,
+    required this.coachId,
     required this.name,
     required this.priceMinor,
     required this.intervalMonths,
@@ -14,6 +15,10 @@ class MembershipPlan {
   });
 
   final String id;
+
+  /// The coach who sells it. The subscription row needs him, and a plan never
+  /// travels without him: there is no public price list.
+  final String coachId;
   final String name;
 
   /// Piastres: 49900 is EGP 499.
@@ -35,6 +40,7 @@ class ActiveMembership {
     required this.status,
     this.renewsOn,
     this.coachName,
+    this.receiptPath,
   });
 
   final String planName;
@@ -43,15 +49,34 @@ class ActiveMembership {
   final String status;
   final DateTime? renewsOn;
   final String? coachName;
+
+  /// Set once a receipt was sent for review. Null before that.
+  final String? receiptPath;
+
+  bool get isPending => status == 'pending';
+  bool get isActive => status == 'active' || status == 'past_due';
+  bool get isExpired => status == 'expired' || status == 'canceled';
 }
 
 /// What the memberships screen shows in one read.
 class MembershipOffers {
-  const MembershipOffers({required this.plans, this.active, this.coachName});
+  const MembershipOffers({
+    required this.plans,
+    this.active,
+    this.pending,
+    this.coachName,
+  });
 
   final List<MembershipPlan> plans;
+
+  /// What he holds now, if anything.
   final ActiveMembership? active;
+
+  /// A receipt he sent that nobody has reviewed yet. Not a membership: the app
+  /// must not treat it as one, and the screen says so.
+  final ActiveMembership? pending;
   final String? coachName;
 
   bool get hasCoach => coachName != null;
+  bool get hasMembership => active != null;
 }

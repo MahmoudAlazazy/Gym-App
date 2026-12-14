@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
@@ -51,7 +51,7 @@ class _CoachClientsScreenState extends State<CoachClientsScreen> {
                 children: [
                   BackChevron(onTap: () => Navigator.of(context).maybePop()),
                   const SizedBox(width: 8),
-                  Text('MY CLIENTS',
+                  Text(AppLocalizations.of(context).myClients,
                       style: AppTypography.screenTitle.copyWith(fontSize: 26, height: 0.95)),
                   const Spacer(),
                   Text(
@@ -126,11 +126,11 @@ class _CoachClientsScreenState extends State<CoachClientsScreen> {
               children: [
                 Text('${client.sessionsThisWeek}',
                     style: AppTypography.title.copyWith(fontSize: 16, color: AppColors.red)),
-                Text('this week',
+                Text(AppLocalizations.of(context).thisWeek,
                     style: AppTypography.caption.copyWith(fontSize: 10)),
                 if (client.programWeek != null && client.programWeeks != null) ...[
                   const SizedBox(height: 3),
-                  Text('wk ${client.programWeek}/${client.programWeeks}',
+                  Text(AppLocalizations.of(context).weekShort(client.programWeek!, client.programWeeks!),
                       style: AppTypography.caption.copyWith(fontSize: 10)),
                 ],
               ],

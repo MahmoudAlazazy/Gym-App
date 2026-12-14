@@ -32,6 +32,7 @@ import 'package:gym_app/features/meals/domain/entities/nutrition_target.dart';
 import 'package:gym_app/features/meals/presentation/screens/meal_check_in_screen.dart';
 import 'package:gym_app/features/meals/presentation/screens/meal_log_screen.dart';
 import 'package:gym_app/features/memberships/domain/entities/membership_plan.dart';
+import 'package:gym_app/features/memberships/presentation/screens/membership_confirmation_screen.dart';
 import 'package:gym_app/features/memberships/presentation/screens/memberships_screen.dart';
 import 'package:gym_app/features/onboarding/domain/entities/goal_profile.dart';
 import 'package:gym_app/features/onboarding/presentation/screens/days_screen.dart';
@@ -43,6 +44,8 @@ import 'package:gym_app/features/onboarding/presentation/screens/place_screen.da
 import 'package:gym_app/features/onboarding/presentation/screens/splash_screen.dart';
 import 'package:gym_app/features/plan/presentation/screens/client_plan_screen.dart';
 import 'package:gym_app/features/plan/presentation/screens/your_plan_screen.dart';
+import 'package:gym_app/features/targets/domain/target_calculator.dart';
+import 'package:gym_app/features/targets/presentation/screens/targets_screen.dart';
 import 'package:gym_app/features/workouts/domain/plan_seed.dart';
 import 'package:gym_app/features/workouts/domain/repositories/session_repository.dart';
 import 'package:gym_app/features/workouts/presentation/screens/exercise_detail_screen.dart';
@@ -322,6 +325,7 @@ void main() {
     double topInset = 0,
     String? footer,
     String? tap,
+    List<String>? taps,
   }) async {
     if (footer != null) physical = Size(physical.width, physical.height + 34 * dpr);
     tester.view.physicalSize = physical;
@@ -378,8 +382,8 @@ void main() {
 
     // Optional: press something first, so a golden can show the state after a
     // pick or a tap rather than only the state it opens in.
-    if (tap != null) {
-      await tester.tap(find.text(tap));
+    for (final label in [...?taps, if (tap != null) tap]) {
+      await tester.tap(find.text(label));
       await tester.pumpAndSettle();
       // Whatever the tap brought in may hold an image of its own (the receipt
       // preview), so decode again before the frame is captured.
@@ -397,6 +401,17 @@ void main() {
       matchesGoldenFile('goldens/$name.png'),
     );
   }
+
+  const demoPlan = MembershipPlan(
+    id: 'demo-pro',
+    coachId: 'demo-coach',
+    name: 'Pro',
+    priceMinor: 129900,
+    intervalMonths: 3,
+    description: 'Program plus a monthly review.',
+    sessionsPerMonth: 4,
+    features: ['Everything in Basic', 'Monthly check-in with your coach'],
+  );
 
   // His splash reference is 738x1600; the client screens are compared at
   // 672x1456, which is that frame scaled to the same logical size.
@@ -617,6 +632,42 @@ void main() {
         physical: const Size(672, 1456));
   });
 
+  testWidgets('membership confirmation, receipt picked', (tester) async {
+    await shoot(
+        tester,
+        'membership-confirmation',
+        MembershipConfirmationScreen(
+          plan: demoPlan,
+          coachName: 'Ahmed Khaled',
+          demo: true,
+          onPickDocument: () async => PickedDocument(
+            name: 'instapay-receipt.jpg',
+            extension: 'jpg',
+            bytes: File('assets/images/coach1.jpg').readAsBytesSync(),
+          ),
+        ),
+        physical: const Size(672, 1456),
+        taps: const ['Upload the receipt picture']);
+  });
+
+  testWidgets('membership confirmation, waiting for review', (tester) async {
+    await shoot(
+        tester,
+        'membership-waiting',
+        MembershipConfirmationScreen(
+          plan: demoPlan,
+          coachName: 'Ahmed Khaled',
+          demo: true,
+          onPickDocument: () async => PickedDocument(
+            name: 'instapay-receipt.jpg',
+            extension: 'jpg',
+            bytes: File('assets/images/coach1.jpg').readAsBytesSync(),
+          ),
+        ),
+        physical: const Size(672, 1456),
+        taps: const ['Upload the receipt picture', 'Send for review']);
+  });
+
   testWidgets('checkout', (tester) async {
     await shoot(
         tester,
@@ -625,10 +676,26 @@ void main() {
           coachName: 'Ahmed Khaled',
           plan: MembershipPlan(
             id: 'demo-pro',
+            coachId: 'demo-coach',
             name: 'Pro',
             priceMinor: 129900,
             intervalMonths: 3,
             sessionsPerMonth: 4,
+          ),
+        ),
+        physical: const Size(672, 1456));
+  });
+
+  testWidgets('targets, the coach decision', (tester) async {
+    await shoot(
+        tester,
+        'targets',
+        TargetsScreen(
+          clientName: 'Mahmoud Mohamed',
+          suggestion: TargetCalculator.suggest(
+            weightKg: 78.5,
+            goal: FitnessGoal.buildMuscle,
+            daysPerWeek: 4,
           ),
         ),
         physical: const Size(672, 1456));

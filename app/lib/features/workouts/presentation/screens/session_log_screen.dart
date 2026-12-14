@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/demo_badge.dart';
@@ -104,7 +104,7 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
                         Text(widget.workoutTitle,
                             style: AppTypography.title.copyWith(fontSize: 18)),
                         const SizedBox(height: 2),
-                        Text('Set by coach ${widget.coachName}',
+                        Text(AppLocalizations.of(context).setByCoach(widget.coachName),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
@@ -115,7 +115,7 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
                       ],
                     ),
                   ),
-                  Text('$_doneSets/$_totalSets sets',
+                  Text(AppLocalizations.of(context).setsCount(_doneSets, _totalSets),
                       style: AppTypography.label.copyWith(fontSize: 13, color: AppColors.red)),
                 ],
               ),
@@ -137,8 +137,8 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
                 child: ElevatedButton(
                   onPressed: () {
                     if (widget.logSet == null) {
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                        content: Text('Demo mode: this session was not saved.'),
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                        content: Text(AppLocalizations.of(context).demoSessionNotSaved),
                         backgroundColor: AppColors.surfaceCard,
                       ));
                       return;
@@ -150,7 +150,7 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
                     elevation: 0,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: Text('Finish workout',
+                  child: Text(AppLocalizations.of(context).finishWorkout,
                       style: AppTypography.label.copyWith(fontSize: 14.5, fontWeight: FontWeight.w700)),
                 ),
               ),
@@ -177,7 +177,7 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
     if (!mounted) return;
     result.fold((_) {}, (error) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Could not save set ${entry.setNumber}: ${error.message}'),
+        content: Text('${AppLocalizations.of(context).setSaveFailed} ${entry.setNumber}: ${error.message}'),
         backgroundColor: AppColors.surfaceCard,
       ));
     });
@@ -196,7 +196,7 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
     if (!mounted) return;
     result.fold((_) {}, (error) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Could not save that: ${error.message}'),
+        content: Text('${AppLocalizations.of(context).saveThatFailed} ${error.message}'),
         backgroundColor: AppColors.surfaceCard,
       ));
     });
@@ -253,7 +253,7 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
                     border: Border.all(
                         color: skipped ? AppColors.textSecondary : AppColors.hairline),
                   ),
-                  child: Text('Skip',
+                  child: Text(AppLocalizations.of(context).skip,
                       style: AppTypography.label.copyWith(
                           fontSize: 10.5,
                           color: skipped ? AppColors.textSecondary : AppColors.textDim)),
@@ -269,7 +269,7 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
                 children: [
                   SizedBox(
                     width: 44,
-                    child: Text('Set ${entry.setNumber}',
+                    child: Text(AppLocalizations.of(context).setNumber(entry.setNumber),
                         style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
                   ),
                   Expanded(
@@ -283,7 +283,7 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
                       ),
                       child: Row(
                         children: [
-                          Text('kg', style: AppTypography.subtitle.copyWith(fontSize: 10.5)),
+                          Text(AppLocalizations.of(context).kgUnit, style: AppTypography.subtitle.copyWith(fontSize: 10.5)),
                           const SizedBox(width: 6),
                           Expanded(
                             child: TextFormField(
@@ -295,7 +295,7 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
                               decoration: InputDecoration(
                                 isDense: true,
                                 border: InputBorder.none,
-                                hintText: 'weight',
+                                hintText: AppLocalizations.of(context).weightHint,
                                 hintStyle: AppTypography.subtitle.copyWith(fontSize: 11.5),
                               ),
                             ),

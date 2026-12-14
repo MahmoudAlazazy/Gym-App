@@ -512,7 +512,7 @@ abstract class AppLocalizations {
   /// No description provided for @registrationSuccessful.
   ///
   /// In en, this message translates to:
-  /// **'Registration Successful'**
+  /// **'Registration Successful!'**
   String get registrationSuccessful;
 
   /// No description provided for @underReview.
@@ -718,6 +718,900 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change'**
   String get change;
+
+  /// No description provided for @continueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueLabel;
+
+  /// No description provided for @orWord.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get orWord;
+
+  /// No description provided for @continueWithApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
+  String get continueWithApple;
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @createYourAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Your Account'**
+  String get createYourAccount;
+
+  /// No description provided for @joinCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Join the fitness community and start training today.'**
+  String get joinCommunity;
+
+  /// No description provided for @orContinueWith.
+  ///
+  /// In en, this message translates to:
+  /// **'or continue with'**
+  String get orContinueWith;
+
+  /// No description provided for @google.
+  ///
+  /// In en, this message translates to:
+  /// **'Google'**
+  String get google;
+
+  /// No description provided for @apple.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple'**
+  String get apple;
+
+  /// No description provided for @checkoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'CHECKOUT'**
+  String get checkoutTitle;
+
+  /// No description provided for @whatYouAreBuying.
+  ///
+  /// In en, this message translates to:
+  /// **'WHAT YOU ARE BUYING'**
+  String get whatYouAreBuying;
+
+  /// No description provided for @paymentMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'PAYMENT METHOD'**
+  String get paymentMethod;
+
+  /// No description provided for @cardNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Card payment is not connected yet'**
+  String get cardNotConnected;
+
+  /// No description provided for @fromQuestionnaire.
+  ///
+  /// In en, this message translates to:
+  /// **'FROM THE QUESTIONNAIRE'**
+  String get fromQuestionnaire;
+
+  /// No description provided for @injuriesMedical.
+  ///
+  /// In en, this message translates to:
+  /// **'INJURIES / MEDICAL'**
+  String get injuriesMedical;
+
+  /// No description provided for @currentProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'CURRENT PROGRAM'**
+  String get currentProgram;
+
+  /// No description provided for @noProgramYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No program assigned yet.'**
+  String get noProgramYet;
+
+  /// No description provided for @lastSession.
+  ///
+  /// In en, this message translates to:
+  /// **'LAST SESSION'**
+  String get lastSession;
+
+  /// No description provided for @assignProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign a program'**
+  String get assignProgram;
+
+  /// No description provided for @myClients.
+  ///
+  /// In en, this message translates to:
+  /// **'MY CLIENTS'**
+  String get myClients;
+
+  /// No description provided for @thisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'this week'**
+  String get thisWeek;
+
+  /// No description provided for @years.
+  ///
+  /// In en, this message translates to:
+  /// **'Years'**
+  String get years;
+
+  /// No description provided for @clients.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients'**
+  String get clients;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @plans.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans'**
+  String get plans;
+
+  /// No description provided for @coachesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'COACHES'**
+  String get coachesTitle;
+
+  /// No description provided for @creditsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits & Licences'**
+  String get creditsTitle;
+
+  /// No description provided for @exerciseData.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise data'**
+  String get exerciseData;
+
+  /// No description provided for @noThirdPartyData.
+  ///
+  /// In en, this message translates to:
+  /// **'No third-party exercise data is bundled yet.'**
+  String get noThirdPartyData;
+
+  /// No description provided for @mediaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Media'**
+  String get mediaTitle;
+
+  /// No description provided for @openSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Open source'**
+  String get openSource;
+
+  /// No description provided for @openSourceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Flutter and the packages listed in pubspec.yaml, under their own licences.'**
+  String get openSourceBody;
+
+  /// No description provided for @formCheckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'FORM CHECK'**
+  String get formCheckTitle;
+
+  /// No description provided for @exerciseWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise'**
+  String get exerciseWord;
+
+  /// No description provided for @formCheckExerciseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Barbell bench press'**
+  String get formCheckExerciseHint;
+
+  /// No description provided for @welcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back,'**
+  String get welcomeBack;
+
+  /// No description provided for @messageWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get messageWord;
+
+  /// No description provided for @startWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get startWord;
+
+  /// No description provided for @membershipsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'MEMBERSHIPS'**
+  String get membershipsTitle;
+
+  /// No description provided for @chooseTier.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a tier'**
+  String get chooseTier;
+
+  /// No description provided for @currentMembership.
+  ///
+  /// In en, this message translates to:
+  /// **'CURRENT MEMBERSHIP'**
+  String get currentMembership;
+
+  /// No description provided for @daysQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How many days per week can you work out?'**
+  String get daysQuestion;
+
+  /// No description provided for @goalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Fitness Goal'**
+  String get goalTitle;
+
+  /// No description provided for @goalSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the goal you want to reach.'**
+  String get goalSubtitle;
+
+  /// No description provided for @egWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 70'**
+  String get egWeight;
+
+  /// No description provided for @egHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 175'**
+  String get egHeight;
+
+  /// No description provided for @egAge.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 25'**
+  String get egAge;
+
+  /// No description provided for @injuriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Any Injuries or Preferred Time?'**
+  String get injuriesTitle;
+
+  /// No description provided for @injuriesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Let us know if you have any.'**
+  String get injuriesSubtitle;
+
+  /// No description provided for @injuryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Any injury or medical condition?'**
+  String get injuryLabel;
+
+  /// No description provided for @preferredTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred workout time'**
+  String get preferredTime;
+
+  /// No description provided for @optional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get optional;
+
+  /// No description provided for @pickYour.
+  ///
+  /// In en, this message translates to:
+  /// **'PICK YOUR'**
+  String get pickYour;
+
+  /// No description provided for @coachWord.
+  ///
+  /// In en, this message translates to:
+  /// **'COACH'**
+  String get coachWord;
+
+  /// No description provided for @whereWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Where do you work out?'**
+  String get whereWorkout;
+
+  /// No description provided for @atGym.
+  ///
+  /// In en, this message translates to:
+  /// **'At the Gym'**
+  String get atGym;
+
+  /// No description provided for @atHome.
+  ///
+  /// In en, this message translates to:
+  /// **'At Home'**
+  String get atHome;
+
+  /// No description provided for @yourPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR PLAN'**
+  String get yourPlanTitle;
+
+  /// No description provided for @nextUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Next up'**
+  String get nextUp;
+
+  /// No description provided for @targetsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'TARGETS'**
+  String get targetsTitle;
+
+  /// No description provided for @whySuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'WHY THE APP SUGGESTED THIS'**
+  String get whySuggested;
+
+  /// No description provided for @currentTargetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'THE TARGET HE IS ON'**
+  String get currentTargetTitle;
+
+  /// No description provided for @pickExercises.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick exercises'**
+  String get pickExercises;
+
+  /// No description provided for @searchCatalogue.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the catalogue'**
+  String get searchCatalogue;
+
+  /// No description provided for @nothingMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches those filters.'**
+  String get nothingMatches;
+
+  /// No description provided for @targetMuscle.
+  ///
+  /// In en, this message translates to:
+  /// **'TARGET'**
+  String get targetMuscle;
+
+  /// No description provided for @alsoWorked.
+  ///
+  /// In en, this message translates to:
+  /// **'ALSO WORKED'**
+  String get alsoWorked;
+
+  /// No description provided for @assignToClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign to client'**
+  String get assignToClient;
+
+  /// No description provided for @demoProgramNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo mode: this program was not saved or sent.'**
+  String get demoProgramNotSaved;
+
+  /// No description provided for @pushDayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PUSH DAY'**
+  String get pushDayTitle;
+
+  /// No description provided for @startWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Start workout'**
+  String get startWorkout;
+
+  /// No description provided for @demoSessionNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo mode: this session was not saved.'**
+  String get demoSessionNotSaved;
+
+  /// No description provided for @finishWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish workout'**
+  String get finishWorkout;
+
+  /// No description provided for @kgUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'kg'**
+  String get kgUnit;
+
+  /// No description provided for @weightHint.
+  ///
+  /// In en, this message translates to:
+  /// **'weight'**
+  String get weightHint;
+
+  /// No description provided for @newWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'New workout'**
+  String get newWorkout;
+
+  /// No description provided for @workoutNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout name'**
+  String get workoutNameHint;
+
+  /// No description provided for @noExercisesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No exercises yet. Add the first one.'**
+  String get noExercisesYet;
+
+  /// No description provided for @addExercises.
+  ///
+  /// In en, this message translates to:
+  /// **'Add exercises'**
+  String get addExercises;
+
+  /// No description provided for @workoutPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WORKOUT PLAN'**
+  String get workoutPlanTitle;
+
+  /// No description provided for @pushDayTwoLines.
+  ///
+  /// In en, this message translates to:
+  /// **'PUSH\nDAY'**
+  String get pushDayTwoLines;
+
+  /// No description provided for @focusWord.
+  ///
+  /// In en, this message translates to:
+  /// **'FOCUS'**
+  String get focusWord;
+
+  /// No description provided for @focusChestShouldersTriceps.
+  ///
+  /// In en, this message translates to:
+  /// **'CHEST, SHOULDERS\nTRICEPS'**
+  String get focusChestShouldersTriceps;
+
+  /// No description provided for @viewPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'VIEW PLAN'**
+  String get viewPlan;
+
+  /// No description provided for @caloriesBurned.
+  ///
+  /// In en, this message translates to:
+  /// **'CALORIES BURNED'**
+  String get caloriesBurned;
+
+  /// No description provided for @kcalUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'KCAL'**
+  String get kcalUnit;
+
+  /// No description provided for @assignToClientSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign to a client'**
+  String get assignToClientSheet;
+
+  /// No description provided for @clientWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Client'**
+  String get clientWord;
+
+  /// No description provided for @startDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get startDate;
+
+  /// No description provided for @noteToClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Note to the client (optional)'**
+  String get noteToClient;
+
+  /// No description provided for @noteToClientHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything he should know before day one'**
+  String get noteToClientHint;
+
+  /// No description provided for @sendProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'Send program'**
+  String get sendProgram;
+
+  /// No description provided for @loadingMuscleMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading muscle map'**
+  String get loadingMuscleMap;
+
+  /// No description provided for @pickWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a workout'**
+  String get pickWorkout;
+
+  /// No description provided for @restDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest day'**
+  String get restDay;
+
+  /// No description provided for @withCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'With {name}'**
+  String withCoach(String name);
+
+  /// No description provided for @renewsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Renews {date}'**
+  String renewsOn(String date);
+
+  /// No description provided for @coachLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach: {name}'**
+  String coachLine(String name);
+
+  /// No description provided for @weekOfProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {week} of {total}'**
+  String weekOfProgram(int week, Object total);
+
+  /// No description provided for @weekShort.
+  ///
+  /// In en, this message translates to:
+  /// **'wk {week}/{total}'**
+  String weekShort(int week, Object total);
+
+  /// No description provided for @sentToCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to your coach: {exercise}'**
+  String sentToCoach(String exercise);
+
+  /// No description provided for @kcalValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} kcal'**
+  String kcalValue(String value);
+
+  /// No description provided for @pickedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} picked'**
+  String pickedCount(int count);
+
+  /// No description provided for @addToWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {count} to workout'**
+  String addToWorkout(int count);
+
+  /// No description provided for @catalogueError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the catalogue.'**
+  String get catalogueError;
+
+  /// No description provided for @workoutsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your workouts.'**
+  String get workoutsError;
+
+  /// No description provided for @weekNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {n}'**
+  String weekNumber(int n);
+
+  /// No description provided for @programSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the program:'**
+  String get programSaveFailed;
+
+  /// No description provided for @setByCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'Set by coach {name}'**
+  String setByCoach(String name);
+
+  /// No description provided for @setsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{total} sets'**
+  String setsCount(int done, int total);
+
+  /// No description provided for @setSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save set'**
+  String get setSaveFailed;
+
+  /// No description provided for @saveThatFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save that:'**
+  String get saveThatFailed;
+
+  /// No description provided for @setNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {number}'**
+  String setNumber(int number);
+
+  /// No description provided for @exerciseCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} exercises'**
+  String exerciseCount(int count);
+
+  /// No description provided for @nextCaps.
+  ///
+  /// In en, this message translates to:
+  /// **'NEXT'**
+  String get nextCaps;
+
+  /// No description provided for @confirmMembershipTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'CONFIRM MEMBERSHIP'**
+  String get confirmMembershipTitle;
+
+  /// No description provided for @amountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'AMOUNT'**
+  String get amountLabel;
+
+  /// No description provided for @periodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PERIOD'**
+  String get periodLabel;
+
+  /// No description provided for @periodMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Every month'**
+  String get periodMonthly;
+
+  /// No description provided for @periodMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} months'**
+  String periodMonths(int n);
+
+  /// No description provided for @whatHappensNext.
+  ///
+  /// In en, this message translates to:
+  /// **'WHAT HAPPENS NEXT'**
+  String get whatHappensNext;
+
+  /// No description provided for @nextStepTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer the amount to your coach, then keep the receipt.'**
+  String get nextStepTransfer;
+
+  /// No description provided for @nextStepUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a picture of the receipt here.'**
+  String get nextStepUpload;
+
+  /// No description provided for @nextStepReview.
+  ///
+  /// In en, this message translates to:
+  /// **'An admin reviews it. The membership becomes active after approval.'**
+  String get nextStepReview;
+
+  /// No description provided for @receiptSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'THE RECEIPT'**
+  String get receiptSectionTitle;
+
+  /// No description provided for @uploadReceiptLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload the receipt picture'**
+  String get uploadReceiptLabel;
+
+  /// No description provided for @readingReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the picture...'**
+  String get readingReceipt;
+
+  /// No description provided for @receiptAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt attached'**
+  String get receiptAttached;
+
+  /// No description provided for @receiptReadyToSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to send for review'**
+  String get receiptReadyToSend;
+
+  /// No description provided for @changeReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get changeReceipt;
+
+  /// No description provided for @sendForReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Send for review'**
+  String get sendForReview;
+
+  /// No description provided for @sendingRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending...'**
+  String get sendingRequest;
+
+  /// No description provided for @receiptRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the receipt picture first.'**
+  String get receiptRequired;
+
+  /// No description provided for @submitFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the request.'**
+  String get submitFailed;
+
+  /// No description provided for @waitingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WAITING FOR REVIEW'**
+  String get waitingTitle;
+
+  /// No description provided for @waitingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your receipt is with the admin. The membership becomes active once it is approved.'**
+  String get waitingBody;
+
+  /// No description provided for @demoReceiptNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo: nothing was uploaded and nothing was saved.'**
+  String get demoReceiptNote;
+
+  /// No description provided for @pendingMembership.
+  ///
+  /// In en, this message translates to:
+  /// **'PENDING REVIEW'**
+  String get pendingMembership;
+
+  /// No description provided for @pendingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the admin to review your receipt.'**
+  String get pendingBody;
+
+  /// No description provided for @choosePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose {name}'**
+  String choosePlan(String name);
+
+  /// No description provided for @yourCurrentTier.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current tier'**
+  String get yourCurrentTier;
+
+  /// No description provided for @noTiersCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has not published a tier yet.'**
+  String noTiersCoach(String name);
+
+  /// No description provided for @noTiersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No tiers yet. Memberships come from your coach, so this fills in once you have one.'**
+  String get noTiersYet;
+
+  /// No description provided for @perMonthShort.
+  ///
+  /// In en, this message translates to:
+  /// **' / mo'**
+  String get perMonthShort;
+
+  /// No description provided for @perMonthLong.
+  ///
+  /// In en, this message translates to:
+  /// **' / month'**
+  String get perMonthLong;
+
+  /// No description provided for @perMonthsShort.
+  ///
+  /// In en, this message translates to:
+  /// **' / {n} mo'**
+  String perMonthsShort(int n);
+
+  /// No description provided for @perMonths.
+  ///
+  /// In en, this message translates to:
+  /// **' / {n} months'**
+  String perMonths(int n);
+
+  /// No description provided for @savingWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get savingWorkout;
+
+  /// No description provided for @saveWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Save workout'**
+  String get saveWorkout;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

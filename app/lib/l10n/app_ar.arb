@@ -110,5 +110,290 @@
   "saveFailed": "مقدرناش نحفظ الطلب.",
   "receiptReady": "جاهز للإرسال مع الطلب",
   "uploadingDocument": "بيترفع...",
-  "change": "تغيير"
+  "change": "تغيير",
+  "continueLabel": "كمّل",
+  "orWord": "أو",
+  "continueWithApple": "كمّل بآبل",
+  "continueWithGoogle": "كمّل بجوجل",
+  "createYourAccount": "اعمل حسابك",
+  "joinCommunity": "انضم للمجتمع الرياضي وابدأ تمرينك النهارده.",
+  "orContinueWith": "أو كمّل بـ",
+  "google": "جوجل",
+  "apple": "آبل",
+  "checkoutTitle": "الدفع",
+  "whatYouAreBuying": "بتشتري إيه",
+  "paymentMethod": "طريقة الدفع",
+  "cardNotConnected": "الدفع بالكارت لسه مش متوصل",
+  "fromQuestionnaire": "من الاستبيان",
+  "injuriesMedical": "إصابات / حالة طبية",
+  "currentProgram": "البرنامج الحالي",
+  "noProgramYet": "مفيش برنامج متحدد لسه.",
+  "lastSession": "آخر تمرينة",
+  "assignProgram": "حدد برنامج",
+  "myClients": "عملائي",
+  "thisWeek": "الأسبوع ده",
+  "years": "سنين",
+  "clients": "عميل",
+  "about": "عنه",
+  "plans": "الخطط",
+  "coachesTitle": "المدربين",
+  "creditsTitle": "الحقوق والتراخيص",
+  "exerciseData": "بيانات التمارين",
+  "noThirdPartyData": "مفيش بيانات تمارين من طرف تالت متضمنة لحد دلوقتي.",
+  "mediaTitle": "الوسائط",
+  "openSource": "مفتوح المصدر",
+  "openSourceBody": "فلاتر والحزم المكتوبة في pubspec.yaml، كل واحدة بترخيصها.",
+  "formCheckTitle": "مراجعة الأداء",
+  "exerciseWord": "التمرين",
+  "formCheckExerciseHint": "بنش برس بالبار",
+  "welcomeBack": "أهلاً بيك،",
+  "messageWord": "رسالة",
+  "startWord": "ابدأ",
+  "membershipsTitle": "العضويات",
+  "chooseTier": "اختار الباقة",
+  "currentMembership": "العضوية الحالية",
+  "daysQuestion": "هتتمرن كام يوم في الأسبوع؟",
+  "goalTitle": "هدفك الرياضي",
+  "goalSubtitle": "اختار الهدف اللي عايز توصله.",
+  "egWeight": "مثال: 70",
+  "egHeight": "مثال: 175",
+  "egAge": "مثال: 25",
+  "injuriesTitle": "عندك إصابة ولا وقت مفضل؟",
+  "injuriesSubtitle": "قولنا لو عندك حاجة.",
+  "injuryLabel": "عندك إصابة أو حالة طبية؟",
+  "preferredTime": "وقت التمرين المفضل",
+  "optional": "اختياري",
+  "pickYour": "اختار",
+  "coachWord": "المدرب",
+  "whereWorkout": "بتتمرن فين؟",
+  "atGym": "في الجيم",
+  "atHome": "في البيت",
+  "yourPlanTitle": "خطتي",
+  "nextUp": "اللي بعده",
+  "targetsTitle": "الأهداف",
+  "whySuggested": "التطبيق اقترح كده ليه",
+  "currentTargetTitle": "الهدف اللي هو عليه",
+  "pickExercises": "اختار تمارين",
+  "searchCatalogue": "ابحث في الكتالوج",
+  "nothingMatches": "مفيش حاجة مطابقة للفلاتر دي.",
+  "targetMuscle": "المستهدف",
+  "alsoWorked": "بيشتغل كمان",
+  "assignToClient": "حددها لعميل",
+  "demoProgramNotSaved": "وضع تجريبي: البرنامج ما اتحفظش ولا اتبعت.",
+  "pushDayTitle": "يوم البوش",
+  "startWorkout": "ابدأ التمرينة",
+  "demoSessionNotSaved": "وضع تجريبي: التمرينة ما اتحفظتش.",
+  "finishWorkout": "خلّص التمرينة",
+  "kgUnit": "كجم",
+  "weightHint": "الوزن",
+  "newWorkout": "تمرينة جديدة",
+  "workoutNameHint": "اسم التمرينة",
+  "noExercisesYet": "مفيش تمارين لسه. ضيف أول واحد.",
+  "addExercises": "ضيف تمارين",
+  "workoutPlanTitle": "خطة التمرين",
+  "pushDayTwoLines": "بوش\nيوم",
+  "focusWord": "التركيز",
+  "focusChestShouldersTriceps": "صدر، كتف\nتراي",
+  "viewPlan": "شوف الخطة",
+  "caloriesBurned": "السعرات المحروقة",
+  "kcalUnit": "كالوري",
+  "assignToClientSheet": "حددها لعميل",
+  "clientWord": "العميل",
+  "startDate": "تاريخ البداية",
+  "noteToClient": "رسالة للعميل (اختياري)",
+  "noteToClientHint": "أي حاجة لازم يعرفها قبل أول يوم",
+  "sendProgram": "ابعت البرنامج",
+  "loadingMuscleMap": "بيحمّل خريطة العضلات",
+  "pickWorkout": "اختار تمرينة",
+  "restDay": "يوم راحة",
+  "withCoach": "مع {name}",
+  "@withCoach": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "renewsOn": "بتتجدد {date}",
+  "@renewsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "coachLine": "المدرب: {name}",
+  "@coachLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "weekOfProgram": "أسبوع {week} من {total}",
+  "@weekOfProgram": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      }
+    }
+  },
+  "weekShort": "أسبوع {week}/{total}",
+  "@weekShort": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      }
+    }
+  },
+  "sentToCoach": "اتبعتت للمدرب: {exercise}",
+  "@sentToCoach": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      }
+    }
+  },
+  "kcalValue": "{value} كالوري",
+  "@kcalValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "pickedCount": "{count} مختار",
+  "@pickedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addToWorkout": "ضيف {count} للتمرينة",
+  "@addToWorkout": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogueError": "مقدرناش نحمّل الكتالوج.",
+  "workoutsError": "مقدرناش نحمّل تمارينك.",
+  "weekNumber": "أسبوع {n}",
+  "@weekNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "programSaveFailed": "مقدرناش نحفظ البرنامج:",
+  "setByCoach": "من المدرب {name}",
+  "@setByCoach": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "setsCount": "{done}/{total} سِت",
+  "@setsCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "setSaveFailed": "مقدرناش نحفظ السِت",
+  "saveThatFailed": "مقدرناش نحفظ ده:",
+  "setNumber": "سِت {number}",
+  "@setNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "exerciseCount": "{count} تمرين",
+  "@exerciseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nextCaps": "الخطوة التالية",
+  "confirmMembershipTitle": "تأكيد العضوية",
+  "amountLabel": "المبلغ",
+  "periodLabel": "المدة",
+  "periodMonthly": "كل شهر",
+  "periodMonths": "{n} شهر",
+  "@periodMonths": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "whatHappensNext": "بيحصل إيه بعد كده",
+  "nextStepTransfer": "حوّل المبلغ للمدرب واحتفظ بالإيصال.",
+  "nextStepUpload": "ارفع صورة الإيصال هنا.",
+  "nextStepReview": "الأدمن يراجعه. العضوية بتبقى فعّالة بعد الموافقة.",
+  "receiptSectionTitle": "الإيصال",
+  "uploadReceiptLabel": "ارفع صورة الإيصال",
+  "readingReceipt": "بيقرأ الصورة...",
+  "receiptAttached": "الإيصال مرفوع",
+  "receiptReadyToSend": "جاهز للإرسال للمراجعة",
+  "changeReceipt": "غيّر",
+  "sendForReview": "ابعت للمراجعة",
+  "sendingRequest": "بيتبعت...",
+  "receiptRequired": "اختار صورة الإيصال الأول.",
+  "submitFailed": "مقدرناش نبعت الطلب.",
+  "waitingTitle": "مستني المراجعة",
+  "waitingBody": "الإيصال وصل للأدمن. العضوية بتبقى فعّالة بعد الموافقة.",
+  "demoReceiptNote": "تجريبي: مفيش حاجة اترفعت ولا اتحفظت.",
+  "pendingMembership": "تحت المراجعة",
+  "pendingBody": "مستني الأدمن يراجع الإيصال.",
+  "choosePlan": "اختار {name}",
+  "@choosePlan": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yourCurrentTier": "الباقة الحالية",
+  "noTiersCoach": "{name} لسه ما نزّلش باقة.",
+  "@noTiersCoach": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noTiersYet": "مفيش باقات لسه. العضويات بتيجي من المدرب، فدي هتظهر لما يبقى عندك مدرب.",
+  "perMonthShort": " / شهر",
+  "perMonthLong": " / شهر",
+  "perMonthsShort": " / {n} شهر",
+  "@perMonthsShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "perMonths": " / {n} شهر",
+  "@perMonths": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "savingWorkout": "بيتحفظ...",
+  "saveWorkout": "احفظ التمرينة"
 }

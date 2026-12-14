@@ -172,7 +172,7 @@ class MealLogScreen extends StatelessWidget {
               Text(_slotName(t, slot), style: AppTypography.title.copyWith(fontSize: 15)),
               const SizedBox(width: 8),
               if (kcal > 0)
-                Text('${kcal.round()} kcal',
+                Text(AppLocalizations.of(context).kcalValue('${kcal.round()}'),
                     style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.textDim)),
               const Spacer(),
               if (photoCount > 0)

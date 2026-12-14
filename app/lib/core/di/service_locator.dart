@@ -49,6 +49,10 @@ import '../../features/plan/data/datasources/week_plan_remote_data_source.dart';
 import '../../features/plan/data/repositories/week_plan_repository_impl.dart';
 import '../../features/plan/domain/repositories/week_plan_repository.dart';
 import '../../features/plan/domain/usecases/load_week_plan.dart';
+import '../../features/targets/data/datasources/targets_remote_data_source.dart';
+import '../../features/targets/data/repositories/targets_repository_impl.dart';
+import '../../features/targets/domain/repositories/targets_repository.dart';
+import '../../features/targets/domain/usecases/target_usecases.dart';
 import '../../features/workouts/data/datasources/exercise_remote_data_source.dart';
 import '../../features/workouts/data/datasources/workout_remote_data_source.dart';
 import '../../features/workouts/data/repositories/exercise_repository_impl.dart';
@@ -79,6 +83,7 @@ abstract final class ServiceLocator {
   static AttributionRepository? _attributionRepository;
   static MembershipRepository? _membershipRepository;
   static FormCheckRepository? _formCheckRepository;
+  static TargetsRepository? _targetsRepository;
 
   /// Call once from main() after Supabase.initialize.
   static void init() {
@@ -107,6 +112,7 @@ abstract final class ServiceLocator {
         MembershipRepositoryImpl(MembershipRemoteDataSource(client));
     _formCheckRepository =
         FormCheckRepositoryImpl(FormCheckRemoteDataSource(client));
+    _targetsRepository = TargetsRepositoryImpl(TargetsRemoteDataSource(client));
   }
 
   static CatalogueRepository? get catalogueRepository => _catalogueRepository;
@@ -198,6 +204,21 @@ abstract final class ServiceLocator {
     return repo == null ? null : LoadMyClients(repo);
   }
 
+  static LoadCurrentTarget? get loadCurrentTarget {
+    final repo = _targetsRepository;
+    return repo == null ? null : LoadCurrentTarget(repo);
+  }
+
+  static SuggestTargets? get suggestTargets {
+    final repo = _targetsRepository;
+    return repo == null ? null : SuggestTargets(repo);
+  }
+
+  static ApproveTargets? get approveTargets {
+    final repo = _targetsRepository;
+    return repo == null ? null : ApproveTargets(repo);
+  }
+
   static SendFormCheckClip? get sendFormCheckClip {
     final repo = _formCheckRepository;
     return repo == null ? null : SendFormCheckClip(repo);
@@ -206,6 +227,16 @@ abstract final class ServiceLocator {
   static LoadMembershipOffers? get loadMembershipOffers {
     final repo = _membershipRepository;
     return repo == null ? null : LoadMembershipOffers(repo);
+  }
+
+  static SubmitMembershipRequest? get submitMembershipRequest {
+    final repo = _membershipRepository;
+    return repo == null ? null : SubmitMembershipRequest(repo);
+  }
+
+  static UploadMembershipReceipt? get uploadMembershipReceipt {
+    final repo = _membershipRepository;
+    return repo == null ? null : UploadMembershipReceipt(repo);
   }
 
   static LoadAttributions? get loadAttributions {

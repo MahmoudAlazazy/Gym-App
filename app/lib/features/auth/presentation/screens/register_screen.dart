@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../onboarding/presentation/widgets/questionnaire_scaffold.dart';
@@ -12,8 +12,8 @@ class RegisterScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return QuestionnaireScaffold(
       step: 1,
-      title: 'Create Your Account',
-      subtitle: 'Join the fitness community and start training today.',
+      title: AppLocalizations.of(context).createYourAccount,
+      subtitle: AppLocalizations.of(context).joinCommunity,
       actionLabel: 'Next',
       showArrow: false,
       footer: Column(
@@ -23,7 +23,7 @@ class RegisterScreen extends StatelessWidget {
               const Expanded(child: Divider(color: AppColors.hairline)),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text('or continue with',
+                child: Text(AppLocalizations.of(context).orContinueWith,
                     style: AppTypography.subtitle.copyWith(fontSize: 12)),
               ),
               const Expanded(child: Divider(color: AppColors.hairline)),
@@ -34,15 +34,15 @@ class RegisterScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: _SocialButton(
-                  label: 'Google',
+                  label: AppLocalizations.of(context).google,
                   child: Image.asset('assets/images/google_g.png', width: 18, height: 18),
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: _SocialButton(
-                  label: 'Apple',
-                  child: Icon(Icons.apple, size: 20, color: Colors.white),
+                  label: AppLocalizations.of(context).apple,
+                  child: const Icon(Icons.apple, size: 20, color: Colors.white),
                 ),
               ),
             ],

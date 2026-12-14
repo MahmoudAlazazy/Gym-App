@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/app_chip.dart';
@@ -112,13 +112,13 @@ class _CoachesScreenState extends State<CoachesScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 52),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('COACHES', style: AppTypography.screenTitle),
-                  Icon(Icons.search, size: 23, color: Colors.white),
+                  Text(AppLocalizations.of(context).coachesTitle, style: AppTypography.screenTitle),
+                  const Icon(Icons.search, size: 23, color: Colors.white),
                 ],
               ),
             ),

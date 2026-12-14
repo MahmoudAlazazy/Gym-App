@@ -76,7 +76,7 @@
   "uploadDocument": "Upload the receipt photo",
   "documentAttached": "Receipt attached",
   "submitApplication": "Submit for review",
-  "registrationSuccessful": "Registration Successful",
+  "registrationSuccessful": "Registration Successful!",
   "underReview": "Your application is under review. You can use the app now, but you cannot take clients until it is approved.",
   "goToDashboard": "Go to Dashboard",
   "pendingBadge": "Application under review",
@@ -110,5 +110,290 @@
   "saveFailed": "Could not save your application.",
   "uploadingDocument": "Uploading...",
   "receiptReady": "Ready to send with your application",
-  "change": "Change"
+  "change": "Change",
+  "continueLabel": "Continue",
+  "orWord": "or",
+  "continueWithApple": "Continue with Apple",
+  "continueWithGoogle": "Continue with Google",
+  "createYourAccount": "Create Your Account",
+  "joinCommunity": "Join the fitness community and start training today.",
+  "orContinueWith": "or continue with",
+  "google": "Google",
+  "apple": "Apple",
+  "checkoutTitle": "CHECKOUT",
+  "whatYouAreBuying": "WHAT YOU ARE BUYING",
+  "paymentMethod": "PAYMENT METHOD",
+  "cardNotConnected": "Card payment is not connected yet",
+  "fromQuestionnaire": "FROM THE QUESTIONNAIRE",
+  "injuriesMedical": "INJURIES / MEDICAL",
+  "currentProgram": "CURRENT PROGRAM",
+  "noProgramYet": "No program assigned yet.",
+  "lastSession": "LAST SESSION",
+  "assignProgram": "Assign a program",
+  "myClients": "MY CLIENTS",
+  "thisWeek": "this week",
+  "years": "Years",
+  "clients": "Clients",
+  "about": "About",
+  "plans": "Plans",
+  "coachesTitle": "COACHES",
+  "creditsTitle": "Credits & Licences",
+  "exerciseData": "Exercise data",
+  "noThirdPartyData": "No third-party exercise data is bundled yet.",
+  "mediaTitle": "Media",
+  "openSource": "Open source",
+  "openSourceBody": "Flutter and the packages listed in pubspec.yaml, under their own licences.",
+  "formCheckTitle": "FORM CHECK",
+  "exerciseWord": "Exercise",
+  "formCheckExerciseHint": "Barbell bench press",
+  "welcomeBack": "Welcome back,",
+  "messageWord": "Message",
+  "startWord": "Start",
+  "membershipsTitle": "MEMBERSHIPS",
+  "chooseTier": "Choose a tier",
+  "currentMembership": "CURRENT MEMBERSHIP",
+  "daysQuestion": "How many days per week can you work out?",
+  "goalTitle": "Your Fitness Goal",
+  "goalSubtitle": "Select the goal you want to reach.",
+  "egWeight": "e.g. 70",
+  "egHeight": "e.g. 175",
+  "egAge": "e.g. 25",
+  "injuriesTitle": "Any Injuries or Preferred Time?",
+  "injuriesSubtitle": "Let us know if you have any.",
+  "injuryLabel": "Any injury or medical condition?",
+  "preferredTime": "Preferred workout time",
+  "optional": "Optional",
+  "pickYour": "PICK YOUR",
+  "coachWord": "COACH",
+  "whereWorkout": "Where do you work out?",
+  "atGym": "At the Gym",
+  "atHome": "At Home",
+  "yourPlanTitle": "YOUR PLAN",
+  "nextUp": "Next up",
+  "targetsTitle": "TARGETS",
+  "whySuggested": "WHY THE APP SUGGESTED THIS",
+  "currentTargetTitle": "THE TARGET HE IS ON",
+  "pickExercises": "Pick exercises",
+  "searchCatalogue": "Search the catalogue",
+  "nothingMatches": "Nothing matches those filters.",
+  "targetMuscle": "TARGET",
+  "alsoWorked": "ALSO WORKED",
+  "assignToClient": "Assign to client",
+  "demoProgramNotSaved": "Demo mode: this program was not saved or sent.",
+  "pushDayTitle": "PUSH DAY",
+  "startWorkout": "Start workout",
+  "demoSessionNotSaved": "Demo mode: this session was not saved.",
+  "finishWorkout": "Finish workout",
+  "kgUnit": "kg",
+  "weightHint": "weight",
+  "newWorkout": "New workout",
+  "workoutNameHint": "Workout name",
+  "noExercisesYet": "No exercises yet. Add the first one.",
+  "addExercises": "Add exercises",
+  "workoutPlanTitle": "WORKOUT PLAN",
+  "pushDayTwoLines": "PUSH\nDAY",
+  "focusWord": "FOCUS",
+  "focusChestShouldersTriceps": "CHEST, SHOULDERS\nTRICEPS",
+  "viewPlan": "VIEW PLAN",
+  "caloriesBurned": "CALORIES BURNED",
+  "kcalUnit": "KCAL",
+  "assignToClientSheet": "Assign to a client",
+  "clientWord": "Client",
+  "startDate": "Start date",
+  "noteToClient": "Note to the client (optional)",
+  "noteToClientHint": "Anything he should know before day one",
+  "sendProgram": "Send program",
+  "loadingMuscleMap": "Loading muscle map",
+  "pickWorkout": "Pick a workout",
+  "restDay": "Rest day",
+  "withCoach": "With {name}",
+  "@withCoach": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "renewsOn": "Renews {date}",
+  "@renewsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "coachLine": "Coach: {name}",
+  "@coachLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "weekOfProgram": "Week {week} of {total}",
+  "@weekOfProgram": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      }
+    }
+  },
+  "weekShort": "wk {week}/{total}",
+  "@weekShort": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      }
+    }
+  },
+  "sentToCoach": "Sent to your coach: {exercise}",
+  "@sentToCoach": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      }
+    }
+  },
+  "kcalValue": "{value} kcal",
+  "@kcalValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "pickedCount": "{count} picked",
+  "@pickedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addToWorkout": "Add {count} to workout",
+  "@addToWorkout": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogueError": "Could not load the catalogue.",
+  "workoutsError": "Could not load your workouts.",
+  "weekNumber": "Week {n}",
+  "@weekNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "programSaveFailed": "Could not save the program:",
+  "setByCoach": "Set by coach {name}",
+  "@setByCoach": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "setsCount": "{done}/{total} sets",
+  "@setsCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "setSaveFailed": "Could not save set",
+  "saveThatFailed": "Could not save that:",
+  "setNumber": "Set {number}",
+  "@setNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "exerciseCount": "{count} exercises",
+  "@exerciseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nextCaps": "NEXT",
+  "confirmMembershipTitle": "CONFIRM MEMBERSHIP",
+  "amountLabel": "AMOUNT",
+  "periodLabel": "PERIOD",
+  "periodMonthly": "Every month",
+  "periodMonths": "{n} months",
+  "@periodMonths": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "whatHappensNext": "WHAT HAPPENS NEXT",
+  "nextStepTransfer": "Transfer the amount to your coach, then keep the receipt.",
+  "nextStepUpload": "Upload a picture of the receipt here.",
+  "nextStepReview": "An admin reviews it. The membership becomes active after approval.",
+  "receiptSectionTitle": "THE RECEIPT",
+  "uploadReceiptLabel": "Upload the receipt picture",
+  "readingReceipt": "Reading the picture...",
+  "receiptAttached": "Receipt attached",
+  "receiptReadyToSend": "Ready to send for review",
+  "changeReceipt": "Replace",
+  "sendForReview": "Send for review",
+  "sendingRequest": "Sending...",
+  "receiptRequired": "Pick the receipt picture first.",
+  "submitFailed": "Could not send the request.",
+  "waitingTitle": "WAITING FOR REVIEW",
+  "waitingBody": "Your receipt is with the admin. The membership becomes active once it is approved.",
+  "demoReceiptNote": "Demo: nothing was uploaded and nothing was saved.",
+  "pendingMembership": "PENDING REVIEW",
+  "pendingBody": "Waiting for the admin to review your receipt.",
+  "choosePlan": "Choose {name}",
+  "@choosePlan": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yourCurrentTier": "Your current tier",
+  "noTiersCoach": "{name} has not published a tier yet.",
+  "@noTiersCoach": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noTiersYet": "No tiers yet. Memberships come from your coach, so this fills in once you have one.",
+  "perMonthShort": " / mo",
+  "perMonthLong": " / month",
+  "perMonthsShort": " / {n} mo",
+  "@perMonthsShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "perMonths": " / {n} months",
+  "@perMonths": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "savingWorkout": "Saving...",
+  "saveWorkout": "Save workout"
 }

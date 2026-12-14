@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 
@@ -54,9 +54,9 @@ class _AssignProgramSheetState extends State<AssignProgramSheet> {
             ),
           ),
           const SizedBox(height: 16),
-          Text('Assign to a client', style: AppTypography.title.copyWith(fontSize: 18)),
+          Text(AppLocalizations.of(context).assignToClientSheet, style: AppTypography.title.copyWith(fontSize: 18)),
           const SizedBox(height: 14),
-          Text('Client', style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
+          Text(AppLocalizations.of(context).clientWord, style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
           const SizedBox(height: 6),
           Container(
             decoration: BoxDecoration(
@@ -101,7 +101,7 @@ class _AssignProgramSheetState extends State<AssignProgramSheet> {
             ),
           ),
           const SizedBox(height: 14),
-          Text('Start date', style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
+          Text(AppLocalizations.of(context).startDate, style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
           const SizedBox(height: 6),
           GestureDetector(
             onTap: () async {
@@ -133,7 +133,7 @@ class _AssignProgramSheetState extends State<AssignProgramSheet> {
             ),
           ),
           const SizedBox(height: 14),
-          Text('Note to the client (optional)',
+          Text(AppLocalizations.of(context).noteToClient,
               style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
           const SizedBox(height: 6),
           Container(
@@ -149,7 +149,7 @@ class _AssignProgramSheetState extends State<AssignProgramSheet> {
               style: AppTypography.label.copyWith(fontSize: 13.5),
               decoration: InputDecoration(
                 border: InputBorder.none,
-                hintText: 'Anything he should know before day one',
+                hintText: AppLocalizations.of(context).noteToClientHint,
                 hintStyle: AppTypography.subtitle.copyWith(fontSize: 12.5),
               ),
             ),
@@ -168,7 +168,7 @@ class _AssignProgramSheetState extends State<AssignProgramSheet> {
                 elevation: 0,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
-              child: Text('Send program',
+              child: Text(AppLocalizations.of(context).sendProgram,
                   style: AppTypography.label.copyWith(fontSize: 14.5, fontWeight: FontWeight.w700)),
             ),
           ),

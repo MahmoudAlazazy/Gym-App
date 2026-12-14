@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../widgets/questionnaire_scaffold.dart';
 
 /// "How many days per week can you work out?" — his reference, step 3.
@@ -19,7 +19,7 @@ class _DaysScreenState extends State<DaysScreen> {
   Widget build(BuildContext context) {
     return QuestionnaireScaffold(
       step: 3,
-      title: 'How many days per week can you work out?',
+      title: AppLocalizations.of(context).daysQuestion,
       actionLabel: 'Next',
       child: Column(
         children: [

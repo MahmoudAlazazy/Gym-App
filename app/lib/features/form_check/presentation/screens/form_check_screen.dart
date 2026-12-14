@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/services/document_picker.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -116,7 +116,7 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                     child: const Icon(Icons.arrow_back, size: 22, color: Colors.white),
                   ),
                   const SizedBox(width: 12),
-                  Text('FORM CHECK',
+                  Text(AppLocalizations.of(context).formCheckTitle,
                       style: AppTypography.screenTitle.copyWith(fontSize: 26, height: 0.95)),
                   const Spacer(),
                   if (_isDemo) const DemoBadge(),
@@ -131,7 +131,7 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                   children: [
                     _framingGuide(clip),
                     const SizedBox(height: 14),
-                    Text('Exercise',
+                    Text(AppLocalizations.of(context).exerciseWord,
                         style: AppTypography.label.copyWith(fontSize: 12, color: AppColors.textMuted)),
                     const SizedBox(height: 6),
                     Container(
@@ -149,7 +149,7 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                         decoration: InputDecoration(
                           isDense: true,
                           border: InputBorder.none,
-                          hintText: 'Barbell bench press',
+                          hintText: AppLocalizations.of(context).formCheckExerciseHint,
                           hintStyle: AppTypography.subtitle.copyWith(fontSize: 13),
                         ),
                       ),
@@ -163,7 +163,7 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                     ),
                     if (_sent != null) ...[
                       const SizedBox(height: 10),
-                      Text('Sent to your coach: ${_sent!.exerciseName}',
+                      Text(AppLocalizations.of(context).sentToCoach(_sent!.exerciseName),
                           style: AppTypography.subtitle
                               .copyWith(fontSize: 12.5, color: AppColors.green)),
                     ],
