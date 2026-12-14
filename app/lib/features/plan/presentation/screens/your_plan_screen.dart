@@ -298,11 +298,8 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                   style: AppTypography.label.copyWith(fontSize: 11, fontWeight: FontWeight.w700)),
             ),
           ),
-          const Positioned(
-            right: 16,
-            top: 44,
-            child: Icon(Icons.check_circle_rounded, size: 30, color: AppColors.greenBright),
-          ),
+          // No tick here: this is the next session, and it is not done yet.
+          // The tick belongs on the finished cards further down.
         ],
       ),
     );

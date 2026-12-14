@@ -15,7 +15,10 @@ class BackChevron extends StatelessWidget {
   Widget build(BuildContext context) {
     // Inside a root tab there is nothing to go back to: the tab is a sibling of
     // the others, not a pushed page, so the arrow would pop the whole shell.
-    if (RootTabScope.of(context) && onTap == null) {
+    // Inside a root tab there is nothing behind it to go back to, whatever
+    // onTap the screen passed: the tab is a sibling of the others, and an arrow
+    // there would pop the whole shell.
+    if (RootTabScope.of(context)) {
       return const SizedBox(width: 34, height: 34);
     }
     return GestureDetector(
