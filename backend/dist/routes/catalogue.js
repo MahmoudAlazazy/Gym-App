@@ -4,6 +4,21 @@ const zod_1 = require("zod");
 const db_1 = require("../db");
 const util_1 = require("../util");
 const http_1 = require("../http");
+const domain_1 = require("../domain");
+/**
+ * Whose private meal library the caller may read.
+ *
+ * A coach sees his own; a client sees his coach's. Nobody else: the meal id is
+ * not a capability, and a coach's library is his working material, not public
+ * catalogue data.
+ */
+async function allowedMealCoachId(user) {
+    if (!user)
+        return null;
+    if (user.role === 'coach' || user.role === 'admin')
+        return user.id;
+    return (0, domain_1.myCoachId)(user.id);
+}
 const util_2 = require("../util");
 const listQuery = zod_1.z.object({
     q: zod_1.z.string().trim().max(80).optional(),
@@ -91,11 +106,14 @@ const listQuery = zod_1.z.object({
         const { page, limit, offset } = (0, util_2.pagination)(query);
         const params = [];
         const where = [];
+        // A coach_id in the query is only honoured when it is the caller's own
+        // library; otherwise the answer is public meals alone.
+        const own = await allowedMealCoachId(user);
         let coachId = query.coach_id ?? null;
-        if (!coachId && user.role === 'client') {
-            const mine = await (0, db_1.one)(`select coach_id from api.subscriptions where client_id = $1 and status = 'active' order by created_at desc limit 1`, [user.id]);
-            coachId = mine?.coach_id ?? null;
-        }
+        if (coachId && coachId !== own)
+            coachId = null;
+        if (!coachId)
+            coachId = own;
         if (coachId) {
             params.push(coachId);
             where.push(`(is_public or coach_id = $${params.length})`);
@@ -120,8 +138,15 @@ const listQuery = zod_1.z.object({
     tag: 'Catalogue',
     summary: 'One meal from the library',
     auth: 'any',
-    handler: async ({ params }) => {
+    handler: async ({ params, user }) => {
         const row = await (0, db_1.one)(`select * from api.meals where id = $1`, [params.id]);
+        // A private meal belongs to the coach who wrote it and the clients he
+        // trains; the id alone is not permission to read it.
+        if (row && !row.is_public) {
+            const own = await allowedMealCoachId(user);
+            if (!own || row.coach_id !== own)
+                throw (0, util_1.notFound)('No meal with that id');
+        }
         if (!row)
             throw (0, util_1.notFound)('No meal with that id');
         return { meal: row };

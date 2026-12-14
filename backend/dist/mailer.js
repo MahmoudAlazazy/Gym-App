@@ -246,8 +246,19 @@ function shell(inner) {
     <p style="font-size:12px;color:#8a8f98;margin:0">${env_1.env.appName} · ${env_1.env.publicBaseUrl}</p>
   </div></body></html>`;
 }
+/** A person's name goes into HTML mail, so it is escaped like any other input. */
+function esc(value) {
+    if (!value)
+        return '';
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
 function verificationEmail(p) {
-    const hello = p.name ? `Hi ${p.name},` : 'Hi,';
+    const hello = p.name ? `Hi ${esc(p.name)},` : 'Hi,';
     const roleLine = p.role === 'coach' ? 'حساب مدرب / coach account' : 'حساب عميل / client account';
     const text = [
         `${hello}`,
@@ -275,7 +286,7 @@ function verificationEmail(p) {
     return { subject: `${env_1.env.appName}: confirm your email (${p.code})`, text, html };
 }
 function passwordResetEmail(p) {
-    const hello = p.name ? `Hi ${p.name},` : 'Hi,';
+    const hello = p.name ? `Hi ${esc(p.name)},` : 'Hi,';
     const text = [
         hello,
         ``,

@@ -22,6 +22,11 @@ async function hashPassword(plain) {
     return bcryptjs_1.default.hash(plain, 10);
 }
 async function verifyPassword(plain, hash) {
+    // An account created through Google sign-in has no password hash. Comparing
+    // against null throws inside bcrypt and surfaces as a 500, which tells a
+    // stranger that the address exists; "not this password" is the honest answer.
+    if (!hash)
+        return false;
     return bcryptjs_1.default.compare(plain, hash);
 }
 function signAccessToken(user) {

@@ -240,3 +240,50 @@ test('a stored idempotent response is scoped to the account that stored it', asy
     void dbPath;
   }
 });
+
+test('another coach\'s private meal is not readable by id (BOLA)', async () => {
+  const otherCoach = '44444444-4444-4444-4444-444444444444';
+  const mealId = '55555555-5555-5555-5555-555555555555';
+  const db = makeDb([
+    ...userRows(CLIENT),
+    { match: 'from api.meals where id = $1', rows: [{ id: mealId, coach_id: otherCoach, is_public: false, name: 'Private' }] },
+    { match: 'from api.subscriptions', rows: [] },
+  ]);
+  const { server, base } = await bootApp(db);
+  try {
+    const res = await call(base, `/api/v1/catalogue/meals/${mealId}`, { token: token({ sub: CLIENT.id }) });
+    assert.equal(res.status, 404);
+  } finally {
+    server.close();
+  }
+});
+
+test('a public meal is readable by anyone signed in', async () => {
+  const mealId = '66666666-6666-6666-6666-666666666666';
+  const db = makeDb([
+    ...userRows(CLIENT),
+    { match: 'from api.meals where id = $1', rows: [{ id: mealId, coach_id: null, is_public: true, name: 'Oats' }] },
+  ]);
+  const { server, base } = await bootApp(db);
+  try {
+    const res = await call(base, `/api/v1/catalogue/meals/${mealId}`, { token: token({ sub: CLIENT.id }) });
+    assert.equal(res.status, 200);
+    assert.equal(res.json.data.meal.name, 'Oats');
+  } finally {
+    server.close();
+  }
+});
+
+test('an account with no password hash refuses a password login instead of crashing', async () => {
+  resetRateLimits();
+  const db = makeDb([
+    { match: 'from api.users where lower(email)', rows: [{ id: CLIENT.id, email: CLIENT.email, role: 'client', password_hash: null, email_verified_at: null, status: 'active', failed_login_count: 0, locked_until: null }] },
+  ]);
+  const { server, base } = await bootApp(db);
+  try {
+    const res = await call(base, '/api/v1/auth/login', { method: 'POST', body: { email: CLIENT.email, password: 'anything' } });
+    assert.equal(res.status, 401);
+  } finally {
+    server.close();
+  }
+});

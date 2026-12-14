@@ -25,7 +25,11 @@ export interface AuthUser {
 export async function hashPassword(plain: string): Promise<string> {
   return bcrypt.hash(plain, 10);
 }
-export async function verifyPassword(plain: string, hash: string): Promise<boolean> {
+export async function verifyPassword(plain: string, hash: string | null | undefined): Promise<boolean> {
+  // An account created through Google sign-in has no password hash. Comparing
+  // against null throws inside bcrypt and surfaces as a 500, which tells a
+  // stranger that the address exists; "not this password" is the honest answer.
+  if (!hash) return false;
   return bcrypt.compare(plain, hash);
 }
 
