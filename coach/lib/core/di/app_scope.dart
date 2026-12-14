@@ -1,10 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../features/auth/data/api_coach_repository.dart';
 import '../../features/auth/data/coach_repository.dart';
+import '../../features/chat/data/api_chat_repository.dart';
 import '../../features/chat/data/chat_repository.dart';
 import '../../features/clients/data/clients_repository.dart';
 import '../../features/coach_onboarding/data/coach_application_repository.dart';
+import '../../features/home/data/api_home_source.dart';
 import '../../features/meals/data/barcode_lookup.dart';
 import '../../features/meals/data/meals_repository.dart';
 import '../../features/programs/data/programs_repository.dart';
@@ -12,6 +15,9 @@ import '../../features/sessions/data/assignments_repository.dart';
 import '../../features/sessions/data/sessions_repository.dart';
 import '../config/app_config.dart';
 import '../demo/demo_backend.dart';
+import '../network/api_client.dart';
+import '../network/api_config.dart';
+import '../network/secure_token_store.dart';
 
 /// Everything a screen needs to read or write, in one place.
 ///
@@ -32,10 +38,15 @@ class AppScope extends InheritedWidget {
     required this.barcode,
     required this.chat,
     required this.demo,
+    this.home,
     required super.child,
   });
 
   final CoachRepository coach;
+
+  /// The dashboard read when the API answers for it; null means the
+  /// repositories answer, so a number never comes from two places.
+  final ApiHomeSource? home;
 
   /// The coach's application to teach: what registration writes.
   final CoachApplicationRepository application;
@@ -57,6 +68,33 @@ class AppScope extends InheritedWidget {
     return scope!;
   }
 
+  /// One place decides who answers for the account, the dashboard and the chat:
+  /// the API when a base URL is configured, Supabase when not.
+  static CoachRepository _coachRepository(SupabaseClient client) {
+    if (!ApiConfig.isConfigured) return SupabaseCoachRepository(client);
+    final tokens = SecureTokenStore();
+    return ApiCoachRepository(
+      api: ApiClient(tokenStore: tokens, baseUrl: ApiConfig.normalizedBaseUrl),
+      tokens: tokens,
+    );
+  }
+
+  static ApiHomeSource? _homeSource() {
+    if (!ApiConfig.isConfigured) return null;
+    return ApiHomeSource(ApiClient(
+      tokenStore: SecureTokenStore(),
+      baseUrl: ApiConfig.normalizedBaseUrl,
+    ));
+  }
+
+  static ChatRepository _chatRepository(SupabaseClient client) {
+    if (!ApiConfig.isConfigured) return SupabaseChatRepository(client);
+    return ApiChatRepository(ApiClient(
+      tokenStore: SecureTokenStore(),
+      baseUrl: ApiConfig.normalizedBaseUrl,
+    ));
+  }
+
   static AppScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppScope>();
 
@@ -64,7 +102,8 @@ class AppScope extends InheritedWidget {
   /// not.
   factory AppScope.live(SupabaseClient client, {required Widget child}) {
     return AppScope(
-      coach: SupabaseCoachRepository(client),
+      coach: _coachRepository(client),
+      home: _homeSource(),
       application: SupabaseCoachApplicationRepository(client),
       clients: SupabaseClientsRepository(client),
       programs: SupabaseProgramsRepository(client),
@@ -72,7 +111,7 @@ class AppScope extends InheritedWidget {
       assignments: SupabaseAssignmentsRepository(client),
       meals: SupabaseMealsRepository(client),
       barcode: OpenFoodFactsLookup(),
-      chat: SupabaseChatRepository(client),
+      chat: _chatRepository(client),
       demo: false,
       child: child,
     );
