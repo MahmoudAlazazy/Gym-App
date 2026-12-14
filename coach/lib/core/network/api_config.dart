@@ -6,12 +6,15 @@
 ///   flutter run --dart-define-from-file=env.json
 ///   flutter run --dart-define=API_BASE_URL=https://fitclub-api-9nnt.onrender.com
 ///
-/// With nothing set the app stays in demo mode, exactly like it does today when
-/// Supabase is not configured: no API client, no repositories, fixtures on
-/// screen with the DEMO badge.
+/// The deployed service is the default, because the coach's account is served by
+/// the API now and an app that shipped without a base URL would fall back to the
+/// old authority. A define still wins, so a local or staging API is one flag
+/// away.
 abstract final class ApiConfig {
-  static const String baseUrl =
-      String.fromEnvironment('API_BASE_URL', defaultValue: '');
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://fitclub-api-9nnt.onrender.com',
+  );
 
   static bool get isConfigured => baseUrl.trim().isNotEmpty;
 

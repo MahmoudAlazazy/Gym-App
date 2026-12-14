@@ -125,3 +125,18 @@ storeFile=/المسار/الكامل/fitclub-upload.jks
 - خطأ واحد في التطبيق كله: `AppException`، والـ `Result` في حالات الاستخدام.
 - كل الاستعلامات بتختار أعمدة بالاسم، مفيش `select('*')`.
 - الألوان كلها من `AppColors`، مفيش hex في الشاشات (60 قيمة متبقية للـ gradients بس).
+
+## Accounts from the Supabase era
+
+The apps' accounts are served by the API now (`/api/v1/auth/*`). Accounts that
+were created in Supabase Auth before that are **not** carried over: their
+password hashes stayed in Supabase and were not imported, because everything
+there was demo data and three of the user's own test logins. Anyone who needs one
+of those test logins can recreate it through the API in a minute
+(`POST /api/v1/auth/register`, then sign in); nothing else was lost.
+
+If real users ever register on Supabase before launch, that changes: the import
+becomes worth doing, and it needs the project's postgres password or a
+service_role key, asked for deliberately and once. The hashes are bcrypt `$2a$`
+at cost 10 on both sides, so an imported hash would need no rehash on first
+login.
