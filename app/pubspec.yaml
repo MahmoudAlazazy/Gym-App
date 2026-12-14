@@ -1,0 +1,65 @@
+name: gym_app
+description: Coach app, client side. Flutter + Supabase.
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  shared_preferences: ^2.5.3
+  cupertino_icons: ^1.0.8
+  supabase_flutter: ^2.5.0
+  file_picker: ^11.0.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  # tool/smoke_test.dart runs on the plain Dart VM against the live project.
+  supabase: ^2.5.0
+
+flutter:
+  generate: true
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/data/
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-400.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-500.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-600.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-700.ttf
+          weight: 700
+    - family: BarlowCondensed
+      fonts:
+        - asset: assets/fonts/BarlowCondensed-700.ttf
+          weight: 700
+        - asset: assets/fonts/BarlowCondensed-800.ttf
+          weight: 800
+        - asset: assets/fonts/BarlowCondensed-700-italic.ttf
+          weight: 700
+          style: italic
+        - asset: assets/fonts/BarlowCondensed-800-italic.ttf
+          weight: 800
+          style: italic
+    # Arabic. The two faces above are Latin-only, so every style falls back to
+    # Cairo for Arabic glyphs (fontFamilyFallback in AppTypography and AppTheme).
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-400.ttf
+          weight: 400
+        - asset: assets/fonts/Cairo-600.ttf
+          weight: 600
+        - asset: assets/fonts/Cairo-700.ttf
+          weight: 700

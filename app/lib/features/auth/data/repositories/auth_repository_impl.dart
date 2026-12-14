@@ -1,0 +1,51 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../../core/error/app_exception.dart';
+import '../../domain/entities/app_user.dart';
+import '../../domain/repositories/auth_repository.dart';
+import '../datasources/auth_remote_data_source.dart';
+
+/// One [AppException] out of the data layer, whatever the provider threw.
+class AuthRepositoryImpl implements AuthRepository {
+  const AuthRepositoryImpl(this._remote);
+
+  final AuthRemoteDataSource _remote;
+
+  @override
+  Future<AppUser?> currentUser() => _guard(_remote.current);
+
+  @override
+  Future<AppUser> signIn({required String email, required String password}) =>
+      _guard(() => _remote.signIn(email: email, password: password));
+
+  @override
+  Future<SignUpOutcome> signUp({
+    required String email,
+    required String password,
+    String? fullName,
+    String? phone,
+  }) =>
+      _guard(() => _remote.signUp(
+            email: email,
+            password: password,
+            fullName: fullName,
+            phone: phone,
+          ));
+
+  @override
+  Future<void> signOut() => _guard(_remote.signOut);
+
+  Future<T> _guard<T>(Future<T> Function() run) async {
+    try {
+      return await run();
+    } on AppException {
+      rethrow;
+    } on AuthException catch (e) {
+      throw AppException(e.message, code: e.code ?? 'auth');
+    } on PostgrestException catch (e) {
+      throw AppException(e.message, code: e.code ?? 'backend');
+    } catch (e) {
+      throw AppException(e.toString(), code: 'unknown');
+    }
+  }
+}

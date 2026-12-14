@@ -1,0 +1,227 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/ui/theme/app_colors.dart';
+import '../../../../core/ui/theme/app_typography.dart';
+
+/// One input, in the shape his registration screen uses: dark rounded box, a
+/// leading icon, the label inside, a red asterisk when the field is required.
+class CoachField extends StatelessWidget {
+  const CoachField({
+    super.key,
+    required this.icon,
+    required this.label,
+    this.controller,
+    this.hint,
+    this.required = true,
+    this.keyboard,
+    this.lines = 1,
+    this.trailing,
+    this.onTap,
+    this.onChanged,
+    this.readOnly = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final TextEditingController? controller;
+  final String? hint;
+  final bool required;
+  final TextInputType? keyboard;
+  final int lines;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final ValueChanged<String>? onChanged;
+  final bool readOnly;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(12);
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.fromLTRB(14, 6, 12, 6),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceSunken,
+          borderRadius: radius,
+          border: Border.all(color: AppColors.surfaceRaised),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: AppColors.textMuted),
+            const SizedBox(width: 12),
+            Expanded(
+              child: controller == null
+                  ? _label(context)
+                  : ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: controller!,
+                      builder: (context, value, _) => Stack(
+                        alignment: AlignmentDirectional.centerStart,
+                        children: [
+                          if (value.text.isEmpty)
+                            IgnorePointer(child: _label(context)),
+                          TextField(
+                            controller: controller,
+                            keyboardType: keyboard,
+                            maxLines: lines,
+                            readOnly: readOnly,
+                            onTap: onTap,
+                            onChanged: onChanged,
+                            cursorColor: AppColors.red,
+                            style: AppTypography.bodyText.copyWith(
+                                fontSize: 14, height: lines > 1 ? 1.4 : 1.2),
+                            decoration: const InputDecoration(
+                              isDense: true,
+                              contentPadding: EdgeInsets.symmetric(vertical: 12),
+                              border: InputBorder.none,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+            ),
+            if (trailing != null) ...[
+              const SizedBox(width: 8),
+              trailing!,
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _label(BuildContext context) => Text.rich(
+        _labelSpan(context),
+        maxLines: lines,
+        style: AppTypography.bodyText.copyWith(
+            fontSize: 13.5, color: AppColors.textSubtle),
+      );
+
+  TextSpan _labelSpan(BuildContext context) => TextSpan(
+        text: label,
+        children: [
+          if (required)
+            const TextSpan(text: ' *', style: TextStyle(color: AppColors.red)),
+        ],
+      );
+}
+
+/// A filled value with a leading icon, for the fields that open a picker rather
+/// than a keyboard.
+class CoachPickerField extends StatelessWidget {
+  const CoachPickerField({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.onTap,
+    this.trailingIcon = Icons.keyboard_arrow_down,
+    this.required = true,
+  });
+
+  final IconData icon;
+  final String label;
+  final String? value;
+  final VoidCallback onTap;
+  final IconData trailingIcon;
+  final bool required;
+
+  @override
+  Widget build(BuildContext context) {
+    final filled = value != null && value!.isNotEmpty;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 48,
+        padding: const EdgeInsets.fromLTRB(14, 0, 12, 0),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceSunken,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.surfaceRaised),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: AppColors.textMuted),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  text: filled ? value : label,
+                  children: [
+                    if (!filled && required)
+                      const TextSpan(
+                          text: ' *', style: TextStyle(color: AppColors.red)),
+                  ],
+                ),
+                style: AppTypography.bodyText.copyWith(
+                  fontSize: 13.5,
+                  color: filled ? AppColors.textPrimary : AppColors.textSubtle,
+                ),
+              ),
+            ),
+            Icon(trailingIcon, size: 18, color: AppColors.textMuted),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The red pill his screens end on. `circleArrow` matches the intro screen, the
+/// plain arrow matches registration and success.
+class CoachPillButton extends StatelessWidget {
+  const CoachPillButton({
+    super.key,
+    required this.label,
+    this.onPressed,
+    this.circleArrow = false,
+    this.height = 56,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final bool circleArrow;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null;
+    return SizedBox(
+      height: height,
+      width: double.infinity,
+      child: ElevatedButton(
+        onPressed: onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.red,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: const Color(0xFF3A1216),
+          disabledForegroundColor: AppColors.textSubtle,
+          elevation: 0,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Text(label, style: AppTypography.button.copyWith(fontSize: 15.5)),
+            Align(
+              alignment: Alignment.centerRight,
+              child: circleArrow
+                  ? Container(
+                      width: 30,
+                      height: 30,
+                      decoration: const BoxDecoration(
+                          color: Colors.white, shape: BoxShape.circle),
+                      child: Icon(Icons.arrow_forward,
+                          size: 17, color: enabled ? AppColors.red : AppColors.textSubtle),
+                    )
+                  : Icon(Icons.arrow_forward,
+                      size: 18,
+                      color: enabled ? Colors.white : AppColors.textSubtle),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

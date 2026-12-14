@@ -1,0 +1,257 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
+import '../../../../core/ui/theme/app_colors.dart';
+import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/demo_badge.dart';
+import '../../domain/entities/meal_entry.dart';
+import '../../domain/entities/nutrition_target.dart';
+
+/// The client's day, by meal slot. Every entry shows the numbers it was logged
+/// with; a free-text meal shows its own, never a zero.
+///
+/// With [onAddEntry] the screen is live. Without it (demo, goldens) it renders
+/// the entries it was given and says plainly that nothing is saved.
+class MealLogScreen extends StatelessWidget {
+  const MealLogScreen({
+    super.key,
+    this.day,
+    this.entries = const [],
+    this.target,
+    this.photos = const {},
+    this.onAddEntry,
+    this.onAddPhoto,
+    this.onOpenEntry,
+  });
+
+  final DateTime? day;
+  final List<MealEntry> entries;
+
+  /// The coach's approved target. Null means he has not set one yet.
+  final NutritionTarget? target;
+
+  /// Meal slot -> number of photos the client sent for it.
+  final Map<MealSlot, int> photos;
+
+  final void Function(MealSlot slot)? onAddEntry;
+  final void Function(MealSlot slot)? onAddPhoto;
+  final void Function(MealEntry entry)? onOpenEntry;
+
+  bool get _live => onAddEntry != null;
+  DateTime get _day => day ?? DateTime.now();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final totals = DailyTotals.of(entries);
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+          children: [
+            Text(t.mealCheckIn, style: AppTypography.screenTitle),
+            const SizedBox(height: 2),
+            Text(_dateLine(),
+                style: AppTypography.subtitle.copyWith(fontSize: 12.5, color: AppColors.textDim)),
+            if (!_live) ...[
+              const SizedBox(height: 10),
+              const DemoBadge(),
+            ],
+            const SizedBox(height: 16),
+            _summary(context, totals),
+            const SizedBox(height: 18),
+            for (final slot in MealSlot.values) ...[
+              _slot(context, slot),
+              const SizedBox(height: 12),
+            ],
+            if (!_live) ...[
+              const SizedBox(height: 4),
+              Text(t.demoFinishNote,
+                  style: AppTypography.caption.copyWith(color: AppColors.textDim)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _dateLine() {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return '${_day.day} ${months[_day.month - 1]} ${_day.year}';
+  }
+
+  Widget _summary(BuildContext context, DailyTotals totals) {
+    final t = target;
+    final pct = (t == null || t.energyKcal <= 0)
+        ? null
+        : (totals.energyKcal / t.energyKcal).clamp(0.0, 1.4);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.hairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(totals.energyKcal.round().toString(),
+                  style: AppTypography.stat.copyWith(fontSize: 30)),
+              const SizedBox(width: 6),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 5),
+                child: Text(
+                    t == null ? 'kcal' : 'kcal / ${t.energyKcal.round()}',
+                    style: AppTypography.subtitle.copyWith(fontSize: 12.5, color: AppColors.textDim)),
+              ),
+              const Spacer(),
+              if (pct != null)
+                Text('${(pct * 100).round()}%',
+                    style: AppTypography.label.copyWith(fontSize: 13, color: AppColors.red)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              value: pct ?? 0,
+              minHeight: 6,
+              backgroundColor: const Color(0xFF1C1C1C),
+              color: AppColors.red,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              _macro('P', totals.proteinG, t?.proteinG),
+              const SizedBox(width: 14),
+              _macro('C', totals.carbG, t?.carbG),
+              const SizedBox(width: 14),
+              _macro('F', totals.fatG, t?.fatG),
+              const Spacer(),
+              if (t == null)
+                Text(AppLocalizations.of(context).noTargetYet,
+                    style: AppTypography.caption.copyWith(color: AppColors.textDim)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _macro(String letter, double value, double? target) {
+    return Text(
+      target == null ? '$letter ${value.round()}' : '$letter ${value.round()}/${target.round()}',
+      style: AppTypography.caption.copyWith(fontSize: 11.5, color: AppColors.textSecondary),
+    );
+  }
+
+  Widget _slot(BuildContext context, MealSlot slot) {
+    final t = AppLocalizations.of(context);
+    final slotEntries = entries.where((e) => e.slot == slot).toList()
+      ..sort((a, b) => a.id.compareTo(b.id));
+    final kcal = slotEntries.fold<double>(0, (sum, e) => sum + e.energyKcal);
+    final photoCount = photos[slot] ?? 0;
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.hairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(_slotName(t, slot), style: AppTypography.title.copyWith(fontSize: 15)),
+              const SizedBox(width: 8),
+              if (kcal > 0)
+                Text('${kcal.round()} kcal',
+                    style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.textDim)),
+              const Spacer(),
+              if (photoCount > 0)
+                const Padding(
+                  padding: EdgeInsets.only(right: 6),
+                  child: Icon(Icons.photo_camera_outlined,
+                      size: 16, color: AppColors.textDim),
+                ),
+              IconButton(
+                onPressed: onAddPhoto == null ? null : () => onAddPhoto!(slot),
+                icon: const Icon(Icons.add_a_photo_outlined, size: 18),
+                color: AppColors.textSecondary,
+                visualDensity: VisualDensity.compact,
+                tooltip: t.addPhoto,
+              ),
+              IconButton(
+                onPressed: onAddEntry == null ? null : () => onAddEntry!(slot),
+                icon: const Icon(Icons.add, size: 20),
+                color: AppColors.red,
+                visualDensity: VisualDensity.compact,
+                tooltip: t.addFood,
+              ),
+            ],
+          ),
+          if (slotEntries.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 2, bottom: 2),
+              child: Text(t.nothingLogged,
+                  style: AppTypography.caption.copyWith(fontSize: 11.5, color: AppColors.textDim)),
+            )
+          else
+            for (final e in slotEntries)
+              InkWell(
+                onTap: onOpenEntry == null ? null : () => onOpenEntry!(e),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(e.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.bodyText.copyWith(fontSize: 13.5)),
+                            const SizedBox(height: 1),
+                            Text(
+                                '${_amount(e.amount)} ${e.unit}'
+                                '${e.foodId == null ? ' · ${t.ownNumbers}' : ''}',
+                                style: AppTypography.caption
+                                    .copyWith(fontSize: 11, color: AppColors.textDim)),
+                          ],
+                        ),
+                      ),
+                      Text('${e.energyKcal.round()}',
+                          style: AppTypography.label.copyWith(fontSize: 12.5)),
+                    ],
+                  ),
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+
+  String _amount(double v) =>
+      v == v.roundToDouble() ? v.round().toString() : v.toStringAsFixed(1);
+
+  String _slotName(AppLocalizations t, MealSlot slot) {
+    switch (slot) {
+      case MealSlot.breakfast:
+        return t.slotBreakfast;
+      case MealSlot.lunch:
+        return t.slotLunch;
+      case MealSlot.dinner:
+        return t.slotDinner;
+      case MealSlot.snack:
+        return t.slotSnack;
+    }
+  }
+}

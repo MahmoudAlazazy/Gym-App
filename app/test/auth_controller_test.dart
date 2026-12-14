@@ -1,0 +1,102 @@
+// The session controller: restoring, signing in, and a sign-up that needs a
+// confirmed address before anybody is signed in.
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:gym_app/core/error/app_exception.dart';
+import 'package:gym_app/features/auth/domain/entities/app_user.dart';
+import 'package:gym_app/features/auth/domain/repositories/auth_repository.dart';
+import 'package:gym_app/features/auth/domain/usecases/auth_usecases.dart';
+import 'package:gym_app/features/auth/presentation/auth_controller.dart';
+
+class _FakeAuth implements AuthRepository {
+  _FakeAuth({this.signedIn, this.needsConfirmation = false, this.error});
+
+  AppUser? signedIn;
+  final bool needsConfirmation;
+  final Object? error;
+  int signOuts = 0;
+
+  @override
+  Future<AppUser?> currentUser() async {
+    if (error != null) throw error!;
+    return signedIn;
+  }
+
+  @override
+  Future<AppUser> signIn({required String email, required String password}) async {
+    if (error != null) throw error!;
+    return const AppUser(id: 'u1', role: UserRole.client, fullName: 'Mahmoud Ali');
+  }
+
+  @override
+  Future<SignUpOutcome> signUp({
+    required String email,
+    required String password,
+    String? fullName,
+    String? phone,
+  }) async {
+    if (error != null) throw error!;
+    if (needsConfirmation) return const SignUpOutcome(needsConfirmation: true);
+    return const SignUpOutcome(
+      needsConfirmation: false,
+      user: AppUser(id: 'u1', role: UserRole.client),
+    );
+  }
+
+  @override
+  Future<void> signOut() async {
+    signOuts += 1;
+    signedIn = null;
+  }
+}
+
+void main() {
+  test('restores the signed-in user and his first name', () async {
+    final repo = _FakeAuth(
+      signedIn: const AppUser(id: 'u1', role: UserRole.coach, fullName: 'Ahmed Khaled'),
+    );
+    final controller = AuthController(loadCurrentUser: LoadCurrentUser(repo));
+    await controller.restore();
+    expect(controller.user?.firstName, 'Ahmed');
+    expect(controller.user?.isCoach, isTrue);
+    expect(controller.failure, isNull);
+  });
+
+  test('a failed sign-in records the error and leaves nobody signed in', () async {
+    final repo = _FakeAuth(error: const AppException('Invalid login', code: 'auth'));
+    final controller = AuthController(signIn: SignIn(repo));
+    final ok = await controller.signIn(email: 'a@b.co', password: 'wrong');
+    expect(ok, isFalse);
+    expect(controller.user, isNull);
+    expect(controller.failure, isA<AppException>());
+    expect(controller.busy, isFalse);
+  });
+
+  test('a sign-up that needs confirmation signs nobody in and says so', () async {
+    final repo = _FakeAuth(needsConfirmation: true);
+    final controller = AuthController(signUp: SignUp(repo));
+    await controller.signUp(email: 'a@b.co', password: 'secret1');
+    expect(controller.user, isNull);
+    expect(controller.needsConfirmation, isTrue);
+  });
+
+  test('signing out clears the user', () async {
+    final repo = _FakeAuth(signedIn: const AppUser(id: 'u1', role: UserRole.client));
+    final controller = AuthController(
+      loadCurrentUser: LoadCurrentUser(repo),
+      signOut: SignOut(repo),
+    );
+    await controller.restore();
+    expect(controller.user, isNotNull);
+    await controller.signOut();
+    expect(controller.user, isNull);
+    expect(repo.signOuts, 1);
+  });
+
+  test('with no use cases it reports demo and does nothing', () async {
+    final controller = AuthController();
+    expect(controller.isDemo, isTrue);
+    expect(await controller.signIn(email: 'a@b.co', password: 'x'), isFalse);
+    expect(controller.user, isNull);
+  });
+}

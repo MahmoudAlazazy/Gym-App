@@ -1,0 +1,102 @@
+import 'package:flutter/material.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_typography.dart';
+
+/// Back chevron used by the inner screens.
+class BackChevron extends StatelessWidget {
+  const BackChevron({super.key, this.onTap, this.color = Colors.white});
+
+  final VoidCallback? onTap;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap ?? () => Navigator.of(context).maybePop(),
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        width: 34,
+        height: 34,
+        child: Center(
+          child: Transform.rotate(
+            angle: 0.785398, // 45deg: an L becomes a chevron
+            child: Container(
+              width: 11,
+              height: 11,
+              decoration: BoxDecoration(
+                border: Border(
+                  left: BorderSide(color: color, width: 2),
+                  bottom: BorderSide(color: color, width: 2),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Centred italic title with an optional subtitle and a right side action.
+class ScreenTitleBar extends StatelessWidget {
+  const ScreenTitleBar({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.upright = false,
+    this.leading,
+    this.trailing,
+  });
+
+  final String title;
+  final String? subtitle;
+  final bool upright;
+  final Widget? leading;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 58,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          if (leading != null) Positioned(left: 6, child: leading!),
+          if (trailing != null) Positioned(right: 6, child: trailing!),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(title, style: upright ? AppTypography.screenTitleUpright : AppTypography.screenTitle.copyWith(fontSize: 26)),
+              if (subtitle != null) ...[
+                const SizedBox(height: 5),
+                Text(subtitle!, style: AppTypography.subtitle),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The thin rule used next to a section title ("Today's workout ────").
+class SectionTitle extends StatelessWidget {
+  const SectionTitle({super.key, required this.text, this.trailing});
+
+  final String text;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Text(text, style: AppTypography.sectionTitle),
+        const SizedBox(width: 12),
+        if (trailing != null)
+          trailing!
+        else
+          const Expanded(child: Divider(color: AppColors.hairlineStrong, height: 1, thickness: 1)),
+      ],
+    );
+  }
+}

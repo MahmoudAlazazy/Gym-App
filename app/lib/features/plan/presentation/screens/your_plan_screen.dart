@@ -1,0 +1,373 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/ui/theme/app_colors.dart';
+import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/screen_header.dart';
+import '../../domain/entities/week_plan.dart';
+import '../week_plan_controller.dart';
+
+/// Reference: "YOUR PLAN" - centred title with the coach under it, a week
+/// strip with the selected day in red, then the week's sessions: the next one
+/// highlighted, the finished ones ticked, the rest open.
+///
+/// Every session comes from [WeekPlan]. With no controller the screen runs on
+/// [_demoWeek], which is the reference's own week.
+class YourPlanScreen extends StatefulWidget {
+  const YourPlanScreen({super.key, this.controller});
+
+  final WeekPlanController? controller;
+
+  @override
+  State<YourPlanScreen> createState() => _YourPlanScreenState();
+}
+
+/// The reference's week, used when there is no backend. It is the week of
+/// Monday 16 November 2026, so the strip reads 16 to 22 with the same weekday
+/// names the design shows.
+final WeekPlan _demoWeek = WeekPlan(
+  weekIndex: 1,
+  weeks: 4,
+  coachName: 'Ahmed Khaled',
+  programTitle: 'Hypertrophy',
+  sessions: [
+    PlanSession(
+      date: DateTime(2026, 11, 16),
+      dayOfWeek: 1,
+      title: 'Push Day',
+      workoutId: 'demo-push',
+      durationMinutes: 45,
+      exerciseCount: 4,
+    ),
+    PlanSession(
+      date: DateTime(2026, 11, 17),
+      dayOfWeek: 2,
+      title: 'Pull Day',
+      workoutId: 'demo-pull',
+      durationMinutes: 45,
+      exerciseCount: 5,
+      done: true,
+    ),
+    PlanSession(
+      date: DateTime(2026, 11, 18),
+      dayOfWeek: 3,
+      title: 'Legs',
+      workoutId: 'demo-legs',
+      durationMinutes: 50,
+      exerciseCount: 5,
+      done: true,
+    ),
+    PlanSession(date: DateTime(2026, 11, 19), dayOfWeek: 4, label: 'Rest Day'),
+    PlanSession(
+      date: DateTime(2026, 11, 20),
+      dayOfWeek: 5,
+      title: 'Full Body',
+      workoutId: 'demo-full',
+      durationMinutes: 40,
+      exerciseCount: 4,
+    ),
+  ],
+);
+
+class _YourPlanScreenState extends State<YourPlanScreen> {
+  static const List<String> _weekday = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  int _day = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    final controller = widget.controller;
+    if (controller != null && !controller.isDemo) {
+      controller.load();
+    }
+  }
+
+  WeekPlan get _view => widget.controller?.plan ?? _demoWeek;
+
+  /// The Monday of the week the plan sits in.
+  DateTime get _monday {
+    final first = _view.sessions.isEmpty ? DateTime.now() : _view.sessions.first.date;
+    final day = DateTime(first.year, first.month, first.day);
+    return day.subtract(Duration(days: day.weekday - 1));
+  }
+
+  List<DateTime> get _weekDates => [
+        for (var i = 0; i < 7; i++) _monday.add(Duration(days: i)),
+      ];
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = widget.controller;
+    if (controller == null) return _body(context);
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) => _body(context),
+    );
+  }
+
+  Widget _body(BuildContext context) {
+    final dates = _weekDates;
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(12, 34, 12, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  BackChevron(onTap: () => Navigator.of(context).maybePop()),
+                  const SizedBox(width: 8),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('YOUR PLAN',
+                          style: AppTypography.screenTitle.copyWith(fontSize: 28, height: 0.95)),
+                      const SizedBox(height: 6),
+                      Text(
+                        _view.coachName == null
+                            ? 'No coach yet'
+                            : 'Coach: ${_view.coachName}',
+                        style: AppTypography.subtitle.copyWith(fontSize: 12.5),
+                      ),
+                    ],
+                  ),
+                  const Spacer(),
+                  const Icon(Icons.calendar_month_outlined, size: 22, color: Colors.white),
+                ],
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                height: 88,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    for (var i = 0; i < 7; i++)
+                      Column(
+                        children: [
+                          Text(
+                            _weekday[i],
+                            style: AppTypography.subtitle.copyWith(
+                              fontSize: 12,
+                              color: i == _day ? Colors.white : AppColors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 7),
+                          GestureDetector(
+                            onTap: () => setState(() => _day = i),
+                            child: Container(
+                              width: 44,
+                              height: 44,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: i == _day ? AppColors.red : AppColors.surface,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: i == _day ? AppColors.red : AppColors.hairline,
+                                ),
+                              ),
+                              child: Text(
+                                '${dates[i].day}',
+                                style: AppTypography.title.copyWith(
+                                  fontSize: 17,
+                                  color: i == _day ? Colors.white : AppColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+              ..._sessionList(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The week as the design lays it out: the next session in its own card, the
+  /// finished ones ticked, and everything else in one grouped panel. The second
+  /// finished card is 65 high in the reference rather than 73, kept as drawn.
+  List<Widget> _sessionList() {
+    final next = _view.nextUp;
+    final done = _view.sessions
+        .where((s) => s.done && s.workoutId != null)
+        .toList(growable: false);
+    // Everything still open, in the week's own order, so a rest day sits where
+    // it falls in the week rather than being pushed to the end.
+    final grouped = _view.sessions
+        .where((s) => !s.done && s != next)
+        .toList(growable: false);
+
+    return [
+      if (next != null) ...[
+        _nextCard(next),
+        const SizedBox(height: 8),
+      ],
+      for (var i = 0; i < done.length; i++) ...[
+        _sessionCard(
+          done[i].title ?? done[i].label ?? 'Session',
+          done[i].summary ?? '',
+          done: true,
+          height: i == 0 ? 73 : 65,
+        ),
+        const SizedBox(height: 11),
+      ],
+      if (grouped.isNotEmpty)
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.hairline),
+          ),
+          child: Column(
+            children: [
+              for (var i = 0; i < grouped.length; i++) ...[
+                if (i > 0) const Divider(color: AppColors.hairline, height: 1),
+                _groupRow(
+                  grouped[i].isRestDay
+                      ? Icons.local_cafe_rounded
+                      : Icons.accessibility_new_rounded,
+                  grouped[i].title ?? grouped[i].label ?? 'Session',
+                  grouped[i].summary,
+                  done: false,
+                ),
+              ],
+            ],
+          ),
+        ),
+    ];
+  }
+
+  Widget _nextCard(PlanSession session) {
+    return Container(
+      height: 104,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0x33E6171F)),
+        gradient: const LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [Color(0xFF7A1216), Color(0xFF3A0C0E), AppColors.surfaceDeep],
+          stops: [0, 0.55, 1],
+        ),
+      ),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 10),
+                Text(session.title ?? session.label ?? 'Session',
+                    style: AppTypography.title.copyWith(fontSize: 20, letterSpacing: -0.3)),
+                const SizedBox(height: 2),
+                Text(session.summary ?? '',
+                    style: AppTypography.subtitle.copyWith(fontSize: 13, color: const Color(0xFFE8D6D6))),
+              ],
+            ),
+          ),
+          Positioned(
+            left: 14,
+            top: -11,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              decoration: BoxDecoration(
+                color: AppColors.red,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text('Next up',
+                  style: AppTypography.label.copyWith(fontSize: 11, fontWeight: FontWeight.w700)),
+            ),
+          ),
+          const Positioned(
+            right: 16,
+            top: 44,
+            child: Icon(Icons.check_circle_rounded, size: 30, color: AppColors.greenBright),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sessionCard(String title, String meta, {required bool done, double height = 73}) {
+    return Container(
+      height: height,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.hairline),
+      ),
+      child: Row(
+        children: [
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: AppTypography.title.copyWith(fontSize: 19, letterSpacing: -0.3)),
+              const SizedBox(height: 3),
+              Text(meta, style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
+            ],
+          ),
+          const Spacer(),
+          if (done)
+            const Icon(Icons.check_circle_rounded, size: 26, color: AppColors.greenBright)
+          else
+            Container(
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.border, width: 1.5),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _groupRow(IconData icon, String title, String? meta, {required bool done}) {
+    return SizedBox(
+      height: 56,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          children: [
+            Icon(icon, size: 22, color: Colors.white),
+            const SizedBox(width: 14),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: AppTypography.title.copyWith(fontSize: 16)),
+                if (meta != null) ...[
+                  const SizedBox(height: 2),
+                  Text(meta, style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
+                ],
+              ],
+            ),
+            const Spacer(),
+            Container(
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.border, width: 1.5),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

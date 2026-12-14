@@ -1,0 +1,235 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/ui/theme/app_colors.dart';
+import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/primary_button.dart';
+import '../../../../core/ui/widgets/screen_header.dart';
+
+/// Reference: "Ahmed Khaled" coach profile. Full bleed hero, name, rating,
+/// three stat tiles, About, two plan cards, red Subscribe button.
+class CoachProfileScreen extends StatefulWidget {
+  const CoachProfileScreen({super.key});
+
+  @override
+  State<CoachProfileScreen> createState() => _CoachProfileScreenState();
+}
+
+class _CoachProfileScreenState extends State<CoachProfileScreen> {
+  int _plan = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: Stack(
+        children: [
+          SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: 92),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  height: 264,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.asset(
+                        'assets/images/hero_profile.jpg',
+                        fit: BoxFit.cover,
+                        alignment: Alignment.topCenter,
+                      ),
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              AppColors.background,
+                              Color(0xE6050505),
+                              Color(0x99050505),
+                              Color(0x00000000),
+                              AppColors.background,
+                            ],
+                            stops: [0, 0.10, 0.20, 0.40, 1],
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: 15,
+                        top: 47,
+                        child: BackChevron(onTap: () => Navigator.of(context).maybePop()),
+                      ),
+                      const Positioned(
+                        right: 28,
+                        top: 47,
+                        child: Icon(Icons.ios_share, size: 22, color: Colors.white),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 17),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Ahmed Khaled', style: AppTypography.title.copyWith(fontSize: 30, letterSpacing: -0.6, height: 1.0)),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Text('Strength Coach', style: AppTypography.subtitle.copyWith(fontSize: 13.5, color: Colors.white)),
+                          const SizedBox(width: 7),
+                          const Icon(Icons.star_rounded, size: 18, color: AppColors.gold),
+                          const SizedBox(width: 4),
+                          Text('4.9', style: AppTypography.label.copyWith(fontSize: 13.5, fontWeight: FontWeight.w600)),
+                          const SizedBox(width: 4),
+                          Text('(4.2k clients)', style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
+                        ],
+                      ),
+                      const SizedBox(height: 23),
+                      Row(
+                        children: [
+                          _statTile(icon: Icons.calendar_today_outlined, value: '5+', label: 'Years'),
+                          const SizedBox(width: 10),
+                          _statTile(icon: Icons.people_alt_outlined, value: '4.2k', label: 'Clients'),
+                          const SizedBox(width: 10),
+                          _statTile(icon: Icons.fitness_center, value: '5 / Week', label: ''),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Text('About', style: AppTypography.sectionTitle.copyWith(fontSize: 20)),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Build muscle, burn fat and reach your fitness goals with personalized plans and expert guidance.',
+                        style: AppTypography.bodyText.copyWith(fontSize: 13.5, height: 1.38),
+                      ),
+                      const SizedBox(height: 12),
+                      Text('Plans', style: AppTypography.sectionTitle.copyWith(fontSize: 20)),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Expanded(child: _planCard(index: 0, title: 'Monthly', price: 'EGP 499')),
+                          const SizedBox(width: 11),
+                          Expanded(
+                            child: _planCard(
+                              index: 1,
+                              title: '3 Months',
+                              price: 'EGP 1,299',
+                              footer: 'Best Value',
+                              badge: 'Best Value',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            left: 17,
+            right: 17,
+            bottom: 7,
+            child: PrimaryButton(
+              label: 'Subscribe - EGP 499/month',
+              height: 43,
+              onPressed: () {},
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _statTile({required IconData icon, required String value, required String label}) {
+    return Container(
+      width: 94,
+      height: 81,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.hairline),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 21, color: Colors.white),
+          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(value, style: AppTypography.stat),
+            ),
+          ),
+          if (label.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(label, style: AppTypography.caption),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _planCard({
+    required int index,
+    required String title,
+    required String price,
+    String? footer,
+    String? badge,
+  }) {
+    final bool selected = _plan == index;
+    return GestureDetector(
+      onTap: () => setState(() => _plan = index),
+      child: Container(
+        height: 94,
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFF150E0F) : const Color(0xFF131313),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: selected ? AppColors.red : AppColors.hairlineStrong,
+            width: selected ? 1.5 : 1,
+          ),
+        ),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            if (badge != null)
+              Positioned(
+                top: -11,
+                right: -6,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: AppColors.red,
+                    borderRadius: BorderRadius.circular(7),
+                  ),
+                  child: Text(
+                    badge,
+                    style: AppTypography.label.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+            Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(title, style: AppTypography.label.copyWith(fontSize: 13.5)),
+                  const SizedBox(height: 2),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(price, style: AppTypography.title.copyWith(fontSize: 22)),
+                  ),
+                  if (footer != null) ...[
+                    const SizedBox(height: 2),
+                    Text(footer, style: AppTypography.caption.copyWith(fontSize: 11.5)),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

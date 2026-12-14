@@ -1,0 +1,42 @@
+# Build output and tool state: never in the repository.
+app/build/
+app/.dart_tool/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/.idea/
+**/*.iml
+
+# Golden-test failure output (a diff to look at, not source).
+app/test/failures/
+
+# Environment: the app reads Supabase credentials from dart-defines or a local
+# env.json. The template is committed; the real file never is.
+app/env.json
+.env
+.env.*
+
+# Working material for the build, not part of the app.
+preview/
+flutter_assets/
+patch*.py
+make_*.py
+measure*.py
+get_fonts.py
+shot.sh
+*.xlsx
+01-*.txt
+02-*.txt
+03-*.txt
+04-*.txt
+05-*.txt
+06-*.txt
+07-*.txt
+08-*.txt
+09-*.txt
+1[0-4]-*.txt
+STATUS.md
+*.sql.txt
+/*.sql
+
+# OS noise
+.DS_Store

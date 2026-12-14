@@ -1,0 +1,301 @@
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
+import '../../../../core/ui/theme/app_colors.dart';
+import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/demo_badge.dart';
+import '../../domain/entities/meal_entry.dart';
+
+/// The client's send screen, built to his reference: back arrow, MEAL CHECK-IN,
+/// the coach he is sending to, the photo card with Retake and the camera button,
+/// the meal-type chips, a notes field, and the red send button.
+///
+/// No stock photography ships with the app, so with no photo the card is an
+/// empty frame that says what to do rather than a picture that is not his.
+class MealCheckInScreen extends StatefulWidget {
+  const MealCheckInScreen({
+    super.key,
+    this.coachName,
+    this.coachAvatarUrl,
+    this.initialSlot = MealSlot.lunch,
+    this.initialNote,
+    this.photoBytes,
+    this.onPickPhoto,
+    this.onSend,
+  });
+
+  final String? coachName;
+  final String? coachAvatarUrl;
+  final MealSlot initialSlot;
+  final String? initialNote;
+  final Uint8List? photoBytes;
+  final VoidCallback? onPickPhoto;
+  final void Function(MealSlot slot, String note)? onSend;
+
+  @override
+  State<MealCheckInScreen> createState() => _MealCheckInScreenState();
+}
+
+class _MealCheckInScreenState extends State<MealCheckInScreen> {
+  late MealSlot _slot = widget.initialSlot;
+  late final _note = TextEditingController(text: widget.initialNote ?? '');
+
+  bool get _live => widget.onSend != null;
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              height: 44,
+              child: Row(
+                children: [
+                  IconButton(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: const Icon(Icons.arrow_back_ios_new, size: 18),
+                    color: AppColors.textPrimary,
+                  ),
+                  Expanded(
+                    child: Text(t.mealCheckIn,
+                        textAlign: TextAlign.center,
+                        style: AppTypography.screenTitleUpright.copyWith(fontSize: 17)),
+                  ),
+                  const SizedBox(width: 44),
+                ],
+              ),
+            ),
+            if (widget.coachName != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
+                child: Row(
+                  children: [
+                    _avatar(),
+                    const SizedBox(width: 10),
+                    Text('${t.coachPrefix} ${widget.coachName}',
+                        style: AppTypography.subtitle
+                            .copyWith(fontSize: 13.5, color: AppColors.textSecondary)),
+                  ],
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+              child: _photoCard(t),
+            ),
+            const SizedBox(height: 20),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Text(t.mealType,
+                  style: AppTypography.subtitle.copyWith(fontSize: 12.5, color: AppColors.textDim)),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 40,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                children: [
+                  for (final slot in MealSlot.values) ...[
+                    _chip(t, slot),
+                    if (slot != MealSlot.values.last) const SizedBox(width: 10),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                decoration: BoxDecoration(
+                  color: AppColors.field,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.hairline),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(t.notes,
+                        style: AppTypography.caption.copyWith(fontSize: 11.5, color: AppColors.textDim)),
+                    TextField(
+                      controller: _note,
+                      style: AppTypography.bodyText.copyWith(fontSize: 14),
+                      cursorColor: AppColors.red,
+                      maxLines: 2,
+                      decoration: InputDecoration(
+                        isDense: true,
+                        border: InputBorder.none,
+                        hintText: t.notesHint,
+                        hintStyle: const TextStyle(color: AppColors.placeholder, fontSize: 13.5),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const Spacer(),
+            if (!_live)
+              const Padding(
+                padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: DemoBadge(),
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+              child: SizedBox(
+                height: 54,
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: widget.onSend == null ? null : () => widget.onSend!(_slot, _note.text),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.red,
+                    foregroundColor: Colors.white,
+                    disabledBackgroundColor: AppColors.redDeep,
+                    disabledForegroundColor: Colors.white70,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    elevation: 0,
+                  ),
+                  child: Text(t.sendMealToCoach,
+                      style: AppTypography.button.copyWith(fontSize: 16)),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _avatar() {
+    final url = widget.coachAvatarUrl;
+    return Container(
+      width: 30,
+      height: 30,
+      decoration: const BoxDecoration(color: AppColors.surfaceAlt, shape: BoxShape.circle),
+      clipBehavior: Clip.antiAlias,
+      child: url == null
+          ? const Icon(Icons.person, size: 18, color: AppColors.textDim)
+          : Image.network(url, fit: BoxFit.cover),
+    );
+  }
+
+  Widget _photoCard(AppLocalizations t) {
+    final bytes = widget.photoBytes;
+    return Container(
+      height: 232,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.hairlineStrong),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (bytes != null)
+              Image.memory(bytes, fit: BoxFit.cover)
+            else
+              ColoredBox(
+                color: AppColors.surfaceAlt,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.restaurant_outlined, size: 30, color: AppColors.textDim),
+                    const SizedBox(height: 8),
+                    Text(t.addPhotoPrompt,
+                        style: AppTypography.subtitle.copyWith(fontSize: 13)),
+                  ],
+                ),
+              ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 14,
+              child: Center(
+                child: GestureDetector(
+                  onTap: widget.onPickPhoto,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                    decoration: BoxDecoration(
+                      color: const Color(0xD91C1C1C),
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(color: AppColors.hairlineStrong),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.photo_camera_outlined, size: 16, color: Colors.white),
+                        const SizedBox(width: 7),
+                        Text(bytes == null ? t.addPhoto : t.retake,
+                            style: AppTypography.label.copyWith(fontSize: 13)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              right: 12,
+              bottom: 10,
+              child: GestureDetector(
+                onTap: widget.onPickPhoto,
+                child: Container(
+                  width: 46,
+                  height: 46,
+                  decoration: const BoxDecoration(color: AppColors.red, shape: BoxShape.circle),
+                  child: const Icon(Icons.photo_camera, size: 22, color: Colors.white),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _chip(AppLocalizations t, MealSlot slot) {
+    final active = slot == _slot;
+    return GestureDetector(
+      onTap: () => setState(() => _slot = slot),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: active ? AppColors.red : Colors.transparent,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: active ? AppColors.red : AppColors.hairlineStrong),
+        ),
+        child: Text(_slotName(t, slot),
+            style: AppTypography.bodyText.copyWith(
+                fontSize: 13.5,
+                color: active ? Colors.white : AppColors.textSecondary)),
+      ),
+    );
+  }
+
+  String _slotName(AppLocalizations t, MealSlot slot) {
+    switch (slot) {
+      case MealSlot.breakfast:
+        return t.slotBreakfast;
+      case MealSlot.lunch:
+        return t.slotLunch;
+      case MealSlot.dinner:
+        return t.slotDinner;
+      case MealSlot.snack:
+        return t.slotSnack;
+    }
+  }
+}

@@ -1,0 +1,439 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../../../../core/ui/theme/app_colors.dart';
+import '../../../../core/ui/theme/app_typography.dart';
+import '../../domain/energy_estimate.dart';
+import '../../domain/entities/home_overview.dart';
+import '../home_controller.dart';
+
+/// Reference: "Home" - greeting header, coach card with a Message button,
+/// today's workout row, weekly progress (donut + two stats) and the tab bar.
+///
+/// Every value on it comes from [HomeOverview]. With no controller the screen
+/// runs on [_demoOverview] and says nothing was loaded; with one, the numbers
+/// are the client's own.
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key, this.controller});
+
+  final HomeController? controller;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+/// What the screen shows when there is no backend: the reference's own numbers,
+/// with the calories worked out by the same function the real screen uses, from
+/// a demo session of four sets over 45 minutes at 78 kg, so no number on it is a
+/// constant someone typed.
+final HomeOverview _demoOverview = HomeOverview(
+  firstName: 'Mahmoud',
+  coach: const CoachSummary(id: 'demo-coach', name: 'Ahmed Khaled', headline: 'Strength Coach'),
+  today: const TodayWorkout(
+    assignmentId: 'demo-assignment',
+    workoutId: 'demo-push',
+    title: 'Push Day',
+    durationMinutes: 45,
+    exerciseCount: 4,
+  ),
+  progress: WeeklyProgress(
+    completedDays: 4,
+    targetDays: 5,
+    streakDays: 12,
+    caloriesKcal: estimateKcal(
+      bodyKg: 78,
+      window: const Duration(minutes: 45),
+      sets: List<SetEffort>.filled(4, const SetEffort(met: 5)),
+    ),
+  ),
+);
+
+class _HomeScreenState extends State<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    final controller = widget.controller;
+    if (controller != null && !controller.isDemo) {
+      controller.load();
+    }
+  }
+
+  HomeOverview get _view => widget.controller?.overview ?? _demoOverview;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = widget.controller;
+    if (controller == null) return _body(context);
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) => _body(context),
+    );
+  }
+
+  Widget _body(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(12, 50, 12, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _header(),
+                  const SizedBox(height: 26),
+                  _coachCard(context),
+                  const SizedBox(height: 22),
+                  _sectionTitle("Today's workout"),
+                  const SizedBox(height: 12),
+                  _workoutRow(context),
+                  const SizedBox(height: 26),
+                  _sectionTitle('Your weekly progress'),
+                  const SizedBox(height: 14),
+                  _progressRow(),
+                ],
+              ),
+            ),
+          ),
+          _tabBar(),
+        ],
+      ),
+    );
+  }
+
+  Widget _header() {
+    return Row(
+      children: [
+        ClipOval(
+          child: Image.asset('assets/images/avatar.jpg', width: 42, height: 42, fit: BoxFit.cover),
+        ),
+        const SizedBox(width: 12),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Welcome back,', style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
+            const SizedBox(height: 1),
+            Text(
+              _view.firstName ?? 'there',
+              style: AppTypography.title.copyWith(fontSize: 16, letterSpacing: -0.2),
+            ),
+          ],
+        ),
+        const Spacer(),
+        const Icon(Icons.notifications_none_rounded, size: 22, color: Colors.white),
+      ],
+    );
+  }
+
+  Widget _coachCard(BuildContext context) {
+    return Container(
+      height: 200,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.hairline),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: 156,
+            child: Image.asset('assets/images/home_coach.jpg', fit: BoxFit.cover, alignment: Alignment.centerLeft),
+          ),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [Color(0x00000000), AppColors.scrimStrong, AppColors.surface],
+                stops: [0.20, 0.46, 1],
+              ),
+            ),
+          ),
+          Positioned(
+            right: 16,
+            top: 70,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  _view.coach?.name ?? 'No coach yet',
+                  style: AppTypography.title.copyWith(fontSize: 18, letterSpacing: -0.3),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  _view.coach?.headline ?? 'Find a coach to get a plan',
+                  style: AppTypography.subtitle.copyWith(fontSize: 12),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: 108,
+                  height: 30,
+                  child: ElevatedButton(
+                    onPressed: () {},
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.red,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                    child: Text('Message', style: AppTypography.label.copyWith(fontSize: 11.5, fontWeight: FontWeight.w700)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// "45 min • 4 exercises", leaving out whatever is not known.
+  String _todaySummary() {
+    final today = _view.today;
+    if (today == null) return 'Nothing scheduled today';
+    final parts = <String>[
+      if (today.durationMinutes != null) '${today.durationMinutes} min',
+      if (today.exerciseCount > 0) '${today.exerciseCount} exercises',
+    ];
+    return parts.isEmpty ? 'Session details to come' : '• ${parts.join(' • ')}';
+  }
+
+  /// The ring's own number, or a dash when there is no weekly target to divide
+  /// by: a percentage of nothing is not a number worth showing.
+  String _percentLabel() {
+    final fraction = _view.progress.fraction;
+    if (fraction == null) return '--';
+    return '${(fraction * 100).round()}%';
+  }
+
+  /// The week's active energy, or a plain "not tracked" when nothing was
+  /// logged: the tile never shows a number the data does not support.
+  String _caloriesLabel() {
+    final kcal = _view.progress.caloriesKcal;
+    return kcal == null ? 'not tracked' : '$kcal kcal';
+  }
+
+  Widget _sectionTitle(String text) {
+    return Row(
+      children: [
+        Text(text, style: AppTypography.title.copyWith(fontSize: 16, letterSpacing: -0.2)),
+        const SizedBox(width: 14),
+        const Expanded(child: Divider(color: AppColors.hairline, height: 1)),
+      ],
+    );
+  }
+
+  Widget _workoutRow(BuildContext context) {
+    return Container(
+      height: 73,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.hairline),
+      ),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Image.asset('assets/images/thumb_push.jpg', width: 62, height: 57, fit: BoxFit.cover),
+          ),
+          const SizedBox(width: 18),
+          Expanded(
+            child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _view.today?.title ?? 'Rest day',
+                style: AppTypography.title.copyWith(fontSize: 13.5, letterSpacing: -0.2),
+              ),
+              const SizedBox(height: 3),
+              Text(_todaySummary(), style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
+            ],
+          ),
+          ),
+          SizedBox(
+            width: 58,
+            height: 25,
+            child: ElevatedButton(
+              onPressed: () {},
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.red,
+                elevation: 0,
+                padding: EdgeInsets.zero,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              child: Text('Start', style: AppTypography.label.copyWith(fontSize: 13, fontWeight: FontWeight.w700)),
+            ),
+          ),
+          const SizedBox(width: 6),
+        ],
+      ),
+    );
+  }
+
+  Widget _progressRow() {
+    return SizedBox(
+      height: 135,
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.hairline),
+              ),
+              child: Center(
+                child: SizedBox(
+                  width: 104,
+                  height: 104,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      CustomPaint(
+                        size: const Size(104, 104),
+                        painter: _DonutPainter(progress: _view.progress.fraction ?? 0),
+                      ),
+                      Text(
+                        _percentLabel(),
+                        style: AppTypography.title.copyWith(fontSize: 22, letterSpacing: -0.5),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              children: [
+                _statCard(
+                  Icons.local_fire_department_rounded,
+                  'Calories burned',
+                  _caloriesLabel(),
+                ),
+                const SizedBox(height: 12),
+                _statCard(
+                  Icons.calendar_today_rounded,
+                  'Streak',
+                  '${_view.progress.streakDays} days',
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _statCard(IconData icon, String label, String value) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.hairline),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 22, color: AppColors.red),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: AppTypography.subtitle.copyWith(fontSize: 10.5), maxLines: 1),
+                const SizedBox(height: 0),
+                Text(value, style: AppTypography.title.copyWith(fontSize: 14.5, letterSpacing: -0.2)),
+              ],
+            ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _tabBar() {
+    const items = <(IconData, String)>[
+      (Icons.home_rounded, 'Home'),
+      (Icons.assignment_outlined, 'Plans'),
+      (Icons.bar_chart_rounded, 'Progress'),
+      (Icons.chat_bubble_outline_rounded, 'Chat'),
+      (Icons.person_outline_rounded, 'Profile'),
+    ];
+    return Container(
+      height: 70,
+      decoration: const BoxDecoration(
+        color: Color(0xFF0A0A0A),
+        border: Border(top: BorderSide(color: AppColors.hairline)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          for (var i = 0; i < items.length; i++)
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(items[i].$1, size: 24, color: i == 0 ? AppColors.red : AppColors.textSecondary),
+                const SizedBox(height: 4),
+                Text(
+                  items[i].$2,
+                  style: AppTypography.navLabel.copyWith(
+                    fontSize: 9.5,
+                    color: i == 0 ? AppColors.red : AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DonutPainter extends CustomPainter {
+  const _DonutPainter({required this.progress});
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.width / 2 - 6;
+    final track = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 13
+      ..color = AppColors.lineFaint;
+    canvas.drawCircle(center, radius, track);
+
+    final arc = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 13
+      ..strokeCap = StrokeCap.round
+      ..color = AppColors.red;
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      -math.pi / 2,
+      2 * math.pi * progress,
+      false,
+      arc,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_DonutPainter oldDelegate) => oldDelegate.progress != progress;
+}

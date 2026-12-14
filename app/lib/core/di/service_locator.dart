@@ -1,0 +1,196 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../features/auth/data/datasources/auth_remote_data_source.dart';
+import '../../features/auth/data/repositories/auth_repository_impl.dart';
+import '../../features/auth/domain/repositories/auth_repository.dart';
+import '../../features/auth/domain/usecases/auth_usecases.dart';
+import '../../features/catalogue/data/datasources/catalogue_remote_data_source.dart';
+import '../../features/catalogue/data/repositories/catalogue_repository_impl.dart';
+import '../../features/catalogue/domain/repositories/catalogue_repository.dart';
+import '../../features/catalogue/domain/usecases/browse_catalogue.dart';
+import '../../features/coach_clients/data/datasources/coach_clients_remote_data_source.dart';
+import '../../features/coach_clients/data/repositories/coach_clients_repository_impl.dart';
+import '../../features/coach_clients/domain/repositories/coach_clients_repository.dart';
+import '../../features/coach_clients/domain/usecases/load_my_clients.dart';
+import '../../features/coach_onboarding/data/datasources/coach_application_remote_data_source.dart';
+import '../../features/coach_onboarding/data/repositories/coach_application_repository_impl.dart';
+import '../../features/coach_onboarding/domain/repositories/coach_application_repository.dart';
+import '../../features/coach_onboarding/domain/usecases/submit_coach_application.dart';
+import '../../features/coach_onboarding/domain/usecases/upload_coach_document.dart';
+import '../../features/coaches/data/datasources/coach_remote_data_source.dart';
+import '../../features/coaches/data/repositories/coach_directory_repository_impl.dart';
+import '../../features/coaches/domain/repositories/coach_directory_repository.dart';
+import '../../features/coaches/domain/usecases/load_coaches.dart';
+import '../../features/credits/data/datasources/attribution_remote_data_source.dart';
+import '../../features/credits/data/repositories/attribution_repository_impl.dart';
+import '../../features/credits/domain/repositories/attribution_repository.dart';
+import '../../features/credits/domain/usecases/load_attributions.dart';
+import '../../features/home/data/datasources/home_remote_data_source.dart';
+import '../../features/home/data/repositories/home_repository_impl.dart';
+import '../../features/home/domain/repositories/home_repository.dart';
+import '../../features/home/domain/usecases/load_home_overview.dart';
+import '../../features/meals/data/datasources/meal_remote_data_source.dart';
+import '../../features/meals/data/repositories/meal_repository_impl.dart';
+import '../../features/meals/domain/repositories/meal_repository.dart';
+import '../../features/meals/domain/usecases/meal_usecases.dart';
+import '../../features/onboarding/data/datasources/goal_profile_remote_data_source.dart';
+import '../../features/onboarding/data/repositories/goal_profile_repository_impl.dart';
+import '../../features/onboarding/domain/repositories/goal_profile_repository.dart';
+import '../../features/onboarding/domain/usecases/goal_usecases.dart';
+import '../../features/plan/data/datasources/week_plan_remote_data_source.dart';
+import '../../features/plan/data/repositories/week_plan_repository_impl.dart';
+import '../../features/plan/domain/repositories/week_plan_repository.dart';
+import '../../features/plan/domain/usecases/load_week_plan.dart';
+import '../../features/workouts/data/datasources/exercise_remote_data_source.dart';
+import '../../features/workouts/data/datasources/workout_remote_data_source.dart';
+import '../../features/workouts/data/repositories/exercise_repository_impl.dart';
+import '../../features/workouts/data/repositories/session_repository_impl.dart';
+import '../../features/workouts/data/repositories/workout_repository_impl.dart';
+import '../../features/workouts/domain/repositories/exercise_repository.dart';
+import '../../features/workouts/domain/repositories/session_repository.dart';
+import '../../features/workouts/domain/repositories/workout_repository.dart';
+import '../../features/workouts/domain/usecases/search_exercises.dart';
+import '../config/app_config.dart';
+
+/// A hand-rolled locator: one place that builds the data layer.
+/// Screens take what they need through their constructor, so tests pass fakes
+/// and the goldens never touch the network.
+abstract final class ServiceLocator {
+  static CatalogueRepository? _catalogueRepository;
+  static MealRepository? _mealRepository;
+  static ExerciseRepository? _exerciseRepository;
+  static WorkoutRepository? _workoutRepository;
+  static SessionRepository? _sessionRepository;
+  static CoachApplicationRepository? _coachApplicationRepository;
+  static CoachDirectoryRepository? _coachDirectoryRepository;
+  static AuthRepository? _authRepository;
+  static GoalProfileRepository? _goalProfileRepository;
+  static HomeRepository? _homeRepository;
+  static WeekPlanRepository? _weekPlanRepository;
+  static CoachClientsRepository? _coachClientsRepository;
+  static AttributionRepository? _attributionRepository;
+
+  /// Call once from main() after Supabase.initialize.
+  static void init() {
+    if (!AppConfig.isBackendConfigured) return;
+    final client = Supabase.instance.client;
+    final exerciseRemote = ExerciseRemoteDataSource(client);
+    final workoutRemote = WorkoutRemoteDataSource(client);
+    _catalogueRepository = CatalogueRepositoryImpl(CatalogueRemoteDataSource(client));
+    _mealRepository = MealRepositoryImpl(MealRemoteDataSource(client));
+    _exerciseRepository = ExerciseRepositoryImpl(exerciseRemote);
+    _workoutRepository = WorkoutRepositoryImpl(workoutRemote);
+    _sessionRepository = SessionRepositoryImpl(workoutRemote);
+    _coachDirectoryRepository = CoachDirectoryRepositoryImpl(CoachRemoteDataSource(client));
+    _coachApplicationRepository =
+        CoachApplicationRepositoryImpl(CoachApplicationRemoteDataSource(client));
+    _authRepository = AuthRepositoryImpl(AuthRemoteDataSource(client));
+    _goalProfileRepository =
+        GoalProfileRepositoryImpl(GoalProfileRemoteDataSource(client));
+    _homeRepository = HomeRepositoryImpl(HomeRemoteDataSource(client));
+    _weekPlanRepository = WeekPlanRepositoryImpl(WeekPlanRemoteDataSource(client));
+    _coachClientsRepository =
+        CoachClientsRepositoryImpl(CoachClientsRemoteDataSource(client));
+    _attributionRepository =
+        AttributionRepositoryImpl(AttributionRemoteDataSource(client));
+  }
+
+  static CatalogueRepository? get catalogueRepository => _catalogueRepository;
+  static MealRepository? get mealRepository => _mealRepository;
+  static ExerciseRepository? get exerciseRepository => _exerciseRepository;
+
+  static BrowseCatalogue? get browseCatalogue {
+    final repo = _catalogueRepository;
+    return repo == null ? null : BrowseCatalogue(repo);
+  }
+
+  static LoadMealDay? get loadMealDay {
+    final repo = _mealRepository;
+    return repo == null ? null : LoadMealDay(repo);
+  }
+
+  static LogMealEntry? get logMealEntry {
+    final repo = _mealRepository;
+    return repo == null ? null : LogMealEntry(repo);
+  }
+  static WorkoutRepository? get workoutRepository => _workoutRepository;
+  static SessionRepository? get sessionRepository => _sessionRepository;
+
+  static CoachApplicationRepository? get coachApplicationRepository =>
+      _coachApplicationRepository;
+
+  static LoadCoaches? get loadCoaches {
+    final repo = _coachDirectoryRepository;
+    return repo == null ? null : LoadCoaches(repo);
+  }
+
+  static LoadCoach? get loadCoach {
+    final repo = _coachDirectoryRepository;
+    return repo == null ? null : LoadCoach(repo);
+  }
+
+  static UploadCoachDocument? get uploadCoachDocument {
+    final repo = _coachApplicationRepository;
+    return repo == null ? null : UploadCoachDocument(repo);
+  }
+
+  static SubmitCoachApplication? get submitCoachApplication {
+    final repo = _coachApplicationRepository;
+    return repo == null ? null : SubmitCoachApplication(repo);
+  }
+
+  static LoadCurrentUser? get loadCurrentUser {
+    final repo = _authRepository;
+    return repo == null ? null : LoadCurrentUser(repo);
+  }
+
+  static SignIn? get signIn {
+    final repo = _authRepository;
+    return repo == null ? null : SignIn(repo);
+  }
+
+  static SignUp? get signUp {
+    final repo = _authRepository;
+    return repo == null ? null : SignUp(repo);
+  }
+
+  static SignOut? get signOut {
+    final repo = _authRepository;
+    return repo == null ? null : SignOut(repo);
+  }
+
+  static LoadGoalProfile? get loadGoalProfile {
+    final repo = _goalProfileRepository;
+    return repo == null ? null : LoadGoalProfile(repo);
+  }
+
+  static SaveGoalAnswers? get saveGoalAnswers {
+    final repo = _goalProfileRepository;
+    return repo == null ? null : SaveGoalAnswers(repo);
+  }
+
+  static LoadHomeOverview? get loadHomeOverview {
+    final repo = _homeRepository;
+    return repo == null ? null : LoadHomeOverview(repo);
+  }
+
+  static LoadWeekPlan? get loadWeekPlan {
+    final repo = _weekPlanRepository;
+    return repo == null ? null : LoadWeekPlan(repo);
+  }
+
+  static LoadMyClients? get loadMyClients {
+    final repo = _coachClientsRepository;
+    return repo == null ? null : LoadMyClients(repo);
+  }
+
+  static LoadAttributions? get loadAttributions {
+    final repo = _attributionRepository;
+    return repo == null ? null : LoadAttributions(repo);
+  }
+
+  static SearchExercises? get searchExercises {
+    final repo = _exerciseRepository;
+    return repo == null ? null : SearchExercises(repo);
+  }
+}
