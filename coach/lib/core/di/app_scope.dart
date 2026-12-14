@@ -8,6 +8,7 @@ import '../../features/chat/data/chat_repository.dart';
 import '../../features/clients/data/clients_repository.dart';
 import '../../features/coach_onboarding/data/coach_application_repository.dart';
 import '../../features/home/data/api_home_source.dart';
+import '../../features/meals/data/api_meals_repository.dart';
 import '../../features/meals/data/barcode_lookup.dart';
 import '../../features/meals/data/meals_repository.dart';
 import '../../features/programs/data/programs_repository.dart';
@@ -87,6 +88,14 @@ class AppScope extends InheritedWidget {
     ));
   }
 
+  static MealsRepository _mealsRepository(SupabaseClient client) {
+    if (!ApiConfig.isConfigured) return SupabaseMealsRepository(client);
+    return ApiMealsRepository(ApiClient(
+      tokenStore: SecureTokenStore(),
+      baseUrl: ApiConfig.normalizedBaseUrl,
+    ));
+  }
+
   static ChatRepository _chatRepository(SupabaseClient client) {
     if (!ApiConfig.isConfigured) return SupabaseChatRepository(client);
     return ApiChatRepository(ApiClient(
@@ -109,7 +118,7 @@ class AppScope extends InheritedWidget {
       programs: SupabaseProgramsRepository(client),
       sessions: SupabaseSessionsRepository(client),
       assignments: SupabaseAssignmentsRepository(client),
-      meals: SupabaseMealsRepository(client),
+      meals: _mealsRepository(client),
       barcode: OpenFoodFactsLookup(),
       chat: _chatRepository(client),
       demo: false,
