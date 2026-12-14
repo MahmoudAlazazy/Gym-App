@@ -1,0 +1,9 @@
+node_modules
+dist
+.env.local
+.env
+*.local
+.DS_Store
+
+# The template is committed on purpose; the real file never is.
+!.env.example
