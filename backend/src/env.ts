@@ -55,8 +55,13 @@ export const env = {
   mailjetApiSecret: str('MAILJET_API_SECRET', ''),
   mailjetApiUrl: str('MAILJET_API_URL', 'https://api.mailjet.com/v3.1/send'),
 
-  // Force one transport ('smtp', 'mailjet', 'brevo' or 'log'). Empty picks the
-  // first provider that has credentials, so a key in the environment is enough.
+  // Elastic Email: HTTPS API, one header, no SMTP ports and no domain needed.
+  elasticEmailApiKey: str('ELASTICEMAIL_API_KEY', ''),
+  elasticEmailApiUrl: str('ELASTICEMAIL_API_URL', 'https://api.elasticemail.com/v4/emails/transactional'),
+
+  // Force one transport ('smtp', 'mailjet', 'brevo', 'elasticemail' or 'log').
+  // Empty picks the first provider that has credentials, so a key in the
+  // environment is enough.
   mailProvider: str('MAIL_PROVIDER', '').toLowerCase(),
 
   // Google Sign-In: comma-separated OAuth client ids the ID token may be issued for
