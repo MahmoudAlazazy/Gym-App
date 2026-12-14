@@ -97,7 +97,6 @@ class WorkoutRemoteDataSource {
     required String programId,
     required String clientId,
     required DateTime startDate,
-    String? note,
   }) async {
     final days = await _client
         .from('program_days')
@@ -120,7 +119,8 @@ class WorkoutRemoteDataSource {
         'program_id': programId,
         'sent_at': DateTime.now().toUtc().toIso8601String(),
         'status': 'scheduled',
-        'note': note,
+        // No note: workout_assignments has no such column on the live project,
+        // and no screen reads one. Sending it failed the whole assign with 42703.
       });
     }
     if (rows.isEmpty) return;
@@ -178,6 +178,10 @@ class WorkoutRemoteDataSource {
     double? weightKg,
     bool skipped = false,
   }) async {
+    // A set that was not done has no log row to write: workout_logs has no
+    // `skipped` column on the live project, and the exercise's own status row
+    // already records that it was skipped.
+    if (skipped) return;
     await _client.from('workout_logs').insert({
       'assignment_id': assignmentId,
       'exercise_id': workoutExerciseId,
@@ -185,7 +189,6 @@ class WorkoutRemoteDataSource {
       'set_number': setNumber,
       'reps': reps,
       'weight_kg': weightKg,
-      'skipped': skipped,
     });
   }
 

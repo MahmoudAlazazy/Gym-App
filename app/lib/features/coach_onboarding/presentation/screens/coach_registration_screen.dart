@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
@@ -78,6 +80,7 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
   late final Set<String> _specialities = {...?widget.initial?.specialities};
   late String? _document = widget.initial?.verificationPath;
   String? _documentName;
+  StoredDocument? _picked;
   String? _documentError;
   bool _picking = false;
   late DateTime? _dob = widget.initial?.dateOfBirth;
@@ -135,6 +138,7 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
         if (stored != null) {
           _document = stored.path;
           _documentName = stored.name;
+          _picked = stored;
         }
       });
     } catch (e) {
@@ -384,6 +388,13 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
         ),
       ];
 
+  /// The picked image's own bytes, or null for a PDF or nothing picked yet.
+  Uint8List? get _thumbnail {
+    final picked = _picked;
+    if (picked == null || !picked.isImage) return null;
+    return picked.bytes;
+  }
+
   List<Widget> _verification(AppLocalizations t) => [
         Text(t.verificationTitle,
             style: AppTypography.title.copyWith(fontSize: 20, letterSpacing: -0.3)),
@@ -394,7 +405,7 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
         GestureDetector(
           onTap: _pickDocument,
           child: Container(
-            height: 58,
+            height: _thumbnail == null ? 58 : 148,
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
               color: AppColors.surfaceSunken,
@@ -406,25 +417,52 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
             ),
             child: Row(
               children: [
-                Icon(
-                    _document == null
-                        ? Icons.upload_file_outlined
-                        : Icons.check_circle_outline,
-                    size: 18,
-                    color: _document == null
-                        ? AppColors.textMuted
-                        : AppColors.green),
-                const SizedBox(width: 12),
+                if (_thumbnail != null) ...[
+                  // What he picked, before he submits it: a receipt he cannot
+                  // read is a receipt the admin cannot read.
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.memory(
+                      _thumbnail!,
+                      width: 96,
+                      height: 120,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                ] else ...[
+                  Icon(
+                      _document == null
+                          ? Icons.upload_file_outlined
+                          : Icons.check_circle_outline,
+                      size: 18,
+                      color: _document == null
+                          ? AppColors.textMuted
+                          : AppColors.green),
+                  const SizedBox(width: 12),
+                ],
                 Expanded(
-                  child: Text(
-                      _picking
-                          ? t.uploadingDocument
-                          : _document == null
-                              ? t.uploadDocument
-                              : (_documentName ?? t.documentAttached),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodyText.copyWith(fontSize: 13.5)),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                          _picking
+                              ? t.uploadingDocument
+                              : _document == null
+                                  ? t.uploadDocument
+                                  : (_documentName ?? t.documentAttached),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.bodyText.copyWith(fontSize: 13.5)),
+                      if (_document != null) ...[
+                        const SizedBox(height: 4),
+                        Text(t.receiptReady,
+                            style: AppTypography.caption.copyWith(
+                                fontSize: 11.5, color: AppColors.green)),
+                      ],
+                    ],
+                  ),
                 ),
                 if (_document != null)
                   Text(t.change,

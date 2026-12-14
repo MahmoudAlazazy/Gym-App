@@ -71,7 +71,12 @@ class _CoachApplicationFlowState extends State<CoachApplicationFlow> {
       throw const AppException('no storage configured', code: 'demo');
     }
     final path = await upload(bytes: picked.bytes, extension: picked.extension);
-    return StoredDocument(path: path, name: picked.name);
+    return StoredDocument(
+      path: path,
+      name: picked.name,
+      bytes: picked.bytes,
+      extension: picked.extension,
+    );
   }
 
   @override

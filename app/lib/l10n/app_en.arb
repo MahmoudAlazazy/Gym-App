@@ -71,10 +71,10 @@
   "certifications": "Certifications",
   "bio": "About you",
   "bioHint": "How you coach, who you train",
-  "verificationTitle": "Verification",
-  "verificationBody": "Upload your certificate or ID. It stays private - only the review team sees it.",
-  "uploadDocument": "Upload a document",
-  "documentAttached": "Document attached",
+  "verificationTitle": "Payment receipt",
+  "verificationBody": "Upload a picture of the transfer receipt for your subscription. The admin reviews it before your account is approved.",
+  "uploadDocument": "Upload the receipt photo",
+  "documentAttached": "Receipt attached",
   "submitApplication": "Submit for review",
   "registrationSuccessful": "Registration Successful",
   "underReview": "Your application is under review. You can use the app now, but you cannot take clients until it is approved.",
@@ -109,5 +109,6 @@
   "incompleteApplication": "Some required details are missing.",
   "saveFailed": "Could not save your application.",
   "uploadingDocument": "Uploading...",
+  "receiptReady": "Ready to send with your application",
   "change": "Change"
 }

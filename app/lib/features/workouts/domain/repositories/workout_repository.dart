@@ -14,6 +14,5 @@ abstract interface class WorkoutRepository {
     required String programId,
     required String clientId,
     required DateTime startDate,
-    String? note,
   });
 }

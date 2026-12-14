@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gym_app/core/services/document_picker.dart';
 import 'package:gym_app/core/ui/theme/app_colors.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/core/ui/theme/app_typography.dart';
@@ -315,6 +316,7 @@ void main() {
     double dpr = 2.0,
     double topInset = 0,
     String? footer,
+    String? tap,
   }) async {
     if (footer != null) physical = Size(physical.width, physical.height + 34 * dpr);
     tester.view.physicalSize = physical;
@@ -368,6 +370,22 @@ void main() {
     });
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
+
+    // Optional: press something first, so a golden can show the state after a
+    // pick or a tap rather than only the state it opens in.
+    if (tap != null) {
+      await tester.tap(find.text(tap));
+      await tester.pumpAndSettle();
+      // Whatever the tap brought in may hold an image of its own (the receipt
+      // preview), so decode again before the frame is captured.
+      await tester.runAsync(() async {
+        for (final element in find.byType(Image).evaluate()) {
+          final widget = element.widget as Image;
+          await precacheImage(widget.image, element);
+        }
+      });
+      await tester.pumpAndSettle();
+    }
 
     await expectLater(
       find.byType(MaterialApp),
@@ -810,6 +828,36 @@ void main() {
         dpr: coachDpr,
         topInset: 44,
         footer: 'REAL RENDER - coach entry: hero, benefit cards, red pill');
+  });
+
+  testWidgets('coach registration receipt step', (tester) async {
+    // A receipt he has just picked: the preview is drawn from the same bytes
+    // the upload sends, so what the golden shows is what the admin receives.
+    final receipt = File('test/fixtures/transfer_receipt.jpg').readAsBytesSync();
+    await shoot(
+        tester,
+        'coach-registration-step3-receipt',
+        CoachRegistrationScreen(
+          initialStep: 2,
+          initial: CoachApplication(
+            fullName: 'Ahmed Khaled',
+            email: 'ahmed.khaled@example.com',
+            phone: '0102 311 7751',
+            country: 'Egypt',
+            dateOfBirth: DateTime(1996, 4, 18),
+          ),
+          onPickDocument: () async => StoredDocument(
+            path: 'coach-docs/receipt.jpg',
+            name: 'transfer_receipt.jpg',
+            bytes: receipt,
+            extension: 'jpg',
+          ),
+        ),
+        tap: 'Upload the receipt photo',
+        physical: coachPhysical,
+        dpr: coachDpr,
+        topInset: 44,
+        footer: 'REAL RENDER - step 3 of 3, the transfer receipt picked and previewed');
   });
 
   testWidgets('coach registration personal step', (tester) async {

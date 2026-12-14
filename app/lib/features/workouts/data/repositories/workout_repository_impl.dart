@@ -25,13 +25,11 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     required String programId,
     required String clientId,
     required DateTime startDate,
-    String? note,
   }) {
     return Result.guard(() => _remote.assignProgram(
           programId: programId,
           clientId: clientId,
           startDate: startDate,
-          note: note,
         ));
   }
 }

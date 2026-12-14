@@ -71,10 +71,10 @@
   "certifications": "الشهادات",
   "bio": "عنك",
   "bioHint": "بتدرّب إزاي ومين",
-  "verificationTitle": "التحقق",
-  "verificationBody": "ارفع شهادتك أو بطاقتك. بتفضل خاصة - فريق المراجعة بس هو اللي بيشوفها.",
-  "uploadDocument": "ارفع مستند",
-  "documentAttached": "المستند اترفع",
+  "verificationTitle": "إيصال الدفع",
+  "verificationBody": "ارفع صورة إيصال التحويل الخاص بالاشتراك. الأدمن بيراجعها قبل ما يتم قبول حسابك.",
+  "uploadDocument": "ارفع صورة الإيصال",
+  "documentAttached": "الإيصال مرفوع",
   "submitApplication": "ابعت للمراجعة",
   "registrationSuccessful": "تم التسجيل بنجاح",
   "underReview": "طلبك تحت المراجعة. تقدر تستخدم التطبيق دلوقتي، لكن مش هتقدر تستقبل عملاء غير بعد الموافقة.",
@@ -108,6 +108,7 @@
   "searchCountries": "ابحث عن دولة",
   "incompleteApplication": "فيه بيانات مطلوبة ناقصة.",
   "saveFailed": "مقدرناش نحفظ الطلب.",
+  "receiptReady": "جاهز للإرسال مع الطلب",
   "uploadingDocument": "بيترفع...",
   "change": "تغيير"
 }
