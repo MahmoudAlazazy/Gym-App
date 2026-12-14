@@ -963,4 +963,164 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reapplyLine => 'If you want to try again, contact the admin.';
+
+  @override
+  String get alreadyHaveAccount => 'Already have an account?';
+
+  @override
+  String get becomeCoachBody =>
+      'Train clients on your own terms. Build the plans, set your price, and let the app handle the rest.';
+
+  @override
+  String get bio => 'About you';
+
+  @override
+  String get bioHint => 'How you coach, who you train';
+
+  @override
+  String get certifications => 'Certifications';
+
+  @override
+  String get change => 'Change';
+
+  @override
+  String get chooseCountry => 'Choose your country';
+
+  @override
+  String get coachBenefit1Body => 'Design workout plans for your clients';
+
+  @override
+  String get coachBenefit1Title => 'Create Custom Programs';
+
+  @override
+  String get coachBenefit2Body => 'Track progress and performance';
+
+  @override
+  String get coachBenefit2Title => 'Manage Your Clients';
+
+  @override
+  String get coachBenefit3Body => 'Reach more people and grow your brand';
+
+  @override
+  String get coachBenefit3Title => 'Grow Your Community';
+
+  @override
+  String get coachHeroLine1 => 'BECOME A';
+
+  @override
+  String get coachHeroLine2 => 'COACH';
+
+  @override
+  String get coachRegistration => 'Coach Registration';
+
+  @override
+  String get confirmAction => 'Confirm';
+
+  @override
+  String get country => 'Country';
+
+  @override
+  String get dateOfBirth => 'Date of Birth';
+
+  @override
+  String get documentAttached => 'Receipt attached';
+
+  @override
+  String get emailAddress => 'Email Address';
+
+  @override
+  String get fullName => 'Full name';
+
+  @override
+  String get goToLogin => 'Go to Login';
+
+  @override
+  String get login => 'Login';
+
+  @override
+  String get nextStep => 'Next Step';
+
+  @override
+  String get personalInformation => 'Personal Information';
+
+  @override
+  String get phone => 'Phone';
+
+  @override
+  String get professionalInformation => 'Professional Information';
+
+  @override
+  String get receiptReady => 'Ready to send with your application';
+
+  @override
+  String get registerAsCoach => 'Register as a Coach';
+
+  @override
+  String get searchCountries => 'Search for a country';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get specialities => 'Specialities';
+
+  @override
+  String get stepPersonal => 'Personal Info';
+
+  @override
+  String get stepProfessional => 'Professional Info';
+
+  @override
+  String get stepVerification => 'Verification';
+
+  @override
+  String get submitApplication => 'Submit for review';
+
+  @override
+  String get successLine1 => 'Registration';
+
+  @override
+  String get successLine2 => 'Successful!';
+
+  @override
+  String get tellUsAboutYourself => 'Tell us about yourself';
+
+  @override
+  String get tellUsWhatYouCoach => 'What do you coach?';
+
+  @override
+  String get underReview =>
+      'Your application is under review. You will get in once the admin approves it.';
+
+  @override
+  String get uploadDocument => 'Upload the receipt photo';
+
+  @override
+  String get uploadingDocument => 'Uploading...';
+
+  @override
+  String get verificationBody =>
+      'Upload a picture of the transfer receipt for your subscription. The admin reviews it before your account is approved.';
+
+  @override
+  String get verificationTitle => 'Payment receipt';
+
+  @override
+  String get yearsExperience => 'Years of experience';
+
+  @override
+  String get createCoachAccount => 'Create your coach account';
+
+  @override
+  String get createCoachAccountBody =>
+      'You will use this to sign in once the admin approves you.';
+
+  @override
+  String get confirmEmailThenSignIn => 'Confirm your email, then sign in.';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get continueLabel => 'Continue';
 }

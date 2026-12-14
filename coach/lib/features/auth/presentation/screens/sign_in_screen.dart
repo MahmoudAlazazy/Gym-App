@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/di/app_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/brand_mark.dart';
@@ -7,6 +8,7 @@ import '../../../../core/ui/widgets/coach_field.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../coach_onboarding/presentation/coach_application_flow.dart';
 import '../session_controller.dart';
 
 /// The coach signs in here, with the account he coaches with.
@@ -185,6 +187,20 @@ class _SignInScreenState extends State<SignInScreen> {
                                             color: AppColors.textDim)),
                                   ),
                                 ],
+                              ),
+                              const SizedBox(height: 10),
+                              // The way in for a coach who has no account yet.
+                              TextButton(
+                                onPressed: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => CoachApplicationFlow(
+                                      repository: AppScope.of(context).application,
+                                    ),
+                                  ),
+                                ),
+                                child: ScriptText(l.registerAsCoach,
+                                    style: AppTypography.caption.copyWith(
+                                        fontSize: 12.5, color: AppColors.red)),
                               ),
                             ],
                           ),

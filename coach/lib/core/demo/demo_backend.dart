@@ -9,6 +9,8 @@ import '../../features/clients/data/clients_repository.dart';
 import '../../features/clients/domain/client_answers.dart';
 import '../../features/clients/domain/client_detail.dart';
 import '../../features/clients/domain/coach_client.dart';
+import '../../features/coach_onboarding/data/coach_application_repository.dart';
+import '../../features/coach_onboarding/domain/entities/coach_application.dart';
 import '../../features/meals/data/barcode_lookup.dart';
 import '../../features/meals/data/meals_repository.dart';
 import '../../features/meals/domain/coach_meal.dart';
@@ -33,6 +35,7 @@ class DemoBackend
         AssignmentsRepository,
         MealsRepository,
         BarcodeLookup,
+        CoachApplicationRepository,
         ChatRepository {
   DemoBackend({
     this.instant = false,
@@ -462,6 +465,42 @@ class DemoBackend
 
   @override
   CoachProfile? get cachedProfile => _profile;
+
+  CoachApplication? _application;
+
+  @override
+  bool get hasSession => true;
+
+  @override
+  Future<CoachApplication?> loadMine() async {
+    await _wait();
+    return _application;
+  }
+
+  @override
+  Future<void> save(CoachApplication application) async {
+    await _wait();
+    _application = application;
+  }
+
+  @override
+  Future<void> submit() async {
+    await _wait();
+    // Demo mode saves nothing: the badge on every screen says so.
+    _application = null;
+  }
+
+  @override
+  Future<String> uploadDocument({required List<int> bytes, required String extension}) async {
+    await _wait();
+    return 'demo/${DateTime.now().millisecondsSinceEpoch}.$extension';
+  }
+
+  @override
+  Future<bool> createAccount({required String email, required String password}) async {
+    await _wait();
+    return true;
+  }
 
   @override
   Future<CoachProfile?> loadSignedIn() async {

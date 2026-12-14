@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/di/app_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../coach_onboarding/presentation/coach_application_flow.dart';
 import '../session_controller.dart';
 
 /// Shown when the account signed in fine but is not a coach account. The app
@@ -62,9 +64,25 @@ class NotACoachScreen extends StatelessWidget {
                           .copyWith(fontSize: 13, height: 1.55, color: AppColors.textDim)),
                   const SizedBox(height: 26),
                   PrimaryButton(
-                    label: l.backToSignIn,
+                    label: l.registerAsCoach,
                     expanded: false,
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => CoachApplicationFlow(
+                          repository: AppScope.of(context).application,
+                          // A submitted application ends at sign-in: there is
+                          // nothing to open until the admin approves it.
+                          onDone: () => session.signOut(),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  TextButton(
                     onPressed: () => session.signOut(),
+                    child: ScriptText(l.backToSignIn,
+                        style: AppTypography.caption.copyWith(
+                            fontSize: 12.5, color: AppColors.textSecondary)),
                   ),
                 ],
               ),

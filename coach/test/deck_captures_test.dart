@@ -15,6 +15,10 @@ import 'package:fit_club_coach/features/chat/presentation/screens/chat_thread_sc
 import 'package:fit_club_coach/features/clients/presentation/clients_controller.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/client_detail_screen.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/clients_screen.dart';
+import 'package:fit_club_coach/features/coach_onboarding/presentation/screens/account_screen.dart';
+import 'package:fit_club_coach/features/coach_onboarding/presentation/screens/become_coach_screen.dart';
+import 'package:fit_club_coach/features/coach_onboarding/presentation/screens/coach_registration_screen.dart';
+import 'package:fit_club_coach/features/coach_onboarding/presentation/screens/coach_registration_success_screen.dart';
 import 'package:fit_club_coach/features/home/presentation/home_controller.dart';
 import 'package:fit_club_coach/features/home/presentation/screens/home_screen.dart';
 import 'package:fit_club_coach/features/profile/presentation/profile_controller.dart';
@@ -24,7 +28,6 @@ import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 
 import 'fixtures/seeded_backend.dart';
 import 'support/material_icon_font.dart';
@@ -284,5 +287,36 @@ void main() {
     await shoot(tester, 'coach-16-rejected-ar',
         AwaitingApprovalScreen(session: session), backend,
         locale: const Locale('ar'));
+  });
+
+  testWidgets('17 become a coach en', (tester) async {
+    final backend = SeededBackend();
+    await shoot(tester, 'coach-17-become-coach',
+        const BecomeCoachScreen(), backend, locale: const Locale('en'));
+  });
+
+  testWidgets('18 account en', (tester) async {
+    final backend = SeededBackend();
+    await shoot(tester, 'coach-18-account',
+        AccountScreen(onCreate: (_, __) {}), backend, locale: const Locale('en'));
+  });
+
+  for (final step in [0, 1, 2]) {
+    testWidgets('1${9 + step} registration step ${step + 1} en', (tester) async {
+      final backend = SeededBackend();
+      await shoot(
+        tester,
+        'coach-${19 + step}-registration-step${step + 1}',
+        CoachRegistrationScreen(initialStep: step, initialEmail: 'coach@fit.club'),
+        backend,
+        locale: const Locale('en'),
+      );
+    });
+  }
+
+  testWidgets('22 success en', (tester) async {
+    final backend = SeededBackend();
+    await shoot(tester, 'coach-22-success', const CoachRegistrationSuccessScreen(),
+        backend, locale: const Locale('en'));
   });
 }

@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../features/auth/data/coach_repository.dart';
 import '../../features/chat/data/chat_repository.dart';
 import '../../features/clients/data/clients_repository.dart';
+import '../../features/coach_onboarding/data/coach_application_repository.dart';
 import '../../features/meals/data/barcode_lookup.dart';
 import '../../features/meals/data/meals_repository.dart';
 import '../../features/programs/data/programs_repository.dart';
@@ -22,6 +23,7 @@ class AppScope extends InheritedWidget {
   const AppScope({
     super.key,
     required this.coach,
+    required this.application,
     required this.clients,
     required this.programs,
     required this.sessions,
@@ -34,6 +36,9 @@ class AppScope extends InheritedWidget {
   });
 
   final CoachRepository coach;
+
+  /// The coach's application to teach: what registration writes.
+  final CoachApplicationRepository application;
   final ClientsRepository clients;
   final ProgramsRepository programs;
   final SessionsRepository sessions;
@@ -60,6 +65,7 @@ class AppScope extends InheritedWidget {
   factory AppScope.live(SupabaseClient client, {required Widget child}) {
     return AppScope(
       coach: SupabaseCoachRepository(client),
+      application: SupabaseCoachApplicationRepository(client),
       clients: SupabaseClientsRepository(client),
       programs: SupabaseProgramsRepository(client),
       sessions: SupabaseSessionsRepository(client),
@@ -76,6 +82,7 @@ class AppScope extends InheritedWidget {
     backend ??= DemoBackend();
     return AppScope(
       coach: backend,
+      application: backend,
       clients: backend,
       programs: backend,
       sessions: backend,

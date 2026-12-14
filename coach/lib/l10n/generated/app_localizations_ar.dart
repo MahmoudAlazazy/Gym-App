@@ -978,4 +978,164 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reapplyLine => 'لو عايز تحاول تاني، كلّم الأدمن.';
+
+  @override
+  String get alreadyHaveAccount => 'عندك حساب بالفعل؟';
+
+  @override
+  String get becomeCoachBody =>
+      'اجذب عملاءك بالطريقة اللي تناسبك. اعمل الخطط، حدد سعرك، وسيب الباقي على التطبيق.';
+
+  @override
+  String get bio => 'عنك';
+
+  @override
+  String get bioHint => 'بتدرّب إزاي ومين';
+
+  @override
+  String get certifications => 'الشهادات';
+
+  @override
+  String get change => 'تغيير';
+
+  @override
+  String get chooseCountry => 'اختار دولتك';
+
+  @override
+  String get coachBenefit1Body => 'صمّم خطط تمرين لعملائك';
+
+  @override
+  String get coachBenefit1Title => 'اعمل برامج مخصوصة';
+
+  @override
+  String get coachBenefit2Body => 'تابع التقدم والأداء';
+
+  @override
+  String get coachBenefit2Title => 'دير عملاءك';
+
+  @override
+  String get coachBenefit3Body => 'اوصل لناس أكتر وكبّر اسمك';
+
+  @override
+  String get coachBenefit3Title => 'كبّر مجتمعك';
+
+  @override
+  String get coachHeroLine1 => 'ابقى';
+
+  @override
+  String get coachHeroLine2 => 'مدرب';
+
+  @override
+  String get coachRegistration => 'تسجيل مدرب';
+
+  @override
+  String get confirmAction => 'تأكيد';
+
+  @override
+  String get country => 'الدولة';
+
+  @override
+  String get dateOfBirth => 'تاريخ الميلاد';
+
+  @override
+  String get documentAttached => 'الإيصال مرفوع';
+
+  @override
+  String get emailAddress => 'البريد الإلكتروني';
+
+  @override
+  String get fullName => 'الاسم بالكامل';
+
+  @override
+  String get goToLogin => 'روح لتسجيل الدخول';
+
+  @override
+  String get login => 'تسجيل الدخول';
+
+  @override
+  String get nextStep => 'الخطوة التالية';
+
+  @override
+  String get personalInformation => 'المعلومات الشخصية';
+
+  @override
+  String get phone => 'رقم الموبايل';
+
+  @override
+  String get professionalInformation => 'المعلومات المهنية';
+
+  @override
+  String get receiptReady => 'جاهز للإرسال مع الطلب';
+
+  @override
+  String get registerAsCoach => 'سجّل كمدرب';
+
+  @override
+  String get searchCountries => 'ابحث عن دولة';
+
+  @override
+  String get skip => 'تخطي';
+
+  @override
+  String get specialities => 'التخصصات';
+
+  @override
+  String get stepPersonal => 'بياناتك';
+
+  @override
+  String get stepProfessional => 'خبرتك';
+
+  @override
+  String get stepVerification => 'التحقق';
+
+  @override
+  String get submitApplication => 'ابعت للمراجعة';
+
+  @override
+  String get successLine1 => 'تم';
+
+  @override
+  String get successLine2 => 'التسجيل!';
+
+  @override
+  String get tellUsAboutYourself => 'احكيلنا عن نفسك';
+
+  @override
+  String get tellUsWhatYouCoach => 'بتدرّب إيه؟';
+
+  @override
+  String get underReview =>
+      'طلبك تحت المراجعة. هتقدر تدخل بعد ما الأدمن يوافق عليه.';
+
+  @override
+  String get uploadDocument => 'ارفع صورة الإيصال';
+
+  @override
+  String get uploadingDocument => 'بيترفع...';
+
+  @override
+  String get verificationBody =>
+      'ارفع صورة إيصال التحويل الخاص بالاشتراك. الأدمن بيراجعها قبل ما يتم قبول حسابك.';
+
+  @override
+  String get verificationTitle => 'إيصال الدفع';
+
+  @override
+  String get yearsExperience => 'سنين الخبرة';
+
+  @override
+  String get createCoachAccount => 'اعمل حساب الكوتش بتاعك';
+
+  @override
+  String get createCoachAccountBody =>
+      'هتدخل بيه بعد ما الأدمن يوافق على حسابك.';
+
+  @override
+  String get confirmEmailThenSignIn => 'أكّد الإيميل بتاعك، وبعدها ادخل.';
+
+  @override
+  String get password => 'الباسورد';
+
+  @override
+  String get continueLabel => 'كمّل';
 }

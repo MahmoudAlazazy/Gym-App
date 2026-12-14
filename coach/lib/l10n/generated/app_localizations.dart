@@ -1756,6 +1756,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'If you want to try again, contact the admin.'**
   String get reapplyLine;
+
+  /// No description provided for @alreadyHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get alreadyHaveAccount;
+
+  /// No description provided for @becomeCoachBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Train clients on your own terms. Build the plans, set your price, and let the app handle the rest.'**
+  String get becomeCoachBody;
+
+  /// No description provided for @bio.
+  ///
+  /// In en, this message translates to:
+  /// **'About you'**
+  String get bio;
+
+  /// No description provided for @bioHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How you coach, who you train'**
+  String get bioHint;
+
+  /// No description provided for @certifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Certifications'**
+  String get certifications;
+
+  /// No description provided for @change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get change;
+
+  /// No description provided for @chooseCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your country'**
+  String get chooseCountry;
+
+  /// No description provided for @coachBenefit1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Design workout plans for your clients'**
+  String get coachBenefit1Body;
+
+  /// No description provided for @coachBenefit1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Custom Programs'**
+  String get coachBenefit1Title;
+
+  /// No description provided for @coachBenefit2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Track progress and performance'**
+  String get coachBenefit2Body;
+
+  /// No description provided for @coachBenefit2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Your Clients'**
+  String get coachBenefit2Title;
+
+  /// No description provided for @coachBenefit3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach more people and grow your brand'**
+  String get coachBenefit3Body;
+
+  /// No description provided for @coachBenefit3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Grow Your Community'**
+  String get coachBenefit3Title;
+
+  /// No description provided for @coachHeroLine1.
+  ///
+  /// In en, this message translates to:
+  /// **'BECOME A'**
+  String get coachHeroLine1;
+
+  /// No description provided for @coachHeroLine2.
+  ///
+  /// In en, this message translates to:
+  /// **'COACH'**
+  String get coachHeroLine2;
+
+  /// No description provided for @coachRegistration.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach Registration'**
+  String get coachRegistration;
+
+  /// No description provided for @confirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirmAction;
+
+  /// No description provided for @country.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get country;
+
+  /// No description provided for @dateOfBirth.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of Birth'**
+  String get dateOfBirth;
+
+  /// No description provided for @documentAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt attached'**
+  String get documentAttached;
+
+  /// No description provided for @emailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Email Address'**
+  String get emailAddress;
+
+  /// No description provided for @fullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get fullName;
+
+  /// No description provided for @goToLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Login'**
+  String get goToLogin;
+
+  /// No description provided for @login.
+  ///
+  /// In en, this message translates to:
+  /// **'Login'**
+  String get login;
+
+  /// No description provided for @nextStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Step'**
+  String get nextStep;
+
+  /// No description provided for @personalInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal Information'**
+  String get personalInformation;
+
+  /// No description provided for @phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get phone;
+
+  /// No description provided for @professionalInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Professional Information'**
+  String get professionalInformation;
+
+  /// No description provided for @receiptReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to send with your application'**
+  String get receiptReady;
+
+  /// No description provided for @registerAsCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'Register as a Coach'**
+  String get registerAsCoach;
+
+  /// No description provided for @searchCountries.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for a country'**
+  String get searchCountries;
+
+  /// No description provided for @skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip;
+
+  /// No description provided for @specialities.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialities'**
+  String get specialities;
+
+  /// No description provided for @stepPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal Info'**
+  String get stepPersonal;
+
+  /// No description provided for @stepProfessional.
+  ///
+  /// In en, this message translates to:
+  /// **'Professional Info'**
+  String get stepProfessional;
+
+  /// No description provided for @stepVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification'**
+  String get stepVerification;
+
+  /// No description provided for @submitApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit for review'**
+  String get submitApplication;
+
+  /// No description provided for @successLine1.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration'**
+  String get successLine1;
+
+  /// No description provided for @successLine2.
+  ///
+  /// In en, this message translates to:
+  /// **'Successful!'**
+  String get successLine2;
+
+  /// No description provided for @tellUsAboutYourself.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us about yourself'**
+  String get tellUsAboutYourself;
+
+  /// No description provided for @tellUsWhatYouCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you coach?'**
+  String get tellUsWhatYouCoach;
+
+  /// No description provided for @underReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Your application is under review. You will get in once the admin approves it.'**
+  String get underReview;
+
+  /// No description provided for @uploadDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload the receipt photo'**
+  String get uploadDocument;
+
+  /// No description provided for @uploadingDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading...'**
+  String get uploadingDocument;
+
+  /// No description provided for @verificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a picture of the transfer receipt for your subscription. The admin reviews it before your account is approved.'**
+  String get verificationBody;
+
+  /// No description provided for @verificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment receipt'**
+  String get verificationTitle;
+
+  /// No description provided for @yearsExperience.
+  ///
+  /// In en, this message translates to:
+  /// **'Years of experience'**
+  String get yearsExperience;
+
+  /// No description provided for @createCoachAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your coach account'**
+  String get createCoachAccount;
+
+  /// No description provided for @createCoachAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will use this to sign in once the admin approves you.'**
+  String get createCoachAccountBody;
+
+  /// No description provided for @confirmEmailThenSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email, then sign in.'**
+  String get confirmEmailThenSignIn;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @continueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueLabel;
 }
 
 class _AppLocalizationsDelegate

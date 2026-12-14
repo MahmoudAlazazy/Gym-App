@@ -1,0 +1,121 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/ui/theme/app_colors.dart';
+import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/primary_button.dart';
+import '../../../../core/ui/widgets/script_text.dart';
+import '../../../../l10n/generated/app_localizations.dart';
+import '../widgets/coach_fields.dart';
+
+/// The account the application belongs to. A coach arrives here with nothing:
+/// the coach app is where he registers, so it is where the account is made.
+class AccountScreen extends StatefulWidget {
+  const AccountScreen({super.key, required this.onCreate, this.onSignIn});
+
+  final void Function(String email, String password) onCreate;
+  final VoidCallback? onSignIn;
+
+  @override
+  State<AccountScreen> createState() => _AccountScreenState();
+}
+
+class _AccountScreenState extends State<AccountScreen> {
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  bool _obscure = true;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  bool get _ready => _email.text.trim().contains('@') && _password.text.length >= 6;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset('assets/images/auth_bg.jpg',
+              fit: BoxFit.cover, alignment: Alignment.centerRight),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xB3050505), Color(0xCC050505), Color(0xE6050505)],
+                stops: [0.0, 0.5, 1.0],
+              ),
+            ),
+          ),
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight - 48),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ScriptText(l.createCoachAccount,
+                          textAlign: TextAlign.center,
+                          style: AppTypography.title.copyWith(fontSize: 20)),
+                      const SizedBox(height: 8),
+                      ScriptText(l.createCoachAccountBody,
+                          textAlign: TextAlign.center,
+                          style: AppTypography.subtitle.copyWith(
+                              fontSize: 13, height: 1.5, color: AppColors.textSecondary)),
+                      const SizedBox(height: 24),
+                      CoachField(
+                        icon: Icons.mail_outline,
+                        label: l.emailAddress,
+                        controller: _email,
+                        keyboard: TextInputType.emailAddress,
+                        onChanged: (_) => setState(() {}),
+                      ),
+                      const SizedBox(height: 12),
+                      CoachField(
+                        icon: Icons.lock_outline,
+                        label: l.password,
+                        controller: _password,
+                        obscure: _obscure,
+                        onChanged: (_) => setState(() {}),
+                        trailing: GestureDetector(
+                          onTap: () => setState(() => _obscure = !_obscure),
+                          child: Icon(
+                              _obscure
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                              size: 18,
+                              color: AppColors.textDim),
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      PrimaryButton(
+                        label: l.continueLabel,
+                        onPressed: !_ready ? null : () => widget.onCreate(_email.text.trim(), _password.text),
+                      ),
+                      const SizedBox(height: 10),
+                      TextButton(
+                        onPressed: widget.onSignIn,
+                        child: ScriptText(l.alreadyHaveAccount,
+                            style: AppTypography.caption.copyWith(
+                                fontSize: 12.5, color: AppColors.textSecondary)),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
