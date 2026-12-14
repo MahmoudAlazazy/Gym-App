@@ -623,6 +623,30 @@ abstract class AppLocalizations {
   /// **'Registration Successful!'**
   String get registrationSuccessful;
 
+  /// No description provided for @registrationSuccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We are building your plan from your answers now.'**
+  String get registrationSuccessBody;
+
+  /// No description provided for @registrationSuccessAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the app'**
+  String get registrationSuccessAction;
+
+  /// No description provided for @journeyIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s Start\nYour Fitness Journey'**
+  String get journeyIntroTitle;
+
+  /// No description provided for @journeyIntroBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A few short questions and we build a plan that fits you.'**
+  String get journeyIntroBody;
+
   /// No description provided for @underReview.
   ///
   /// In en, this message translates to:

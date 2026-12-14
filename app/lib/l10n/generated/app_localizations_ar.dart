@@ -277,6 +277,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get registrationSuccessful => 'تم التسجيل بنجاح';
 
   @override
+  String get registrationSuccessBody => 'بنحضّر خطتك من إجاباتك دلوقتي.';
+
+  @override
+  String get registrationSuccessAction => 'ادخل التطبيق';
+
+  @override
+  String get journeyIntroTitle => 'يلا نبدأ\nرحلتك الرياضية';
+
+  @override
+  String get journeyIntroBody => 'كم سؤال صغير، ونعملك خطة على مقاسك.';
+
+  @override
   String get underReview => 'طلبك تحت المراجعة. تقدر تستخدم التطبيق دلوقتي، لكن مش هتقدر تستقبل عملاء غير بعد الموافقة.';
 
   @override
