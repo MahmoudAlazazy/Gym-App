@@ -54,7 +54,20 @@ export async function issueTokens(
   user: { id: string; role: Role; email: string; token_version?: number },
   userAgent?: string,
 ): Promise<TokenPair> {
-  const access = signAccessToken(user);
+  // A token carries the version it was issued at, and every request compares it
+  // with the account's current one. Callers hand over the account, not its
+  // version, so read it here: a token signed with the wrong version is refused
+  // by the very next request, which is what a dead session looks like from the
+  // console. Signing out and resetting a password both bump the version.
+  let version = user.token_version;
+  if (version === undefined) {
+    const row = await one<{ token_version: number }>(
+      `select coalesce(token_version, 0) as token_version from api.users where id = $1`,
+      [user.id],
+    );
+    version = Number(row?.token_version ?? 0);
+  }
+  const access = signAccessToken({ ...user, token_version: version });
   const refresh = randomToken(32);
   const expires = addDays(env.refreshTokenTtlDays);
   await q(

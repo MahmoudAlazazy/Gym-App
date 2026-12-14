@@ -30,7 +30,11 @@ export default function SignInPage() {
     setError(null);
     try {
       await signIn(email, password);
-      await reload();
+      // A session the API refuses straight after the password was accepted is
+      // still a failed sign-in, and saying so beats a spinner that never ends.
+      if (await reload()) return;
+      setError(t('تم الدخول، لكن الجلسة لم تُفتح. جرّب مرة أخرى.'));
+      setBusy(false);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t('تسجيل الدخول فشل.'));
       setBusy(false);

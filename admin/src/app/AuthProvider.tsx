@@ -9,8 +9,12 @@ interface AuthValue {
   userId: string | null;
   email: string | null;
   signOut: () => Promise<void>;
-  /** Re-read the stored session after a sign-in, so the guards move forward. */
-  reload: () => Promise<void>;
+  /**
+   * Re-read the stored session after a sign-in, so the guards move forward.
+   * Resolves true when there is now a session to show, false when the API
+   * refused it.
+   */
+  reload: () => Promise<boolean>;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -71,14 +75,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!hasApiConfig || !storedToken()) {
       setIdentity(null);
       setStatus('signedOut');
-      return;
+      return false;
     }
     try {
       setIdentity(await fetchIdentity());
       setStatus('signedIn');
+      return true;
     } catch {
       setIdentity(null);
       setStatus('signedOut');
+      return false;
     }
   }, []);
 
