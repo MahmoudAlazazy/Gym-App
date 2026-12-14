@@ -101,6 +101,14 @@ Future<void> _shoot(WidgetTester tester, String name, Widget screen) async {
     home: screen,
   ));
   await tester.pump();
+  // Decode every image on the screen before the capture: a golden taken before
+  // the bytes land shows a black hole where the photo is.
+  await tester.runAsync(() async {
+    for (final element in find.byType(Image).evaluate()) {
+      await precacheImage((element.widget as Image).image, element);
+    }
+  });
+  await tester.pump(const Duration(milliseconds: 50));
   await tester.pump(const Duration(milliseconds: 250));
   await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/tour-$name.png'));
 }
@@ -359,7 +367,11 @@ void main() {
     await _shoot(tester, 'client-coaches', CoachesScreen(controller: controller));
   });
   testWidgets('coach profile',
-      (t) => _shoot(t, 'client-coach-profile', const CoachProfileScreen()));
+      (t) => _shoot(
+          t,
+          'client-coach-profile',
+          const CoachProfileScreen(
+              name: 'أحمد خالد', photoAsset: 'assets/images/coach1.jpg')));
   testWidgets('become a coach',
       (t) => _shoot(t, 'client-become-coach', const CoachApplicationFlow(submitApplication: null)));
 

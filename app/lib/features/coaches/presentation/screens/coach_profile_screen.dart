@@ -69,29 +69,25 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                       if (widget.photoAsset != null)
                         Image.asset(widget.photoAsset!,
                             fit: BoxFit.cover, alignment: Alignment.topCenter)
-                      else if (widget.coach != null && widget._photo == null)
-                        // No uploaded photo: his initial, at the size the hero
+                      else if (widget._photo == null)
+                        // No photo at all: his initial, at the size the hero
                         // is, so the top of the page is never an empty block.
                         ColoredBox(
                           color: AppColors.surfaceRaised,
                           child: Center(
                               child: UserAvatar(name: widget._name, size: 168)),
                         )
-                      else if (widget._photo == null)
-                        Image.asset(
-                          'assets/images/hero_profile.jpg',
-                          fit: BoxFit.cover,
-                          alignment: Alignment.topCenter,
-                        )
                       else
                         Image.network(
                           widget._photo!,
                           fit: BoxFit.cover,
                           alignment: Alignment.topCenter,
-                          errorBuilder: (_, __, ___) => Image.asset(
-                            'assets/images/hero_profile.jpg',
-                            fit: BoxFit.cover,
-                            alignment: Alignment.topCenter,
+                          // A photo that will not load shows his initial rather
+                          // than an empty frame.
+                          errorBuilder: (_, __, ___) => ColoredBox(
+                            color: AppColors.surfaceRaised,
+                            child: Center(
+                                child: UserAvatar(name: widget._name, size: 168)),
                           ),
                         ),
                       const DecoratedBox(
@@ -168,7 +164,8 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                                   '${AppLocalizations.of(context).statClientsUnit}')),
                           const SizedBox(width: 10),
                           _statTile(
-                              icon: Icons.fitness_center, value: '5+'),
+                              icon: Icons.fitness_center,
+                              value: ScriptText.isolateRuns('5+')),
                         ],
                       ),
                       const SizedBox(height: 14),
@@ -280,8 +277,10 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
             if (badge != null)
               Positioned(
                 top: -11,
-                right: -6,
-                child: Container(
+                left: 0,
+                right: 0,
+                child: Center(
+                    child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                   decoration: BoxDecoration(
                     color: AppColors.red,
@@ -291,7 +290,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                     badge,
                     style: AppTypography.label.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600),
                   ),
-                ),
+                )),
               ),
             Center(
               child: Column(
