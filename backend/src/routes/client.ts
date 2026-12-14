@@ -356,7 +356,7 @@ route({
   auth: 'client',
   handler: async ({ user }: Ctx) => {
     const approved = await one<any>(
-      `select * from api.nutrition_targets where client_id = $1 and approved_at is not null order by effective_from desc limit 1`,
+      `select * from api.nutrition_targets where client_id = $1 and approved_at is not null order by effective_from desc, created_at desc limit 1`,
       [user!.id],
     );
     const suggested = await one<any>(
