@@ -19,11 +19,13 @@ class ProfileScreen extends StatelessWidget {
     super.key,
     this.userName,
     this.onOpenMemberships,
+    this.onOpenFormCheck,
     this.onSignOut,
   });
 
   final String? userName;
   final VoidCallback? onOpenMemberships;
+  final VoidCallback? onOpenFormCheck;
   final Future<void> Function()? onSignOut;
 
   @override
@@ -75,6 +77,12 @@ class ProfileScreen extends StatelessWidget {
                         style: AppTypography.caption.copyWith(fontSize: 11.5)),
                   ],
                 ),
+              ),
+              const SizedBox(height: 12),
+              _row(
+                label: t.formCheckTitle,
+                icon: Icons.videocam_outlined,
+                onTap: onOpenFormCheck,
               ),
               const SizedBox(height: 12),
               _row(

@@ -1115,4 +1115,52 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingFinish => 'يلا نبدأ';
+
+  @override
+  String get formCheckRecord => 'صوّر دلوقتي';
+
+  @override
+  String get formCheckPickClip => 'اختار فيديو';
+
+  @override
+  String get formCheckChangeClip => 'غيّر الفيديو';
+
+  @override
+  String get formCheckSend => 'ابعت للمدرب';
+
+  @override
+  String get formCheckSending => 'بيتبعت...';
+
+  @override
+  String get formCheckRetry => 'حاول تاني';
+
+  @override
+  String get formCheckNoteLabel => 'ملاحظة للمدرب (اختياري)';
+
+  @override
+  String get formCheckNoteHint => 'يبص على إيه؟';
+
+  @override
+  String get formCheckHelper => 'صوّر المجموعة أو اختار فيديو صوّرته قبل كده. المدرب يراجع الأداء ويرد عليك في الشات.';
+
+  @override
+  String get formCheckReady => 'جاهز للإرسال';
+
+  @override
+  String get formCheckTooBig => 'الفيديو أكبر من ٦٠ ميجا.';
+
+  @override
+  String get formCheckCameraDenied => 'اسمح للتطبيق بالكاميرا من إعدادات الموبايل وحاول تاني.';
+
+  @override
+  String get formCheckMissingBucket => 'مخزن الفيديوهات لسه مش موجود على المشروع. شغّل supabase/19-form-check-clips.sql وحاول تاني.';
+
+  @override
+  String get formCheckNoCoach => 'لسه مفيش مدرب مربوط بحسابك، فمفيش حد تبعتهوله.';
+
+  @override
+  String get formCheckDemo => 'وضع العرض: مفيش حاجة اتبعتت.';
+
+  @override
+  String get formCheckFailed => 'مش اتبعت:';
 }

@@ -524,5 +524,21 @@
   "onboardingBodyTwo": "مدربك بيكتب الأسبوع،\nوإنت بتسجّل كل سِت",
   "onboardingTitleThree": "شوف الفرق",
   "onboardingBodyThree": "صور وفيديوهات وأرقام،\nفي مكان واحد",
-  "onboardingFinish": "يلا نبدأ"
+  "onboardingFinish": "يلا نبدأ",
+  "formCheckRecord": "صوّر دلوقتي",
+  "formCheckPickClip": "اختار فيديو",
+  "formCheckChangeClip": "غيّر الفيديو",
+  "formCheckSend": "ابعت للمدرب",
+  "formCheckSending": "بيتبعت...",
+  "formCheckRetry": "حاول تاني",
+  "formCheckNoteLabel": "ملاحظة للمدرب (اختياري)",
+  "formCheckNoteHint": "يبص على إيه؟",
+  "formCheckHelper": "صوّر المجموعة أو اختار فيديو صوّرته قبل كده. المدرب يراجع الأداء ويرد عليك في الشات.",
+  "formCheckReady": "جاهز للإرسال",
+  "formCheckTooBig": "الفيديو أكبر من ٦٠ ميجا.",
+  "formCheckCameraDenied": "اسمح للتطبيق بالكاميرا من إعدادات الموبايل وحاول تاني.",
+  "formCheckMissingBucket": "مخزن الفيديوهات لسه مش موجود على المشروع. شغّل supabase/19-form-check-clips.sql وحاول تاني.",
+  "formCheckNoCoach": "لسه مفيش مدرب مربوط بحسابك، فمفيش حد تبعتهوله.",
+  "formCheckDemo": "وضع العرض: مفيش حاجة اتبعتت.",
+  "formCheckFailed": "مش اتبعت:"
 }

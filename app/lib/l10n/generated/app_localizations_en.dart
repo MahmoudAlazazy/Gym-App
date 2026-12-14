@@ -1115,4 +1115,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingFinish => 'GET STARTED';
+
+  @override
+  String get formCheckRecord => 'Record now';
+
+  @override
+  String get formCheckPickClip => 'Pick a clip';
+
+  @override
+  String get formCheckChangeClip => 'Change clip';
+
+  @override
+  String get formCheckSend => 'Send to coach';
+
+  @override
+  String get formCheckSending => 'Sending...';
+
+  @override
+  String get formCheckRetry => 'Try again';
+
+  @override
+  String get formCheckNoteLabel => 'Note for your coach (optional)';
+
+  @override
+  String get formCheckNoteHint => 'What should he look at?';
+
+  @override
+  String get formCheckHelper => 'Record the set or pick a clip you already filmed. Your coach checks the form and replies in chat.';
+
+  @override
+  String get formCheckReady => 'Ready to send';
+
+  @override
+  String get formCheckTooBig => 'That clip is larger than 60 MB.';
+
+  @override
+  String get formCheckCameraDenied => 'Allow the camera for this app from the phone settings, then try again.';
+
+  @override
+  String get formCheckMissingBucket => 'The clips bucket is not on this project yet. Run supabase/19-form-check-clips.sql, then try again.';
+
+  @override
+  String get formCheckNoCoach => 'No coach is linked to your account yet, so there is nobody to send this to.';
+
+  @override
+  String get formCheckDemo => 'Demo mode: nothing was sent.';
+
+  @override
+  String get formCheckFailed => 'Not sent:';
 }

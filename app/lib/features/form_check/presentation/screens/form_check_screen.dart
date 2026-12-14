@@ -1,32 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+
+import '../../../../core/error/app_exception.dart';
 import '../../../../core/services/document_picker.dart';
+import '../../../../core/services/video_picker.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/demo_badge.dart';
-import '../../domain/entities/form_check_clip.dart';
+import '../../data/repositories/form_check_repository_impl.dart';
+import '../form_check_send_controller.dart';
 
-/// Reference: "FORM CHECK" - his frame with the corner brackets, the recording
-/// timer and the lifter.
+/// Reference: "FORM CHECK" - his frame with the corner brackets, the timer badge
+/// and the lifter.
 ///
-/// What this screen does: takes a clip the client already recorded and sends it
-/// to his coach, who is the one who checks form. What it does not do: film.
-/// In-app recording needs a camera plugin and is not built, so the copy says
-/// "pick the clip you recorded" rather than showing a record button that would
-/// do nothing.
+/// What it does: the client films a set or picks a clip he already filmed, names
+/// the exercise, adds a note, and sends it to his coach, who checks the form and
+/// replies in chat. What it does not do: check the form by itself, and it never
+/// says a clip was sent when the row was not written.
 class FormCheckScreen extends StatefulWidget {
   const FormCheckScreen({
     super.key,
-    this.onPickClip,
-    this.onSend,
+    this.controller,
+    this.picker = const VideoPicker(),
     this.exerciseName = '',
   });
 
-  /// Picks a clip from the phone. Null means cancelled.
-  final Future<PickedDocument?> Function()? onPickClip;
+  /// Null means this build has no backend: the screen says so and sends nothing.
+  final FormCheckSendController? controller;
 
-  /// Sends the picked clip. Null means demo: nothing leaves the phone.
-  final Future<FormCheckClip> Function(String exerciseName, PickedDocument clip)? onSend;
+  final VideoPicker picker;
 
   final String exerciseName;
 
@@ -35,72 +37,115 @@ class FormCheckScreen extends StatefulWidget {
 }
 
 class _FormCheckScreenState extends State<FormCheckScreen> {
+  late final FormCheckSendController _controller =
+      widget.controller ?? FormCheckSendController();
   late final TextEditingController _exercise =
       TextEditingController(text: widget.exerciseName);
-  PickedDocument? _clip;
-  bool _sending = false;
-  String? _error;
-  FormCheckClip? _sent;
+  final TextEditingController _note = TextEditingController();
+
+  /// A message for the client, in his own language, for a failure the database
+  /// or the phone produced.
+  String? _message;
+  bool _messageIsError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.exerciseName.isNotEmpty) _controller.setExerciseName(widget.exerciseName);
+    _controller.addListener(_rebuild);
+  }
 
   @override
   void dispose() {
+    _controller.removeListener(_rebuild);
+    if (widget.controller == null) _controller.dispose();
     _exercise.dispose();
+    _note.dispose();
     super.dispose();
   }
 
-  bool get _isDemo => widget.onSend == null;
+  void _rebuild() {
+    if (mounted) setState(() {});
+  }
 
-  Future<void> _pick() async {
-    final pick = widget.onPickClip;
-    if (pick == null) {
-      setState(() => _error = 'Demo mode: nothing was picked.');
-      return;
-    }
-    final clip = await pick();
-    if (!mounted || clip == null) return;
-    if (clip.bytes.length > DocumentPicker.maxVideoBytes) {
-      setState(() => _error = 'That clip is larger than 60 MB.');
-      return;
-    }
+  Future<void> _pick({required bool camera}) async {
     setState(() {
-      _clip = clip;
-      _error = null;
-      _sent = null;
+      _message = null;
+      _messageIsError = false;
     });
+    try {
+      final picked = camera ? await widget.picker.record() : await widget.picker.browse();
+      if (!mounted || picked == null) return; // cancelled
+      if (picked.document.bytes.length > DocumentPicker.maxVideoBytes) {
+        setState(() {
+          _message = AppLocalizations.of(context).formCheckTooBig;
+          _messageIsError = true;
+        });
+        return;
+      }
+      _controller.chooseClip(picked.document, durationSeconds: picked.durationSeconds);
+    } on AppPickerException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _message = e.code == VideoPicker.cameraDenied
+            ? AppLocalizations.of(context).formCheckCameraDenied
+            : e.code;
+        _messageIsError = true;
+      });
+    }
   }
 
   Future<void> _send() async {
-    final clip = _clip;
-    final name = _exercise.text.trim();
-    if (clip == null || name.isEmpty) return;
-    final send = widget.onSend;
-    if (send == null) {
-      setState(() => _error = 'Demo mode: the clip was not sent.');
-      return;
-    }
     setState(() {
-      _sending = true;
-      _error = null;
+      _message = null;
+      _messageIsError = false;
     });
     try {
-      final sent = await send(name, clip);
+      final ok = await _controller.send();
       if (!mounted) return;
       setState(() {
-        _sent = sent;
-        _clip = null;
+        if (ok) {
+          _messageIsError = false;
+          _message = null;
+        } else {
+          _message = _explain(_controller.failure);
+          _messageIsError = true;
+        }
       });
-    } catch (e) {
+    } on AppException catch (e) {
       if (!mounted) return;
-      setState(() => _error = 'Not sent: $e');
-    } finally {
-      if (mounted) setState(() => _sending = false);
+      setState(() {
+        _message = _explain(e);
+        _messageIsError = true;
+      });
     }
+  }
+
+  /// Turns a failure into something the client can act on. The three codes that
+  /// have an action behind them get their own line; anything else shows what the
+  /// server said, because inventing a friendlier reason would hide the truth.
+  String _explain(Object? failure) {
+    final l = AppLocalizations.of(context);
+    if (failure is AppException) {
+      switch (failure.code) {
+        case FormCheckRepositoryImpl.missingBucket:
+          return l.formCheckMissingBucket;
+        case FormCheckRepositoryImpl.noCoach:
+          return l.formCheckNoCoach;
+        case 'demo':
+          return l.formCheckDemo;
+        case 'incomplete':
+          return l.formCheckHelper;
+      }
+    }
+    return '${l.formCheckFailed} ${failure ?? ''}'.trim();
   }
 
   @override
   Widget build(BuildContext context) {
-    final clip = _clip;
-    final canSend = clip != null && _exercise.text.trim().isNotEmpty && !_sending;
+    final l = AppLocalizations.of(context);
+    final clip = _controller.clip;
+    final sent = _controller.sent;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -116,10 +161,10 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                     child: const Icon(Icons.arrow_back, size: 22, color: Colors.white),
                   ),
                   const SizedBox(width: 12),
-                  Text(AppLocalizations.of(context).formCheckTitle,
+                  Text(l.formCheckTitle,
                       style: AppTypography.screenTitle.copyWith(fontSize: 26, height: 0.95)),
                   const Spacer(),
-                  if (_isDemo) const DemoBadge(),
+                  if (_controller.isDemo) const DemoBadge(),
                 ],
               ),
             ),
@@ -129,27 +174,38 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _framingGuide(clip),
+                    _framingGuide(clip != null, l),
                     const SizedBox(height: 14),
-                    Text(AppLocalizations.of(context).exerciseWord,
+                    Text(l.exerciseWord,
                         style: AppTypography.label.copyWith(fontSize: 12, color: AppColors.textMuted)),
                     const SizedBox(height: 6),
-                    Container(
-                      height: 46,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.hairline),
-                      ),
+                    _field(
                       child: TextField(
                         controller: _exercise,
-                        onChanged: (_) => setState(() {}),
+                        onChanged: _controller.setExerciseName,
                         style: AppTypography.label.copyWith(fontSize: 14),
                         decoration: InputDecoration(
                           isDense: true,
                           border: InputBorder.none,
-                          hintText: AppLocalizations.of(context).formCheckExerciseHint,
+                          hintText: l.formCheckExerciseHint,
+                          hintStyle: AppTypography.subtitle.copyWith(fontSize: 13),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(l.formCheckNoteLabel,
+                        style: AppTypography.label.copyWith(fontSize: 12, color: AppColors.textMuted)),
+                    const SizedBox(height: 6),
+                    _field(
+                      child: TextField(
+                        controller: _note,
+                        onChanged: _controller.setNote,
+                        maxLines: 2,
+                        style: AppTypography.label.copyWith(fontSize: 13.5),
+                        decoration: InputDecoration(
+                          isDense: true,
+                          border: InputBorder.none,
+                          hintText: l.formCheckNoteHint,
                           hintStyle: AppTypography.subtitle.copyWith(fontSize: 13),
                         ),
                       ),
@@ -157,20 +213,37 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                     const SizedBox(height: 14),
                     Text(
                       clip == null
-                          ? 'Pick the clip you recorded. Your coach checks the form and replies in chat.'
-                          : '${clip.name} - ready to send.',
+                          ? l.formCheckHelper
+                          : '${clip.name} - ${l.formCheckReady}',
                       style: AppTypography.subtitle.copyWith(fontSize: 12.5, height: 1.5),
                     ),
-                    if (_sent != null) ...[
+                    if (_controller.busy) ...[
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.red),
+                          ),
+                          const SizedBox(width: 10),
+                          Text(l.formCheckSending,
+                              style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
+                        ],
+                      ),
+                    ],
+                    if (sent != null) ...[
                       const SizedBox(height: 10),
-                      Text(AppLocalizations.of(context).sentToCoach(_sent!.exerciseName),
+                      Text(l.sentToCoach(sent.exerciseName),
                           style: AppTypography.subtitle
                               .copyWith(fontSize: 12.5, color: AppColors.green)),
                     ],
-                    if (_error != null) ...[
+                    if (_message != null) ...[
                       const SizedBox(height: 10),
-                      Text(_error!,
-                          style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.red)),
+                      Text(_message!,
+                          style: AppTypography.caption.copyWith(
+                              fontSize: 12,
+                              color: _messageIsError ? AppColors.red : AppColors.textMuted)),
                     ],
                   ],
                 ),
@@ -178,37 +251,64 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
-              child: Row(
+              child: Column(
                 children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: 46,
-                      child: OutlinedButton(
-                        onPressed: _pick,
-                        style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: AppColors.border),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          height: 44,
+                          child: OutlinedButton.icon(
+                            onPressed: _controller.busy ? null : () => _pick(camera: true),
+                            icon: const Icon(Icons.videocam_outlined, size: 18),
+                            label: Text(l.formCheckRecord,
+                                style: AppTypography.label.copyWith(fontSize: 12.5)),
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(color: AppColors.border),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12)),
+                            ),
+                          ),
                         ),
-                        child: Text(clip == null ? 'Pick a clip' : 'Change clip',
-                            style: AppTypography.label.copyWith(fontSize: 13.5)),
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: SizedBox(
-                      height: 46,
-                      child: ElevatedButton(
-                        onPressed: canSend ? _send : null,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.red,
-                          disabledBackgroundColor: AppColors.surfaceRaised,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: SizedBox(
+                          height: 44,
+                          child: OutlinedButton.icon(
+                            onPressed: _controller.busy ? null : () => _pick(camera: false),
+                            icon: const Icon(Icons.photo_library_outlined, size: 18),
+                            label: Text(
+                                clip == null ? l.formCheckPickClip : l.formCheckChangeClip,
+                                style: AppTypography.label.copyWith(fontSize: 12.5)),
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(color: AppColors.border),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12)),
+                            ),
+                          ),
                         ),
-                        child: Text(_sending ? 'Sending...' : 'Send to coach',
-                            style: AppTypography.label.copyWith(
-                                fontSize: 13.5, fontWeight: FontWeight.w700)),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    height: 48,
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: _controller.canSend && !_controller.busy ? _send : null,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.red,
+                        disabledBackgroundColor: AppColors.surfaceRaised,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      child: Text(
+                        _controller.failure != null && _controller.fileIsStored
+                            ? l.formCheckRetry
+                            : l.formCheckSend,
+                        style: AppTypography.label
+                            .copyWith(fontSize: 13.5, fontWeight: FontWeight.w700),
                       ),
                     ),
                   ),
@@ -221,8 +321,20 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
     );
   }
 
+  Widget _field({required Widget child}) => Container(
+        height: 46,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.hairline),
+        ),
+        child: child,
+      );
+
   /// His frame: the corner brackets and the timer badge, over his gym still.
-  Widget _framingGuide(PickedDocument? clip) {
+  Widget _framingGuide(bool hasClip, AppLocalizations l) {
     return AspectRatio(
       aspectRatio: 685 / 520,
       child: ClipRRect(
@@ -256,11 +368,11 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                     Container(
                       width: 7,
                       height: 7,
-                      decoration: const BoxDecoration(
-                          color: AppColors.red, shape: BoxShape.circle),
+                      decoration:
+                          const BoxDecoration(color: AppColors.red, shape: BoxShape.circle),
                     ),
                     const SizedBox(width: 7),
-                    Text(clip == null ? '00:00' : 'READY',
+                    Text(hasClip ? l.formCheckReady : '00:00',
                         style: AppTypography.label.copyWith(fontSize: 12.5)),
                   ],
                 ),
@@ -294,7 +406,11 @@ class _CornerPainter extends CustomPainter {
     const inset = 12.0;
     const arm = 26.0;
     final corners = <List<Offset>>[
-      <Offset>[const Offset(inset, inset + arm), const Offset(inset, inset), const Offset(inset + arm, inset)],
+      <Offset>[
+        const Offset(inset, inset + arm),
+        const Offset(inset, inset),
+        const Offset(inset + arm, inset),
+      ],
       <Offset>[
         Offset(size.width - inset - arm, inset),
         Offset(size.width - inset, inset),

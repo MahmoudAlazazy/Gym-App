@@ -524,5 +524,21 @@
   "onboardingBodyTwo": "Your coach writes the week,\nyou log every set",
   "onboardingTitleThree": "WATCH IT WORK",
   "onboardingBodyThree": "Photos, videos and numbers,\nin one place",
-  "onboardingFinish": "GET STARTED"
+  "onboardingFinish": "GET STARTED",
+  "formCheckRecord": "Record now",
+  "formCheckPickClip": "Pick a clip",
+  "formCheckChangeClip": "Change clip",
+  "formCheckSend": "Send to coach",
+  "formCheckSending": "Sending...",
+  "formCheckRetry": "Try again",
+  "formCheckNoteLabel": "Note for your coach (optional)",
+  "formCheckNoteHint": "What should he look at?",
+  "formCheckHelper": "Record the set or pick a clip you already filmed. Your coach checks the form and replies in chat.",
+  "formCheckReady": "Ready to send",
+  "formCheckTooBig": "That clip is larger than 60 MB.",
+  "formCheckCameraDenied": "Allow the camera for this app from the phone settings, then try again.",
+  "formCheckMissingBucket": "The clips bucket is not on this project yet. Run supabase/19-form-check-clips.sql, then try again.",
+  "formCheckNoCoach": "No coach is linked to your account yet, so there is nobody to send this to.",
+  "formCheckDemo": "Demo mode: nothing was sent.",
+  "formCheckFailed": "Not sent:"
 }

@@ -15,6 +15,8 @@ import '../../../features/coach_onboarding/presentation/coach_application_flow.d
 import '../../../features/coaches/presentation/coaches_controller.dart';
 import '../../../features/coaches/presentation/screens/coach_profile_screen.dart';
 import '../../../features/coaches/presentation/screens/coaches_screen.dart';
+import '../../../features/form_check/presentation/form_check_send_controller.dart';
+import '../../../features/form_check/presentation/screens/form_check_screen.dart';
 import '../../../features/home/presentation/home_controller.dart';
 import '../../../features/home/presentation/screens/home_screen.dart';
 import '../../../features/memberships/presentation/memberships_controller.dart';
@@ -38,6 +40,7 @@ abstract final class AppRoutes {
   static const String splash = '/';
   static const String onboarding = '/onboarding';
   static const String chooseAccountType = '/account-type';
+  static const String formCheck = '/form-check';
   static const String coaches = '/coaches';
   static const String coachProfile = '/coach-profile';
   static const String becomeCoach = '/become-a-coach';
@@ -126,6 +129,12 @@ abstract final class AppRoutes {
   static Map<String, WidgetBuilder> get map => {
         splash: (_) => SplashScreen(gate: ServiceLocator.sessionGate),
         onboarding: (_) => const OnboardingScreen(),
+        formCheck: (_) => FormCheckScreen(
+              controller: FormCheckSendController(
+                upload: ServiceLocator.uploadFormCheckClip,
+                save: ServiceLocator.saveFormCheckClip,
+              ),
+            ),
         chooseAccountType: (_) => const ChooseAccountTypeScreen(),
         coaches: (_) => CoachesScreen(
               controller: CoachesController(ServiceLocator.loadCoaches),
@@ -176,6 +185,7 @@ abstract final class AppRoutes {
             ),
         profile: (context) => ProfileScreen(
               onOpenMemberships: () => Navigator.of(context).pushNamed(memberships),
+              onOpenFormCheck: () => Navigator.of(context).pushNamed(formCheck),
               onSignOut: () async {
                 await AuthController(signOut: ServiceLocator.signOut).signOut();
                 if (context.mounted) {

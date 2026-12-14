@@ -2218,6 +2218,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'GET STARTED'**
   String get onboardingFinish;
+
+  /// No description provided for @formCheckRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record now'**
+  String get formCheckRecord;
+
+  /// No description provided for @formCheckPickClip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a clip'**
+  String get formCheckPickClip;
+
+  /// No description provided for @formCheckChangeClip.
+  ///
+  /// In en, this message translates to:
+  /// **'Change clip'**
+  String get formCheckChangeClip;
+
+  /// No description provided for @formCheckSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to coach'**
+  String get formCheckSend;
+
+  /// No description provided for @formCheckSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending...'**
+  String get formCheckSending;
+
+  /// No description provided for @formCheckRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get formCheckRetry;
+
+  /// No description provided for @formCheckNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note for your coach (optional)'**
+  String get formCheckNoteLabel;
+
+  /// No description provided for @formCheckNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What should he look at?'**
+  String get formCheckNoteHint;
+
+  /// No description provided for @formCheckHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Record the set or pick a clip you already filmed. Your coach checks the form and replies in chat.'**
+  String get formCheckHelper;
+
+  /// No description provided for @formCheckReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to send'**
+  String get formCheckReady;
+
+  /// No description provided for @formCheckTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'That clip is larger than 60 MB.'**
+  String get formCheckTooBig;
+
+  /// No description provided for @formCheckCameraDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the camera for this app from the phone settings, then try again.'**
+  String get formCheckCameraDenied;
+
+  /// No description provided for @formCheckMissingBucket.
+  ///
+  /// In en, this message translates to:
+  /// **'The clips bucket is not on this project yet. Run supabase/19-form-check-clips.sql, then try again.'**
+  String get formCheckMissingBucket;
+
+  /// No description provided for @formCheckNoCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'No coach is linked to your account yet, so there is nobody to send this to.'**
+  String get formCheckNoCoach;
+
+  /// No description provided for @formCheckDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo mode: nothing was sent.'**
+  String get formCheckDemo;
+
+  /// No description provided for @formCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent:'**
+  String get formCheckFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
