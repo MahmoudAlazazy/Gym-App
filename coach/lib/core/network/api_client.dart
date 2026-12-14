@@ -1,0 +1,229 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import '../error/app_exception.dart';
+import 'api_config.dart';
+import 'token_store.dart';
+
+/// The one way the app talks to the FIT CLUB API.
+///
+/// Everything the screens need is here and nowhere else:
+/// * one base URL, from [ApiConfig];
+/// * the bearer token attached on every authenticated call;
+/// * a single refresh-on-401 path shared by every caller, so ten screens
+///   hitting an expired token cause one refresh and not ten;
+/// * a timeout on every call;
+/// * the API's error envelope turned into the app's own [AppException], with the
+///   server's `code` preserved so callers can branch on it (`role_forbidden`,
+///   `coach_not_approved`, `email_not_verified`, ...).
+///
+/// A caller gets the unwrapped `data` object or an [AppException]. It never sees
+/// a socket error, a status code or the envelope itself.
+class ApiClient {
+  ApiClient({
+    required TokenStore tokenStore,
+    http.Client? httpClient,
+    String? baseUrl,
+    this.timeout = const Duration(seconds: 20),
+    this.onTokensChanged,
+    this.onSessionExpired,
+  })  : _tokens = tokenStore,
+        _http = httpClient ?? http.Client(),
+        _baseUrl = baseUrl ?? ApiConfig.normalizedBaseUrl;
+
+  final TokenStore _tokens;
+  final http.Client _http;
+  final String _baseUrl;
+  final Duration timeout;
+
+  /// Called after a successful refresh so the session layer can keep the new
+  /// pair where it keeps the signed-in user.
+  final void Function(String accessToken, String refreshToken)? onTokensChanged;
+
+  /// Called once when refreshing is no longer possible: the session is over and
+  /// the app must send the person back to sign in.
+  final void Function()? onSessionExpired;
+
+  Future<void>? _refreshing;
+
+  Uri _uri(String path, [Map<String, dynamic>? query]) {
+    final normalized = path.startsWith('/') ? path : '/$path';
+    final uri = Uri.parse('$_baseUrl$normalized');
+    if (query == null || query.isEmpty) return uri;
+    final cleaned = <String, String>{};
+    query.forEach((key, value) {
+      if (value == null) return;
+      cleaned[key] = value is bool ? '$value' : '$value';
+    });
+    return uri.replace(queryParameters: {...uri.queryParameters, ...cleaned});
+  }
+
+  Future<Object?> get(String path, {Map<String, dynamic>? query, bool authenticated = true}) =>
+      _send('GET', path, query: query, authenticated: authenticated);
+
+  Future<Object?> post(String path, {Object? body, Map<String, dynamic>? query, bool authenticated = true}) =>
+      _send('POST', path, body: body, query: query, authenticated: authenticated);
+
+  Future<Object?> patch(String path, {Object? body, bool authenticated = true}) =>
+      _send('PATCH', path, body: body, authenticated: authenticated);
+
+  Future<Object?> delete(String path, {Object? body, bool authenticated = true}) =>
+      _send('DELETE', path, body: body, authenticated: authenticated);
+
+  Future<Object?> _send(
+    String method,
+    String path, {
+    Object? body,
+    Map<String, dynamic>? query,
+    bool authenticated = true,
+    bool isRetry = false,
+  }) async {
+    final headers = <String, String>{'Accept': 'application/json'};
+    if (body != null) headers['Content-Type'] = 'application/json';
+    if (authenticated) {
+      final token = await _tokens.readAccessToken();
+      if (token != null && token.isNotEmpty) headers['Authorization'] = 'Bearer $token';
+    }
+
+    final request = http.Request(method, _uri(path, query));
+    request.headers.addAll(headers);
+    if (body != null) request.body = jsonEncode(body);
+
+    http.StreamedResponse streamed;
+    try {
+      streamed = await _http.send(request).timeout(timeout);
+    } on TimeoutException {
+      throw const AppException('The server took too long to answer.', code: 'timeout');
+    } catch (_) {
+      throw const AppException('No connection. Check your internet and try again.', code: 'network');
+    }
+
+    final response = await http.Response.fromStream(streamed);
+    final decoded = _decode(response.body);
+
+    if (response.statusCode == 401 && authenticated && !isRetry) {
+      final refreshed = await _refreshOnce();
+      if (refreshed) {
+        return _send(method, path, body: body, query: query, authenticated: authenticated, isRetry: true);
+      }
+      onSessionExpired?.call();
+      throw const AppException('Your session ended. Sign in again.', code: 'session_expired');
+    }
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      if (decoded is Map<String, dynamic> && decoded.containsKey('data')) {
+        return decoded['data'];
+      }
+      return decoded;
+    }
+
+    throw _errorFrom(response.statusCode, decoded);
+  }
+
+  AppException _errorFrom(int status, Object? decoded) {
+    if (decoded is Map<String, dynamic>) {
+      final error = decoded['error'];
+      if (error is Map<String, dynamic>) {
+        final code = error['code'] as String? ?? 'http_$status';
+        final message = error['message'] as String? ?? 'Something went wrong.';
+        return AppException(message, code: code);
+      }
+    }
+    if (status == 429) {
+      return const AppException('Too many attempts. Try again in a minute.', code: 'too_many_requests');
+    }
+    return AppException('Request failed ($status).', code: 'http_$status');
+  }
+
+  Object? _decode(String body) {
+    if (body.isEmpty) return null;
+    try {
+      return jsonDecode(body);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// One refresh for the whole app: concurrent callers await the same future.
+  Future<bool> _refreshOnce() {
+    final inFlight = _refreshing;
+    if (inFlight != null) {
+      return inFlight.then((_) async => (await _tokens.readAccessToken()) != null);
+    }
+    final completer = Completer<void>();
+    _refreshing = completer.future;
+    unawaited(() async {
+      try {
+        final refreshToken = await _tokens.readRefreshToken();
+        if (refreshToken == null || refreshToken.isEmpty) {
+          await _tokens.clear();
+          return;
+        }
+        final response = await _http
+            .post(
+              _uri('/api/v1/auth/refresh'),
+              headers: const {'Content-Type': 'application/json', 'Accept': 'application/json'},
+              body: jsonEncode({'refresh_token': refreshToken}),
+            )
+            .timeout(timeout);
+        if (response.statusCode != 200) {
+          await _tokens.clear();
+          return;
+        }
+        final decoded = _decode(response.body);
+        final data = decoded is Map<String, dynamic> ? decoded['data'] : null;
+        if (data is Map<String, dynamic> && data['access_token'] is String && data['refresh_token'] is String) {
+          final access = data['access_token'] as String;
+          final refresh = data['refresh_token'] as String;
+          await _tokens.save(accessToken: access, refreshToken: refresh);
+          onTokensChanged?.call(access, refresh);
+        } else {
+          await _tokens.clear();
+        }
+      } catch (_) {
+        // A refresh that fails for any reason leaves the session as it was;
+        // the caller sees the 401 and the session layer signs the person out.
+      } finally {
+        completer.complete();
+        _refreshing = null;
+      }
+    }());
+    return completer.future.then((_) async => (await _tokens.readAccessToken()) != null);
+  }
+
+  /// A multipart upload: the API takes files as the `file` field. The bearer is
+  /// the same one every call uses, and the error envelope is unwrapped the same
+  /// way, so a caller never sees a status code.
+  Future<Object?> uploadFile(String path,
+      {required List<int> bytes, required String filename}) async {
+    final token = await _tokens.readAccessToken();
+    final request = http.MultipartRequest('POST', _uri(path));
+    request.headers['Accept'] = 'application/json';
+    if (token != null && token.isNotEmpty) {
+      request.headers['Authorization'] = 'Bearer $token';
+    }
+    request.files.add(http.MultipartFile.fromBytes('file', bytes, filename: filename));
+
+    http.StreamedResponse streamed;
+    try {
+      streamed = await _http.send(request).timeout(timeout);
+    } on TimeoutException {
+      throw const AppException('The upload took too long.', code: 'timeout');
+    } catch (_) {
+      throw const AppException('No connection. Check your internet and try again.', code: 'network');
+    }
+    final response = await http.Response.fromStream(streamed);
+    final decoded = _decode(response.body);
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      if (decoded is Map<String, dynamic> && decoded.containsKey('data')) {
+        return decoded['data'];
+      }
+      return decoded;
+    }
+    throw _errorFrom(response.statusCode, decoded);
+  }
+
+  void close() => _http.close();
+}
