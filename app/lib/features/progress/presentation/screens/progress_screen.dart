@@ -33,7 +33,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
     }
   }
 
-  ProgressSummary get _view => widget.controller?.summary ?? _demoSummary;
+  ProgressSummary get _view => widget.controller?.summary ?? _demoSummary(AppLocalizations.of(context));
 
   @override
   Widget build(BuildContext context) {
@@ -261,17 +261,17 @@ String _weekday(AppLocalizations l, int index) => switch (index) {
 
 /// What the screen shows with no backend: a week of sets and two sessions, so
 /// the layout is reviewable and the badge says none of it is real.
-final _demoSummary = ProgressSummary(
+ProgressSummary _demoSummary(AppLocalizations l) => ProgressSummary(
   sessions: [
     ProgressSession(
       completedAt: DateTime(2026, 12, 12),
-      title: 'Push Day',
+      title: l.demoPushDay,
       sets: 16,
       volumeKg: 4120,
     ),
     ProgressSession(
       completedAt: DateTime(2026, 12, 10),
-      title: 'Pull Day',
+      title: l.demoPullDay,
       sets: 14,
       volumeKg: 3650,
     ),

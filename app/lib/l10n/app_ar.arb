@@ -203,7 +203,7 @@
   "focusChestShouldersTriceps": "صدر، كتف\nتراي",
   "viewPlan": "شوف الخطة",
   "caloriesBurned": "السعرات المحروقة",
-  "kcalUnit": "كالوري",
+  "kcalUnit": "سعرة",
   "assignToClientSheet": "حددها لعميل",
   "clientWord": "العميل",
   "startDate": "تاريخ البداية",
@@ -654,5 +654,172 @@
   "month9": "سبتمبر",
   "month10": "أكتوبر",
   "month11": "نوفمبر",
-  "month12": "ديسمبر"
+  "month12": "ديسمبر",
+  "homeTodayWorkout": "تمرين اليوم",
+  "homeWeeklyProgress": "تقدمك هذا الأسبوع",
+  "homeCaloriesBurned": "السعرات المحروقة",
+  "homeStreak": "أيام متتالية",
+  "homeKcalValue": "{kcal} سعرة",
+  "@homeKcalValue": {
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDaysValue": "{days} يومًا",
+  "@homeDaysValue": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeFactLine": "{minutes} دقيقة · {exercises} تمارين",
+  "@homeFactLine": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "exercises": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNoCoachYet": "لسه مفيش مدرب",
+  "homeFindCoach": "اختار مدرب عشان تبدأ خطة",
+  "homeNothingToday": "مفيش حاجة النهاردة",
+  "homeSessionToCome": "تفاصيل التمرين هتيجي",
+  "homeRestDay": "يوم راحة",
+  "homeNotTracked": "مش متسجل",
+  "homeMinutesOnly": "{minutes} دقيقة",
+  "homeExercisesOnly": "{exercises} تمارين",
+  "@homeMinutesOnly": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@homeExercisesOnly": {
+    "placeholders": {
+      "exercises": {
+        "type": "int"
+      }
+    }
+  },
+  "demoPushDay": "يوم دفع",
+  "goalLoseWeight": "خسارة الوزن",
+  "goalBuildMuscle": "بناء عضل",
+  "goalGetFit": "لياقة",
+  "goalStayHealthy": "صحة أفضل",
+  "planBasicDescription": "البرنامج والسجل، لوحدك.",
+  "planBasicFeatureOne": "برنامج تدريبي من مدربك",
+  "planBasicFeatureTwo": "مكتبة تمارين وسجلات",
+  "planProDescription": "البرنامج مع مراجعة شهرية.",
+  "planProFeatureOne": "كل حاجة في Basic",
+  "planProFeatureTwo": "متابعة شهرية مع مدربك",
+  "planProFeatureThree": "مراجعة صور الأكل",
+  "planEliteDescription": "تواصل مباشر، وتعديل كل أسبوع.",
+  "planEliteFeatureOne": "كل حاجة في Pro",
+  "planEliteFeatureTwo": "تعديل خطة كل أسبوع",
+  "planEliteFeatureThree": "شات مباشر مع مدربك",
+  "checkoutPrice": "السعر",
+  "checkoutBilled": "الدفع",
+  "checkoutPerMonth": "/ شهر",
+  "checkoutPerMonths": "/ {months} شهور",
+  "checkoutMonthly": "شهري",
+  "checkoutEveryMonths": "كل {months} شهور",
+  "checkoutSessions": "الحصص",
+  "checkoutSessionsAMonth": "{count} في الشهر",
+  "checkoutParked": "التطبيق مبني للدفع عن طريق Paymob، والدفع متوقف دلوقتي. مفيش أي مبلغ بيتحسب ومفيش بيانات كارت بتتاخد هنا.",
+  "checkoutNotConnected": "الدفع لسه مش متوصل",
+  "@checkoutPerMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "@checkoutEveryMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "@checkoutSessionsAMonth": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickerBodyPart": "عضو الجسم",
+  "pickerEquipment": "الأدوات",
+  "muscleFront": "أمامي",
+  "muscleBack": "خلفي",
+  "musclePrimary": "أساسي",
+  "muscleSecondary": "ثانوي",
+  "targetsWeight": "الوزن",
+  "targetsGoal": "الهدف",
+  "targetsTrainingDays": "أيام التمرين",
+  "targetsSuggestion": "الاقتراح",
+  "targetsChanged": "أرقامك (متعدلة)",
+  "targetsCalories": "السعرات",
+  "targetsCarbs": "الكارب (جم)",
+  "targetsFat": "الدهون (جم)",
+  "targetsApprove": "اعتمد الأرقام دي",
+  "targetsDaysAWeek": "{days} في الأسبوع",
+  "targetsWeightKg": "{kg} كجم",
+  "@targetsDaysAWeek": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@targetsWeightKg": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "demoPullDay": "يوم سحب",
+  "demoLegsDay": "أرجل",
+  "demoRestDay": "يوم راحة",
+  "demoFullBody": "جسم كامل",
+  "demoProgramTitle": "محمود - برنامج 4 أسابيع",
+  "clientPlanEmpty": "مدربك لسه مبعملش خطة. هتظهر هنا أول ما يبعتها.",
+  "creditsIntro": "فيديوهات التمارين بيرفعها المدربين ومستضافة على التخزين بتاعنا. مفيش أي فيديو تابع لطرف تالت بيتعاد توزيعه في التطبيق.",
+  "creditsFlutter": "فلاتر والحزم المكتوبة في pubspec.yaml، كل واحدة بترخيصها.",
+  "sessionWord": "تمرين",
+  "notAnswered": "مش متجاوب",
+  "goalLoseWeightLower": "خسارة الوزن",
+  "goalBuildMuscleLower": "بناء عضل",
+  "goalGetInShape": "شكل أحسن",
+  "goalGeneralFitness": "لياقة عامة",
+  "clientDetailNoAnswers": "لسه مفيش إجابات. هو مكمّلش الاستبيان، فمفيش حاجة هنا تبني عليها خطة.",
+  "clientDetailNothingReported": "مفيش حاجة متبلغة.",
+  "kcalOfTarget": "سعرة / {kcal}",
+  "todayWorkoutCaps": "تمرين النهاردة",
+  "setsByReps": "{sets} جولات × {reps} تكرار",
+  "@kcalOfTarget": {
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "@setsByReps": {
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "reps": {
+        "type": "int"
+      }
+    }
+  }
 }

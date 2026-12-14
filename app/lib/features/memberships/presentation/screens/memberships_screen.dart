@@ -32,7 +32,7 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
     }
   }
 
-  MembershipOffers get _view => widget.controller?.offers ?? _demoOffers;
+  MembershipOffers get _view => widget.controller?.offers ?? _demoOffers(context);
 
   @override
   Widget build(BuildContext context) {
@@ -282,7 +282,9 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
 }
 
 /// What the screen shows with no backend: his three tiers, at his prices.
-const _demoOffers = MembershipOffers(
+MembershipOffers _demoOffers(BuildContext context) {
+  final l = AppLocalizations.of(context);
+  return MembershipOffers(
   coachName: 'Ahmed Khaled',
   plans: [
     MembershipPlan(
@@ -291,9 +293,9 @@ const _demoOffers = MembershipOffers(
       name: 'Basic',
       priceMinor: 49900,
       intervalMonths: 1,
-      description: 'The program and the log, on your own.',
+      description: l.planBasicDescription,
       sessionsPerMonth: 0,
-      features: ['A training program from your coach', 'Exercise library and logs'],
+      features: [l.planBasicFeatureOne, l.planBasicFeatureTwo],
     ),
     MembershipPlan(
       id: 'demo-pro',
@@ -301,9 +303,9 @@ const _demoOffers = MembershipOffers(
       name: 'Pro',
       priceMinor: 129900,
       intervalMonths: 3,
-      description: 'Program plus a monthly review.',
+      description: l.planProDescription,
       sessionsPerMonth: 4,
-      features: ['Everything in Basic', 'Monthly check-in with your coach', 'Meal photo review'],
+      features: [l.planProFeatureOne, l.planProFeatureTwo, l.planProFeatureThree],
     ),
     MembershipPlan(
       id: 'demo-elite',
@@ -311,9 +313,10 @@ const _demoOffers = MembershipOffers(
       name: 'Elite',
       priceMinor: 249900,
       intervalMonths: 3,
-      description: 'Direct access, adjusted every week.',
+      description: l.planEliteDescription,
       sessionsPerMonth: 12,
-      features: ['Everything in Pro', 'Weekly plan adjustments', 'Direct chat with your coach'],
+      features: [l.planEliteFeatureOne, l.planEliteFeatureTwo, l.planEliteFeatureThree],
     ),
   ],
-);
+  );
+}

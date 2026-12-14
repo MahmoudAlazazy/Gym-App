@@ -25,16 +25,16 @@ class YourPlanScreen extends StatefulWidget {
 /// The reference's week, used when there is no backend. It is the week of
 /// Monday 16 November 2026, so the strip reads 16 to 22 with the same weekday
 /// names the design shows.
-final WeekPlan _demoWeek = WeekPlan(
+WeekPlan _demoWeek(AppLocalizations l) => WeekPlan(
   weekIndex: 1,
   weeks: 4,
   coachName: 'Ahmed Khaled',
-  programTitle: 'Hypertrophy',
+  programTitle: l.demoProgramTitle,
   sessions: [
     PlanSession(
       date: DateTime(2026, 11, 16),
       dayOfWeek: 1,
-      title: 'Push Day',
+      title: l.demoPushDay,
       workoutId: 'demo-push',
       durationMinutes: 45,
       exerciseCount: 4,
@@ -42,7 +42,7 @@ final WeekPlan _demoWeek = WeekPlan(
     PlanSession(
       date: DateTime(2026, 11, 17),
       dayOfWeek: 2,
-      title: 'Pull Day',
+      title: l.demoPullDay,
       workoutId: 'demo-pull',
       durationMinutes: 45,
       exerciseCount: 5,
@@ -51,17 +51,17 @@ final WeekPlan _demoWeek = WeekPlan(
     PlanSession(
       date: DateTime(2026, 11, 18),
       dayOfWeek: 3,
-      title: 'Legs',
+      title: l.demoLegsDay,
       workoutId: 'demo-legs',
       durationMinutes: 50,
       exerciseCount: 5,
       done: true,
     ),
-    PlanSession(date: DateTime(2026, 11, 19), dayOfWeek: 4, label: 'Rest Day'),
+    PlanSession(date: DateTime(2026, 11, 19), dayOfWeek: 4, label: l.demoRestDay),
     PlanSession(
       date: DateTime(2026, 11, 20),
       dayOfWeek: 5,
-      title: 'Full Body',
+      title: l.demoFullBody,
       workoutId: 'demo-full',
       durationMinutes: 40,
       exerciseCount: 4,
@@ -90,7 +90,18 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
     }
   }
 
-  WeekPlan get _view => widget.controller?.plan ?? _demoWeek;
+  WeekPlan get _view => widget.controller?.plan ?? _demoWeek(AppLocalizations.of(context));
+
+  /// "45 دقيقة · 4 تمارين", built from what is known: a part with no data is
+  /// left out rather than shown as a zero, and the words come from the language.
+  String? _summary(PlanSession session, AppLocalizations l) {
+    final minutes = session.durationMinutes;
+    final exercises = session.exerciseCount;
+    if (minutes == null && exercises <= 0) return null;
+    if (minutes == null) return l.homeExercisesOnly(exercises);
+    if (exercises <= 0) return l.homeMinutesOnly(minutes);
+    return l.homeFactLine(minutes, exercises);
+  }
 
   /// The Monday of the week the plan sits in.
   DateTime get _monday {
@@ -204,6 +215,7 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
   /// finished ones ticked, and everything else in one grouped panel. The second
   /// finished card is 65 high in the reference rather than 73, kept as drawn.
   List<Widget> _sessionList() {
+    final l = AppLocalizations.of(context);
     final next = _view.nextUp;
     final done = _view.sessions
         .where((s) => s.done && s.workoutId != null)
@@ -221,8 +233,8 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
       ],
       for (var i = 0; i < done.length; i++) ...[
         _sessionCard(
-          done[i].title ?? done[i].label ?? 'Session',
-          done[i].summary ?? '',
+          done[i].title ?? done[i].label ?? AppLocalizations.of(context).sessionWord,
+          _summary(done[i], l) ?? '',
           done: true,
           height: i == 0 ? 73 : 65,
         ),
@@ -244,7 +256,7 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                       ? Icons.local_cafe_rounded
                       : Icons.accessibility_new_rounded,
                   grouped[i].title ?? grouped[i].label ?? 'Session',
-                  grouped[i].summary,
+                  _summary(grouped[i], l),
                   done: false,
                 ),
               ],
@@ -277,10 +289,10 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 10),
-                ScriptText(session.title ?? session.label ?? 'Session',
+                ScriptText(session.title ?? session.label ?? AppLocalizations.of(context).sessionWord,
                     style: AppTypography.title.copyWith(fontSize: 20, letterSpacing: -0.3)),
                 const SizedBox(height: 2),
-                ScriptText(session.summary ?? '',
+                ScriptText(_summary(session, AppLocalizations.of(context)) ?? '',
                     style: AppTypography.subtitle.copyWith(fontSize: 13, color: const Color(0xFFE8D6D6))),
               ],
             ),

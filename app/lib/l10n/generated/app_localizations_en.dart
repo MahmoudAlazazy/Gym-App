@@ -597,7 +597,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get caloriesBurned => 'CALORIES BURNED';
 
   @override
-  String get kcalUnit => 'KCAL';
+  String get kcalUnit => 'kcal';
 
   @override
   String get assignToClientSheet => 'Assign to a client';
@@ -1471,4 +1471,259 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get month12 => 'Dec';
+
+  @override
+  String get homeTodayWorkout => 'Today\'s workout';
+
+  @override
+  String get homeWeeklyProgress => 'Your weekly progress';
+
+  @override
+  String get homeCaloriesBurned => 'Calories burned';
+
+  @override
+  String get homeStreak => 'Streak';
+
+  @override
+  String homeKcalValue(int kcal) {
+    return '$kcal kcal';
+  }
+
+  @override
+  String homeDaysValue(int days) {
+    return '$days days';
+  }
+
+  @override
+  String homeFactLine(int minutes, int exercises) {
+    return '$minutes min • $exercises exercises';
+  }
+
+  @override
+  String get homeNoCoachYet => 'No coach yet';
+
+  @override
+  String get homeFindCoach => 'Find a coach to get a plan';
+
+  @override
+  String get homeNothingToday => 'Nothing scheduled today';
+
+  @override
+  String get homeSessionToCome => 'Session details to come';
+
+  @override
+  String get homeRestDay => 'Rest day';
+
+  @override
+  String get homeNotTracked => 'not tracked';
+
+  @override
+  String homeMinutesOnly(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String homeExercisesOnly(int exercises) {
+    return '$exercises exercises';
+  }
+
+  @override
+  String get demoPushDay => 'Push Day';
+
+  @override
+  String get goalLoseWeight => 'Lose Weight';
+
+  @override
+  String get goalBuildMuscle => 'Build Muscle';
+
+  @override
+  String get goalGetFit => 'Get Fit';
+
+  @override
+  String get goalStayHealthy => 'Stay Healthy';
+
+  @override
+  String get planBasicDescription => 'The program and the log, on your own.';
+
+  @override
+  String get planBasicFeatureOne => 'A training program from your coach';
+
+  @override
+  String get planBasicFeatureTwo => 'Exercise library and logs';
+
+  @override
+  String get planProDescription => 'Program plus a monthly review.';
+
+  @override
+  String get planProFeatureOne => 'Everything in Basic';
+
+  @override
+  String get planProFeatureTwo => 'Monthly check-in with your coach';
+
+  @override
+  String get planProFeatureThree => 'Meal photo review';
+
+  @override
+  String get planEliteDescription => 'Direct access, adjusted every week.';
+
+  @override
+  String get planEliteFeatureOne => 'Everything in Pro';
+
+  @override
+  String get planEliteFeatureTwo => 'Weekly plan adjustments';
+
+  @override
+  String get planEliteFeatureThree => 'Direct chat with your coach';
+
+  @override
+  String get checkoutPrice => 'Price';
+
+  @override
+  String get checkoutBilled => 'Billed';
+
+  @override
+  String get checkoutPerMonth => '/ month';
+
+  @override
+  String checkoutPerMonths(int months) {
+    return '/ $months months';
+  }
+
+  @override
+  String get checkoutMonthly => 'Monthly';
+
+  @override
+  String checkoutEveryMonths(int months) {
+    return 'Every $months months';
+  }
+
+  @override
+  String get checkoutSessions => 'Sessions';
+
+  @override
+  String checkoutSessionsAMonth(int count) {
+    return '$count a month';
+  }
+
+  @override
+  String get checkoutParked => 'The app is built to take payment through Paymob, and that is parked for now. Nothing is charged and no card details are collected here.';
+
+  @override
+  String get checkoutNotConnected => 'Payments are not connected yet';
+
+  @override
+  String get pickerBodyPart => 'Body part';
+
+  @override
+  String get pickerEquipment => 'Equipment';
+
+  @override
+  String get muscleFront => 'Front';
+
+  @override
+  String get muscleBack => 'Back';
+
+  @override
+  String get musclePrimary => 'Primary';
+
+  @override
+  String get muscleSecondary => 'Secondary';
+
+  @override
+  String get targetsWeight => 'Weight';
+
+  @override
+  String get targetsGoal => 'Goal';
+
+  @override
+  String get targetsTrainingDays => 'Training days';
+
+  @override
+  String get targetsSuggestion => 'THE SUGGESTION';
+
+  @override
+  String get targetsChanged => 'YOUR NUMBERS (CHANGED)';
+
+  @override
+  String get targetsCalories => 'Calories';
+
+  @override
+  String get targetsCarbs => 'Carbs (g)';
+
+  @override
+  String get targetsFat => 'Fat (g)';
+
+  @override
+  String get targetsApprove => 'Approve these targets';
+
+  @override
+  String targetsDaysAWeek(int days) {
+    return '$days a week';
+  }
+
+  @override
+  String targetsWeightKg(String kg) {
+    return '$kg kg';
+  }
+
+  @override
+  String get demoPullDay => 'Pull Day';
+
+  @override
+  String get demoLegsDay => 'Legs';
+
+  @override
+  String get demoRestDay => 'Rest Day';
+
+  @override
+  String get demoFullBody => 'Full Body';
+
+  @override
+  String get demoProgramTitle => 'Mahmoud - 4 week build';
+
+  @override
+  String get clientPlanEmpty => 'Your coach has not sent a plan yet. It will appear here as soon as he does.';
+
+  @override
+  String get creditsIntro => 'Exercise clips are uploaded by coaches and hosted in our own storage. No third-party exercise media is redistributed in this app.';
+
+  @override
+  String get creditsFlutter => 'Flutter and the packages listed in pubspec.yaml, each under its own licence.';
+
+  @override
+  String get sessionWord => 'Session';
+
+  @override
+  String get notAnswered => 'not answered';
+
+  @override
+  String get goalLoseWeightLower => 'Lose weight';
+
+  @override
+  String get goalBuildMuscleLower => 'Build muscle';
+
+  @override
+  String get goalGetInShape => 'Get in shape';
+
+  @override
+  String get goalGeneralFitness => 'General fitness';
+
+  @override
+  String get clientDetailNoAnswers => 'No answers yet. He has not filled the questionnaire, so there is nothing here to build a plan from.';
+
+  @override
+  String get clientDetailNothingReported => 'Nothing reported.';
+
+  @override
+  String kcalOfTarget(int kcal) {
+    return 'kcal / $kcal';
+  }
+
+  @override
+  String get todayWorkoutCaps => 'TODAY\'S WORKOUT';
+
+  @override
+  String setsByReps(int sets, int reps) {
+    return '$sets SETS X $reps REPS';
+  }
 }

@@ -36,11 +36,8 @@ class CreditsScreen extends StatelessWidget {
           const SizedBox(height: 24),
           Text(AppLocalizations.of(context).mediaTitle, style: AppTypography.sectionTitle),
           const SizedBox(height: 8),
-          Text(
-            'Exercise clips are uploaded by coaches and hosted in our own storage. '
-            'No third-party exercise media is redistributed in this app.',
-            style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5),
-          ),
+          Text(AppLocalizations.of(context).creditsIntro,
+              style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5)),
           const SizedBox(height: 24),
           Text(AppLocalizations.of(context).openSource, style: AppTypography.sectionTitle),
           const SizedBox(height: 8),

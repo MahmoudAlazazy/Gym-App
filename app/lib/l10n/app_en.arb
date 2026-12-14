@@ -203,7 +203,7 @@
   "focusChestShouldersTriceps": "CHEST, SHOULDERS\nTRICEPS",
   "viewPlan": "VIEW PLAN",
   "caloriesBurned": "CALORIES BURNED",
-  "kcalUnit": "KCAL",
+  "kcalUnit": "kcal",
   "assignToClientSheet": "Assign to a client",
   "clientWord": "Client",
   "startDate": "Start date",
@@ -668,5 +668,172 @@
   "month9": "Sep",
   "month10": "Oct",
   "month11": "Nov",
-  "month12": "Dec"
+  "month12": "Dec",
+  "homeTodayWorkout": "Today's workout",
+  "homeWeeklyProgress": "Your weekly progress",
+  "homeCaloriesBurned": "Calories burned",
+  "homeStreak": "Streak",
+  "homeKcalValue": "{kcal} kcal",
+  "@homeKcalValue": {
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDaysValue": "{days} days",
+  "@homeDaysValue": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeFactLine": "{minutes} min • {exercises} exercises",
+  "@homeFactLine": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "exercises": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNoCoachYet": "No coach yet",
+  "homeFindCoach": "Find a coach to get a plan",
+  "homeNothingToday": "Nothing scheduled today",
+  "homeSessionToCome": "Session details to come",
+  "homeRestDay": "Rest day",
+  "homeNotTracked": "not tracked",
+  "homeMinutesOnly": "{minutes} min",
+  "homeExercisesOnly": "{exercises} exercises",
+  "@homeMinutesOnly": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@homeExercisesOnly": {
+    "placeholders": {
+      "exercises": {
+        "type": "int"
+      }
+    }
+  },
+  "demoPushDay": "Push Day",
+  "goalLoseWeight": "Lose Weight",
+  "goalBuildMuscle": "Build Muscle",
+  "goalGetFit": "Get Fit",
+  "goalStayHealthy": "Stay Healthy",
+  "planBasicDescription": "The program and the log, on your own.",
+  "planBasicFeatureOne": "A training program from your coach",
+  "planBasicFeatureTwo": "Exercise library and logs",
+  "planProDescription": "Program plus a monthly review.",
+  "planProFeatureOne": "Everything in Basic",
+  "planProFeatureTwo": "Monthly check-in with your coach",
+  "planProFeatureThree": "Meal photo review",
+  "planEliteDescription": "Direct access, adjusted every week.",
+  "planEliteFeatureOne": "Everything in Pro",
+  "planEliteFeatureTwo": "Weekly plan adjustments",
+  "planEliteFeatureThree": "Direct chat with your coach",
+  "checkoutPrice": "Price",
+  "checkoutBilled": "Billed",
+  "checkoutPerMonth": "/ month",
+  "checkoutPerMonths": "/ {months} months",
+  "checkoutMonthly": "Monthly",
+  "checkoutEveryMonths": "Every {months} months",
+  "checkoutSessions": "Sessions",
+  "checkoutSessionsAMonth": "{count} a month",
+  "checkoutParked": "The app is built to take payment through Paymob, and that is parked for now. Nothing is charged and no card details are collected here.",
+  "checkoutNotConnected": "Payments are not connected yet",
+  "@checkoutPerMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "@checkoutEveryMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "@checkoutSessionsAMonth": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickerBodyPart": "Body part",
+  "pickerEquipment": "Equipment",
+  "muscleFront": "Front",
+  "muscleBack": "Back",
+  "musclePrimary": "Primary",
+  "muscleSecondary": "Secondary",
+  "targetsWeight": "Weight",
+  "targetsGoal": "Goal",
+  "targetsTrainingDays": "Training days",
+  "targetsSuggestion": "THE SUGGESTION",
+  "targetsChanged": "YOUR NUMBERS (CHANGED)",
+  "targetsCalories": "Calories",
+  "targetsCarbs": "Carbs (g)",
+  "targetsFat": "Fat (g)",
+  "targetsApprove": "Approve these targets",
+  "targetsDaysAWeek": "{days} a week",
+  "targetsWeightKg": "{kg} kg",
+  "@targetsDaysAWeek": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@targetsWeightKg": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "demoPullDay": "Pull Day",
+  "demoLegsDay": "Legs",
+  "demoRestDay": "Rest Day",
+  "demoFullBody": "Full Body",
+  "demoProgramTitle": "Mahmoud - 4 week build",
+  "clientPlanEmpty": "Your coach has not sent a plan yet. It will appear here as soon as he does.",
+  "creditsIntro": "Exercise clips are uploaded by coaches and hosted in our own storage. No third-party exercise media is redistributed in this app.",
+  "creditsFlutter": "Flutter and the packages listed in pubspec.yaml, each under its own licence.",
+  "sessionWord": "Session",
+  "notAnswered": "not answered",
+  "goalLoseWeightLower": "Lose weight",
+  "goalBuildMuscleLower": "Build muscle",
+  "goalGetInShape": "Get in shape",
+  "goalGeneralFitness": "General fitness",
+  "clientDetailNoAnswers": "No answers yet. He has not filled the questionnaire, so there is nothing here to build a plan from.",
+  "clientDetailNothingReported": "Nothing reported.",
+  "kcalOfTarget": "kcal / {kcal}",
+  "todayWorkoutCaps": "TODAY'S WORKOUT",
+  "setsByReps": "{sets} SETS X {reps} REPS",
+  "@kcalOfTarget": {
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "@setsByReps": {
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "reps": {
+        "type": "int"
+      }
+    }
+  }
 }

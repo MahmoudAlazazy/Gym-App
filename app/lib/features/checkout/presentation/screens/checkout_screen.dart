@@ -54,12 +54,20 @@ class CheckoutScreen extends StatelessWidget {
                               style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
                         ],
                         const SizedBox(height: 10),
-                        _row('Price',
+                        _row(
+                            AppLocalizations.of(context).checkoutPrice,
                             Formatters.egp(plan.priceMinor) +
-                                (plan.isMonthly ? ' / month' : ' / ${plan.intervalMonths} months')),
-                        _row('Billed', plan.isMonthly ? 'Monthly' : 'Every ${plan.intervalMonths} months'),
+                                (plan.isMonthly
+                                    ? ' ${AppLocalizations.of(context).checkoutPerMonth}'
+                                    : ' ${AppLocalizations.of(context).checkoutPerMonths(plan.intervalMonths)}')),
+                        _row(
+                            AppLocalizations.of(context).checkoutBilled,
+                            plan.isMonthly
+                                ? AppLocalizations.of(context).checkoutMonthly
+                                : AppLocalizations.of(context).checkoutEveryMonths(plan.intervalMonths)),
                         if (plan.sessionsPerMonth != null && plan.sessionsPerMonth! > 0)
-                          _row('Sessions', '${plan.sessionsPerMonth} a month'),
+                          _row(AppLocalizations.of(context).checkoutSessions,
+                              AppLocalizations.of(context).checkoutSessionsAMonth(plan.sessionsPerMonth!)),
                       ],
                     ),
                   ),
@@ -82,8 +90,7 @@ class CheckoutScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'The app is built to take payment through Paymob, and that is parked by his '
-                          'decision for now. Nothing is charged and no card details are collected here.',
+                          AppLocalizations.of(context).checkoutParked,
                           style: AppTypography.subtitle.copyWith(fontSize: 12.5, height: 1.5),
                         ),
                       ],
@@ -105,7 +112,7 @@ class CheckoutScreen extends StatelessWidget {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   child: Text(
-                    'Payments are not connected yet',
+                    AppLocalizations.of(context).checkoutNotConnected,
                     style: AppTypography.label.copyWith(
                         fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textMuted),
                   ),

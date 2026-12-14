@@ -63,7 +63,7 @@ class ClientPlanScreen extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.all(28),
                         child: Text(
-                          'Your coach has not sent a plan yet. It will appear here as soon as he does.',
+                          AppLocalizations.of(context).clientPlanEmpty,
                           textAlign: TextAlign.center,
                           style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5),
                         ),

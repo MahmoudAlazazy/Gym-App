@@ -110,13 +110,15 @@ class _TargetsScreenState extends State<TargetsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _input('Weight',
+                        _input(AppLocalizations.of(context).targetsWeight,
                             inputs.usedFallbackWeight
                                 ? '${inputs.weightKg.round()} kg (no weight on file, so 75 kg)'
-                                : '${inputs.weightKg.round()} kg'),
-                        _input('Goal', _goalLabel(inputs.goal)),
-                        _input('Training days',
-                            inputs.daysPerWeek == null ? 'not answered' : '${inputs.daysPerWeek} a week'),
+                                : AppLocalizations.of(context).targetsWeightKg('${inputs.weightKg.round()}')),
+                        _input(AppLocalizations.of(context).targetsGoal, _goalLabel(inputs.goal, AppLocalizations.of(context))),
+                        _input(AppLocalizations.of(context).targetsTrainingDays,
+                            inputs.daysPerWeek == null
+                                ? AppLocalizations.of(context).notAnswered
+                                : AppLocalizations.of(context).targetsDaysAWeek(inputs.daysPerWeek!)),
                         const SizedBox(height: 6),
                         Text(
                           'Energy = weight x (30 + 0.9 per training day), then the goal moves it '
@@ -130,13 +132,15 @@ class _TargetsScreenState extends State<TargetsScreen> {
                   ),
                   const SizedBox(height: 12),
                   _card(
-                    title: _changed ? 'YOUR NUMBERS (CHANGED)' : 'THE SUGGESTION',
+                    title: _changed
+                        ? AppLocalizations.of(context).targetsChanged
+                        : AppLocalizations.of(context).targetsSuggestion,
                     child: Column(
                       children: [
-                        _numberField('Calories', _kcal, (v) => setState(() => _kcal = v)),
+                        _numberField(AppLocalizations.of(context).targetsCalories, _kcal, (v) => setState(() => _kcal = v)),
                         _numberField('Protein (g)', _protein, (v) => setState(() => _protein = v)),
-                        _numberField('Carbs (g)', _carb, (v) => setState(() => _carb = v)),
-                        _numberField('Fat (g)', _fat, (v) => setState(() => _fat = v)),
+                        _numberField(AppLocalizations.of(context).targetsCarbs, _carb, (v) => setState(() => _carb = v)),
+                        _numberField(AppLocalizations.of(context).targetsFat, _fat, (v) => setState(() => _fat = v)),
                       ],
                     ),
                   ),
@@ -165,7 +169,7 @@ class _TargetsScreenState extends State<TargetsScreen> {
                     _saving
                         ? 'Approving...'
                         : active == null
-                            ? 'Approve these targets'
+                            ? AppLocalizations.of(context).targetsApprove
                             : 'Approve a new version',
                     style: AppTypography.label.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
                   ),
@@ -278,11 +282,11 @@ class _TargetsScreenState extends State<TargetsScreen> {
         ),
       );
 
-  static String _goalLabel(FitnessGoal? goal) => switch (goal) {
-        null => 'not answered',
-        FitnessGoal.loseWeight => 'Lose weight',
-        FitnessGoal.buildMuscle => 'Build muscle',
-        FitnessGoal.getInShape => 'Get in shape',
-        FitnessGoal.generalFitness => 'General fitness',
+  static String _goalLabel(FitnessGoal? goal, AppLocalizations l) => switch (goal) {
+        null => l.notAnswered,
+        FitnessGoal.loseWeight => l.goalLoseWeightLower,
+        FitnessGoal.buildMuscle => l.goalBuildMuscleLower,
+        FitnessGoal.getInShape => l.goalGetInShape,
+        FitnessGoal.generalFitness => l.goalGeneralFitness,
       };
 }

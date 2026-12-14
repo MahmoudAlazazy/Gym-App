@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:gym_app/l10n/generated/app_localizations_en.dart';
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../../core/ui/navigation/app_routes.dart';
 import '../../../../core/ui/theme/app_colors.dart';
@@ -61,14 +61,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // The walkthrough is English only, start to finish, whatever language the
-    // app is running: it is his artwork and his copy, and it is laid out left
-    // to right even in the Arabic build.
-    final l = AppLocalizationsEn();
+    // The walkthrough speaks the app's language: Arabic in the Arabic build,
+    // English in the English one. The artwork is his either way.
+    final l = AppLocalizations.of(context);
     final bottomInset = MediaQuery.of(context).padding.bottom;
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: Scaffold(
+    return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
         fit: StackFit.expand,
@@ -119,7 +116,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       : l.nextCaps,
                   height: 56,
                   radius: 28,
-                  icon: const Icon(Icons.arrow_forward, color: Colors.white, size: 22),
+                  // The arrow follows the reading direction: right in English,
+                  // left in Arabic.
+                  icon: Directionality.of(context) == TextDirection.rtl
+                      ? const Icon(Icons.arrow_back, color: Colors.white, size: 22)
+                      : const Icon(Icons.arrow_forward, color: Colors.white, size: 22),
                   onPressed: _next,
                 ),
               ],
@@ -127,13 +128,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
         ],
       ),
-      ),
     );
   }
 
   /// The headline for a slide: one entry per line, and the line marked accent
   /// is the red one, set larger than the others.
-  List<_Headline> _headlines(int i, AppLocalizationsEn l) => [
+  List<_Headline> _headlines(int i, AppLocalizations l) => [
         [_Headline(l.onboardingTitleOne), _Headline(l.slideOneTitleAccent, accent: true)],
         [
           _Headline(l.onboardingTitleTwoA),
@@ -143,7 +143,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         [_Headline(l.onboardingTitleThreeA), _Headline(l.onboardingTitleThreeB, accent: true)],
       ][i];
 
-  Widget _slide(int i, AppLocalizationsEn l) {
+  Widget _slide(int i, AppLocalizations l) {
     final lines = _headlines(i, l);
     final body = [l.onboardingBodyOne, l.onboardingBodyTwo, l.onboardingBodyThree][i];
     return Stack(

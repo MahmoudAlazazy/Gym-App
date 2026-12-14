@@ -68,9 +68,11 @@ void main() {
     expect(controller.plan?.on(controller.selectedDay).single.done, isTrue);
   });
 
-  test('a session with no duration or exercises has no summary line', () {
+  test('a session with no duration or exercises has nothing to add', () {
     final rest = PlanSession(date: DateTime(2026, 12, 16), dayOfWeek: 3, label: 'Rest');
-    expect(rest.summary, isNull);
+    // The words belong to the language, so the domain only says whether there
+    // is anything to write.
+    expect(rest.hasDetails, isFalse);
     expect(rest.isRestDay, isTrue);
   });
 

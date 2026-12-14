@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+import 'package:intl/intl.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/demo_badge.dart';
@@ -52,7 +53,7 @@ class MealLogScreen extends StatelessWidget {
           children: [
             Text(t.mealCheckIn, style: AppTypography.screenTitle),
             const SizedBox(height: 2),
-            Text(_dateLine(),
+            Text(_dateLine(context),
                 style: AppTypography.subtitle.copyWith(fontSize: 12.5, color: AppColors.textDim)),
             if (!_live) ...[
               const SizedBox(height: 10),
@@ -76,9 +77,10 @@ class MealLogScreen extends StatelessWidget {
     );
   }
 
-  String _dateLine() {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return '${_day.day} ${months[_day.month - 1]} ${_day.year}';
+  /// The date in the app's language: "14 ديسمبر 2026" in Arabic, not "14 Dec".
+  String _dateLine(BuildContext context) {
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    return DateFormat.yMMMMd(locale).format(_day);
   }
 
   Widget _summary(BuildContext context, DailyTotals totals) {
@@ -105,7 +107,9 @@ class MealLogScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 5),
                 child: Text(
-                    t == null ? 'kcal' : 'kcal / ${t.energyKcal.round()}',
+                    t == null
+                        ? AppLocalizations.of(context).kcalUnit
+                        : AppLocalizations.of(context).kcalOfTarget(t.energyKcal.round()),
                     style: AppTypography.subtitle.copyWith(fontSize: 12.5, color: AppColors.textDim)),
               ),
               const Spacer(),

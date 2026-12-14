@@ -96,12 +96,21 @@ class _GoalScreenState extends State<GoalScreen> {
     widget.onNext?.call();
   }
 
-  static const _goals = <(String, IconData)>[
-    ('Lose Weight', Icons.local_fire_department_outlined),
-    ('Build Muscle', Icons.fitness_center),
-    ('Get Fit', Icons.bolt_outlined),
-    ('Stay Healthy', Icons.favorite_border),
+  static const _goalIcons = <IconData>[
+    Icons.local_fire_department_outlined,
+    Icons.fitness_center,
+    Icons.bolt_outlined,
+    Icons.favorite_border,
   ];
+
+  /// The four goal names in the app's language, in the same order as
+  /// [_goalValues].
+  List<String> _goalLabels(AppLocalizations l) => [
+        l.goalLoseWeight,
+        l.goalBuildMuscle,
+        l.goalGetFit,
+        l.goalStayHealthy,
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -119,8 +128,8 @@ class _GoalScreenState extends State<GoalScreen> {
                 for (var col = 0; col < 2; col++) ...[
                   Expanded(
                     child: ChoiceTile(
-                      label: _goals[row * 2 + col].$1,
-                      icon: _goals[row * 2 + col].$2,
+                      label: _goalLabels(AppLocalizations.of(context))[row * 2 + col],
+                      icon: _goalIcons[row * 2 + col],
                       selected: _selected == row * 2 + col,
                       onTap: () => setState(() => _selected = row * 2 + col),
                     ),

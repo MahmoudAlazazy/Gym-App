@@ -183,13 +183,13 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                 children: [
                   _filterChip(
-                    label: _bodyPart ?? 'Body part',
+                    label: _bodyPart ?? AppLocalizations.of(context).pickerBodyPart,
                     active: _bodyPart != null,
                     onTap: () => _pickFilter(_bodyParts, _bodyPart, (v) => _bodyPart = v),
                   ),
                   const SizedBox(width: 8),
                   _filterChip(
-                    label: _equipment ?? 'Equipment',
+                    label: _equipment ?? AppLocalizations.of(context).pickerEquipment,
                     active: _equipment != null,
                     onTap: () => _pickFilter(_equipmentOptions, _equipment, (v) => _equipment = v),
                   ),

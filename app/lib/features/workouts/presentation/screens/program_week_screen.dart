@@ -23,7 +23,7 @@ class ProgramDay {
 class ProgramWeekScreen extends StatefulWidget {
   const ProgramWeekScreen({
     super.key,
-    this.programTitle = 'Mahmoud - 4 week build',
+    this.programTitle,
     this.days = const [],
     this.week = 1,
     this.weeks = 4,
@@ -33,7 +33,8 @@ class ProgramWeekScreen extends StatefulWidget {
     this.onAssignRequested,
   });
 
-  final String programTitle;
+  /// Null means the demo title, in the app's language.
+  final String? programTitle;
   final List<ProgramDay> days;
   final int week;
   final int weeks;
@@ -49,20 +50,29 @@ class ProgramWeekScreen extends StatefulWidget {
 }
 
 class _ProgramWeekScreenState extends State<ProgramWeekScreen> {
-  late final List<ProgramDay> _days = widget.days.isEmpty
-      ? [
-          ProgramDay(dayOfWeek: 1, workoutTitle: 'Push Day'),
-          ProgramDay(dayOfWeek: 2, workoutTitle: 'Pull Day'),
-          ProgramDay(dayOfWeek: 3, workoutTitle: 'Legs'),
-          ProgramDay(dayOfWeek: 4),
-          ProgramDay(dayOfWeek: 5, workoutTitle: 'Full Body'),
-          ProgramDay(dayOfWeek: 6),
-          ProgramDay(dayOfWeek: 7),
-        ]
-      : [...widget.days];
+  late final List<ProgramDay> _days =
+      widget.days.isEmpty ? _demoDays() : [...widget.days];
+
+  /// The reference week, named in the app's language.
+  List<ProgramDay> _demoDays() {
+    final l = AppLocalizations.of(context);
+    return [
+      ProgramDay(dayOfWeek: 1, workoutTitle: l.demoPushDay),
+      ProgramDay(dayOfWeek: 2, workoutTitle: l.demoPullDay),
+      ProgramDay(dayOfWeek: 3, workoutTitle: l.demoLegsDay),
+      ProgramDay(dayOfWeek: 4),
+      ProgramDay(dayOfWeek: 5, workoutTitle: l.demoFullBody),
+      ProgramDay(dayOfWeek: 6),
+      ProgramDay(dayOfWeek: 7),
+    ];
+  }
   late int _week = widget.week;
 
   static const _names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  static const _namesAr = ['اثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت', 'أحد'];
+
+  List<String> _dayNames(BuildContext context) =>
+      Localizations.localeOf(context).languageCode == 'ar' ? _namesAr : _names;
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +92,8 @@ class _ProgramWeekScreenState extends State<ProgramWeekScreen> {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(widget.programTitle,
+                    child: Text(
+                        widget.programTitle ?? AppLocalizations.of(context).demoProgramTitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.title.copyWith(fontSize: 18)),
@@ -147,12 +158,12 @@ class _ProgramWeekScreenState extends State<ProgramWeekScreen> {
                         children: [
                           SizedBox(
                             width: 44,
-                            child: Text(_names[i],
+                            child: Text(_dayNames(context)[i],
                                 style: AppTypography.subtitle.copyWith(fontSize: 12)),
                           ),
                           const SizedBox(width: 6),
                           Expanded(
-                            child: Text(d.workoutTitle ?? 'Rest day',
+                            child: Text(d.workoutTitle ?? AppLocalizations.of(context).demoRestDay,
                                 style: AppTypography.label.copyWith(
                                     fontSize: 14,
                                     color: d.isRest ? AppColors.textSecondary : Colors.white)),
@@ -191,6 +202,7 @@ class _ProgramWeekScreenState extends State<ProgramWeekScreen> {
   }
 
   Future<void> _pickWorkout(int index) async {
+    final l = AppLocalizations.of(context);
     final loadMyWorkouts = widget.loadMyWorkouts;
     final choice = await showModalBottomSheet<({String? id, String label})>(
       context: context,
@@ -198,11 +210,11 @@ class _ProgramWeekScreenState extends State<ProgramWeekScreen> {
       builder: (context) => WorkoutPickerSheet(
         loadMyWorkouts: loadMyWorkouts,
         workouts: loadMyWorkouts == null
-            ? const [
-                (id: 'demo-push', title: 'Push Day', exerciseCount: 4),
-                (id: 'demo-pull', title: 'Pull Day', exerciseCount: 5),
-                (id: 'demo-legs', title: 'Legs', exerciseCount: 5),
-                (id: 'demo-full', title: 'Full Body', exerciseCount: 4),
+            ? [
+                (id: 'demo-push', title: l.demoPushDay, exerciseCount: 4),
+                (id: 'demo-pull', title: l.demoPullDay, exerciseCount: 5),
+                (id: 'demo-legs', title: l.demoLegsDay, exerciseCount: 5),
+                (id: 'demo-full', title: l.demoFullBody, exerciseCount: 4),
               ]
             : const [],
       ),
@@ -225,7 +237,7 @@ class _ProgramWeekScreenState extends State<ProgramWeekScreen> {
       return;
     }
     final result = await createProgram(ProgramDraft(
-      title: widget.programTitle,
+      title: widget.programTitle ?? AppLocalizations.of(context).demoProgramTitle,
       weeks: widget.weeks,
       days: [
         for (final d in _days)

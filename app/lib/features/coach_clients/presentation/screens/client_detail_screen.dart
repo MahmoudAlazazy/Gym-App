@@ -199,8 +199,7 @@ class ClientDetailScreen extends StatelessWidget {
                             ],
                           )
                         : Text(
-                            'No answers yet. He has not filled the questionnaire, so there is '
-                            'nothing here to build a plan from.',
+                            AppLocalizations.of(context).clientDetailNoAnswers,
                             style: AppTypography.subtitle
                                 .copyWith(fontSize: 13, height: 1.45, color: AppColors.textDim),
                           ),
@@ -215,7 +214,7 @@ class ClientDetailScreen extends StatelessWidget {
                   _card(
                     title: AppLocalizations.of(context).injuriesMedical,
                     child: Text(
-                      profile.injuryNote ?? 'Nothing reported.',
+                      profile.injuryNote ?? AppLocalizations.of(context).clientDetailNothingReported,
                       style: AppTypography.subtitle.copyWith(
                           fontSize: 13,
                           height: 1.45,

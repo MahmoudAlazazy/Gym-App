@@ -62,13 +62,13 @@ class _MuscleMapScreenState extends State<MuscleMapScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 children: [
-                  _sideChip('Front', 'front'),
+                  _sideChip(AppLocalizations.of(context).muscleFront, 'front'),
                   const SizedBox(width: 8),
-                  _sideChip('Back', 'back'),
+                  _sideChip(AppLocalizations.of(context).muscleBack, 'back'),
                   const Spacer(),
-                  _legendDot(AppColors.red, 'Primary'),
+                  _legendDot(AppColors.red, AppLocalizations.of(context).musclePrimary),
                   const SizedBox(width: 10),
-                  _legendDot(AppColors.red.withOpacity(0.38), 'Secondary'),
+                  _legendDot(AppColors.red.withOpacity(0.38), AppLocalizations.of(context).muscleSecondary),
                 ],
               ),
             ),

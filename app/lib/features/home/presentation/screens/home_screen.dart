@@ -57,13 +57,15 @@ class HomeScreen extends StatefulWidget {
 /// with the calories worked out by the same function the real screen uses, from
 /// a demo session of four sets over 45 minutes at 78 kg, so no number on it is a
 /// constant someone typed.
-final HomeOverview _demoOverview = HomeOverview(
+HomeOverview _demoOverview(BuildContext context) {
+  final l = AppLocalizations.of(context);
+  return HomeOverview(
   firstName: 'Mahmoud',
-  coach: const CoachSummary(id: 'demo-coach', name: 'Ahmed Khaled', headline: 'Strength Coach'),
-  today: const TodayWorkout(
+  coach: CoachSummary(id: 'demo-coach', name: 'Ahmed Khaled', headline: l.demoCoachHeadline),
+  today: TodayWorkout(
     assignmentId: 'demo-assignment',
     workoutId: 'demo-push',
-    title: 'Push Day',
+    title: l.demoPushDay,
     durationMinutes: 45,
     exerciseCount: 4,
   ),
@@ -77,7 +79,8 @@ final HomeOverview _demoOverview = HomeOverview(
       sets: List<SetEffort>.filled(4, const SetEffort(met: 5)),
     ),
   ),
-);
+  );
+}
 
 class _HomeScreenState extends State<HomeScreen> {
   @override
@@ -89,7 +92,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  HomeOverview get _view => widget.controller?.overview ?? _demoOverview;
+  HomeOverview get _view => widget.controller?.overview ?? _demoOverview(context);
 
   @override
   Widget build(BuildContext context) {
@@ -116,11 +119,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 26),
                   _coachCard(context),
                   const SizedBox(height: 22),
-                  _sectionTitle("Today's workout"),
+                  _sectionTitle(AppLocalizations.of(context).homeTodayWorkout),
                   const SizedBox(height: 12),
                   _workoutRow(context),
                   const SizedBox(height: 26),
-                  _sectionTitle('Your weekly progress'),
+                  _sectionTitle(AppLocalizations.of(context).homeWeeklyProgress),
                   const SizedBox(height: 14),
                   _progressRow(),
                 ],
@@ -224,12 +227,12 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  _view.coach?.name ?? 'No coach yet',
+                  _view.coach?.name ?? AppLocalizations.of(context).homeNoCoachYet,
                   style: AppTypography.title.copyWith(fontSize: 18, letterSpacing: -0.3),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  _view.coach?.headline ?? 'Find a coach to get a plan',
+                  _view.coach?.headline ?? AppLocalizations.of(context).homeFindCoach,
                   style: AppTypography.subtitle.copyWith(fontSize: 12),
                 ),
                 const SizedBox(height: 16),
@@ -256,15 +259,18 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// "45 min • 4 exercises", leaving out whatever is not known.
+  /// "45 min • 4 exercises", leaving out whatever is not known. The words and
+  /// their order come from the language: Arabic reads "45 دقيقة · 4 تمارين".
   String _todaySummary() {
+    final l = AppLocalizations.of(context);
     final today = _view.today;
-    if (today == null) return 'Nothing scheduled today';
-    final parts = <String>[
-      if (today.durationMinutes != null) '${today.durationMinutes} min',
-      if (today.exerciseCount > 0) '${today.exerciseCount} exercises',
-    ];
-    return parts.isEmpty ? 'Session details to come' : '• ${parts.join(' • ')}';
+    if (today == null) return l.homeNothingToday;
+    final minutes = today.durationMinutes;
+    final exercises = today.exerciseCount;
+    if (minutes == null && exercises <= 0) return l.homeSessionToCome;
+    if (minutes == null) return l.homeExercisesOnly(exercises);
+    if (exercises <= 0) return l.homeMinutesOnly(minutes);
+    return l.homeFactLine(minutes, exercises);
   }
 
   /// The ring's own number, or a dash when there is no weekly target to divide
@@ -278,8 +284,9 @@ class _HomeScreenState extends State<HomeScreen> {
   /// The week's active energy, or a plain "not tracked" when nothing was
   /// logged: the tile never shows a number the data does not support.
   String _caloriesLabel() {
+    final l = AppLocalizations.of(context);
     final kcal = _view.progress.caloriesKcal;
-    return kcal == null ? 'not tracked' : '$kcal kcal';
+    return kcal == null ? l.homeNotTracked : l.homeKcalValue(kcal);
   }
 
   Widget _sectionTitle(String text) {
@@ -314,7 +321,7 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                _view.today?.title ?? 'Rest day',
+                _view.today?.title ?? AppLocalizations.of(context).homeRestDay,
                 style: AppTypography.title.copyWith(fontSize: 13.5, letterSpacing: -0.2),
               ),
               const SizedBox(height: 3),
@@ -383,14 +390,14 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 _statCard(
                   Icons.local_fire_department_rounded,
-                  'Calories burned',
+                  AppLocalizations.of(context).homeCaloriesBurned,
                   _caloriesLabel(),
                 ),
                 const SizedBox(height: 12),
                 _statCard(
                   Icons.calendar_today_rounded,
-                  'Streak',
-                  '${_view.progress.streakDays} days',
+                  AppLocalizations.of(context).homeStreak,
+                  AppLocalizations.of(context).homeDaysValue(_view.progress.streakDays),
                 ),
               ],
             ),
@@ -432,12 +439,13 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _tabBar() {
-    const items = <(IconData, String)>[
-      (Icons.home_rounded, 'Home'),
-      (Icons.assignment_outlined, 'Plans'),
-      (Icons.bar_chart_rounded, 'Progress'),
-      (Icons.chat_bubble_outline_rounded, 'Chat'),
-      (Icons.person_outline_rounded, 'Profile'),
+    final l = AppLocalizations.of(context);
+    final items = <(IconData, String)>[
+      (Icons.home_rounded, l.navHome),
+      (Icons.assignment_outlined, l.navPlans),
+      (Icons.bar_chart_rounded, l.navProgress),
+      (Icons.chat_bubble_outline_rounded, l.navChat),
+      (Icons.person_outline_rounded, l.navProfile),
     ];
     return Container(
       height: 70,

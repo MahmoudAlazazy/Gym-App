@@ -597,7 +597,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get caloriesBurned => 'السعرات المحروقة';
 
   @override
-  String get kcalUnit => 'كالوري';
+  String get kcalUnit => 'سعرة';
 
   @override
   String get assignToClientSheet => 'حددها لعميل';
@@ -1471,4 +1471,259 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get month12 => 'ديسمبر';
+
+  @override
+  String get homeTodayWorkout => 'تمرين اليوم';
+
+  @override
+  String get homeWeeklyProgress => 'تقدمك هذا الأسبوع';
+
+  @override
+  String get homeCaloriesBurned => 'السعرات المحروقة';
+
+  @override
+  String get homeStreak => 'أيام متتالية';
+
+  @override
+  String homeKcalValue(int kcal) {
+    return '$kcal سعرة';
+  }
+
+  @override
+  String homeDaysValue(int days) {
+    return '$days يومًا';
+  }
+
+  @override
+  String homeFactLine(int minutes, int exercises) {
+    return '$minutes دقيقة · $exercises تمارين';
+  }
+
+  @override
+  String get homeNoCoachYet => 'لسه مفيش مدرب';
+
+  @override
+  String get homeFindCoach => 'اختار مدرب عشان تبدأ خطة';
+
+  @override
+  String get homeNothingToday => 'مفيش حاجة النهاردة';
+
+  @override
+  String get homeSessionToCome => 'تفاصيل التمرين هتيجي';
+
+  @override
+  String get homeRestDay => 'يوم راحة';
+
+  @override
+  String get homeNotTracked => 'مش متسجل';
+
+  @override
+  String homeMinutesOnly(int minutes) {
+    return '$minutes دقيقة';
+  }
+
+  @override
+  String homeExercisesOnly(int exercises) {
+    return '$exercises تمارين';
+  }
+
+  @override
+  String get demoPushDay => 'يوم دفع';
+
+  @override
+  String get goalLoseWeight => 'خسارة الوزن';
+
+  @override
+  String get goalBuildMuscle => 'بناء عضل';
+
+  @override
+  String get goalGetFit => 'لياقة';
+
+  @override
+  String get goalStayHealthy => 'صحة أفضل';
+
+  @override
+  String get planBasicDescription => 'البرنامج والسجل، لوحدك.';
+
+  @override
+  String get planBasicFeatureOne => 'برنامج تدريبي من مدربك';
+
+  @override
+  String get planBasicFeatureTwo => 'مكتبة تمارين وسجلات';
+
+  @override
+  String get planProDescription => 'البرنامج مع مراجعة شهرية.';
+
+  @override
+  String get planProFeatureOne => 'كل حاجة في Basic';
+
+  @override
+  String get planProFeatureTwo => 'متابعة شهرية مع مدربك';
+
+  @override
+  String get planProFeatureThree => 'مراجعة صور الأكل';
+
+  @override
+  String get planEliteDescription => 'تواصل مباشر، وتعديل كل أسبوع.';
+
+  @override
+  String get planEliteFeatureOne => 'كل حاجة في Pro';
+
+  @override
+  String get planEliteFeatureTwo => 'تعديل خطة كل أسبوع';
+
+  @override
+  String get planEliteFeatureThree => 'شات مباشر مع مدربك';
+
+  @override
+  String get checkoutPrice => 'السعر';
+
+  @override
+  String get checkoutBilled => 'الدفع';
+
+  @override
+  String get checkoutPerMonth => '/ شهر';
+
+  @override
+  String checkoutPerMonths(int months) {
+    return '/ $months شهور';
+  }
+
+  @override
+  String get checkoutMonthly => 'شهري';
+
+  @override
+  String checkoutEveryMonths(int months) {
+    return 'كل $months شهور';
+  }
+
+  @override
+  String get checkoutSessions => 'الحصص';
+
+  @override
+  String checkoutSessionsAMonth(int count) {
+    return '$count في الشهر';
+  }
+
+  @override
+  String get checkoutParked => 'التطبيق مبني للدفع عن طريق Paymob، والدفع متوقف دلوقتي. مفيش أي مبلغ بيتحسب ومفيش بيانات كارت بتتاخد هنا.';
+
+  @override
+  String get checkoutNotConnected => 'الدفع لسه مش متوصل';
+
+  @override
+  String get pickerBodyPart => 'عضو الجسم';
+
+  @override
+  String get pickerEquipment => 'الأدوات';
+
+  @override
+  String get muscleFront => 'أمامي';
+
+  @override
+  String get muscleBack => 'خلفي';
+
+  @override
+  String get musclePrimary => 'أساسي';
+
+  @override
+  String get muscleSecondary => 'ثانوي';
+
+  @override
+  String get targetsWeight => 'الوزن';
+
+  @override
+  String get targetsGoal => 'الهدف';
+
+  @override
+  String get targetsTrainingDays => 'أيام التمرين';
+
+  @override
+  String get targetsSuggestion => 'الاقتراح';
+
+  @override
+  String get targetsChanged => 'أرقامك (متعدلة)';
+
+  @override
+  String get targetsCalories => 'السعرات';
+
+  @override
+  String get targetsCarbs => 'الكارب (جم)';
+
+  @override
+  String get targetsFat => 'الدهون (جم)';
+
+  @override
+  String get targetsApprove => 'اعتمد الأرقام دي';
+
+  @override
+  String targetsDaysAWeek(int days) {
+    return '$days في الأسبوع';
+  }
+
+  @override
+  String targetsWeightKg(String kg) {
+    return '$kg كجم';
+  }
+
+  @override
+  String get demoPullDay => 'يوم سحب';
+
+  @override
+  String get demoLegsDay => 'أرجل';
+
+  @override
+  String get demoRestDay => 'يوم راحة';
+
+  @override
+  String get demoFullBody => 'جسم كامل';
+
+  @override
+  String get demoProgramTitle => 'محمود - برنامج 4 أسابيع';
+
+  @override
+  String get clientPlanEmpty => 'مدربك لسه مبعملش خطة. هتظهر هنا أول ما يبعتها.';
+
+  @override
+  String get creditsIntro => 'فيديوهات التمارين بيرفعها المدربين ومستضافة على التخزين بتاعنا. مفيش أي فيديو تابع لطرف تالت بيتعاد توزيعه في التطبيق.';
+
+  @override
+  String get creditsFlutter => 'فلاتر والحزم المكتوبة في pubspec.yaml، كل واحدة بترخيصها.';
+
+  @override
+  String get sessionWord => 'تمرين';
+
+  @override
+  String get notAnswered => 'مش متجاوب';
+
+  @override
+  String get goalLoseWeightLower => 'خسارة الوزن';
+
+  @override
+  String get goalBuildMuscleLower => 'بناء عضل';
+
+  @override
+  String get goalGetInShape => 'شكل أحسن';
+
+  @override
+  String get goalGeneralFitness => 'لياقة عامة';
+
+  @override
+  String get clientDetailNoAnswers => 'لسه مفيش إجابات. هو مكمّلش الاستبيان، فمفيش حاجة هنا تبني عليها خطة.';
+
+  @override
+  String get clientDetailNothingReported => 'مفيش حاجة متبلغة.';
+
+  @override
+  String kcalOfTarget(int kcal) {
+    return 'سعرة / $kcal';
+  }
+
+  @override
+  String get todayWorkoutCaps => 'تمرين النهاردة';
+
+  @override
+  String setsByReps(int sets, int reps) {
+    return '$sets جولات × $reps تكرار';
+  }
 }

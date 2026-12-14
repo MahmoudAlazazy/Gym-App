@@ -146,7 +146,7 @@ class WorkoutPlanScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("TODAY'S WORKOUT",
+                        Text(AppLocalizations.of(context).todayWorkoutCaps,
                             style: AppTypography.label.copyWith(
                                 fontSize: 11,
                                 letterSpacing: 1.4,

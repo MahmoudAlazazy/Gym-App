@@ -63,13 +63,7 @@ class PlanSession {
 
   bool get isRestDay => workoutId == null;
 
-  /// "45 min • 4 exercises", built from what is actually known: a part with no
-  /// data is left out rather than shown as a zero.
-  String? get summary {
-    final parts = <String>[
-      if (durationMinutes != null) '$durationMinutes min',
-      if (exerciseCount > 0) '$exerciseCount exercises',
-    ];
-    return parts.isEmpty ? null : parts.join(' • ');
-  }
+  /// True when there is anything to say about the session beyond its title.
+  /// The words themselves belong to the language, so the screen writes them.
+  bool get hasDetails => durationMinutes != null || exerciseCount > 0;
 }

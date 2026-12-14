@@ -1274,7 +1274,7 @@ abstract class AppLocalizations {
   /// No description provided for @kcalUnit.
   ///
   /// In en, this message translates to:
-  /// **'KCAL'**
+  /// **'kcal'**
   String get kcalUnit;
 
   /// No description provided for @assignToClientSheet.
@@ -2914,6 +2914,468 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dec'**
   String get month12;
+
+  /// No description provided for @homeTodayWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s workout'**
+  String get homeTodayWorkout;
+
+  /// No description provided for @homeWeeklyProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Your weekly progress'**
+  String get homeWeeklyProgress;
+
+  /// No description provided for @homeCaloriesBurned.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories burned'**
+  String get homeCaloriesBurned;
+
+  /// No description provided for @homeStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak'**
+  String get homeStreak;
+
+  /// No description provided for @homeKcalValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal'**
+  String homeKcalValue(int kcal);
+
+  /// No description provided for @homeDaysValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String homeDaysValue(int days);
+
+  /// No description provided for @homeFactLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min • {exercises} exercises'**
+  String homeFactLine(int minutes, int exercises);
+
+  /// No description provided for @homeNoCoachYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No coach yet'**
+  String get homeNoCoachYet;
+
+  /// No description provided for @homeFindCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a coach to get a plan'**
+  String get homeFindCoach;
+
+  /// No description provided for @homeNothingToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing scheduled today'**
+  String get homeNothingToday;
+
+  /// No description provided for @homeSessionToCome.
+  ///
+  /// In en, this message translates to:
+  /// **'Session details to come'**
+  String get homeSessionToCome;
+
+  /// No description provided for @homeRestDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest day'**
+  String get homeRestDay;
+
+  /// No description provided for @homeNotTracked.
+  ///
+  /// In en, this message translates to:
+  /// **'not tracked'**
+  String get homeNotTracked;
+
+  /// No description provided for @homeMinutesOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String homeMinutesOnly(int minutes);
+
+  /// No description provided for @homeExercisesOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{exercises} exercises'**
+  String homeExercisesOnly(int exercises);
+
+  /// No description provided for @demoPushDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Push Day'**
+  String get demoPushDay;
+
+  /// No description provided for @goalLoseWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Lose Weight'**
+  String get goalLoseWeight;
+
+  /// No description provided for @goalBuildMuscle.
+  ///
+  /// In en, this message translates to:
+  /// **'Build Muscle'**
+  String get goalBuildMuscle;
+
+  /// No description provided for @goalGetFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Fit'**
+  String get goalGetFit;
+
+  /// No description provided for @goalStayHealthy.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay Healthy'**
+  String get goalStayHealthy;
+
+  /// No description provided for @planBasicDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The program and the log, on your own.'**
+  String get planBasicDescription;
+
+  /// No description provided for @planBasicFeatureOne.
+  ///
+  /// In en, this message translates to:
+  /// **'A training program from your coach'**
+  String get planBasicFeatureOne;
+
+  /// No description provided for @planBasicFeatureTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise library and logs'**
+  String get planBasicFeatureTwo;
+
+  /// No description provided for @planProDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Program plus a monthly review.'**
+  String get planProDescription;
+
+  /// No description provided for @planProFeatureOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in Basic'**
+  String get planProFeatureOne;
+
+  /// No description provided for @planProFeatureTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly check-in with your coach'**
+  String get planProFeatureTwo;
+
+  /// No description provided for @planProFeatureThree.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal photo review'**
+  String get planProFeatureThree;
+
+  /// No description provided for @planEliteDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct access, adjusted every week.'**
+  String get planEliteDescription;
+
+  /// No description provided for @planEliteFeatureOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in Pro'**
+  String get planEliteFeatureOne;
+
+  /// No description provided for @planEliteFeatureTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly plan adjustments'**
+  String get planEliteFeatureTwo;
+
+  /// No description provided for @planEliteFeatureThree.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct chat with your coach'**
+  String get planEliteFeatureThree;
+
+  /// No description provided for @checkoutPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get checkoutPrice;
+
+  /// No description provided for @checkoutBilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Billed'**
+  String get checkoutBilled;
+
+  /// No description provided for @checkoutPerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'/ month'**
+  String get checkoutPerMonth;
+
+  /// No description provided for @checkoutPerMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'/ {months} months'**
+  String checkoutPerMonths(int months);
+
+  /// No description provided for @checkoutMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get checkoutMonthly;
+
+  /// No description provided for @checkoutEveryMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {months} months'**
+  String checkoutEveryMonths(int months);
+
+  /// No description provided for @checkoutSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions'**
+  String get checkoutSessions;
+
+  /// No description provided for @checkoutSessionsAMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} a month'**
+  String checkoutSessionsAMonth(int count);
+
+  /// No description provided for @checkoutParked.
+  ///
+  /// In en, this message translates to:
+  /// **'The app is built to take payment through Paymob, and that is parked for now. Nothing is charged and no card details are collected here.'**
+  String get checkoutParked;
+
+  /// No description provided for @checkoutNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments are not connected yet'**
+  String get checkoutNotConnected;
+
+  /// No description provided for @pickerBodyPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Body part'**
+  String get pickerBodyPart;
+
+  /// No description provided for @pickerEquipment.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment'**
+  String get pickerEquipment;
+
+  /// No description provided for @muscleFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Front'**
+  String get muscleFront;
+
+  /// No description provided for @muscleBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get muscleBack;
+
+  /// No description provided for @musclePrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary'**
+  String get musclePrimary;
+
+  /// No description provided for @muscleSecondary.
+  ///
+  /// In en, this message translates to:
+  /// **'Secondary'**
+  String get muscleSecondary;
+
+  /// No description provided for @targetsWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get targetsWeight;
+
+  /// No description provided for @targetsGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get targetsGoal;
+
+  /// No description provided for @targetsTrainingDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Training days'**
+  String get targetsTrainingDays;
+
+  /// No description provided for @targetsSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'THE SUGGESTION'**
+  String get targetsSuggestion;
+
+  /// No description provided for @targetsChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR NUMBERS (CHANGED)'**
+  String get targetsChanged;
+
+  /// No description provided for @targetsCalories.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories'**
+  String get targetsCalories;
+
+  /// No description provided for @targetsCarbs.
+  ///
+  /// In en, this message translates to:
+  /// **'Carbs (g)'**
+  String get targetsCarbs;
+
+  /// No description provided for @targetsFat.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat (g)'**
+  String get targetsFat;
+
+  /// No description provided for @targetsApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve these targets'**
+  String get targetsApprove;
+
+  /// No description provided for @targetsDaysAWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} a week'**
+  String targetsDaysAWeek(int days);
+
+  /// No description provided for @targetsWeightKg.
+  ///
+  /// In en, this message translates to:
+  /// **'{kg} kg'**
+  String targetsWeightKg(String kg);
+
+  /// No description provided for @demoPullDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull Day'**
+  String get demoPullDay;
+
+  /// No description provided for @demoLegsDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Legs'**
+  String get demoLegsDay;
+
+  /// No description provided for @demoRestDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest Day'**
+  String get demoRestDay;
+
+  /// No description provided for @demoFullBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Body'**
+  String get demoFullBody;
+
+  /// No description provided for @demoProgramTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mahmoud - 4 week build'**
+  String get demoProgramTitle;
+
+  /// No description provided for @clientPlanEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach has not sent a plan yet. It will appear here as soon as he does.'**
+  String get clientPlanEmpty;
+
+  /// No description provided for @creditsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise clips are uploaded by coaches and hosted in our own storage. No third-party exercise media is redistributed in this app.'**
+  String get creditsIntro;
+
+  /// No description provided for @creditsFlutter.
+  ///
+  /// In en, this message translates to:
+  /// **'Flutter and the packages listed in pubspec.yaml, each under its own licence.'**
+  String get creditsFlutter;
+
+  /// No description provided for @sessionWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Session'**
+  String get sessionWord;
+
+  /// No description provided for @notAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'not answered'**
+  String get notAnswered;
+
+  /// No description provided for @goalLoseWeightLower.
+  ///
+  /// In en, this message translates to:
+  /// **'Lose weight'**
+  String get goalLoseWeightLower;
+
+  /// No description provided for @goalBuildMuscleLower.
+  ///
+  /// In en, this message translates to:
+  /// **'Build muscle'**
+  String get goalBuildMuscleLower;
+
+  /// No description provided for @goalGetInShape.
+  ///
+  /// In en, this message translates to:
+  /// **'Get in shape'**
+  String get goalGetInShape;
+
+  /// No description provided for @goalGeneralFitness.
+  ///
+  /// In en, this message translates to:
+  /// **'General fitness'**
+  String get goalGeneralFitness;
+
+  /// No description provided for @clientDetailNoAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'No answers yet. He has not filled the questionnaire, so there is nothing here to build a plan from.'**
+  String get clientDetailNoAnswers;
+
+  /// No description provided for @clientDetailNothingReported.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing reported.'**
+  String get clientDetailNothingReported;
+
+  /// No description provided for @kcalOfTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'kcal / {kcal}'**
+  String kcalOfTarget(int kcal);
+
+  /// No description provided for @todayWorkoutCaps.
+  ///
+  /// In en, this message translates to:
+  /// **'TODAY\'S WORKOUT'**
+  String get todayWorkoutCaps;
+
+  /// No description provided for @setsByReps.
+  ///
+  /// In en, this message translates to:
+  /// **'{sets} SETS X {reps} REPS'**
+  String setsByReps(int sets, int reps);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
