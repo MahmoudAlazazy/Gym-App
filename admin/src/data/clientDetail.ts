@@ -16,6 +16,7 @@ export interface ClientDetail {
     name: string | null;
     avatarUrl: string | null;
     phone: string | null;
+    status: 'active' | 'suspended';
     joinedAt: string;
     activity: Activity | null;
     lastSeenAt: string | null;
@@ -43,6 +44,7 @@ interface ApiClientDetail {
     full_name: string | null;
     avatar_url: string | null;
     phone: string | null;
+    status: 'active' | 'suspended';
     created_at: string;
   };
   subscription: {
@@ -77,6 +79,7 @@ export async function clientDetail(clientId: string): Promise<ClientDetail | nul
       name: data.user.full_name,
       avatarUrl: data.user.avatar_url ?? null,
       phone: data.user.phone,
+      status: data.user.status,
       joinedAt: data.user.created_at,
       activity: data.last_activity,
       lastSeenAt: null,

@@ -1,6 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { clientDetail } from '../../data/clientDetail';
+import { setAccountStatus } from '../../data/people';
 import { activityLabel } from '../../data/activity';
 import { formatCents } from '../../domain/money';
 import { periodLabel, SUBSCRIPTION_STATUS_LABELS, SUBSCRIPTION_STATUS_TONE } from '../../domain/subscription';
@@ -50,7 +51,18 @@ const EXPERIENCE_LABELS: Record<string, string> = {
  */
 export default function ClientDetailPage() {
   const { clientId = '' } = useParams();
+  const queryClient = useQueryClient();
   const detail = useQuery({ queryKey: ['client', clientId], queryFn: () => clientDetail(clientId), enabled: clientId !== '' });
+  // Suspending is the API's decision: it refuses the account on sign-in and on
+  // every authenticated call, so the button only asks.
+  const suspension = useMutation({
+    mutationFn: (suspended: boolean) => setAccountStatus(clientId, suspended),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['client', clientId] });
+      void queryClient.invalidateQueries({ queryKey: ['clients'] });
+      void queryClient.invalidateQueries({ queryKey: ['accounts'] });
+    },
+  });
 
   if (detail.isPending) {
     return (
@@ -100,11 +112,21 @@ export default function ClientDetailPage() {
               : t('لا يوجد اشتراك على هذا العميل، فلا مدرب مرتبط به.')
           }
           actions={
-            subscription ? (
-              <Badge tone={SUBSCRIPTION_STATUS_TONE[subscription.status]}>{SUBSCRIPTION_STATUS_LABELS[subscription.status]}</Badge>
-            ) : (
-              <Badge tone="neutral">{t('بدون مدرب')}</Badge>
-            )
+            <div className="flex items-center gap-2">
+              {client.status === 'suspended' ? <Badge tone="red">{t('الحساب موقوف')}</Badge> : null}
+              {subscription ? (
+                <Badge tone={SUBSCRIPTION_STATUS_TONE[subscription.status]}>{SUBSCRIPTION_STATUS_LABELS[subscription.status]}</Badge>
+              ) : (
+                <Badge tone="neutral">{t('بدون مدرب')}</Badge>
+              )}
+              <Button
+                variant={client.status === 'suspended' ? 'primary' : 'secondary'}
+                disabled={suspension.isPending}
+                onClick={() => suspension.mutate(client.status !== 'suspended')}
+              >
+                {client.status === 'suspended' ? t('رجّع الحساب') : t('وقف الحساب')}
+              </Button>
+            </div>
           }
         />
       </div>

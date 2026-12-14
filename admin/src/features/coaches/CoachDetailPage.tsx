@@ -1,6 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { coachDetail } from '../../data/coachDetail';
+import { setAccountStatus } from '../../data/people';
 import { activityLabel } from '../../data/activity';
 import { formatCents } from '../../domain/money';
 import { periodLabel, SUBSCRIPTION_STATUS_LABELS, SUBSCRIPTION_STATUS_TONE } from '../../domain/subscription';
@@ -18,6 +19,16 @@ import { t, tt } from '../../lib/copy';
 /** One coach: his numbers, his plans, and the people under him. */
 export default function CoachDetailPage() {
   const { coachId = '' } = useParams();
+  const queryClient = useQueryClient();
+  // The API enforces a suspension; this button only asks for it.
+  const suspension = useMutation({
+    mutationFn: (suspended: boolean) => setAccountStatus(coachId, suspended),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['coach', coachId] });
+      void queryClient.invalidateQueries({ queryKey: ['coaches'] });
+      void queryClient.invalidateQueries({ queryKey: ['accounts'] });
+    },
+  });
   const detail = useQuery({ queryKey: ['coach', coachId], queryFn: () => coachDetail(coachId), enabled: coachId !== '' });
 
   if (detail.isPending) {
@@ -66,7 +77,15 @@ export default function CoachDetailPage() {
           subtitle={coach.headline ?? t('لا يوجد وصف على الملف.')}
           actions={
             <div className="flex items-center gap-2">
+              {coach.accountStatus === 'suspended' ? <Badge tone="red">{t('الحساب موقوف')}</Badge> : null}
               <Badge tone={coach.isListed ? 'green' : 'neutral'}>{coach.isListed ? t('ظاهر في الدليل') : t('غير ظاهر')}</Badge>
+              <Button
+                variant={coach.accountStatus === 'suspended' ? 'primary' : 'secondary'}
+                disabled={suspension.isPending}
+                onClick={() => suspension.mutate(coach.accountStatus !== 'suspended')}
+              >
+                {coach.accountStatus === 'suspended' ? t('رجّع الحساب') : t('وقف الحساب')}
+              </Button>
             </div>
           }
         />
