@@ -27,8 +27,10 @@ export function DetailSection({ label, aside, children }: { label: string; aside
 
 export function DetailRow({ label, mono, children }: { label: string; mono?: boolean; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-4">
-      <dt className="label whitespace-nowrap pt-[1px]">{label}</dt>
+    // The label column has a floor and no ceiling: a long label wraps inside it
+    // instead of running over the value beside it.
+    <div className="grid grid-cols-[minmax(6.5rem,auto)_minmax(0,1fr)] items-start gap-x-4 gap-y-0.5">
+      <dt className="label min-w-0 break-words pt-[1px]">{label}</dt>
       <dd className={cn('min-w-0 break-words text-[13px] leading-snug text-fg-secondary', mono ? 'num' : '')}>{children}</dd>
     </div>
   );
