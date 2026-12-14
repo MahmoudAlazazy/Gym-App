@@ -27,6 +27,7 @@ import '../../features/credits/data/datasources/attribution_remote_data_source.d
 import '../../features/credits/data/repositories/attribution_repository_impl.dart';
 import '../../features/credits/domain/repositories/attribution_repository.dart';
 import '../../features/credits/domain/usecases/load_attributions.dart';
+import '../../features/form_check/data/datasources/api_form_check_gateway.dart';
 import '../../features/form_check/data/datasources/form_check_supabase_gateway.dart';
 import '../../features/form_check/data/repositories/form_check_repository_impl.dart';
 import '../../features/form_check/domain/repositories/form_check_repository.dart';
@@ -162,8 +163,9 @@ abstract final class ServiceLocator {
     _chatRepository = ChatRepositoryImpl(
       ApiConfig.isConfigured ? ApiChatSource(apiClient) : ChatRemoteDataSource(client),
     );
-    _formCheckRepository =
-        FormCheckRepositoryImpl(FormCheckSupabaseGateway(client));
+    _formCheckRepository = FormCheckRepositoryImpl(
+      ApiConfig.isConfigured ? ApiFormCheckGateway(apiClient) : FormCheckSupabaseGateway(client),
+    );
     _targetsRepository = TargetsRepositoryImpl(TargetsRemoteDataSource(client));
     _notificationsRepository = NotificationsRepositoryImpl(
       ApiConfig.isConfigured ? ApiNotificationsGateway(apiClient) : NotificationsSupabaseGateway(client),

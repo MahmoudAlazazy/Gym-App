@@ -1,6 +1,7 @@
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/token_store.dart';
+import '../../../../core/session/session_holder.dart';
 import '../../domain/entities/app_user.dart';
 import 'auth_data_source.dart';
 
@@ -156,6 +157,7 @@ class AuthApiDataSource implements AuthDataSource {
       // or the token was already revoked.
     } finally {
       await _tokens.clear();
+      SessionHolder.instance.signedOut();
     }
   }
 
@@ -178,6 +180,7 @@ class AuthApiDataSource implements AuthDataSource {
     final id = candidate['id'];
     final role = UserRole.parse(candidate['role'] as String?);
     if (id is! String || role == null) return null;
+    SessionHolder.instance.signedIn(id);
     return AppUser(
       id: id,
       role: role,
