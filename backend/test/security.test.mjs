@@ -287,3 +287,20 @@ test('an account with no password hash refuses a password login instead of crash
     server.close();
   }
 });
+
+test('a subscription whose paid period ended stops granting coach access', async () => {
+  const { myCoachId } = await import('../dist/domain.js');
+  const db = makeDb([]);
+  const coach = await myCoachId(CLIENT.id);
+  assert.equal(coach, null);
+  const lookup = db.calls.find((c) => c.text.includes('from api.subscriptions'));
+  assert.ok(lookup, 'the entitlement lookup ran');
+  assert.ok(lookup.text.includes('current_period_end > now()'), 'expiry is part of the entitlement check');
+});
+
+test('the rate limiter keys on the socket address, not on X-Forwarded-For', async () => {
+  const { clientIp } = await import('../dist/ratelimit.js');
+  assert.equal(clientIp({ ip: '10.0.0.7', headers: { 'x-forwarded-for': '9.9.9.9' } }), '10.0.0.7');
+  assert.equal(clientIp({ ip: '::ffff:10.0.0.7', headers: {} }), '10.0.0.7');
+  assert.equal(clientIp({ headers: { 'x-forwarded-for': '9.9.9.9' } }), 'unknown');
+});
