@@ -1180,6 +1180,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountTypeHint => 'تقدر تغيّره بعدين من البروفايل.';
 
   @override
+  String get notifAnnouncementTitle => 'رسالة من فريق التطبيق';
+
+  @override
   String get notifApplicationApprovedTitle => 'طلب الانضمام كمدرب اتقبل';
 
   @override

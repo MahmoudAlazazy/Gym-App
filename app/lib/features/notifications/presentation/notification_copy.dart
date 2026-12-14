@@ -15,6 +15,12 @@ class NotificationCopy {
 
   static NotificationCopy of(AppLocalizations l, AppNotification n) =>
       switch (n.kind) {
+        // The admin's text is the message, so it is shown exactly as written
+        // under the app's own heading. Nothing here rewrites his words.
+        NotificationKind.announcement => NotificationCopy(
+            title: l.notifAnnouncementTitle,
+            body: n.body ?? n.title,
+          ),
         NotificationKind.applicationApproved => NotificationCopy(
             title: l.notifApplicationApprovedTitle,
             body: l.notifApplicationApprovedBody,

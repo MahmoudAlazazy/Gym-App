@@ -2345,6 +2345,12 @@ abstract class AppLocalizations {
   /// **'You can change this later from your profile.'**
   String get accountTypeHint;
 
+  /// No description provided for @notifAnnouncementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A message from the FIT CLUB team'**
+  String get notifAnnouncementTitle;
+
   /// No description provided for @notifApplicationApprovedTitle.
   ///
   /// In en, this message translates to:

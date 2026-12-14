@@ -546,6 +546,7 @@
   "closeWord": "Close",
   "accountTypeTitle": "Choose Account Type",
   "accountTypeHint": "You can change this later from your profile.",
+  "notifAnnouncementTitle": "A message from the FIT CLUB team",
   "notifApplicationApprovedTitle": "Your coach application was approved",
   "notifApplicationApprovedBody": "You are a coach now. Your clients will show up in your list.",
   "notifApplicationRejectedTitle": "Your coach application was refused",

@@ -1180,6 +1180,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountTypeHint => 'You can change this later from your profile.';
 
   @override
+  String get notifAnnouncementTitle => 'A message from the FIT CLUB team';
+
+  @override
   String get notifApplicationApprovedTitle => 'Your coach application was approved';
 
   @override

@@ -11,7 +11,9 @@ import 'package:gym_app/features/notifications/data/datasources/local_notificati
 import 'package:gym_app/features/notifications/data/datasources/notifications_gateway.dart';
 import 'package:gym_app/features/notifications/data/repositories/notification_presenter_impl.dart';
 import 'package:gym_app/features/notifications/data/repositories/notifications_repository_impl.dart';
+import 'package:gym_app/features/notifications/domain/entities/app_notification.dart';
 import 'package:gym_app/features/notifications/domain/repositories/notification_presenter.dart';
+import 'package:gym_app/features/notifications/presentation/notification_copy.dart';
 import 'package:gym_app/features/notifications/presentation/notifications_controller.dart';
 import 'package:gym_app/features/notifications/presentation/widgets/notification_announcer.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
@@ -195,6 +197,40 @@ void main() {
       expect(presenter.lines.single.$2, isNot('English fallback'));
       expect(presenter.lines.single.$2, contains('مدرب'));
       gateway.close();
+    });
+  });
+
+  group('a message the admin wrote', () {
+    AppNotification message({String? body}) => AppNotification(
+          id: 'a-1',
+          kind: NotificationKind.announcement,
+          title: 'English fallback',
+          body: body,
+          createdAt: DateTime.utc(2026, 12, 14, 8),
+        );
+
+    test('parses as its own kind and is not a decision', () {
+      expect(NotificationKind.parse('announcement'),
+          NotificationKind.announcement);
+      expect(NotificationKind.announcement.isDecision, isFalse);
+    });
+
+    test('shows the app heading and the admin text as written', () async {
+      final l = await AppLocalizations.delegate.load(const Locale('ar'));
+      final copy = NotificationCopy.of(l, message(body: 'التمرين بكرة الساعة 7'));
+
+      // The heading is the app's own words in his language, not a row column.
+      expect(copy.title, l.notifAnnouncementTitle);
+      expect(copy.title, isNot('English fallback'));
+      // The message itself is untouched, exactly as the admin typed it.
+      expect(copy.body, 'التمرين بكرة الساعة 7');
+    });
+
+    test('a row with no body still shows the text it does carry', () async {
+      final l = await AppLocalizations.delegate.load(const Locale('en'));
+      final copy = NotificationCopy.of(l, message());
+
+      expect(copy.body, 'English fallback');
     });
   });
 

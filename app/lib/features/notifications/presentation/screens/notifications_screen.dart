@@ -4,6 +4,7 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/demo_badge.dart';
+import '../../../../core/ui/widgets/script_text.dart';
 import '../../domain/entities/app_notification.dart';
 import '../notification_copy.dart';
 import '../notification_time.dart';
@@ -107,6 +108,30 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     );
   }
 
+  /// A message from the platform is not a decision: it gets its own mark and a
+  /// neutral tone, so a glance at the list tells the two apart.
+  IconData _iconFor(NotificationKind kind) => switch (kind) {
+        NotificationKind.applicationApproved ||
+        NotificationKind.subscriptionApproved =>
+          Icons.check_circle_outline,
+        NotificationKind.applicationRejected ||
+        NotificationKind.subscriptionRejected =>
+          Icons.cancel_outlined,
+        NotificationKind.announcement => Icons.campaign_outlined,
+        NotificationKind.unknown => Icons.info_outline,
+      };
+
+  Color _toneFor(NotificationKind kind) => switch (kind) {
+        NotificationKind.applicationApproved ||
+        NotificationKind.subscriptionApproved =>
+          AppColors.green,
+        NotificationKind.applicationRejected ||
+        NotificationKind.subscriptionRejected =>
+          AppColors.red,
+        NotificationKind.announcement => Colors.white,
+        NotificationKind.unknown => AppColors.textDim,
+      };
+
   Widget _note(String text) => Padding(
         padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
         child: Text(text,
@@ -129,34 +154,35 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              n.kind == NotificationKind.applicationApproved ||
-                      n.kind == NotificationKind.subscriptionApproved
-                  ? Icons.check_circle_outline
-                  : n.kind == NotificationKind.unknown
-                      ? Icons.info_outline
-                      : Icons.cancel_outlined,
-              size: 20,
-              color: n.kind == NotificationKind.applicationApproved ||
-                      n.kind == NotificationKind.subscriptionApproved
-                  ? AppColors.green
-                  : n.kind == NotificationKind.unknown
-                      ? AppColors.textDim
-                      : AppColors.red,
-            ),
+            Icon(_iconFor(n.kind), size: 20, color: _toneFor(n.kind)),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(copy.title,
-                      style: AppTypography.label.copyWith(
-                          fontSize: 13.5, fontWeight: FontWeight.w700)),
-                  if (copy.body != null) ...[
-                    const SizedBox(height: 3),
-                    Text(copy.body!,
-                        style: AppTypography.subtitle
-                            .copyWith(fontSize: 12, height: 1.45, color: AppColors.textDim)),
+                  // A message reads like a message: the app's heading small and
+                  // quiet above, the admin's own words as the content. A decision
+                  // reads the other way round, a bold heading with a quiet line
+                  // under it.
+                  if (n.kind == NotificationKind.announcement) ...[
+                    Text(copy.title,
+                        style: AppTypography.caption
+                            .copyWith(fontSize: 11, color: AppColors.textDim)),
+                    const SizedBox(height: 4),
+                    // His own words, laid out in the direction he typed them.
+                    ScriptText(copy.body ?? '',
+                        style: AppTypography.subtitle.copyWith(
+                            fontSize: 13.5, height: 1.5, color: Colors.white)),
+                  ] else ...[
+                    Text(copy.title,
+                        style: AppTypography.label.copyWith(
+                            fontSize: 13.5, fontWeight: FontWeight.w700)),
+                    if (copy.body != null) ...[
+                      const SizedBox(height: 3),
+                      Text(copy.body!,
+                          style: AppTypography.subtitle
+                              .copyWith(fontSize: 12, height: 1.45, color: AppColors.textDim)),
+                    ],
                   ],
                   const SizedBox(height: 4),
                   Text(notificationTime(l, n.createdAt),

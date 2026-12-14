@@ -546,6 +546,7 @@
   "closeWord": "إغلاق",
   "accountTypeTitle": "اختار نوع الحساب",
   "accountTypeHint": "تقدر تغيّره بعدين من البروفايل.",
+  "notifAnnouncementTitle": "رسالة من فريق التطبيق",
   "notifApplicationApprovedTitle": "طلب الانضمام كمدرب اتقبل",
   "notifApplicationApprovedBody": "بقيت مدرب. عملاؤك هيظهروا في قايمتك.",
   "notifApplicationRejectedTitle": "طلب الانضمام كمدرب اترفض",

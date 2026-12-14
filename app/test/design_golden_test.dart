@@ -1116,6 +1116,17 @@ void main() {
 class _DemoNotificationsGateway implements NotificationsGateway {
   @override
   Future<List<Map<String, dynamic>>> selectRows() async => const [
+        // A message the admin wrote: one block of text, no title of its own.
+        {
+          'id': 'n4',
+          'kind': 'announcement',
+          'title': null,
+          'body': 'الباب هيتقفل الساعة 10 بالليل من يوم الخميس، فالتمرين بدري.',
+          'application_id': null,
+          'subscription_id': null,
+          'read_at': null,
+          'created_at': '2026-12-14T07:40:00Z',
+        },
         {
           'id': 'n3',
           'kind': 'subscription_rejected',

@@ -2,6 +2,10 @@
 /// writes the words, because the title and body columns are English fallbacks
 /// for a client reading the app in Arabic.
 enum NotificationKind {
+  /// Something the admin wrote, not a decision on anything he asked for. The
+  /// row carries the text as one block: there is no separate title, and the
+  /// heading above it is the app's own line.
+  announcement,
   applicationApproved,
   applicationRejected,
   subscriptionApproved,
@@ -9,6 +13,7 @@ enum NotificationKind {
   unknown;
 
   static NotificationKind parse(String? value) => switch (value) {
+        'announcement' => NotificationKind.announcement,
         'application_approved' => NotificationKind.applicationApproved,
         'application_rejected' => NotificationKind.applicationRejected,
         'subscription_approved' => NotificationKind.subscriptionApproved,
