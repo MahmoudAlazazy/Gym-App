@@ -478,6 +478,16 @@ void main() {
     );
   });
 
+  testWidgets('auth login', (tester) async {
+    await shoot(
+      tester,
+      'auth-login',
+      const AuthScreen(accountType: AccountType.client),
+      physical: const Size(672, 1456),
+      taps: const ['Sign in'],
+    );
+  });
+
   testWidgets('register', (tester) async {
     await shoot(tester, 'register', const RegisterScreen(), physical: const Size(672, 1456));
   });

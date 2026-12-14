@@ -558,5 +558,6 @@
   "notificationsEmpty": "لسه مفيش حاجة. قرارات طلبك واشتراكك تظهر هنا.",
   "notificationsMarkAllRead": "علّم الكل كمقروء",
   "notificationsUnread": "غير مقروء",
-  "notificationsNoBackend": "الإشعارات تظهر هنا لما التطبيق يتوصل بالسيرفر."
+  "notificationsNoBackend": "الإشعارات تظهر هنا لما التطبيق يتوصل بالسيرفر.",
+  "newHere": "جديد هنا؟"
 }

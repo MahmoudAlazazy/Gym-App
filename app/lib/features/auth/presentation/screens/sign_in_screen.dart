@@ -96,7 +96,7 @@ class _SignInScreenState extends State<SignInScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(t.alreadyHaveAccount,
+              Text(t.newHere,
                   style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
               TextButton(
                 onPressed: widget.onRegister,

@@ -2422,6 +2422,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notifications appear here once the app is connected.'**
   String get notificationsNoBackend;
+
+  /// No description provided for @newHere.
+  ///
+  /// In en, this message translates to:
+  /// **'New here?'**
+  String get newHere;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

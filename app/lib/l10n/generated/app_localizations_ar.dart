@@ -1217,4 +1217,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notificationsNoBackend => 'الإشعارات تظهر هنا لما التطبيق يتوصل بالسيرفر.';
+
+  @override
+  String get newHere => 'جديد هنا؟';
 }

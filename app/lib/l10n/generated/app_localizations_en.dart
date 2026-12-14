@@ -1217,4 +1217,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsNoBackend => 'Notifications appear here once the app is connected.';
+
+  @override
+  String get newHere => 'New here?';
 }

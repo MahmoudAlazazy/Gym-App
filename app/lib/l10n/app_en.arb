@@ -558,5 +558,6 @@
   "notificationsEmpty": "Nothing yet. Decisions on your application and your subscription land here.",
   "notificationsMarkAllRead": "Mark all read",
   "notificationsUnread": "unread",
-  "notificationsNoBackend": "Notifications appear here once the app is connected."
+  "notificationsNoBackend": "Notifications appear here once the app is connected.",
+  "newHere": "New here?"
 }
