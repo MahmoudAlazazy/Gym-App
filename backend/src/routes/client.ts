@@ -397,7 +397,7 @@ route({
     const row = await one<any>(
       `insert into api.nutrition_targets
          (client_id, coach_id, effective_from, energy_kcal, protein_g, carb_g, fat_g, fibre_g, source, inputs)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,'client_suggestion',$9) returning *`,
+       values ($1,$2,$3,$4,$5,$6,$7,$8,'suggested',$9) returning *`,
       [
         user!.id,
         coachId,
