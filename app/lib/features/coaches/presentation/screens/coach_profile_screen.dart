@@ -6,6 +6,7 @@ import '../../../../core/ui/widgets/primary_button.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/widgets/user_avatar.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../domain/entities/coach.dart';
 
 /// What the coaches list hands the profile route: the coach, the name the card
@@ -57,7 +58,8 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
       body: Stack(
         children: [
           SingleChildScrollView(
-            padding: const EdgeInsets.only(bottom: 92),
+            padding: EdgeInsets.only(
+                bottom: 92 + MediaQuery.of(context).padding.bottom),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -149,23 +151,26 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                         ],
                       ),
                       const SizedBox(height: 23),
+                      // Two tiles, each half the row. The coach record has no
+                      // honest count of programs or exercises, so there is no
+                      // third tile rather than one with an invented number.
                       Row(
                         children: [
-                          _statTile(
-                              icon: Icons.calendar_today_outlined,
-                              value: ScriptText.isolateRuns(
-                                  '${widget.coach?.yearsExperience ?? 5} '
-                                  '${AppLocalizations.of(context).statYearsUnit}')),
+                          Expanded(
+                            child: _statTile(
+                                icon: Icons.calendar_today_outlined,
+                                value: ScriptText.isolateRuns(
+                                    '${widget.coach?.yearsExperience ?? 5} '
+                                    '${AppLocalizations.of(context).statYearsUnit}')),
+                          ),
                           const SizedBox(width: 10),
-                          _statTile(
-                              icon: Icons.people_alt_outlined,
-                              value: ScriptText.isolateRuns(
-                                  '${widget.coach?.clientsCount ?? 4200} '
-                                  '${AppLocalizations.of(context).statClientsUnit}')),
-                          const SizedBox(width: 10),
-                          _statTile(
-                              icon: Icons.fitness_center,
-                              value: ScriptText.isolateRuns('5+')),
+                          Expanded(
+                            child: _statTile(
+                                icon: Icons.people_alt_outlined,
+                                value: ScriptText.isolateRuns(
+                                    '${Formatters.count(widget.coach?.clientsCount ?? 4200)} '
+                                    '${AppLocalizations.of(context).statClientsUnit}')),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 14),
@@ -210,7 +215,8 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
           Positioned(
             left: 17,
             right: 17,
-            bottom: 7,
+            // Clear of the home indicator on a gesture-nav phone.
+            bottom: 7 + MediaQuery.of(context).padding.bottom,
             child: PrimaryButton(
               label: AppLocalizations.of(context)
                   .demoSubscribePrice('EGP 499'),
@@ -225,7 +231,6 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
 
   Widget _statTile({required IconData icon, required Object value}) {
     return Container(
-      width: 94,
       height: 81,
       decoration: BoxDecoration(
         color: AppColors.surface,

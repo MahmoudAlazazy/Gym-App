@@ -29,6 +29,12 @@ abstract final class Formatters {
     return 'EGP $text';
   }
 
+  /// 4200 -> "4,200". Counts use the same thousands separator as prices.
+  static String count(int value) => value.toString().replaceAllMapped(
+        RegExp(r'(\d)(?=(\d{3})+$)'),
+        (m) => '${m[1]},',
+      );
+
   /// 4200 -> "4.2k"
   static String compact(int value) {
     if (value >= 1000) {

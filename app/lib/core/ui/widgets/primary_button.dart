@@ -29,7 +29,16 @@ class PrimaryButton extends StatelessWidget {
       mainAxisSize: expanded ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text(label, style: AppTypography.button),
+        // A long label shrinks to fit rather than overflowing the button: the
+        // Arabic subscribe line is already close to the width of a narrow
+        // phone, and a larger text scale would push it over.
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.center,
+            child: Text(label, style: AppTypography.button, maxLines: 1),
+          ),
+        ),
         if (icon != null) ...[const SizedBox(width: 14), icon!],
       ],
     );
