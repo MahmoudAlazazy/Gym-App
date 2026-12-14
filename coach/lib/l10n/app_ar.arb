@@ -1,0 +1,479 @@
+{
+  "appTitle": "FIT CLUB — الكوتش",
+  "navHome": "الرئيسية",
+  "navClients": "العملاء",
+  "navMeals": "مكتبة الأكل",
+  "navChat": "الشات",
+  "navProfile": "حسابي",
+  "signInTitle": "دخول الكوتش",
+  "signInSubtitle": "ادخل بحساب الكوتش.",
+  "emailLabel": "الإيميل",
+  "passwordLabel": "كلمة السر",
+  "signIn": "دخول",
+  "signingIn": "بيدخل…",
+  "signInFailed": "الدخول فشل. راجع الإيميل وكلمة السر.",
+  "signOut": "خروج",
+  "notCoachTitle": "الحساب ده مش حساب كوتش",
+  "notCoachBody": "تطبيق الكوتش بيفتح لحساب كوتش بس. ادخل بالحساب اللي بتدرّب بيه.",
+  "backToSignIn": "رجوع للدخول",
+  "demoBadge": "تجريبي",
+  "demoNote": "مفيش باك إند متوصل: البيانات دي تجريبية ومفيش حاجة بتتحفظ.",
+  "loadErrorTitle": "مقدرتش أحمّل",
+  "loadErrorBody": "القراءة مجتش. جرّب تاني.",
+  "retry": "جرّب تاني",
+  "commonCancel": "إلغاء",
+  "commonSave": "حفظ",
+  "commonDelete": "امسح",
+  "commonAdd": "ضيف",
+  "commonClose": "اقفل",
+  "commonDone": "تم",
+  "today": "النهاردة",
+  "tomorrow": "بكرة",
+  "yesterday": "إمبارح",
+  "homeTitle": "لوحتك",
+  "homeGreeting": "أهلاً يا {name}",
+  "@homeGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statClients": "عميل نشط",
+  "statToday": "جلسة النهاردة",
+  "statUnread": "رسالة جديدة",
+  "statMeals": "وجبة في المكتبة",
+  "todaySessions": "جلسات النهاردة",
+  "todayEmpty": "مفيش جلسات متسندة النهاردة.",
+  "quickActions": "اختصارات",
+  "quickAssign": "إسناد جلسة",
+  "quickProgram": "برنامج جديد",
+  "quickMeal": "وجبة جديدة",
+  "quickChat": "افتح الشات",
+  "nextUp": "الجاي",
+  "clientsTitle": "العملاء",
+  "clientsSearch": "دوّر على عميل",
+  "clientsEmpty": "مفيش عميل عنده اشتراك شغّال. القائمة بتتملي لما حد يشترك معاك.",
+  "noSearchResults": "مفيش نتايج بالكلمة دي.",
+  "sessionsThisWeek": "جلسات الأسبوع",
+  "weekOfProgram": "أسبوع {week} من {weeks}",
+  "@weekOfProgram": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "noProgramYet": "لسه مفيش برنامج",
+  "clientNoName": "بدون اسم",
+  "clientDetailTitle": "العميل",
+  "fromQuestionnaire": "من الاستبيان",
+  "injuriesMedical": "الإصابات والحالة الصحية",
+  "nothingReported": "مفيش حاجة متسجلة.",
+  "currentProgram": "البرنامج الحالي",
+  "upcomingSessions": "الجلسات الجاية",
+  "noUpcoming": "مفيش جلسات متسندة.",
+  "recentMeals": "وجباته",
+  "noMealsYet": "لسه مبعتش وجبات.",
+  "assignSession": "إسناد جلسة",
+  "openChat": "افتح الشات",
+  "noAnswersYet": "لسه مملاش الاستبيان، فمفيش حاجة أبني عليها خطة.",
+  "answersDraft": "لسه مخلصش الاستبيان.",
+  "goal": "الهدف",
+  "level": "المستوى",
+  "daysPerWeek": "أيام الأسبوع",
+  "place": "بيتمرن فين",
+  "weightKg": "الوزن",
+  "heightCm": "الطول",
+  "age": "السن",
+  "preferredTime": "الوقت المفضل",
+  "notAnswered": "مش متسجل",
+  "kgUnit": "{value} كجم",
+  "@kgUnit": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "cmUnit": "{value} سم",
+  "@cmUnit": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "goalLoseWeight": "تخسيس",
+  "goalBuildMuscle": "تضخيم",
+  "goalGetInShape": "لياقة",
+  "goalGeneralFitness": "لياقة عامة",
+  "levelBeginner": "مبتدئ",
+  "levelIntermediate": "متوسط",
+  "levelAdvanced": "متقدم",
+  "placeGym": "الجيم",
+  "placeHome": "البيت",
+  "timeMorning": "الصبح",
+  "timeAfternoon": "بعد الضهر",
+  "timeEvening": "بالليل",
+  "planLabel": "الباقة",
+  "phoneLabel": "الموبايل",
+  "joinedOn": "اشترك {when}",
+  "@joinedOn": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "lastTrained": "آخر جلسة {when}",
+  "@lastTrained": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "programsTitle": "البرامج",
+  "newProgram": "برنامج جديد",
+  "programName": "اسم البرنامج",
+  "weeksLabel": "الأسابيع",
+  "notesLabel": "ملاحظات",
+  "programDays": "الأيام",
+  "weekWord": "أسبوع",
+  "weekLabel": "أسبوع {n}",
+  "@weekLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "restDay": "راحة",
+  "pickSession": "اختار جلسة",
+  "makeRest": "خليها راحة",
+  "programSaved": "البرنامج اتحفظ",
+  "saveFailed": "الحفظ فشل",
+  "programsEmpty": "لسه مفيش برامج. اعمل واحد وهيبان هنا.",
+  "deleteProgram": "امسح البرنامج",
+  "confirmDeleteTitle": "متأكد من المسح؟",
+  "confirmDeleteBody": "هيتشال خلاص.",
+  "assignedClients": "متسند لـ {count}",
+  "@assignedClients": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "programDaysCount": "{count} يوم تمرين",
+  "@programDaysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "programTitleRequired": "اكتب اسم البرنامج الأول.",
+  "daysUnset": "لسه مفيش أيام متحددة.",
+  "editProgram": "عدّل البرنامج",
+  "sessionsTitle": "الجلسات",
+  "newSession": "جلسة جديدة",
+  "sessionName": "اسم الجلسة",
+  "descriptionLabel": "وصف",
+  "minutesLabel": "دقايق",
+  "exercisesTitle": "التمارين",
+  "addExercise": "ضيف تمرين",
+  "exerciseName": "اسم التمرين",
+  "setsLabel": "سِتات",
+  "repsLabel": "عدّات",
+  "restSeconds": "راحة (ثانية)",
+  "noExercisesYet": "لسه مفيش تمارين.",
+  "sessionSaved": "الجلسة اتحفظت",
+  "sessionsEmpty": "لسه مفيش جلسات. اعمل واحدة وهتبان هنا.",
+  "exerciseCount": "{count} تمرين",
+  "@exerciseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "setsCount": "{count} سِت",
+  "@setsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteSession": "امسح الجلسة",
+  "sessionTitleRequired": "اكتب اسم الجلسة الأول.",
+  "exerciseRequired": "ضيف تمرين واحد على الأقل.",
+  "editSession": "عدّل الجلسة",
+  "assignmentsThisWeek": "{count} هذا الأسبوع",
+  "@assignmentsThisWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assignTitle": "إسناد لعميل",
+  "pickClient": "اختار العميل",
+  "pickDate": "اختار التاريخ",
+  "assignDone": "اتسندت للعميل",
+  "assignFailed": "الإسناد فشل",
+  "noSessionsToAssign": "اعمل جلسة الأول وبعدين اسندها.",
+  "noClientsToAssign": "مفيش عملاء نشطين عندك لسه.",
+  "assign": "إسناد",
+  "mealsTitle": "مكتبة الوجبات",
+  "mealsSearch": "دوّر في مكتبتك",
+  "newMeal": "وجبة جديدة",
+  "nameAr": "الاسم بالعربي",
+  "nameEn": "الاسم بالإنجليزي",
+  "kcalLabel": "السعرات",
+  "proteinLabel": "بروتين (جم)",
+  "carbsLabel": "كارب (جم)",
+  "fatLabel": "دهون (جم)",
+  "addPhoto": "ضيف صورة",
+  "changePhoto": "غيّر الصورة",
+  "barcodeLabel": "الباركود",
+  "barcodeLookup": "دوّر",
+  "barcodeNotFound": "مفيش منتج بالباركود ده.",
+  "barcodeFailed": "البحث فشل. جرّب تاني.",
+  "fromCatalogue": "من كتالوج الأكل",
+  "catalogueTitle": "كتالوج الأكل",
+  "catalogueSearch": "دوّر في الكتالوج",
+  "catalogueEmpty": "مفيش نتايج بالكلمة دي.",
+  "mealSaved": "الوجبة اتحفظت",
+  "mealsEmpty": "مكتبتك فاضية. ضيف أول وجبة.",
+  "per100g": "لكل 100 جم",
+  "mealNameRequired": "اكتب اسم للوجبة الأول.",
+  "kcalRequired": "اكتب السعرات.",
+  "numbersInvalid": "فيه رقم مش مظبوط.",
+  "photoFailed": "رفع الصورة فشل.",
+  "dataCredits": "بيانات الأكل: USDA FoodData Central (CC0) و Open Food Facts (ODbL).",
+  "kcalValue": "{value} سعرة",
+  "@kcalValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "macroLine": "بروتين {protein} · كارب {carbs} · دهون {fat}",
+  "@macroLine": {
+    "placeholders": {
+      "protein": {
+        "type": "String"
+      },
+      "carbs": {
+        "type": "String"
+      },
+      "fat": {
+        "type": "String"
+      }
+    }
+  },
+  "pickPhotoFirst": "ضيف صورة للوجبة.",
+  "editMeal": "عدّل الوجبة",
+  "chatTitle": "الشات",
+  "chatHint": "اكتب رسالة",
+  "chatSend": "إرسال",
+  "chatFailed": "الرسالة مبعتتش.",
+  "chatEmptyThread": "لسه مفيش رسائل. ابدأ إنت.",
+  "conversationsEmpty": "لسه مفيش محادثات. المحادثة بتفتح لما عميل يشترك معاك.",
+  "chatNotLive": "مش لايف · آخر قراءة {time}",
+  "@chatNotLive": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "readReceipt": "اتقرت",
+  "unreadCount": "{count} جديد",
+  "@unreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noMessagesYet": "لسه مفيش رسائل",
+  "youPrefix": "إنت: ",
+  "chatWith": "الشات مع {name}",
+  "@chatWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileTitle": "حسابي",
+  "coachRole": "كوتش",
+  "headlineLabel": "العنوان",
+  "bioLabel": "نبذة",
+  "specialtyLabel": "التخصص",
+  "cityLabel": "المدينة",
+  "yearsLabel": "سنين الخبرة",
+  "ratingLabel": "التقييم",
+  "profileSaved": "اتحفظ",
+  "language": "اللغة",
+  "languageArabic": "العربية",
+  "languageEnglish": "English",
+  "accountSection": "الحساب",
+  "publicSection": "البروفايل العام",
+  "signOutConfirm": "تخرج؟",
+  "yearsUnit": "{count} سنة",
+  "@yearsUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clientsCountLabel": "{count} عميل",
+  "@clientsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notListed": "مخفي من قائمة المدربين",
+  "listed": "ظاهر في قائمة المدربين",
+  "sessionExpired": "الجلسة خلصت. ادخل تاني.",
+  "weekdayMon": "اتنين",
+  "weekdayTue": "تلات",
+  "weekdayWed": "أربع",
+  "weekdayThu": "خميس",
+  "weekdayFri": "جمعة",
+  "weekdaySat": "سبت",
+  "weekdaySun": "حد",
+  "todayShort": "النهاردة",
+  "tomorrowShort": "بكرة",
+  "month1": "يناير",
+  "month2": "فبراير",
+  "month3": "مارس",
+  "month4": "أبريل",
+  "month5": "مايو",
+  "month6": "يونيو",
+  "month7": "يوليو",
+  "month8": "أغسطس",
+  "month9": "سبتمبر",
+  "month10": "أكتوبر",
+  "month11": "نوفمبر",
+  "month12": "ديسمبر",
+  "mealBreakfast": "فطار",
+  "mealLunch": "غدا",
+  "mealDinner": "عشا",
+  "mealSnack": "سناك",
+  "fullNameLabel": "الاسم",
+  "libraryCardTitle": "البرامج والجلسات",
+  "libraryCardBody": "كل برامجك وجلساتك في مكان واحد.",
+  "demoBadgeNote": "تجريبي · مش بيتحفظ",
+  "trainingWeekdays": "أيام التمرين: {days}",
+  "noTrainingDays": "مفيش أيام تمرين متحددة",
+  "@trainingWeekdays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "@noTrainingDays": {},
+  "nutritionNumbers": "الأرقام",
+  "restSecondsShort": "{n} ث",
+  "@restSecondsShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "macroProtein": "بروتين {value}",
+  "macroCarbs": "كارب {value}",
+  "macroFat": "دهون {value}",
+  "@macroProtein": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@macroCarbs": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@macroFat": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "weeksCount": "{count, plural, zero{مفيش أسابيع} one{أسبوع واحد} two{أسبوعان} few{{count} أسابيع} many{{count} أسبوعًا} other{{count} أسبوع}}",
+  "@weeksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tileClients": "{count, plural, zero{مفيش عملاء} one{عميل نشط} two{عميلان نشطان} few{عملاء نشطين} many{عميل نشط} other{عملاء نشطين}}",
+  "@tileClients": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tileSessions": "{count, plural, zero{مفيش جلسات} one{جلسة النهاردة} two{جلستان النهاردة} few{جلسات النهاردة} many{جلسة النهاردة} other{جلسات النهاردة}}",
+  "@tileSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tileMessages": "{count, plural, zero{مفيش رسائل} one{رسالة جديدة} two{رسالتان جديدتان} few{رسائل جديدة} many{رسالة جديدة} other{رسائل جديدة}}",
+  "@tileMessages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tileMeals": "{count, plural, zero{مفيش وجبات} one{وجبة في المكتبة} two{وجبتان في المكتبة} few{وجبات في المكتبة} many{وجبة في المكتبة} other{وجبات في المكتبة}}",
+  "@tileMeals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countSessionsWeek": "{count, plural, zero{مفيش جلسات} one{جلسة واحدة الأسبوع ده} two{جلستان الأسبوع ده} few{{count} جلسات الأسبوع ده} many{{count} جلسة الأسبوع ده} other{{count} جلسة الأسبوع ده}}",
+  "@countSessionsWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countUnread": "{count, plural, zero{مفيش رسائل جديدة} one{رسالة واحدة جديدة} two{رسالتان جديدتان} few{{count} رسائل جديدة} many{{count} رسالة جديدة} other{{count} رسالة جديدة}}",
+  "@countUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

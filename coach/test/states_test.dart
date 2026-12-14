@@ -1,0 +1,62 @@
+import 'package:fit_club_coach/core/demo/demo_backend.dart';
+import 'package:fit_club_coach/core/di/app_scope.dart';
+import 'package:fit_club_coach/core/session/coach_gate.dart';
+import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
+import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// The states that are easy to get wrong because nobody looks at them: a coach
+/// with nothing yet, and a read that failed. A failure must never look like an
+/// empty list, and an empty list must never look like a failure.
+final DateTime _now = DateTime(2026, 12, 14, 18, 30);
+
+Widget _app(DemoBackend backend) => AppScope.demo(
+      backend: backend,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.dark,
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: const CoachGate(),
+      ),
+    );
+
+void main() {
+  testWidgets('a coach with nothing yet sees zeros and empty states', (tester) async {
+    tester.view.physicalSize = const Size(672, 1456);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(_app(DemoBackend(instant: true, at: _now, empty: true)));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('مفيش جلسات متسندة النهاردة'), findsOneWidget);
+    expect(find.text('مفيش عملاء'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey<String>('nav-1')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('مفيش عميل عنده اشتراك شغّال'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey<String>('nav-2')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('مكتبتك فاضية'), findsOneWidget);
+  });
+
+  testWidgets('a failed read says so and retries', (tester) async {
+    tester.view.physicalSize = const Size(672, 1456);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(_app(DemoBackend(instant: true, at: _now, failReads: true)));
+    await tester.pumpAndSettle();
+
+    // A failure is not an empty dashboard: it says the read did not come back.
+    expect(find.text('مقدرتش أحمّل'), findsWidgets);
+    expect(find.text('جرّب تاني'), findsWidgets);
+    await tester.tap(find.text('جرّب تاني').first);
+    await tester.pumpAndSettle();
+    expect(find.text('مقدرتش أحمّل'), findsWidgets);
+  });
+}

@@ -1,0 +1,479 @@
+{
+  "appTitle": "FIT CLUB Coach",
+  "navHome": "Home",
+  "navClients": "Clients",
+  "navMeals": "Meals",
+  "navChat": "Chat",
+  "navProfile": "Profile",
+  "signInTitle": "Coach sign-in",
+  "signInSubtitle": "Sign in with your coach account.",
+  "emailLabel": "Email",
+  "passwordLabel": "Password",
+  "signIn": "Sign in",
+  "signingIn": "Signing in…",
+  "signInFailed": "Sign-in failed. Check the email and the password.",
+  "signOut": "Sign out",
+  "notCoachTitle": "This is not a coach account",
+  "notCoachBody": "The coach app opens for a coach account only. Sign in with the account you coach with.",
+  "backToSignIn": "Back to sign-in",
+  "demoBadge": "DEMO",
+  "demoNote": "No backend is connected: these are sample rows and nothing is saved.",
+  "loadErrorTitle": "Couldn't load",
+  "loadErrorBody": "The read did not come back. Try again.",
+  "retry": "Try again",
+  "commonCancel": "Cancel",
+  "commonSave": "Save",
+  "commonDelete": "Delete",
+  "commonAdd": "Add",
+  "commonClose": "Close",
+  "commonDone": "Done",
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "yesterday": "Yesterday",
+  "homeTitle": "Dashboard",
+  "homeGreeting": "Welcome, {name}",
+  "@homeGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statClients": "Active clients",
+  "statToday": "Sessions today",
+  "statUnread": "Unread messages",
+  "statMeals": "Meals in the library",
+  "todaySessions": "Today's sessions",
+  "todayEmpty": "Nothing is scheduled for today.",
+  "quickActions": "Shortcuts",
+  "quickAssign": "Assign a session",
+  "quickProgram": "New program",
+  "quickMeal": "New meal",
+  "quickChat": "Open chat",
+  "nextUp": "Next up",
+  "clientsTitle": "Clients",
+  "clientsSearch": "Search a client",
+  "clientsEmpty": "No client has an active subscription yet. This fills in when someone subscribes to you.",
+  "noSearchResults": "Nothing matches that.",
+  "sessionsThisWeek": "Sessions this week",
+  "weekOfProgram": "Week {week} of {weeks}",
+  "@weekOfProgram": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "noProgramYet": "No program assigned yet",
+  "clientNoName": "No name",
+  "clientDetailTitle": "Client",
+  "fromQuestionnaire": "From the questionnaire",
+  "injuriesMedical": "Injuries and medical",
+  "nothingReported": "Nothing reported.",
+  "currentProgram": "Current program",
+  "upcomingSessions": "Upcoming sessions",
+  "noUpcoming": "Nothing scheduled ahead.",
+  "recentMeals": "Meal check-ins",
+  "noMealsYet": "No meal check-ins yet.",
+  "assignSession": "Assign a session",
+  "openChat": "Open chat",
+  "noAnswersYet": "He has not filled the questionnaire yet, so there is nothing to build a plan from.",
+  "answersDraft": "He has not finished the questionnaire yet.",
+  "goal": "Goal",
+  "level": "Level",
+  "daysPerWeek": "Days per week",
+  "place": "Trains at",
+  "weightKg": "Weight",
+  "heightCm": "Height",
+  "age": "Age",
+  "preferredTime": "Preferred time",
+  "notAnswered": "Not answered",
+  "kgUnit": "{value} kg",
+  "@kgUnit": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "cmUnit": "{value} cm",
+  "@cmUnit": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "goalLoseWeight": "Lose weight",
+  "goalBuildMuscle": "Build muscle",
+  "goalGetInShape": "Get in shape",
+  "goalGeneralFitness": "General fitness",
+  "levelBeginner": "Beginner",
+  "levelIntermediate": "Intermediate",
+  "levelAdvanced": "Advanced",
+  "placeGym": "At the gym",
+  "placeHome": "At home",
+  "timeMorning": "Morning",
+  "timeAfternoon": "Afternoon",
+  "timeEvening": "Evening",
+  "planLabel": "Plan",
+  "phoneLabel": "Phone",
+  "joinedOn": "Joined {when}",
+  "@joinedOn": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "lastTrained": "Last session {when}",
+  "@lastTrained": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "programsTitle": "Programs",
+  "newProgram": "New program",
+  "programName": "Program name",
+  "weeksLabel": "Weeks",
+  "notesLabel": "Notes",
+  "programDays": "Days",
+  "weekWord": "Week",
+  "weekLabel": "Week {n}",
+  "@weekLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "restDay": "Rest",
+  "pickSession": "Pick a session",
+  "makeRest": "Make it a rest day",
+  "programSaved": "Program saved",
+  "saveFailed": "Couldn't save",
+  "programsEmpty": "No programs yet. Build one and it shows here.",
+  "deleteProgram": "Delete program",
+  "confirmDeleteTitle": "Delete this?",
+  "confirmDeleteBody": "It is removed for good.",
+  "assignedClients": "Assigned to {count}",
+  "@assignedClients": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "programDaysCount": "{count} training days",
+  "@programDaysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "programTitleRequired": "Give the program a name first.",
+  "daysUnset": "No days set yet.",
+  "editProgram": "Edit program",
+  "sessionsTitle": "Sessions",
+  "newSession": "New session",
+  "sessionName": "Session name",
+  "descriptionLabel": "Description",
+  "minutesLabel": "Minutes",
+  "exercisesTitle": "Exercises",
+  "addExercise": "Add an exercise",
+  "exerciseName": "Exercise name",
+  "setsLabel": "Sets",
+  "repsLabel": "Reps",
+  "restSeconds": "Rest (seconds)",
+  "noExercisesYet": "No exercises yet.",
+  "sessionSaved": "Session saved",
+  "sessionsEmpty": "No sessions yet. Build one and it shows here.",
+  "exerciseCount": "{count} exercises",
+  "@exerciseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "setsCount": "{count} sets",
+  "@setsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteSession": "Delete session",
+  "sessionTitleRequired": "Give the session a name first.",
+  "exerciseRequired": "Add at least one exercise.",
+  "editSession": "Edit session",
+  "assignmentsThisWeek": "{count} this week",
+  "@assignmentsThisWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assignTitle": "Assign to a client",
+  "pickClient": "Pick a client",
+  "pickDate": "Pick a date",
+  "assignDone": "Assigned to the client",
+  "assignFailed": "Couldn't assign it",
+  "noSessionsToAssign": "Build a session first, then assign it.",
+  "noClientsToAssign": "You have no active clients yet.",
+  "assign": "Assign",
+  "mealsTitle": "Meal library",
+  "mealsSearch": "Search your library",
+  "newMeal": "New meal",
+  "nameAr": "Arabic name",
+  "nameEn": "English name",
+  "kcalLabel": "Calories (kcal)",
+  "proteinLabel": "Protein (g)",
+  "carbsLabel": "Carbs (g)",
+  "fatLabel": "Fat (g)",
+  "addPhoto": "Add a photo",
+  "changePhoto": "Change the photo",
+  "barcodeLabel": "Barcode",
+  "barcodeLookup": "Look up",
+  "barcodeNotFound": "No product with this barcode.",
+  "barcodeFailed": "The lookup failed. Try again.",
+  "fromCatalogue": "From the food catalogue",
+  "catalogueTitle": "Food catalogue",
+  "catalogueSearch": "Search the catalogue",
+  "catalogueEmpty": "Nothing matches that.",
+  "mealSaved": "Meal saved",
+  "mealsEmpty": "Your library is empty. Add the first meal.",
+  "per100g": "per 100 g",
+  "mealNameRequired": "Give the meal a name first.",
+  "kcalRequired": "Enter the calories.",
+  "numbersInvalid": "One of the numbers is not a number.",
+  "photoFailed": "Couldn't upload the photo.",
+  "dataCredits": "Food data: USDA FoodData Central (CC0) and Open Food Facts (ODbL).",
+  "kcalValue": "{value} kcal",
+  "@kcalValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "macroLine": "P {protein} · C {carbs} · F {fat}",
+  "@macroLine": {
+    "placeholders": {
+      "protein": {
+        "type": "String"
+      },
+      "carbs": {
+        "type": "String"
+      },
+      "fat": {
+        "type": "String"
+      }
+    }
+  },
+  "pickPhotoFirst": "Add a photo of the meal.",
+  "editMeal": "Edit meal",
+  "chatTitle": "Chat",
+  "chatHint": "Write a message",
+  "chatSend": "Send",
+  "chatFailed": "The message did not send.",
+  "chatEmptyThread": "No messages yet. Say the first word.",
+  "conversationsEmpty": "No conversations yet. A thread opens when a client subscribes to you.",
+  "chatNotLive": "Not live · last read {time}",
+  "@chatNotLive": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "readReceipt": "Read",
+  "unreadCount": "{count} new",
+  "@unreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noMessagesYet": "No messages yet",
+  "youPrefix": "You: ",
+  "chatWith": "Chat with {name}",
+  "@chatWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileTitle": "My account",
+  "coachRole": "Coach",
+  "headlineLabel": "Headline",
+  "bioLabel": "About",
+  "specialtyLabel": "Specialty",
+  "cityLabel": "City",
+  "yearsLabel": "Years of experience",
+  "ratingLabel": "Rating",
+  "profileSaved": "Saved",
+  "language": "Language",
+  "languageArabic": "العربية",
+  "languageEnglish": "English",
+  "accountSection": "Account",
+  "publicSection": "Public coach profile",
+  "signOutConfirm": "Sign out?",
+  "yearsUnit": "{count} years",
+  "@yearsUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clientsCountLabel": "{count} clients",
+  "@clientsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notListed": "Hidden from the coach list",
+  "listed": "Shown in the coach list",
+  "sessionExpired": "Your session ended. Sign in again.",
+  "weekdayMon": "Mon",
+  "weekdayTue": "Tue",
+  "weekdayWed": "Wed",
+  "weekdayThu": "Thu",
+  "weekdayFri": "Fri",
+  "weekdaySat": "Sat",
+  "weekdaySun": "Sun",
+  "todayShort": "Today",
+  "tomorrowShort": "Tomorrow",
+  "month1": "January",
+  "month2": "February",
+  "month3": "March",
+  "month4": "April",
+  "month5": "May",
+  "month6": "June",
+  "month7": "July",
+  "month8": "August",
+  "month9": "September",
+  "month10": "October",
+  "month11": "November",
+  "month12": "December",
+  "mealBreakfast": "Breakfast",
+  "mealLunch": "Lunch",
+  "mealDinner": "Dinner",
+  "mealSnack": "Snack",
+  "fullNameLabel": "Full name",
+  "libraryCardTitle": "Programs and sessions",
+  "libraryCardBody": "Every program and session you wrote, in one place.",
+  "demoBadgeNote": "DEMO · not saved",
+  "trainingWeekdays": "Training days: {days}",
+  "noTrainingDays": "No training days set",
+  "@trainingWeekdays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "@noTrainingDays": {},
+  "nutritionNumbers": "Numbers",
+  "restSecondsShort": "{n}s",
+  "@restSecondsShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "macroProtein": "P {value}",
+  "macroCarbs": "C {value}",
+  "macroFat": "F {value}",
+  "@macroProtein": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@macroCarbs": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@macroFat": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "weeksCount": "{count, plural, =0{No weeks} =1{1 week} other{{count} weeks}}",
+  "@weeksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tileClients": "{count, plural, =0{No active clients} =1{Active client} other{Active clients}}",
+  "@tileClients": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tileSessions": "{count, plural, =0{No sessions today} =1{Session today} other{Sessions today}}",
+  "@tileSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tileMessages": "{count, plural, =0{No new messages} =1{New message} other{New messages}}",
+  "@tileMessages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tileMeals": "{count, plural, =0{No meals} =1{Meal in the library} other{Meals in the library}}",
+  "@tileMeals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countSessionsWeek": "{count, plural, =0{No sessions this week} =1{1 session this week} other{{count} sessions this week}}",
+  "@countSessionsWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countUnread": "{count, plural, =0{No new messages} =1{1 new message} other{{count} new messages}}",
+  "@countUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

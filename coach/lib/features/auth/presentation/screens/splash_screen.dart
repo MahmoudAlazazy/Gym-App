@@ -1,0 +1,53 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/ui/theme/app_colors.dart';
+import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/brand_mark.dart';
+import '../../../../l10n/generated/app_localizations.dart';
+
+/// The first frame: the brand on black, while the stored session is read.
+class SplashScreen extends StatelessWidget {
+  const SplashScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset('assets/images/gym_bg.jpg', fit: BoxFit.cover),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xE6050505), Color(0xF2050505)],
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const BrandMark(size: 92),
+                  const SizedBox(height: 22),
+                  Text('FIT CLUB',
+                      style: AppTypography.heroTitle.copyWith(fontSize: 42, height: 0.95)),
+                  const SizedBox(height: 8),
+                  Container(width: 34, height: 3, color: AppColors.red),
+                  const SizedBox(height: 14),
+                  Text(l.appTitle,
+                      style: AppTypography.caption.copyWith(
+                          fontSize: 12, letterSpacing: 2.4, color: AppColors.textSecondary)),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

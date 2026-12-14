@@ -1,0 +1,86 @@
+/// One exercise inside a session. Position is the order it is shown in.
+class SessionExercise {
+  const SessionExercise({
+    required this.name,
+    this.sets = 3,
+    this.reps = '10',
+    this.restSeconds = 60,
+    this.targetMuscle,
+    this.notes,
+  });
+
+  final String name;
+  final int sets;
+  final String reps;
+  final int restSeconds;
+  final String? targetMuscle;
+  final String? notes;
+
+  SessionExercise copyWith({int? sets, String? reps, int? restSeconds}) {
+    return SessionExercise(
+      name: name,
+      sets: sets ?? this.sets,
+      reps: reps ?? this.reps,
+      restSeconds: restSeconds ?? this.restSeconds,
+      targetMuscle: targetMuscle,
+      notes: notes,
+    );
+  }
+}
+
+/// A session the coach can put in a program day or assign to a client on a
+/// date. It is a `workouts` row plus its `workout_exercises`.
+class CoachSession {
+  const CoachSession({
+    required this.id,
+    required this.title,
+    this.description,
+    this.level = 'intermediate',
+    this.durationMinutes,
+    this.exercises = const [],
+    this.assignedThisWeek = 0,
+  });
+
+  final String id;
+  final String title;
+  final String? description;
+  final String level;
+  final int? durationMinutes;
+  final List<SessionExercise> exercises;
+  final int assignedThisWeek;
+
+  int get exerciseCount => exercises.length;
+  int get totalSets => exercises.fold(0, (sum, e) => sum + e.sets);
+}
+
+/// A session on a client's calendar.
+class Assignment {
+  const Assignment({
+    required this.id,
+    required this.clientId,
+    required this.clientName,
+    required this.title,
+    required this.scheduledFor,
+    required this.status,
+    this.programId,
+    this.programTitle,
+    this.sent = false,
+  });
+
+  final String id;
+  final String clientId;
+  final String clientName;
+
+  /// The session's title, which is what the client sees on his day.
+  final String title;
+  final DateTime scheduledFor;
+
+  /// 'scheduled', 'in_progress', 'done' or 'skipped'.
+  final String status;
+  final String? programId;
+  final String? programTitle;
+  final bool sent;
+
+  bool get done => status == 'done';
+  bool get skipped => status == 'skipped';
+}

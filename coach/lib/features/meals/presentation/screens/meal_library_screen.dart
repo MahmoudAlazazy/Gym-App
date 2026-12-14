@@ -1,0 +1,219 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/di/app_scope.dart';
+import '../../../../core/ui/theme/app_colors.dart';
+import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/coach_header.dart';
+import '../../../../core/ui/widgets/load_states.dart';
+import '../../../../core/ui/widgets/script_text.dart';
+import '../../../../l10n/generated/app_localizations.dart';
+import '../../domain/coach_meal.dart';
+import '../meals_controller.dart';
+import 'meal_editor_screen.dart';
+
+/// The coach's own meals: what he puts together once and hands to every client
+/// who needs it.
+class MealLibraryScreen extends StatelessWidget {
+  const MealLibraryScreen({super.key, this.controller, this.demo = false});
+
+  final MealsController? controller;
+  final bool demo;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = this.controller;
+    if (controller == null) return _body(context, null);
+    return AnimatedBuilder(animation: controller, builder: (_, __) => _body(context, controller));
+  }
+
+  Widget _body(BuildContext context, MealsController? controller) {
+    final l = AppLocalizations.of(context);
+    final meals = controller?.meals ?? const <CoachMeal>[];
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: AppColors.red,
+        foregroundColor: Colors.white,
+        onPressed: () => _openEditor(context),
+        child: const Icon(Icons.add, size: 26),
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+              child: CoachHeader(
+                eyebrow: l.navMeals,
+                title: l.mealsTitle,
+                demo: demo,
+                trailing: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.hairline),
+                  ),
+                  child: ScriptText('${meals.length}',
+                      style: AppTypography.title.copyWith(fontSize: 15, color: AppColors.textSecondary)),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: TextField(
+                onChanged: (value) {
+                  controller?.search(value);
+                  controller?.load();
+                },
+                style: AppTypography.label.copyWith(fontSize: 13.5),
+                decoration: InputDecoration(
+                  hintText: l.mealsSearch,
+                  prefixIcon: const Icon(Icons.search_rounded, size: 19, color: AppColors.textDim),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 13),
+                ),
+              ),
+            ),
+            Expanded(child: _content(context, l, controller, meals)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _content(
+    BuildContext context,
+    AppLocalizations l,
+    MealsController? controller,
+    List<CoachMeal> meals,
+  ) {
+    if (controller?.hasFailed ?? false) {
+      return Center(
+        child: LoadErrorState(
+          title: l.loadErrorTitle,
+          message: l.loadErrorBody,
+          retryLabel: l.retry,
+          onRetry: controller?.busy ?? false ? null : () => controller?.load(),
+        ),
+      );
+    }
+    if (meals.isEmpty) {
+      return Center(
+        child: EmptyState(
+          icon: Icons.restaurant_menu_rounded,
+          title: l.mealsTitle,
+          body: l.mealsEmpty,
+          action: TextButton(
+            onPressed: () => _openEditor(context),
+            child: ScriptText(l.newMeal,
+                style: AppTypography.label.copyWith(fontSize: 13, color: AppColors.red)),
+          ),
+        ),
+      );
+    }
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 92),
+      itemCount: meals.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 10),
+      itemBuilder: (context, index) => _card(context, l, controller, meals[index]),
+    );
+  }
+
+  Widget _card(
+    BuildContext context,
+    AppLocalizations l,
+    MealsController? controller,
+    CoachMeal meal,
+  ) {
+    final photo = meal.photoPath == null ? null : controller?.photoUrl(meal.photoPath!);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => _openEditor(context, meal: meal),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.hairline),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                color: AppColors.surfaceRaised,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: photo == null
+                  ? const Icon(Icons.restaurant_outlined, size: 20, color: AppColors.textDim)
+                  : Image.network(photo, fit: BoxFit.cover),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ScriptText(meal.displayName(true),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.title.copyWith(fontSize: 15)),
+                  const SizedBox(height: 4),
+                  // Three facts, three widgets: a single Arabic string mixing
+                  // digits and words lets bidi attach a number to the wrong
+                  // macro, and a coach reads these numbers.
+                  Row(
+                    children: [
+                      Flexible(child: _macro(l, l.macroProtein('${meal.proteinG?.round() ?? '—'}'))),
+                      _dot(),
+                      Flexible(child: _macro(l, l.macroCarbs('${meal.carbsG?.round() ?? '—'}'))),
+                      _dot(),
+                      Flexible(child: _macro(l, l.macroFat('${meal.fatG?.round() ?? '—'}'))),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                ScriptText('${meal.kcal.round()}',
+                    style: AppTypography.screenTitle.copyWith(
+                        fontSize: 22, height: 1, fontStyle: FontStyle.normal, color: AppColors.red)),
+                const SizedBox(height: 2),
+                ScriptText(l.kcalLabel,
+                    style: AppTypography.caption.copyWith(fontSize: 9)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _macro(AppLocalizations l, String text) => ScriptText(
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppTypography.caption.copyWith(fontSize: 10.5),
+      );
+
+  Widget _dot() => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 5),
+        child: Text('·',
+            style: AppTypography.caption.copyWith(fontSize: 10.5, color: AppColors.textDim)),
+      );
+
+  Future<void> _openEditor(BuildContext context, {CoachMeal? meal}) async {
+    final controller = this.controller;
+    final repository = AppScope.of(context).meals;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MealEditorScreen(repository: repository, meal: meal, controller: controller),
+      ),
+    );
+    await controller?.reload();
+  }
+}

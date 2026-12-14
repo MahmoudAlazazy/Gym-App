@@ -1,0 +1,73 @@
+name: fit_club_coach
+description: "FIT CLUB — the coach's app. Clients, programs, sessions, meal library and chat."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  supabase_flutter: ^2.5.0
+  shared_preferences: ^2.5.3
+  image_picker: 1.1.2
+  # The barcode lookup talks to Open Food Facts over HTTPS; nothing else in the
+  # app leaves Supabase.
+  http: ^1.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  flutter_launcher_icons: 0.13.1
+
+flutter:
+  generate: true
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/branding/
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-400.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-500.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-600.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-700.ttf
+          weight: 700
+    - family: BarlowCondensed
+      fonts:
+        - asset: assets/fonts/BarlowCondensed-700.ttf
+          weight: 700
+        - asset: assets/fonts/BarlowCondensed-800.ttf
+          weight: 800
+        - asset: assets/fonts/BarlowCondensed-700-italic.ttf
+          weight: 700
+          style: italic
+        - asset: assets/fonts/BarlowCondensed-800-italic.ttf
+          weight: 800
+          style: italic
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-400.ttf
+          weight: 400
+        - asset: assets/fonts/Cairo-600.ttf
+          weight: 600
+        - asset: assets/fonts/Cairo-700.ttf
+          weight: 700
+
+flutter_launcher_icons:
+  android: "ic_launcher"
+  ios: false
+  image_path: "assets/branding/ic_launcher-1024.png"
+  min_sdk_android: 21
+  adaptive_icon_background: "#050505"
+  adaptive_icon_foreground: "assets/branding/ic_launcher_foreground-1024.png"
+  adaptive_icon_foreground_inset: 0

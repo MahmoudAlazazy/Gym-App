@@ -1,0 +1,45 @@
+/// One message in a coach/client thread.
+class ChatMessage {
+  const ChatMessage({
+    required this.id,
+    required this.body,
+    required this.sentAt,
+    required this.fromMe,
+    this.readAt,
+  });
+
+  final String id;
+  final String body;
+  final DateTime sentAt;
+  final bool fromMe;
+
+  /// When the other side read it. Null until they do, and the bubble says
+  /// nothing rather than claiming a read that has not happened.
+  final DateTime? readAt;
+
+  bool get read => readAt != null;
+}
+
+/// A thread as it appears in the coach's inbox.
+class Conversation {
+  const Conversation({
+    required this.clientId,
+    required this.name,
+    this.avatarUrl,
+    this.lastBody,
+    this.lastAt,
+    this.unread = 0,
+    this.mineLast = false,
+  });
+
+  final String clientId;
+  final String name;
+  final String? avatarUrl;
+  final String? lastBody;
+  final DateTime? lastAt;
+  final int unread;
+
+  /// True when the last word was the coach's, so the row can mark it as sent by
+  /// him instead of looking like an unanswered message.
+  final bool mineLast;
+}

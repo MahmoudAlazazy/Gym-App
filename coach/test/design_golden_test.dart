@@ -1,0 +1,262 @@
+import 'dart:io';
+
+import 'package:fit_club_coach/core/demo/demo_backend.dart';
+import 'package:fit_club_coach/core/di/app_scope.dart';
+import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
+import 'package:fit_club_coach/features/auth/presentation/screens/sign_in_screen.dart';
+import 'package:fit_club_coach/features/auth/presentation/session_controller.dart';
+import 'package:fit_club_coach/features/chat/presentation/chat_controllers.dart';
+import 'package:fit_club_coach/features/chat/presentation/screens/chat_thread_screen.dart';
+import 'package:fit_club_coach/features/chat/presentation/screens/conversations_screen.dart';
+import 'package:fit_club_coach/features/clients/presentation/clients_controller.dart';
+import 'package:fit_club_coach/features/clients/presentation/screens/client_detail_screen.dart';
+import 'package:fit_club_coach/features/clients/presentation/screens/clients_screen.dart';
+import 'package:fit_club_coach/features/home/presentation/home_controller.dart';
+import 'package:fit_club_coach/features/home/presentation/screens/home_screen.dart';
+import 'package:fit_club_coach/features/meals/presentation/meals_controller.dart';
+import 'package:fit_club_coach/features/meals/presentation/screens/meal_editor_screen.dart';
+import 'package:fit_club_coach/features/meals/presentation/screens/meal_library_screen.dart';
+import 'package:fit_club_coach/features/profile/presentation/profile_controller.dart';
+import 'package:fit_club_coach/features/profile/presentation/screens/profile_screen.dart';
+import 'package:fit_club_coach/features/programs/presentation/screens/program_editor_screen.dart';
+import 'package:fit_club_coach/features/programs/presentation/screens/programs_screen.dart';
+import 'package:fit_club_coach/features/sessions/presentation/screens/session_editor_screen.dart';
+import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Design regression tests.
+///
+/// Every screen is rendered from the real widget tree at 672 x 1456 (a 336 x
+/// 728 logical phone at 2x) and compared with the PNG in test/goldens. Run:
+///   flutter test --update-goldens     (re-record after an intended change)
+///   flutter test                      (fail if a pixel moved)
+Future<void> _loadFonts() async {
+  Future<void> load(String family, List<String> assets) async {
+    final loader = FontLoader(family);
+    for (final asset in assets) {
+      loader.addFont(rootBundle.load(asset));
+    }
+    await loader.load();
+  }
+
+  await load('Inter', [
+    'assets/fonts/Inter-400.ttf',
+    'assets/fonts/Inter-500.ttf',
+    'assets/fonts/Inter-600.ttf',
+    'assets/fonts/Inter-700.ttf',
+  ]);
+  await load('Cairo', [
+    'assets/fonts/Cairo-400.ttf',
+    'assets/fonts/Cairo-600.ttf',
+    'assets/fonts/Cairo-700.ttf',
+  ]);
+  await load('BarlowCondensed', [
+    'assets/fonts/BarlowCondensed-700.ttf',
+    'assets/fonts/BarlowCondensed-800.ttf',
+    'assets/fonts/BarlowCondensed-700-italic.ttf',
+    'assets/fonts/BarlowCondensed-800-italic.ttf',
+  ]);
+
+  // Icons render as empty boxes in a widget test unless their font is loaded.
+  final iconFile = File(
+    '${Platform.environment['HOME']}/sdk/flutter/bin/cache/artifacts/material_fonts/'
+    'MaterialIcons-Regular.otf',
+  );
+  if (iconFile.existsSync()) {
+    final bytes = await iconFile.readAsBytes();
+    final loader = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.view(bytes.buffer)));
+    await loader.load();
+  }
+}
+
+/// A fixed moment, so a screen that shows a time or a date renders the same
+/// picture on every run.
+final DateTime _fixedNow = DateTime(2026, 12, 14, 18, 30);
+
+void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await _loadFonts();
+  });
+
+  Future<void> shoot(
+    WidgetTester tester,
+    String name,
+    Widget screen, {
+    Size physical = const Size(672, 1456),
+    Locale locale = const Locale('ar'),
+    DemoBackend? backend,
+  }) async {
+    tester.view.physicalSize = physical;
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      AppScope.demo(
+        backend: backend ?? DemoBackend(instant: true, at: _fixedNow),
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.dark,
+          locale: locale,
+          supportedLocales: const [Locale('en'), Locale('ar')],
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: screen,
+        ),
+      ),
+    );
+    await tester.runAsync(() async {
+      for (final element in find.byType(Image).evaluate()) {
+        final widget = element.widget as Image;
+        await precacheImage(widget.image, element);
+      }
+    });
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/$name.png'),
+    );
+  }
+
+  testWidgets('sign in', (tester) async {
+    final demo = DemoBackend(instant: true, at: _fixedNow);
+    final session = SessionController(demo);
+    await session.restore();
+    await shoot(tester, 'sign-in', SignInScreen(session: session), backend: demo);
+  });
+
+  testWidgets('home', (tester) async {
+    final demo = DemoBackend(instant: true, at: _fixedNow);
+    final session = SessionController(demo);
+    await session.restore();
+    final home = HomeController(clients: demo, assignments: demo, meals: demo);
+    await home.load();
+    await shoot(
+      tester,
+      'home',
+      HomeScreen(controller: home, session: session, demo: true),
+      backend: demo,
+    );
+  });
+
+  testWidgets('clients', (tester) async {
+    final demo = DemoBackend(instant: true, at: _fixedNow);
+    final clients = ClientsController(demo);
+    await clients.load();
+    await shoot(tester, 'clients', ClientsScreen(controller: clients, demo: true), backend: demo);
+  });
+
+  testWidgets('client detail', (tester) async {
+    final demo = DemoBackend(instant: true, at: _fixedNow);
+    final detail = ClientDetailController(demo, 'c1');
+    await detail.load();
+    await shoot(
+      tester,
+      'client-detail',
+      ClientDetailScreen(clientId: 'c1', controller: detail),
+      backend: demo,
+    );
+  });
+
+  testWidgets('meal library', (tester) async {
+    final demo = DemoBackend(instant: true, at: _fixedNow);
+    final meals = MealsController(demo);
+    await meals.load();
+    await shoot(
+      tester,
+      'meal-library',
+      MealLibraryScreen(controller: meals, demo: true),
+      backend: demo,
+    );
+  });
+
+  testWidgets('meal editor', (tester) async {
+    final demo = DemoBackend(instant: true, at: _fixedNow);
+    final meals = await demo.loadMeals();
+    await shoot(
+      tester,
+      'meal-editor',
+      MealEditorScreen(repository: demo, meal: meals.first),
+      backend: demo,
+    );
+  });
+
+  testWidgets('conversations', (tester) async {
+    final demo = DemoBackend(instant: true, at: _fixedNow);
+    final conversations = ConversationsController(demo);
+    await conversations.load();
+    await shoot(
+      tester,
+      'conversations',
+      ConversationsScreen(controller: conversations, demo: true),
+      backend: demo,
+    );
+  });
+
+  testWidgets('chat thread', (tester) async {
+    final demo = DemoBackend(instant: true, at: _fixedNow);
+    final thread = ChatThreadController(demo, clientId: 'c1', clientName: 'أحمد سيد', clock: () => _fixedNow);
+    await thread.load();
+    await shoot(
+      tester,
+      'chat-thread',
+      ChatThreadScreen(clientId: 'c1', clientName: 'أحمد سيد', controller: thread),
+      backend: demo,
+    );
+  });
+
+  testWidgets('programs', (tester) async {
+    await shoot(tester, 'programs', const ProgramsScreen());
+  });
+
+  testWidgets('program editor', (tester) async {
+    final demo = DemoBackend(instant: true, at: _fixedNow);
+    final programs = await demo.loadPrograms();
+    await shoot(
+      tester,
+      'program-editor',
+      ProgramEditorScreen(program: programs.first),
+      backend: demo,
+    );
+  });
+
+  testWidgets('session editor', (tester) async {
+    final demo = DemoBackend(instant: true, at: _fixedNow);
+    final sessions = await demo.loadSessions();
+    await shoot(
+      tester,
+      'session-editor',
+      SessionEditorScreen(session: sessions.first),
+      backend: demo,
+    );
+  });
+
+  testWidgets('profile', (tester) async {
+    final demo = DemoBackend(instant: true, at: _fixedNow);
+    final session = SessionController(demo);
+    await session.restore();
+    await shoot(
+      tester,
+      'profile',
+      ProfileScreen(controller: ProfileController(session), session: session, demo: true),
+      backend: demo,
+    );
+  });
+
+  testWidgets('sign in, English', (tester) async {
+    final demo = DemoBackend(instant: true, at: _fixedNow);
+    final session = SessionController(demo);
+    await session.restore();
+    await shoot(
+      tester,
+      'sign-in-en',
+      SignInScreen(session: session),
+      locale: const Locale('en'),
+      backend: demo,
+    );
+  });
+}

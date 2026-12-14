@@ -38,6 +38,11 @@ flutter analyze    # صفر ملاحظات، بقواعد lints مشددة
 | `app/android/app/src/main/res/` | أيقونات الأندرويد بكل المقاسات + `ic_launcher.xml` للـ adaptive icon |
 | `app/test/goldens/` | صورة كل شاشة من شجرة الـ widgets الحقيقية |
 | `app/tool/make_icons.py` | يولّد كل مقاسات الأيقونة من رسمتك |
+| `coach/` | تطبيق المدرب: مشروع Flutter مستقل جنب `app/`، ليه `pubspec.yaml` و`l10n.yaml` بتوعه |
+| `coach/lib/` | نفس تقسيمة `app/lib/`: `core/` و`features/<الميزة>/{domain,data,presentation}` |
+| `coach/test/goldens/` | صورة كل شاشة عند المدرب من شجرة الـ widgets الحقيقية |
+| `coach/env.json` | مش في الريبو: بيتعمل من `coach/env.example.json` زي `app/env.json` |
+| `admin/` | لوحة التحكم: Vite + React، مشروع تالت مستقل |
 | `supabase/` | ملفات SQL بالترتيب |
 
 ## قاعدة البيانات: بالترتيب

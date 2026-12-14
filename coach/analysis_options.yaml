@@ -1,0 +1,26 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    # `package:flutter/material.dart` and `Supabase.initialize(anonKey:)` are
+    # marked deprecated on the newest SDKs, but they are the imports and the
+    # argument that also build on the older Flutter releases this project has to
+    # support. Silencing the deprecation keeps the code portable; nothing here
+    # is removed from the SDK.
+    deprecated_member_use: ignore
+    unused_import: error
+    unused_local_variable: error
+  exclude:
+    - "lib/l10n/generated/**"
+    - build/**
+    - android/**
+    - web/**
+
+linter:
+  rules:
+    prefer_const_constructors: true
+    prefer_const_declarations: true
+    prefer_final_locals: true
+    avoid_print: true
+    directives_ordering: true
+    unawaited_futures: true

@@ -1,0 +1,61 @@
+import 'client_answers.dart';
+
+/// One client on the coach's list.
+///
+/// A client is here because he holds an active subscription to this coach,
+/// which is also the rule that lets the coach read his profile at all.
+class CoachClient {
+  const CoachClient({
+    required this.id,
+    this.fullName,
+    this.avatarUrl,
+    this.planName,
+    this.programTitle,
+    this.programWeek,
+    this.programWeeks,
+    this.sessionsThisWeek = 0,
+    this.lastTrainedOn,
+    this.joinedOn,
+    this.answers,
+    this.unreadMessages = 0,
+    this.lastMessage,
+    this.lastMessageAt,
+    this.nextSessionOn,
+    this.nextSessionTitle,
+    this.phone,
+  });
+
+  final String id;
+  final String? fullName;
+  final String? avatarUrl;
+  final String? phone;
+
+  /// The plan he subscribed to, e.g. "Pro".
+  final String? planName;
+
+  final String? programTitle;
+  final int? programWeek;
+  final int? programWeeks;
+
+  final int sessionsThisWeek;
+  final DateTime? lastTrainedOn;
+  final DateTime? joinedOn;
+
+  final ClientAnswers? answers;
+
+  final int unreadMessages;
+  final String? lastMessage;
+  final DateTime? lastMessageAt;
+
+  final DateTime? nextSessionOn;
+  final String? nextSessionTitle;
+
+  bool get hasProgram => programTitle != null;
+  bool get hasAnswers => answers != null;
+
+  String get name {
+    final value = fullName?.trim();
+    if (value == null || value.isEmpty) return '';
+    return value;
+  }
+}

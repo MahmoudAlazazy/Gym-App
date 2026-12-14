@@ -1,0 +1,58 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/ui/theme/app_colors.dart';
+import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/primary_button.dart';
+import '../../../../core/ui/widgets/script_text.dart';
+import '../../../../l10n/generated/app_localizations.dart';
+import '../session_controller.dart';
+
+/// Shown when the account signed in fine but is not a coach account. The app
+/// says so and offers the way back; it never opens a coach's screens for him.
+class NotACoachScreen extends StatelessWidget {
+  const NotACoachScreen({super.key, required this.session});
+
+  final SessionController session;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 76,
+                height: 76,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF170A0B),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.badge_outlined, size: 32, color: AppColors.red),
+              ),
+              const SizedBox(height: 22),
+              ScriptText(l.notCoachTitle,
+                  textAlign: TextAlign.center,
+                  style: AppTypography.title.copyWith(fontSize: 19)),
+              const SizedBox(height: 10),
+              ScriptText(l.notCoachBody,
+                  textAlign: TextAlign.center,
+                  style: AppTypography.subtitle
+                      .copyWith(fontSize: 13, height: 1.55, color: AppColors.textDim)),
+              const SizedBox(height: 26),
+              PrimaryButton(
+                label: l.backToSignIn,
+                expanded: false,
+                onPressed: () => session.signOut(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

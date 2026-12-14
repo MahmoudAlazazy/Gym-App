@@ -40,3 +40,9 @@ STATUS.md
 
 # OS noise
 .DS_Store
+
+# The coach app reads the same two values from its own env.json.
+coach/env.json
+coach/build/
+coach/.dart_tool/
+coach/test/failures/
