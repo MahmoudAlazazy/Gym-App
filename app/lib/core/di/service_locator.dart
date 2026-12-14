@@ -18,6 +18,7 @@ import '../../features/chat/data/datasources/chat_remote_data_source.dart';
 import '../../features/chat/data/repositories/chat_repository_impl.dart';
 import '../../features/chat/domain/repositories/chat_repository.dart';
 import '../../features/chat/domain/usecases/chat_usecases.dart';
+import '../../features/coaches/data/datasources/api_coach_data_source.dart';
 import '../../features/coaches/data/datasources/coach_remote_data_source.dart';
 import '../../features/coaches/data/repositories/coach_directory_repository_impl.dart';
 import '../../features/coaches/domain/repositories/coach_directory_repository.dart';
@@ -123,7 +124,9 @@ abstract final class ServiceLocator {
     _exerciseRepository = ExerciseRepositoryImpl(exerciseRemote);
     _workoutRepository = WorkoutRepositoryImpl(workoutRemote);
     _sessionRepository = SessionRepositoryImpl(workoutRemote);
-    _coachDirectoryRepository = CoachDirectoryRepositoryImpl(CoachRemoteDataSource(client));
+    _coachDirectoryRepository = CoachDirectoryRepositoryImpl(
+      ApiConfig.isConfigured ? ApiCoachDataSource(apiClient) : CoachRemoteDataSource(client),
+    );
     _authRepository = AuthRepositoryImpl(
       ApiConfig.isConfigured
           ? AuthApiDataSource(apiClient, tokenStore)
