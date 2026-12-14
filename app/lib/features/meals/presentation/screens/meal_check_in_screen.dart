@@ -248,15 +248,30 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
                 ),
               ),
               const SizedBox(height: 12),
+                    // Room for the button and its margin, so the last field can
+                    // scroll clear of it instead of ending under it.
+                    const SizedBox(height: 84),
                   ],
                 ),
               ),
             ),
-            if (!_live)
-              const Padding(
-                padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
-                child: DemoBadge(),
+            // The badge and the button sit on their own surface with a hairline
+            // above them, so the scrolling area ends on a boundary and the
+            // badge never reads as sitting on top of the notes field.
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.only(top: 10),
+              decoration: const BoxDecoration(
+                color: AppColors.background,
+                border: Border(top: BorderSide(color: AppColors.hairline)),
               ),
+              child: Column(
+                children: [
+                  if (!_live)
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+                      child: DemoBadge(),
+                    ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
               child: SizedBox(
@@ -286,6 +301,9 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
                 ),
               ),
             ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -307,8 +325,11 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
 
   Widget _photoCard(AppLocalizations t) {
     final bytes = widget.photoBytes;
+    // A short phone gets a shorter card, so the fields below it still fit on
+    // screen instead of ending under the send button.
+    final short = MediaQuery.of(context).size.height < 780;
     return Container(
-      height: 232,
+      height: short ? 148 : 232,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -329,9 +350,13 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Icon(Icons.restaurant_outlined, size: 30, color: AppColors.textDim),
-                    const SizedBox(height: 8),
-                    Text(t.addPhotoPrompt,
-                        style: AppTypography.subtitle.copyWith(fontSize: 13)),
+                    // On a short card the prompt would collide with the photo
+                    // pill, so the icon and the pill carry it alone.
+                    if (!short) ...[
+                      const SizedBox(height: 8),
+                      Text(t.addPhotoPrompt,
+                          style: AppTypography.subtitle.copyWith(fontSize: 13)),
+                    ],
                   ],
                 ),
               ),
