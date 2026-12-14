@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { fetchIdentity, signOut as signOutRequest, type Identity } from '../data/auth';
-import { hasApiConfig, storedToken } from '../lib/api';
+import { cachedIdentity, fetchIdentity, signOut as signOutRequest, type Identity } from '../data/auth';
+import { hasApiConfig, storedToken, UNAUTHORIZED_EVENT } from '../lib/api';
 
 type Status = 'loading' | 'signedOut' | 'signedIn';
 
@@ -35,6 +35,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (active) setStatus('signedOut');
         return;
       }
+      // The account we last saw is only a name to show while the API is asked
+      // whether that session is still real. The status stays 'loading' until it
+      // answers, so a dead token never reaches a screen that would call the API.
+      const cached = cachedIdentity();
+      if (cached && active) setIdentity(cached);
       try {
         const found = await fetchIdentity();
         if (!active) return;
@@ -48,8 +53,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     void boot();
+    // A refused token anywhere in the console ends the session here, and the
+    // guards take him to sign-in instead of leaving an error card on screen.
+    const onUnauthorized = () => {
+      setIdentity(null);
+      setStatus('signedOut');
+    };
+    window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
     return () => {
       active = false;
+      window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
     };
   }, []);
 
