@@ -1,0 +1,1 @@
+var e={EGP:`EGP`,USD:`$`,EUR:`€`,GBP:`£`,SAR:`SAR`,AED:`AED`};function t(t,n){if(t===null)return`—`;let r=n?e[n]??n:``,i=new Intl.NumberFormat(`en-GB`,{maximumFractionDigits:2}).format(t/100);return r?`${i} ${r}`:i}function n(e){let t=new Date(`${e.slice(0,10)}T00:00:00`);return new Intl.DateTimeFormat(`ar-EG-u-nu-latn`,{month:`long`,year:`numeric`}).format(t)}export{n,t};
