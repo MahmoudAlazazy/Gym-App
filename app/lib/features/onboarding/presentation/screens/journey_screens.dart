@@ -6,12 +6,9 @@ import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/photo_backdrop.dart';
 import '../widgets/questionnaire_scaffold.dart';
 
-/// "Registration Successful" — his photo, cropped from his own reference. Only
-/// the photo's clean upper band survives the crop, so it is used as a
-/// top-anchored backdrop fading to black rather than stretched.
-///
-/// The copy is Arabic like the rest of the flow: the English line his reference
-/// carried was the one place two languages sat on one card.
+/// "Registration Successful" — his copy and his photo, cropped from his own
+/// reference. Only the photo's clean upper band survives the crop, so it is
+/// used as a top-anchored backdrop fading to black rather than stretched.
 class RegistrationSuccessScreen extends StatelessWidget {
   const RegistrationSuccessScreen({super.key});
 
@@ -21,27 +18,25 @@ class RegistrationSuccessScreen extends StatelessWidget {
       backdrop: 'assets/images/bg_success.jpg',
       icon: Icons.check_rounded,
       title: AppLocalizations.of(context).registrationSuccessful,
-      body: AppLocalizations.of(context).registrationSuccessBody,
-      actionLabel: AppLocalizations.of(context).registrationSuccessAction,
+      body: "Let's personalize your experience",
+      actionLabel: 'Start Your Journey',
       fadeFrom: 0.34,
     );
   }
 }
 
-/// "Let's Start Your Fitness Journey" — his photo from his reference, in the
-/// Arabic voice the rest of the flow speaks.
+/// "Let's Start Your Fitness Journey" — his copy and photo from his reference.
 class JourneyIntroScreen extends StatelessWidget {
   const JourneyIntroScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return _Interstitial(
+    return const _Interstitial(
       backdrop: 'assets/images/bg_intro.jpg',
       icon: Icons.bolt,
-      title: l.journeyIntroTitle,
-      body: l.journeyIntroBody,
-      actionLabel: l.startWord,
+      title: "Let's Start\nYour Fitness Journey",
+      body: 'Answer a few questions to get\nyour personalized plan',
+      actionLabel: 'Get Started',
       fadeFrom: 0.46,
       showDots: true,
     );

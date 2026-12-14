@@ -277,18 +277,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registrationSuccessful => 'Registration Successful!';
 
   @override
-  String get registrationSuccessBody => 'We are building your plan from your answers now.';
-
-  @override
-  String get registrationSuccessAction => 'Enter the app';
-
-  @override
-  String get journeyIntroTitle => 'Let\'s Start\nYour Fitness Journey';
-
-  @override
-  String get journeyIntroBody => 'A few short questions and we build a plan that fits you.';
-
-  @override
   String get underReview => 'Your application is under review. You can use the app now, but you cannot take clients until it is approved.';
 
   @override
