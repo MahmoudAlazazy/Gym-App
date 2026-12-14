@@ -416,9 +416,11 @@ route({
   path: '/api/auth/forgot-password',
   tag: 'Auth',
   summary: 'Email a password reset code and link',
-  description: 'Always answers 200 so nobody can probe which addresses exist.',
+  description:
+    'Answers 200 for an address with no account, so nobody can probe which addresses exist. Answers 502 only when the address exists and the mail really failed.',
   auth: 'public',
   body: forgotBody,
+  responses: { '502': 'The address exists but the reset email could not be sent' },
   handler: async ({ body, req }: Ctx) => {
     rateLimit(`forgot:${body.email}`, 3, 15 * 60_000);
     rateLimit(`forgot-ip:${clientIp(req)}`, 10, 15 * 60_000);
@@ -436,7 +438,19 @@ route({
         link: resetLink(token),
         minutes: env.passwordResetTtlMinutes,
       });
-      await sendMail({ to: user.email, ...mail });
+      const delivery = await sendMail({ to: user.email, ...mail });
+      // The address exists and the mail really did not leave. Saying "on the way"
+      // here would leave a real person waiting for a code that is not coming, so
+      // this is the one case that answers with an error. An address with no
+      // account never reaches this line and keeps the generic 200, so the
+      // endpoint still does not say whether an address has an account.
+      if (!delivery.delivered) {
+        throw new ApiError(
+          502,
+          'email_delivery_failed',
+          'The reset email could not be sent right now. Try again in a few minutes.',
+        );
+      }
     }
     return {
       status: 'reset_email_sent',
