@@ -381,7 +381,7 @@ route({
     // with their assignment status. The app no longer has to work the week out
     // from a sent_at it cannot see.
     const assignment = await one<any>(
-      `select program_id, sent_at, created_at from api.workout_assignments
+      `select program_id, created_at from api.workout_assignments
         where client_id = $1 and program_id is not null order by created_at desc limit 1`,
       [user!.id],
     );
@@ -404,7 +404,7 @@ route({
     if (!program) return { program: null, week_index: null, days: [] };
 
     const weeks = Number(program.weeks ?? 4) || 4;
-    const sentAtRaw = assignment ? assignment.sent_at ?? assignment.created_at : program.created_at ?? null;
+    const sentAtRaw = assignment ? assignment.created_at : program.created_at ?? null;
     const sentAt = sentAtRaw ? new Date(sentAtRaw).getTime() : Number.NaN;
     const elapsedDays = Number.isFinite(sentAt) ? Math.floor((Date.now() - sentAt) / 86_400_000) : 0;
     const weekIndex = Math.min(weeks, Math.max(1, Math.floor(elapsedDays / 7) + 1));
