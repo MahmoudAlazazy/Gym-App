@@ -39,6 +39,7 @@ export interface CoachDetail {
     clientsCount: number;
     isListed: boolean;
     appliedAt: string | null;
+    accountStatus: 'active' | 'suspended';
   };
   plans: CoachPlan[];
   clients: CoachClient[];
@@ -65,6 +66,7 @@ interface ApiCoachDetail {
     clients_count: number;
     is_listed: boolean;
     applied_at: string | null;
+    account_status: 'active' | 'suspended';
   };
   plans: { id: string; name: string; price_cents: number; currency: string; interval_months: number; is_active: boolean }[];
   clients: {
@@ -109,6 +111,7 @@ export async function coachDetail(coachId: string): Promise<CoachDetail | null> 
       clientsCount: data.coach.clients_count ?? 0,
       isListed: data.coach.is_listed,
       appliedAt: data.coach.applied_at,
+      accountStatus: data.coach.account_status,
     },
     plans: data.plans.map((plan) => ({
       id: plan.id,
