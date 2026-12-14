@@ -69,3 +69,33 @@ src/routes/*.ts   auth, google, catalogue, uploads, client, coach, admin
 migrations/       schema (idempotent, runs on boot)
 seeds/            exercise catalogue data
 ```
+
+## Production environment variables
+
+The service only sends real email when these are set (Render dashboard, or `PUT /v1/services/<id>/env-vars` on the Render API):
+
+| Key | Example | Notes |
+| --- | --- | --- |
+| `NODE_ENV` | `production` | |
+| `PUBLIC_BASE_URL` | `https://fitclub-api-9nnt.onrender.com` | used in email links; `RENDER_EXTERNAL_URL` wins when present |
+| `DATABASE_URL` | `postgresql://...` | Supabase pooler, `?sslmode=require` |
+| `JWT_SECRET` | 64 hex chars | |
+| `ADMIN_EMAIL` | owner address | seeded admin |
+| `ADMIN_PASSWORD` | strong password | change after first login |
+| `SMTP_HOST` | `smtp.gmail.com` | |
+| `SMTP_PORT` | `587` | |
+| `SMTP_SECURE` | `false` | STARTTLS on 587 |
+| `SMTP_USER` | mailbox address | |
+| `SMTP_PASS` | Gmail app password | 16 characters, no spaces |
+| `MAIL_FROM` | `FIT CLUB <mailbox>` | From header |
+
+`GET /api/health` reports `"email_transport": "smtp"` once SMTP is configured, and `"log"` while mail is only written to the log.
+
+## Launch-phase switch: `REQUIRE_EMAIL_VERIFICATION`
+
+`REQUIRE_EMAIL_VERIFICATION=false` is set on the live service while no mail sender is verified. It changes one thing:
+
+- **false (current live setting).** `POST /api/auth/register` creates the account immediately and returns the token pair, so the app goes straight in. The address is stored with `email_verified_at = null`, so it is honestly recorded as unconfirmed, and `POST /api/auth/login` accepts it.
+- **true.** The original flow runs unchanged: a pending registration, an emailed six-digit code and link, and the account is created only when the code is used.
+
+Everything for the second mode is still in place - the code path, the verify and resend endpoints, the app's code screen and its tests - so switching back is one environment variable and one redeploy. Accounts created during this phase carry unconfirmed addresses; turning verification on means those people are asked to confirm before their next sign-in.

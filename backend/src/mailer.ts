@@ -1,7 +1,7 @@
 import nodemailer, { Transporter } from 'nodemailer';
 import { env } from './env';
 
-type Mode = 'smtp' | 'ethereal' | 'log';
+type Mode = 'smtp' | 'brevo' | 'mailjet' | 'elasticemail' | 'ethereal' | 'log';
 let transporter: Transporter | null = null;
 let mode: Mode = 'log';
 
@@ -19,6 +19,30 @@ export function fromAddress(): string {
 }
 
 export async function initMailer(): Promise<void> {
+  // Free hosts (Render included) block outbound SMTP ports 25, 465 and 587, so an HTTPS
+  // provider is the only transport that works there. A provider wins over SMTP when both
+  // are configured; MAIL_PROVIDER forces one when several keys are present.
+  const allows = (name: string) => env.mailProvider === '' || env.mailProvider === name;
+  if (allows('elasticemail') && env.elasticEmailApiKey) {
+    mode = 'elasticemail';
+    console.log('[mail] using the Elastic Email HTTPS API (no SMTP ports involved)');
+    return;
+  }
+  if (allows('mailjet') && env.mailjetApiKey && env.mailjetApiSecret) {
+    mode = 'mailjet';
+    console.log('[mail] using the Mailjet HTTPS API (no SMTP ports involved)');
+    return;
+  }
+  if (allows('brevo') && env.brevoApiKey) {
+    mode = 'brevo';
+    console.log('[mail] using the Brevo HTTPS API (no SMTP ports involved)');
+    return;
+  }
+  if (env.mailProvider === 'log') {
+    mode = 'log';
+    console.warn('[mail] MAIL_PROVIDER=log: emails are logged, not sent');
+    return;
+  }
   if (env.smtpTransport === 'ethereal') {
     const acc = await nodemailer.createTestAccount();
     transporter = nodemailer.createTransport({
@@ -38,9 +62,9 @@ export async function initMailer(): Promise<void> {
       secure: env.smtpSecure,
       requireTLS: !env.smtpSecure && env.smtpPort === 587,
       auth: env.smtpUser ? { user: env.smtpUser, pass: env.smtpPass } : undefined,
-      connectionTimeout: 20_000,
-      greetingTimeout: 20_000,
-      socketTimeout: 30_000,
+      connectionTimeout: 8_000,
+      greetingTimeout: 8_000,
+      socketTimeout: 15_000,
     });
     mode = 'smtp';
     try {
@@ -63,7 +87,138 @@ export interface SendResult {
   error?: string;
 }
 
+async function sendViaBrevo(opts: { to: string; subject: string; text: string; html: string }): Promise<SendResult> {
+  const from = fromAddress();
+  const match = from.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
+  const sender = match ? { name: match[1] || env.appName, email: match[2] } : { name: env.appName, email: from };
+  try {
+    const res = await fetch(env.brevoApiUrl, {
+      method: 'POST',
+      headers: {
+        'api-key': env.brevoApiKey,
+        'content-type': 'application/json',
+        accept: 'application/json',
+      },
+      body: JSON.stringify({
+        sender,
+        to: [{ email: opts.to }],
+        subject: opts.subject,
+        htmlContent: opts.html,
+        textContent: opts.text,
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    const body: any = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const message = body?.message || `HTTP ${res.status}`;
+      console.error('[mail] brevo rejected the message:', message);
+      return { delivered: false, transport: 'brevo', error: message };
+    }
+    return { delivered: true, transport: 'brevo', message_id: body?.messageId };
+  } catch (err: any) {
+    const message = err?.message || String(err);
+    console.error('[mail] brevo send failed:', message);
+    return { delivered: false, transport: 'brevo', error: message };
+  }
+}
+
+async function sendViaMailjet(opts: { to: string; subject: string; text: string; html: string }): Promise<SendResult> {
+  const from = fromAddress();
+  const match = from.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
+  const sender = match
+    ? { Email: match[2], Name: match[1] || env.appName }
+    : { Email: from, Name: env.appName };
+  const auth = Buffer.from(`${env.mailjetApiKey}:${env.mailjetApiSecret}`).toString('base64');
+  try {
+    const res = await fetch(env.mailjetApiUrl, {
+      method: 'POST',
+      headers: {
+        authorization: `Basic ${auth}`,
+        'content-type': 'application/json',
+        accept: 'application/json',
+      },
+      body: JSON.stringify({
+        Messages: [
+          {
+            From: sender,
+            To: [{ Email: opts.to }],
+            Subject: opts.subject,
+            TextPart: opts.text,
+            HTMLPart: opts.html,
+          },
+        ],
+        SandboxMode: false,
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    const body: any = await res.json().catch(() => ({}));
+    const first = body?.Messages?.[0];
+    if (!res.ok || (first && first.Status === 'error')) {
+      const message =
+        first?.Errors?.map((e: any) => e.ErrorMessage).join('; ') ||
+        body?.ErrorMessage ||
+        `HTTP ${res.status}`;
+      console.error('[mail] mailjet rejected the message:', message);
+      return { delivered: false, transport: 'mailjet', error: message };
+    }
+    return {
+      delivered: true,
+      transport: 'mailjet',
+      message_id: first?.To?.[0]?.MessageID || undefined,
+    };
+  } catch (err: any) {
+    const message = err?.message || String(err);
+    console.error('[mail] mailjet send failed:', message);
+    return { delivered: false, transport: 'mailjet', error: message };
+  }
+}
+
+async function sendViaElasticEmail(opts: { to: string; subject: string; text: string; html: string }): Promise<SendResult> {
+  try {
+    const res = await fetch(env.elasticEmailApiUrl, {
+      method: 'POST',
+      headers: {
+        'X-API-KEY': env.elasticEmailApiKey,
+        'content-type': 'application/json',
+        accept: 'application/json',
+      },
+      body: JSON.stringify({
+        Recipients: [{ Email: opts.to }],
+        Content: {
+          From: fromAddress(),
+          Subject: opts.subject,
+          Body: [
+            { ContentType: 'HTML', Content: opts.html, Charset: 'utf-8' },
+            { ContentType: 'PlainText', Content: opts.text, Charset: 'utf-8' },
+          ],
+        },
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    const body: any = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const message = body?.Error || body?.error || `HTTP ${res.status}`;
+      console.error('[mail] elastic email rejected the message:', message);
+      return { delivered: false, transport: 'elasticemail', error: message };
+    }
+    return { delivered: true, transport: 'elasticemail', message_id: body?.MessageID || body?.TransactionID };
+  } catch (err: any) {
+    const message = err?.message || String(err);
+    console.error('[mail] elastic email send failed:', message);
+    return { delivered: false, transport: 'elasticemail', error: message };
+  }
+}
+
 export async function sendMail(opts: { to: string; subject: string; text: string; html: string }): Promise<SendResult> {
+  if (mode === 'elasticemail') {
+    return sendViaElasticEmail(opts);
+  }
+  if (mode === 'brevo') {
+    return sendViaBrevo(opts);
+  }
+  if (mode === 'mailjet') {
+    return sendViaMailjet(opts);
+  }
   if (!transporter) {
     console.log(`[mail] (not configured) to=${opts.to} subject=${opts.subject}\n${opts.text}`);
     return { delivered: false, transport: 'log' };

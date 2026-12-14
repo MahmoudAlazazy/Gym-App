@@ -7,6 +7,23 @@ the screen has to call it differently, or the behaviour changes), **missing**.
 
 Totals: **73 operations · 69 covered · 4 need an app change · 0 missing.**
 
+### Payload changes made while wiring the app (December 14)
+
+Two endpoints were reshaped for the screen that reads them, so the app maps one
+answer instead of six queries:
+
+- `GET /api/v1/client/home` now also returns `client` (full name, avatar, body
+  weight), `coach_card` (id, name, headline, avatar), `week`
+  (completed_days, streak_days, target_days), today's workout with its workout
+  id, level and exercise count, and `logged_sets` for the week. The active-energy
+  estimate stays in the app: the sets travel so the app keeps computing it.
+- `GET /api/v1/client/program` now returns the programme the client was sent,
+  the week index for today, the coach's name, and that week's days with their
+  assignment status and exercise count. `workout_assignments.program_id` was
+  missing from the `api` schema and is added in `008_assignment_program.sql`;
+  when an assignment carries no link the endpoint falls back to the client's
+  active programme.
+
 ---
 
 ## 1. Client app (`app/`)
