@@ -3442,6 +3442,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go to Login'**
   String get goToLogin;
+
+  /// No description provided for @verifyEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email'**
+  String get verifyEmailTitle;
+
+  /// No description provided for @verifyEmailBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a six-digit code to your email address. Enter it here to finish creating your account.'**
+  String get verifyEmailBody;
+
+  /// No description provided for @codeWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Six-digit code'**
+  String get codeWord;
+
+  /// No description provided for @verifyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get verifyAction;
+
+  /// No description provided for @resendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get resendCode;
+
+  /// No description provided for @codeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'A new code is on its way.'**
+  String get codeSent;
+
+  /// No description provided for @codeRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is wrong or has expired.'**
+  String get codeRejected;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

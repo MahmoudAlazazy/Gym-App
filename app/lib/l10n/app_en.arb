@@ -867,5 +867,12 @@
     }
   },
   "workoutSaveFailed": "We could not save this workout. Try again.",
-  "goToLogin": "Go to Login"
+  "goToLogin": "Go to Login",
+  "verifyEmailTitle": "Confirm your email",
+  "verifyEmailBody": "We sent a six-digit code to your email address. Enter it here to finish creating your account.",
+  "codeWord": "Six-digit code",
+  "verifyAction": "Verify",
+  "resendCode": "Send a new code",
+  "codeSent": "A new code is on its way.",
+  "codeRejected": "That code is wrong or has expired."
 }

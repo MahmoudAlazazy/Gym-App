@@ -1830,4 +1830,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get goToLogin => 'روح لتسجيل الدخول';
+
+  @override
+  String get verifyEmailTitle => 'أكّد بريدك';
+
+  @override
+  String get verifyEmailBody => 'بعتنالك كود من ٦ أرقام على بريدك. اكتبه هنا لإكمال إنشاء الحساب.';
+
+  @override
+  String get codeWord => 'الكود المكوّن من ٦ أرقام';
+
+  @override
+  String get verifyAction => 'تأكيد';
+
+  @override
+  String get resendCode => 'ابعت كود جديد';
+
+  @override
+  String get codeSent => 'كود جديد في الطريق.';
+
+  @override
+  String get codeRejected => 'الكود غلط أو انتهت صلاحيته.';
 }

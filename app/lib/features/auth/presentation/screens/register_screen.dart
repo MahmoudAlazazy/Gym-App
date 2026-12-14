@@ -7,6 +7,7 @@ import '../../../../core/ui/theme/app_typography.dart';
 import '../../../onboarding/presentation/widgets/questionnaire_scaffold.dart';
 import '../../domain/entities/account_type.dart';
 import '../auth_controller.dart';
+import 'verify_email_screen.dart';
 
 /// "Create Your Account" - the client's own reference, step 1 of his five.
 ///
@@ -108,7 +109,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
     setState(() => _sending = false);
 
     if (controller.needsConfirmation) {
+      // The account does not exist yet: the server emailed a code and the
+      // person has to type it on the next screen.
       setState(() => _notice = t.confirmYourEmail);
+      if (!mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => VerifyEmailScreen(
+            controller: controller,
+            onVerified: widget.onSignedUp,
+          ),
+        ),
+      );
       return;
     }
     if (!ok || controller.user == null) {

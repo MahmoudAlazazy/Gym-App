@@ -1803,4 +1803,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goToLogin => 'Go to Login';
+
+  @override
+  String get verifyEmailTitle => 'Confirm your email';
+
+  @override
+  String get verifyEmailBody => 'We sent a six-digit code to your email address. Enter it here to finish creating your account.';
+
+  @override
+  String get codeWord => 'Six-digit code';
+
+  @override
+  String get verifyAction => 'Verify';
+
+  @override
+  String get resendCode => 'Send a new code';
+
+  @override
+  String get codeSent => 'A new code is on its way.';
+
+  @override
+  String get codeRejected => 'That code is wrong or has expired.';
 }
