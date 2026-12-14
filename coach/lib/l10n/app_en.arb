@@ -574,5 +574,18 @@
   "countryMorocco": "Morocco",
   "countryTunisia": "Tunisia",
   "countryAlgeria": "Algeria",
-  "countryOther": "Other"
+  "countryOther": "Other",
+  "forgotPassword": "Forgot your password?",
+  "forgotTitle": "Reset your password",
+  "forgotBody": "Enter the email on your coach account and we will send a six-digit code.",
+  "sendCode": "Send the code",
+  "resetTitle": "Choose a new password",
+  "resetCodeLabel": "Six-digit code",
+  "newPasswordLabel": "New password",
+  "resetAction": "Save and sign in",
+  "resetDone": "Password updated. Opening your account.",
+  "resetCodeRejected": "That code is wrong or has expired.",
+  "resetEmailFailed": "We could not send the code. Try again.",
+  "resetPasswordTooShort": "The password needs at least 6 characters.",
+  "resetEnterEmail": "Enter a valid email address."
 }

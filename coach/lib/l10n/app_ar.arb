@@ -574,5 +574,18 @@
   "countryMorocco": "المغرب",
   "countryTunisia": "تونس",
   "countryAlgeria": "الجزائر",
-  "countryOther": "دولة تانية"
+  "countryOther": "دولة تانية",
+  "forgotPassword": "نسيت كلمة السر؟",
+  "forgotTitle": "استعادة كلمة السر",
+  "forgotBody": "اكتب البريد الإلكتروني المسجل عندنا وهنبعتلك كود من ٦ أرقام.",
+  "sendCode": "ابعت الكود",
+  "resetTitle": "اختر كلمة سر جديدة",
+  "resetCodeLabel": "الكود المكوّن من ٦ أرقام",
+  "newPasswordLabel": "كلمة السر الجديدة",
+  "resetAction": "احفظ وادخل",
+  "resetDone": "تم تحديث كلمة السر. بنفتح حسابك.",
+  "resetCodeRejected": "الكود غلط أو انتهت صلاحيته.",
+  "resetEmailFailed": "معرفناش نبعت الكود. جرّب تاني.",
+  "resetPasswordTooShort": "كلمة السر لازم ٦ حروف على الأقل.",
+  "resetEnterEmail": "اكتب بريد إلكتروني صحيح."
 }

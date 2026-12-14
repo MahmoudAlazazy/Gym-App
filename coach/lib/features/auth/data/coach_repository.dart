@@ -17,6 +17,16 @@ abstract class CoachRepository {
 
   Future<void> signOut();
 
+  /// Emails a six-digit recovery code to a coach address.
+  Future<void> forgotPassword(String email);
+
+  /// Sets a new password from that code. The caller loads the session after it.
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  });
+
   Future<CoachProfile> saveProfile({
     String? fullName,
     String? phone,
@@ -59,6 +69,24 @@ class SupabaseCoachRepository implements CoachRepository {
       throw StateError('no profile row for this account');
     }
     return profile;
+  }
+
+  @override
+  Future<void> forgotPassword(String email) =>
+      _db.auth.resetPasswordForEmail(email.trim());
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    await _db.auth.verifyOTP(
+      type: OtpType.recovery,
+      email: email.trim(),
+      token: code.trim(),
+    );
+    await _db.auth.updateUser(UserAttributes(password: newPassword));
   }
 
   @override

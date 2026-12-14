@@ -107,20 +107,41 @@ class _SignInScreenState extends State<SignInScreen> {
               ),
             ],
           ),
-          TextButton(
-            onPressed: _busy
-                ? null
-                : () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => ResetPasswordScreen(
-                          controller: widget.controller,
-                          initialEmail: _email.text.trim(),
-                          onSignedIn: widget.onSignedIn,
+          const SizedBox(height: 2),
+          // The way back in sits below the register line, quieter than both
+          // actions above it: same scale as the secondary line, no red, and a
+          // 44pt tap target so it is easy to hit without looking like the
+          // thing to press first.
+          SizedBox(
+            height: 44,
+            child: TextButton(
+              style: TextButton.styleFrom(
+                minimumSize: const Size(0, 44),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                tapTargetSize: MaterialTapTargetSize.padded,
+                foregroundColor: AppColors.textSecondary,
+              ),
+              onPressed: _busy
+                  ? null
+                  : () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => ResetPasswordScreen(
+                            controller: widget.controller,
+                            initialEmail: _email.text.trim(),
+                            onSignedIn: widget.onSignedIn,
+                          ),
                         ),
                       ),
-                    ),
-            child: Text(t.forgotPassword,
-                style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.textSecondary)),
+              child: Text(
+                t.forgotPassword,
+                style: AppTypography.subtitle.copyWith(
+                  fontSize: 12.5,
+                  color: AppColors.textSecondary,
+                  decoration: TextDecoration.underline,
+                  decorationColor: AppColors.textSecondary,
+                ),
+              ),
+            ),
           ),
         ],
       ),

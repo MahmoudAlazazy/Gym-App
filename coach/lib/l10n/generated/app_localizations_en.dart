@@ -1,5 +1,5 @@
-// ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -45,8 +45,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signingIn => 'Signing in…';
 
   @override
-  String get signInFailed =>
-      'Sign-in failed. Check the email and the password.';
+  String get signInFailed => 'Sign-in failed. Check the email and the password.';
 
   @override
   String get signOut => 'Sign out';
@@ -55,8 +54,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notCoachTitle => 'This is not a coach account';
 
   @override
-  String get notCoachBody =>
-      'The coach app opens for a coach account only. Sign in with the account you coach with.';
+  String get notCoachBody => 'The coach app opens for a coach account only. Sign in with the account you coach with.';
 
   @override
   String get backToSignIn => 'Back to sign-in';
@@ -65,8 +63,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get demoBadge => 'DEMO';
 
   @override
-  String get demoNote =>
-      'No backend is connected: these are sample rows and nothing is saved.';
+  String get demoNote => 'No backend is connected: these are sample rows and nothing is saved.';
 
   @override
   String get loadErrorTitle => 'Couldn\'t load';
@@ -155,8 +152,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientsSearch => 'Search a client';
 
   @override
-  String get clientsEmpty =>
-      'No client has an active subscription yet. This fills in when someone subscribes to you.';
+  String get clientsEmpty => 'No client has an active subscription yet. This fills in when someone subscribes to you.';
 
   @override
   String get noSearchResults => 'Nothing matches that.';
@@ -209,8 +205,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openChat => 'Open chat';
 
   @override
-  String get noAnswersYet =>
-      'He has not filled the questionnaire yet, so there is nothing to build a plan from.';
+  String get noAnswersYet => 'He has not filled the questionnaire yet, so there is nothing to build a plan from.';
 
   @override
   String get answersDraft => 'He has not finished the questionnaire yet.';
@@ -548,8 +543,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoFailed => 'Couldn\'t upload the photo.';
 
   @override
-  String get dataCredits =>
-      'Food data: USDA FoodData Central (CC0) and Open Food Facts (ODbL).';
+  String get dataCredits => 'Food data: USDA FoodData Central (CC0) and Open Food Facts (ODbL).';
 
   @override
   String kcalValue(String value) {
@@ -583,8 +577,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatEmptyThread => 'No messages yet. Say the first word.';
 
   @override
-  String get conversationsEmpty =>
-      'No conversations yet. A thread opens when a client subscribes to you.';
+  String get conversationsEmpty => 'No conversations yet. A thread opens when a client subscribes to you.';
 
   @override
   String chatNotLive(String time) {
@@ -756,8 +749,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryCardTitle => 'Programs and sessions';
 
   @override
-  String get libraryCardBody =>
-      'Every program and session you wrote, in one place.';
+  String get libraryCardBody => 'Every program and session you wrote, in one place.';
 
   @override
   String get demoBadgeNote => 'DEMO · not saved';
@@ -884,8 +876,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coachOnboardingOneB => 'IN ONE PLACE';
 
   @override
-  String get coachOnboardingOneBody =>
-      'Programs, sessions and answers,\nfor everyone you coach';
+  String get coachOnboardingOneBody => 'Programs, sessions and answers,\nfor everyone you coach';
 
   @override
   String get coachOnboardingTwoA => 'BUILD THE';
@@ -894,8 +885,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coachOnboardingTwoB => 'PROGRAM';
 
   @override
-  String get coachOnboardingTwoBody =>
-      'Sessions and meals, put together\nin a minute';
+  String get coachOnboardingTwoBody => 'Sessions and meals, put together\nin a minute';
 
   @override
   String get coachOnboardingThreeA => 'STAY IN';
@@ -904,8 +894,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coachOnboardingThreeB => 'THE WORK';
 
   @override
-  String get coachOnboardingThreeBody =>
-      'Their chat, their progress,\none screen';
+  String get coachOnboardingThreeBody => 'Their chat, their progress,\none screen';
 
   @override
   String get coachOnboardingFinish => 'GET STARTED';
@@ -920,16 +909,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pendingApproval => 'Your account is waiting for admin approval.';
 
   @override
-  String get pendingApprovalBody =>
-      'The coach app opens once the admin approves your account. Check again after that, or sign in again later.';
+  String get pendingApprovalBody => 'The coach app opens once the admin approves your account. Check again after that, or sign in again later.';
 
   @override
-  String get applicationRejectedTitle =>
-      'Your coach application was not approved.';
+  String get applicationRejectedTitle => 'Your coach application was not approved.';
 
   @override
-  String get applicationRejectedBody =>
-      'Sign in with another account, or contact the admin to ask what to fix.';
+  String get applicationRejectedBody => 'Sign in with another account, or contact the admin to ask what to fix.';
 
   @override
   String get checkAgain => 'Check again';
@@ -968,8 +954,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alreadyHaveAccount => 'Already have an account?';
 
   @override
-  String get becomeCoachBody =>
-      'Train clients on your own terms. Build the plans, set your price, and let the app handle the rest.';
+  String get becomeCoachBody => 'Train clients on your own terms. Build the plans, set your price, and let the app handle the rest.';
 
   @override
   String get bio => 'About you';
@@ -1089,8 +1074,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tellUsWhatYouCoach => 'What do you coach?';
 
   @override
-  String get underReview =>
-      'Your application is under review. You will get in once the admin approves it.';
+  String get underReview => 'Your application is under review. You will get in once the admin approves it.';
 
   @override
   String get uploadDocument => 'Upload the receipt photo';
@@ -1099,8 +1083,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uploadingDocument => 'Uploading...';
 
   @override
-  String get verificationBody =>
-      'Upload a picture of the transfer receipt for your subscription. The admin reviews it before your account is approved.';
+  String get verificationBody => 'Upload a picture of the transfer receipt for your subscription. The admin reviews it before your account is approved.';
 
   @override
   String get verificationTitle => 'Payment receipt';
@@ -1112,8 +1095,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createCoachAccount => 'Create your coach account';
 
   @override
-  String get createCoachAccountBody =>
-      'You will use this to sign in once the admin approves you.';
+  String get createCoachAccountBody => 'You will use this to sign in once the admin approves you.';
 
   @override
   String get confirmEmailThenSignIn => 'Confirm your email, then sign in.';
@@ -1183,4 +1165,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get countryOther => 'Other';
+
+  @override
+  String get forgotPassword => 'Forgot your password?';
+
+  @override
+  String get forgotTitle => 'Reset your password';
+
+  @override
+  String get forgotBody => 'Enter the email on your coach account and we will send a six-digit code.';
+
+  @override
+  String get sendCode => 'Send the code';
+
+  @override
+  String get resetTitle => 'Choose a new password';
+
+  @override
+  String get resetCodeLabel => 'Six-digit code';
+
+  @override
+  String get newPasswordLabel => 'New password';
+
+  @override
+  String get resetAction => 'Save and sign in';
+
+  @override
+  String get resetDone => 'Password updated. Opening your account.';
+
+  @override
+  String get resetCodeRejected => 'That code is wrong or has expired.';
+
+  @override
+  String get resetEmailFailed => 'We could not send the code. Try again.';
+
+  @override
+  String get resetPasswordTooShort => 'The password needs at least 6 characters.';
+
+  @override
+  String get resetEnterEmail => 'Enter a valid email address.';
 }

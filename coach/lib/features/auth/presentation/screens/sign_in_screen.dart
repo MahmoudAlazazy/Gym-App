@@ -11,6 +11,7 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../coach_onboarding/presentation/coach_application_flow.dart';
 import '../session_controller.dart';
+import 'coach_reset_password_screen.dart';
 
 /// The coach signs in here, with the account he coaches with.
 ///
@@ -202,6 +203,31 @@ class _SignInScreenState extends State<SignInScreen> {
                                 child: ScriptText(l.registerAsCoach,
                                     style: AppTypography.caption.copyWith(
                                         fontSize: 12.5, color: AppColors.red)),
+                              ),
+                              // The way back in: quieter than the button and the
+                              // register line, on the same scale as the note
+                              // above it, with a 44pt target of its own.
+                              SizedBox(
+                                height: 44,
+                                child: TextButton(
+                                  onPressed: widget.session.busy
+                                      ? null
+                                      : () => Navigator.of(context).push(
+                                            MaterialPageRoute<void>(
+                                              builder: (_) => CoachResetPasswordScreen(
+                                                session: widget.session,
+                                                initialEmail: _email.text.trim(),
+                                              ),
+                                            ),
+                                          ),
+                                  child: ScriptText(l.forgotPassword,
+                                      style: AppTypography.caption.copyWith(
+                                        fontSize: 12.5,
+                                        color: AppColors.textDim,
+                                        decoration: TextDecoration.underline,
+                                        decorationColor: AppColors.textDim,
+                                      )),
+                                ),
                               ),
                             ],
                           ),

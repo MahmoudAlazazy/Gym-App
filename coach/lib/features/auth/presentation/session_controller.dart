@@ -60,6 +60,44 @@ class SessionController extends ChangeNotifier {
     }
   }
 
+  String? _resetEmail;
+
+  /// Emails a recovery code. False means the mail never left, so the screen can
+  /// say so instead of leaving him waiting for a code that is not coming.
+  Future<bool> requestPasswordReset(String email) async {
+    _busy = true;
+    notifyListeners();
+    try {
+      await _repo.forgotPassword(email.trim());
+      _resetEmail = email.trim();
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      _busy = false;
+      notifyListeners();
+    }
+  }
+
+  /// Sets the new password and opens the session, so a reset ends signed in.
+  Future<bool> resetPassword({required String code, required String newPassword}) async {
+    final email = _resetEmail;
+    if (email == null) return false;
+    _busy = true;
+    notifyListeners();
+    try {
+      await _repo.resetPassword(email: email, code: code, newPassword: newPassword);
+      final profile = await _repo.loadSignedIn();
+      _apply(profile);
+      return _stage == SessionStage.ready;
+    } catch (_) {
+      return false;
+    } finally {
+      _busy = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> signOut() async {
     await _repo.signOut();
     _profile = null;
