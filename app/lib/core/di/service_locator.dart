@@ -29,9 +29,10 @@ import '../../features/credits/data/datasources/attribution_remote_data_source.d
 import '../../features/credits/data/repositories/attribution_repository_impl.dart';
 import '../../features/credits/domain/repositories/attribution_repository.dart';
 import '../../features/credits/domain/usecases/load_attributions.dart';
-import '../../features/form_check/data/datasources/form_check_remote_data_source.dart';
+import '../../features/form_check/data/datasources/form_check_supabase_gateway.dart';
 import '../../features/form_check/data/repositories/form_check_repository_impl.dart';
 import '../../features/form_check/domain/repositories/form_check_repository.dart';
+import '../../features/form_check/domain/usecases/form_check_usecases.dart';
 import '../../features/form_check/domain/usecases/send_form_check_clip.dart';
 import '../../features/home/data/datasources/home_remote_data_source.dart';
 import '../../features/home/data/repositories/home_repository_impl.dart';
@@ -124,7 +125,7 @@ abstract final class ServiceLocator {
     _progressRepository = ProgressRepositoryImpl(ProgressRemoteDataSource(client));
     _chatRepository = ChatRepositoryImpl(ChatRemoteDataSource(client));
     _formCheckRepository =
-        FormCheckRepositoryImpl(FormCheckRemoteDataSource(client));
+        FormCheckRepositoryImpl(FormCheckSupabaseGateway(client));
     _targetsRepository = TargetsRepositoryImpl(TargetsRemoteDataSource(client));
   }
 
@@ -243,6 +244,31 @@ abstract final class ServiceLocator {
   static ApproveTargets? get approveTargets {
     final repo = _targetsRepository;
     return repo == null ? null : ApproveTargets(repo);
+  }
+
+  static UploadFormCheckClip? get uploadFormCheckClip {
+    final repo = _formCheckRepository;
+    return repo == null ? null : UploadFormCheckClip(repo);
+  }
+
+  static SaveFormCheckClip? get saveFormCheckClip {
+    final repo = _formCheckRepository;
+    return repo == null ? null : SaveFormCheckClip(repo);
+  }
+
+  static LoadClientClips? get loadClientClips {
+    final repo = _formCheckRepository;
+    return repo == null ? null : LoadClientClips(repo);
+  }
+
+  static SignClipUrl? get signClipUrl {
+    final repo = _formCheckRepository;
+    return repo == null ? null : SignClipUrl(repo);
+  }
+
+  static MarkClipWatched? get markClipWatched {
+    final repo = _formCheckRepository;
+    return repo == null ? null : MarkClipWatched(repo);
   }
 
   static SendFormCheckClip? get sendFormCheckClip {

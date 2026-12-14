@@ -39,7 +39,6 @@ flutter analyze    # صفر ملاحظات، بقواعد lints مشددة
 | `app/test/goldens/` | صورة كل شاشة من شجرة الـ widgets الحقيقية |
 | `app/tool/make_icons.py` | يولّد كل مقاسات الأيقونة من رسمتك |
 | `supabase/` | ملفات SQL بالترتيب |
-| `admin/` | لوحة إدارة المنصة على الويب (React + Vite). التشغيل والنشر في `admin/README.md` |
 
 ## قاعدة البيانات: بالترتيب
 
@@ -53,6 +52,8 @@ flutter analyze    # صفر ملاحظات، بقواعد lints مشددة
 8. `18-delta-goal-profile-and-met.sql` — **مهم**: جدول إجابات الاستبيان، عمود السعرات، اسم المدرب، أعمدة الخطة. آمن لو اتشغّل مرتين.
 9. `19-form-check-clips.sql` — باكت الفيديوهات (`clips`) وسياساته.
 10. `20-subscription-receipts.sql` — إيصال التحويل: أعمدة الإيصال والمراجعة على `subscriptions`، وحالة `rejected`، وباكت `receipts`، ودالة واحدة للموافقة `review_subscription`. **لسه ما اتشغّلش على مشروعك.**
+11. `22-clip-watched.sql` — عمود `watched_at` على `workout_clips` وسياسة إن المدرب يعلّم الكليب إنه اتشاف. **لسه ما اتشغّلش.**
+12. `21-realtime-chat.sql` — بيضيف `chat_messages` لـ `supabase_realtime` عشان الشات يوصلك وأنت فاتح الشاشة. من غيره الشات بيشتغل بالقراءة عند الفتح بس، وده اللي كان بيحصل قبل كده. **لسه ما اتشغّلش.**
 
 `17-client-goal-profiles.sql` هو نفس محتوى الجزء الأول من 18، مش محتاج تشغّله لو شغّلت 18.
 
@@ -87,17 +88,29 @@ flutter analyze    # صفر ملاحظات، بقواعد lints مشددة
 - **AI coach**: اتلغى بقراره، مفيش أي كود ليه.
 - **قياس أداء حقيقي**: حجم APK النهائي وبروفايل الكتالوج عند 1,322 صف لسه ما اتقاسوش (مفيش Android SDK في بيئة البناء).
 
-## لوحة الإدارة (ويب)
+## الاسم والنشر على المتجر
 
-مجلد `admin/` فيه لوحة إدارة المنصة: طلبات المدربين، إيصالات اشتراكات العملاء، المدربين والعملاء، الفلوس، ونسبة العمولة. React + Vite + TypeScript، وبتتكلم مع نفس مشروع Supabase بالمفتاح العام، والحماية من الـ RLS.
+- **معرّف التطبيق**: `com.mahmoudalazazy.fitclub` (الـ `namespace` والـ `applicationId` في `app/android/app/build.gradle`). مش `com.example`، وجوجل بلاي بيرفضه. متغيّروش بعد أول رفع: المتجر بيعتبره تطبيق تاني.
+- **مفيش مجلد `ios/` في المشروع**، فمفيش bundle id يتغيّر دلوقتي. لو اتضاف بعدين، bundle id يبقى `com.mahmoudalazazy.fitclub` كمان.
+- **توقيع النسخة النهائية**: بيقرا من `app/android/key.properties`، والملف ده مش في الريبو ومش المفروض يكون. لو مش موجود، بناء الـ release بيفشل برسالة بتقول الأمر اللي تعمله، ومش بيوقّع بمفتاح الديباج في السر.
+- **تعمل المفتاح مرة واحدة**، من جوه `app/`:
 
 ```bash
-cd admin
-npm install
-npm run dev
+keytool -genkey -v -keystore ~/fitclub-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias fitclub
 ```
 
-القيمتين بتتحط في `admin/.env.local`، وخطوات النشر على Vercel في `admin/README.md`.
+keytool هيسألك: كلمة سر المخزن، إعادة كتابتها، الاسم الأول والاسم الأخير، الوحدة، المنظمة، المدينة، المحافظة، كود الدولة (اكتب `EG`)، وبعدها تأكيد. الاسم اللي بتكتبه بيظهر في الشهادة بس.
+
+بعدها اكتب `app/android/key.properties`:
+
+```
+storePassword=<كلمة السر اللي كتبتها>
+keyPassword=<نفس كلمة السر>
+keyAlias=fitclub
+storeFile=/المسار/الكامل/fitclub-upload.jks
+```
+
+`key.properties` و`*.jks` و`*.keystore` مستثنيين في `app/android/.gitignore`، فمش هيتعملهم commit. احتفظ بالملف وكلمتين السر في مكان آمن: لو ضاعوا، التطبيق مش هينفع يتحدّث على نفس الصفحة تاني.
 
 ## المعمارية
 
