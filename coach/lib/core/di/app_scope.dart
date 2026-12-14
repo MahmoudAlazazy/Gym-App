@@ -5,6 +5,7 @@ import '../../features/auth/data/api_coach_repository.dart';
 import '../../features/auth/data/coach_repository.dart';
 import '../../features/chat/data/api_chat_repository.dart';
 import '../../features/chat/data/chat_repository.dart';
+import '../../features/clients/data/api_clients_repository.dart';
 import '../../features/clients/data/clients_repository.dart';
 import '../../features/coach_onboarding/data/coach_application_repository.dart';
 import '../../features/home/data/api_home_source.dart';
@@ -88,6 +89,14 @@ class AppScope extends InheritedWidget {
     ));
   }
 
+  static ClientsRepository _clientsRepository(SupabaseClient client) {
+    if (!ApiConfig.isConfigured) return SupabaseClientsRepository(client);
+    return ApiClientsRepository(ApiClient(
+      tokenStore: SecureTokenStore(),
+      baseUrl: ApiConfig.normalizedBaseUrl,
+    ));
+  }
+
   static MealsRepository _mealsRepository(SupabaseClient client) {
     if (!ApiConfig.isConfigured) return SupabaseMealsRepository(client);
     return ApiMealsRepository(ApiClient(
@@ -114,7 +123,7 @@ class AppScope extends InheritedWidget {
       coach: _coachRepository(client),
       home: _homeSource(),
       application: SupabaseCoachApplicationRepository(client),
-      clients: SupabaseClientsRepository(client),
+      clients: _clientsRepository(client),
       programs: SupabaseProgramsRepository(client),
       sessions: SupabaseSessionsRepository(client),
       assignments: SupabaseAssignmentsRepository(client),
