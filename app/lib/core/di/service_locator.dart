@@ -42,6 +42,7 @@ import '../../features/meals/data/datasources/meal_remote_data_source.dart';
 import '../../features/meals/data/repositories/meal_repository_impl.dart';
 import '../../features/meals/domain/repositories/meal_repository.dart';
 import '../../features/meals/domain/usecases/meal_usecases.dart';
+import '../../features/memberships/data/datasources/api_membership_data_source.dart';
 import '../../features/memberships/data/datasources/membership_remote_data_source.dart';
 import '../../features/memberships/data/repositories/membership_repository_impl.dart';
 import '../../features/memberships/domain/repositories/membership_repository.dart';
@@ -150,8 +151,9 @@ abstract final class ServiceLocator {
     );
     _attributionRepository =
         AttributionRepositoryImpl(AttributionRemoteDataSource(client));
-    _membershipRepository =
-        MembershipRepositoryImpl(MembershipRemoteDataSource(client));
+    _membershipRepository = MembershipRepositoryImpl(
+      ApiConfig.isConfigured ? ApiMembershipDataSource(apiClient) : MembershipRemoteDataSource(client),
+    );
     _progressRepository = ProgressRepositoryImpl(
       ApiConfig.isConfigured ? ApiProgressDataSource(apiClient) : ProgressRemoteDataSource(client),
     );
