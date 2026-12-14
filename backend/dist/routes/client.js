@@ -28,7 +28,7 @@ const uuid = zod_1.z.string().uuid();
         const mealsToday = await (0, db_1.one)(`select coalesce(sum(energy_kcal),0)::float as kcal, coalesce(sum(protein_g),0)::float as protein_g,
               coalesce(sum(carb_g),0)::float as carb_g, coalesce(sum(fat_g),0)::float as fat_g, count(*)::int as entries
          from api.meal_entries where client_id = $1 and eaten_on = current_date`, [user.id]);
-        const target = await (0, db_1.one)(`select * from api.nutrition_targets where client_id = $1 and approved_at is not null order by effective_from desc limit 1`, [user.id]);
+        const target = await (0, db_1.one)(`select * from api.nutrition_targets where client_id = $1 and approved_at is not null order by effective_from desc, created_at desc limit 1`, [user.id]);
         const unread = await (0, db_1.one)(`select count(*)::text as count from api.chat_messages
         where client_id = $1 and sender_id <> $1 and read_at is null`, [user.id]);
         const upcoming = await (0, db_1.q)(`select id, title, starts_at, ends_at, status from api.sessions
@@ -283,7 +283,7 @@ const uuid = zod_1.z.string().uuid();
     summary: 'My approved nutrition targets',
     auth: 'client',
     handler: async ({ user }) => {
-        const approved = await (0, db_1.one)(`select * from api.nutrition_targets where client_id = $1 and approved_at is not null order by effective_from desc limit 1`, [user.id]);
+        const approved = await (0, db_1.one)(`select * from api.nutrition_targets where client_id = $1 and approved_at is not null order by effective_from desc, created_at desc limit 1`, [user.id]);
         const suggested = await (0, db_1.one)(`select * from api.nutrition_targets
         where client_id = $1 and approved_at is null
           and ($2::timestamptz is null or created_at > $2::timestamptz)

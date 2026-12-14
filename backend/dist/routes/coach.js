@@ -285,7 +285,7 @@ const uuid = zod_1.z.string().uuid();
     handler: async ({ params, user }) => {
         const client = await (0, domain_1.clientOfCoach)(user.id, params.id);
         const goal = await (0, db_1.one)(`select * from api.goal_profiles where client_id = $1 order by created_at desc limit 1`, [params.id]);
-        const targets = await (0, db_1.q)(`select * from api.nutrition_targets where client_id = $1 order by effective_from desc limit 5`, [params.id]);
+        const targets = await (0, db_1.q)(`select * from api.nutrition_targets where client_id = $1 order by effective_from desc, created_at desc limit 5`, [params.id]);
         const program = await (0, db_1.one)(`select * from api.training_programs where client_id = $1 and coach_id = $2 and is_active order by created_at desc limit 1`, [params.id, user.id]);
         const assignments = await (0, db_1.q)(`select a.id, a.scheduled_for, a.status, a.program_id, a.created_at,
               w.title, tp.title as program_title,
