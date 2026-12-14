@@ -167,6 +167,7 @@ class QField extends StatelessWidget {
     this.obscure = false,
     this.trailing,
     this.keyboard,
+    this.controller,
   });
 
   final IconData icon;
@@ -174,6 +175,7 @@ class QField extends StatelessWidget {
   final bool obscure;
   final Widget? trailing;
   final TextInputType? keyboard;
+  final TextEditingController? controller;
 
   @override
   Widget build(BuildContext context) {
@@ -191,6 +193,7 @@ class QField extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: TextField(
+              controller: controller,
               obscureText: obscure,
               keyboardType: keyboard,
               style: AppTypography.label.copyWith(fontSize: 14),

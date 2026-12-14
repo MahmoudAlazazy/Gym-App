@@ -804,4 +804,261 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get saveWorkout => 'احفظ التمرينة';
+
+  @override
+  String get setupNeededTitle => 'الإعداد لسه ما خلصش';
+
+  @override
+  String get setupNeededBody => 'التطبيق محتاج ملف SQL كمان على مشروعك قبل ما الشاشة دي توري بيانات حقيقية. افتح Supabase، SQL editor، وشغّل الملف ده:';
+
+  @override
+  String get profileTitle => 'حسابي';
+
+  @override
+  String get signOut => 'تسجيل الخروج';
+
+  @override
+  String get languageStoredOnDevice => 'محفوظة على الجهاز ده. بتفضل زي ما هي بعد ما تقفل التطبيق.';
+
+  @override
+  String get enterYourName => 'اكتب اسمك.';
+
+  @override
+  String get enterValidEmail => 'اكتب بريد إلكتروني صحيح.';
+
+  @override
+  String get passwordTooShort => 'كلمة السر لازم 6 حروف على الأقل.';
+
+  @override
+  String get passwordsDoNotMatch => 'كلمتين السر مش زي بعض.';
+
+  @override
+  String get confirmYourEmail => 'افتح بريدك وأكد العنوان، وبعدها سجّل الدخول.';
+
+  @override
+  String get emailAlreadyUsed => 'البريد ده عليه حساب بالفعل. سجّل الدخول بدل كده.';
+
+  @override
+  String get passwordRejected => 'السيرفر رفض كلمة السر دي. جرّب واحدة أقوى.';
+
+  @override
+  String get signUpFailed => 'مقدرناش نعمل الحساب.';
+
+  @override
+  String get creatingAccount => 'بيتعمل...';
+
+  @override
+  String get nextWord => 'التالي';
+
+  @override
+  String get passwordWord => 'كلمة السر';
+
+  @override
+  String get confirmPassword => 'تأكيد كلمة السر';
+
+  @override
+  String get fullNameLabel => 'الاسم بالكامل';
+
+  @override
+  String get tabNotBuiltYet => 'الجزء ده لسه ما اتبناش.';
+
+  @override
+  String get enterWeight => 'اكتب وزنك بالكيلو.';
+
+  @override
+  String get enterHeight => 'اكتب طولك بالسنتيمتر.';
+
+  @override
+  String get enterAge => 'اكتب سنك.';
+
+  @override
+  String get weightKgLabel => 'الوزن (كجم)';
+
+  @override
+  String get heightCmLabel => 'الطول (سم)';
+
+  @override
+  String get ageLabel => 'السن';
+
+  @override
+  String get chooseDays => 'اختار عدد الأيام.';
+
+  @override
+  String get days12 => '1-2\nيوم';
+
+  @override
+  String get days34 => '3-4\nيوم';
+
+  @override
+  String get days56 => '5-6\nيوم';
+
+  @override
+  String get days7 => '7\nيوم';
+
+  @override
+  String get finishWord => 'خلّص';
+
+  @override
+  String get progressTitle => 'التقدّم';
+
+  @override
+  String get progressFailed => 'مقدرناش نقرا سجلك.';
+
+  @override
+  String get progressSessions => 'تمرينات';
+
+  @override
+  String get progressSets => 'سِتات';
+
+  @override
+  String get progressVolume => 'الحجم';
+
+  @override
+  String get progressThisWeek => 'الأسبوع ده';
+
+  @override
+  String get progressRecent => 'آخر التمرينات';
+
+  @override
+  String get progressEmpty => 'مفيش حاجة متسجلة لسه. السِتات هتظهر هنا أول ما تخلّص واحد.';
+
+  @override
+  String get weekdaySun => 'حد';
+
+  @override
+  String get weekdayMon => 'اتنين';
+
+  @override
+  String get weekdayTue => 'تلات';
+
+  @override
+  String get weekdayWed => 'أربع';
+
+  @override
+  String get weekdayThu => 'خميس';
+
+  @override
+  String get weekdayFri => 'جمعة';
+
+  @override
+  String get weekdaySat => 'سبت';
+
+  @override
+  String get chatTitle => 'الشات';
+
+  @override
+  String get chatEmpty => 'مفيش رسائل لسه. سلّم على مدربك.';
+
+  @override
+  String get chatHint => 'اكتب رسالة';
+
+  @override
+  String get chatSend => 'ابعت';
+
+  @override
+  String get chatFailed => 'مقدرناش نبعت.';
+
+  @override
+  String get chatLoadFailed => 'مقدرناش نقرا المحادثة.';
+
+  @override
+  String setsOnly(int count) {
+    return '$count سِت';
+  }
+
+  @override
+  String get chatNotLive => 'مش مباشر. بيقرا لما تفتح الشاشة.';
+
+  @override
+  String chatLoadedAt(String time) {
+    return 'آخر قراءة الساعة $time';
+  }
+
+  @override
+  String get injuryLabelShort => 'إصابة أو حالة طبية';
+
+  @override
+  String get demoCoachHeadline => 'مدرب قوة';
+
+  @override
+  String demoClientsCount(String count) {
+    return '$count ألف عميل';
+  }
+
+  @override
+  String get planMonthly => 'شهري';
+
+  @override
+  String get planThreeMonths => '3 شهور';
+
+  @override
+  String demoSubscribePrice(String price) {
+    return 'اشترك - $price في الشهر';
+  }
+
+  @override
+  String get bpBack => 'الظهر';
+
+  @override
+  String get bpChest => 'الصدر';
+
+  @override
+  String get bpUpperLegs => 'الفخذ';
+
+  @override
+  String get bpLowerLegs => 'الساق';
+
+  @override
+  String get bpWaist => 'الوسط';
+
+  @override
+  String get bpArms => 'الدراع';
+
+  @override
+  String get bpShoulders => 'الكتف';
+
+  @override
+  String get bpCore => 'البطن';
+
+  @override
+  String get bpFullBody => 'الجسم كله';
+
+  @override
+  String get bpNeck => 'الرقبة';
+
+  @override
+  String get eqBarbell => 'بار';
+
+  @override
+  String get eqDumbbell => 'دمبل';
+
+  @override
+  String get eqBodyWeight => 'وزن الجسم';
+
+  @override
+  String get eqLeverageMachine => 'جهاز برافعة';
+
+  @override
+  String get eqSledMachine => 'جهاز سلي';
+
+  @override
+  String get eqCable => 'كابل';
+
+  @override
+  String get eqMachine => 'جهاز';
+
+  @override
+  String get eqBands => 'أستيك';
+
+  @override
+  String get eqKettlebell => 'كيتل بل';
+
+  @override
+  String get eqSmithMachine => 'جهاز سميث';
+
+  @override
+  String get eqStabilityBall => 'كورة توازن';
+
+  @override
+  String get eqEzBarbell => 'بار متعرج';
 }

@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +11,7 @@ import 'package:gym_app/features/auth/presentation/screens/choose_account_type_s
 import 'package:gym_app/features/auth/presentation/screens/register_screen.dart';
 import 'package:gym_app/features/catalogue/domain/entities/catalogue_exercise.dart';
 import 'package:gym_app/features/catalogue/presentation/screens/exercise_browse_screen.dart';
+import 'package:gym_app/features/chat/presentation/screens/chat_screen.dart';
 import 'package:gym_app/features/checkout/presentation/screens/checkout_screen.dart';
 import 'package:gym_app/features/coach_clients/domain/entities/coach_client.dart';
 import 'package:gym_app/features/coach_clients/presentation/screens/client_detail_screen.dart';
@@ -44,6 +44,7 @@ import 'package:gym_app/features/onboarding/presentation/screens/place_screen.da
 import 'package:gym_app/features/onboarding/presentation/screens/splash_screen.dart';
 import 'package:gym_app/features/plan/presentation/screens/client_plan_screen.dart';
 import 'package:gym_app/features/plan/presentation/screens/your_plan_screen.dart';
+import 'package:gym_app/features/progress/presentation/screens/progress_screen.dart';
 import 'package:gym_app/features/targets/domain/target_calculator.dart';
 import 'package:gym_app/features/targets/presentation/screens/targets_screen.dart';
 import 'package:gym_app/features/workouts/domain/plan_seed.dart';
@@ -666,6 +667,16 @@ void main() {
         ),
         physical: const Size(672, 1456),
         taps: const ['Upload the receipt picture', 'Send for review']);
+  });
+
+  testWidgets('progress', (tester) async {
+    await shoot(tester, 'progress', const ProgressScreen(),
+        physical: const Size(672, 1456));
+  });
+
+  testWidgets('chat', (tester) async {
+    await shoot(tester, 'chat', const ChatScreen(coachName: 'Ahmed Khaled'),
+        physical: const Size(672, 1456));
   });
 
   testWidgets('checkout', (tester) async {

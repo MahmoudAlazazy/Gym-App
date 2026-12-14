@@ -14,9 +14,13 @@ import '../home_controller.dart';
 /// runs on [_demoOverview] and says nothing was loaded; with one, the numbers
 /// are the client's own.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.controller});
+  const HomeScreen({super.key, this.controller, this.onTab});
 
   final HomeController? controller;
+
+  /// The tab bar is navigation, not decoration: 0 home, 1 plan, 2 progress,
+  /// 3 chat, 4 profile. Null in a golden, where nothing is tapped.
+  final void Function(int index)? onTab;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -383,20 +387,24 @@ class _HomeScreenState extends State<HomeScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           for (var i = 0; i < items.length; i++)
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(items[i].$1, size: 24, color: i == 0 ? AppColors.red : AppColors.textSecondary),
-                const SizedBox(height: 4),
-                Text(
-                  items[i].$2,
-                  style: AppTypography.navLabel.copyWith(
-                    fontSize: 9.5,
-                    color: i == 0 ? AppColors.red : AppColors.textSecondary,
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.onTab == null ? null : () => widget.onTab!(i),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(items[i].$1, size: 24, color: i == 0 ? AppColors.red : AppColors.textSecondary),
+                  const SizedBox(height: 4),
+                  Text(
+                    items[i].$2,
+                    style: AppTypography.navLabel.copyWith(
+                      fontSize: 9.5,
+                      color: i == 0 ? AppColors.red : AppColors.textSecondary,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
         ],
       ),

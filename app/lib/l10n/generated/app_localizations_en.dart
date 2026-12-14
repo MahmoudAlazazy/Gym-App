@@ -804,4 +804,261 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saveWorkout => 'Save workout';
+
+  @override
+  String get setupNeededTitle => 'Setup not finished';
+
+  @override
+  String get setupNeededBody => 'The app needs one more SQL file on your project before this screen can show real data. Open Supabase, SQL editor, and run this file:';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get languageStoredOnDevice => 'Stored on this device. It stays after you close the app.';
+
+  @override
+  String get enterYourName => 'Enter your name.';
+
+  @override
+  String get enterValidEmail => 'Enter a valid email address.';
+
+  @override
+  String get passwordTooShort => 'The password needs at least 6 characters.';
+
+  @override
+  String get passwordsDoNotMatch => 'The two passwords do not match.';
+
+  @override
+  String get confirmYourEmail => 'Check your email and confirm the address, then sign in.';
+
+  @override
+  String get emailAlreadyUsed => 'This email already has an account. Sign in instead.';
+
+  @override
+  String get passwordRejected => 'The server refused that password. Try a stronger one.';
+
+  @override
+  String get signUpFailed => 'Could not create the account.';
+
+  @override
+  String get creatingAccount => 'Creating...';
+
+  @override
+  String get nextWord => 'Next';
+
+  @override
+  String get passwordWord => 'Password';
+
+  @override
+  String get confirmPassword => 'Confirm Password';
+
+  @override
+  String get fullNameLabel => 'Full Name';
+
+  @override
+  String get tabNotBuiltYet => 'This part is not built yet.';
+
+  @override
+  String get enterWeight => 'Enter your weight in kg.';
+
+  @override
+  String get enterHeight => 'Enter your height in cm.';
+
+  @override
+  String get enterAge => 'Enter your age.';
+
+  @override
+  String get weightKgLabel => 'Weight (kg)';
+
+  @override
+  String get heightCmLabel => 'Height (cm)';
+
+  @override
+  String get ageLabel => 'Age';
+
+  @override
+  String get chooseDays => 'Choose how many days.';
+
+  @override
+  String get days12 => '1-2\nDays';
+
+  @override
+  String get days34 => '3-4\nDays';
+
+  @override
+  String get days56 => '5-6\nDays';
+
+  @override
+  String get days7 => '7\nDays';
+
+  @override
+  String get finishWord => 'Finish';
+
+  @override
+  String get progressTitle => 'PROGRESS';
+
+  @override
+  String get progressFailed => 'Could not read your log.';
+
+  @override
+  String get progressSessions => 'Sessions';
+
+  @override
+  String get progressSets => 'Sets';
+
+  @override
+  String get progressVolume => 'Volume';
+
+  @override
+  String get progressThisWeek => 'THIS WEEK';
+
+  @override
+  String get progressRecent => 'Recent sessions';
+
+  @override
+  String get progressEmpty => 'Nothing logged yet. Your sets appear here as soon as you finish one.';
+
+  @override
+  String get weekdaySun => 'Sun';
+
+  @override
+  String get weekdayMon => 'Mon';
+
+  @override
+  String get weekdayTue => 'Tue';
+
+  @override
+  String get weekdayWed => 'Wed';
+
+  @override
+  String get weekdayThu => 'Thu';
+
+  @override
+  String get weekdayFri => 'Fri';
+
+  @override
+  String get weekdaySat => 'Sat';
+
+  @override
+  String get chatTitle => 'CHAT';
+
+  @override
+  String get chatEmpty => 'No messages yet. Say hello to your coach.';
+
+  @override
+  String get chatHint => 'Write a message';
+
+  @override
+  String get chatSend => 'Send';
+
+  @override
+  String get chatFailed => 'Could not send.';
+
+  @override
+  String get chatLoadFailed => 'Could not read the conversation.';
+
+  @override
+  String setsOnly(int count) {
+    return '$count sets';
+  }
+
+  @override
+  String get chatNotLive => 'Not live. It reads when you open it.';
+
+  @override
+  String chatLoadedAt(String time) {
+    return 'Last read at $time';
+  }
+
+  @override
+  String get injuryLabelShort => 'Injury or condition';
+
+  @override
+  String get demoCoachHeadline => 'Strength coach';
+
+  @override
+  String demoClientsCount(String count) {
+    return '${count}k clients';
+  }
+
+  @override
+  String get planMonthly => 'Monthly';
+
+  @override
+  String get planThreeMonths => '3 Months';
+
+  @override
+  String demoSubscribePrice(String price) {
+    return 'Subscribe - $price/month';
+  }
+
+  @override
+  String get bpBack => 'Back';
+
+  @override
+  String get bpChest => 'Chest';
+
+  @override
+  String get bpUpperLegs => 'Upper legs';
+
+  @override
+  String get bpLowerLegs => 'Lower legs';
+
+  @override
+  String get bpWaist => 'Waist';
+
+  @override
+  String get bpArms => 'Arms';
+
+  @override
+  String get bpShoulders => 'Shoulders';
+
+  @override
+  String get bpCore => 'Core';
+
+  @override
+  String get bpFullBody => 'Full body';
+
+  @override
+  String get bpNeck => 'Neck';
+
+  @override
+  String get eqBarbell => 'Barbell';
+
+  @override
+  String get eqDumbbell => 'Dumbbell';
+
+  @override
+  String get eqBodyWeight => 'Body weight';
+
+  @override
+  String get eqLeverageMachine => 'Leverage machine';
+
+  @override
+  String get eqSledMachine => 'Sled machine';
+
+  @override
+  String get eqCable => 'Cable';
+
+  @override
+  String get eqMachine => 'Machine';
+
+  @override
+  String get eqBands => 'Bands';
+
+  @override
+  String get eqKettlebell => 'Kettlebell';
+
+  @override
+  String get eqSmithMachine => 'Smith machine';
+
+  @override
+  String get eqStabilityBall => 'Stability ball';
+
+  @override
+  String get eqEzBarbell => 'EZ barbell';
 }

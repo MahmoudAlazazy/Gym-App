@@ -395,5 +395,116 @@
     }
   },
   "savingWorkout": "بيتحفظ...",
-  "saveWorkout": "احفظ التمرينة"
+  "saveWorkout": "احفظ التمرينة",
+  "setupNeededTitle": "الإعداد لسه ما خلصش",
+  "setupNeededBody": "التطبيق محتاج ملف SQL كمان على مشروعك قبل ما الشاشة دي توري بيانات حقيقية. افتح Supabase، SQL editor، وشغّل الملف ده:",
+  "profileTitle": "حسابي",
+  "signOut": "تسجيل الخروج",
+  "languageStoredOnDevice": "محفوظة على الجهاز ده. بتفضل زي ما هي بعد ما تقفل التطبيق.",
+  "enterYourName": "اكتب اسمك.",
+  "enterValidEmail": "اكتب بريد إلكتروني صحيح.",
+  "passwordTooShort": "كلمة السر لازم 6 حروف على الأقل.",
+  "passwordsDoNotMatch": "كلمتين السر مش زي بعض.",
+  "confirmYourEmail": "افتح بريدك وأكد العنوان، وبعدها سجّل الدخول.",
+  "emailAlreadyUsed": "البريد ده عليه حساب بالفعل. سجّل الدخول بدل كده.",
+  "passwordRejected": "السيرفر رفض كلمة السر دي. جرّب واحدة أقوى.",
+  "signUpFailed": "مقدرناش نعمل الحساب.",
+  "creatingAccount": "بيتعمل...",
+  "nextWord": "التالي",
+  "passwordWord": "كلمة السر",
+  "confirmPassword": "تأكيد كلمة السر",
+  "fullNameLabel": "الاسم بالكامل",
+  "tabNotBuiltYet": "الجزء ده لسه ما اتبناش.",
+  "enterWeight": "اكتب وزنك بالكيلو.",
+  "enterHeight": "اكتب طولك بالسنتيمتر.",
+  "enterAge": "اكتب سنك.",
+  "weightKgLabel": "الوزن (كجم)",
+  "heightCmLabel": "الطول (سم)",
+  "ageLabel": "السن",
+  "chooseDays": "اختار عدد الأيام.",
+  "days12": "1-2\nيوم",
+  "days34": "3-4\nيوم",
+  "days56": "5-6\nيوم",
+  "days7": "7\nيوم",
+  "finishWord": "خلّص",
+  "progressTitle": "التقدّم",
+  "progressFailed": "مقدرناش نقرا سجلك.",
+  "progressSessions": "تمرينات",
+  "progressSets": "سِتات",
+  "progressVolume": "الحجم",
+  "progressThisWeek": "الأسبوع ده",
+  "progressRecent": "آخر التمرينات",
+  "progressEmpty": "مفيش حاجة متسجلة لسه. السِتات هتظهر هنا أول ما تخلّص واحد.",
+  "weekdaySun": "حد",
+  "weekdayMon": "اتنين",
+  "weekdayTue": "تلات",
+  "weekdayWed": "أربع",
+  "weekdayThu": "خميس",
+  "weekdayFri": "جمعة",
+  "weekdaySat": "سبت",
+  "chatTitle": "الشات",
+  "chatEmpty": "مفيش رسائل لسه. سلّم على مدربك.",
+  "chatHint": "اكتب رسالة",
+  "chatSend": "ابعت",
+  "chatFailed": "مقدرناش نبعت.",
+  "chatLoadFailed": "مقدرناش نقرا المحادثة.",
+  "setsOnly": "{count} سِت",
+  "@setsOnly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatNotLive": "مش مباشر. بيقرا لما تفتح الشاشة.",
+  "chatLoadedAt": "آخر قراءة الساعة {time}",
+  "@chatLoadedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "injuryLabelShort": "إصابة أو حالة طبية",
+  "demoCoachHeadline": "مدرب قوة",
+  "demoClientsCount": "{count} ألف عميل",
+  "@demoClientsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "planMonthly": "شهري",
+  "planThreeMonths": "3 شهور",
+  "demoSubscribePrice": "اشترك - {price} في الشهر",
+  "@demoSubscribePrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "bpBack": "الظهر",
+  "bpChest": "الصدر",
+  "bpUpperLegs": "الفخذ",
+  "bpLowerLegs": "الساق",
+  "bpWaist": "الوسط",
+  "bpArms": "الدراع",
+  "bpShoulders": "الكتف",
+  "bpCore": "البطن",
+  "bpFullBody": "الجسم كله",
+  "bpNeck": "الرقبة",
+  "eqBarbell": "بار",
+  "eqDumbbell": "دمبل",
+  "eqBodyWeight": "وزن الجسم",
+  "eqLeverageMachine": "جهاز برافعة",
+  "eqSledMachine": "جهاز سلي",
+  "eqCable": "كابل",
+  "eqMachine": "جهاز",
+  "eqBands": "أستيك",
+  "eqKettlebell": "كيتل بل",
+  "eqSmithMachine": "جهاز سميث",
+  "eqStabilityBall": "كورة توازن",
+  "eqEzBarbell": "بار متعرج"
 }

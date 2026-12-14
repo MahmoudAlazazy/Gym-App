@@ -1,14 +1,33 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-
+import '../../../features/auth/presentation/auth_controller.dart';
 import '../../../features/auth/presentation/screens/choose_account_type_screen.dart';
+import '../../../features/auth/presentation/screens/register_screen.dart';
+import '../../../features/chat/presentation/chat_controller.dart';
+import '../../../features/chat/presentation/screens/chat_screen.dart';
+import '../../../features/coach_clients/presentation/coach_clients_controller.dart';
+import '../../../features/coach_clients/presentation/screens/coach_clients_screen.dart';
 import '../../../features/coach_onboarding/presentation/coach_application_flow.dart';
 import '../../../features/coaches/presentation/coaches_controller.dart';
 import '../../../features/coaches/presentation/screens/coach_profile_screen.dart';
 import '../../../features/coaches/presentation/screens/coaches_screen.dart';
+import '../../../features/home/presentation/home_controller.dart';
+import '../../../features/home/presentation/screens/home_screen.dart';
+import '../../../features/memberships/presentation/memberships_controller.dart';
+import '../../../features/memberships/presentation/screens/memberships_screen.dart';
+import '../../../features/onboarding/presentation/goal_profile_controller.dart';
+import '../../../features/onboarding/presentation/questionnaire_flow.dart';
 import '../../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../../features/onboarding/presentation/screens/splash_screen.dart';
+import '../../../features/plan/presentation/screens/your_plan_screen.dart';
+import '../../../features/plan/presentation/week_plan_controller.dart';
+import '../../../features/profile/presentation/screens/profile_screen.dart';
+import '../../../features/progress/presentation/progress_controller.dart';
+import '../../../features/progress/presentation/screens/progress_screen.dart';
 import '../../di/service_locator.dart';
+import '../../session/session_gate.dart';
+import '../navigation/session_screens.dart';
 
 /// Route table. START_SCREEN lets a build open straight on one screen,
 /// which is how each screen is screenshotted for design review.
@@ -19,6 +38,29 @@ abstract final class AppRoutes {
   static const String coaches = '/coaches';
   static const String coachProfile = '/coach-profile';
   static const String becomeCoach = '/become-a-coach';
+  static const String register = '/register';
+  static const String questionnaire = '/questionnaire';
+  static const String home = '/home';
+  static const String memberships = '/memberships';
+  static const String coachClients = '/coach/clients';
+  static const String profile = '/profile';
+  static const String yourPlan = '/plan';
+  static const String progress = '/progress';
+  static const String chat = '/chat';
+  static const String coachPending = '/coach/pending';
+  static const String missingSchema = '/setup';
+
+  /// The route each session decision opens on. One place, so the gate and the
+  /// table cannot drift apart.
+  static String routeFor(SessionDecision decision) => switch (decision.destination) {
+        SessionDestination.onboarding => onboarding,
+        SessionDestination.clientQuestionnaire => questionnaire,
+        SessionDestination.clientHome => home,
+        SessionDestination.coachPending => coachPending,
+        SessionDestination.coachClients => coachClients,
+        SessionDestination.coachApplicationForm => becomeCoach,
+        SessionDestination.missingSchema => missingSchema,
+      };
 
   static const String _start = String.fromEnvironment('START_SCREEN');
 
@@ -43,8 +85,23 @@ abstract final class AppRoutes {
     };
   }
 
+  /// The tab bar's destinations. A tab with no screen yet says so instead of
+  /// doing nothing: silence reads as a broken button.
+  static void _openTab(BuildContext context, int index) {
+    switch (index) {
+      case 1:
+        unawaited(Navigator.of(context).pushNamed(yourPlan));
+      case 4:
+        unawaited(Navigator.of(context).pushNamed(profile));
+      case 2:
+        unawaited(Navigator.of(context).pushNamed(progress));
+      case 3:
+        unawaited(Navigator.of(context).pushNamed(chat));
+    }
+  }
+
   static Map<String, WidgetBuilder> get map => {
-        splash: (_) => const SplashScreen(),
+        splash: (_) => SplashScreen(gate: ServiceLocator.sessionGate),
         onboarding: (_) => const OnboardingScreen(),
         chooseAccountType: (_) => const ChooseAccountTypeScreen(),
         coaches: (_) => CoachesScreen(
@@ -55,5 +112,69 @@ abstract final class AppRoutes {
               submitApplication: ServiceLocator.submitCoachApplication,
               uploadDocument: ServiceLocator.uploadCoachDocument,
             ),
+        register: (context) => RegisterScreen(
+              controller: AuthController(
+                loadCurrentUser: ServiceLocator.loadCurrentUser,
+                signIn: ServiceLocator.signIn,
+                signUp: ServiceLocator.signUp,
+                signOut: ServiceLocator.signOut,
+              ),
+              onSignedUp: () => unawaited(
+                  Navigator.of(context).pushReplacementNamed(questionnaire)),
+            ),
+        questionnaire: (context) => QuestionnaireFlow(
+              controller: GoalProfileController(
+                load: ServiceLocator.loadGoalProfile,
+                save: ServiceLocator.saveGoalAnswers,
+              ),
+              onDone: () => unawaited(
+                  Navigator.of(context).pushReplacementNamed(home)),
+            ),
+        profile: (context) => ProfileScreen(
+              onOpenMemberships: () => Navigator.of(context).pushNamed(memberships),
+              onSignOut: () async {
+                await AuthController(signOut: ServiceLocator.signOut).signOut();
+                if (context.mounted) {
+                  unawaited(Navigator.of(context)
+                      .pushNamedAndRemoveUntil(onboarding, (_) => false));
+                }
+              },
+            ),
+        home: (context) => HomeScreen(
+              controller: HomeController(ServiceLocator.loadHomeOverview),
+              onTab: (index) => _openTab(context, index),
+            ),
+        progress: (_) => ProgressScreen(controller: ProgressController(ServiceLocator.loadProgress)),
+        chat: (_) => ChatScreen(
+              controller: ChatController(
+                load: ServiceLocator.loadConversation,
+                send: ServiceLocator.sendChatMessage,
+              ),
+            ),
+        yourPlan: (_) => YourPlanScreen(
+              controller: WeekPlanController(ServiceLocator.loadWeekPlan),
+            ),
+        memberships: (_) => MembershipsScreen(
+              controller: MembershipsController(
+                ServiceLocator.loadMembershipOffers,
+                upload: ServiceLocator.uploadMembershipReceipt,
+                submit: ServiceLocator.submitMembershipRequest,
+              ),
+            ),
+        coachClients: (_) => CoachClientsScreen(
+              controller: CoachClientsController(ServiceLocator.loadMyClients),
+            ),
+        coachPending: (context) => CoachPendingScreen(
+              onBackToApp: () =>
+                  Navigator.of(context).pushReplacementNamed(memberships),
+            ),
+        missingSchema: (context) {
+          final decision =
+              ModalRoute.of(context)?.settings.arguments as SessionDecision?;
+          return MissingSchemaScreen(
+            file: decision?.missingFile ?? 'supabase/schema.sql',
+            detail: decision?.detail,
+          );
+        },
       };
 }

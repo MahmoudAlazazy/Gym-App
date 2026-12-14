@@ -41,6 +41,10 @@ class StoredDocument {
 
 /// Opens the platform file picker for the document types the coach-docs bucket
 /// accepts. Cancelling is a normal outcome and returns null, not an error.
+///
+/// Written against file_picker 11.0.3, pinned in pubspec.yaml: that version's
+/// `FilePicker.pickFiles` is a static returning `FilePickerResult?` and takes
+/// `withData`. Do not relax the pin without changing these two calls with it.
 class DocumentPicker {
   const DocumentPicker();
 

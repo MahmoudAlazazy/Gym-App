@@ -1,5 +1,4 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
@@ -8,6 +7,10 @@ import '../../features/catalogue/data/datasources/catalogue_remote_data_source.d
 import '../../features/catalogue/data/repositories/catalogue_repository_impl.dart';
 import '../../features/catalogue/domain/repositories/catalogue_repository.dart';
 import '../../features/catalogue/domain/usecases/browse_catalogue.dart';
+import '../../features/chat/data/datasources/chat_remote_data_source.dart';
+import '../../features/chat/data/repositories/chat_repository_impl.dart';
+import '../../features/chat/domain/repositories/chat_repository.dart';
+import '../../features/chat/domain/usecases/chat_usecases.dart';
 import '../../features/coach_clients/data/datasources/coach_clients_remote_data_source.dart';
 import '../../features/coach_clients/data/repositories/coach_clients_repository_impl.dart';
 import '../../features/coach_clients/domain/repositories/coach_clients_repository.dart';
@@ -15,6 +18,7 @@ import '../../features/coach_clients/domain/usecases/load_my_clients.dart';
 import '../../features/coach_onboarding/data/datasources/coach_application_remote_data_source.dart';
 import '../../features/coach_onboarding/data/repositories/coach_application_repository_impl.dart';
 import '../../features/coach_onboarding/domain/repositories/coach_application_repository.dart';
+import '../../features/coach_onboarding/domain/usecases/load_my_coach_application.dart';
 import '../../features/coach_onboarding/domain/usecases/submit_coach_application.dart';
 import '../../features/coach_onboarding/domain/usecases/upload_coach_document.dart';
 import '../../features/coaches/data/datasources/coach_remote_data_source.dart';
@@ -49,6 +53,10 @@ import '../../features/plan/data/datasources/week_plan_remote_data_source.dart';
 import '../../features/plan/data/repositories/week_plan_repository_impl.dart';
 import '../../features/plan/domain/repositories/week_plan_repository.dart';
 import '../../features/plan/domain/usecases/load_week_plan.dart';
+import '../../features/progress/data/datasources/progress_remote_data_source.dart';
+import '../../features/progress/data/repositories/progress_repository_impl.dart';
+import '../../features/progress/domain/repositories/progress_repository.dart';
+import '../../features/progress/domain/usecases/load_progress.dart';
 import '../../features/targets/data/datasources/targets_remote_data_source.dart';
 import '../../features/targets/data/repositories/targets_repository_impl.dart';
 import '../../features/targets/domain/repositories/targets_repository.dart';
@@ -63,6 +71,7 @@ import '../../features/workouts/domain/repositories/session_repository.dart';
 import '../../features/workouts/domain/repositories/workout_repository.dart';
 import '../../features/workouts/domain/usecases/search_exercises.dart';
 import '../config/app_config.dart';
+import '../session/session_gate.dart';
 
 /// A hand-rolled locator: one place that builds the data layer.
 /// Screens take what they need through their constructor, so tests pass fakes
@@ -82,6 +91,8 @@ abstract final class ServiceLocator {
   static CoachClientsRepository? _coachClientsRepository;
   static AttributionRepository? _attributionRepository;
   static MembershipRepository? _membershipRepository;
+  static ProgressRepository? _progressRepository;
+  static ChatRepository? _chatRepository;
   static FormCheckRepository? _formCheckRepository;
   static TargetsRepository? _targetsRepository;
 
@@ -110,6 +121,8 @@ abstract final class ServiceLocator {
         AttributionRepositoryImpl(AttributionRemoteDataSource(client));
     _membershipRepository =
         MembershipRepositoryImpl(MembershipRemoteDataSource(client));
+    _progressRepository = ProgressRepositoryImpl(ProgressRemoteDataSource(client));
+    _chatRepository = ChatRepositoryImpl(ChatRemoteDataSource(client));
     _formCheckRepository =
         FormCheckRepositoryImpl(FormCheckRemoteDataSource(client));
     _targetsRepository = TargetsRepositoryImpl(TargetsRemoteDataSource(client));
@@ -154,10 +167,23 @@ abstract final class ServiceLocator {
     return repo == null ? null : UploadCoachDocument(repo);
   }
 
+  static LoadMyCoachApplication? get loadMyCoachApplication {
+    final repo = _coachApplicationRepository;
+    return repo == null ? null : LoadMyCoachApplication(repo);
+  }
+
   static SubmitCoachApplication? get submitCoachApplication {
     final repo = _coachApplicationRepository;
     return repo == null ? null : SubmitCoachApplication(repo);
   }
+
+  /// Everything the app needs to decide where it opens. Built here so a test can
+  /// hand the same class different answers without a database.
+  static SessionGate get sessionGate => SessionGate(
+        loadCurrentUser: loadCurrentUser,
+        loadMyCoachApplication: loadMyCoachApplication,
+        loadGoalProfile: loadGoalProfile,
+      );
 
   static LoadCurrentUser? get loadCurrentUser {
     final repo = _authRepository;
@@ -222,6 +248,21 @@ abstract final class ServiceLocator {
   static SendFormCheckClip? get sendFormCheckClip {
     final repo = _formCheckRepository;
     return repo == null ? null : SendFormCheckClip(repo);
+  }
+
+  static LoadProgress? get loadProgress {
+    final repo = _progressRepository;
+    return repo == null ? null : LoadProgress(repo);
+  }
+
+  static LoadConversation? get loadConversation {
+    final repo = _chatRepository;
+    return repo == null ? null : LoadConversation(repo);
+  }
+
+  static SendChatMessage? get sendChatMessage {
+    final repo = _chatRepository;
+    return repo == null ? null : SendChatMessage(repo);
   }
 
   static LoadMembershipOffers? get loadMembershipOffers {

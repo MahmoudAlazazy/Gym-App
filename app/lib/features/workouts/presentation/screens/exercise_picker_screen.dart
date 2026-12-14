@@ -4,6 +4,7 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../catalogue/domain/entities/catalogue_exercise.dart';
+import '../../../catalogue/presentation/exercise_terms.dart';
 import '../../domain/entities/exercise.dart';
 import '../../domain/usecases/search_exercises.dart';
 import '../widgets/exercise_title.dart';
@@ -261,7 +262,10 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                                           overflow: TextOverflow.ellipsis,
                                           style: AppTypography.label.copyWith(fontSize: 13.5)),
                                       const SizedBox(height: 3),
-                                      Text('${e.bodyPart} · ${e.equipment}',
+                                      Text(
+                                      '${bodyPartName(AppLocalizations.of(context), e.bodyPart)}'
+                                      ' · '
+                                      '${equipmentName(AppLocalizations.of(context), e.equipment)}',
                                           style:
                                               AppTypography.subtitle.copyWith(fontSize: 11.5)),
                                     ],

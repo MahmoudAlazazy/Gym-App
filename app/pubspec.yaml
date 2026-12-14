@@ -15,7 +15,13 @@ dependencies:
   shared_preferences: ^2.5.3
   cupertino_icons: ^1.0.8
   supabase_flutter: ^2.5.0
-  file_picker: ^11.0.3
+  # Pinned exactly, not with a caret. The picking API changed shape between
+  # major versions (a static pickFiles returning FilePickerResult here; earlier
+  # versions returned List<PlatformFile> and had no withData), and a loose
+  # constraint lets a fresh pub get on another machine resolve to a different
+  # shape and fail to compile. This is the version document_picker.dart is
+  # written against: file_picker 11.0.3, which needs Flutter >= 3.22.
+  file_picker: 11.0.3
 
 dev_dependencies:
   flutter_test:

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
-
 import '../../../../core/i18n/locale_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../workouts/presentation/widgets/exercise_title.dart';
 import '../../domain/entities/catalogue_exercise.dart';
 import '../../domain/usecases/browse_catalogue.dart';
+import '../exercise_terms.dart';
 
 /// The catalogue as the client sees it: search, a body-part filter, an
 /// equipment filter, and the rows themselves. Read-only for every role.
@@ -171,16 +171,18 @@ class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                 children: [
                   _chip(
-                    label: _bodyPart ??
-                        AppLocalizations.of(context).exercisesBodyPart,
+                    label: _bodyPart == null
+                        ? AppLocalizations.of(context).exercisesBodyPart
+                        : bodyPartName(AppLocalizations.of(context), _bodyPart!),
                     active: _bodyPart != null,
                     onTap: () => _pick(_bodyParts, _bodyPart,
                         (v) => setState(() => _bodyPart = v)),
                   ),
                   const SizedBox(width: 8),
                   _chip(
-                    label: _equipment ??
-                        AppLocalizations.of(context).exercisesEquipment,
+                    label: _equipment == null
+                        ? AppLocalizations.of(context).exercisesEquipment
+                        : equipmentName(AppLocalizations.of(context), _equipment!),
                     active: _equipment != null,
                     onTap: () => _pick(_equipmentOptions, _equipment,
                         (v) => setState(() => _equipment = v)),

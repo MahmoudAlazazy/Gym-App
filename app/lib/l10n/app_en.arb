@@ -395,5 +395,116 @@
     }
   },
   "savingWorkout": "Saving...",
-  "saveWorkout": "Save workout"
+  "saveWorkout": "Save workout",
+  "setupNeededTitle": "Setup not finished",
+  "setupNeededBody": "The app needs one more SQL file on your project before this screen can show real data. Open Supabase, SQL editor, and run this file:",
+  "profileTitle": "Profile",
+  "signOut": "Sign out",
+  "languageStoredOnDevice": "Stored on this device. It stays after you close the app.",
+  "enterYourName": "Enter your name.",
+  "enterValidEmail": "Enter a valid email address.",
+  "passwordTooShort": "The password needs at least 6 characters.",
+  "passwordsDoNotMatch": "The two passwords do not match.",
+  "confirmYourEmail": "Check your email and confirm the address, then sign in.",
+  "emailAlreadyUsed": "This email already has an account. Sign in instead.",
+  "passwordRejected": "The server refused that password. Try a stronger one.",
+  "signUpFailed": "Could not create the account.",
+  "creatingAccount": "Creating...",
+  "nextWord": "Next",
+  "passwordWord": "Password",
+  "confirmPassword": "Confirm Password",
+  "fullNameLabel": "Full Name",
+  "tabNotBuiltYet": "This part is not built yet.",
+  "enterWeight": "Enter your weight in kg.",
+  "enterHeight": "Enter your height in cm.",
+  "enterAge": "Enter your age.",
+  "weightKgLabel": "Weight (kg)",
+  "heightCmLabel": "Height (cm)",
+  "ageLabel": "Age",
+  "chooseDays": "Choose how many days.",
+  "days12": "1-2\nDays",
+  "days34": "3-4\nDays",
+  "days56": "5-6\nDays",
+  "days7": "7\nDays",
+  "finishWord": "Finish",
+  "progressTitle": "PROGRESS",
+  "progressFailed": "Could not read your log.",
+  "progressSessions": "Sessions",
+  "progressSets": "Sets",
+  "progressVolume": "Volume",
+  "progressThisWeek": "THIS WEEK",
+  "progressRecent": "Recent sessions",
+  "progressEmpty": "Nothing logged yet. Your sets appear here as soon as you finish one.",
+  "weekdaySun": "Sun",
+  "weekdayMon": "Mon",
+  "weekdayTue": "Tue",
+  "weekdayWed": "Wed",
+  "weekdayThu": "Thu",
+  "weekdayFri": "Fri",
+  "weekdaySat": "Sat",
+  "chatTitle": "CHAT",
+  "chatEmpty": "No messages yet. Say hello to your coach.",
+  "chatHint": "Write a message",
+  "chatSend": "Send",
+  "chatFailed": "Could not send.",
+  "chatLoadFailed": "Could not read the conversation.",
+  "setsOnly": "{count} sets",
+  "@setsOnly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatNotLive": "Not live. It reads when you open it.",
+  "chatLoadedAt": "Last read at {time}",
+  "@chatLoadedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "injuryLabelShort": "Injury or condition",
+  "demoCoachHeadline": "Strength coach",
+  "demoClientsCount": "{count}k clients",
+  "@demoClientsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "planMonthly": "Monthly",
+  "planThreeMonths": "3 Months",
+  "demoSubscribePrice": "Subscribe - {price}/month",
+  "@demoSubscribePrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "bpBack": "Back",
+  "bpChest": "Chest",
+  "bpUpperLegs": "Upper legs",
+  "bpLowerLegs": "Lower legs",
+  "bpWaist": "Waist",
+  "bpArms": "Arms",
+  "bpShoulders": "Shoulders",
+  "bpCore": "Core",
+  "bpFullBody": "Full body",
+  "bpNeck": "Neck",
+  "eqBarbell": "Barbell",
+  "eqDumbbell": "Dumbbell",
+  "eqBodyWeight": "Body weight",
+  "eqLeverageMachine": "Leverage machine",
+  "eqSledMachine": "Sled machine",
+  "eqCable": "Cable",
+  "eqMachine": "Machine",
+  "eqBands": "Bands",
+  "eqKettlebell": "Kettlebell",
+  "eqSmithMachine": "Smith machine",
+  "eqStabilityBall": "Stability ball",
+  "eqEzBarbell": "EZ barbell"
 }

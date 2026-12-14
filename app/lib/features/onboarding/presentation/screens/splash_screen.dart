@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/session/session_gate.dart';
 import '../../../../core/ui/navigation/app_routes.dart';
 import '../../../../core/ui/widgets/artwork_backdrop.dart';
 
@@ -16,7 +17,11 @@ import '../../../../core/ui/widgets/artwork_backdrop.dart';
 /// painted, so a slow first launch shows his image rather than a still that never
 /// moves, and a fast one does not flash.
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
+  const SplashScreen({super.key, this.gate});
+
+  /// Decides where the app opens. Null in a golden test, which only needs the
+  /// artwork; the app passes the real one, built from the service locator.
+  final SessionGate? gate;
 
   /// How long the finished frame stays on screen: long enough to register the
   /// brand, short enough not to feel like a stall.
@@ -46,7 +51,7 @@ class _SplashScreenState extends State<SplashScreen> {
     if (!mounted) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _timer != null) return;
-      _timer = Timer(SplashScreen.minimumHold, _leave);
+      _timer = Timer(SplashScreen.minimumHold, () => unawaited(_leave()));
     });
   }
 
@@ -56,10 +61,19 @@ class _SplashScreenState extends State<SplashScreen> {
     super.dispose();
   }
 
-  void _leave() {
+  Future<void> _leave() async {
     if (_left || !mounted) return;
     _left = true;
-    Navigator.of(context).pushReplacementNamed(AppRoutes.onboarding);
+    final gate = widget.gate;
+    // No gate (a screenshot, a design test): the walkthrough is the safe start.
+    final decision = gate == null
+        ? const SessionDecision(SessionDestination.onboarding)
+        : await gate.decide();
+    if (!mounted) return;
+    unawaited(Navigator.of(context).pushReplacementNamed(
+      AppRoutes.routeFor(decision),
+      arguments: decision,
+    ));
   }
 
   @override
@@ -68,7 +82,7 @@ class _SplashScreenState extends State<SplashScreen> {
       backgroundColor: Colors.black,
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: _leave,
+        onTap: () => unawaited(_leave()),
         child: const ArtworkBackdrop(image: _frame, frameAspect: 738 / 1600),
       ),
     );

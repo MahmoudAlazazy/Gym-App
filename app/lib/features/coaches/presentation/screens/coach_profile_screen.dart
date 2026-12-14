@@ -76,13 +76,17 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          Text('Strength Coach', style: AppTypography.subtitle.copyWith(fontSize: 13.5, color: Colors.white)),
+                          Text(AppLocalizations.of(context).demoCoachHeadline,
+                              style: AppTypography.subtitle
+                                  .copyWith(fontSize: 13.5, color: Colors.white)),
                           const SizedBox(width: 7),
                           const Icon(Icons.star_rounded, size: 18, color: AppColors.gold),
                           const SizedBox(width: 4),
                           Text('4.9', style: AppTypography.label.copyWith(fontSize: 13.5, fontWeight: FontWeight.w600)),
                           const SizedBox(width: 4),
-                          Text('(4.2k clients)', style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
+                          Text(
+                              '(${AppLocalizations.of(context).demoClientsCount('4.2')})',
+                              style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
                         ],
                       ),
                       const SizedBox(height: 23),
@@ -107,12 +111,15 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          Expanded(child: _planCard(index: 0, title: 'Monthly', price: 'EGP 499')),
+                          Expanded(
+                              child: _planCard(index: 0,
+                                  title: AppLocalizations.of(context).planMonthly,
+                                  price: 'EGP 499')),
                           const SizedBox(width: 11),
                           Expanded(
                             child: _planCard(
                               index: 1,
-                              title: '3 Months',
+                              title: AppLocalizations.of(context).planThreeMonths,
                               price: 'EGP 1,299',
                               footer: 'Best Value',
                               badge: 'Best Value',
@@ -131,7 +138,8 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
             right: 17,
             bottom: 7,
             child: PrimaryButton(
-              label: 'Subscribe - EGP 499/month',
+              label: AppLocalizations.of(context)
+                  .demoSubscribePrice('EGP 499'),
               height: 43,
               onPressed: () {},
             ),

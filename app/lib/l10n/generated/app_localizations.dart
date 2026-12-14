@@ -1612,6 +1612,504 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save workout'**
   String get saveWorkout;
+
+  /// No description provided for @setupNeededTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup not finished'**
+  String get setupNeededTitle;
+
+  /// No description provided for @setupNeededBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app needs one more SQL file on your project before this screen can show real data. Open Supabase, SQL editor, and run this file:'**
+  String get setupNeededBody;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileTitle;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @languageStoredOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored on this device. It stays after you close the app.'**
+  String get languageStoredOnDevice;
+
+  /// No description provided for @enterYourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name.'**
+  String get enterYourName;
+
+  /// No description provided for @enterValidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get enterValidEmail;
+
+  /// No description provided for @passwordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'The password needs at least 6 characters.'**
+  String get passwordTooShort;
+
+  /// No description provided for @passwordsDoNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The two passwords do not match.'**
+  String get passwordsDoNotMatch;
+
+  /// No description provided for @confirmYourEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email and confirm the address, then sign in.'**
+  String get confirmYourEmail;
+
+  /// No description provided for @emailAlreadyUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'This email already has an account. Sign in instead.'**
+  String get emailAlreadyUsed;
+
+  /// No description provided for @passwordRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The server refused that password. Try a stronger one.'**
+  String get passwordRejected;
+
+  /// No description provided for @signUpFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the account.'**
+  String get signUpFailed;
+
+  /// No description provided for @creatingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating...'**
+  String get creatingAccount;
+
+  /// No description provided for @nextWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get nextWord;
+
+  /// No description provided for @passwordWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordWord;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Password'**
+  String get confirmPassword;
+
+  /// No description provided for @fullNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name'**
+  String get fullNameLabel;
+
+  /// No description provided for @tabNotBuiltYet.
+  ///
+  /// In en, this message translates to:
+  /// **'This part is not built yet.'**
+  String get tabNotBuiltYet;
+
+  /// No description provided for @enterWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your weight in kg.'**
+  String get enterWeight;
+
+  /// No description provided for @enterHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your height in cm.'**
+  String get enterHeight;
+
+  /// No description provided for @enterAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your age.'**
+  String get enterAge;
+
+  /// No description provided for @weightKgLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight (kg)'**
+  String get weightKgLabel;
+
+  /// No description provided for @heightCmLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Height (cm)'**
+  String get heightCmLabel;
+
+  /// No description provided for @ageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Age'**
+  String get ageLabel;
+
+  /// No description provided for @chooseDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how many days.'**
+  String get chooseDays;
+
+  /// No description provided for @days12.
+  ///
+  /// In en, this message translates to:
+  /// **'1-2\nDays'**
+  String get days12;
+
+  /// No description provided for @days34.
+  ///
+  /// In en, this message translates to:
+  /// **'3-4\nDays'**
+  String get days34;
+
+  /// No description provided for @days56.
+  ///
+  /// In en, this message translates to:
+  /// **'5-6\nDays'**
+  String get days56;
+
+  /// No description provided for @days7.
+  ///
+  /// In en, this message translates to:
+  /// **'7\nDays'**
+  String get days7;
+
+  /// No description provided for @finishWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get finishWord;
+
+  /// No description provided for @progressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PROGRESS'**
+  String get progressTitle;
+
+  /// No description provided for @progressFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read your log.'**
+  String get progressFailed;
+
+  /// No description provided for @progressSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions'**
+  String get progressSessions;
+
+  /// No description provided for @progressSets.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets'**
+  String get progressSets;
+
+  /// No description provided for @progressVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get progressVolume;
+
+  /// No description provided for @progressThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'THIS WEEK'**
+  String get progressThisWeek;
+
+  /// No description provided for @progressRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent sessions'**
+  String get progressRecent;
+
+  /// No description provided for @progressEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing logged yet. Your sets appear here as soon as you finish one.'**
+  String get progressEmpty;
+
+  /// No description provided for @weekdaySun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get weekdaySun;
+
+  /// No description provided for @weekdayMon.
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get weekdayMon;
+
+  /// No description provided for @weekdayTue.
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get weekdayTue;
+
+  /// No description provided for @weekdayWed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get weekdayWed;
+
+  /// No description provided for @weekdayThu.
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get weekdayThu;
+
+  /// No description provided for @weekdayFri.
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get weekdayFri;
+
+  /// No description provided for @weekdaySat.
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get weekdaySat;
+
+  /// No description provided for @chatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'CHAT'**
+  String get chatTitle;
+
+  /// No description provided for @chatEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet. Say hello to your coach.'**
+  String get chatEmpty;
+
+  /// No description provided for @chatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a message'**
+  String get chatHint;
+
+  /// No description provided for @chatSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chatSend;
+
+  /// No description provided for @chatFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send.'**
+  String get chatFailed;
+
+  /// No description provided for @chatLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the conversation.'**
+  String get chatLoadFailed;
+
+  /// No description provided for @setsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sets'**
+  String setsOnly(int count);
+
+  /// No description provided for @chatNotLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Not live. It reads when you open it.'**
+  String get chatNotLive;
+
+  /// No description provided for @chatLoadedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last read at {time}'**
+  String chatLoadedAt(String time);
+
+  /// No description provided for @injuryLabelShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Injury or condition'**
+  String get injuryLabelShort;
+
+  /// No description provided for @demoCoachHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength coach'**
+  String get demoCoachHeadline;
+
+  /// No description provided for @demoClientsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}k clients'**
+  String demoClientsCount(String count);
+
+  /// No description provided for @planMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get planMonthly;
+
+  /// No description provided for @planThreeMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'3 Months'**
+  String get planThreeMonths;
+
+  /// No description provided for @demoSubscribePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe - {price}/month'**
+  String demoSubscribePrice(String price);
+
+  /// No description provided for @bpBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get bpBack;
+
+  /// No description provided for @bpChest.
+  ///
+  /// In en, this message translates to:
+  /// **'Chest'**
+  String get bpChest;
+
+  /// No description provided for @bpUpperLegs.
+  ///
+  /// In en, this message translates to:
+  /// **'Upper legs'**
+  String get bpUpperLegs;
+
+  /// No description provided for @bpLowerLegs.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower legs'**
+  String get bpLowerLegs;
+
+  /// No description provided for @bpWaist.
+  ///
+  /// In en, this message translates to:
+  /// **'Waist'**
+  String get bpWaist;
+
+  /// No description provided for @bpArms.
+  ///
+  /// In en, this message translates to:
+  /// **'Arms'**
+  String get bpArms;
+
+  /// No description provided for @bpShoulders.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoulders'**
+  String get bpShoulders;
+
+  /// No description provided for @bpCore.
+  ///
+  /// In en, this message translates to:
+  /// **'Core'**
+  String get bpCore;
+
+  /// No description provided for @bpFullBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Full body'**
+  String get bpFullBody;
+
+  /// No description provided for @bpNeck.
+  ///
+  /// In en, this message translates to:
+  /// **'Neck'**
+  String get bpNeck;
+
+  /// No description provided for @eqBarbell.
+  ///
+  /// In en, this message translates to:
+  /// **'Barbell'**
+  String get eqBarbell;
+
+  /// No description provided for @eqDumbbell.
+  ///
+  /// In en, this message translates to:
+  /// **'Dumbbell'**
+  String get eqDumbbell;
+
+  /// No description provided for @eqBodyWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Body weight'**
+  String get eqBodyWeight;
+
+  /// No description provided for @eqLeverageMachine.
+  ///
+  /// In en, this message translates to:
+  /// **'Leverage machine'**
+  String get eqLeverageMachine;
+
+  /// No description provided for @eqSledMachine.
+  ///
+  /// In en, this message translates to:
+  /// **'Sled machine'**
+  String get eqSledMachine;
+
+  /// No description provided for @eqCable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cable'**
+  String get eqCable;
+
+  /// No description provided for @eqMachine.
+  ///
+  /// In en, this message translates to:
+  /// **'Machine'**
+  String get eqMachine;
+
+  /// No description provided for @eqBands.
+  ///
+  /// In en, this message translates to:
+  /// **'Bands'**
+  String get eqBands;
+
+  /// No description provided for @eqKettlebell.
+  ///
+  /// In en, this message translates to:
+  /// **'Kettlebell'**
+  String get eqKettlebell;
+
+  /// No description provided for @eqSmithMachine.
+  ///
+  /// In en, this message translates to:
+  /// **'Smith machine'**
+  String get eqSmithMachine;
+
+  /// No description provided for @eqStabilityBall.
+  ///
+  /// In en, this message translates to:
+  /// **'Stability ball'**
+  String get eqStabilityBall;
+
+  /// No description provided for @eqEzBarbell.
+  ///
+  /// In en, this message translates to:
+  /// **'EZ barbell'**
+  String get eqEzBarbell;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

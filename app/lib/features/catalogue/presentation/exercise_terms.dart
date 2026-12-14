@@ -1,0 +1,35 @@
+import 'package:gym_app/l10n/generated/app_localizations.dart';
+
+/// The catalogue stores body parts and equipment as English codes
+/// ('upper legs', 'body weight'), which is right for the database and wrong for
+/// an Arabic screen. This is the one place that turns a code into words, and it
+/// falls back to the code itself so a new value shows up rather than vanishing.
+String bodyPartName(AppLocalizations l, String code) => switch (code) {
+      'back' => l.bpBack,
+      'chest' => l.bpChest,
+      'upper legs' => l.bpUpperLegs,
+      'lower legs' => l.bpLowerLegs,
+      'waist' => l.bpWaist,
+      'arms' => l.bpArms,
+      'shoulders' => l.bpShoulders,
+      'core' => l.bpCore,
+      'full body' => l.bpFullBody,
+      'neck' => l.bpNeck,
+      _ => code,
+    };
+
+String equipmentName(AppLocalizations l, String code) => switch (code) {
+      'barbell' => l.eqBarbell,
+      'dumbbell' => l.eqDumbbell,
+      'body weight' => l.eqBodyWeight,
+      'leverage machine' => l.eqLeverageMachine,
+      'sled machine' => l.eqSledMachine,
+      'cable' => l.eqCable,
+      'machine' => l.eqMachine,
+      'bands' => l.eqBands,
+      'kettlebell' => l.eqKettlebell,
+      'smith machine' => l.eqSmithMachine,
+      'stability ball' => l.eqStabilityBall,
+      'ez barbell' => l.eqEzBarbell,
+      _ => code,
+    };
