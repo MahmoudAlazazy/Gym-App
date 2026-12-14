@@ -441,11 +441,26 @@ route({
   handler: async ({ user }: Ctx) => {
     const items = await q<any>(
       `select w.*, (select count(*)::int from api.workout_exercises e where e.workout_id = w.id) as exercise_count,
-              (select coalesce(sum(e.sets),0)::int from api.workout_exercises e where e.workout_id = w.id) as total_sets
+              (select coalesce(sum(e.sets),0)::int from api.workout_exercises e where e.workout_id = w.id) as total_sets,
+              (select count(*)::int from api.workout_assignments a
+                where a.workout_id = w.id and a.coach_id = $1
+                  and a.scheduled_for >= date_trunc('week', current_date)::date) as assigned_this_week
          from api.workouts w where w.coach_id = $1 order by w.created_at desc`,
       [user!.id],
     );
-    return { items };
+    const exercises = await q<any>(
+      `select e.workout_id, e.name, e.sets, e.reps, e.rest_seconds, e.target_muscle, e.notes
+         from api.workout_exercises e join api.workouts w on w.id = e.workout_id
+        where w.coach_id = $1 order by e.position_index, e.created_at`,
+      [user!.id],
+    );
+    const byWorkout = new Map<string, any[]>();
+    for (const exercise of exercises) {
+      const list = byWorkout.get(exercise.workout_id) ?? [];
+      list.push(exercise);
+      byWorkout.set(exercise.workout_id, list);
+    }
+    return { items: items.map((w: any) => ({ ...w, exercises: byWorkout.get(w.id) ?? [] })) };
   },
 });
 
@@ -521,21 +536,72 @@ route({
   auth: 'coach-approved',
   body: z.object({
     title: z.string().trim().min(2).max(120).optional(),
-    description: z.string().trim().max(1000).optional(),
+    description: z.string().trim().max(1000).nullable().optional(),
     level: z.enum(['beginner', 'intermediate', 'advanced']).optional(),
-    duration_minutes: z.coerce.number().int().min(5).max(300).optional(),
-    cover_url: z.string().trim().max(500).optional(),
+    duration_minutes: z.coerce.number().int().min(5).max(300).nullable().optional(),
+    cover_url: z.string().trim().max(500).nullable().optional(),
+    exercises: z
+      .array(
+        z.object({
+          catalogue_id: z.string().trim().max(40).nullable().optional(),
+          name: z.string().trim().min(2).max(120),
+          sets: z.coerce.number().int().min(1).max(20).default(3),
+          reps: z.string().trim().max(20).default('10'),
+          rest_seconds: z.coerce.number().int().min(0).max(600).default(60),
+          target_muscle: z.string().trim().max(60).nullable().optional(),
+          video_url: z.string().trim().max(500).nullable().optional(),
+          notes: z.string().trim().max(500).nullable().optional(),
+        }),
+      )
+      .max(40)
+      .optional(),
   }),
   handler: async ({ params, body, user }: Ctx) => {
     await workoutOwned(user!.id, params.id);
+    const sets: string[] = [];
+    const values: unknown[] = [params.id, user!.id];
+    const add = (column: string, value: unknown) => {
+      values.push(value);
+      sets.push(`${column} = $${values.length}`);
+    };
+    if (body.title !== undefined) add('title', body.title);
+    if (body.description !== undefined) add('description', body.description);
+    if (body.level !== undefined) add('level', body.level);
+    if (body.duration_minutes !== undefined) add('duration_minutes', body.duration_minutes);
+    if (body.cover_url !== undefined) add('cover_url', body.cover_url);
+    sets.push('updated_at = now()');
     const row = await one<any>(
-      `update api.workouts set title = coalesce($3,title), description = coalesce($4,description),
-         level = coalesce($5,level), duration_minutes = coalesce($6,duration_minutes),
-         cover_url = coalesce($7,cover_url), updated_at = now()
-       where id = $1 and coach_id = $2 returning *`,
-      [params.id, user!.id, body.title ?? null, body.description ?? null, body.level ?? null, body.duration_minutes ?? null, body.cover_url ?? null],
+      `update api.workouts set ${sets.join(', ')} where id = $1 and coach_id = $2 returning *`,
+      values,
     );
-    return { workout: row };
+
+    // The editor saves the whole exercise list, so when it sends one it replaces
+    // what is there: an exercise the coach removed must not survive the save.
+    let exercises = null;
+    if (body.exercises) {
+      const list = body.exercises as Array<Record<string, any>>;
+      await q(
+        `with cleared as (delete from api.workout_exercises where workout_id = $1)
+         insert into api.workout_exercises (workout_id, catalogue_id, name, sets, reps, rest_seconds, target_muscle, video_url, notes, position_index)
+         select $1, grid.catalogue_id, grid.name, grid.sets, grid.reps, grid.rest_seconds, grid.target_muscle, grid.video_url, grid.notes, grid.position_index
+           from unnest($2::text[], $3::text[], $4::int[], $5::text[], $6::int[], $7::text[], $8::text[], $9::text[], $10::int[])
+             as grid(catalogue_id, name, sets, reps, rest_seconds, target_muscle, video_url, notes, position_index)`,
+        [
+          params.id,
+          list.map((e) => e.catalogue_id ?? null),
+          list.map((e) => e.name),
+          list.map((e) => e.sets ?? 3),
+          list.map((e) => e.reps ?? '10'),
+          list.map((e) => e.rest_seconds ?? 60),
+          list.map((e) => e.target_muscle ?? null),
+          list.map((e) => e.video_url ?? null),
+          list.map((e) => e.notes ?? null),
+          list.map((_, index) => index),
+        ],
+      );
+      exercises = await q<any>(`select * from api.workout_exercises where workout_id = $1 order by position_index`, [params.id]);
+    }
+    return { workout: row, exercises };
   },
 });
 
@@ -631,7 +697,14 @@ route({
   tag: 'Coach',
   summary: 'Assignments I handed out',
   auth: 'coach-approved',
-  query: z.object({ client_id: uuid.optional(), status: z.enum(['scheduled', 'in_progress', 'done', 'skipped']).optional() }),
+  query: z.object({
+    client_id: uuid.optional(),
+    status: z.enum(['scheduled', 'in_progress', 'done', 'skipped']).optional(),
+    from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    sort: z.enum(['asc', 'desc']).default('desc'),
+    limit: z.coerce.number().int().min(1).max(200).default(100),
+  }),
   handler: async ({ query, user }: Ctx) => {
     const params: unknown[] = [user!.id];
     const where = [`a.coach_id = $1`];
@@ -643,10 +716,23 @@ route({
       params.push(query.status);
       where.push(`a.status = $${params.length}`);
     }
+    if (query.from) {
+      params.push(query.from);
+      where.push(`a.scheduled_for >= $${params.length}`);
+    }
+    if (query.to) {
+      params.push(query.to);
+      where.push(`a.scheduled_for <= $${params.length}`);
+    }
+    const order = query.sort === 'asc' ? 'asc' : 'desc';
     const items = await q<any>(
-      `select a.*, w.title, u.full_name as client_name from api.workout_assignments a
-         join api.workouts w on w.id = a.workout_id join api.users u on u.id = a.client_id
-        where ${where.join(' and ')} order by a.scheduled_for desc limit 100`,
+      `select a.*, w.title, u.full_name as client_name, tp.title as program_title,
+              w.duration_minutes
+         from api.workout_assignments a
+         join api.workouts w on w.id = a.workout_id
+         join api.users u on u.id = a.client_id
+         left join api.training_programs tp on tp.id = a.program_id
+        where ${where.join(' and ')} order by a.scheduled_for ${order} limit ${query.limit}`,
       params,
     );
     return { items };
