@@ -1,4 +1,5 @@
 import '../../../../core/network/api_cache.dart';
+import '../../../../core/network/json_number.dart';
 import '../../domain/energy_estimate.dart';
 import '../../domain/entities/home_overview.dart';
 import 'home_data_source.dart';
@@ -49,15 +50,15 @@ class ApiHomeDataSource implements HomeDataSource {
               workoutId: '${workout['workout_id']}',
               title: (workout['title'] as String?) ?? '',
               level: workout['level'] as String?,
-              durationMinutes: (workout['duration_minutes'] as num?)?.toInt(),
-              exerciseCount: (workout['exercise_count'] as num?)?.toInt() ?? 0,
+              durationMinutes: jsonInt(workout['duration_minutes']),
+              exerciseCount: jsonInt(workout['exercise_count']) ?? 0,
             ),
       progress: WeeklyProgress(
-        completedDays: (week['completed_days'] as num?)?.toInt() ?? 0,
-        targetDays: (week['target_days'] as num?)?.toInt(),
-        streakDays: (week['streak_days'] as num?)?.toInt() ?? 0,
+        completedDays: jsonInt(week['completed_days']) ?? 0,
+        targetDays: jsonInt(week['target_days']),
+        streakDays: jsonInt(week['streak_days']) ?? 0,
         caloriesKcal: _weekKcal(
-          weightKg: (client['weight_kg'] as num?)?.toDouble(),
+          weightKg: jsonDouble(client['weight_kg']),
           sets: map['logged_sets'],
         ),
       ),
@@ -90,7 +91,7 @@ class ApiHomeDataSource implements HomeDataSource {
         for (final row in rows)
           SetEffort(
             met: metByCategory[(row['category'] as String?) ?? 'strength'] ?? metByCategory['strength']!,
-            rpe: (row['rpe'] as num?)?.toInt(),
+            rpe: jsonInt(row['rpe']),
           ),
       ];
       final kcal = estimateKcal(bodyKg: weightKg, window: window, sets: efforts);

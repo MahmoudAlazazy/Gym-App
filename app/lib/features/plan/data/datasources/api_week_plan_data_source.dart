@@ -1,4 +1,5 @@
 import '../../../../core/network/api_cache.dart';
+import '../../../../core/network/json_number.dart';
 import '../../domain/entities/week_plan.dart';
 import 'week_plan_data_source.dart';
 
@@ -23,8 +24,8 @@ class ApiWeekPlanDataSource implements WeekPlanDataSource {
     final program = _map(map['program']);
     if (program.isEmpty) return null;
 
-    final weeks = (program['weeks'] as num?)?.toInt() ?? 4;
-    final weekIndex = (map['week_index'] as num?)?.toInt() ?? 1;
+    final weeks = jsonInt(program['weeks']) ?? 4;
+    final weekIndex = jsonInt(map['week_index']) ?? 1;
     final days = map['days'];
     final monday = DateTime(today.year, today.month, today.day)
         .subtract(Duration(days: today.weekday - 1));
@@ -34,7 +35,7 @@ class ApiWeekPlanDataSource implements WeekPlanDataSource {
       for (final entry in days) {
         if (entry is! Map) continue;
         final row = entry.map((key, value) => MapEntry('$key', value));
-        final dayOfWeek = (row['day_of_week'] as num?)?.toInt();
+        final dayOfWeek = jsonInt(row['day_of_week']);
         if (dayOfWeek == null) continue;
         sessions.add(PlanSession(
           date: monday.add(Duration(days: dayOfWeek - 1)),
@@ -42,8 +43,8 @@ class ApiWeekPlanDataSource implements WeekPlanDataSource {
           label: row['label'] as String?,
           workoutId: row['workout_id'] as String?,
           title: row['workout_title'] as String?,
-          durationMinutes: (row['duration_minutes'] as num?)?.toInt(),
-          exerciseCount: (row['exercise_count'] as num?)?.toInt() ?? 0,
+          durationMinutes: jsonInt(row['duration_minutes']),
+          exerciseCount: jsonInt(row['exercise_count']) ?? 0,
           done: (row['assignment_status'] as String?) == 'done',
         ));
       }
