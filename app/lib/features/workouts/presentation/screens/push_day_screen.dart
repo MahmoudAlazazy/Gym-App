@@ -53,7 +53,9 @@ class PushDayScreen extends StatelessWidget {
                     Row(
                       children: [
                         for (var i = 0; i < _muscles.length; i++) ...[
-                          AppChip(label: _muscles[i], accent: true, onTap: () {}),
+                          // Muscle tags, not buttons: they name the session,
+                          // they do not filter anything.
+                          AppChip(label: _muscles[i], accent: true),
                           if (i != _muscles.length - 1) const SizedBox(width: 10),
                         ],
                       ],

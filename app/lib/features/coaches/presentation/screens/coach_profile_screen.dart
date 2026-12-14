@@ -23,7 +23,7 @@ class CoachProfileArgs {
 /// three stat tiles, About, two plan cards, red Subscribe button.
 class CoachProfileScreen extends StatefulWidget {
   const CoachProfileScreen(
-      {super.key, this.coach, this.name, this.photoUrl, this.photoAsset});
+      {super.key, this.coach, this.name, this.photoUrl, this.photoAsset, this.onSubscribe});
 
   /// The coach that was tapped. Null in a golden, which uses the reference
   /// content, and null if the route was opened without one.
@@ -37,6 +37,11 @@ class CoachProfileScreen extends StatefulWidget {
 
   /// Bundled artwork, used by the demo directory, which has no uploaded photos.
   final String? photoAsset;
+
+  /// Opens the membership screen for this coach. Null in a golden, and null
+  /// when the coach has no plan to buy: then the button is off, not live and
+  /// empty.
+  final VoidCallback? onSubscribe;
 
   String? get _photo => coach?.coverUrl ?? photoUrl;
 
@@ -221,7 +226,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
               label: AppLocalizations.of(context)
                   .demoSubscribePrice('EGP 499'),
               height: 43,
-              onPressed: () {},
+              onPressed: widget.onSubscribe,
             ),
           ),
         ],

@@ -46,9 +46,16 @@ class CoachRegistrationSuccessScreen extends StatelessWidget {
                 bottom: h * 0.31,
                 left: 28,
                 right: 28,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
+                // Short screens and long Arabic copy: the band scales its own
+                // content down rather than overflowing the space the artwork
+                // leaves for it.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SizedBox(
+                    width: MediaQuery.sizeOf(context).width - 56,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
                     Text(t.successLine1,
                         textAlign: TextAlign.center,
                         style: AppTypography.heroTitle.copyWith(
@@ -63,11 +70,13 @@ class CoachRegistrationSuccessScreen extends StatelessWidget {
                         style: AppTypography.subtitle
                             .copyWith(fontSize: 12.5, height: 1.55)),
                     const SizedBox(height: 18),
-                    CoachPillButton(
-                      label: t.goToDashboard,
-                      onPressed: onGoToDashboard,
+                        CoachPillButton(
+                          label: t.goToDashboard,
+                          onPressed: onGoToDashboard,
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ],

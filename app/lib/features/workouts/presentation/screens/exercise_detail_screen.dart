@@ -201,17 +201,6 @@ class ExerciseDetailScreen extends StatelessWidget {
                 onTap: () => Navigator.of(context).maybePop(),
               ),
             ),
-            Positioned(
-              right: 12,
-              bottom: 12,
-              child: _pill(
-                icon: Icons.play_arrow,
-                label: _hasMedia
-                    ? AppLocalizations.of(context).play
-                    : AppLocalizations.of(context).tapToPlay,
-                onTap: () {},
-              ),
-            ),
           ],
         ),
       ),

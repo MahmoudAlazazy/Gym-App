@@ -25,6 +25,8 @@ class HomeScreen extends StatefulWidget {
     this.notifications,
     this.onNotifications,
     this.showTabBar = true,
+    this.onOpenToday,
+    this.onMessageCoach,
   });
 
   final HomeController? controller;
@@ -40,6 +42,12 @@ class HomeScreen extends StatefulWidget {
   /// The bell's count. Null in a golden, where there is no backend.
   final NotificationsController? notifications;
   final VoidCallback? onNotifications;
+
+  /// Opens today's workout. Null in a golden, where nothing is tapped.
+  final VoidCallback? onOpenToday;
+
+  /// Opens the conversation with the coach. Null in a golden.
+  final VoidCallback? onMessageCoach;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -229,7 +237,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   width: 108,
                   height: 30,
                   child: ElevatedButton(
-                    onPressed: () {},
+                    // Message the coach opens the conversation; with nowhere
+                    // to go the button is off, not live and empty.
+                    onPressed: widget.onMessageCoach,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.red,
                       elevation: 0,
@@ -316,7 +326,9 @@ class _HomeScreenState extends State<HomeScreen> {
             width: 58,
             height: 25,
             child: ElevatedButton(
-              onPressed: () {},
+              // Start today's session. With no destination the button is off,
+              // not a live control that does nothing.
+              onPressed: widget.onOpenToday,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.red,
                 elevation: 0,

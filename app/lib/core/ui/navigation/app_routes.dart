@@ -185,9 +185,13 @@ abstract final class AppRoutes {
               coach: args.coach,
               name: args.name,
               photoAsset: args.photoAsset,
+              onSubscribe: () => Navigator.of(context).pushNamed(memberships),
             );
           }
-          return CoachProfileScreen(coach: args is Coach ? args : null);
+          return CoachProfileScreen(
+            coach: args is Coach ? args : null,
+            onSubscribe: () => Navigator.of(context).pushNamed(memberships),
+          );
         },
         becomeCoach: (_) => CoachApplicationFlow(
               submitApplication: ServiceLocator.submitCoachApplication,
@@ -253,6 +257,9 @@ abstract final class AppRoutes {
                 showTabBar: false,
                 onNotifications: () =>
                     Navigator.of(context).pushNamed(notifications),
+                // The two buttons on home name a destination, so they open it.
+                onMessageCoach: () => Navigator.of(context).pushNamed(chat),
+                onOpenToday: () => Navigator.of(context).pushNamed(sessionLog),
               ),
             ),
             plan: YourPlanScreen(
