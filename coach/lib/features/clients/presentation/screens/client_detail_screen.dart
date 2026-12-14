@@ -4,6 +4,7 @@ import '../../../../core/di/app_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/load_states.dart';
+import '../../../../core/ui/widgets/primary_button.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/widgets/section_card.dart';
@@ -16,8 +17,10 @@ import '../../../sessions/presentation/widgets/assign_sheet.dart';
 import '../../domain/client_answers.dart';
 import '../../domain/client_detail.dart';
 import '../../domain/coach_client.dart';
+import '../../domain/nutrition_targets.dart';
 import '../answer_labels.dart';
 import '../clients_controller.dart';
+import '../widgets/target_sheet.dart';
 
 /// One client: what he answered, what he is running, what is coming, and what
 /// he has sent in. The coach reads it before he writes anything.
@@ -109,6 +112,8 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
                         const SizedBox(height: 12),
                         _answersCard(l, detail?.client.answers),
                         const SizedBox(height: 12),
+                        _targetsCard(context, l, controller),
+                        const SizedBox(height: 12),
                         SectionCard(
                           title: l.injuriesMedical,
                           child: ScriptText(
@@ -166,17 +171,21 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
                 Row(
                   children: [
                     if (client.planName != null) ...[
-                      Container(
-                        constraints: const BoxConstraints(minWidth: 38),
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
-                        decoration: BoxDecoration(
-                          color: const Color(0x1AE6171F),
-                          borderRadius: BorderRadius.circular(7),
-                          border: Border.all(color: const Color(0x55E6171F)),
+                      Flexible(
+                        child: Container(
+                          constraints: const BoxConstraints(minWidth: 38),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                          decoration: BoxDecoration(
+                            color: const Color(0x1AE6171F),
+                            borderRadius: BorderRadius.circular(7),
+                            border: Border.all(color: const Color(0x55E6171F)),
+                          ),
+                          child: ScriptText(client.planName!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.caption
+                                  .copyWith(fontSize: 10, color: AppColors.red)),
                         ),
-                        child: ScriptText(client.planName!,
-                            style: AppTypography.caption
-                                .copyWith(fontSize: 10, color: AppColors.red)),
                       ),
                       const SizedBox(width: 8),
                     ],
@@ -254,6 +263,126 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
             ),
         ],
       ),
+    );
+  }
+
+  /// The numbers he eats to. A suggestion is shown with the inputs it came
+  /// from, because the coach is being asked to judge numbers, not to trust them.
+  Widget _targetsCard(BuildContext context, AppLocalizations l, ClientDetailController controller) {
+    final targets = controller.detail?.targets ?? const ClientTargets();
+    final suggested = targets.suggested;
+    final approved = targets.approved;
+    final numbers = targets.startingPoint;
+    final inputs = suggested?.inputs;
+
+    return SectionCard(
+      title: l.targetsTitle,
+      trailing: suggested != null
+          ? ScriptText(l.targetsWaiting,
+              style: AppTypography.caption.copyWith(fontSize: 10, color: AppColors.gold))
+          : approved != null
+              ? ScriptText(l.statusApproved,
+                  style: AppTypography.caption.copyWith(fontSize: 10, color: AppColors.green))
+              : null,
+      child: numbers == null
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ScriptText(l.targetsNone,
+                    style: AppTypography.subtitle
+                        .copyWith(fontSize: 13, height: 1.5, color: AppColors.textDim)),
+                const SizedBox(height: 12),
+                _targetsButton(context, controller, l.setTargets, null),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ScriptText(l.kcalValue('${numbers.energyKcal}'),
+                    style: AppTypography.screenTitle
+                        .copyWith(fontSize: 24, height: 1.1, color: AppColors.red)),
+                const SizedBox(height: 6),
+                ScriptText(
+                  l.macroLine('${numbers.proteinG}', '${numbers.carbG}', '${numbers.fatG}'),
+                  style: AppTypography.subtitle.copyWith(fontSize: 12.5),
+                ),
+                if (numbers.fibreG != null) ...[
+                  const SizedBox(height: 3),
+                  ScriptText('${l.fibreLabel}: ${l.gramsUnit('${numbers.fibreG}')}',
+                      style: AppTypography.caption.copyWith(fontSize: 11)),
+                ],
+                if (inputs != null && (!inputs.isEmpty || inputs.usedFallbackWeight)) ...[
+                  const SizedBox(height: 12),
+                  Text(l.targetsSuggestedFrom,
+                      style: AppTypography.label.copyWith(
+                          fontSize: 10, letterSpacing: 1, color: AppColors.textDim)),
+                  const SizedBox(height: 7),
+                  Wrap(
+                    spacing: 7,
+                    runSpacing: 7,
+                    children: [
+                      if (AnswerLabels.goal(l, inputs.goal) != null)
+                        _factChip('${l.goal}: ${AnswerLabels.goal(l, inputs.goal)!}'),
+                      if (inputs.weightKg != null)
+                        _factChip('${l.weightKg}: ${l.kgUnit('${inputs.weightKg!.round()}')}'),
+                      if (inputs.heightCm != null)
+                        _factChip('${l.heightCm}: ${l.cmUnit('${inputs.heightCm!.round()}')}'),
+                      if (inputs.age != null) _factChip('${l.age}: ${inputs.age}'),
+                      if (inputs.daysPerWeek != null)
+                        _factChip('${l.daysPerWeek}: ${inputs.daysPerWeek}'),
+                      if (inputs.usedFallbackWeight) _factChip(l.targetFallbackWeight),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 14),
+                _targetsButton(
+                  context,
+                  controller,
+                  suggested != null ? l.approveTargets : l.editTargets,
+                  suggested ?? approved,
+                ),
+              ],
+            ),
+    );
+  }
+
+  Widget _factChip(String text) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceRaised,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: AppColors.hairline),
+        ),
+        child: ScriptText(text, style: AppTypography.caption.copyWith(fontSize: 10.5)),
+      );
+
+  Widget _targetsButton(
+    BuildContext context,
+    ClientDetailController controller,
+    String label,
+    CoachNutritionTarget? start,
+  ) {
+    return PrimaryButton(
+      key: const ValueKey<String>('targets-action'),
+      label: label,
+      height: 44,
+      radius: 12,
+      onPressed: controller.busy ? null : () => _openTargetSheet(context, controller, start),
+    );
+  }
+
+  Future<void> _openTargetSheet(
+    BuildContext context,
+    ClientDetailController controller,
+    CoachNutritionTarget? start,
+  ) async {
+    final l = AppLocalizations.of(context);
+    final numbers = await TargetSheet.show(context, title: l.targetsApproveTitle, initial: start);
+    if (numbers == null || !context.mounted) return;
+    final saved = await controller.approveTargets(numbers);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: ScriptText(saved ? l.targetsSaved : l.targetsSaveFailed)),
     );
   }
 

@@ -587,5 +587,29 @@
   "resetCodeRejected": "That code is wrong or has expired.",
   "resetEmailFailed": "We could not send the code. Try again.",
   "resetPasswordTooShort": "The password needs at least 6 characters.",
-  "resetEnterEmail": "Enter a valid email address."
+  "resetEnterEmail": "Enter a valid email address.",
+  "targetsTitle": "Nutrition targets",
+  "targetsWaiting": "Waiting for your approval",
+  "targetsNone": "No targets yet. He has not asked for any and you have not set any.",
+  "targetsSuggestedFrom": "Worked out from",
+  "targetFallbackWeight": "Default weight, he has not weighed in",
+  "approveTargets": "Approve these numbers",
+  "editTargets": "Change the numbers",
+  "setTargets": "Set targets",
+  "targetsApproveTitle": "Approve targets",
+  "targetSave": "Approve",
+  "targetsSaved": "Approved. He sees them now.",
+  "targetsSaveFailed": "Could not save the targets.",
+  "targetsNumbersRequired": "Fill the calories and the three macros.",
+  "targetKcalRange": "Calories are between 500 and 8000.",
+  "targetMacroRange": "Protein up to 500, carbs up to 1000, fat up to 400, fibre up to 200.",
+  "fibreLabel": "Fibre (g)",
+  "gramsUnit": "{value} g",
+  "@gramsUnit": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  }
 }
