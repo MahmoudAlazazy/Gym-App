@@ -57,7 +57,9 @@ class ScriptText extends StatelessWidget {
     for (final match in _nonArabic.allMatches(value)) {
       buffer.write(value.substring(last, match.start));
       final span = match[0]!;
-      final core = span.trim();
+      // Separators and spaces stay outside the isolate, so a line reads
+      // "16 ست · 4.1 t" and not "16 ست · 4.1 t" with the dot dragged inside.
+      final core = span.replaceAll(_edgeSeparators, ' ').trim();
       if (core.isEmpty) {
         buffer.write(span);
       } else {
@@ -76,6 +78,10 @@ class ScriptText extends StatelessWidget {
   /// Everything that is not an Arabic letter. Spaces and punctuation around a
   /// run travel with it, so a phrase is isolated as one piece.
   static final RegExp _nonArabic = RegExp(r'[^\u0600-\u06FF]+');
+
+  /// Punctuation that belongs to the line rather than to the run it sits next
+  /// to, trimmed off both ends of a span before it is isolated.
+  static final RegExp _edgeSeparators = RegExp(r'^[\s·•\-–—/|:,،]+|[\s·•\-–—/|:,،]+$');
 
   @override
   Widget build(BuildContext context) {

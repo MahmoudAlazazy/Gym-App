@@ -21,7 +21,7 @@ void main() {
     // The separator travels with the run it precedes, which keeps the phrase
     // as one unit instead of letting the paragraph reorder around it.
     final out = ScriptText.isolateRuns('16 ست · 4.1t');
-    expect(out, '${lri}16$pdi ست ${lri}· 4.1t$pdi');
+    expect(out, '${lri}16$pdi ست · ${lri}4.1t$pdi');
   });
 
   test('a pure Arabic string is untouched', () {
