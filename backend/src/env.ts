@@ -45,6 +45,11 @@ export const env = {
   smtpPass: str('SMTP_PASS'),
   smtpTransport: str('SMTP_TRANSPORT', ''), // '', 'smtp' or 'ethereal'
 
+  // HTTPS mail provider. Free hosts block the SMTP ports, so this is the transport that works
+  // there; when the key is set it wins over SMTP.
+  brevoApiKey: str('BREVO_API_KEY', ''),
+  brevoApiUrl: str('BREVO_API_URL', 'https://api.brevo.com/v3/smtp/email'),
+
   // Google Sign-In: comma-separated OAuth client ids the ID token may be issued for
   // (the Web/Server client id is the one Android and iOS apps receive).
   googleClientIds: str('GOOGLE_CLIENT_IDS')
