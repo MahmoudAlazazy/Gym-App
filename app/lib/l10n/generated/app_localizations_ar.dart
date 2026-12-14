@@ -1178,4 +1178,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accountTypeHint => 'تقدر تغيّره بعدين من البروفايل.';
+
+  @override
+  String get notifApplicationApprovedTitle => 'طلب الانضمام كمدرب اتقبل';
+
+  @override
+  String get notifApplicationApprovedBody => 'بقيت مدرب. عملاؤك هيظهروا في قايمتك.';
+
+  @override
+  String get notifApplicationRejectedTitle => 'طلب الانضمام كمدرب اترفض';
+
+  @override
+  String get notifApplicationRejectedBody => 'تقدر تقدّم تاني بالمستندات المطلوبة.';
+
+  @override
+  String get notifSubscriptionApprovedTitle => 'اشتراكك اتفعّل';
+
+  @override
+  String get notifSubscriptionApprovedBody => 'خطتك بقت على حسابك.';
+
+  @override
+  String get notifSubscriptionRejectedTitle => 'إيصال الدفع اترفض';
+
+  @override
+  String get notifSubscriptionRejectedBody => 'ابعت صورة واضحة للإيصال وحاول تاني.';
+
+  @override
+  String get notificationsTitle => 'الإشعارات';
+
+  @override
+  String get notificationsEmpty => 'لسه مفيش حاجة. قرارات طلبك واشتراكك تظهر هنا.';
+
+  @override
+  String get notificationsMarkAllRead => 'علّم الكل كمقروء';
+
+  @override
+  String get notificationsUnread => 'غير مقروء';
+
+  @override
+  String get notificationsNoBackend => 'الإشعارات تظهر هنا لما التطبيق يتوصل بالسيرفر.';
 }

@@ -545,5 +545,18 @@
   "formCheckUnwatched": "not watched yet",
   "closeWord": "Close",
   "accountTypeTitle": "Choose Account Type",
-  "accountTypeHint": "You can change this later from your profile."
+  "accountTypeHint": "You can change this later from your profile.",
+  "notifApplicationApprovedTitle": "Your coach application was approved",
+  "notifApplicationApprovedBody": "You are a coach now. Your clients will show up in your list.",
+  "notifApplicationRejectedTitle": "Your coach application was refused",
+  "notifApplicationRejectedBody": "You can apply again with the documents it asks for.",
+  "notifSubscriptionApprovedTitle": "Your subscription is active",
+  "notifSubscriptionApprovedBody": "Your plan is on your account now.",
+  "notifSubscriptionRejectedTitle": "Your receipt was refused",
+  "notifSubscriptionRejectedBody": "Send a clear photo of the receipt and try again.",
+  "notificationsTitle": "Notifications",
+  "notificationsEmpty": "Nothing yet. Decisions on your application and your subscription land here.",
+  "notificationsMarkAllRead": "Mark all read",
+  "notificationsUnread": "unread",
+  "notificationsNoBackend": "Notifications appear here once the app is connected."
 }

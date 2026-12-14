@@ -2344,6 +2344,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can change this later from your profile.'**
   String get accountTypeHint;
+
+  /// No description provided for @notifApplicationApprovedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach application was approved'**
+  String get notifApplicationApprovedTitle;
+
+  /// No description provided for @notifApplicationApprovedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You are a coach now. Your clients will show up in your list.'**
+  String get notifApplicationApprovedBody;
+
+  /// No description provided for @notifApplicationRejectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach application was refused'**
+  String get notifApplicationRejectedTitle;
+
+  /// No description provided for @notifApplicationRejectedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can apply again with the documents it asks for.'**
+  String get notifApplicationRejectedBody;
+
+  /// No description provided for @notifSubscriptionApprovedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription is active'**
+  String get notifSubscriptionApprovedTitle;
+
+  /// No description provided for @notifSubscriptionApprovedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan is on your account now.'**
+  String get notifSubscriptionApprovedBody;
+
+  /// No description provided for @notifSubscriptionRejectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your receipt was refused'**
+  String get notifSubscriptionRejectedTitle;
+
+  /// No description provided for @notifSubscriptionRejectedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a clear photo of the receipt and try again.'**
+  String get notifSubscriptionRejectedBody;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet. Decisions on your application and your subscription land here.'**
+  String get notificationsEmpty;
+
+  /// No description provided for @notificationsMarkAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all read'**
+  String get notificationsMarkAllRead;
+
+  /// No description provided for @notificationsUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'unread'**
+  String get notificationsUnread;
+
+  /// No description provided for @notificationsNoBackend.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications appear here once the app is connected.'**
+  String get notificationsNoBackend;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

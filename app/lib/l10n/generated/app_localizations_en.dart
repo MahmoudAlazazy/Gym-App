@@ -1178,4 +1178,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountTypeHint => 'You can change this later from your profile.';
+
+  @override
+  String get notifApplicationApprovedTitle => 'Your coach application was approved';
+
+  @override
+  String get notifApplicationApprovedBody => 'You are a coach now. Your clients will show up in your list.';
+
+  @override
+  String get notifApplicationRejectedTitle => 'Your coach application was refused';
+
+  @override
+  String get notifApplicationRejectedBody => 'You can apply again with the documents it asks for.';
+
+  @override
+  String get notifSubscriptionApprovedTitle => 'Your subscription is active';
+
+  @override
+  String get notifSubscriptionApprovedBody => 'Your plan is on your account now.';
+
+  @override
+  String get notifSubscriptionRejectedTitle => 'Your receipt was refused';
+
+  @override
+  String get notifSubscriptionRejectedBody => 'Send a clear photo of the receipt and try again.';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsEmpty => 'Nothing yet. Decisions on your application and your subscription land here.';
+
+  @override
+  String get notificationsMarkAllRead => 'Mark all read';
+
+  @override
+  String get notificationsUnread => 'unread';
+
+  @override
+  String get notificationsNoBackend => 'Notifications appear here once the app is connected.';
 }

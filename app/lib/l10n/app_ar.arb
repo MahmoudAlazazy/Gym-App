@@ -545,5 +545,18 @@
   "formCheckUnwatched": "لسه مااتشافش",
   "closeWord": "إغلاق",
   "accountTypeTitle": "اختار نوع الحساب",
-  "accountTypeHint": "تقدر تغيّره بعدين من البروفايل."
+  "accountTypeHint": "تقدر تغيّره بعدين من البروفايل.",
+  "notifApplicationApprovedTitle": "طلب الانضمام كمدرب اتقبل",
+  "notifApplicationApprovedBody": "بقيت مدرب. عملاؤك هيظهروا في قايمتك.",
+  "notifApplicationRejectedTitle": "طلب الانضمام كمدرب اترفض",
+  "notifApplicationRejectedBody": "تقدر تقدّم تاني بالمستندات المطلوبة.",
+  "notifSubscriptionApprovedTitle": "اشتراكك اتفعّل",
+  "notifSubscriptionApprovedBody": "خطتك بقت على حسابك.",
+  "notifSubscriptionRejectedTitle": "إيصال الدفع اترفض",
+  "notifSubscriptionRejectedBody": "ابعت صورة واضحة للإيصال وحاول تاني.",
+  "notificationsTitle": "الإشعارات",
+  "notificationsEmpty": "لسه مفيش حاجة. قرارات طلبك واشتراكك تظهر هنا.",
+  "notificationsMarkAllRead": "علّم الكل كمقروء",
+  "notificationsUnread": "غير مقروء",
+  "notificationsNoBackend": "الإشعارات تظهر هنا لما التطبيق يتوصل بالسيرفر."
 }
