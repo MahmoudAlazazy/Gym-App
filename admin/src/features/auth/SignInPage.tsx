@@ -5,6 +5,8 @@ import { signIn } from '../../data/auth';
 import { BrandLockup } from '../../ui/Brand';
 import { Button } from '../../ui/Button';
 import { Field, Input } from '../../ui/Field';
+import { LanguageSwitch } from '../../ui/LanguageSwitch';
+import { t } from '../../lib/copy';
 
 export default function SignInPage() {
   const { status } = useAuth();
@@ -26,7 +28,7 @@ export default function SignInPage() {
     try {
       await signIn(email, password);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'تسجيل الدخول فشل.');
+      setError(cause instanceof Error ? cause.message : t('تسجيل الدخول فشل.'));
       setBusy(false);
     }
   }
@@ -36,31 +38,31 @@ export default function SignInPage() {
       <div className="relative hidden flex-col justify-between border-r border-hairline bg-gradient-to-b from-[#0d0d0d] to-[#050505] p-10 lg:flex">
         <BrandLockup iconSize={56} size="lg" />
         <div>
-          <p className="label text-red">لوحة المنصة</p>
-          <h1 className="display-title mt-3 text-[76px] leading-[0.85] text-fg">
-            RUN
-            <br />
-            THE PLATFORM
-          </h1>
+          <p className="label text-red">{t('لوحة المنصة')}</p>
+          <h1 className="display-title mt-3 text-[76px] leading-[0.85] text-fg">{t('أدر المنصة')}</h1>
           <span aria-hidden className="rule-red mt-5" />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-fg-secondary">
-            Every coach, every client, every subscription and every payment recorded on the platform. Straight from the same project the app runs on.
+            {t('كل مدرب، وكل عميل، وكل اشتراك، وكل دفعة مسجّلة على المنصة. من نفس المشروع الذي يعمل عليه التطبيق.')}
           </p>
         </div>
-        <p className="text-xs text-fg-dim">للأدمن فقط.</p>
+        <p className="text-xs text-fg-dim">{t('للأدمن فقط.')}</p>
       </div>
 
       <div className="flex items-center justify-center px-6 py-14">
         <form onSubmit={onSubmit} className="surface-raised rounded-card w-full max-w-sm px-6 py-7">
-          <div className="mb-8 lg:hidden">
+          <div className="mb-6 flex items-center justify-between lg:hidden">
             <BrandLockup iconSize={32} />
+            <LanguageSwitch />
           </div>
-          <p className="label text-red">تسجيل الدخول</p>
-          <h2 className="display-title mt-2 text-4xl text-fg">دخول الأدمن</h2>
+          <div className="mb-6 hidden justify-end lg:flex">
+            <LanguageSwitch />
+          </div>
+          <p className="label text-red">{t('تسجيل الدخول')}</p>
+          <h2 className="display-title mt-2 text-4xl text-fg">{t('دخول الأدمن')}</h2>
           <span aria-hidden className="rule-red mt-3" />
 
           <div className="mt-8 space-y-4">
-            <Field label="البريد الإلكتروني" htmlFor="email">
+            <Field label={t('البريد الإلكتروني')} htmlFor="email">
               <Input
                 id="email"
                 type="email"
@@ -71,7 +73,7 @@ export default function SignInPage() {
                 placeholder="you@example.com"
               />
             </Field>
-            <Field label="كلمة السر" htmlFor="password">
+            <Field label={t('كلمة السر')} htmlFor="password">
               <Input
                 id="password"
                 type="password"
@@ -91,11 +93,11 @@ export default function SignInPage() {
           ) : null}
 
           <Button type="submit" className="mt-6 w-full" loading={busy} disabled={email.length === 0 || password.length === 0}>
-            Sign in
+            {t('دخول')}
           </Button>
 
           <p className="mt-6 text-xs leading-relaxed text-fg-dim">
-            A client or coach account is refused here. The console reads payments and every account on the platform, so only an admin account opens it.
+            {t('حساب العميل أو المدرب مرفوض هنا. الكونسول يقرأ المدفوعات وكل حساب على المنصة، فلا يفتحه إلا حساب أدمن.')}
           </p>
         </form>
       </div>

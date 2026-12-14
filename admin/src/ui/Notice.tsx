@@ -1,10 +1,21 @@
 import type { ReactNode } from 'react';
 import { cn } from '../lib/cn';
+import { t } from '../lib/copy';
 
 type Tone = 'info' | 'warn' | 'error';
 
 const TONES: Record<Tone, string> = { info: 'notice-info', warn: 'notice-warn', error: 'notice-error' };
-const LABELS: Record<Tone, string> = { info: 'ملاحظة', warn: 'تنبيه', error: 'خطأ' };
+const LABELS: Record<Tone, string> = {
+  get info() {
+    return t('ملاحظة');
+  },
+  get warn() {
+    return t('تنبيه');
+  },
+  get error() {
+    return t('خطأ');
+  },
+};
 const LABEL_TONE: Record<Tone, string> = { info: 'text-fg-secondary', warn: 'text-gold', error: 'text-red' };
 
 /** A message that carries information: a surface with a coloured leading edge. */

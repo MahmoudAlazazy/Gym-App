@@ -1,3 +1,5 @@
+import { t, tt } from '../lib/copy';
+
 /** Who a message can go to. A message is never sent to an admin: an admin has no app to receive it. */
 export type RecipientRole = 'coach' | 'client';
 
@@ -31,12 +33,12 @@ export function displayName(recipient: Recipient): string {
 
 /** The line under a sent row: who, in the words the console uses everywhere. */
 export function audienceLabel(sent: SentAnnouncement): string {
-  if (sent.recipientCount === 1) return sent.names[0] ?? 'One person';
-  return `Everyone · ${sent.recipientCount} people`;
+  if (sent.recipientCount === 1) return sent.names[0] ?? t('شخص واحد');
+  return tt`الجميع · ${sent.recipientCount} أشخاص`;
 }
 
 /** "read by 3 of 12", or the plain truth when nobody has opened it yet. */
 export function readLabel(sent: SentAnnouncement): string {
-  if (sent.recipientCount === 1) return sent.readCount > 0 ? 'read' : 'not opened yet';
-  return `${sent.readCount} of ${sent.recipientCount} have opened it`;
+  if (sent.recipientCount === 1) return sent.readCount > 0 ? t('قُرئت') : t('لم تُفتح بعد');
+  return tt`فتحها ${sent.readCount} من ${sent.recipientCount}`;
 }

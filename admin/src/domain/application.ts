@@ -1,4 +1,5 @@
 import type { ApplicationStatus } from '../lib/database.types';
+import { t } from '../lib/copy';
 
 export interface CoachApplication {
   id: string;
@@ -22,8 +23,16 @@ export interface CoachApplication {
 }
 
 export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
-  draft: 'مسودة',
-  pending: 'تحت المراجعة',
-  approved: 'مقبول',
-  rejected: 'مرفوض',
+  get draft() {
+    return t('مسودة');
+  },
+  get pending() {
+    return t('تحت المراجعة');
+  },
+  get approved() {
+    return t('مقبول');
+  },
+  get rejected() {
+    return t('مرفوض');
+  },
 };

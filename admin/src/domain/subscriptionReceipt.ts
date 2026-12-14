@@ -1,4 +1,5 @@
 import type { SubscriptionStatus } from '../lib/database.types';
+import { t, tt } from '../lib/copy';
 
 export type ReviewDecision = 'active' | 'rejected';
 
@@ -34,13 +35,17 @@ export interface PendingReceipt {
 export type ReceiptFilter = 'pending' | 'active' | 'rejected' | null;
 
 export const DECISION_LABELS: Record<ReviewDecision, string> = {
-  active: 'مقبول',
-  rejected: 'مرفوض',
+  get active() {
+    return t('مقبول');
+  },
+  get rejected() {
+    return t('مرفوض');
+  },
 };
 
 export function tierLabel(row: Pick<PendingReceipt, 'planName' | 'intervalMonths'>): string {
-  if (!row.planName) return 'الخطة غير معروفة';
+  if (!row.planName) return t('الخطة غير معروفة');
   const months = row.intervalMonths;
   if (months === null) return row.planName;
-  return months === 1 ? `${row.planName} · كل شهر` : `${row.planName} · كل ${months} شهور`;
+  return months === 1 ? tt`${row.planName} · كل شهر` : tt`${row.planName} · كل ${months} شهور`;
 }

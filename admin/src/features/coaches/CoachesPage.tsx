@@ -16,9 +16,10 @@ import { Pagination } from '../../ui/Pagination';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { SearchInput } from '../../ui/SearchInput';
 import { RowsSkeleton } from '../../ui/Skeleton';
+import { t, tt } from '../../lib/copy';
 
 const LISTING_TONE = { listed: 'green', hidden: 'gold', pending: 'neutral' } as const;
-const LISTING_LABEL = { listed: 'ظاهر', hidden: 'مخفي', pending: 'لم يقدّم' } as const;
+const LISTING_LABEL = { get listed() { return t('ظاهر'); }, get hidden() { return t('مخفي'); }, get pending() { return t('لم يقدّم'); } } as const;
 
 export default function CoachesPage() {
   const [search, setSearch] = useState('');
@@ -37,49 +38,49 @@ export default function CoachesPage() {
   return (
     <div className="space-y-6">
       <ScreenHeader
-        eyebrow="المدربين"
-        title="كل المدربين"
+        eyebrow={t('المدربين')}
+        title={t('كل المدربين')}
         subtitle={
           coaches.data
-            ? `${counted(coaches.data.total, 'coach')} في الدليل.`
-            : 'جارٍ تحميل الدليل.'
+            ? tt`${counted(coaches.data.total, 'coach')} في الدليل.`
+            : t('جارٍ تحميل الدليل.')
         }
       />
 
       <div className="max-w-sm">
         <SearchInput
-          label="ابحث باسم المدرب"
+          label={t('ابحث باسم المدرب')}
           value={search}
           onChange={(value) => {
             setSearch(value);
             setPage(0);
           }}
-          placeholder="ابحث بالاسم"
+          placeholder={t('ابحث بالاسم')}
         />
       </div>
 
       {coaches.data?.earningsUnavailable ? (
-        <Notice tone="warn" title="الإيرادات غير مقروءة">
-          The coach_earnings view is missing, so the earnings column is blank rather than zero. Run{' '}
+        <Notice tone="warn" title={t('الإيرادات غير مقروءة')}>
+          {' '}{t('عرض coach_earnings غير موجود، فعمود الإيرادات فارغ لا صفر. شغّل')}{' '}
           <code className="rounded bg-white/5 px-1.5 py-0.5">supabase/19-admin-console.sql</code>.
         </Notice>
       ) : null}
 
       {coaches.isError ? (
         <EmptyState
-          title="تعذّرت قراءة المدربين"
+          title={t('تعذّرت قراءة المدربين')}
           body={coaches.error.message}
-          action={<Button variant="secondary" onClick={() => void coaches.refetch()}>أعد المحاولة</Button>}
+          action={<Button variant="secondary" onClick={() => void coaches.refetch()}>{t('أعد المحاولة')}</Button>}
         />
       ) : coaches.isPending ? (
         <RowsSkeleton />
       ) : coaches.data.rows.length === 0 ? (
         <EmptyState
-          title={debounced ? 'لا يوجد مدرب بهذا الاسم' : 'لا يوجد مدربون بعد'}
+          title={debounced ? t('لا يوجد مدرب بهذا الاسم') : t('لا يوجد مدربون بعد')}
           body={
             debounced
-              ? `لا يوجد مدرب في الدليل بالاسم "${debounced}".`
-              : 'المدرب يظهر هنا بعد قبول طلبه. الدليل يُكتب بالقبول، لا يدويًا.'
+              ? tt`لا يوجد مدرب في الدليل بالاسم "${debounced}".`
+              : t('المدرب يظهر هنا بعد قبول طلبه. الدليل يُكتب بالقبول، لا يدويًا.')
           }
         />
       ) : (
@@ -88,12 +89,12 @@ export default function CoachesPage() {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th className="px-4 py-3 font-semibold text-fg-secondary">المدرب</th>
-                  <th className="px-4 py-3 font-semibold text-fg-secondary">الظهور</th>
-                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">العملاء</th>
-                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">إجمالي المدفوع</th>
+                  <th className="px-4 py-3 font-semibold text-fg-secondary">{t('المدرب')}</th>
+                  <th className="px-4 py-3 font-semibold text-fg-secondary">{t('الظهور')}</th>
+                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">{t('العملاء')}</th>
+                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">{t('إجمالي المدفوع')}</th>
                   <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">
-                    {commissionApplies ? 'بعد العمولة' : 'العمولة'}
+                    {commissionApplies ? t('بعد العمولة') : t('العمولة')}
                   </th>
                 </tr>
               </thead>
@@ -107,7 +108,7 @@ export default function CoachesPage() {
                       <td className="px-4 py-3">
                         <p className="font-medium text-fg">{coach.name}</p>
                         <p className="text-[11px] text-fg-dim">
-                          {[coach.headline, coach.city].filter(Boolean).join(' · ') || 'لا يوجد وصف بعد'}
+                          {[coach.headline, coach.city].filter(Boolean).join(' · ') || t('لا يوجد وصف بعد')}
                         </p>
                       </td>
                       <td className="px-4 py-3">

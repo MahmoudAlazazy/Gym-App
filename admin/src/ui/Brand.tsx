@@ -1,4 +1,5 @@
 import { cn } from '../lib/cn';
+import { t } from '../lib/copy';
 
 /**
  * The app's own launcher icon, the file the Play and App Store art is built
@@ -36,7 +37,7 @@ export function BrandWordmark({
         <span className={cn('display-title text-red', text)}>FIT</span>
         <span className={cn('display-title text-fg', text)}>CLUB</span>
       </span>
-      {caption ? <span className="eyebrow mt-0.5 text-[10px] text-fg-dim">لوحة المنصة</span> : null}
+      {caption ? <span className="eyebrow mt-0.5 text-[10px] text-fg-dim">{t(t('لوحة المنصة'))}</span> : null}
     </span>
   );
 }

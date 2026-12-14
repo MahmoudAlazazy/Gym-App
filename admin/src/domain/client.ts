@@ -1,4 +1,5 @@
 import type { GoalValue, SubscriptionStatus } from '../lib/database.types';
+import { t } from '../lib/copy';
 
 export interface AdminClientRow {
   id: string;
@@ -11,23 +12,44 @@ export interface AdminClientRow {
   joinedAt: string;
 }
 
+/** Read through getters, so every label follows the language at render time. */
 export const GOAL_LABELS: Record<GoalValue, string> = {
-  lose_weight: 'خسارة وزن',
-  build_muscle: 'بناء عضل',
-  get_in_shape: 'شد الجسم',
-  general_fitness: 'لياقة عامة',
+  get lose_weight() {
+    return t('خسارة وزن');
+  },
+  get build_muscle() {
+    return t('بناء عضل');
+  },
+  get get_in_shape() {
+    return t('شد الجسم');
+  },
+  get general_fitness() {
+    return t('لياقة عامة');
+  },
 };
 
 export const STATUS_LABELS: Record<SubscriptionStatus, string> = {
-  pending: 'تحت المراجعة',
-  active: 'نشط',
-  past_due: 'متأخر',
-  canceled: 'ملغي',
-  expired: 'منتهي',
-  rejected: 'مرفوض',
+  get pending() {
+    return t('تحت المراجعة');
+  },
+  get active() {
+    return t('نشط');
+  },
+  get past_due() {
+    return t('متأخر');
+  },
+  get canceled() {
+    return t('ملغي');
+  },
+  get expired() {
+    return t('منتهي');
+  },
+  get rejected() {
+    return t('مرفوض');
+  },
 };
 
 export function displayName(name: string | null): string {
   const trimmed = name?.trim() ?? '';
-  return trimmed.length > 0 ? trimmed : 'من غير اسم';
+  return trimmed.length > 0 ? trimmed : t('من غير اسم');
 }

@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { t } from '../lib/copy';
 
 /**
  * When someone last did something, and what it was.
@@ -13,11 +14,21 @@ export type ActivityKind = 'workout' | 'meal' | 'clip' | 'message' | 'seen';
 export type Activity = { at: string; what: ActivityKind };
 
 const KIND_LABELS: Record<ActivityKind, string> = {
-  workout: 'تمرين مسجّل',
-  meal: 'صورة أكل',
-  clip: 'فيديو مراجعة',
-  message: 'رسالة',
-  seen: 'فتح التطبيق',
+  get workout() {
+    return t('تمرين مسجّل');
+  },
+  get meal() {
+    return t('صورة أكل');
+  },
+  get clip() {
+    return t('فيديو مراجعة');
+  },
+  get message() {
+    return t('رسالة');
+  },
+  get seen() {
+    return t('فتح التطبيق');
+  },
 };
 
 export function activityLabel(activity: Activity): string {

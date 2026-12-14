@@ -26,7 +26,8 @@ export interface CoachClient {
 export interface CoachDetail {
   coach: {
     id: string;
-    name: string;
+    /** Null when the profile has no name; the screen supplies the words for that. */
+    name: string | null;
     headline: string | null;
     bio: string | null;
     city: string | null;
@@ -122,7 +123,7 @@ export async function coachDetail(coachId: string): Promise<CoachDetail | null> 
   return {
     coach: {
       id: coach.id,
-      name: coach.display_name?.trim() || profile.data?.full_name?.trim() || 'مدرب من غير اسم',
+      name: coach.display_name?.trim() || profile.data?.full_name?.trim() || null,
       headline: coach.headline,
       bio: coach.bio,
       city: coach.city,

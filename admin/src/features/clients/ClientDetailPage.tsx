@@ -12,18 +12,33 @@ import { DetailMissing, DetailRow, DetailSection, DetailSections } from '../../u
 import { EmptyState } from '../../ui/EmptyState';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Skeleton } from '../../ui/Skeleton';
+import { t, tt } from '../../lib/copy';
 
 const GOAL_LABELS: Record<string, string> = {
-  lose_weight: 'خسارة وزن',
-  build_muscle: 'بناء عضل',
-  get_in_shape: 'شد الجسم',
-  general_fitness: 'لياقة عامة',
+  get lose_weight() {
+    return t('خسارة وزن');
+  },
+  get build_muscle() {
+    return t('بناء عضل');
+  },
+  get get_in_shape() {
+    return t('شد الجسم');
+  },
+  get general_fitness() {
+    return t('لياقة عامة');
+  },
 };
 
 const EXPERIENCE_LABELS: Record<string, string> = {
-  beginner: 'مبتدئ',
-  intermediate: 'متوسط',
-  advanced: 'متقدم',
+  get beginner() {
+    return t('مبتدئ');
+  },
+  get intermediate() {
+    return t('متوسط');
+  },
+  get advanced() {
+    return t('متقدم');
+  },
 };
 
 /**
@@ -50,18 +65,18 @@ export default function ClientDetailPage() {
   if (detail.error || !detail.data) {
     return (
       <div className="space-y-6">
-        <ScreenHeader eyebrow="العملاء" title="العميل" subtitle="ملف العميل." />
+        <ScreenHeader eyebrow={t('العملاء')} title={t('العميل')} subtitle={t('ملف العميل.')} />
         <EmptyState
           icon="alert"
-          title={detail.error ? 'تعذّرت قراءة العميل' : 'لا يوجد عميل بالرقم ده'}
+          title={detail.error ? t('تعذّرت قراءة العميل') : t('لا يوجد عميل بالرقم ده')}
           body={
             detail.error
               ? String(detail.error)
-              : 'لا يوجد صف بالرقم ده، أو الحساب التي فاتح غير مسموح له يقراه. المدرب بيشوف عملاءه هو فقط.'
+              : t('لا يوجد صف بالرقم ده، أو الحساب التي فاتح غير مسموح له يقراه. المدرب بيشوف عملاءه هو فقط.')
           }
           action={
             <Link to="/clients">
-              <Button variant="secondary">رجوع للعملاء</Button>
+              <Button variant="secondary">{t('رجوع للعملاء')}</Button>
             </Link>
           }
         />
@@ -75,21 +90,20 @@ export default function ClientDetailPage() {
     <div className="space-y-6">
       <div>
         <Link to="/clients" className="text-[12px] text-fg-dim hover:text-fg">
-          ← العملاء
-        </Link>
+          {' '}{t('← العملاء')}{' '}</Link>
         <ScreenHeader
-          eyebrow="عميل"
-          title={client.name ?? 'بدون اسم'}
+          eyebrow={t('عميل')}
+          title={client.name ?? t('بدون اسم')}
           subtitle={
             subscription
-              ? `${subscription.planName ?? 'خطة من غير اسم'} مع ${subscription.coachName ?? 'مدرب من غير اسم'}`
-              : 'لا يوجد اشتراك على هذا العميل، فلا مدرب مرتبط به.'
+              ? tt`${subscription.planName ?? t('خطة من غير اسم')} مع ${subscription.coachName ?? t('مدرب من غير اسم')}`
+              : t('لا يوجد اشتراك على هذا العميل، فلا مدرب مرتبط به.')
           }
           actions={
             subscription ? (
               <Badge tone={SUBSCRIPTION_STATUS_TONE[subscription.status]}>{SUBSCRIPTION_STATUS_LABELS[subscription.status]}</Badge>
             ) : (
-              <Badge tone="neutral">بدون مدرب</Badge>
+              <Badge tone="neutral">{t('بدون مدرب')}</Badge>
             )
           }
         />
@@ -97,38 +111,36 @@ export default function ClientDetailPage() {
 
       <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
         <Card>
-          <CardHeader label="بيانات العميل" />
+          <CardHeader label={t('بيانات العميل')} />
           <DetailSections>
-            <DetailSection label="التواصل">
-              <DetailRow label="الموبايل">
+            <DetailSection label={t('التواصل')}>
+              <DetailRow label={t('الموبايل')}>
                 {client.phone ? (
                   <span dir="ltr" className="num inline-block">
                     {client.phone}
                   </span>
                 ) : (
-                  <DetailMissing>لا يوجد رقم على الحساب</DetailMissing>
+                  <DetailMissing>{t('لا يوجد رقم على الحساب')}</DetailMissing>
                 )}
               </DetailRow>
-              <DetailRow label="انضم">{formatDay(client.joinedAt)}</DetailRow>
+              <DetailRow label={t('انضم')}>{formatDay(client.joinedAt)}</DetailRow>
             </DetailSection>
-            <DetailSection label={lastSeenAvailable ? 'آخر نشاط' : 'آخر نشاط في التطبيق'}>
-              <DetailRow label="آخر حركة">
+            <DetailSection label={lastSeenAvailable ? t('آخر نشاط') : t('آخر نشاط في التطبيق')}>
+              <DetailRow label={t('آخر حركة')}>
                 {client.lastSeenAt ? (
-                  <span title={formatTimestamp(client.lastSeenAt)}>فتح التطبيق {relativeDay(client.lastSeenAt)}</span>
+                  <span title={formatTimestamp(client.lastSeenAt)}>{t('فتح التطبيق')}{' '}{relativeDay(client.lastSeenAt)}</span>
                 ) : client.activity ? (
                   <span title={formatTimestamp(client.activity.at)}>
                     {activityLabel(client.activity)} · {relativeDay(client.activity.at)}
                   </span>
                 ) : (
-                  <DetailMissing>لا يوجد نشاط مسجّل</DetailMissing>
+                  <DetailMissing>{t('لا يوجد نشاط مسجّل')}</DetailMissing>
                 )}
               </DetailRow>
               {!lastSeenAvailable ? (
-                <DetailRow label="ملاحظة">
+                <DetailRow label={t('ملاحظة')}>
                   <span className="text-[12px] leading-relaxed text-fg-dim">
-                    السجل ده مبني على التي أُنشئ في قاعدة البيانات (تمرين، صورة أكل، فيديو، رسالة). خانة «فتح التطبيق» بتبدأ
-                    تشتغل بعد ملف <span dir="ltr">25-last-seen.sql</span> والتطبيقات تكتب فيها.
-                  </span>
+                    {' '}{t('السجل ده مبني على التي أُنشئ في قاعدة البيانات (تمرين، صورة أكل، فيديو، رسالة). خانة «فتح التطبيق» بتبدأ تشتغل بعد ملف')}{' '}<span dir="ltr">25-last-seen.sql</span> {' '}{t('والتطبيقات تكتب فيها.')}{' '}</span>
                 </DetailRow>
               ) : null}
             </DetailSection>
@@ -136,38 +148,38 @@ export default function ClientDetailPage() {
         </Card>
 
         <Card>
-          <CardHeader label="الاشتراك" />
+          <CardHeader label={t('الاشتراك')} />
           {subscription ? (
             <DetailSections>
-              <DetailSection label="التفاصيل">
-                <DetailRow label="المدرب">
+              <DetailSection label={t('التفاصيل')}>
+                <DetailRow label={t('المدرب')}>
                   <Link to={`/coaches/${subscription.coachId}`} className="text-fg hover:text-red">
-                    {subscription.coachName ?? 'مدرب من غير اسم'}
+                    {subscription.coachName ?? t('مدرب من غير اسم')}
                   </Link>
                 </DetailRow>
-                <DetailRow label="الخطة">{subscription.planName ?? <DetailMissing>الخطة غير موجودة</DetailMissing>}</DetailRow>
-                <DetailRow label="القيمة" mono>
-                  {subscription.priceCents === null ? <DetailMissing>لا يوجد سعر</DetailMissing> : formatCents(subscription.priceCents, subscription.currency)}
+                <DetailRow label={t('الخطة')}>{subscription.planName ?? <DetailMissing>{t('الخطة غير موجودة')}</DetailMissing>}</DetailRow>
+                <DetailRow label={t('القيمة')} mono>
+                  {subscription.priceCents === null ? <DetailMissing>{t('لا يوجد سعر')}</DetailMissing> : formatCents(subscription.priceCents, subscription.currency)}
                 </DetailRow>
-                <DetailRow label="الحالة">
+                <DetailRow label={t('الحالة')}>
                   <Badge tone={SUBSCRIPTION_STATUS_TONE[subscription.status]}>{SUBSCRIPTION_STATUS_LABELS[subscription.status]}</Badge>
                 </DetailRow>
-                <DetailRow label="بدأ">
-                  {subscription.startedAt ? formatDay(subscription.startedAt) : <DetailMissing>لم يبدأ</DetailMissing>}
+                <DetailRow label={t('بدأ')}>
+                  {subscription.startedAt ? formatDay(subscription.startedAt) : <DetailMissing>{t('لم يبدأ')}</DetailMissing>}
                 </DetailRow>
-                <DetailRow label="الفترة">{periodLabel(subscription.periodEnd)}</DetailRow>
+                <DetailRow label={t('الفترة')}>{periodLabel(subscription.periodEnd)}</DetailRow>
               </DetailSection>
               {goal ? (
-                <DetailSection label="الهدف">
-                  <DetailRow label="الهدف">{GOAL_LABELS[goal.goal] ?? goal.goal}</DetailRow>
-                  <DetailRow label="المستوى">
-                    {goal.experience ? EXPERIENCE_LABELS[goal.experience] ?? goal.experience : <DetailMissing>غير محدد</DetailMissing>}
+                <DetailSection label={t('الهدف')}>
+                  <DetailRow label={t('الهدف')}>{GOAL_LABELS[goal.goal] ?? goal.goal}</DetailRow>
+                  <DetailRow label={t('المستوى')}>
+                    {goal.experience ? EXPERIENCE_LABELS[goal.experience] ?? goal.experience : <DetailMissing>{t('غير محدد')}</DetailMissing>}
                   </DetailRow>
-                  <DetailRow label="أيام الأسبوع">
-                    {goal.daysPerWeek === null ? <DetailMissing>غير محدد</DetailMissing> : `${goal.daysPerWeek} أيام`}
+                  <DetailRow label={t('أيام الأسبوع')}>
+                    {goal.daysPerWeek === null ? <DetailMissing>{t('غير محدد')}</DetailMissing> : tt`${goal.daysPerWeek} أيام`}
                   </DetailRow>
-                  <DetailRow label="الاستبيان">
-                    {goal.completedAt ? `اكتمل ${formatDay(goal.completedAt)}` : <DetailMissing>لم يكتمل</DetailMissing>}
+                  <DetailRow label={t('الاستبيان')}>
+                    {goal.completedAt ? tt`اكتمل ${formatDay(goal.completedAt)}` : <DetailMissing>{t('لم يكتمل')}</DetailMissing>}
                   </DetailRow>
                 </DetailSection>
               ) : null}
@@ -175,28 +187,26 @@ export default function ClientDetailPage() {
           ) : (
             <div className="px-5 py-6">
               <p className="text-[13px] leading-relaxed text-fg-secondary">
-                هذا العميل غير مشترك مع أي مدرب. لا خطة ولا مدفوعات، وهذا ليس خطأ في الشاشة: لا يوجد صف اشتراك في قاعدة البيانات.
-              </p>
+                {' '}{t('هذا العميل غير مشترك مع أي مدرب. لا خطة ولا مدفوعات، وهذا ليس خطأ في الشاشة: لا يوجد صف اشتراك في قاعدة البيانات.')}{' '}</p>
             </div>
           )}
         </Card>
       </div>
 
       <Card>
-        <CardHeader label="المدفوعات" action={<span className="num text-[11px] text-fg-dim">{payments.length} دفعة</span>} />
+        <CardHeader label={t('المدفوعات')} action={<span className="num text-[11px] text-fg-dim">{payments.length} {' '}{t('دفعة')}</span>} />
         <div className="px-5 pb-5 pt-3">
           {payments.length === 0 ? (
             <p className="rounded-inner border border-hairline px-4 py-6 text-center text-[12.5px] text-fg-dim">
-              لا يوجد دفعات مسجّلة على العميل ده.
-            </p>
+              {' '}{t('لا يوجد دفعات مسجّلة على العميل ده.')}{' '}</p>
           ) : (
             <div className="table-frame">
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th>التاريخ</th>
-                    <th>القيمة</th>
-                    <th>الحالة</th>
+                    <th>{t('التاريخ')}</th>
+                    <th>{t('القيمة')}</th>
+                    <th>{t('الحالة')}</th>
                   </tr>
                 </thead>
                 <tbody>

@@ -1,4 +1,5 @@
 import type { CommissionBasis } from '../lib/database.types';
+import { t, tt } from '../lib/copy';
 
 /**
  * The platform's cut. There are two rates, one per kind of money, and the basis
@@ -21,14 +22,24 @@ export type CommissionOutcome =
   | { ok: false; reason: 'no-rate' | 'no-basis' | 'basis-mismatch' };
 
 export const BASIS_LABELS: Record<CommissionBasis, string> = {
-  coach_subscription: 'على اشتراك المدرب فقط',
-  client_payment: 'على دفع العميل فقط',
-  both: 'على الاتنين',
+  get coach_subscription() {
+    return t('على اشتراك المدرب فقط');
+  },
+  get client_payment() {
+    return t('على دفع العميل فقط');
+  },
+  get both() {
+    return t('على الاتنين');
+  },
 };
 
 export const KIND_LABELS: Record<CommissionKind, string> = {
-  coach_subscription: 'اشتراك المدرب',
-  client_payment: 'دفع العميل',
+  get coach_subscription() {
+    return t('اشتراك المدرب');
+  },
+  get client_payment() {
+    return t('دفع العميل');
+  },
 };
 
 /** The rate that applies to this kind of money, or null when none is set. */
@@ -55,10 +66,10 @@ export function commission(config: CommissionConfig, kind: CommissionKind, gross
 export function commissionReason(reason: 'no-rate' | 'no-basis' | 'basis-mismatch', kind?: CommissionKind): string {
   switch (reason) {
     case 'no-rate':
-      return kind ? `لا يوجد نسبة محددة لـ${KIND_LABELS[kind]}` : 'لا يوجد نسبة محددة';
+      return kind ? tt`لا يوجد نسبة محددة لـ${KIND_LABELS[kind]}` : t('لا يوجد نسبة محددة');
     case 'no-basis':
-      return 'لا يوجد أساس للعمولة';
+      return t('لا يوجد أساس للعمولة');
     case 'basis-mismatch':
-      return 'أساس العمولة لا يشمل هذا المبلغ';
+      return t('أساس العمولة لا يشمل هذا المبلغ');
   }
 }

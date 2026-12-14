@@ -14,18 +14,19 @@ import { Pagination } from '../../ui/Pagination';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { SearchInput } from '../../ui/SearchInput';
 import { RowsSkeleton } from '../../ui/Skeleton';
+import { t, tt } from '../../lib/copy';
 
 const ROLE_FILTERS: { value: Role | ''; label: string }[] = [
-  { value: '', label: 'الكل' },
-  { value: 'client', label: 'العملاء' },
-  { value: 'coach', label: 'المدربين' },
-  { value: 'admin', label: 'أدمن' },
+  { value: '', get label() { return t('الكل'); } },
+  { value: 'client', get label() { return t('العملاء'); } },
+  { value: 'coach', get label() { return t('المدربين'); } },
+  { value: 'admin', get label() { return t('أدمن'); } },
 ];
 
 const STATUS_FILTERS: { value: AccountStatus | ''; label: string }[] = [
-  { value: '', label: 'Any status' },
-  { value: 'active', label: 'active' },
-  { value: 'suspended', label: 'suspended' },
+  { value: '', get label() { return t('أي حالة'); } },
+  { value: 'active', get label() { return t('نشط'); } },
+  { value: 'suspended', get label() { return t('موقوف'); } },
 ];
 
 const ROLES: Role[] = ['client', 'coach', 'admin'];
@@ -65,27 +66,24 @@ export default function PeoplePage() {
   return (
     <div className="space-y-6">
       <ScreenHeader
-        eyebrow="الحسابات"
-        title="كل الحسابات"
-        subtitle="صف لكل حساب على المنصة: من هو، وما صلاحيته، وهل يستطيع الدخول."
+        eyebrow={t('الحسابات')}
+        title={t('كل الحسابات')}
+        subtitle={t('صف لكل حساب على المنصة: من هو، وما صلاحيته، وهل يستطيع الدخول.')}
       />
 
       <p className="max-w-3xl text-[12px] leading-relaxed text-fg-dim">
-        Role changes and suspensions run as database functions, and the database is where the limits are: you cannot change your own role
-        or suspend yourself, and the last active admin can be neither demoted nor Suspended. A suspension also stops the next sign-in, so it
-        is not a label on a row.
-      </p>
+        {' '}{t('تغيير الصلاحية والإيقاف يعملان كدوال في قاعدة البيانات، والحدود في قاعدة البيانات نفسها: لا يمكنك تغيير صلاحيتك أو إيقاف نفسك، وآخر أدمن نشط لا يُخفَّض ولا يُوقَف. الإيقاف يمنع الدخول التالي أيضًا، فهو ليس ملصقًا على صف.')}{' '}</p>
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="min-w-56 flex-1">
           <SearchInput
-            label="ابحث بالاسم أو البريد"
+            label={t('ابحث بالاسم أو البريد')}
             value={search}
             onChange={(value) => {
               setSearch(value);
               setPage(0);
             }}
-            placeholder="ابحث بالاسم أو البريد"
+            placeholder={t('ابحث بالاسم أو البريد')}
           />
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -123,25 +121,23 @@ export default function PeoplePage() {
       </div>
 
       {change.isError ? (
-        <Notice tone="error" title="لم يتم التغيير">
+        <Notice tone="error" title={t('لم يتم التغيير')}>
           {change.error.message}
         </Notice>
       ) : null}
 
       {accounts.isError ? (
         /admin_accounts|PGRST202|does not exist|schema cache/i.test(accounts.error.message) ? (
-          <Notice tone="warn" title="دوال الحسابات ليس على المشروع بعد">
-            This screen calls <code className="rounded bg-white/5 px-1.5 py-0.5">admin_accounts()</code>, which lives in{' '}
-            <code className="rounded bg-white/5 px-1.5 py-0.5">supabase/23-admin-people.sql</code>. Run that file, then reload.
-          </Notice>
+          <Notice tone="warn" title={t('دوال الحسابات ليس على المشروع بعد')}>
+            {' '}{t('هذه الشاشة تنادي')}{' '}<code className="rounded bg-white/5 px-1.5 py-0.5">admin_accounts()</code>{t('، وهو في')}{' '}
+            <code className="rounded bg-white/5 px-1.5 py-0.5">supabase/23-admin-people.sql</code>{t('. شغّل هذا الملف ثم أعد التحميل.')}{' '}</Notice>
         ) : (
           <EmptyState
-            title="تعذّرت قراءة الحسابات"
+            title={t('تعذّرت قراءة الحسابات')}
             body={accounts.error.message}
             action={
               <Button variant="secondary" onClick={() => void accounts.refetch()}>
-                Try again
-              </Button>
+                {' '}{t('أعد المحاولة')}{' '}</Button>
             }
           />
         )
@@ -149,11 +145,11 @@ export default function PeoplePage() {
         <RowsSkeleton rows={6} />
       ) : rows.length === 0 ? (
         <EmptyState
-          title="لا يوجد حساب مطابق"
+          title={t('لا يوجد حساب مطابق')}
           body={
             search.trim() !== '' || role !== '' || status !== ''
-              ? 'لا يوجد شيء مطابقة للبحث والفلتر. امسحهم تشوف كل الحسابات.'
-              : 'دالة الحسابات رجعت فاضية، يعني لا يوجد بروفايلات على المنصة خالص.'
+              ? t('لا يوجد شيء مطابقة للبحث والفلتر. امسحهم تشوف كل الحسابات.')
+              : t('دالة الحسابات رجعت فاضية، يعني لا يوجد بروفايلات على المنصة خالص.')
           }
         />
       ) : (
@@ -163,12 +159,12 @@ export default function PeoplePage() {
               <table className="data-table min-w-[54rem]">
                 <thead>
                   <tr className="border-b border-hairline text-[10px] uppercase tracking-[0.14em] text-fg-dim">
-                    <th className="px-4 py-3 font-semibold">الحساب</th>
-                    <th className="px-4 py-3 font-semibold">الصلاحية</th>
-                    <th className="px-4 py-3 font-semibold">الحالة</th>
-                    <th className="px-4 py-3 font-semibold">انضم</th>
-                    <th className="num px-4 py-3 text-end font-semibold">الاشتراكات النشطة</th>
-                    <th className="num px-4 py-3 text-end font-semibold">تغيير</th>
+                    <th className="px-4 py-3 font-semibold">{t('الحساب')}</th>
+                    <th className="px-4 py-3 font-semibold">{t('الصلاحية')}</th>
+                    <th className="px-4 py-3 font-semibold">{t('الحالة')}</th>
+                    <th className="px-4 py-3 font-semibold">{t('انضم')}</th>
+                    <th className="num px-4 py-3 text-end font-semibold">{t('الاشتراكات النشطة')}</th>
+                    <th className="num px-4 py-3 text-end font-semibold">{t('تغيير')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -184,17 +180,17 @@ export default function PeoplePage() {
                               <Avatar name={account.fullName ?? account.email ?? '?'} size={28} />
                               <div className="min-w-0">
                                 <p className="flex items-center gap-2 truncate text-[13px] text-fg">
-                                  {account.fullName?.trim() || 'لا يوجد اسم على البروفايل'}
-                                  {self ? <span className="text-[10px] font-semibold uppercase tracking-wide text-red">أنت</span> : null}
+                                  {account.fullName?.trim() || t('لا يوجد اسم على البروفايل')}
+                                  {self ? <span className="text-[10px] font-semibold uppercase tracking-wide text-red">{t('أنت')}</span> : null}
                                 </p>
-                                <p className="truncate text-[11px] text-fg-dim">{account.email ?? 'لا يوجد بريد على الحساب'}</p>
+                                <p className="truncate text-[11px] text-fg-dim">{account.email ?? t('لا يوجد بريد على الحساب')}</p>
                               </div>
                             </div>
                           </td>
                           <td className="px-4 py-3">
                             <Badge tone={ROLE_TONE[account.role]}>{ROLE_LABELS[account.role]}</Badge>
                             {account.role === 'coach' && account.coachListed === false ? (
-                              <span className="ms-2 text-[10px] text-fg-dim">غير مدرج</span>
+                              <span className="ms-2 text-[10px] text-fg-dim">{t('غير مدرج')}</span>
                             ) : null}
                           </td>
                           <td className="px-4 py-3">
@@ -204,11 +200,11 @@ export default function PeoplePage() {
                           <td className="num px-4 py-3 text-end text-[12px] text-fg-secondary">{account.activeSubscriptions}</td>
                           <td className="px-4 py-3">
                             {self ? (
-                              <span className="block text-end text-[11px] text-fg-dim">حسابك أنت</span>
+                              <span className="block text-end text-[11px] text-fg-dim">{t('حسابك أنت')}</span>
                             ) : (
                               <div className="flex items-center justify-end gap-1.5">
                                 <select
-                                  aria-label={`الصلاحية for ${label}`}
+                                  aria-label={tt`صلاحية حساب ${label}`}
                                   value={account.role}
                                   disabled={busy}
                                   onChange={(event) => {
@@ -237,7 +233,7 @@ export default function PeoplePage() {
                                     })
                                   }
                                 >
-                                  {account.status === 'active' ? 'إيقاف' : 'استعادة'}
+                                  {account.status === 'active' ? t('إيقاف') : t('استعادة')}
                                 </Button>
                               </div>
                             )}
@@ -249,17 +245,16 @@ export default function PeoplePage() {
                               <div className="flex flex-wrap items-center gap-3">
                                 <p className="text-[12px] text-fg-secondary">
                                   {pending.kind === 'role'
-                                    ? `تغيير ${pending.name} from ${ROLE_LABELS[account.role]} to ${ROLE_LABELS[pending.role]}?`
+                                    ? tt`تغيير صلاحية ${pending.name} من ${ROLE_LABELS[account.role]} إلى ${ROLE_LABELS[pending.role]}؟`
                                     : pending.suspend
-                                      ? `إيقاف ${pending.name}? الدخول الجاي بيترفض لحد ما الحساب يترجع.`
-                                      : `استعادة ${pending.name}? الحساب يقدر يدخل تاني.`}
+                                      ? tt`إيقاف ${pending.name}؟ الدخول الجاي بيترفض لحد ما الحساب يترجع.`
+                                      : tt`استعادة ${pending.name}؟ الحساب يقدر يدخل تاني.`}
                                 </p>
                                 <Button size="sm" loading={busy} onClick={() => change.mutate(pending)}>
-                                  {pending.kind === 'role' ? 'تغيير الصلاحية' : pending.suspend ? 'إيقاف' : 'استعادة'}
+                                  {pending.kind === 'role' ? t('تغيير الصلاحية') : pending.suspend ? t('إيقاف') : t('استعادة')}
                                 </Button>
                                 <Button size="sm" variant="secondary" disabled={busy} onClick={() => setPending(null)}>
-                                  Cancel
-                                </Button>
+                                  {' '}{t('إلغاء')}{' '}</Button>
                               </div>
                             </td>
                           </tr>

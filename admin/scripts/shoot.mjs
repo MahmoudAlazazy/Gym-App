@@ -17,6 +17,9 @@ const mode = flag('mode', 'full');
 const width = Number(flag('width', '1440'));
 const height = Number(flag('height', '1000'));
 const fullPage = args.includes('--full');
+// --locale=ar photographs the console in Arabic; the default is English, which
+// is what a fresh load opens in.
+const locale = flag('locale', 'en');
 
 const adminId = '99999999-9999-9999-9999-999999999901';
 const coachIds = [
@@ -217,6 +220,16 @@ const context = await browser.newContext({
 });
 
 const stub = mode !== 'anon';
+
+// The language is set for every capture, signed in or not, so the sign-in screen
+// can be photographed in both languages too.
+await context.addInitScript((value) => {
+  try {
+    window.localStorage.setItem('fitclub.console.locale', value);
+  } catch (error) {
+    /* nothing to do: English is the default anyway */
+  }
+}, locale);
 
 if (stub) {
 await context.addInitScript(

@@ -20,6 +20,7 @@ import { StatCard, StatCardSkeleton } from '../../ui/StatCard';
 import { Button } from '../../ui/Button';
 import { Skeleton } from '../../ui/Skeleton';
 import { SignupChart } from './SignupChart';
+import { t, tt } from '../../lib/copy';
 
 const PAYMENT_TONE: Record<PaymentStatus, 'green' | 'gold' | 'red' | 'neutral'> = {
   paid: 'green',
@@ -45,12 +46,11 @@ export default function OverviewPage() {
   if (overview.isError) {
     return (
       <EmptyState
-        title="تعذّرت قراءة المنصة"
+        title={t('تعذّرت قراءة المنصة')}
         body={overview.error.message}
         action={
           <Button variant="secondary" onClick={() => void overview.refetch()}>
-            Try again
-          </Button>
+            {' '}{t('أعد المحاولة')}{' '}</Button>
         }
       />
     );
@@ -64,9 +64,9 @@ export default function OverviewPage() {
   return (
     <div className="space-y-6">
       <ScreenHeader
-        eyebrow="الرئيسية"
-        title="المنصة"
-        subtitle="ملخص أداء المنصة خلال الفترة الحالية."
+        eyebrow={t('الرئيسية')}
+        title={t('المنصة')}
+        subtitle={t('ملخص أداء المنصة خلال الفترة الحالية.')}
       />
 
       <div className="stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -74,23 +74,23 @@ export default function OverviewPage() {
           Array.from({ length: 4 }, (_, index) => <StatCardSkeleton key={index} />)
         ) : (
           <>
-            <StatCard label="المدربون" value={data.coaches} hint={`${counted(data.clientsCountedByCoaches, 'client')} موزعون عليهم`} />
-            <StatCard label="العملاء" value={data.clients} hint={`${counted(data.clients, 'account')} على المنصة`} />
+            <StatCard label={t('المدربون')} value={data.coaches} hint={tt`${counted(data.clientsCountedByCoaches, 'client')} موزعون عليهم`} />
+            <StatCard label={t('العملاء')} value={data.clients} hint={tt`${counted(data.clients, 'account')} على المنصة`} />
             <StatCard
-              label="اشتراكات نشطة"
-              value={data.subscriptionsLookBlocked ? 'محجوب' : data.activeSubscriptions}
+              label={t('اشتراكات نشطة')}
+              value={data.subscriptionsLookBlocked ? t('محجوب') : data.activeSubscriptions}
               tone={data.subscriptionsLookBlocked ? 'muted' : 'default'}
               hint={
                 data.subscriptionsLookBlocked
-                  ? 'المدربون يعدّون عملاء، ولا صف اشتراك واحد مقروء'
-                  : 'قيد التشغيل'
+                  ? t('المدربون يعدّون عملاء، ولا صف اشتراك واحد مقروء')
+                  : t('قيد التشغيل')
               }
             />
             <StatCard
-              label="إيراد هذا الشهر"
+              label={t('إيراد هذا الشهر')}
               value={
                 data.revenueUnavailable
-                  ? 'غير متاح'
+                  ? t('غير متاح')
                   : data.revenueThisMonth
                     ? data.revenueThisMonth.grossCents
                     : '—'
@@ -103,11 +103,11 @@ export default function OverviewPage() {
               tone={data.revenueUnavailable ? 'muted' : 'default'}
               hint={
                 data.revenueUnavailable === 'view-missing'
-                  ? 'عرض الإيرادات ليس على المشروع بعد'
+                  ? t('عرض الإيرادات ليس على المشروع بعد')
                   : data.revenueUnavailable === 'blocked'
-                    ? 'صلاحية قراءة المدفوعات للأدمن ناقصة'
+                    ? t('صلاحية قراءة المدفوعات للأدمن ناقصة')
                     : data.revenueThisMonth
-                      ? `${counted(data.revenueThisMonth.paymentCount, 'payment')} مدفوعة`
+                      ? tt`${counted(data.revenueThisMonth.paymentCount, 'payment')} مدفوعة`
                       : undefined
               }
             />
@@ -116,33 +116,30 @@ export default function OverviewPage() {
       </div>
 
       {data?.subscriptionsLookBlocked ? (
-        <Notice tone="warn" title="الاشتراكات تبدو محجوبة لا فارغة">
-          المدربون يعدّون {counted(data.clientsCountedByCoaches, 'client')} بينهم، ومشغّل قاعدة البيانات يبقي هذا العدد متوافقًا مع
-          الاشتراكات النشطة، لكن حساب الأدمن هذا يقرأ {counted(data.activeSubscriptions, 'subscription')} فقط. هذه بصمة سياسة أدمن ناقصة،
-          لا منصة بلا مشتركين. شغّل <code className="rounded bg-white/5 px-1.5 py-0.5">supabase/19-admin-console.sql</code>.
+        <Notice tone="warn" title={t('الاشتراكات تبدو محجوبة لا فارغة')}>
+          {' '}{t('المدربون يعدّون')}{' '}{counted(data.clientsCountedByCoaches, 'client')} {' '}{t('بينهم، ومشغّل قاعدة البيانات يبقي هذا العدد متوافقًا مع الاشتراكات النشطة، لكن حساب الأدمن هذا يقرأ')}{' '}{counted(data.activeSubscriptions, 'subscription')} {' '}{t('فقط. هذه بصمة سياسة أدمن ناقصة، لا منصة بلا مشتركين. شغّل')}{' '}<code className="rounded bg-white/5 px-1.5 py-0.5">supabase/19-admin-console.sql</code>.
         </Notice>
       ) : null}
 
       {data?.settingsIssue ? (
-        <Notice tone={data.settingsIssue === 'denied' ? 'error' : 'warn'} title="العمولة غير مقروءة">
+        <Notice tone={data.settingsIssue === 'denied' ? 'error' : 'warn'} title={t('العمولة غير مقروءة')}>
           {data.settingsIssue === 'missing-table'
-            ? 'جدول الإعدادات ليس على المشروع بعد، فالكونسول لا يعرف أي نسبة. شاشات المدفوعات تعرض الإجمالي فقط.'
+            ? t('جدول الإعدادات ليس على المشروع بعد، فالكونسول لا يعرف أي نسبة. شاشات المدفوعات تعرض الإجمالي فقط.')
             : data.settingsIssue === 'no-row'
-              ? 'جدول الإعدادات موجود فقط صف المنصة ناقص.'
-              : 'صلاحية قراءة إعدادات المنصة للأدمن ناقصة، فالنسب غير مقروءة.'}{' '}
+              ? t('جدول الإعدادات موجود فقط صف المنصة ناقص.')
+              : t('صلاحية قراءة إعدادات المنصة للأدمن ناقصة، فالنسب غير مقروءة.')}{' '}
           <Link to="/settings" className="font-semibold text-fg underline decoration-white/30 underline-offset-2">
-            افتح الإعدادات
-          </Link>
+            {' '}{t('افتح الإعدادات')}{' '}</Link>
         </Notice>
       ) : null}
 
       <div className="reveal grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <Card>
           <div className="px-5 pt-5">
-            <span className="label text-fg-secondary">تسجيلات جديدة، آخر 12 أسبوع</span>
+            <span className="label text-fg-secondary">{t('تسجيلات جديدة، آخر 12 أسبوع')}</span>
             {data ? (
               <p className="num mt-1.5 text-[11px] text-fg-dim">
-                {counted(signupTotal, 'account', { one: 'جديد', two: 'جديدان', few: 'جديدة', many: 'جديدًا' })}
+                {counted(signupTotal, 'account', { get one() { return t('جديد'); }, get two() { return t('جديدان'); }, get few() { return t('جديدة'); }, get many() { return t('جديدًا'); } })}
               </p>
             ) : null}
           </div>
@@ -156,7 +153,7 @@ export default function OverviewPage() {
         </Card>
 
         <Card>
-          <CardHeader label="العمولة" action={<Link to="/settings" className={LINK_CLASS}>تعديل</Link>} />
+          <CardHeader label={t('العمولة')} action={<Link to="/settings" className={LINK_CLASS}>{t('تعديل')}</Link>} />
           <div className="px-5 pb-5">
             {!data ? (
               <div className="mt-4 space-y-2">
@@ -165,16 +162,15 @@ export default function OverviewPage() {
               </div>
             ) : data.commission.percentCoachSubscription === null && data.commission.percentClientPayment === null ? (
               <>
-                <p className="mt-3 text-lg font-semibold text-fg-dim">غير مُهيّأ</p>
+                <p className="mt-3 text-lg font-semibold text-fg-dim">{t('غير مُهيّأ')}</p>
                 <p className="mt-1 text-[11px] leading-relaxed text-fg-dim">
-                  لا نسبة محددة، فلا شيء يُقسَم هنا. الأرقام لم تُثبَّت بعد: صف الإعدادات هو مكانها، ولا يُخترع رقم بدلًا منها.
-                </p>
+                  {' '}{t('لا نسبة محددة، فلا شيء يُقسَم هنا. الأرقام لم تُثبَّت بعد: صف الإعدادات هو مكانها، ولا يُخترع رقم بدلًا منها.')}{' '}</p>
               </>
             ) : (
               <>
                 <dl className="mt-3 space-y-1.5">
                   <div className="flex items-baseline justify-between gap-3">
-                    <dt className="text-[11px] text-fg-dim">اشتراك المدرب</dt>
+                    <dt className="text-[11px] text-fg-dim">{t('اشتراك المدرب')}</dt>
                     <dd className="text-sm font-semibold text-fg">
                       {data.commission.percentCoachSubscription === null
                         ? 'not set'
@@ -182,7 +178,7 @@ export default function OverviewPage() {
                     </dd>
                   </div>
                   <div className="flex items-baseline justify-between gap-3">
-                    <dt className="text-[11px] text-fg-dim">دفع العميل</dt>
+                    <dt className="text-[11px] text-fg-dim">{t('دفع العميل')}</dt>
                     <dd className="text-sm font-semibold text-fg">
                       {data.commission.percentClientPayment === null ? 'not set' : `${data.commission.percentClientPayment}%`}
                     </dd>
@@ -190,31 +186,29 @@ export default function OverviewPage() {
                 </dl>
                 <p className="mt-2 text-[11px] text-fg-dim">
                   {data.commission.basis === null
-                    ? 'لا يوجد أساس محدد، فلا تُطبَّق عمولة.'
+                    ? t('لا يوجد أساس محدد، فلا تُطبَّق عمولة.')
                     : data.commission.basis === 'both'
-                      ? 'على اشتراكات المدربين ومدفوعات العملاء.'
+                      ? t('على اشتراكات المدربين ومدفوعات العملاء.')
                       : data.commission.basis === 'coach_subscription'
-                        ? 'على اشتراك المدرب فقط.'
-                        : 'على دفع العميل فقط.'}
+                        ? t('على اشتراك المدرب فقط.')
+                        : t('على دفع العميل فقط.')}
                 </p>
                 {data.revenueThisMonth && revenueCommission?.ok ? (
                   <p className="mt-3 text-[13px] text-fg-secondary">
-                    هذا الشهر: {formatCents(revenueCommission.amountCents, data.revenueThisMonth.currency)} من أصل{' '}
-                    {formatCents(data.revenueThisMonth.grossCents, data.revenueThisMonth.currency)} من مدفوعات العملاء.
-                  </p>
+                    {' '}{t('هذا الشهر:')}{' '}{formatCents(revenueCommission.amountCents, data.revenueThisMonth.currency)} {' '}{t('من أصل')}{' '}
+                    {formatCents(data.revenueThisMonth.grossCents, data.revenueThisMonth.currency)} {' '}{t('من مدفوعات العملاء.')}{' '}</p>
                 ) : null}
               </>
             )}
             <Link to="/settings" className="mt-3 inline-block text-xs font-semibold text-red hover:text-white">
-              عدّل الإعدادات
-            </Link>
+              {' '}{t('عدّل الإعدادات')}{' '}</Link>
           </div>
         </Card>
       </div>
 
       <div className="reveal grid gap-4 lg:grid-cols-3">
         <Card>
-          <CardHeader label="محتاج انتباهك" />
+          <CardHeader label={t('محتاج انتباهك')} />
           <div className="px-5 pb-5">
             {!data ? (
               <div className="mt-4 space-y-3">
@@ -224,15 +218,15 @@ export default function OverviewPage() {
             ) : (
               <div className="mt-4 space-y-4">
                 <QueueLine
-                  label="طلبات المدربين"
+                  label={t('طلبات المدربين')}
                   read={data.pendingApplications}
-                  linkLabel="افتح الطلبات"
+                  linkLabel={t('افتح الطلبات')}
                   to="/applications"
                 />
                 <QueueLine
-                  label="إيصالات الاشتراك"
+                  label={t('إيصالات الاشتراك')}
                   read={data.pendingReceipts}
-                  linkLabel="افتح الإيصالات"
+                  linkLabel={t('افتح الإيصالات')}
                   to="/receipts"
                 />
               </div>
@@ -241,7 +235,7 @@ export default function OverviewPage() {
         </Card>
 
         <Card>
-          <CardHeader label="آخر المدفوعات" action={<Link to="/money" className={LINK_CLASS}>افتح المدفوعات</Link>} />
+          <CardHeader label={t('آخر المدفوعات')} action={<Link to="/money" className={LINK_CLASS}>{t('افتح المدفوعات')}</Link>} />
           <div className="px-5 pb-5">
             {!data ? (
               <div className="mt-4 space-y-2">
@@ -256,7 +250,7 @@ export default function OverviewPage() {
         </Card>
 
         <Card>
-          <CardHeader label="أعلى المدربين إيرادًا" action={<Link to="/money" className={LINK_CLASS}>افتح المدفوعات</Link>} />
+          <CardHeader label={t('أعلى المدربين إيرادًا')} action={<Link to="/money" className={LINK_CLASS}>{t('افتح المدفوعات')}</Link>} />
           <div className="px-5 pb-5">
             {!data ? (
               <div className="mt-4 space-y-2">
@@ -286,13 +280,13 @@ function QueueLine({ label, read, linkLabel, to }: { label: string; read: CountR
                 <CountUp value={read.count} />
               </p>
             ) : (
-              <p className="mt-1 text-sm font-semibold text-fg-dim">لا شيء بانتظار المراجعة</p>
+              <p className="mt-1 text-sm font-semibold text-fg-dim">{t('لا شيء بانتظار المراجعة')}</p>
             )
           ) : (
-            <p className="mt-1 text-sm font-semibold text-gold">تعذّرت قراءته</p>
+            <p className="mt-1 text-sm font-semibold text-gold">{t('تعذّرت قراءته')}</p>
           )}
           {read.state === 'ok' && read.count > 0 ? (
-            <p className="text-[11px] text-fg-dim">بانتظار قرار</p>
+            <p className="text-[11px] text-fg-dim">{t('بانتظار قرار')}</p>
           ) : null}
         </div>
         {read.state === 'ok' && read.count > 0 ? (
@@ -313,15 +307,15 @@ function LatestMoney({ read }: { read: { state: 'ok'; rows: PaymentRow[] } | { s
     return <p className="mt-3 text-[13px] leading-relaxed text-fg-secondary">{read.reason}</p>;
   }
   if (read.rows.length === 0) {
-    return <p className="mt-3 text-[13px] text-fg-secondary">لا توجد دفعة مسجّلة بعد.</p>;
+    return <p className="mt-3 text-[13px] text-fg-secondary">{t('لا توجد دفعة مسجّلة بعد.')}</p>;
   }
   return (
     <ul className="mt-3 divide-y divide-white/5">
       {read.rows.map((row) => (
         <li key={row.id} className="flex items-start justify-between gap-3 py-2.5">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] text-fg">{row.clientName ?? 'اسم العميل غير مقروء'}</p>
-            {row.coachName ? <p className="truncate text-[11px] text-fg-dim">المدرب {row.coachName}</p> : null}
+            <p className="truncate text-[13px] text-fg">{row.clientName ?? t('اسم العميل غير مقروء')}</p>
+            {row.coachName ? <p className="truncate text-[11px] text-fg-dim">{t('المدرب')}{' '}{row.coachName}</p> : null}
             {row.planName ? <p className="truncate text-[11px] text-fg-dim">{row.planName}</p> : null}
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1">
@@ -340,7 +334,7 @@ function TopCoaches({ read }: { read: { state: 'ok'; rows: CoachEarningRow[] } |
     return <p className="mt-3 text-[13px] leading-relaxed text-fg-secondary">{read.reason}</p>;
   }
   if (read.rows.length === 0) {
-    return <p className="mt-3 text-[13px] text-fg-secondary">لا يوجد مدرب عليه إيراد مسجّل بعد.</p>;
+    return <p className="mt-3 text-[13px] text-fg-secondary">{t('لا يوجد مدرب عليه إيراد مسجّل بعد.')}</p>;
   }
   return (
     <ol className="mt-3 space-y-2.5">
@@ -350,8 +344,7 @@ function TopCoaches({ read }: { read: { state: 'ok'; rows: CoachEarningRow[] } |
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13px] text-fg">{row.name}</p>
             <p className="text-[11px] text-fg-dim">
-              {counted(row.paymentCount, 'payment')} مدفوعة
-            </p>
+              {counted(row.paymentCount, 'payment')} {' '}{t('مدفوعة')}{' '}</p>
           </div>
           <p className="num shrink-0 text-[13px] font-semibold text-fg">{formatCents(row.grossCents, row.currency)}</p>
         </li>

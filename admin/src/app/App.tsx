@@ -10,6 +10,8 @@ import { RequireRole, RequireSession } from './RequireRole';
 import { hasSupabaseConfig } from '../lib/supabase';
 import { EmptyState } from '../ui/EmptyState';
 import { ScreenHeader } from '../ui/ScreenHeader';
+import { t } from '../lib/copy';
+import { LocaleProvider } from '../lib/locale';
 
 const SignInPage = lazy(() => import('../features/auth/SignInPage'));
 const OverviewPage = lazy(() => import('../features/overview/OverviewPage'));
@@ -41,11 +43,18 @@ function admin(node: React.ReactNode) {
 }
 
 export function App() {
-  if (!hasSupabaseConfig) return <ConfigMissing />;
+  if (!hasSupabaseConfig) {
+    return (
+      <LocaleProvider>
+        <ConfigMissing />
+      </LocaleProvider>
+    );
+  }
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
+    <LocaleProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
         {/* Pages serves this app under /Gym-App/, so the router needs the same
             prefix the build used. BASE_URL is "/" on a plain build. */}
         <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>
@@ -78,8 +87,9 @@ export function App() {
             </Route>
           </Routes>
         </BrowserRouter>
-      </AuthProvider>
-    </QueryClientProvider>
+        </AuthProvider>
+      </QueryClientProvider>
+    </LocaleProvider>
   );
 }
 
@@ -88,17 +98,17 @@ function NotFoundPage() {
   return (
     <div className="space-y-6">
       <ScreenHeader
-        eyebrow="الصفحة"
-        title="الصفحة دي غير موجودة"
-        subtitle="هذا العنوان ليس من شاشات الكونسول. كل الشاشات في القائمة الجانبية، والرئيسية أسهل طريق للرجوع."
+        eyebrow={t('الصفحة')}
+        title={t('الصفحة دي غير موجودة')}
+        subtitle={t('هذا العنوان ليس من شاشات الكونسول. كل الشاشات في القائمة الجانبية، والرئيسية أسهل طريق للرجوع.')}
       />
       <EmptyState
         icon="alert"
-        title="لا يوجد شيء هنا"
-        body="لا يوجد شاشة على العنوان ده. لو وصلت ليه من لينك جوه الكونسول، يأصبح ده عيب ولازم يتصلح."
+        title={t('لا يوجد شيء هنا')}
+        body={t('لا يوجد شاشة على العنوان ده. لو وصلت ليه من لينك جوه الكونسول، يأصبح ده عيب ولازم يتصلح.')}
         action={
           <Link to="/overview">
-            <Button variant="secondary">رجوع للرئيسية</Button>
+            <Button variant="secondary">{t('رجوع للرئيسية')}</Button>
           </Link>
         }
       />

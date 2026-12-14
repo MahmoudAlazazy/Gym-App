@@ -6,6 +6,7 @@ import { Icon } from '../../ui/Icon';
 import { Skeleton } from '../../ui/Skeleton';
 import { DocumentCard } from '../../ui/MasterDetail';
 import { cn } from '../../lib/cn';
+import { t, tt } from '../../lib/copy';
 
 /**
  * The receipt a person transferred money against, shown before the approve and
@@ -21,7 +22,7 @@ export function ReceiptPreview({
   bucket = COACH_DOCS_BUCKET,
   amountLabel = null,
   reference = null,
-  alt = 'إيصال التحويل التي رفعه المتقدم',
+  alt = t('إيصال التحويل التي رفعه المتقدم'),
   compact = false,
   tall = false,
   frame = false,
@@ -91,11 +92,10 @@ export function ReceiptPreview({
   if (receipt.data?.status === 'failed') {
     return withFrame(
       <div className="rounded-inner border border-red/40 bg-red/[0.07] px-4 py-3">
-        <p className="label text-red">الإيصال غير متاح</p>
+        <p className="label text-red">{t('الإيصال غير متاح')}</p>
         <p className="mt-1.5 text-[13px] leading-relaxed text-fg-secondary">{receipt.data.message}</p>
         <Button size="sm" variant="secondary" className="mt-3" onClick={() => void receipt.refetch()}>
-          Try again
-        </Button>
+          {' '}{t('أعد المحاولة')}{' '}</Button>
       </div>,
       null,
     );
@@ -112,17 +112,16 @@ export function ReceiptPreview({
     >
       <div className="max-h-full w-full max-w-4xl" onClick={(event) => event.stopPropagation()}>
         <div className="mb-2 flex items-center justify-between gap-3 rounded-xl bg-black/70 px-3 py-2">
-          <p className="text-xs text-fg-secondary">الإيصال، بالحجم الكمل</p>
+          <p className="text-xs text-fg-secondary">{t('الإيصال، بالحجم الكمل')}</p>
           <div className="flex items-center gap-2">
             <a href={receipt.data.url} target="_blank" rel="noreferrer">
               <Button size="sm" variant="secondary">
-                Open in a new tab
-              </Button>
+                {' '}{t('افتح في تبويب جديد')}{' '}</Button>
             </a>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              aria-label="إغلاق"
+              aria-label={t('إغلاق')}
               className="rounded-lg p-2 text-fg-secondary hover:text-fg"
             >
               <Icon name="close" size={18} />
@@ -131,12 +130,11 @@ export function ReceiptPreview({
         </div>
         <img
           src={receipt.data.url}
-          alt={`${alt}، بالحجم الكمل`}
+          alt={tt`${alt}، بالحجم الكمل`}
           className="max-h-[80vh] w-full rounded-xl border border-hairline-strong object-contain"
         />
         <p className="mt-2 text-[11px] text-fg-dim">
-          The link is short lived. If it has expired, close this and open the receipt again.
-        </p>
+          {' '}{t('الرابط قصير العمر. إذا انتهت صلاحيته، أغلق هذا وافتح الإيصال مرة أخرى.')}{' '}</p>
       </div>
     </div>
   ) : null;
@@ -144,11 +142,10 @@ export function ReceiptPreview({
   if (!receipt.data.isImage) {
     return withFrame(
       <div className="rounded-inner border border-hairline bg-white/[0.02] px-4 py-4">
-        <p className="text-[13px] text-fg-secondary">الإيصال مستند لا صورة، فلا يمكن عرضه داخل الصفحة.</p>
+        <p className="text-[13px] text-fg-secondary">{t('الإيصال مستند لا صورة، فلا يمكن عرضه داخل الصفحة.')}</p>
         <a href={receipt.data.url} target="_blank" rel="noreferrer" className="mt-3 inline-block">
           <Button size="sm" variant="secondary">
-            Open the receipt
-            <Icon name="chevron-right" size={14} />
+            {' '}{t('افتح الإيصال')}{' '}<Icon name="chevron-right" size={14} />
           </Button>
         </a>
       </div>,
@@ -163,16 +160,15 @@ export function ReceiptPreview({
           type="button"
           onClick={() => setOpen(true)}
           className="group relative block h-44 w-32 shrink-0 overflow-hidden rounded-xl border border-hairline bg-black/40"
-          aria-label="افتح الإيصال بالحجم الكمل"
+          aria-label={t('افتح الإيصال بالحجم الكمل')}
         >
           <img src={receipt.data.url} alt={alt} className="h-full w-full object-cover object-top" loading="lazy" />
           <span className="absolute inset-x-1.5 bottom-1.5 rounded-md bg-black/75 px-1.5 py-1 text-center text-[10px] font-semibold text-fg opacity-0 transition-opacity group-hover:opacity-100">
-            Click to enlarge
-          </span>
+            {' '}{t('اضغط للتكبير')}{' '}</span>
         </button>
         {fullSize}
       </>,
-      'افتح بالحجم الكمل',
+      t('افتح بالحجم الكمل'),
     );
   }
 
@@ -182,7 +178,7 @@ export function ReceiptPreview({
         type="button"
         onClick={() => setOpen(true)}
         className="group relative inline-block max-w-full overflow-hidden rounded-xl border border-hairline bg-black/40"
-        aria-label="افتح الإيصال بالحجم الكمل"
+        aria-label={t('افتح الإيصال بالحجم الكمل')}
       >
         <img
           src={receipt.data.url}
@@ -191,12 +187,11 @@ export function ReceiptPreview({
           loading="lazy"
         />
         <span className="absolute bottom-2 end-2 rounded-md bg-black/70 px-2 py-1 text-[11px] font-semibold text-fg opacity-0 transition-opacity group-hover:opacity-100">
-          Click to enlarge
-        </span>
+          {' '}{t('اضغط للتكبير')}{' '}</span>
       </button>
       {fullSize}
     </>,
-    'افتح بالحجم الكمل',
+    t('افتح بالحجم الكمل'),
   );
 }
 
@@ -227,12 +222,12 @@ function ReceiptPlaceholder({
               : 'h-60 w-full max-w-sm p-4',
       )}
     >
-      <span className="label">لا يوجد ملف</span>
+      <span className="label">{t('لا يوجد ملف')}</span>
       <div className="min-w-0">
         {amountLabel ? <p className="num truncate text-[13px] font-semibold text-fg-secondary">{amountLabel}</p> : null}
         {reference ? <p className="num mt-0.5 truncate text-[10px] text-fg-dim">{reference}</p> : null}
       </div>
-      <p className="text-[10px] leading-snug text-fg-dim">لا يوجد ملف مرفوع على السجل ده.</p>
+      <p className="text-[10px] leading-snug text-fg-dim">{t('لا يوجد ملف مرفوع على السجل ده.')}</p>
     </div>
   );
 }

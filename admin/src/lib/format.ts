@@ -1,14 +1,35 @@
 /**
- * Dates and numbers, in Arabic, with Latin digits.
+ * Dates and numbers, in the console's language.
  *
  * The two apps print Latin digits (prices read "EGP 1,500"), so the console does
- * the same: Arabic words, Arabic month names, and the digits everyone in Egypt
- * actually reads. `ar-EG-u-nu-latn` is what does it.
+ * the same in both languages: Arabic words and Arabic month names over Latin
+ * digits in Arabic, English words in English. `ar-EG-u-nu-latn` is what keeps
+ * the digits Latin in the Arabic month names.
  */
-const LOCALE = 'ar-EG-u-nu-latn';
-const DATE = new Intl.DateTimeFormat(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-const SHORT_DATE = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' });
-const TIME = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit' });
+import { getCopyLocale, t, tt } from './copy';
+
+const ARABIC = 'ar-EG-u-nu-latn';
+const ENGLISH = 'en-GB';
+
+const DAY = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' } as const;
+const SHORT = { day: 'numeric', month: 'short' } as const;
+const TIME = { hour: '2-digit', minute: '2-digit' } as const;
+
+function tag(): string {
+  return getCopyLocale() === 'ar' ? ARABIC : ENGLISH;
+}
+
+/** One formatter per language and shape, so a table does not build one per cell. */
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+function dateFormat(options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const key = `${tag()}|${JSON.stringify(options)}`;
+  const existing = formatters.get(key);
+  if (existing) return existing;
+  const created = new Intl.DateTimeFormat(tag(), options);
+  formatters.set(key, created);
+  return created;
+}
 
 /** A date-only column ("2026-12-14") is read as a local calendar day, not UTC. */
 export function parseDateOnly(value: string): Date {
@@ -17,39 +38,40 @@ export function parseDateOnly(value: string): Date {
 
 export function formatDay(value: string | null): string {
   if (!value) return '—';
-  return DATE.format(parseDateOnly(value.slice(0, 10)));
+  return dateFormat(DAY).format(parseDateOnly(value.slice(0, 10)));
 }
 
 export function formatShortDay(value: string | null): string {
   if (!value) return '—';
-  return SHORT_DATE.format(parseDateOnly(value.slice(0, 10)));
+  return dateFormat(SHORT).format(parseDateOnly(value.slice(0, 10)));
 }
 
 export function formatTimestamp(value: string | null): string {
   if (!value) return '—';
   const date = new Date(value);
-  return `${DATE.format(date)}، ${TIME.format(date)}`;
+  const joiner = getCopyLocale() === 'ar' ? '، ' : ', ';
+  return `${dateFormat(DAY).format(date)}${joiner}${dateFormat(TIME).format(date)}`;
 }
 
-/** "اليوم"، "أمس"، "قبل 3 أيام": how long ago, in words. */
+/** "اليوم"، "أمس"، "قبل 3 أيام" / "Today", "Yesterday", "3 days ago". */
 export function relativeDay(value: string | null): string {
-  if (!value) return 'أبدًا';
+  if (!value) return t('أبدًا');
   const then = new Date(value);
   const days = Math.floor((Date.now() - then.getTime()) / 86_400_000);
-  if (days <= 0) return 'اليوم';
-  if (days === 1) return 'أمس';
-  if (days < 30) return `قبل ${days} أيام`;
+  if (days <= 0) return t('اليوم');
+  if (days === 1) return t('أمس');
+  if (days < 30) return tt`قبل ${days} أيام`;
   const months = Math.floor(days / 30);
-  return months === 1 ? 'قبل شهر' : `قبل ${months} شهور`;
+  return months === 1 ? t('قبل شهر') : tt`قبل ${months} شهور`;
 }
 
 export function formatKg(value: number): string {
-  return `${new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 }).format(value)} كجم`;
+  return `${new Intl.NumberFormat(tag(), { maximumFractionDigits: 1 }).format(value)} ${t('كجم')}`;
 }
 
 export function formatWeight(value: number | null): string {
   if (value === null) return '—';
-  return new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 }).format(value);
+  return new Intl.NumberFormat(tag(), { maximumFractionDigits: 2 }).format(value);
 }
 
 export function todayIso(): string {

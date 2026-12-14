@@ -14,6 +14,8 @@ import { Notice } from '../../ui/Notice';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Skeleton } from '../../ui/Skeleton';
 import { cn } from '../../lib/cn';
+import { t, tt } from '../../lib/copy';
+import { counted } from '../../lib/arabic';
 
 function parsePercent(value: string): number | null {
   const trimmed = value.trim();
@@ -36,9 +38,9 @@ function step(value: string, delta: number): string {
 }
 
 const BASIS_OPTIONS: { value: CommissionBasis; label: string; line: string }[] = [
-  { value: 'coach_subscription', label: 'اشتراكات المدربين', line: 'نصيب من المبلغ الذي يدفعه العميل لخطة المدرب.' },
-  { value: 'client_payment', label: 'مدفوعات العملاء', line: 'نصيب من دفع العميل نفسه.' },
-  { value: 'both', label: 'الاتنين', line: 'نصيب من النوعين.' },
+  { value: 'coach_subscription', get label() { return t('اشتراكات المدربين'); }, get line() { return t('نصيب من المبلغ الذي يدفعه العميل لخطة المدرب.'); } },
+  { value: 'client_payment', get label() { return t('مدفوعات العملاء'); }, get line() { return t('نصيب من دفع العميل نفسه.'); } },
+  { value: 'both', get label() { return t('الاتنين'); }, get line() { return t('نصيب من النوعين.'); } },
 ];
 
 export default function SettingsPage() {
@@ -104,27 +106,27 @@ export default function SettingsPage() {
   if (settings.isPending) {
     return (
       <div className="space-y-6">
-        <ScreenHeader eyebrow="الإعدادات" title="إعدادات المنصة" />
+        <ScreenHeader eyebrow={t('الإعدادات')} title={t('إعدادات المنصة')} />
         <Skeleton className="h-64 w-full rounded-card" />
       </div>
     );
   }
 
   if (settings.isError) {
-    return <EmptyState icon="alert" title="تعذّرت قراءة الإعدادات" body={settings.error.message} />;
+    return <EmptyState icon="alert" title={t('تعذّرت قراءة الإعدادات')} body={settings.error.message} />;
   }
 
   if (settings.data.status === 'denied') {
-    return <EmptyState icon="alert" title="الإعدادات غير مقروءة" body={settings.data.message} />;
+    return <EmptyState icon="alert" title={t('الإعدادات غير مقروءة')} body={settings.data.message} />;
   }
 
   if (settings.data.status === 'missing-table' || settings.data.status === 'no-row') {
     return (
       <div className="space-y-6">
-        <ScreenHeader eyebrow="الإعدادات" title="إعدادات المنصة" />
+        <ScreenHeader eyebrow={t('الإعدادات')} title={t('إعدادات المنصة')} />
         <Notice
           tone="warn"
-          title={settings.data.status === 'missing-table' ? 'جدول الإعدادات غير موجود' : 'صف الإعدادات ناقص'}
+          title={settings.data.status === 'missing-table' ? t('جدول الإعدادات غير موجود') : t('صف الإعدادات ناقص')}
         >
           {settings.data.status === 'missing-table'
             ? 'Run supabase/19-admin-console.sql in the Supabase SQL editor. It creates platform_settings with one row and its admin policies, and changes nothing else.'
@@ -155,60 +157,60 @@ export default function SettingsPage() {
 
   function coachExample(): string {
     if (earnings.data?.unavailable) {
-      return 'التي مسجّل على المدربين غير مقروء، فلا يوجد مثال نحسبه.';
+      return t('التي مسجّل على المدربين غير مقروء، فلا يوجد مثال نحسبه.');
     }
     if (!coachMoney) {
-      return 'لا توجد مدفوعات مدربين مسجّلة بعد، فلا مبلغ نحسب عليه النسبة.';
+      return t('لا توجد مدفوعات مدربين مسجّلة بعد، فلا مبلغ نحسب عليه النسبة.');
     }
     const gross = formatCents(coachMoney.cents, coachMoney.currency);
-    const count = `${coachMoney.payments} ${coachMoney.payments === 1 ? 'payment' : 'payments'}`;
+    const count = counted(coachMoney.payments, 'payment');
     if (coachValue === null) {
-      return `لا يوجد نسبة محددة, so nothing is taken. On the ${gross} recorded against coaches على ${count}, the platform keeps all of it.`;
+      return tt`لا يوجد نسبة محددة، فلا يُخصم شيء. من ${gross} المسجّلة على المدربين على ${count}، تحتفظ المنصة بها كلها.`;
     }
     const split = commission(config, 'coach_subscription', coachMoney.cents);
     if (!split.ok) {
-      return `At ${coachValue}%, this would take ${formatCents(Math.round((coachMoney.cents * coachValue) / 100), coachMoney.currency)} of the ${gross} recorded against coaches, but ${commissionReason(
+      return tt`بنسبة ${coachValue}% كان سيُخصم ${formatCents(Math.round((coachMoney.cents * coachValue) / 100), coachMoney.currency)} من ${gross} المسجّلة على المدربين، لكن ${commissionReason(
         split.reason,
         'coach_subscription',
-      ).toLowerCase()}, so nothing is taken yet.`;
+      )}، فلا يُخصم شيء الآن.`;
     }
-    return `On the ${gross} recorded against coaches على ${count}, ${coachValue}% takes ${formatCents(
+    return tt`من ${gross} المسجّلة على المدربين على ${count}، نسبة ${coachValue}% تخصم ${formatCents(
       split.amountCents,
       coachMoney.currency,
-    )} and leaves the coach ${formatCents(split.netCents, coachMoney.currency)}.`;
+    )} وتترك للمدرب ${formatCents(split.netCents, coachMoney.currency)}.`;
   }
 
   function clientExample(): string {
     if (revenue.data?.unavailable) {
-      return 'مدفوعات العملاء لهذا الشهر غير مقروءة، فلا يوجد مثال نحسبه.';
+      return t('مدفوعات العملاء لهذا الشهر غير مقروءة، فلا يوجد مثال نحسبه.');
     }
     if (!clientMoney) {
-      return 'لا توجد دفعة عميل مسجّلة بعد، فلا مبلغ نحسب عليه النسبة.';
+      return t('لا توجد دفعة عميل مسجّلة بعد، فلا مبلغ نحسب عليه النسبة.');
     }
     const gross = formatCents(clientMoney.cents, clientMoney.currency);
     const month = formatMonth(clientMoney.month);
     if (clientValue === null) {
-      return `لا يوجد نسبة محددة, so nothing is taken. On ${month}’s ${gross} of client payments, the platform keeps all of it.`;
+      return tt`لا يوجد نسبة محددة، فلا يُخصم شيء. من ${gross} مدفوعات العملاء في ${month}، تحتفظ المنصة بها كلها.`;
     }
     const split = commission(config, 'client_payment', clientMoney.cents);
     if (!split.ok) {
-      return `At ${clientValue}%, this would take ${formatCents(Math.round((clientMoney.cents * clientValue) / 100), clientMoney.currency)} of ${month}’s ${gross}, but ${commissionReason(
+      return tt`بنسبة ${clientValue}% كان سيُخصم ${formatCents(Math.round((clientMoney.cents * clientValue) / 100), clientMoney.currency)} من ${gross} في ${month}، لكن ${commissionReason(
         split.reason,
         'client_payment',
-      ).toLowerCase()}, so nothing is taken yet.`;
+      )}، فلا يُخصم شيء الآن.`;
     }
-    return `On ${month}’s ${gross} of client payments, ${clientValue}% takes ${formatCents(
+    return tt`من ${gross} مدفوعات العملاء في ${month}، نسبة ${clientValue}% تخصم ${formatCents(
       split.amountCents,
       clientMoney.currency,
-    )} and leaves ${formatCents(split.netCents, clientMoney.currency)}.`;
+    )} وتترك ${formatCents(split.netCents, clientMoney.currency)}.`;
   }
 
   return (
     <div className="space-y-6">
       <ScreenHeader
-        eyebrow="الإعدادات"
-        title="إعدادات المنصة"
-        subtitle="نسبتان، واحدة لكل نوع من المدفوعات. تقرأهما شاشات المدفوعات من هنا."
+        eyebrow={t('الإعدادات')}
+        title={t('إعدادات المنصة')}
+        subtitle={t('نسبتان، واحدة لكل نوع من المدفوعات. تقرأهما شاشات المدفوعات من هنا.')}
       />
 
       {nothingSet && !editing ? (
@@ -218,14 +220,12 @@ export default function SettingsPage() {
               <path d="M7 4.5a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2ZM17 14.3a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2ZM19 5 5 19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
           </span>
-          <p className="display-title mt-4 text-[26px] text-fg">لا يوجد نسبة محددة</p>
+          <p className="display-title mt-4 text-[26px] text-fg">{t('لا يوجد نسبة محددة')}</p>
           <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-fg-secondary">
-            Until a rate is set, the platform takes nothing and every money screen shows gross only: the commission and net columns print
-            the reason instead of a number. Start with the coach subscription rate, because that is the money the coach plans bring in.
-          </p>
+            {' '}{t('حتى تُحدَّد نسبة، لا تأخذ المنصة شيئًا وكل شاشة مبالغ تعرض الإجمالي فقط: عمودا العمولة والصافي يطبعان السبب بدلًا من رقم. ابدأ بنسبة اشتراك المدرب، لأنها المال الذي تجلبه خطط المدرب.')}{' '}</p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <Button onClick={() => setEditing(true)}>حدّد نسبة اشتراك المدرب</Button>
-            <span className="text-[11px] text-fg-dim">يمكنك تحدد النسبة التانية والأساس في نفس المرة.</span>
+            <Button onClick={() => setEditing(true)}>{t('حدّد نسبة اشتراك المدرب')}</Button>
+            <span className="text-[11px] text-fg-dim">{t('يمكنك تحدد النسبة التانية والأساس في نفس المرة.')}</span>
           </div>
         </Card>
       ) : null}
@@ -233,18 +233,17 @@ export default function SettingsPage() {
       {showEditor ? (
         <Card className="pb-5">
           <div className="flex items-center justify-between gap-3 px-5 pt-5">
-            <span className="label text-fg-secondary">العمولة</span>
+            <span className="label text-fg-secondary">{t('العمولة')}</span>
             {nothingSet ? (
               <button type="button" onClick={() => setEditing(false)} className="text-[11px] font-semibold text-fg-dim hover:text-fg">
-                Cancel
-              </button>
+                {' '}{t('إلغاء')}{' '}</button>
             ) : null}
           </div>
 
           <div className="mt-5 space-y-6 px-5">
             <RateRow
-              label="نسبة اشتراك المدرب"
-              source="تُخصم من المبلغ الذي يدفعه العميل لخطة المدرب."
+              label={t('نسبة اشتراك المدرب')}
+              source={t('تُخصم من المبلغ الذي يدفعه العميل لخطة المدرب.')}
               value={coachPercent}
               onChange={(next) => {
                 setCoachPercent(next);
@@ -256,8 +255,8 @@ export default function SettingsPage() {
             />
 
             <RateRow
-              label="نسبة دفع العميل"
-              source="تُخصم من دفع العميل نفسه، لا من خطة المدرب."
+              label={t('نسبة دفع العميل')}
+              source={t('تُخصم من دفع العميل نفسه، لا من خطة المدرب.')}
               value={clientPercent}
               onChange={(next) => {
                 setClientPercent(next);
@@ -269,10 +268,9 @@ export default function SettingsPage() {
             />
 
             <div>
-              <p className="label text-fg-secondary">بتتطبق على</p>
+              <p className="label text-fg-secondary">{t('بتتطبق على')}</p>
               <p className="mt-1.5 text-[12.5px] leading-relaxed text-fg-dim">
-                Which of the two the platform takes a cut from. Nothing is taken until this is chosen.
-              </p>
+                {' '}{t('من أي النوعين تأخذ المنصة نصيبها. لا يُخصم شيء حتى يُختار هذا.')}{' '}</p>
               <div className="mt-3 grid gap-2 sm:grid-cols-3">
                 {BASIS_OPTIONS.map((option) => {
                   const active = basis === option.value;
@@ -299,20 +297,19 @@ export default function SettingsPage() {
                 })}
               </div>
               {basis === '' ? (
-                <p className="mt-2 text-[11px] text-fg-dim">لا يوجد اختيار بعد: لا تُطبَّق عمولة على أي مبلغ.</p>
+                <p className="mt-2 text-[11px] text-fg-dim">{t('لا يوجد اختيار بعد: لا تُطبَّق عمولة على أي مبلغ.')}</p>
               ) : null}
             </div>
           </div>
 
           <div className="band mt-6 flex flex-wrap items-center gap-3 px-5 py-4">
             <Button loading={save.isPending} disabled={anyInvalid} onClick={() => save.mutate()}>
-              Save
-            </Button>
-            {saved ? <p className="text-xs text-green">تم الحفظ.</p> : null}
-            {anyInvalid ? <p className="text-xs text-red">النسبة بين 0 و 100.</p> : null}
+              {' '}{t('حفظ')}{' '}</Button>
+            {saved ? <p className="text-xs text-green">{t('تم الحفظ.')}</p> : null}
+            {anyInvalid ? <p className="text-xs text-red">{t('النسبة بين 0 و 100.')}</p> : null}
             {save.isError ? <p className="text-xs text-red">{save.error.message}</p> : null}
             <p className="ms-auto text-[11px] text-fg-dim">
-              Last change {formatTimestamp(settingsRow.updatedAt)}
+              {' '}{t('آخر تغيير')}{' '}{formatTimestamp(settingsRow.updatedAt)}
               {settingsRow.updatedBy === userId ? ' by you' : settingsRow.updatedBy ? ' by another admin' : ''}.
             </p>
           </div>
@@ -379,7 +376,7 @@ function RateRow({
             invalid ? 'text-red' : exampleTone === 'dim' ? 'text-fg-dim' : 'text-fg-secondary',
           )}
         >
-          {invalid ? 'النسبة بين 0 و 100.' : example}
+          {invalid ? t('النسبة بين 0 و 100.') : example}
         </p>
       </div>
     </div>

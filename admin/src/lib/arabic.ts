@@ -1,13 +1,15 @@
 /**
- * Arabic counting and number ranges.
+ * Counting, in both languages.
  *
  * Arabic does not take a plural after a number the way English does: one noun
  * has a dual, three to ten take a plural, and eleven and up take a singular
  * accusative. Printing "8 حساب" instead of "8 حسابات" is the kind of thing an
  * Arabic reader notices before anything else, so every count in the console goes
- * through here.
+ * through here. English goes through the same door: "1 client", "8 clients".
  */
-export type CountForms = {
+import { getCopyLocale } from './copy';
+
+export type CountAdjective = {
   /** "حساب واحد" - the phrase for exactly one. */
   one: string;
   /** "حسابان" - the dual, which carries no digit of its own. */
@@ -16,9 +18,11 @@ export type CountForms = {
   few: string;
   /** The singular accusative used after 11 and up, without the number: "حسابًا". */
   many: string;
-  /** Optional adjective that has to agree: for "11 حسابًا جديدًا". */
-  adjective?: { few: string; many: string; one: string; two: string };
+  /** The same adjective in English, which puts it before the noun: "new". */
+  en?: string;
 };
+
+export type CountForms = CountAdjective;
 
 export const COUNT_FORMS = {
   client: { one: 'عميل واحد', two: 'عميلان', few: 'عملاء', many: 'عميلًا' },
@@ -36,10 +40,32 @@ export const COUNT_FORMS = {
 
 export type CountKind = keyof typeof COUNT_FORMS;
 
-/** "8 حسابات" / "حسابان" / "11 حسابًا" / "حساب واحد" / "0 حساب". */
-export function counted(n: number, kind: CountKind, adjective?: { few: string; many: string; one: string; two: string }): string {
-  const forms = COUNT_FORMS[kind] as CountForms;
+/** The same nouns in English, where a count is a number and a plural. */
+const NOUNS_EN: Record<CountKind, { one: string; many: string }> = {
+  client: { one: 'client', many: 'clients' },
+  coach: { one: 'coach', many: 'coaches' },
+  account: { one: 'account', many: 'accounts' },
+  subscription: { one: 'subscription', many: 'subscriptions' },
+  payment: { one: 'payment', many: 'payments' },
+  message: { one: 'message', many: 'messages' },
+  plan: { one: 'plan', many: 'plans' },
+  application: { one: 'application', many: 'applications' },
+  receipt: { one: 'receipt', many: 'receipts' },
+  review: { one: 'review', many: 'reviews' },
+  day: { one: 'day', many: 'days' },
+};
+
+/** "8 حسابات" / "حسابان" / "11 حسابًا" / "حساب واحد" / "0 حساب" / "8 clients". */
+export function counted(n: number, kind: CountKind, adjective?: CountAdjective): string {
   const value = Math.abs(Math.trunc(n));
+
+  if (getCopyLocale() === 'en') {
+    const noun = NOUNS_EN[kind];
+    const word = value === 1 ? noun.one : noun.many;
+    return `${value} ${adjective?.en ? `${adjective.en} ` : ''}${word}`;
+  }
+
+  const forms = COUNT_FORMS[kind] as CountForms;
   if (value === 1) return adjective ? `${forms.one} ${adjective.one}` : forms.one;
   if (value === 2) return adjective ? `${forms.two} ${adjective.two}` : forms.two;
   if (value === 0) return `0 ${forms.many}`;
@@ -52,13 +78,14 @@ export function counted(n: number, kind: CountKind, adjective?: { few: string; m
  *
  * The characters are the Unicode isolates (LRI/PDI): without them "1–8" in an
  * Arabic sentence comes out as "8–1", which reads as a wrong range rather than
- * a rendering quirk.
+ * a rendering quirk. English needs none of that: the line already runs that way.
  */
 export function rangeIsolated(first: number, last: number): string {
   return `\u2066${first}–${last}\u2069`;
 }
 
-/** "1–8 من 8 عملاء", with the range isolated and the noun counted. */
+/** "1–8 من 8 عملاء" / "1–8 of 8 clients". */
 export function rangeOfTotal(first: number, last: number, total: number, kind: CountKind): string {
+  if (getCopyLocale() === 'en') return `${first}–${last} of ${counted(total, kind)}`;
   return `${rangeIsolated(first, last)} من ${counted(total, kind)}`;
 }

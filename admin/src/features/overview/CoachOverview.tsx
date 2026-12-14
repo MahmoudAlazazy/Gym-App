@@ -8,6 +8,7 @@ import { Card, CardHeader } from '../../ui/Card';
 import { EmptyState } from '../../ui/EmptyState';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { StatCard, StatCardSkeleton } from '../../ui/StatCard';
+import { t, tt } from '../../lib/copy';
 
 /**
  * What a coach sees first: his own people and his own money.
@@ -28,20 +29,19 @@ export default function CoachOverview() {
   return (
     <div className="space-y-6">
       <ScreenHeader
-        eyebrow="الرئيسية"
-        title={name ? `أهلًا ${name}` : 'أهلًا بيك'}
-        subtitle="عملاؤك واشتراكاتك ومدفوعات هذا الشهر."
+        eyebrow={t('الرئيسية')}
+        title={name ? tt`أهلًا ${name}` : t('أهلًا بيك')}
+        subtitle={t('عملاؤك واشتراكاتك ومدفوعات هذا الشهر.')}
       />
 
       {overview.isError ? (
         <EmptyState
           icon="alert"
-          title="تعذّرت قراءة أرقامك"
+          title={t('تعذّرت قراءة أرقامك')}
           body={String(overview.error)}
           action={
             <Button variant="secondary" onClick={() => void overview.refetch()}>
-              أعد المحاولة
-            </Button>
+              {' '}{t('أعد المحاولة')}{' '}</Button>
           }
         />
       ) : (
@@ -50,14 +50,14 @@ export default function CoachOverview() {
             Array.from({ length: 4 }, (_, index) => <StatCardSkeleton key={index} />)
           ) : (
             <>
-              <StatCard label="عملاؤك" value={overview.data.clients} hint="الناس التي ليهم اشتراك معاك" />
-              <StatCard label="اشتراكات نشطة" value={overview.data.activeSubscriptions} hint="اشتراك حالته نشط" />
+              <StatCard label={t('عملاؤك')} value={overview.data.clients} hint={t('الناس التي ليهم اشتراك معاك')} />
+              <StatCard label={t('اشتراكات نشطة')} value={overview.data.activeSubscriptions} hint={t('اشتراك حالته نشط')} />
               <StatCard
-                label="مدفوعات هذا الشهر"
+                label={t('مدفوعات هذا الشهر')}
                 value={formatCents(overview.data.paidThisMonthCents, overview.data.currency)}
-                hint={`${overview.data.paidThisMonthCount} دفعة مدفوعة`}
+                hint={tt`${overview.data.paidThisMonthCount} دفعة مدفوعة`}
               />
-              <StatCard label="خططك" value={overview.data.plans} hint="خطة معروضة على حسابك" />
+              <StatCard label={t('خططك')} value={overview.data.plans} hint={t('خطة معروضة على حسابك')} />
             </>
           )}
         </div>
@@ -65,26 +65,24 @@ export default function CoachOverview() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Card>
-          <CardHeader label="انتقل إلى" />
+          <CardHeader label={t('انتقل إلى')} />
           <div className="space-y-2.5 px-5 pb-5 pt-3">
             <Link to="/clients" className="block rounded-inner border border-hairline px-4 py-3 transition-colors hover:border-hairline-strong">
-              <p className="text-[13px] font-semibold text-fg">عملاؤك</p>
-              <p className="mt-1 text-[11.5px] text-fg-dim">كل عميل ليه اشتراك معاك، وحالته وآخر نشاطه.</p>
+              <p className="text-[13px] font-semibold text-fg">{t('عملاؤك')}</p>
+              <p className="mt-1 text-[11.5px] text-fg-dim">{t('كل عميل ليه اشتراك معاك، وحالته وآخر نشاطه.')}</p>
             </Link>
             <Link to="/subscriptions" className="block rounded-inner border border-hairline px-4 py-3 transition-colors hover:border-hairline-strong">
-              <p className="text-[13px] font-semibold text-fg">اشتراكاتك</p>
-              <p className="mt-1 text-[11.5px] text-fg-dim">الاشتراكات التي تحتك، والفترة الباقية لكل واحد.</p>
+              <p className="text-[13px] font-semibold text-fg">{t('اشتراكاتك')}</p>
+              <p className="mt-1 text-[11.5px] text-fg-dim">{t('الاشتراكات التي تحتك، والفترة الباقية لكل واحد.')}</p>
             </Link>
           </div>
         </Card>
 
         <Card>
-          <CardHeader label="عن الصلاحيات" />
+          <CardHeader label={t('عن الصلاحيات')} />
           <div className="px-5 pb-5 pt-3">
             <p className="text-[12.5px] leading-relaxed text-fg-secondary">
-              حسابك بيشوف عملاؤه هو فقط. الشاشات التي للأدمن — الحسابات، الإعدادات، طلبات المدربين، الإيصالات، والإشعارات —
-              لا تظهر لك، ولو فتحت رابطها بنفسك لن تجد فيها شيئًا، لأن قاعدة البيانات ترفض إرجاع صفوف ليست لك.
-            </p>
+              {' '}{t('حسابك بيشوف عملاؤه هو فقط. الشاشات التي للأدمن — الحسابات، الإعدادات، طلبات المدربين، الإيصالات، والإشعارات — لا تظهر لك، ولو فتحت رابطها بنفسك لن تجد فيها شيئًا، لأن قاعدة البيانات ترفض إرجاع صفوف ليست لك.')}{' '}</p>
           </div>
         </Card>
       </div>

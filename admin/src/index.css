@@ -537,3 +537,26 @@ html[dir='rtl'] .num,
 html[dir='rtl'] .data-table td {
   font-feature-settings: 'tnum';
 }
+
+/* ---------------------------------------------------------------------------
+   English typography
+   The console's edge came from uppercase, letter-spacing and an italic condensed
+   face, and that is what English gets: Barlow Condensed for display, Inter for
+   body. Arabic keeps Cairo, which carries its own Latin for the digits inside
+   Arabic text. The switch is the document's lang, so nothing is duplicated.
+--------------------------------------------------------------------------- */
+html[lang='en'] {
+  --font-display: 'Barlow Condensed', 'Inter', sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* The revenue area is revealed in the direction the line is drawn: from the
+   right in Arabic, from the left in English. */
+@keyframes wipe-ltr {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}

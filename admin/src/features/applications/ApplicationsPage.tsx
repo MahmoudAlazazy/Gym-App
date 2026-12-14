@@ -16,13 +16,14 @@ import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Skeleton } from '../../ui/Skeleton';
 import { DocumentLink } from '../receipts/DocumentLink';
 import { ReceiptPreview } from '../receipts/ReceiptPreview';
+import { t, tt } from '../../lib/copy';
 
 const FILTERS: { value: ApplicationStatus | ''; label: string }[] = [
-  { value: 'pending', label: 'تحت المراجعة' },
-  { value: 'approved', label: 'مقبول' },
-  { value: 'rejected', label: 'مرفوض' },
-  { value: 'draft', label: 'مسودات' },
-  { value: '', label: 'All' },
+  { value: 'pending', get label() { return t('تحت المراجعة'); } },
+  { value: 'approved', get label() { return t('مقبول'); } },
+  { value: 'rejected', get label() { return t('مرفوض'); } },
+  { value: 'draft', get label() { return t('مسودات'); } },
+  { value: '', get label() { return t('الكل'); } },
 ];
 
 const STATUS_TONE = { pending: 'gold', approved: 'green', rejected: 'red', draft: 'neutral' } as const;
@@ -32,10 +33,10 @@ function waitingLabel(application: CoachApplication): string {
   const from = application.submittedAt ?? application.createdAt;
   const days = Math.max(0, Math.floor((Date.now() - new Date(from).getTime()) / 86_400_000));
   if (application.status !== 'pending' && application.status !== 'draft') {
-    return application.reviewedAt ? `تم اتخاذ القرار ${formatDay(application.reviewedAt)}` : 'تم اتخاذ القرار';
+    return application.reviewedAt ? tt`تم اتخاذ القرار ${formatDay(application.reviewedAt)}` : t('تم اتخاذ القرار');
   }
-  if (days === 0) return 'مستني من اليوم';
-  return days === 1 ? 'مستني يوم' : `مستني ${days} أيام`;
+  if (days === 0) return t('مستني من اليوم');
+  return days === 1 ? t('مستني يوم') : tt`مستني ${days} أيام`;
 }
 
 /** The initials a monogram is built from, at most two. */
@@ -116,12 +117,12 @@ export default function ApplicationsPage() {
         <div className="flex flex-1 items-center justify-center p-6 text-center">
           <div>
             <p className="text-sm font-semibold text-fg-secondary">
-              {status === 'pending' ? 'لا شيء بانتظار المراجعة مراجعة' : 'لا يوجد طلب في الفلتر ده'}
+              {status === 'pending' ? t('لا شيء بانتظار المراجعة') : t('لا يوجد طلب في الفلتر ده')}
             </p>
             <p className="mt-1.5 text-[11px] leading-relaxed text-fg-dim">
               {totalAll === 0
-                ? 'الجدول يرجع صفر صفوف في كل الحالات، وهذه صلاحية قراءة ناقصة لا طابور فارغ.'
-                : `${totalAll} طلب في الإجمالي، ولا يوجد ولا واحد في الفلتر ده.`}
+                ? t('الجدول يرجع صفر صفوف في كل الحالات، وهذه صلاحية قراءة ناقصة لا طابور فارغ.')
+                : tt`${totalAll} طلب في الإجمالي، ولا يوجد ولا واحد في الفلتر ده.`}
             </p>
           </div>
         </div>
@@ -129,7 +130,7 @@ export default function ApplicationsPage() {
         <>
           <div
             role="listbox"
-            aria-label="طلبات المدربين"
+            aria-label={t('طلبات المدربين')}
             tabIndex={0}
             onKeyDown={onListKeyDown}
             className="stagger flex-1 overflow-y-auto p-2 focus-visible:outline-offset-[-2px]"
@@ -139,8 +140,8 @@ export default function ApplicationsPage() {
                 key={application.id}
                 selected={application.id === selectedId}
                 onSelect={() => setSelectedId(application.id)}
-                title={application.fullName ?? 'متقدم من غير اسم'}
-                subtitle={application.email ?? 'لا يوجد بريد'}
+                title={application.fullName ?? t('متقدم من غير اسم')}
+                subtitle={application.email ?? t('لا يوجد بريد')}
                 status={<Badge tone={STATUS_TONE[application.status]}>{APPLICATION_STATUS_LABELS[application.status]}</Badge>}
                 meta={
                   <>
@@ -181,21 +182,21 @@ export default function ApplicationsPage() {
     />
   ) : (
     <DetailEmpty
-      title="لا يوجد شيء مختارة"
-      body="اختر طلب من القايمة تقرا تفاصيله وتفتح الإيصال وتقرر. الأسهم بتنقّل في الطابور."
+      title={t('لم يتم اختيار شيء')}
+      body={t('اختر طلب من القايمة تقرا تفاصيله وتفتح الإيصال وتقرر. الأسهم بتنقّل في الطابور.')}
     />
   );
 
   return (
     <div className="space-y-6">
       <ScreenHeader
-        eyebrow="طلبات المدربين"
-        title="طلبات المدربين"
-        subtitle="القبول يرفع ملف المتقدم إلى مدرب ويكتب صفه في الدليل، والرفض يغلق الطلب فقط."
+        eyebrow={t('طلبات المدربين')}
+        title={t('طلبات المدربين')}
+        subtitle={t('القبول يرفع ملف المتقدم إلى مدرب ويكتب صفه في الدليل، والرفض يغلق الطلب فقط.')}
       />
 
       {review.isError ? (
-        <Notice tone="error" title="المراجعة ما تمتش">
+        <Notice tone="error" title={t('المراجعة ما تمتش')}>
           {review.error.message}
         </Notice>
       ) : null}
@@ -203,12 +204,11 @@ export default function ApplicationsPage() {
       {applications.isError ? (
         <EmptyState
           icon="alert"
-          title="تعذّرت قراءة الطلبات"
+          title={t('تعذّرت قراءة الطلبات')}
           body={applications.error.message}
           action={
             <Button variant="secondary" onClick={() => void applications.refetch()}>
-              Try again
-            </Button>
+              {' '}{t('أعد المحاولة')}{' '}</Button>
           }
         />
       ) : (
@@ -231,7 +231,7 @@ function ApplicationDetail(props: {
     <div className="pane-enter flex min-h-0 flex-1 flex-col">
       <IdentityBand
         initials={initials(application.fullName)}
-        name={application.fullName ?? 'متقدم من غير اسم'}
+        name={application.fullName ?? t('متقدم من غير اسم')}
         status={<Badge tone={STATUS_TONE[application.status]}>{APPLICATION_STATUS_LABELS[application.status]}</Badge>}
         line={
           <>
@@ -243,43 +243,43 @@ function ApplicationDetail(props: {
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         <DetailSections>
-          <DetailSection label="التواصل">
-            <DetailRow label="البريد الإلكتروني">{application.email ?? <DetailMissing>غير مذكور</DetailMissing>}</DetailRow>
-            <DetailRow label="الموبايل">{application.phone ?? <DetailMissing>غير مذكور</DetailMissing>}</DetailRow>
-            <DetailRow label="البلد">{application.country ?? <DetailMissing>غير مذكور</DetailMissing>}</DetailRow>
+          <DetailSection label={t('التواصل')}>
+            <DetailRow label={t('البريد الإلكتروني')}>{application.email ?? <DetailMissing>{t('غير مذكور')}</DetailMissing>}</DetailRow>
+            <DetailRow label={t('الموبايل')}>{application.phone ?? <DetailMissing>{t('غير مذكور')}</DetailMissing>}</DetailRow>
+            <DetailRow label={t('البلد')}>{application.country ?? <DetailMissing>{t('غير مذكور')}</DetailMissing>}</DetailRow>
             {application.dateOfBirth ? (
-              <DetailRow label="تاريخ الميلاد">{formatDay(application.dateOfBirth)}</DetailRow>
+              <DetailRow label={t('تاريخ الميلاد')}>{formatDay(application.dateOfBirth)}</DetailRow>
             ) : null}
           </DetailSection>
 
-          <DetailSection label="التدريب">
-            <DetailRow label="سنين الخبرة" mono>
-              {application.yearsExperience === null ? <DetailMissing>غير مذكور</DetailMissing> : application.yearsExperience}
+          <DetailSection label={t('التدريب')}>
+            <DetailRow label={t('سنين الخبرة')} mono>
+              {application.yearsExperience === null ? <DetailMissing>{t('غير مذكور')}</DetailMissing> : application.yearsExperience}
             </DetailRow>
-            <DetailRow label="التخصصات">
+            <DetailRow label={t('التخصصات')}>
               <DetailPills items={application.specialities} empty="none" />
             </DetailRow>
-            <DetailRow label="الشهادات">
+            <DetailRow label={t('الشهادات')}>
               <DetailItems items={splitItems(application.certifications)} empty="none" />
             </DetailRow>
-            <DetailRow label="كلامه">
+            <DetailRow label={t('كلامه')}>
               {application.bio ? (
                 <span className="block border-s-2 border-red/50 ps-3 leading-relaxed">{application.bio}</span>
               ) : (
-                <DetailMissing>لم يكتب شيئًا هنا.</DetailMissing>
+                <DetailMissing>{t('لم يكتب شيئًا هنا.')}</DetailMissing>
               )}
             </DetailRow>
           </DetailSection>
 
-          <DetailSection label="المستندات">
-            <DetailRow label="إثبات التحويل">
+          <DetailSection label={t('المستندات')}>
+            <DetailRow label={t('إثبات التحويل')}>
               <div className="flex items-start gap-4">
                 <ReceiptPreview frame compact placeholderSize="small" path={application.verificationPath} />
                 <div className="min-w-0 pt-0.5">
                   <p className="text-[12px] leading-relaxed text-fg-dim">
                     {application.verificationPath
-                      ? 'الصورة التي رفعها كإثبات للتحويل.'
-                      : 'لا يوجد مستند مرفوع، والقبول مرفوض من غير مستند.'}
+                      ? t('الصورة التي رفعها كإثبات للتحويل.')
+                      : t('لا يوجد مستند مرفوع، والقبول مرفوض من غير مستند.')}
                   </p>
                   {application.verificationPath ? (
                     <div className="mt-2">
@@ -301,47 +301,45 @@ function ApplicationDetail(props: {
                 <Input
                   value={note}
                   onChange={(event) => setNote(event.target.value)}
-                  placeholder="ملاحظة للسجل (اختياري)"
-                  aria-label="ملاحظة المراجعة"
+                  placeholder={t('ملاحظة للسجل (اختياري)')}
+                  aria-label={t('ملاحظة المراجعة')}
                 />
               </div>
               <Button
                 size="sm"
                 loading={props.busy}
                 disabled={application.verificationPath === null}
-                title={application.verificationPath === null ? 'قاعدة البيانات بترفض القبول من غير مستند إثبات.' : undefined}
+                title={application.verificationPath === null ? t('قاعدة البيانات بترفض القبول من غير مستند إثبات.') : undefined}
                 onClick={() => props.onReview(true, note.trim() === '' ? null : note.trim())}
               >
-                Approve
-              </Button>
+                {' '}{t('قبول')}{' '}</Button>
               <Button
                 size="sm"
                 variant="secondary"
                 disabled={props.busy}
                 onClick={() => props.onReview(false, note.trim() === '' ? null : note.trim())}
               >
-                Reject
-              </Button>
+                {' '}{t('رفض')}{' '}</Button>
             </div>
             {props.result ? (
               <p className="mt-3 text-[13px] text-green">
                 {props.result === 'approved'
-                  ? 'تم القبول. بروفايله أصبح مدرب وصفه في الدليل اتكتب، غير ظاهر لحد ما ينشره.'
-                  : 'تم الرفض. الطلب اتقفل وحسابه كما هو.'}
+                  ? t('تم القبول. بروفايله أصبح مدرب وصفه في الدليل اتكتب، غير ظاهر لحد ما ينشره.')
+                  : t('تم الرفض. الطلب اتقفل وحسابه كما هو.')}
               </p>
             ) : null}
           </>
         ) : (
           <div>
             <p className="text-[13px] text-fg-secondary">
-              {application.status === 'rejected' ? 'مرفوض' : 'مقبول'}
+              {application.status === 'rejected' ? t('مرفوض') : t('مقبول')}
               {application.reviewedAt ? ` on ${formatTimestamp(application.reviewedAt)}` : ''}
               {application.reviewedByName ? ` by ${application.reviewedByName}` : application.reviewedAt ? ' by an account that is no longer readable' : ''}
             </p>
             {application.reviewNote ? (
-              <p className="mt-1 text-[12px] leading-relaxed text-fg-dim">Note: {application.reviewNote}</p>
+              <p className="mt-1 text-[12px] leading-relaxed text-fg-dim">{t('ملاحظة:')}{' '}{application.reviewNote}</p>
             ) : (
-              <p className="mt-1 text-[11px] text-fg-dim">لا يوجد ملاحظة على القرار.</p>
+              <p className="mt-1 text-[11px] text-fg-dim">{t('لا يوجد ملاحظة على القرار.')}</p>
             )}
           </div>
         )}

@@ -4,6 +4,8 @@ import { useIdentity } from './identity';
 import { BrandLockup } from '../ui/Brand';
 import { Icon, type IconName } from '../ui/Icon';
 import { cn } from '../lib/cn';
+import { t } from '../lib/copy';
+import { LanguageSwitch } from '../ui/LanguageSwitch';
 
 type NavItem = { to: string; label: string; icon: IconName; adminOnly?: boolean };
 
@@ -15,23 +17,23 @@ type NavItem = { to: string; label: string; icon: IconName; adminOnly?: boolean 
  * coach nothing he is not entitled to.
  */
 const NAV: NavItem[] = [
-  { to: '/overview', label: 'الرئيسية', icon: 'home' },
-  { to: '/coaches', label: 'المدربون', icon: 'dumbbell', adminOnly: true },
-  { to: '/clients', label: 'العملاء', icon: 'users' },
-  { to: '/subscriptions', label: 'الاشتراكات', icon: 'calendar' },
-  { to: '/money', label: 'المدفوعات', icon: 'banknote' },
-  { to: '/applications', label: 'طلبات المدربين', icon: 'check', adminOnly: true },
-  { to: '/receipts', label: 'الإيصالات', icon: 'receipt', adminOnly: true },
-  { to: '/notifications', label: 'الإشعارات', icon: 'bell', adminOnly: true },
-  { to: '/people', label: 'الحسابات', icon: 'id-card', adminOnly: true },
-  { to: '/settings', label: 'الإعدادات', icon: 'alert', adminOnly: true },
+  { to: '/overview', get label() { return t('الرئيسية'); }, icon: 'home' },
+  { to: '/coaches', get label() { return t('المدربون'); }, icon: 'dumbbell', adminOnly: true },
+  { to: '/clients', get label() { return t('العملاء'); }, icon: 'users' },
+  { to: '/subscriptions', get label() { return t('الاشتراكات'); }, icon: 'calendar' },
+  { to: '/money', get label() { return t('المدفوعات'); }, icon: 'banknote' },
+  { to: '/applications', get label() { return t('طلبات المدربين'); }, icon: 'check', adminOnly: true },
+  { to: '/receipts', get label() { return t('الإيصالات'); }, icon: 'receipt', adminOnly: true },
+  { to: '/notifications', get label() { return t('الإشعارات'); }, icon: 'bell', adminOnly: true },
+  { to: '/people', get label() { return t('الحسابات'); }, icon: 'id-card', adminOnly: true },
+  { to: '/settings', get label() { return t('الإعدادات'); }, icon: 'alert', adminOnly: true },
 ];
 
 export function AppShell() {
   const identity = useIdentity();
   const { signOut } = useAuth();
   const location = useLocation();
-  const name = identity.fullName?.trim() || identity.email || 'حساب';
+  const name = identity.fullName?.trim() || identity.email || t('حساب');
   const isAdmin = identity.role === 'admin';
   const items = NAV.filter((item) => isAdmin || !item.adminOnly);
 
@@ -40,7 +42,11 @@ export function AppShell() {
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-e border-hairline bg-gradient-to-b from-[#0d0d0d] to-[#060606] p-5 md:flex">
         <BrandLockup iconSize={36} caption />
 
-        <nav className="mt-8 space-y-1">
+        <div className="mt-5">
+          <LanguageSwitch />
+        </div>
+
+        <nav className="mt-6 space-y-1">
           {items.map((item) => (
             <NavLink
               key={item.to}
@@ -74,7 +80,7 @@ export function AppShell() {
           <p className="truncate text-sm font-medium text-fg">{name}</p>
           <p className="truncate text-xs text-fg-dim">{identity.email}</p>
           <p className="mt-1 text-[11px] text-fg-dim">
-            {isAdmin ? 'أدمن المنصة' : 'حساب مدرب'}
+            {isAdmin ? t('أدمن المنصة') : t('حساب مدرب')}
           </p>
           <button
             type="button"
@@ -82,8 +88,7 @@ export function AppShell() {
             className="mt-3 flex items-center gap-2 text-xs font-medium text-fg-secondary transition-colors hover:text-fg"
           >
             <Icon name="logout" size={15} />
-            تسجيل الخروج
-          </button>
+            {' '}{t('تسجيل الخروج')}{' '}</button>
         </div>
       </aside>
 
@@ -105,7 +110,8 @@ export function AppShell() {
                 {item.label}
               </NavLink>
             ))}
-            <button type="button" onClick={() => void signOut()} aria-label="تسجيل الخروج" className="p-2 text-fg-secondary">
+            <LanguageSwitch className="ms-1" />
+            <button type="button" onClick={() => void signOut()} aria-label={t('تسجيل الخروج')} className="p-2 text-fg-secondary">
               <Icon name="logout" size={16} />
             </button>
           </nav>

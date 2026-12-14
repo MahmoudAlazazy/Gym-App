@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { COACH_DOCS_BUCKET, receiptUrl } from '../../data/receipts';
 import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
+import { t } from '../../lib/copy';
 
 /**
  * A stored file as a person can use it: a button that opens the file, never the
@@ -10,7 +11,7 @@ import { Icon } from '../../ui/Icon';
 export function DocumentLink({
   path,
   bucket = COACH_DOCS_BUCKET,
-  label = 'افتح المستند',
+  label = t('افتح المستند'),
 }: {
   path: string | null;
   bucket?: string;
@@ -23,13 +24,13 @@ export function DocumentLink({
     retry: 0,
   });
 
-  if (!path) return <span className="text-[11px] text-fg-dim">غير مرفوع</span>;
-  if (link.isPending) return <span className="text-[11px] text-fg-dim">بيتأكد من المستند…</span>;
-  if (!link.data || link.data.status === 'none') return <span className="text-[11px] text-fg-dim">غير مرفوع</span>;
+  if (!path) return <span className="text-[11px] text-fg-dim">{t('غير مرفوع')}</span>;
+  if (link.isPending) return <span className="text-[11px] text-fg-dim">{t('بيتأكد من المستند…')}</span>;
+  if (!link.data || link.data.status === 'none') return <span className="text-[11px] text-fg-dim">{t('غير مرفوع')}</span>;
 
   // A name on the row with nothing stored under it is the same fact as no name:
   // there is no document to open, and it is not a fault.
-  if (link.data.status === 'missing') return <span className="text-[11px] text-fg-dim">لا يوجد ملف مرفوع</span>;
+  if (link.data.status === 'missing') return <span className="text-[11px] text-fg-dim">{t('لا يوجد ملف مرفوع')}</span>;
 
   if (link.data.status === 'failed') {
     return (
@@ -38,8 +39,7 @@ export function DocumentLink({
           {label}
         </Button>
         <span className="mt-1 block text-[11px] leading-relaxed text-gold">
-          The document could not be loaded. That is a storage or permission fault rather than a missing file, so it may clear on a retry.
-        </span>
+          {' '}{t('لم يتم تحميل المستند. هذا عطل في التخزين أو في الصلاحيات، لا ملف مفقود، وقد يزول عند إعادة المحاولة.')}{' '}</span>
       </span>
     );
   }

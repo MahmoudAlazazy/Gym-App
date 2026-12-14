@@ -14,6 +14,7 @@ import { Pagination } from '../../ui/Pagination';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { SearchInput } from '../../ui/SearchInput';
 import { RowsSkeleton } from '../../ui/Skeleton';
+import { t, tt } from '../../lib/copy';
 
 const STATUS_TONE = {
   active: 'green',
@@ -38,49 +39,49 @@ export default function ClientsPage() {
   return (
     <div className="space-y-6">
       <ScreenHeader
-        eyebrow="العملاء"
-        title="كل العملاء"
+        eyebrow={t('العملاء')}
+        title={t('كل العملاء')}
         subtitle={
           clients.data
-            ? `${counted(clients.data.total, 'account')}، الأحدث أولًا.`
-            : 'جارٍ تحميل الحسابات.'
+            ? tt`${counted(clients.data.total, 'account')}، الأحدث أولًا.`
+            : t('جارٍ تحميل الحسابات.')
         }
       />
 
       <div className="max-w-sm">
         <SearchInput
-          label="ابحث باسم العميل"
+          label={t('ابحث باسم العميل')}
           value={search}
           onChange={(value) => {
             setSearch(value);
             setPage(0);
           }}
-          placeholder="ابحث بالاسم"
+          placeholder={t('ابحث بالاسم')}
         />
       </div>
 
       {clients.data?.subscriptionsLookBlocked ? (
-        <Notice tone="warn" title="الاشتراكات تبدو محجوبة لا فارغة">
-          كل عميل في هذه الصفحة بلا اشتراك. هذا شكل سياسة قراءة ناقصة للأدمن: الصفوف موجودة، وهذا الحساب لا يراها. شغّل{' '}
+        <Notice tone="warn" title={t('الاشتراكات تبدو محجوبة لا فارغة')}>
+          {' '}{t('كل عميل في هذه الصفحة بلا اشتراك. هذا شكل سياسة قراءة ناقصة للأدمن: الصفوف موجودة، وهذا الحساب لا يراها. شغّل')}{' '}
           <code className="rounded bg-white/5 px-1.5 py-0.5">supabase/19-admin-console.sql</code>.
         </Notice>
       ) : null}
 
       {clients.isError ? (
         <EmptyState
-          title="تعذّرت قراءة العملاء"
+          title={t('تعذّرت قراءة العملاء')}
           body={clients.error.message}
-          action={<Button variant="secondary" onClick={() => void clients.refetch()}>أعد المحاولة</Button>}
+          action={<Button variant="secondary" onClick={() => void clients.refetch()}>{t('أعد المحاولة')}</Button>}
         />
       ) : clients.isPending ? (
         <RowsSkeleton />
       ) : clients.data.rows.length === 0 ? (
         <EmptyState
-          title={debounced ? 'لا يوجد عميل بهذا الاسم' : 'لا يوجد عملاء بعد'}
+          title={debounced ? t('لا يوجد عميل بهذا الاسم') : t('لا يوجد عملاء بعد')}
           body={
             debounced
-              ? `لا يوجد حساب بهذا الاسم "${debounced}".`
-              : 'كل حساب يبدأ عميلًا: التطبيق ينشئ صف الملف الشخصي عند التسجيل. إذا وُجدت حسابات وهذه القائمة فارغة، فسياسة قراءة الأدمن ناقصة.'
+              ? tt`لا يوجد حساب بهذا الاسم "${debounced}".`
+              : t('كل حساب يبدأ عميلًا: التطبيق ينشئ صف الملف الشخصي عند التسجيل. إذا وُجدت حسابات وهذه القائمة فارغة، فسياسة قراءة الأدمن ناقصة.')
           }
         />
       ) : (
@@ -89,11 +90,11 @@ export default function ClientsPage() {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th className="px-4 py-3 font-semibold text-fg-secondary">العميل</th>
-                  <th className="px-4 py-3 font-semibold text-fg-secondary">المدرب</th>
-                  <th className="px-4 py-3 font-semibold text-fg-secondary">الاشتراك</th>
-                  <th className="px-4 py-3 font-semibold text-fg-secondary">الهدف</th>
-                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">انضم</th>
+                  <th className="px-4 py-3 font-semibold text-fg-secondary">{t('العميل')}</th>
+                  <th className="px-4 py-3 font-semibold text-fg-secondary">{t('المدرب')}</th>
+                  <th className="px-4 py-3 font-semibold text-fg-secondary">{t('الاشتراك')}</th>
+                  <th className="px-4 py-3 font-semibold text-fg-secondary">{t('الهدف')}</th>
+                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">{t('انضم')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -104,7 +105,7 @@ export default function ClientsPage() {
                         {client.name}
                       </Link>
                     </td>
-                    <td className="px-4 py-3 text-fg-secondary">{client.coachName ?? <span className="text-fg-dim">بدون مدرب</span>}</td>
+                    <td className="px-4 py-3 text-fg-secondary">{client.coachName ?? <span className="text-fg-dim">{t('بدون مدرب')}</span>}</td>
                     <td className="px-4 py-3">
                       {client.subscriptionStatus ? (
                         <span className="flex items-center gap-2">
@@ -112,7 +113,7 @@ export default function ClientsPage() {
                           {client.planName ? <span className="text-[11px] text-fg-dim">{client.planName}</span> : null}
                         </span>
                       ) : (
-                        <span className="text-[11px] text-fg-dim">بدون اشتراك</span>
+                        <span className="text-[11px] text-fg-dim">{t('بدون اشتراك')}</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-fg-secondary">

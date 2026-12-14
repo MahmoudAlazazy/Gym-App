@@ -2,6 +2,8 @@ import { useId } from 'react';
 import { formatCents } from '../../domain/money';
 import { counted } from '../../lib/arabic';
 import { formatMonth, formatMonthName } from '../../domain/money';
+import { useLocale } from '../../lib/locale';
+import { t, tt } from '../../lib/copy';
 
 interface Point {
   month: string;
@@ -21,6 +23,7 @@ const PAD = { top: 18, right: 24, bottom: 26, left: 24 };
  * plain SVG, so nothing extra is downloaded and it scales with the container.
  */
 export function RevenueChart({ rows }: { rows: Point[] }) {
+  const { locale } = useLocale();
   const gradientId = useId().replace(/[:]/g, '');
   const ordered = [...rows].sort((a, b) => a.month.localeCompare(b.month));
   const max = Math.max(1, ...ordered.map((row) => row.grossCents));
@@ -29,8 +32,8 @@ export function RevenueChart({ rows }: { rows: Point[] }) {
 
   // Right to left like the rest of the console: the oldest month sits on the
   // right, the newest on the left, so both charts run the same way.
-  const x = (index: number) =>
-    PAD.left + innerW - (ordered.length === 1 ? innerW / 2 : (index / (ordered.length - 1)) * innerW);
+  const span = (index: number) => (ordered.length === 1 ? innerW / 2 : (index / (ordered.length - 1)) * innerW);
+  const x = (index: number) => (locale === 'ar' ? PAD.left + innerW - span(index) : PAD.left + span(index));
   const y = (value: number) => PAD.top + innerH - (value / max) * innerH;
 
   const line = ordered.map((row, index) => `${index === 0 ? 'M' : 'L'}${x(index).toFixed(1)},${y(row.grossCents).toFixed(1)}`).join(' ');
@@ -40,13 +43,13 @@ export function RevenueChart({ rows }: { rows: Point[] }) {
   return (
     <div className="mt-3 rounded-[20px] border border-hairline bg-surface px-4 py-4">
       <div className="flex items-baseline justify-between px-1">
-        <p className="text-[11px] text-fg-dim">الإجمالي قبل العمولة، الدفعات المدفوعة</p>
+        <p className="text-[11px] text-fg-dim">{t('الإجمالي قبل العمولة، الدفعات المدفوعة')}</p>
         <p className="text-[11px] text-fg-dim">
-          الأعلى <span className="num text-fg-secondary">{formatCents(max, currency)}</span>
+          {' '}{t('الأعلى')}{' '}<span className="num text-fg-secondary">{formatCents(max, currency)}</span>
         </p>
       </div>
 
-      <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 h-48 w-full" role="img" aria-label="الإجمالي الشهري قبل العمولة">
+      <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 h-48 w-full" role="img" aria-label={t('الإجمالي الشهري قبل العمولة')}>
         <defs>
           <linearGradient id={`area-${gradientId}`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#e6171f" stopOpacity="0.42" />
@@ -66,7 +69,7 @@ export function RevenueChart({ rows }: { rows: Point[] }) {
           />
         ))}
 
-        <path d={area} fill={`url(#area-${gradientId})`} style={{ animation: 'wipe 900ms var(--ease-out-soft) 180ms both' }} />
+        <path d={area} fill={`url(#area-${gradientId})`} style={{ animation: `${locale === 'ar' ? 'wipe' : 'wipe-ltr'} 900ms var(--ease-out-soft) 180ms both` }} />
 
         <path
           d={line}
@@ -93,7 +96,7 @@ export function RevenueChart({ rows }: { rows: Point[] }) {
               strokeWidth="2"
               style={{ animation: 'fade 400ms var(--ease-out-soft) both', animationDelay: `${600 + index * 60}ms` }}
             >
-              <title>{`${formatMonth(row.month)}: ${formatCents(row.grossCents, row.currency)} على ${counted(row.paymentCount, 'payment')} مدفوعة`}</title>
+              <title>{tt`${formatMonth(row.month)}: ${formatCents(row.grossCents, row.currency)} على ${counted(row.paymentCount, 'payment')} مدفوعة`}</title>
             </circle>
           </g>
         ))}

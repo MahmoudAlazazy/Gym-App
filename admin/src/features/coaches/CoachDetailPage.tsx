@@ -13,6 +13,7 @@ import { EmptyState } from '../../ui/EmptyState';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Skeleton } from '../../ui/Skeleton';
 import { StatCard } from '../../ui/StatCard';
+import { t, tt } from '../../lib/copy';
 
 /** One coach: his numbers, his plans, and the people under him. */
 export default function CoachDetailPage() {
@@ -32,18 +33,18 @@ export default function CoachDetailPage() {
   if (detail.error || !detail.data) {
     return (
       <div className="space-y-6">
-        <ScreenHeader eyebrow="المدربين" title="المدرب" subtitle="ملف المدرب." />
+        <ScreenHeader eyebrow={t('المدربين')} title={t('المدرب')} subtitle={t('ملف المدرب.')} />
         <EmptyState
           icon="alert"
-          title={detail.error ? 'تعذّرت قراءة المدرب' : 'لا يوجد مدرب بالرقم ده'}
+          title={detail.error ? t('تعذّرت قراءة المدرب') : t('لا يوجد مدرب بالرقم ده')}
           body={
             detail.error
               ? String(detail.error)
-              : 'لا يوجد صف بالرقم ده في جدول المدربين، أو الحساب التي فاتح غير مسموح له يقراه.'
+              : t('لا يوجد صف بالرقم ده في جدول المدربين، أو الحساب التي فاتح غير مسموح له يقراه.')
           }
           action={
             <Link to="/coaches">
-              <Button variant="secondary">رجوع للمدربين</Button>
+              <Button variant="secondary">{t('رجوع للمدربين')}</Button>
             </Link>
           }
         />
@@ -52,58 +53,57 @@ export default function CoachDetailPage() {
   }
 
   const { coach, plans, clients, earnings, activeSubscriptions, lastSeenAvailable } = detail.data;
-  const activityColumn = lastSeenAvailable ? 'آخر نشاط' : 'آخر نشاط (من غير فتح التطبيق)';
+  const activityColumn = lastSeenAvailable ? t('آخر نشاط') : t('آخر نشاط (من غير فتح التطبيق)');
 
   return (
     <div className="space-y-6">
       <div>
         <Link to="/coaches" className="text-[12px] text-fg-dim hover:text-fg">
-          ← المدربين
-        </Link>
+          {' '}{t('← المدربين')}{' '}</Link>
         <ScreenHeader
-          eyebrow="مدرب"
-          title={coach.name}
-          subtitle={coach.headline ?? 'لا يوجد وصف على الملف.'}
+          eyebrow={t('مدرب')}
+          title={coach.name ?? t('مدرب من غير اسم')}
+          subtitle={coach.headline ?? t('لا يوجد وصف على الملف.')}
           actions={
             <div className="flex items-center gap-2">
-              <Badge tone={coach.isListed ? 'green' : 'neutral'}>{coach.isListed ? 'ظاهر في الدليل' : 'غير ظاهر'}</Badge>
+              <Badge tone={coach.isListed ? 'green' : 'neutral'}>{coach.isListed ? t('ظاهر في الدليل') : t('غير ظاهر')}</Badge>
             </div>
           }
         />
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="عملاء" value={clients.length} hint="الناس التي ليهم اشتراك معاه" />
-        <StatCard label="اشتراكات نشطة" value={activeSubscriptions} hint="اشتراك حالته نشط" />
+        <StatCard label={t('عملاء')} value={clients.length} hint={t('الناس التي ليهم اشتراك معاه')} />
+        <StatCard label={t('اشتراكات نشطة')} value={activeSubscriptions} hint={t('اشتراك حالته نشط')} />
         <StatCard
-          label="إجمالي المدفوعات"
-          value={earnings === null ? 'غير متاح' : formatCents(earnings.grossCents, earnings.currency)}
+          label={t('إجمالي المدفوعات')}
+          value={earnings === null ? t('غير متاح') : formatCents(earnings.grossCents, earnings.currency)}
           tone={earnings === null ? 'muted' : 'default'}
-          hint={earnings === null ? 'قراءة الإيرادات غير مسموحة للحساب ده' : `${earnings.paymentCount} دفعة مسجّلة`}
+          hint={earnings === null ? t('قراءة الإيرادات غير مسموحة للحساب ده') : tt`${earnings.paymentCount} دفعة مسجّلة`}
         />
-        <StatCard label="التقييم" value={`${coach.rating} / 5`} hint={`${coach.reviewsCount} تقييم`} />
+        <StatCard label={t('التقييم')} value={`${coach.rating} / 5`} hint={tt`${coach.reviewsCount} تقييم`} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
         <Card>
-          <CardHeader label="بيانات المدرب" />
+          <CardHeader label={t('بيانات المدرب')} />
           <DetailSections>
-            <DetailSection label="الملف">
-              <DetailRow label="المدينة">{coach.city ?? <DetailMissing>غير مذكورة</DetailMissing>}</DetailRow>
-              <DetailRow label="التخصص">{coach.specialty ?? <DetailMissing>غير مذكور</DetailMissing>}</DetailRow>
-              <DetailRow label="سنين الخبرة">
-                {coach.yearsExperience === null ? <DetailMissing>غير مذكورة</DetailMissing> : `${coach.yearsExperience} سنة`}
+            <DetailSection label={t('الملف')}>
+              <DetailRow label={t('المدينة')}>{coach.city ?? <DetailMissing>{t('غير مذكورة')}</DetailMissing>}</DetailRow>
+              <DetailRow label={t('التخصص')}>{coach.specialty ?? <DetailMissing>{t('غير مذكور')}</DetailMissing>}</DetailRow>
+              <DetailRow label={t('سنين الخبرة')}>
+                {coach.yearsExperience === null ? <DetailMissing>{t('غير مذكورة')}</DetailMissing> : tt`${coach.yearsExperience} سنة`}
               </DetailRow>
-              <DetailRow label="قدّم">
-                {coach.appliedAt ? formatDay(coach.appliedAt) : <DetailMissing>لا يوجد تاريخ</DetailMissing>}
+              <DetailRow label={t('قدّم')}>
+                {coach.appliedAt ? formatDay(coach.appliedAt) : <DetailMissing>{t('لا يوجد تاريخ')}</DetailMissing>}
               </DetailRow>
             </DetailSection>
-            <DetailSection label="نبذة">
-              <DetailRow label="الوصف">
+            <DetailSection label={t('نبذة')}>
+              <DetailRow label={t('الوصف')}>
                 {coach.bio ? (
                   <span className="block border-s-2 border-red/50 ps-3 leading-relaxed">{coach.bio}</span>
                 ) : (
-                  <DetailMissing>لا يوجد وصف مكتوب.</DetailMissing>
+                  <DetailMissing>{t('لا يوجد وصف مكتوب.')}</DetailMissing>
                 )}
               </DetailRow>
             </DetailSection>
@@ -111,21 +111,20 @@ export default function CoachDetailPage() {
         </Card>
 
         <Card>
-          <CardHeader label="خططه" action={<span className="num text-[11px] text-fg-dim">{plans.length} خطة</span>} />
+          <CardHeader label={t('خططه')} action={<span className="num text-[11px] text-fg-dim">{plans.length} {' '}{t('خطة')}</span>} />
           <div className="px-5 pb-5 pt-3">
             {plans.length === 0 ? (
               <p className="rounded-inner border border-hairline px-4 py-6 text-center text-[12.5px] text-fg-dim">
-                لا توجد خطط على هذا المدرب. أي لا يوجد اشتراك يمكن إبرامه معه.
-              </p>
+                {' '}{t('لا توجد خطط على هذا المدرب. أي لا يوجد اشتراك يمكن إبرامه معه.')}{' '}</p>
             ) : (
               <div className="table-frame">
                 <table className="data-table">
                   <thead>
                     <tr>
-                      <th>الخطة</th>
-                      <th>القيمة</th>
-                      <th>المدة</th>
-                      <th>الحالة</th>
+                      <th>{t('الخطة')}</th>
+                      <th>{t('القيمة')}</th>
+                      <th>{t('المدة')}</th>
+                      <th>{t('الحالة')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -134,10 +133,10 @@ export default function CoachDetailPage() {
                         <td className="font-medium text-fg">{plan.name}</td>
                         <td className="num whitespace-nowrap text-fg-secondary">{formatCents(plan.priceCents, plan.currency)}</td>
                         <td className="whitespace-nowrap text-fg-secondary">
-                          {plan.intervalMonths === 1 ? 'كل شهر' : `كل ${plan.intervalMonths} شهور`}
+                          {plan.intervalMonths === 1 ? t('كل شهر') : tt`كل ${plan.intervalMonths} شهور`}
                         </td>
                         <td>
-                          <Badge tone={plan.isActive ? 'green' : 'neutral'}>{plan.isActive ? 'متاحة' : 'مقفولة'}</Badge>
+                          <Badge tone={plan.isActive ? 'green' : 'neutral'}>{plan.isActive ? t('متاحة') : t('مقفولة')}</Badge>
                         </td>
                       </tr>
                     ))}
@@ -150,21 +149,20 @@ export default function CoachDetailPage() {
       </div>
 
       <Card>
-        <CardHeader label="عملاؤه" action={<span className="num text-[11px] text-fg-dim">{clients.length} عميل</span>} />
+        <CardHeader label={t('عملاؤه')} action={<span className="num text-[11px] text-fg-dim">{clients.length} {' '}{t('عميل')}</span>} />
         <div className="px-5 pb-5 pt-3">
           {clients.length === 0 ? (
             <p className="rounded-inner border border-hairline px-4 py-6 text-center text-[12.5px] text-fg-dim">
-              لا يوجد عميل تحت المدرب ده لحد الآن.
-            </p>
+              {' '}{t('لا يوجد عميل تحت المدرب ده لحد الآن.')}{' '}</p>
           ) : (
             <div className="table-frame">
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th>العميل</th>
-                    <th>الخطة</th>
-                    <th>الحالة</th>
-                    <th>الفترة</th>
+                    <th>{t('العميل')}</th>
+                    <th>{t('الخطة')}</th>
+                    <th>{t('الحالة')}</th>
+                    <th>{t('الفترة')}</th>
                     <th>{activityColumn}</th>
                   </tr>
                 </thead>
@@ -173,7 +171,7 @@ export default function CoachDetailPage() {
                     <tr key={client.id}>
                       <td>
                         <Link to={`/clients/${client.id}`} className="font-medium text-fg hover:text-red">
-                          {client.name ?? 'من غير اسم'}
+                          {client.name ?? t('من غير اسم')}
                         </Link>
                       </td>
                       <td className="text-fg-secondary">{client.planName ?? '—'}</td>
@@ -187,13 +185,13 @@ export default function CoachDetailPage() {
                       </td>
                       <td className="whitespace-nowrap text-fg-dim">
                         {client.lastSeenAt ? (
-                          `فتح التطبيق ${relativeDay(client.lastSeenAt)}`
+                          tt`فتح التطبيق ${relativeDay(client.lastSeenAt)}`
                         ) : client.activity ? (
                           <span title={formatTimestamp(client.activity.at)}>
                             {activityLabel(client.activity)} · {relativeDay(client.activity.at)}
                           </span>
                         ) : (
-                          'لا يوجد نشاط مسجّل'
+                          t('لا يوجد نشاط مسجّل')
                         )}
                       </td>
                     </tr>

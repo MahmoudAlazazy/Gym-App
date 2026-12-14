@@ -10,6 +10,7 @@ import { EmptyState } from '../../ui/EmptyState';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { StatCard, StatCardSkeleton } from '../../ui/StatCard';
 import { Skeleton } from '../../ui/Skeleton';
+import { t, tt } from '../../lib/copy';
 
 interface PaymentLine {
   id: string;
@@ -73,20 +74,19 @@ export default function CoachMoney() {
   return (
     <div className="space-y-6">
       <ScreenHeader
-        eyebrow="المدفوعات"
-        title="فلوسك"
-        subtitle="المدفوعات على اشتراكاتك. لا توجد عمولة منصة هنا؛ نسبتها وإعداداتها عند الأدمن."
+        eyebrow={t('المدفوعات')}
+        title={t('فلوسك')}
+        subtitle={t('المدفوعات على اشتراكاتك. لا توجد عمولة منصة هنا؛ نسبتها وإعداداتها عند الأدمن.')}
       />
 
       {money.isError ? (
         <EmptyState
           icon="alert"
-          title="تعذّرت قراءة المدفوعات"
+          title={t('تعذّرت قراءة المدفوعات')}
           body={String(money.error)}
           action={
             <Button variant="secondary" onClick={() => void money.refetch()}>
-              أعد المحاولة
-            </Button>
+              {' '}{t('أعد المحاولة')}{' '}</Button>
           }
         />
       ) : (
@@ -96,13 +96,13 @@ export default function CoachMoney() {
               Array.from({ length: 3 }, (_, index) => <StatCardSkeleton key={index} />)
             ) : (
               <>
-                <StatCard label="إجمالي المدفوع" value={formatCents(total, currency)} hint={`${paid.length} دفعة مدفوعة`} />
-                <StatCard label="عدد الدفعات" value={payments.length} hint="كل الحالات، مدفوعة وغيرها" />
+                <StatCard label={t('إجمالي المدفوع')} value={formatCents(total, currency)} hint={tt`${paid.length} دفعة مدفوعة`} />
+                <StatCard label={t('عدد الدفعات')} value={payments.length} hint={t('كل الحالات، مدفوعة وغيرها')} />
                 <StatCard
-                  label="آخر دفعة"
-                  value={paid[0] ? formatCents(paid[0].amountCents, paid[0].currency) : 'لا يوجد'}
+                  label={t('آخر دفعة')}
+                  value={paid[0] ? formatCents(paid[0].amountCents, paid[0].currency) : t('لا يوجد')}
                   tone={paid[0] ? 'default' : 'muted'}
-                  hint={paid[0] ? formatTimestamp(paid[0].createdAt) : 'لا توجد دفعة مسجّلة بعد'}
+                  hint={paid[0] ? formatTimestamp(paid[0].createdAt) : t('لا توجد دفعة مسجّلة بعد')}
                 />
               </>
             )}
@@ -110,14 +110,13 @@ export default function CoachMoney() {
 
           <div className="grid gap-4 lg:grid-cols-[1fr_1.4fr]">
             <Card>
-              <CardHeader label="بالإيراد بالشهر" />
+              <CardHeader label={t('بالإيراد بالشهر')} />
               <div className="px-5 pb-5 pt-3">
                 {money.isPending ? (
                   <Skeleton className="h-32 w-full rounded-inner" />
                 ) : months.length === 0 ? (
                   <p className="rounded-inner border border-hairline px-4 py-6 text-center text-[12.5px] text-fg-dim">
-                    لا توجد دفعات مدفوعة بعد، فلا شهر يُحسب.
-                  </p>
+                    {' '}{t('لا توجد دفعات مدفوعة بعد، فلا شهر يُحسب.')}{' '}</p>
                 ) : (
                   <ul className="space-y-2">
                     {months.map(([month, cents]) => (
@@ -132,22 +131,21 @@ export default function CoachMoney() {
             </Card>
 
             <Card>
-              <CardHeader label="الدفعات" action={<span className="num text-[11px] text-fg-dim">{payments.length} دفعة</span>} />
+              <CardHeader label={t('الدفعات')} action={<span className="num text-[11px] text-fg-dim">{payments.length} {' '}{t('دفعة')}</span>} />
               <div className="px-5 pb-5 pt-3">
                 {money.isPending ? (
                   <Skeleton className="h-40 w-full rounded-inner" />
                 ) : payments.length === 0 ? (
                   <p className="rounded-inner border border-hairline px-4 py-6 text-center text-[12.5px] text-fg-dim">
-                    لا توجد دفعات على اشتراكاتك. إذا كان هناك عميل يدفع، فالمعاملة تُكتب من بوابة الدفع لا من هنا.
-                  </p>
+                    {' '}{t('لا توجد دفعات على اشتراكاتك. إذا كان هناك عميل يدفع، فالمعاملة تُكتب من بوابة الدفع لا من هنا.')}{' '}</p>
                 ) : (
                   <div className="table-frame">
                     <table className="data-table">
                       <thead>
                         <tr>
-                          <th>التاريخ</th>
-                          <th>القيمة</th>
-                          <th>الحالة</th>
+                          <th>{t('التاريخ')}</th>
+                          <th>{t('القيمة')}</th>
+                          <th>{t('الحالة')}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -167,7 +165,7 @@ export default function CoachMoney() {
           </div>
 
           <p className="text-[11.5px] text-fg-dim">
-            تريد تفاصيل عميل معيّن؟ <Link to="/clients" className="text-fg hover:text-red">افتح قايمة عملائك</Link>.
+            {' '}{t('تريد تفاصيل عميل معيّن؟')}{' '}<Link to="/clients" className="text-fg hover:text-red">{t('افتح قايمة عملائك')}</Link>.
           </p>
         </>
       )}

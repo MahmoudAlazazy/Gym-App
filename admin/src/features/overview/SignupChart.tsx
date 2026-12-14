@@ -1,6 +1,7 @@
 import type { SignupWeek } from '../../data/overview';
 import { formatDay } from '../../lib/format';
 import { counted } from '../../lib/arabic';
+import { t, tt } from '../../lib/copy';
 
 /**
  * Sign-ups per week. The bars grow from the floor in sequence when the chart
@@ -27,17 +28,17 @@ export function SignupChart({ weeks, truncated }: { weeks: SignupWeek[]; truncat
                 animation: `grow-bar 620ms var(--ease-out-sharp) both`,
                 animationDelay: `${index * 40}ms`,
               }}
-              title={`${counted(week.count, 'account')} في أسبوع ${formatDay(week.weekStart)}`}
+              title={tt`${counted(week.count, 'account')} في أسبوع ${formatDay(week.weekStart)}`}
             />
           </div>
         ))}
       </div>
       <div className="mt-2 flex items-center justify-between text-[11px] text-fg-dim">
-        <span>أسبوع {formatDay(weeks[0]?.weekStart ?? null)}</span>
-        <span>أسبوع {formatDay(weeks[weeks.length - 1]?.weekStart ?? null)}</span>
+        <span>{t('أسبوع')}{' '}{formatDay(weeks[0]?.weekStart ?? null)}</span>
+        <span>{t('أسبوع')}{' '}{formatDay(weeks[weeks.length - 1]?.weekStart ?? null)}</span>
       </div>
       {truncated ? (
-        <p className="mt-2 text-[11px] text-gold">قرأنا آخر 1,000 ملف شخصي فقط، فالأسابيع الأقدم قد تكون أقل من الحقيقة.</p>
+        <p className="mt-2 text-[11px] text-gold">{t('قرأنا آخر 1,000 ملف شخصي فقط، فالأسابيع الأقدم قد تكون أقل من الحقيقة.')}</p>
       ) : null}
     </div>
   );

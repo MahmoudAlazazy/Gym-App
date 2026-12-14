@@ -1,5 +1,6 @@
 import { rangeOfTotal, type CountKind } from '../lib/arabic';
 import { Icon } from './Icon';
+import { t } from '../lib/copy';
 
 interface PaginationProps {
   page: number;
@@ -24,7 +25,7 @@ export function Pagination({ page, pageSize, total, onPage, kind }: PaginationPr
           type="button"
           onClick={() => onPage(page - 1)}
           disabled={page <= 0}
-          aria-label="الصفحة السابقة"
+          aria-label={t(t('الصفحة السابقة'))}
           className="rounded-lg border border-hairline p-1.5 text-fg-secondary transition-colors hover:border-hairline-strong hover:text-fg disabled:opacity-40"
         >
           <Icon name="chevron-right" size={16} />
@@ -36,7 +37,7 @@ export function Pagination({ page, pageSize, total, onPage, kind }: PaginationPr
           type="button"
           onClick={() => onPage(page + 1)}
           disabled={page + 1 >= pages}
-          aria-label="الصفحة التالية"
+          aria-label={t(t('الصفحة التالية'))}
           className="rounded-lg border border-hairline p-1.5 text-fg-secondary transition-colors hover:border-hairline-strong hover:text-fg disabled:opacity-40"
         >
           <Icon name="chevron-left" size={16} />

@@ -1,14 +1,30 @@
 <!doctype html>
-<html lang="ar" dir="rtl" class="dark">
+<html lang="en" dir="ltr" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#050505" />
-    <title>FIT CLUB | لوحة تحكم المنصة</title>
+    <title>FIT CLUB | Platform console</title>
+    <script>
+      // The language someone chose wins, and a fresh load is English. It is set
+      // here, before the first paint, so the page never flips in front of them.
+      (function () {
+        var locale = 'en';
+        try {
+          if (window.localStorage.getItem('fitclub.console.locale') === 'ar') locale = 'ar';
+        } catch (error) {
+          /* storage refused: English, which is the default anyway */
+        }
+        var root = document.documentElement;
+        root.lang = locale;
+        root.dir = locale === 'ar' ? 'rtl' : 'ltr';
+        document.title = locale === 'ar' ? 'FIT CLUB | لوحة تحكم المنصة' : 'FIT CLUB | Platform console';
+      })();
+    </script>
     <link rel="preload" href="/fonts/BarlowCondensed-800-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/png" href="%BASE_URL%fit-club-icon.png" />
   </head>
   <body>

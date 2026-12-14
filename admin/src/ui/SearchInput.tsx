@@ -1,4 +1,5 @@
 import { Icon } from './Icon';
+import { t } from '../lib/copy';
 
 interface SearchInputProps {
   value: string;
@@ -25,7 +26,7 @@ export function SearchInput({ value, onChange, placeholder, label }: SearchInput
         <button
           type="button"
           onClick={() => onChange('')}
-          aria-label="امسح البحث"
+          aria-label={t(t('امسح البحث'))}
           className="absolute end-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-fg-dim hover:text-fg"
         >
           <Icon name="close" size={14} />

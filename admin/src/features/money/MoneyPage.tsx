@@ -18,6 +18,7 @@ import { Pagination } from '../../ui/Pagination';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Select } from '../../ui/Field';
 import { Skeleton } from '../../ui/Skeleton';
+import { t, tt } from '../../lib/copy';
 
 const PAYMENT_TONE = { paid: 'green', pending: 'gold', failed: 'red', refunded: 'neutral' } as const;
 const SUB_TONE = {
@@ -61,36 +62,34 @@ export default function MoneyPage() {
   return (
     <div className="space-y-8">
       <ScreenHeader
-        eyebrow="المدفوعات"
-        title="المدفوعات"
-        subtitle="من يدفع، ولمن، وما نصيب المنصة."
+        eyebrow={t('المدفوعات')}
+        title={t('المدفوعات')}
+        subtitle={t('من يدفع، ولمن، وما نصيب المنصة.')}
       />
 
       {clientRateMissing ? (
-        <Notice title="العمولة غير مُهيّأة">
-          At least one rate is empty in settings, so the affected columns show gross with no split. Gross amounts are real; the commission
-          and net columns say which rate is missing.
-        </Notice>
+        <Notice title={t('العمولة غير مُهيّأة')}>
+          {' '}{t('نسبة واحدة على الأقل فارغة في الإعدادات، فالأعمدة المتأثرة تعرض الإجمالي بلا تقسيم. مبالغ الإجمالي حقيقية؛ عمودا العمولة والصافي يذكران النسبة الناقصة.')}{' '}</Notice>
       ) : null}
 
       {revenue.data?.unavailable ? (
-        <Notice tone={revenue.data.unavailable === 'blocked' ? 'error' : 'warn'} title="الإيراد غير مقروء">
+        <Notice tone={revenue.data.unavailable === 'blocked' ? 'error' : 'warn'} title={t('الإيراد غير مقروء')}>
           {revenue.data.unavailable === 'view-missing'
             ? 'The platform_revenue_monthly view is not on the project, and PostgREST here refuses aggregate functions, so the console cannot sum payments itself. Run supabase/19-admin-console.sql.'
-            : 'صلاحية قراءة المدفوعات للأدمن ناقصة، فالقراءة بترجع فاضية للحساب ده.'}
+            : t('صلاحية قراءة المدفوعات للأدمن ناقصة، فالقراءة بترجع فاضية للحساب ده.')}
         </Notice>
       ) : null}
 
       <section>
-        <h2 className="section-heading">الإيراد بالشهر</h2>
-        <p className="mt-1.5 text-[12.5px] text-fg-secondary">الدفعات المدفوعة فقط، مجمّعة بالشهر والعملة.</p>
+        <h2 className="section-heading">{t('الإيراد بالشهر')}</h2>
+        <p className="mt-1.5 text-[12.5px] text-fg-secondary">{t('الدفعات المدفوعة فقط، مجمّعة بالشهر والعملة.')}</p>
 
         {revenue.isPending ? (
           <Skeleton className="mt-3 h-40 w-full rounded-[20px]" />
         ) : revenue.data && revenue.data.rows.length === 0 ? (
           <div className="mt-3">
             <EmptyState
-              title="لا توجد دفعات مدفوعة مسجّلة"
+              title={t('لا توجد دفعات مدفوعة مسجّلة')}
               body="payments is written by the Paymob webhook with the service role, and nothing in this repository writes it. An empty table means no payment has been recorded yet, not that nobody paid."
             />
           </div>
@@ -108,11 +107,11 @@ export default function MoneyPage() {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th className="px-4 py-3 font-semibold text-fg-secondary">الشهر</th>
-                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">المدفوعات</th>
-                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">الإجمالي</th>
-                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">العمولة</th>
-                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">الصافي</th>
+                  <th className="px-4 py-3 font-semibold text-fg-secondary">{t('الشهر')}</th>
+                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">{t('المدفوعات')}</th>
+                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">{t('الإجمالي')}</th>
+                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">{t('العمولة')}</th>
+                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">{t('الصافي')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -151,19 +150,19 @@ export default function MoneyPage() {
       </section>
 
       <section>
-        <h2 className="section-heading">المدفوعات</h2>
-        <p className="mt-1.5 text-[12.5px] text-fg-secondary">الدفعات مرتبة من الأحدث، ومع كل دفعة الاشتراك الذي تخصه.</p>
+        <h2 className="section-heading">{t('المدفوعات')}</h2>
+        <p className="mt-1.5 text-[12.5px] text-fg-secondary">{t('الدفعات مرتبة من الأحدث، ومع كل دفعة الاشتراك الذي تخصه.')}</p>
 
         {payments.isError ? (
           <div className="mt-3">
-            <EmptyState title="تعذّرت قراءة المدفوعات" body={payments.error.message} />
+            <EmptyState title={t('تعذّرت قراءة المدفوعات')} body={payments.error.message} />
           </div>
         ) : payments.isPending ? (
           <Skeleton className="mt-3 h-40 w-full rounded-[20px]" />
         ) : payments.data.rows.length === 0 ? (
           <div className="mt-3">
             <EmptyState
-              title="لا يوجد صفوف مدفوعات"
+              title={t('لا يوجد صفوف مدفوعات')}
               body="Nothing has been written to payments. This can mean the Paymob webhook is not deployed, no payment has completed, or the admin read policy is missing. The console cannot tell these apart, so it will not claim zero."
             />
           </div>
@@ -173,11 +172,11 @@ export default function MoneyPage() {
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th className="px-4 py-3 font-semibold text-fg-secondary">التاريخ</th>
-                    <th className="px-4 py-3 font-semibold text-fg-secondary">العميل</th>
-                    <th className="px-4 py-3 font-semibold text-fg-secondary">المدرب</th>
-                    <th className="px-4 py-3 font-semibold text-fg-secondary">الحالة</th>
-                    <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">القيمة</th>
+                    <th className="px-4 py-3 font-semibold text-fg-secondary">{t('التاريخ')}</th>
+                    <th className="px-4 py-3 font-semibold text-fg-secondary">{t('العميل')}</th>
+                    <th className="px-4 py-3 font-semibold text-fg-secondary">{t('المدرب')}</th>
+                    <th className="px-4 py-3 font-semibold text-fg-secondary">{t('الحالة')}</th>
+                    <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">{t('القيمة')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -194,7 +193,7 @@ export default function MoneyPage() {
                       </td>
                       <td className="num px-4 py-3 text-end text-fg">
                         {payment.amountCents === null ? (
-                          <span className="text-fg-dim">بدون مبلغ</span>
+                          <span className="text-fg-dim">{t('بدون مبلغ')}</span>
                         ) : (
                           formatCents(payment.amountCents, payment.currency)
                         )}
@@ -216,34 +215,32 @@ export default function MoneyPage() {
       </section>
 
       <section>
-        <h2 className="section-heading">لكل مدرب</h2>
-        <p className="mt-1.5 text-[12.5px] text-fg-secondary">الإجمالي المسجّل لكل مدرب، وما يتبقى بعد نصيب المنصة.</p>
+        <h2 className="section-heading">{t('لكل مدرب')}</h2>
+        <p className="mt-1.5 text-[12.5px] text-fg-secondary">{t('الإجمالي المسجّل لكل مدرب، وما يتبقى بعد نصيب المنصة.')}</p>
 
         {earnings.data?.unavailable ? (
           <div className="mt-3">
-            <Notice tone="warn" title="عرض الإيرادات ناقص">
-              Run <code className="rounded bg-white/5 px-1.5 py-0.5">supabase/19-admin-console.sql</code> to add coach_earnings. Until then
-              this table cannot be built, and it is left out rather than shown empty.
-            </Notice>
+            <Notice tone="warn" title={t('عرض الإيرادات ناقص')}>
+              {' '}{t('شغّل')}{' '}<code className="rounded bg-white/5 px-1.5 py-0.5">supabase/19-admin-console.sql</code> {' '}{t('لإضافة coach_earnings. وحتى ذلك الحين لا يمكن بناء هذا الجدول، فيُترك خارج الشاشة بدلًا من عرضه فارغًا.')}{' '}</Notice>
           </div>
         ) : earnings.isPending ? (
           <Skeleton className="mt-3 h-32 w-full rounded-[20px]" />
         ) : earnings.data && earnings.data.rows.length === 0 ? (
           <div className="mt-3">
-            <EmptyState title="لا يوجد مدرب له مدفوعات بعد" body="هذا مبني على الدفعات المدفوعة المرتبطة باشتراك. لا توجد أي واحدة، فلا شيء يتقسم." />
+            <EmptyState title={t('لا يوجد مدرب له مدفوعات بعد')} body={t('هذا مبني على الدفعات المدفوعة المرتبطة باشتراك. لا توجد أي واحدة، فلا شيء يتقسم.')} />
           </div>
         ) : earnings.data ? (
           <div className="table-frame mt-3">
             <table className="data-table">
               <thead>
                 <tr>
-                  <th className="px-4 py-3 font-semibold text-fg-secondary">المدرب</th>
-                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">المدفوعات</th>
-                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">الإجمالي</th>
+                  <th className="px-4 py-3 font-semibold text-fg-secondary">{t('المدرب')}</th>
+                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">{t('المدفوعات')}</th>
+                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">{t('الإجمالي')}</th>
                   <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">
-                    {onCoachMoney ? 'نصيب المنصة' : 'العمولة'}
+                    {onCoachMoney ? t('نصيب المنصة') : t('العمولة')}
                   </th>
-                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">الباقي للمدرب</th>
+                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">{t('الباقي للمدرب')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -254,7 +251,7 @@ export default function MoneyPage() {
                       <td className="px-4 py-3">
                         <p className="text-fg">{row.name}</p>
                         <p className="text-[11px] text-fg-dim">
-                          {row.lastPaymentAt ? `آخر دفعة ${formatDay(row.lastPaymentAt.slice(0, 10))}` : 'لا توجد دفعة بعد'}
+                          {row.lastPaymentAt ? tt`آخر دفعة ${formatDay(row.lastPaymentAt.slice(0, 10))}` : t('لا توجد دفعة بعد')}
                         </p>
                       </td>
                       <td className="num px-4 py-3 text-end text-fg-secondary">{row.paymentCount}</td>
@@ -281,41 +278,40 @@ export default function MoneyPage() {
       <section>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="section-heading">الاشتراكات</h2>
+            <h2 className="section-heading">{t('الاشتراكات')}</h2>
             <p className="mt-1.5 text-[12.5px] text-fg-secondary">
-              الاشتراك الذي يحمله كل عميل. السعر المعروض هو سعر الخطة الحالي، وليس ما دفعه العميل.
-            </p>
+              {' '}{t('الاشتراك الذي يحمله كل عميل. السعر المعروض هو سعر الخطة الحالي، وليس ما دفعه العميل.')}{' '}</p>
           </div>
           <div className="w-44">
             <Select
-              aria-label="حالة الاشتراك"
+              aria-label={t('حالة الاشتراك')}
               value={subStatus}
               onChange={(event) => {
                 setSubStatus(event.target.value as '' | SubscriptionStatus);
                 setSubsPage(0);
               }}
             >
-              <option value="">كل الحالات</option>
-              <option value="active">نشط</option>
-              <option value="pending">تحت المراجعة</option>
-              <option value="past_due">متأخر</option>
-              <option value="canceled">ملغي</option>
-              <option value="expired">منتهي</option>
+              <option value="">{t('كل الحالات')}</option>
+              <option value="active">{t('نشط')}</option>
+              <option value="pending">{t('تحت المراجعة')}</option>
+              <option value="past_due">{t('متأخر')}</option>
+              <option value="canceled">{t('ملغي')}</option>
+              <option value="expired">{t('منتهي')}</option>
             </Select>
           </div>
         </div>
 
         {subscriptions.isError ? (
           <div className="mt-3">
-            <EmptyState title="تعذّرت قراءة الاشتراكات" body={subscriptions.error.message} />
+            <EmptyState title={t('تعذّرت قراءة الاشتراكات')} body={subscriptions.error.message} />
           </div>
         ) : subscriptions.isPending ? (
           <Skeleton className="mt-3 h-40 w-full rounded-[20px]" />
         ) : subscriptions.data.rows.length === 0 ? (
           <div className="mt-3">
             <EmptyState
-              title="لا يوجد اشتراك في الفلتر ده"
-              body="إذا كنت تعرف أن هناك عملاء يدفعون، فالقائمة الفارغة هنا معناها صلاحية ناقصة، لا منصة فارغة. صفحة الرئيسية تقارن هذا بعدد عملاء المدربين."
+              title={t('لا يوجد اشتراك في الفلتر ده')}
+              body={t('إذا كنت تعرف أن هناك عملاء يدفعون، فالقائمة الفارغة هنا معناها صلاحية ناقصة، لا منصة فارغة. صفحة الرئيسية تقارن هذا بعدد عملاء المدربين.')}
             />
           </div>
         ) : (
@@ -324,11 +320,11 @@ export default function MoneyPage() {
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th className="px-4 py-3 font-semibold text-fg-secondary">العميل</th>
-                    <th className="px-4 py-3 font-semibold text-fg-secondary">المدرب</th>
-                    <th className="px-4 py-3 font-semibold text-fg-secondary">الخطة</th>
-                    <th className="px-4 py-3 font-semibold text-fg-secondary">الحالة</th>
-                    <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">الفترة تنتهي</th>
+                    <th className="px-4 py-3 font-semibold text-fg-secondary">{t('العميل')}</th>
+                    <th className="px-4 py-3 font-semibold text-fg-secondary">{t('المدرب')}</th>
+                    <th className="px-4 py-3 font-semibold text-fg-secondary">{t('الخطة')}</th>
+                    <th className="px-4 py-3 font-semibold text-fg-secondary">{t('الحالة')}</th>
+                    <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">{t('الفترة تنتهي')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -338,7 +334,7 @@ export default function MoneyPage() {
                       <td className="px-4 py-3 text-fg-secondary">{subscription.coachName ?? <span className="text-fg-dim">—</span>}</td>
                       <td className="px-4 py-3 text-fg-secondary">
                         {subscription.planName ?? '—'}
-                        <p className="text-[11px] text-fg-dim">{formatCents(subscription.priceCents, subscription.currency)} سعر الخطة</p>
+                        <p className="text-[11px] text-fg-dim">{formatCents(subscription.priceCents, subscription.currency)} {' '}{t('سعر الخطة')}</p>
                       </td>
                       <td className="px-4 py-3">
                         <Badge tone={SUB_TONE[subscription.status]}>{SUBSCRIPTION_STATUS_LABELS[subscription.status]}</Badge>
@@ -364,9 +360,7 @@ export default function MoneyPage() {
 
       {!onClientMoney && !clientRateMissing ? (
         <Notice>
-          The commission basis is set to {config.basis === 'coach_subscription' ? 'the coach subscription' : config.basis}, so the client
-          payment rows above show gross with no split. That is the configured rule, not missing data.
-        </Notice>
+          {' '}{t('أساس العمولة مضبوط على')}{' '}{config.basis === 'coach_subscription' ? 'the coach subscription' : config.basis}{t('، فصفوف مدفوعات العملاء أعلاه تعرض الإجمالي بلا تقسيم. هذه هي القاعدة المضبوطة، لا بيانات ناقصة.')}{' '}</Notice>
       ) : null}
     </div>
   );

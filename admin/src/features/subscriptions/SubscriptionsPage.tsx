@@ -16,15 +16,16 @@ import { ScreenHeader } from '../../ui/ScreenHeader';
 import { SearchInput } from '../../ui/SearchInput';
 import { Skeleton } from '../../ui/Skeleton';
 import { useDebounced } from '../../lib/useDebounced';
+import { t, tt } from '../../lib/copy';
 
 const FILTERS: { value: SubscriptionStatus | ''; label: string }[] = [
-  { value: 'active', label: 'نشط' },
-  { value: 'pending', label: 'تحت المراجعة' },
-  { value: 'past_due', label: 'متأخر' },
-  { value: 'canceled', label: 'ملغي' },
-  { value: 'expired', label: 'منتهي' },
-  { value: 'rejected', label: 'مرفوض' },
-  { value: '', label: 'الكل' },
+  { value: 'active', get label() { return t('نشط'); } },
+  { value: 'pending', get label() { return t('تحت المراجعة'); } },
+  { value: 'past_due', get label() { return t('متأخر'); } },
+  { value: 'canceled', get label() { return t('ملغي'); } },
+  { value: 'expired', get label() { return t('منتهي'); } },
+  { value: 'rejected', get label() { return t('مرفوض'); } },
+  { value: '', get label() { return t('الكل'); } },
 ];
 
 /**
@@ -52,13 +53,13 @@ export default function SubscriptionsPage() {
   return (
     <div className="space-y-6">
       <ScreenHeader
-        eyebrow="الاشتراكات"
-        title="الاشتراكات"
-        subtitle="كل اشتراك على المنصة، بحالته وخطته وفترته. يرى المدرب اشتراكاته وحدها بحكم صلاحيات قاعدة البيانات."
+        eyebrow={t('الاشتراكات')}
+        title={t('الاشتراكات')}
+        subtitle={t('كل اشتراك على المنصة، بحالته وخطته وفترته. يرى المدرب اشتراكاته وحدها بحكم صلاحيات قاعدة البيانات.')}
       />
 
       <Card>
-        <CardHeader label="القائمة" action={<span className="num text-[11px] text-fg-dim">{counted(total, 'subscription')}</span>} />
+        <CardHeader label={t('القائمة')} action={<span className="num text-[11px] text-fg-dim">{counted(total, 'subscription')}</span>} />
 
         <div className="flex flex-wrap items-center gap-2 px-5 pt-3">
           <div className="flex flex-nowrap gap-1 overflow-x-auto">
@@ -78,7 +79,7 @@ export default function SubscriptionsPage() {
             ))}
           </div>
           <div className="ms-auto w-full sm:w-64">
-            <SearchInput value={search} onChange={setSearch} label="ابحث في الاشتراكات" placeholder="ابحث باسم العميل أو المدرب" />
+            <SearchInput value={search} onChange={setSearch} label={t('ابحث في الاشتراكات')} placeholder={t('ابحث باسم العميل أو المدرب')} />
           </div>
         </div>
 
@@ -92,22 +93,21 @@ export default function SubscriptionsPage() {
           ) : subscriptions.error ? (
             <EmptyState
               icon="alert"
-              title="تعذّرت قراءة الاشتراكات"
+              title={t('تعذّرت قراءة الاشتراكات')}
               body={String(subscriptions.error)}
               action={
                 <Button variant="secondary" onClick={() => void subscriptions.refetch()}>
-                  أعد المحاولة
-                </Button>
+                  {' '}{t('أعد المحاولة')}{' '}</Button>
               }
             />
           ) : rows.length === 0 ? (
             <EmptyState
               icon="calendar"
-              title="لا يوجد اشتراكات في الفلتر ده"
+              title={t('لا يوجد اشتراكات في الفلتر ده')}
               body={
                 status === 'active'
-                  ? 'لا يوجد اشتراك نشط الآن. جرّب فلتر تاني، أو اطّلع على الإيصالات التي مستنية المراجعة.'
-                  : 'لا يوجد اشتراك بالحالة دي. جرّب «الكل» تشوف كل شيء.'
+                  ? t('لا يوجد اشتراك نشط الآن. جرّب فلتر تاني، أو اطّلع على الإيصالات التي مستنية المراجعة.')
+                  : t('لا يوجد اشتراك بالحالة دي. جرّب «الكل» تشوف كل شيء.')
               }
             />
           ) : (
@@ -115,12 +115,12 @@ export default function SubscriptionsPage() {
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th>العميل</th>
-                    <th>المدرب</th>
-                    <th>الخطة</th>
-                    <th>القيمة</th>
-                    <th>الحالة</th>
-                    <th>الفترة</th>
+                    <th>{t('العميل')}</th>
+                    <th>{t('المدرب')}</th>
+                    <th>{t('الخطة')}</th>
+                    <th>{t('القيمة')}</th>
+                    <th>{t('الحالة')}</th>
+                    <th>{t('الفترة')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -128,15 +128,15 @@ export default function SubscriptionsPage() {
                     <tr key={row.id}>
                       <td>
                         <Link to={`/clients/${row.clientId}`} className="font-medium text-fg hover:text-red">
-                          {row.clientName ?? 'من غير اسم'}
+                          {row.clientName ?? t('من غير اسم')}
                         </Link>
                       </td>
                       <td>
                         <Link to={`/coaches/${row.coachId}`} className="text-fg-secondary hover:text-fg">
-                          {row.coachName ?? 'مدرب من غير اسم'}
+                          {row.coachName ?? t('مدرب من غير اسم')}
                         </Link>
                       </td>
-                      <td className="text-fg-secondary">{row.planName ?? 'الخطة غير موجودة'}</td>
+                      <td className="text-fg-secondary">{row.planName ?? t('الخطة غير موجودة')}</td>
                       <td className="num whitespace-nowrap text-fg-secondary">
                         {row.priceCents === null ? '—' : formatCents(row.priceCents, row.currency)}
                       </td>
@@ -147,8 +147,8 @@ export default function SubscriptionsPage() {
                         {row.status === 'active'
                           ? periodLabel(row.periodEnd)
                           : row.startedAt
-                            ? `بدأ ${formatDay(row.startedAt)}`
-                            : 'لم يبدأ'}
+                            ? tt`بدأ ${formatDay(row.startedAt)}`
+                            : t('لم يبدأ')}
                       </td>
                     </tr>
                   ))}

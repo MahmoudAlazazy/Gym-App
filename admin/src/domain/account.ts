@@ -1,4 +1,5 @@
 import type { AccountStatus, Role } from '../lib/database.types';
+import { t } from '../lib/copy';
 
 export interface Account {
   id: string;
@@ -17,15 +18,26 @@ export interface AccountPage {
   total: number;
 }
 
+/** Read through a getter, so a label follows the language at render time. */
 export const ROLE_LABELS: Record<Role, string> = {
-  client: 'Client',
-  coach: 'Coach',
-  admin: 'Admin',
+  get client() {
+    return t('عميل');
+  },
+  get coach() {
+    return t('مدرب');
+  },
+  get admin() {
+    return t('أدمن');
+  },
 };
 
 export const STATUS_LABELS: Record<AccountStatus, string> = {
-  active: 'Active',
-  suspended: 'Suspended',
+  get active() {
+    return t('نشط');
+  },
+  get suspended() {
+    return t('موقوف');
+  },
 };
 
 export const ROLE_TONE: Record<Role, 'neutral' | 'gold' | 'red'> = {
