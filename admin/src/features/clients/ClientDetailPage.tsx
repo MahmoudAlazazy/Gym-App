@@ -6,6 +6,7 @@ import { activityLabel } from '../../data/activity';
 import { formatCents } from '../../domain/money';
 import { periodLabel, SUBSCRIPTION_STATUS_LABELS, SUBSCRIPTION_STATUS_TONE } from '../../domain/subscription';
 import { formatDay, formatTimestamp, relativeDay } from '../../lib/format';
+import { Avatar } from '../../ui/Avatar';
 import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
 import { Card, CardHeader } from '../../ui/Card';
@@ -106,6 +107,7 @@ export default function ClientDetailPage() {
         <ScreenHeader
           eyebrow={t('عميل')}
           title={client.name ?? t('بدون اسم')}
+          avatar={<Avatar name={client.name ?? '?'} src={client.avatarUrl} size={64} />}
           subtitle={
             subscription
               ? tt`${subscription.planName ?? t('خطة من غير اسم')} مع ${subscription.coachName ?? t('مدرب من غير اسم')}`

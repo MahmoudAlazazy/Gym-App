@@ -6,6 +6,7 @@ import { activityLabel } from '../../data/activity';
 import { formatCents } from '../../domain/money';
 import { periodLabel, SUBSCRIPTION_STATUS_LABELS, SUBSCRIPTION_STATUS_TONE } from '../../domain/subscription';
 import { formatDay, formatTimestamp, relativeDay } from '../../lib/format';
+import { Avatar } from '../../ui/Avatar';
 import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
 import { Card, CardHeader } from '../../ui/Card';
@@ -74,6 +75,7 @@ export default function CoachDetailPage() {
         <ScreenHeader
           eyebrow={t('مدرب')}
           title={coach.name ?? t('مدرب من غير اسم')}
+          avatar={<Avatar name={coach.name ?? '?'} src={coach.avatarUrl} size={64} />}
           subtitle={coach.headline ?? t('لا يوجد وصف على الملف.')}
           actions={
             <div className="flex items-center gap-2">
