@@ -349,10 +349,12 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.restaurant_outlined, size: 30, color: AppColors.textDim),
-                    // On a short card the prompt would collide with the photo
-                    // pill, so the icon and the pill carry it alone.
+                    // On a short card the illustration would sit half behind the
+                    // photo pill, so the card carries the pill alone rather than
+                    // a glyph that looks broken.
                     if (!short) ...[
+                      const Icon(Icons.restaurant_outlined,
+                          size: 30, color: AppColors.textDim),
                       const SizedBox(height: 8),
                       Text(t.addPhotoPrompt,
                           style: AppTypography.subtitle.copyWith(fontSize: 13)),
