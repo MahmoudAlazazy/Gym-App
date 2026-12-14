@@ -197,7 +197,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get becomeCoachTitle => 'ابقَ مدرب';
 
   @override
-  String get becomeCoachBody => 'درّب عملاء بالطريقة اللي تناسبك. اعمل الخطط، حدد سعرك، وسيب الباقي على التطبيق.';
+  String get becomeCoachBody => 'اجذب عملاءك بالطريقة اللي تناسبك. اعمل الخطط، حدد سعرك، وسيب الباقي على التطبيق.';
 
   @override
   String get registerAsCoach => 'سجّل كمدرب';
@@ -272,10 +272,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get login => 'تسجيل الدخول';
 
   @override
-  String get coachHeroLine1 => 'ابقَ';
+  String get coachHeroLine1 => 'ابقى';
 
   @override
-  String get coachHeroLine2 => 'مدربًا';
+  String get coachHeroLine2 => 'مدرب';
 
   @override
   String get coachBenefit1Title => 'اعمل برامج مخصوصة';

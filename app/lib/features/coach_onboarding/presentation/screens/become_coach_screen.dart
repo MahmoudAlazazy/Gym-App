@@ -99,7 +99,7 @@ class BecomeCoachScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 100),
+                  const SizedBox(height: 40),
                   // Built like the first onboarding slide: the plain line, then
                   // the accented word on its own line with the line box left
                   // tall enough for its tail, then the paragraph clear of it.
@@ -108,12 +108,20 @@ class BecomeCoachScreen extends StatelessWidget {
                   Text(t.coachHeroLine1,
                       style: AppTypography.heroTitle.copyWith(
                           fontSize: 38, height: 1.05, letterSpacing: 0)),
+                  // One flat grey, not the brand red: over a photograph the red
+                  // lands mid-grey in greyscale and disappears over the dark
+                  // half of the frame while staying legible over his face, so
+                  // the word read as two different words. A single light grey
+                  // holds over the whole frame in colour and in greyscale.
                   Text(t.coachHeroLine2,
                       style: AppTypography.heroTitle.copyWith(
                           fontSize: 54,
                           height: 1.3,
                           letterSpacing: 0,
-                          color: AppColors.red)),
+                          color: const Color(0xFFBDBDBD),
+                          shadows: const [
+                            Shadow(color: Color(0x66000000), blurRadius: 12),
+                          ])),
                   const SizedBox(height: 62),
                   SizedBox(
                     width: 250,
