@@ -209,12 +209,17 @@ class _ChatScreenState extends State<ChatScreen> {
                         body: l.chatEmpty,
                       ),
                     )
+                  // Anchored to the bottom like a real thread: the latest
+                  // message sits just above the input, and a short
+                  // conversation does not float at the top of an empty screen.
                   : ListView.separated(
+                      reverse: true,
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                       itemCount: _messages.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 8),
-                      itemBuilder: (context, index) =>
-                          _bubble(_messages[index], showReceipts: !demo),
+                      itemBuilder: (context, index) => _bubble(
+                          _messages[_messages.length - 1 - index],
+                          showReceipts: !demo),
                     ),
             ),
             // Typing is presence, so it is only ever shown while the other
@@ -445,6 +450,42 @@ final _demoMessages = [
     id: 'demo-2',
     body: 'جاهز. نفس الوزن بتاع الأسبوع اللي فات؟',
     sentAt: DateTime(2026, 12, 13, 18, 9),
+    fromMe: true,
+  ),
+  ChatMessage(
+    id: 'demo-3',
+    body: 'لأ، زوّد 2.5 كيلو. ولو حسّيت إن ضهرك بيتعب، انزل تاني.',
+    sentAt: DateTime(2026, 12, 13, 18, 12),
+    fromMe: false,
+  ),
+  ChatMessage(
+    id: 'demo-4',
+    body: 'تمام. وفي تمرين الأرجل زي ما هو؟',
+    sentAt: DateTime(2026, 12, 13, 18, 15),
+    fromMe: true,
+  ),
+  ChatMessage(
+    id: 'demo-5',
+    body: 'زي ما هو، بس خلي السكوات أعمق شوية وارتاح دقيقتين بين المجموعات.',
+    sentAt: DateTime(2026, 12, 13, 18, 18),
+    fromMe: false,
+  ),
+  ChatMessage(
+    id: 'demo-6',
+    body: 'هحاول أنام بدري النهارده عشان أصحى فاضي.',
+    sentAt: DateTime(2026, 12, 13, 18, 22),
+    fromMe: true,
+  ),
+  ChatMessage(
+    id: 'demo-7',
+    body: 'ده أهم حاجة. والمية كمان، لترين على الأقل في اليوم.',
+    sentAt: DateTime(2026, 12, 13, 18, 24),
+    fromMe: false,
+  ),
+  ChatMessage(
+    id: 'demo-8',
+    body: 'تمام يا كوتش، أشوفك بكرة.',
+    sentAt: DateTime(2026, 12, 13, 18, 26),
     fromMe: true,
   ),
 ];

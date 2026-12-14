@@ -148,7 +148,7 @@ class _Directory implements CoachDirectoryRepository {
         Coach(
           id: 'coach-1',
           headline: 'قوة وتجهيز بدني',
-          displayName: 'Ahmed Khaled',
+          displayName: 'أحمد خالد',
           specialty: 'قوة',
           yearsExperience: 8,
           rating: 4.9,
@@ -158,7 +158,7 @@ class _Directory implements CoachDirectoryRepository {
         Coach(
           id: 'coach-2',
           headline: 'خسارة دهون',
-          displayName: 'Sara Ali',
+          displayName: 'سارة علي',
           specialty: 'خسارة دهون',
           yearsExperience: 5,
           rating: 4.7,
@@ -342,7 +342,7 @@ void main() {
   testWidgets('notifications', (tester) async {
     final controller = NotificationsController(
         repository: NotificationsRepositoryImpl(_Notifications([
-      _row('1', 'announcement', body: 'الجيم هيتقفل يوم الخميس الساعة ١٠ بالليل.'),
+      _row('1', 'announcement', body: 'الجيم هيتقفل يوم الخميس الساعة 10 بالليل.'),
       _row('2', 'application_approved'),
       _row('3', 'subscription_rejected', body: 'الصورة مش واضحة، ابعت واحدة تانية.', readAt: '2026-12-13T09:00:00Z'),
     ])));
@@ -371,7 +371,19 @@ void main() {
           t,
           'client-coach-profile',
           const CoachProfileScreen(
-              name: 'أحمد خالد', photoAsset: 'assets/images/coach1.jpg')));
+              name: 'أحمد خالد',
+              photoAsset: 'assets/images/coach1.jpg',
+              // A real review count behind the 4.9. The header read (0).
+              coach: Coach(
+                id: 'coach-1',
+                headline: 'مدرب قوة',
+                displayName: 'أحمد خالد',
+                specialty: 'قوة',
+                yearsExperience: 8,
+                rating: 4.9,
+                reviewsCount: 128,
+                priceMinor: 129900,
+              ))));
   testWidgets('become a coach',
       (t) => _shoot(t, 'client-become-coach', const CoachApplicationFlow(submitApplication: null)));
 
