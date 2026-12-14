@@ -46,3 +46,16 @@ coach/env.json
 coach/build/
 coach/.dart_tool/
 coach/test/failures/
+
+# Generated localizations and the resolved dependency lock: both are written by
+# a command, not by a person, so they are not tracked. A pull therefore never
+# collides with a working copy that has just run those commands.
+#
+#   flutter pub get     writes pubspec.lock
+#   flutter gen-l10n    writes lib/l10n/generated/ (the arb files are the source)
+#
+# Run both after a fresh clone; the apps will not analyze until gen-l10n has run.
+app/lib/l10n/generated/
+coach/lib/l10n/generated/
+app/pubspec.lock
+coach/pubspec.lock
