@@ -1,7 +1,7 @@
 import nodemailer, { Transporter } from 'nodemailer';
 import { env } from './env';
 
-type Mode = 'smtp' | 'ethereal' | 'log';
+type Mode = 'smtp' | 'brevo' | 'ethereal' | 'log';
 let transporter: Transporter | null = null;
 let mode: Mode = 'log';
 
@@ -19,6 +19,13 @@ export function fromAddress(): string {
 }
 
 export async function initMailer(): Promise<void> {
+  // Free hosts (Render included) block outbound SMTP ports 25, 465 and 587, so an HTTPS
+  // provider is the only transport that works there. It wins over SMTP when both are set.
+  if (env.brevoApiKey) {
+    mode = 'brevo';
+    console.log('[mail] using the Brevo HTTPS API (no SMTP ports involved)');
+    return;
+  }
   if (env.smtpTransport === 'ethereal') {
     const acc = await nodemailer.createTestAccount();
     transporter = nodemailer.createTransport({
@@ -38,9 +45,9 @@ export async function initMailer(): Promise<void> {
       secure: env.smtpSecure,
       requireTLS: !env.smtpSecure && env.smtpPort === 587,
       auth: env.smtpUser ? { user: env.smtpUser, pass: env.smtpPass } : undefined,
-      connectionTimeout: 20_000,
-      greetingTimeout: 20_000,
-      socketTimeout: 30_000,
+      connectionTimeout: 8_000,
+      greetingTimeout: 8_000,
+      socketTimeout: 15_000,
     });
     mode = 'smtp';
     try {
@@ -63,7 +70,45 @@ export interface SendResult {
   error?: string;
 }
 
+async function sendViaBrevo(opts: { to: string; subject: string; text: string; html: string }): Promise<SendResult> {
+  const from = fromAddress();
+  const match = from.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
+  const sender = match ? { name: match[1] || env.appName, email: match[2] } : { name: env.appName, email: from };
+  try {
+    const res = await fetch(env.brevoApiUrl, {
+      method: 'POST',
+      headers: {
+        'api-key': env.brevoApiKey,
+        'content-type': 'application/json',
+        accept: 'application/json',
+      },
+      body: JSON.stringify({
+        sender,
+        to: [{ email: opts.to }],
+        subject: opts.subject,
+        htmlContent: opts.html,
+        textContent: opts.text,
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    const body: any = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const message = body?.message || `HTTP ${res.status}`;
+      console.error('[mail] brevo rejected the message:', message);
+      return { delivered: false, transport: 'brevo', error: message };
+    }
+    return { delivered: true, transport: 'brevo', message_id: body?.messageId };
+  } catch (err: any) {
+    const message = err?.message || String(err);
+    console.error('[mail] brevo send failed:', message);
+    return { delivered: false, transport: 'brevo', error: message };
+  }
+}
+
 export async function sendMail(opts: { to: string; subject: string; text: string; html: string }): Promise<SendResult> {
+  if (mode === 'brevo') {
+    return sendViaBrevo(opts);
+  }
   if (!transporter) {
     console.log(`[mail] (not configured) to=${opts.to} subject=${opts.subject}\n${opts.text}`);
     return { delivered: false, transport: 'log' };
