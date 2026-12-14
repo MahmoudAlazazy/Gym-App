@@ -1,0 +1,184 @@
+import 'package:flutter/material.dart';
+import 'package:gym_app/l10n/generated/app_localizations.dart';
+
+import '../../../../core/ui/theme/app_colors.dart';
+import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/demo_badge.dart';
+import '../../domain/entities/app_notification.dart';
+import '../notification_copy.dart';
+import '../notifications_controller.dart';
+
+/// His decisions, in one list: coach application and subscription, approved or
+/// refused. The words come from the kind, so an Arabic reader never gets the
+/// English fallback the row carries.
+class NotificationsScreen extends StatefulWidget {
+  const NotificationsScreen({super.key, this.controller});
+
+  /// Null means this build has no backend, and the screen says so.
+  final NotificationsController? controller;
+
+  @override
+  State<NotificationsScreen> createState() => _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends State<NotificationsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    widget.controller?.load();
+    widget.controller?.watch();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final controller = widget.controller;
+    final items = controller?.items ?? const <AppNotification>[];
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 18, 12, 6),
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).maybePop(),
+                    child: const Icon(Icons.arrow_back, size: 22, color: Colors.white),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(l.notificationsTitle,
+                      style: AppTypography.screenTitle.copyWith(fontSize: 24, height: 1.0)),
+                  const Spacer(),
+                  if (controller?.isDemo ?? true) const DemoBadge(),
+                ],
+              ),
+            ),
+            if (controller != null && controller.hasUnread)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                child: Text('${controller.unreadCount} ${l.notificationsUnread}',
+                    style: AppTypography.caption
+                        .copyWith(fontSize: 11.5, color: AppColors.textDim)),
+              ),
+            Expanded(
+              child: controller == null
+                  ? _note(l.notificationsNoBackend)
+                  : items.isEmpty
+                      ? _note(l.notificationsEmpty)
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                          itemCount: items.length,
+                          separatorBuilder: (_, __) => const SizedBox(height: 10),
+                          itemBuilder: (context, i) =>
+                              _tile(l, controller, items[i]),
+                        ),
+            ),
+            if (controller != null && controller.hasUnread)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                child: SizedBox(
+                  height: 44,
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: controller.busy
+                        ? null
+                        : () async {
+                            for (final n in items.where((n) => n.isUnread).toList()) {
+                              await controller.markRead(n.id);
+                            }
+                          },
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: AppColors.border),
+                      shape:
+                          RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    child: Text(l.notificationsMarkAllRead,
+                        style: AppTypography.label.copyWith(fontSize: 13)),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _note(String text) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
+        child: Text(text,
+            style: AppTypography.subtitle
+                .copyWith(fontSize: 13, height: 1.5, color: AppColors.textDim)),
+      );
+
+  Widget _tile(AppLocalizations l, NotificationsController controller, AppNotification n) {
+    final copy = NotificationCopy.of(l, n);
+    final unread = n.isUnread;
+    return GestureDetector(
+      onTap: unread ? () => controller.markRead(n.id) : null,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: BoxDecoration(
+          color: unread ? AppColors.surfaceRaised : AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: unread ? AppColors.red : AppColors.hairline),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              n.kind == NotificationKind.applicationApproved ||
+                      n.kind == NotificationKind.subscriptionApproved
+                  ? Icons.check_circle_outline
+                  : n.kind == NotificationKind.unknown
+                      ? Icons.info_outline
+                      : Icons.cancel_outlined,
+              size: 20,
+              color: n.kind == NotificationKind.applicationApproved ||
+                      n.kind == NotificationKind.subscriptionApproved
+                  ? AppColors.green
+                  : n.kind == NotificationKind.unknown
+                      ? AppColors.textDim
+                      : AppColors.red,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(copy.title,
+                      style: AppTypography.label.copyWith(
+                          fontSize: 13.5, fontWeight: FontWeight.w700)),
+                  if (copy.body != null) ...[
+                    const SizedBox(height: 3),
+                    Text(copy.body!,
+                        style: AppTypography.subtitle
+                            .copyWith(fontSize: 12, height: 1.45, color: AppColors.textDim)),
+                  ],
+                  const SizedBox(height: 4),
+                  Text(_when(n.createdAt),
+                      style: AppTypography.caption
+                          .copyWith(fontSize: 10.5, color: AppColors.textDim)),
+                ],
+              ),
+            ),
+            if (unread)
+              Container(
+                width: 8,
+                height: 8,
+                margin: const EdgeInsets.only(top: 4, left: 6),
+                decoration: const BoxDecoration(color: AppColors.red, shape: BoxShape.circle),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _when(DateTime d) =>
+      '${d.year}-${_two(d.month)}-${_two(d.day)} ${_two(d.hour)}:${_two(d.minute)}';
+
+  String _two(int v) => v.toString().padLeft(2, '0');
+}

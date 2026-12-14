@@ -46,6 +46,9 @@ import '../../features/memberships/data/datasources/membership_remote_data_sourc
 import '../../features/memberships/data/repositories/membership_repository_impl.dart';
 import '../../features/memberships/domain/repositories/membership_repository.dart';
 import '../../features/memberships/domain/usecases/load_membership_offers.dart';
+import '../../features/notifications/data/datasources/notifications_supabase_gateway.dart';
+import '../../features/notifications/data/repositories/notifications_repository_impl.dart';
+import '../../features/notifications/domain/repositories/notifications_repository.dart';
 import '../../features/onboarding/data/datasources/goal_profile_remote_data_source.dart';
 import '../../features/onboarding/data/repositories/goal_profile_repository_impl.dart';
 import '../../features/onboarding/domain/repositories/goal_profile_repository.dart';
@@ -96,6 +99,7 @@ abstract final class ServiceLocator {
   static ChatRepository? _chatRepository;
   static FormCheckRepository? _formCheckRepository;
   static TargetsRepository? _targetsRepository;
+  static NotificationsRepository? _notificationsRepository;
 
   /// Call once from main() after Supabase.initialize.
   static void init() {
@@ -127,7 +131,11 @@ abstract final class ServiceLocator {
     _formCheckRepository =
         FormCheckRepositoryImpl(FormCheckSupabaseGateway(client));
     _targetsRepository = TargetsRepositoryImpl(TargetsRemoteDataSource(client));
+    _notificationsRepository =
+        NotificationsRepositoryImpl(NotificationsSupabaseGateway(client));
   }
+
+  static NotificationsRepository? get notificationsRepository => _notificationsRepository;
 
   static CatalogueRepository? get catalogueRepository => _catalogueRepository;
   static MealRepository? get mealRepository => _mealRepository;

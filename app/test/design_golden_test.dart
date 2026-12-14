@@ -36,6 +36,10 @@ import 'package:gym_app/features/meals/presentation/screens/meal_log_screen.dart
 import 'package:gym_app/features/memberships/domain/entities/membership_plan.dart';
 import 'package:gym_app/features/memberships/presentation/screens/membership_confirmation_screen.dart';
 import 'package:gym_app/features/memberships/presentation/screens/memberships_screen.dart';
+import 'package:gym_app/features/notifications/data/datasources/notifications_gateway.dart';
+import 'package:gym_app/features/notifications/data/repositories/notifications_repository_impl.dart';
+import 'package:gym_app/features/notifications/presentation/notifications_controller.dart';
+import 'package:gym_app/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:gym_app/features/onboarding/domain/entities/goal_profile.dart';
 import 'package:gym_app/features/onboarding/presentation/screens/days_screen.dart';
 import 'package:gym_app/features/onboarding/presentation/screens/goal_screen.dart';
@@ -466,7 +470,11 @@ void main() {
   });
 
   testWidgets('home', (tester) async {
-    await shoot(tester, 'home', const HomeScreen(), physical: const Size(672, 1456));
+    // The bell carries a real count, so the golden shows the badge as he sees it.
+    final bell = _demoNotifications();
+    await bell.load();
+    await shoot(tester, 'home', HomeScreen(notifications: bell),
+        physical: const Size(672, 1456));
   });
 
   testWidgets('auth sign in', (tester) async {
@@ -485,6 +493,19 @@ void main() {
       const AuthScreen(accountType: AccountType.client),
       physical: const Size(672, 1456),
       taps: const ['Sign in'],
+    );
+  });
+
+  testWidgets('notifications', (tester) async {
+    // Loaded before the frame: the screen loads in initState, which a golden
+    // would capture before the fake's future resolves.
+    final controller = _demoNotifications();
+    await controller.load();
+    await shoot(
+      tester,
+      'notifications',
+      NotificationsScreen(controller: controller),
+      physical: const Size(672, 1456),
     );
   });
 
@@ -1089,3 +1110,61 @@ void main() {
         topInset: 44);
   });
 }
+
+/// Two decisions and one already read, so the golden shows the badge, the
+/// unread state and the difference between them.
+class _DemoNotificationsGateway implements NotificationsGateway {
+  @override
+  Future<List<Map<String, dynamic>>> selectRows() async => const [
+        {
+          'id': 'n3',
+          'kind': 'subscription_rejected',
+          'title': 'Receipt refused',
+          'body': 'The photo is cut off at the amount. Send a clearer one.',
+          'application_id': null,
+          'subscription_id': 'sub-1',
+          'read_at': null,
+          'created_at': '2026-12-14T06:20:00Z',
+        },
+        {
+          'id': 'n2',
+          'kind': 'application_approved',
+          'title': 'Application approved',
+          'body': null,
+          'application_id': 'app-1',
+          'subscription_id': null,
+          'read_at': null,
+          'created_at': '2026-12-13T18:05:00Z',
+        },
+        {
+          'id': 'n1',
+          'kind': 'subscription_approved',
+          'title': 'Subscription active',
+          'body': null,
+          'application_id': null,
+          'subscription_id': 'sub-0',
+          'read_at': '2026-12-12T09:00:00Z',
+          'created_at': '2026-12-12T08:40:00Z',
+        },
+      ];
+
+  @override
+  Stream<List<Map<String, dynamic>>> watchRows() => const Stream.empty();
+
+  @override
+  Future<void> updateReadAt(String id, DateTime at) async {}
+
+  @override
+  Future<void> upsertDeviceToken({
+    required String userId,
+    required String token,
+    required String platform,
+  }) async {}
+
+  @override
+  Future<void> deleteDeviceToken(String token) async {}
+}
+
+NotificationsController _demoNotifications() => NotificationsController(
+      repository: NotificationsRepositoryImpl(_DemoNotificationsGateway()),
+    );

@@ -4,6 +4,8 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
+import '../../../notifications/presentation/notifications_controller.dart';
+import '../../../notifications/presentation/widgets/notification_bell.dart';
 import '../../domain/energy_estimate.dart';
 import '../../domain/entities/home_overview.dart';
 import '../home_controller.dart';
@@ -15,13 +17,17 @@ import '../home_controller.dart';
 /// runs on [_demoOverview] and says nothing was loaded; with one, the numbers
 /// are the client's own.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.controller, this.onTab});
+  const HomeScreen({super.key, this.controller, this.onTab, this.notifications, this.onNotifications});
 
   final HomeController? controller;
 
   /// The tab bar is navigation, not decoration: 0 home, 1 plan, 2 progress,
   /// 3 chat, 4 profile. Null in a golden, where nothing is tapped.
   final void Function(int index)? onTab;
+
+  /// The bell's count. Null in a golden, where there is no backend.
+  final NotificationsController? notifications;
+  final VoidCallback? onNotifications;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -126,7 +132,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         const Spacer(),
-        const Icon(Icons.notifications_none_rounded, size: 22, color: Colors.white),
+        NotificationBell(controller: widget.notifications, onTap: widget.onNotifications),
       ],
     );
   }

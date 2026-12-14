@@ -21,6 +21,8 @@ import '../../../features/home/presentation/home_controller.dart';
 import '../../../features/home/presentation/screens/home_screen.dart';
 import '../../../features/memberships/presentation/memberships_controller.dart';
 import '../../../features/memberships/presentation/screens/memberships_screen.dart';
+import '../../../features/notifications/presentation/notifications_controller.dart';
+import '../../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../../features/onboarding/presentation/goal_profile_controller.dart';
 import '../../../features/onboarding/presentation/questionnaire_flow.dart';
 import '../../../features/onboarding/presentation/screens/onboarding_screen.dart';
@@ -41,6 +43,7 @@ abstract final class AppRoutes {
   static const String onboarding = '/onboarding';
   static const String chooseAccountType = '/account-type';
   static const String formCheck = '/form-check';
+  static const String notifications = '/notifications';
   static const String coaches = '/coaches';
   static const String coachProfile = '/coach-profile';
   static const String becomeCoach = '/become-a-coach';
@@ -102,6 +105,11 @@ abstract final class AppRoutes {
     await Navigator.of(context)
         .pushReplacementNamed(routeFor(decision), arguments: decision);
   }
+
+  /// The bell and the list share one controller per screen, built from the
+  /// locator, so the badge and the rows cannot disagree.
+  static NotificationsController _notificationsController() =>
+      NotificationsController(repository: ServiceLocator.notificationsRepository);
 
   /// One controller for the auth routes, built from the locator.
   static AuthController _authController() => AuthController(
@@ -197,7 +205,11 @@ abstract final class AppRoutes {
         home: (context) => HomeScreen(
               controller: HomeController(ServiceLocator.loadHomeOverview),
               onTab: (index) => _openTab(context, index),
+              notifications: _notificationsController()..load(),
+              onNotifications: () =>
+                  unawaited(Navigator.of(context).pushNamed(notifications)),
             ),
+        notifications: (_) => NotificationsScreen(controller: _notificationsController()..load()),
         progress: (_) => ProgressScreen(controller: ProgressController(ServiceLocator.loadProgress)),
         chat: (_) => ChatScreen(
               controller: ChatController(
