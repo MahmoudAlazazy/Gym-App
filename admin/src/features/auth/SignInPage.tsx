@@ -7,9 +7,12 @@ import { Button } from '../../ui/Button';
 import { Field, Input } from '../../ui/Field';
 import { LanguageSwitch } from '../../ui/LanguageSwitch';
 import { t } from '../../lib/copy';
+import { useLocale } from '../../lib/locale';
+import { cn } from '../../lib/cn';
 
 export default function SignInPage() {
   const { status } = useAuth();
+  const { locale } = useLocale();
   const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -39,7 +42,9 @@ export default function SignInPage() {
         <BrandLockup iconSize={56} size="lg" />
         <div>
           <p className="label text-red">{t('لوحة المنصة')}</p>
-          <h1 className="display-title mt-3 text-[76px] leading-[0.85] text-fg">{t('أدر المنصة')}</h1>
+          <h1 className={cn('hero-title mt-3 text-fg', locale === 'ar' ? 'text-[44px]' : 'text-[76px]')}>
+            {t('أدر المنصة')}
+          </h1>
           <span aria-hidden className="rule-red mt-5" />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-fg-secondary">
             {t('كل مدرب، وكل عميل، وكل اشتراك، وكل دفعة مسجّلة على المنصة. من نفس المشروع الذي يعمل عليه التطبيق.')}

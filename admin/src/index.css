@@ -527,9 +527,38 @@ html[dir='rtl'] .section-heading {
   line-height: 1.35;
 }
 
+/* Arabic display type carries none of the Latin styling: no tracking, no case,
+   no italic, and the same Cairo stack the body text uses. A condensed Latin face
+   in the stack is what tears the joins apart, so the family is stated here
+   rather than inherited from --font-display. */
+/* A headline that must never be stretched or tracked: it sizes to its own text,
+   so nothing can justify or spread it, and Arabic keeps its joins. */
+@utility hero-title {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: normal;
+  text-align: start;
+  text-wrap: balance;
+  text-rendering: auto;
+  font-optical-sizing: none;
+  font-kerning: normal;
+}
+
 html[dir='rtl'] .display-title {
+  font-family: var(--font-sans);
   font-weight: 700;
   line-height: 1.15;
+  letter-spacing: normal;
+  word-spacing: normal;
+  font-style: normal;
+  font-variant: normal;
+  font-feature-settings: normal;
+  font-kerning: normal;
+  text-transform: none;
 }
 
 /* A number is read left to right even in Arabic text. */
