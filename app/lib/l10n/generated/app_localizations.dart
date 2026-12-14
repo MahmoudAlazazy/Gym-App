@@ -3526,6 +3526,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save and sign in'**
   String get resetAction;
+
+  /// No description provided for @resetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Password updated. Opening your account.'**
+  String get resetDone;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

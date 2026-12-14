@@ -867,5 +867,6 @@
   "sendCode": "ابعت الكود",
   "resetTitle": "اختر كلمة سر جديدة",
   "newPasswordWord": "كلمة السر الجديدة",
-  "resetAction": "احفظها وادخل"
+  "resetAction": "احفظها وادخل",
+  "resetDone": "تم تحديث كلمة المرور. بنفتح حسابك الآن."
 }

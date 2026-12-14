@@ -10,28 +10,40 @@ import '../auth_controller.dart';
 /// The way back in when the password is gone.
 ///
 /// Two steps in one screen: the email, then the six-digit code with the new
-/// password. A wrong or expired code says so and leaves the resend within reach.
-/// A successful reset signs the person in - [onSignedIn] is what opens the app -
-/// so nobody is dropped back at a login form with no explanation.
+/// password. A wrong or expired code says so and leaves the resend in reach. A
+/// successful reset signs the person in and opens the app through [onSignedIn],
+/// after a confirmation that says what happened, so nobody lands back at a login
+/// form with no explanation.
 class ResetPasswordScreen extends StatefulWidget {
-  const ResetPasswordScreen({super.key, this.controller, this.onSignedIn, this.initialEmail});
+  const ResetPasswordScreen({
+    super.key,
+    this.controller,
+    this.onSignedIn,
+    this.initialEmail,
+    this.handoff = const Duration(milliseconds: 800),
+  });
 
   final AuthController? controller;
   final VoidCallback? onSignedIn;
   final String? initialEmail;
+
+  /// How long the confirmation stays up before the app opens. A test sets it to
+  /// zero; a person needs it long enough to read one line.
+  final Duration handoff;
 
   @override
   State<ResetPasswordScreen> createState() => _ResetPasswordScreenState();
 }
 
 class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
-  late final TextEditingController _email = TextEditingController(text: widget.initialEmail ?? '');
+  late final TextEditingController _email =
+      TextEditingController(text: widget.initialEmail ?? '');
   final _code = TextEditingController();
   final _password = TextEditingController();
   bool _codeSent = false;
   bool _busy = false;
+  bool _done = false;
   String? _problem;
-  String? _notice;
 
   @override
   void dispose() {
@@ -45,7 +57,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     final t = AppLocalizations.of(context);
     setState(() {
       _problem = null;
-      _notice = null;
     });
     final email = _email.text.trim();
     if (!email.contains('@') || !email.contains('.')) {
@@ -74,7 +85,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     final t = AppLocalizations.of(context);
     setState(() {
       _problem = null;
-      _notice = null;
     });
     if (_code.text.trim().length < 4) {
       setState(() => _problem = t.codeWord);
@@ -95,6 +105,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       setState(() => _problem = failure is AppException ? failure.message : t.codeRejected);
       return;
     }
+    setState(() => _done = true);
+    await Future<void>.delayed(widget.handoff);
+    if (!mounted) return;
     widget.onSignedIn?.call();
   }
 
@@ -108,13 +121,13 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       title: _codeSent ? t.resetTitle : t.forgotTitle,
       subtitle: _codeSent ? _email.text.trim() : t.forgotBody,
       actionLabel: _codeSent ? t.resetAction : t.sendCode,
-      onAction: _busy ? null : (_codeSent ? _reset : _sendCode),
+      onAction: (_busy || _done) ? null : (_codeSent ? _reset : _sendCode),
       showArrow: false,
       footer: Column(
         children: [
-          if (_notice != null) ...[
+          if (_done) ...[
             const SizedBox(height: 4),
-            Text(_notice!,
+            Text(t.resetDone,
                 textAlign: TextAlign.center,
                 style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.green)),
           ],
@@ -124,7 +137,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 textAlign: TextAlign.center,
                 style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.red)),
           ],
-          if (_codeSent) ...[
+          if (_codeSent && !_done) ...[
             const SizedBox(height: 6),
             TextButton(
               onPressed: _busy ? null : _sendCode,
@@ -145,7 +158,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           if (_codeSent) ...[
             const SizedBox(height: 12),
             QField(
-              icon: Icons.password_outlined,
+              icon: Icons.pin_outlined,
               hint: t.codeWord,
               keyboard: TextInputType.number,
               controller: _code,
