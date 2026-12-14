@@ -678,14 +678,22 @@ route({
     workout_id: uuid,
     client_id: uuid,
     scheduled_for: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).default(today()),
+    program_id: uuid.optional(),
   }),
   handler: async ({ body, user }: Ctx) => {
     await assertCoachOwnsClient(user!.id, body.client_id);
     await workoutOwned(user!.id, body.workout_id);
+    if (body.program_id) {
+      const program = await one<any>(`select id from api.training_programs where id = $1 and coach_id = $2`, [
+        body.program_id,
+        user!.id,
+      ]);
+      if (!program) throw badRequest('No such programme for this coach');
+    }
     const row = await one<any>(
-      `insert into api.workout_assignments (workout_id, client_id, coach_id, scheduled_for)
-       values ($1,$2,$3,$4) returning *`,
-      [body.workout_id, body.client_id, user!.id, body.scheduled_for],
+      `insert into api.workout_assignments (workout_id, client_id, coach_id, scheduled_for, program_id)
+       values ($1,$2,$3,$4,$5) returning *`,
+      [body.workout_id, body.client_id, user!.id, body.scheduled_for, body.program_id ?? null],
     );
     return { assignment: row };
   },
