@@ -140,3 +140,21 @@ becomes worth doing, and it needs the project's postgres password or a
 service_role key, asked for deliberately and once. The hashes are bcrypt `$2a$`
 at cost 10 on both sides, so an imported hash would need no rehash on first
 login.
+
+## Building each app: API or Supabase
+
+Both apps now default to the deployed API (`https://fitclub-api-9nnt.onrender.com`)
+for the surfaces that moved, so a plain build is the API build:
+
+    flutter build apk --release          # app/     -> API by default
+    flutter build apk --release          # coach/   -> API by default
+
+To point at another API, or to force the old Supabase path for one screen's data,
+pass the base URL at build time:
+
+    flutter run --dart-define=API_BASE_URL=https://staging.example.com
+
+Leaving `API_BASE_URL` unset is the API build. There is no flag that turns the API
+off; the Supabase data sources remain in the tree as the fallback for the screens
+that have not moved yet, and they are selected per repository, not by a global
+switch. Which screens are on which authority is listed in `backend/COVERAGE.md`.
