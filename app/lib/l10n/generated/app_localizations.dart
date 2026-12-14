@@ -3436,6 +3436,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We could not save this workout. Try again.'**
   String get workoutSaveFailed;
+
+  /// No description provided for @goToLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Login'**
+  String get goToLogin;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -1800,4 +1800,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workoutSaveFailed => 'We could not save this workout. Try again.';
+
+  @override
+  String get goToLogin => 'Go to Login';
 }

@@ -866,5 +866,6 @@
       }
     }
   },
-  "workoutSaveFailed": "We could not save this workout. Try again."
+  "workoutSaveFailed": "We could not save this workout. Try again.",
+  "goToLogin": "Go to Login"
 }

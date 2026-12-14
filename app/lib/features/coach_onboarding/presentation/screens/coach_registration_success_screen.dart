@@ -71,7 +71,7 @@ class CoachRegistrationSuccessScreen extends StatelessWidget {
                             .copyWith(fontSize: 12.5, height: 1.55)),
                     const SizedBox(height: 18),
                         CoachPillButton(
-                          label: t.goToDashboard,
+                          label: t.goToLogin,
                           onPressed: onGoToDashboard,
                         ),
                       ],

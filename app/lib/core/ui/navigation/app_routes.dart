@@ -193,10 +193,14 @@ abstract final class AppRoutes {
             onSubscribe: () => Navigator.of(context).pushNamed(memberships),
           );
         },
-        becomeCoach: (_) => CoachApplicationFlow(
+        becomeCoach: (context) => CoachApplicationFlow(
               submitApplication: ServiceLocator.submitCoachApplication,
               uploadDocument: ServiceLocator.uploadCoachDocument,
               notifications: ServiceLocator.notificationPresenter,
+              // An application is not a coach account: the admin approves first,
+              // so the end of the flow is the sign-in screen, not the dashboard.
+              onDone: () => unawaited(
+                  Navigator.of(context).pushReplacementNamed(signIn)),
             ),
         auth: (context) {
           final type = AccountType.parse(

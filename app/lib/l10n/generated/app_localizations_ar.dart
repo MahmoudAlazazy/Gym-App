@@ -1827,4 +1827,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get workoutSaveFailed => 'مش قادرين نحفظ التمرين دلوقتي. جرّب تاني.';
+
+  @override
+  String get goToLogin => 'روح لتسجيل الدخول';
 }
