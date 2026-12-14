@@ -73,6 +73,7 @@ import '../../features/progress/data/datasources/progress_remote_data_source.dar
 import '../../features/progress/data/repositories/progress_repository_impl.dart';
 import '../../features/progress/domain/repositories/progress_repository.dart';
 import '../../features/progress/domain/usecases/load_progress.dart';
+import '../../features/targets/data/datasources/api_targets_data_source.dart';
 import '../../features/targets/data/datasources/targets_remote_data_source.dart';
 import '../../features/targets/data/repositories/targets_repository_impl.dart';
 import '../../features/targets/domain/repositories/targets_repository.dart';
@@ -166,7 +167,9 @@ abstract final class ServiceLocator {
     _formCheckRepository = FormCheckRepositoryImpl(
       ApiConfig.isConfigured ? ApiFormCheckGateway(apiClient) : FormCheckSupabaseGateway(client),
     );
-    _targetsRepository = TargetsRepositoryImpl(TargetsRemoteDataSource(client));
+    _targetsRepository = TargetsRepositoryImpl(
+      ApiConfig.isConfigured ? ApiTargetsDataSource(apiClient) : TargetsRemoteDataSource(client),
+    );
     _notificationsRepository = NotificationsRepositoryImpl(
       ApiConfig.isConfigured ? ApiNotificationsGateway(apiClient) : NotificationsSupabaseGateway(client),
     );
