@@ -1,0 +1,1 @@
+import{t as e}from"./supabase-CvFWsudI.js";function t(...e){return e.filter(Boolean).join(` `)}var n=`https://telrqjyzwazvrvrzaozf.supabase.co`,r=`sb_publishable_sB2pHPc6OIlS8EIstOqS8w_RuHWalCd`,i=null;function a(){return i||=e(n,r,{auth:{persistSession:!0,autoRefreshToken:!0,detectSessionInUrl:!1}})}export{t as n,a as t};
