@@ -1,0 +1,162 @@
+import '../../../../core/error/app_exception.dart';
+import '../../../../core/network/api_client.dart';
+import '../../../../core/network/token_store.dart';
+import '../../domain/entities/app_user.dart';
+
+/// The account endpoints of the FIT CLUB API.
+///
+/// This replaces the Supabase client for authentication: the API owns the
+/// credentials, the confirmation email and the token pair. The app keeps the
+/// pair in [TokenStore] and [ApiClient] attaches the access token to every
+/// authenticated call and refreshes it once when it expires.
+///
+/// Nothing here trusts a role sent by the caller. The role comes back from the
+/// server on every call and is read from `api.users` there.
+class AuthApiDataSource {
+  const AuthApiDataSource(this._api, this._tokens);
+
+  final ApiClient _api;
+  final TokenStore _tokens;
+
+  static const _registerPath = '/api/v1/auth/register';
+  static const _verifyPath = '/api/v1/auth/verify-email';
+  static const _resendPath = '/api/v1/auth/resend-verification';
+  static const _loginPath = '/api/v1/auth/login';
+  static const _logoutPath = '/api/v1/auth/logout';
+  static const _mePath = '/api/v1/auth/me';
+
+  /// The signed-in account, or null when there is no usable session.
+  ///
+  /// A 401 here means the refresh token is gone or revoked: the session layer
+  /// has already been told through [ApiClient.onSessionExpired], so the app
+  /// shows the walkthrough instead of an error.
+  Future<AppUser?> current() async {
+    final access = await _tokens.readAccessToken();
+    if (access == null || access.isEmpty) return null;
+    final data = await _api.get(_mePath);
+    return _userOf(data);
+  }
+
+  Future<AppUser> signIn({required String email, required String password}) async {
+    final data = await _api.post(
+      _loginPath,
+      body: {'email': email.trim(), 'password': password},
+      authenticated: false,
+    );
+    final user = await _takeTokens(data);
+    if (user == null) {
+      throw const AppException(
+        'Signed in, but the reply carried no account.',
+        code: 'no-user',
+      );
+    }
+    return user;
+  }
+
+  /// Creates the pending registration and asks the server to email a code.
+  ///
+  /// The account does not exist yet: the server creates it only when the code
+  /// (or the emailed link) comes back. That is why this returns
+  /// [SignUpOutcome.needsConfirmation] instead of a user.
+  Future<SignUpOutcome> signUp({
+    required String email,
+    required String password,
+    String? fullName,
+    String? phone,
+    UserRole role = UserRole.client,
+  }) async {
+    final data = await _api.post(
+      _registerPath,
+      body: {
+        'email': email.trim(),
+        'password': password,
+        if (fullName != null && fullName.trim().isNotEmpty) 'full_name': fullName.trim(),
+        if (phone != null && phone.trim().isNotEmpty) 'phone': phone.trim(),
+        'role': role == UserRole.coach ? 'coach' : 'client',
+      },
+      authenticated: false,
+    );
+    // The server may answer with a session when it created the account straight
+    // away (an environment with delivery switched off does this), so accept
+    // tokens when they are there and fall back to "check your inbox" otherwise.
+    final user = await _takeTokens(data);
+    return SignUpOutcome(user: user, needsConfirmation: user == null);
+  }
+
+  /// Finishes a signup with the 6-digit code. Returns the signed-in account.
+  Future<AppUser> verifyEmail({required String email, required String code}) async {
+    final data = await _api.post(
+      _verifyPath,
+      body: {'email': email.trim(), 'code': code.trim()},
+      authenticated: false,
+    );
+    final user = await _takeTokens(data);
+    if (user == null) {
+      throw const AppException(
+        'The email was confirmed, but the reply carried no account. Log in.',
+        code: 'no-user',
+      );
+    }
+    return user;
+  }
+
+  Future<void> resendVerification({required String email}) async {
+    await _api.post(
+      _resendPath,
+      body: {'email': email.trim()},
+      authenticated: false,
+    );
+  }
+
+  Future<void> signOut() async {
+    final refresh = await _tokens.readRefreshToken();
+    try {
+      if (refresh != null && refresh.isNotEmpty) {
+        await _api.post(
+          _logoutPath,
+          body: {'refresh_token': refresh},
+          authenticated: false,
+        );
+      }
+    } on AppException {
+      // Signing out locally must succeed even when the server cannot be reached
+      // or the token was already revoked.
+    } finally {
+      await _tokens.clear();
+    }
+  }
+
+  /// Stores the pair from a reply and returns the account it carried.
+  Future<AppUser?> _takeTokens(Object? data) async {
+    final map = _asMap(data);
+    final access = map['access_token'];
+    final refresh = map['refresh_token'];
+    if (access is String && refresh is String && access.isNotEmpty && refresh.isNotEmpty) {
+      await _tokens.save(accessToken: access, refreshToken: refresh);
+    }
+    return _userOf(data);
+  }
+
+  /// `/auth/me` answers `{user: {...}}`; login and verify answer the user's
+  /// fields beside the tokens. Accept either shape.
+  AppUser? _userOf(Object? data) {
+    final map = _asMap(data);
+    final candidate = map['user'] is Map ? _asMap(map['user']) : map;
+    final id = candidate['id'];
+    final role = UserRole.parse(candidate['role'] as String?);
+    if (id is! String || role == null) return null;
+    return AppUser(
+      id: id,
+      role: role,
+      fullName: candidate['full_name'] as String?,
+      phone: candidate['phone'] as String?,
+      avatarUrl: candidate['avatar_url'] as String?,
+    );
+  }
+
+  Map<String, dynamic> _asMap(Object? data) {
+    if (data is Map<String, dynamic>) return data;
+    if (data is Map) return data.map((key, value) => MapEntry('$key', value));
+    return const <String, dynamic>{};
+  }
+}
