@@ -159,6 +159,35 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               if (accent == null)
                 ScriptText(copy.$1,
                     style: AppTypography.heroTitle.copyWith(color: Colors.white))
+              else if (ScriptText.isArabic(copy.$1) ||
+                  ScriptText.isArabic(accent))
+                // Arabic does not share the Latin display face's leading: the
+                // fallback face has taller ascenders and deeper descenders, so
+                // it gets its own size and line height and a gap between the
+                // lines. Both lines are stretched to one box so their right
+                // edges sit on the same margin.
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(copy.$1,
+                        textAlign: TextAlign.start,
+                        style: AppTypography.heroTitle.copyWith(
+                            fontSize: 56, height: 1.0)),
+                    const SizedBox(height: 13),
+                    // The fallback face gives ر and ك different side bearings,
+                    // so equal boxes leave the ink 10px apart. The nudge puts
+                    // both right edges on the same margin.
+                    Transform.translate(
+                      offset: const Offset(5, 0),
+                      child: Text(accent,
+                          textAlign: TextAlign.start,
+                          style: AppTypography.heroTitle.copyWith(
+                              fontSize: 56,
+                              height: 1.0,
+                              color: AppColors.red)),
+                    ),
+                  ],
+                )
               else
                 // One paragraph with a red second line, so both lines share the
                 // display face's leading instead of stacking two text blocks.

@@ -153,8 +153,15 @@ abstract final class AppRoutes {
         // The card passes the coach it was built from, so his page shows him
         // and not the reference coach.
         coachProfile: (context) {
-          final coach = ModalRoute.of(context)?.settings.arguments;
-          return CoachProfileScreen(coach: coach is Coach ? coach : null);
+          final args = ModalRoute.of(context)?.settings.arguments;
+          if (args is CoachProfileArgs) {
+            return CoachProfileScreen(
+              coach: args.coach,
+              name: args.name,
+              photoAsset: args.photoAsset,
+            );
+          }
+          return CoachProfileScreen(coach: args is Coach ? args : null);
         },
         becomeCoach: (_) => CoachApplicationFlow(
               submitApplication: ServiceLocator.submitCoachApplication,

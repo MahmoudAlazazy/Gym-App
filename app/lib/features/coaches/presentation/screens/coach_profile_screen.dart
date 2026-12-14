@@ -8,10 +8,21 @@ import '../../domain/entities/coach.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 
+/// What the coaches list hands the profile route: the coach, the name the card
+/// showed, and his bundled artwork when the directory has no uploaded photo.
+class CoachProfileArgs {
+  const CoachProfileArgs({required this.coach, this.name, this.photoAsset});
+
+  final Coach coach;
+  final String? name;
+  final String? photoAsset;
+}
+
 /// Reference: "Ahmed Khaled" coach profile. Full bleed hero, name, rating,
 /// three stat tiles, About, two plan cards, red Subscribe button.
 class CoachProfileScreen extends StatefulWidget {
-  const CoachProfileScreen({super.key, this.coach, this.name, this.photoUrl});
+  const CoachProfileScreen(
+      {super.key, this.coach, this.name, this.photoUrl, this.photoAsset});
 
   /// The coach that was tapped. Null in a golden, which uses the reference
   /// content, and null if the route was opened without one.
@@ -22,6 +33,9 @@ class CoachProfileScreen extends StatefulWidget {
 
   /// His own photo. Only the reference coach falls back to bundled artwork.
   final String? photoUrl;
+
+  /// Bundled artwork, used by the demo directory, which has no uploaded photos.
+  final String? photoAsset;
 
   String? get _photo => coach?.coverUrl ?? photoUrl;
 
@@ -52,11 +66,16 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      if (widget.coach != null && widget._photo == null)
+                      if (widget.photoAsset != null)
+                        Image.asset(widget.photoAsset!,
+                            fit: BoxFit.cover, alignment: Alignment.topCenter)
+                      else if (widget.coach != null && widget._photo == null)
+                        // No uploaded photo: his initial, at the size the hero
+                        // is, so the top of the page is never an empty block.
                         ColoredBox(
                           color: AppColors.surfaceRaised,
                           child: Center(
-                              child: UserAvatar(name: widget._name, size: 120)),
+                              child: UserAvatar(name: widget._name, size: 168)),
                         )
                       else if (widget._photo == null)
                         Image.asset(
@@ -80,14 +99,17 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
+                            // Only the top strip is darkened, for the back
+                            // button, and the foot fades into the page. The
+                            // photo itself stays visible in between.
                             colors: [
-                              AppColors.background,
-                              Color(0xE6050505),
-                              Color(0x99050505),
+                              Color(0xCC050505),
                               Color(0x00000000),
+                              Color(0x00000000),
+                              Color(0xE6050505),
                               AppColors.background,
                             ],
-                            stops: [0, 0.10, 0.20, 0.40, 1],
+                            stops: [0, 0.14, 0.52, 0.84, 1],
                           ),
                         ),
                       ),
@@ -135,30 +157,36 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                         children: [
                           _statTile(
                               icon: Icons.calendar_today_outlined,
-                              value: '${widget.coach?.yearsExperience ?? 5}+',
-                              label: AppLocalizations.of(context).years),
+                              value: ScriptText.isolateRuns(
+                                  '${widget.coach?.yearsExperience ?? 5} '
+                                  '${AppLocalizations.of(context).statYearsUnit}')),
                           const SizedBox(width: 10),
                           _statTile(
                               icon: Icons.people_alt_outlined,
-                              value: '${widget.coach?.clientsCount ?? 4200}',
-                              label: AppLocalizations.of(context).clients),
+                              value: ScriptText.isolateRuns(
+                                  '${widget.coach?.clientsCount ?? 4200} '
+                                  '${AppLocalizations.of(context).statClientsUnit}')),
                           const SizedBox(width: 10),
                           _statTile(
-                              icon: Icons.fitness_center,
-                              value: widget.coach?.specialty ?? '5 / Week',
-                              label: ''),
+                              icon: Icons.fitness_center, value: '5+'),
                         ],
                       ),
-                      const SizedBox(height: 12),
-                      Text(AppLocalizations.of(context).about, style: AppTypography.sectionTitle.copyWith(fontSize: 20)),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 14),
+                      Text(AppLocalizations.of(context).about,
+                          style: AppTypography.sectionTitle
+                              .copyWith(fontSize: 20, height: 1.25)),
+                      const SizedBox(height: 7),
                       Text(
-                        'Build muscle, burn fat and reach your fitness goals with personalized plans and expert guidance.',
+                        AppLocalizations.of(context).demoCoachBio,
                         style: AppTypography.bodyText.copyWith(fontSize: 13.5, height: 1.38),
                       ),
-                      const SizedBox(height: 12),
-                      Text(AppLocalizations.of(context).plans, style: AppTypography.sectionTitle.copyWith(fontSize: 20)),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 18),
+                      Text(AppLocalizations.of(context).plans,
+                          style: AppTypography.sectionTitle
+                              .copyWith(fontSize: 20, height: 1.25)),
+                      // The badge rides above the right card, so the heading
+                      // keeps clear of it.
+                      const SizedBox(height: 16),
                       Row(
                         children: [
                           Expanded(
@@ -171,8 +199,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                               index: 1,
                               title: AppLocalizations.of(context).planThreeMonths,
                               price: 'EGP 1,299',
-                              footer: 'Best Value',
-                              badge: 'Best Value',
+                              badge: AppLocalizations.of(context).bestValue,
                             ),
                           ),
                         ],
@@ -199,7 +226,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
     );
   }
 
-  Widget _statTile({required IconData icon, required String value, required String label}) {
+  Widget _statTile({required IconData icon, required Object value}) {
     return Container(
       width: 94,
       height: 81,
@@ -217,13 +244,12 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 3),
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(value, style: AppTypography.stat),
+              child: value is Widget
+                  ? DefaultTextStyle.merge(
+                      style: AppTypography.stat, child: value)
+                  : Text('$value', style: AppTypography.stat),
             ),
           ),
-          if (label.isNotEmpty) ...[
-            const SizedBox(height: 2),
-            Text(label, style: AppTypography.caption),
-          ],
         ],
       ),
     );
@@ -233,7 +259,6 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
     required int index,
     required String title,
     required String price,
-    String? footer,
     String? badge,
   }) {
     final bool selected = _plan == index;
@@ -278,10 +303,6 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                     fit: BoxFit.scaleDown,
                     child: Text(price, style: AppTypography.title.copyWith(fontSize: 22)),
                   ),
-                  if (footer != null) ...[
-                    const SizedBox(height: 2),
-                    Text(footer, style: AppTypography.caption.copyWith(fontSize: 11.5)),
-                  ],
                 ],
               ),
             ),

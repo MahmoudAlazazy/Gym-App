@@ -515,7 +515,7 @@
   },
   "planMonthly": "Monthly",
   "planThreeMonths": "3 Months",
-  "demoSubscribePrice": "Subscribe - {price}/month",
+  "demoSubscribePrice": "Subscribe · {price}/month",
   "@demoSubscribePrice": {
     "placeholders": {
       "price": {
@@ -557,6 +557,31 @@
   "registerTab": "Create account",
   "signInTab": "Sign in",
   "slideOneTitleAccent": "COACH",
+  "demoCoach1Name": "Ahmed Khaled",
+  "demoCoach2Name": "Omar Hassan",
+  "demoCoach3Name": "Karim Adel",
+  "roleStrength": "Strength Coach",
+  "roleFatLoss": "Fat Loss Specialist",
+  "roleCalisthenics": "Calisthenics Coach",
+  "filterAll": "All",
+  "filterStrength": "Strength",
+  "filterFatLoss": "Fat Loss",
+  "filterCalisthenics": "Calisthenics",
+  "view": "View",
+  "subscribedBadge": "Subscribed",
+  "coachFallbackName": "Coach",
+  "statYearsUnit": "yrs",
+  "statClientsUnit": "clients",
+  "bestValue": "Best Value",
+  "demoCoachBio": "Build muscle, burn fat and reach your fitness goals with personalized plans and expert guidance.",
+  "pricePerMonth": "{price} / month",
+  "@pricePerMonth": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
   "onboardingTitleOne": "PICK YOUR",
   "onboardingBodyOne": "Real coaches, real plans,\nreal progress",
   "onboardingTitleTwo": "TRAIN WITH A PLAN",

@@ -2120,7 +2120,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoSubscribePrice.
   ///
   /// In en, this message translates to:
-  /// **'Subscribe - {price}/month'**
+  /// **'Subscribe · {price}/month'**
   String demoSubscribePrice(String price);
 
   /// No description provided for @bpBack.
@@ -2326,6 +2326,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'COACH'**
   String get slideOneTitleAccent;
+
+  /// No description provided for @demoCoach1Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Ahmed Khaled'**
+  String get demoCoach1Name;
+
+  /// No description provided for @demoCoach2Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Omar Hassan'**
+  String get demoCoach2Name;
+
+  /// No description provided for @demoCoach3Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Karim Adel'**
+  String get demoCoach3Name;
+
+  /// No description provided for @roleStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength Coach'**
+  String get roleStrength;
+
+  /// No description provided for @roleFatLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat Loss Specialist'**
+  String get roleFatLoss;
+
+  /// No description provided for @roleCalisthenics.
+  ///
+  /// In en, this message translates to:
+  /// **'Calisthenics Coach'**
+  String get roleCalisthenics;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @filterStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get filterStrength;
+
+  /// No description provided for @filterFatLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat Loss'**
+  String get filterFatLoss;
+
+  /// No description provided for @filterCalisthenics.
+  ///
+  /// In en, this message translates to:
+  /// **'Calisthenics'**
+  String get filterCalisthenics;
+
+  /// No description provided for @view.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get view;
+
+  /// No description provided for @subscribedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribed'**
+  String get subscribedBadge;
+
+  /// No description provided for @coachFallbackName.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach'**
+  String get coachFallbackName;
+
+  /// No description provided for @statYearsUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'yrs'**
+  String get statYearsUnit;
+
+  /// No description provided for @statClientsUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'clients'**
+  String get statClientsUnit;
+
+  /// No description provided for @bestValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Best Value'**
+  String get bestValue;
+
+  /// No description provided for @demoCoachBio.
+  ///
+  /// In en, this message translates to:
+  /// **'Build muscle, burn fat and reach your fitness goals with personalized plans and expert guidance.'**
+  String get demoCoachBio;
+
+  /// No description provided for @pricePerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} / month'**
+  String pricePerMonth(String price);
 
   /// No description provided for @onboardingTitleOne.
   ///

@@ -1069,7 +1069,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String demoSubscribePrice(String price) {
-    return 'اشترك - $price في الشهر';
+    return 'اشترك بـ $price في الشهر';
   }
 
   @override
@@ -1173,6 +1173,62 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get slideOneTitleAccent => 'كوتشك';
+
+  @override
+  String get demoCoach1Name => 'أحمد خالد';
+
+  @override
+  String get demoCoach2Name => 'عمر حسن';
+
+  @override
+  String get demoCoach3Name => 'كريم عادل';
+
+  @override
+  String get roleStrength => 'مدرب قوة';
+
+  @override
+  String get roleFatLoss => 'أخصائي خسارة دهون';
+
+  @override
+  String get roleCalisthenics => 'مدرب كاليسثينكس';
+
+  @override
+  String get filterAll => 'الكل';
+
+  @override
+  String get filterStrength => 'قوة';
+
+  @override
+  String get filterFatLoss => 'خسارة دهون';
+
+  @override
+  String get filterCalisthenics => 'كاليسثينكس';
+
+  @override
+  String get view => 'اعرض';
+
+  @override
+  String get subscribedBadge => 'مشترك';
+
+  @override
+  String get coachFallbackName => 'مدرب';
+
+  @override
+  String get statYearsUnit => 'سنة';
+
+  @override
+  String get statClientsUnit => 'عميل';
+
+  @override
+  String get bestValue => 'أفضل قيمة';
+
+  @override
+  String get demoCoachBio => 'بناء العضل وحرق الدهون والوصول لهدفك بخطة مخصصة ومتابعة من مدرب محترف.';
+
+  @override
+  String pricePerMonth(String price) {
+    return '$price / شهر';
+  }
 
   @override
   String get onboardingTitleOne => 'اختار';

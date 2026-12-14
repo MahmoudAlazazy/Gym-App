@@ -501,7 +501,7 @@
   },
   "planMonthly": "شهري",
   "planThreeMonths": "3 شهور",
-  "demoSubscribePrice": "اشترك - {price} في الشهر",
+  "demoSubscribePrice": "اشترك بـ {price} في الشهر",
   "@demoSubscribePrice": {
     "placeholders": {
       "price": {
@@ -543,6 +543,31 @@
   "registerTab": "حساب جديد",
   "signInTab": "تسجيل الدخول",
   "slideOneTitleAccent": "كوتشك",
+  "demoCoach1Name": "أحمد خالد",
+  "demoCoach2Name": "عمر حسن",
+  "demoCoach3Name": "كريم عادل",
+  "roleStrength": "مدرب قوة",
+  "roleFatLoss": "أخصائي خسارة دهون",
+  "roleCalisthenics": "مدرب كاليسثينكس",
+  "filterAll": "الكل",
+  "filterStrength": "قوة",
+  "filterFatLoss": "خسارة دهون",
+  "filterCalisthenics": "كاليسثينكس",
+  "view": "اعرض",
+  "subscribedBadge": "مشترك",
+  "coachFallbackName": "مدرب",
+  "statYearsUnit": "سنة",
+  "statClientsUnit": "عميل",
+  "bestValue": "أفضل قيمة",
+  "demoCoachBio": "بناء العضل وحرق الدهون والوصول لهدفك بخطة مخصصة ومتابعة من مدرب محترف.",
+  "pricePerMonth": "{price} / شهر",
+  "@pricePerMonth": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
   "onboardingTitleOne": "اختار",
   "onboardingBodyOne": "مدربين حقيقيين وخطط مخصوصة،\nوتقدّم تشوفه",
   "onboardingTitleTwo": "اتمرن بخطة",

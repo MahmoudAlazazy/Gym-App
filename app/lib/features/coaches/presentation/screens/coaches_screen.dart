@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/navigation/app_routes.dart';
+import 'coach_profile_screen.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/app_chip.dart';
@@ -43,41 +44,54 @@ class CoachCardData {
 /// Reference: "COACHES". Italic condensed title, search, filter chips,
 /// then cards with the photo bleeding to the card edge.
 class CoachesScreen extends StatefulWidget {
-  const CoachesScreen({super.key, this.coaches = demoCoaches, this.controller});
+  const CoachesScreen({super.key, this.coaches, this.controller});
 
-  final List<CoachCardData> coaches;
+  /// The list to show. Null means the demo directory, which is built from the
+  /// copy so the Arabic build reads Arabic.
+  final List<CoachCardData>? coaches;
 
   /// When the app is running against a backend this is the real directory; the
   /// goldens and the design review pass nothing and keep the demo list.
   final CoachesController? controller;
 
-  static const List<CoachCardData> demoCoaches = [
-    CoachCardData(
-      name: 'Ahmed Khaled',
-      role: 'Strength Coach',
-      rating: 4.9,
-      reviews: '(4.2k)',
-      priceMinor: 49900,
-      photoAsset: 'assets/images/coach1.jpg',
-    ),
-    CoachCardData(
-      name: 'Omar Hassan',
-      role: 'Fat Loss Specialist',
-      rating: 4.8,
-      reviews: '(3.1k)',
-      priceMinor: 49900,
-      photoAsset: 'assets/images/coach2.jpg',
-      subscribed: true,
-    ),
-    CoachCardData(
-      name: 'Karim Adel',
-      role: 'Calisthenics Coach',
-      rating: 4.7,
-      reviews: '(1.8k)',
-      priceMinor: 49900,
-      photoAsset: 'assets/images/coach3.jpg',
-    ),
-  ];
+  /// The demo directory the design review and the goldens use. Every card has
+  /// a real coach behind it, so a tap opens that coach and not a stranger.
+  static List<CoachCardData> demoCoaches(AppLocalizations l) {
+    CoachCardData card(
+      String id,
+      String name,
+      String role,
+      double rating,
+      String reviews,
+      String asset, {
+      bool subscribed = false,
+    }) =>
+        CoachCardData(
+          name: name,
+          role: role,
+          rating: rating,
+          reviews: reviews,
+          priceMinor: 49900,
+          photoAsset: asset,
+          subscribed: subscribed,
+          coach: Coach(
+            id: id,
+            headline: role,
+            displayName: name,
+            rating: rating,
+            reviewsCount: int.parse(reviews.replaceAll(RegExp(r'[^0-9]'), '')),
+          ),
+        );
+    return [
+      card('demo-coach-1', l.demoCoach1Name, l.roleStrength, 4.9, '(4.2k)',
+          'assets/images/coach1.jpg'),
+      card('demo-coach-2', l.demoCoach2Name, l.roleFatLoss, 4.8, '(3.1k)',
+          'assets/images/coach2.jpg',
+          subscribed: true),
+      card('demo-coach-3', l.demoCoach3Name, l.roleCalisthenics, 4.7,
+          '(1.8k)', 'assets/images/coach3.jpg'),
+    ];
+  }
 
   @override
   State<CoachesScreen> createState() => _CoachesScreenState();
@@ -85,7 +99,6 @@ class CoachesScreen extends StatefulWidget {
 
 class _CoachesScreenState extends State<CoachesScreen> {
   int _filter = 0;
-  static const List<String> _filters = ['All', 'Strength', 'Fat Loss', 'Calisthenics'];
 
   @override
   void initState() {
@@ -98,14 +111,16 @@ class _CoachesScreenState extends State<CoachesScreen> {
   /// What the list shows: the loaded directory when there is one, otherwise the
   /// list handed in. A coach with no name yet shows a placeholder rather than an
   /// invented one, and a coach with no artwork shows the empty frame.
-  List<CoachCardData> get _cards {
+  List<CoachCardData> _cards(AppLocalizations l) {
     final controller = widget.controller;
-    if (controller == null || controller.coaches.isEmpty) return widget.coaches;
-    return controller.coaches.map(_card).toList();
+    if (controller == null || controller.coaches.isEmpty) {
+      return widget.coaches ?? CoachesScreen.demoCoaches(l);
+    }
+    return controller.coaches.map((c) => _card(c, l)).toList();
   }
 
-  CoachCardData _card(Coach coach) => CoachCardData(
-        name: coach.displayName ?? 'Coach',
+  CoachCardData _card(Coach coach, AppLocalizations l) => CoachCardData(
+        name: coach.displayName ?? l.coachFallbackName,
         role: coach.specialty ?? coach.headline ?? '',
         rating: coach.rating,
         reviews: '(${coach.reviewsCount})',
@@ -119,6 +134,14 @@ class _CoachesScreenState extends State<CoachesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final filters = [
+      l.filterAll,
+      l.filterStrength,
+      l.filterFatLoss,
+      l.filterCalisthenics,
+    ];
+    final cards = _cards(l);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -132,7 +155,7 @@ class _CoachesScreenState extends State<CoachesScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(AppLocalizations.of(context).coachesTitle, style: AppTypography.screenTitle),
+                  Text(l.coachesTitle, style: AppTypography.screenTitle),
                   const Icon(Icons.search, size: 23, color: Colors.white),
                 ],
               ),
@@ -143,10 +166,10 @@ class _CoachesScreenState extends State<CoachesScreen> {
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: _filters.length,
+                itemCount: filters.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 7),
                 itemBuilder: (context, index) => AppChip(
-                  label: _filters[index],
+                  label: filters[index],
                   selected: _filter == index,
                   onTap: () => setState(() => _filter = index),
                 ),
@@ -156,20 +179,28 @@ class _CoachesScreenState extends State<CoachesScreen> {
             Expanded(
               child: ListView.separated(
                 padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
-                itemCount: _cards.length,
+                itemCount: cards.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 18),
-                itemBuilder: (context, index) => _CoachCard(
-                  coach: _cards[index],
-                  // A real coach opens his own page. The demo cards have no
-                  // coach behind them, so they say so instead of opening a
-                  // stranger's profile.
-                  onTap: _cards[index].coach == null
-                      ? null
-                      : () => Navigator.of(context).pushNamed(
-                            AppRoutes.coachProfile,
-                            arguments: _cards[index].coach,
-                          ),
-                ),
+                itemBuilder: (context, index) {
+                  final card = cards[index];
+                  final coach = card.coach;
+                  return _CoachCard(
+                    coach: card,
+                    // Every card opens the coach it names.
+                    onTap: coach == null
+                        ? null
+                        : () => Navigator.of(context).pushNamed(
+                              AppRoutes.coachProfile,
+                              arguments: CoachProfileArgs(
+                                coach: coach,
+                                name: card.name,
+                                photoAsset: card.photoAsset.isEmpty
+                                    ? null
+                                    : card.photoAsset,
+                              ),
+                            ),
+                  );
+                },
               ),
             ),
           ],
@@ -258,7 +289,8 @@ class _CoachCard extends StatelessWidget {
                               fit: BoxFit.scaleDown,
                               alignment: Alignment.centerLeft,
                               child: Text(
-                                '${Formatters.egp(coach.priceMinor)} / month',
+                                AppLocalizations.of(context)
+                                    .pricePerMonth(Formatters.egp(coach.priceMinor)),
                                 style: AppTypography.label.copyWith(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
@@ -276,7 +308,7 @@ class _CoachCard extends StatelessWidget {
                             ),
                             alignment: Alignment.center,
                             child: Text(
-                              'View',
+                              AppLocalizations.of(context).view,
                               style: AppTypography.label.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700),
                             ),
                           ),
@@ -305,7 +337,7 @@ class _CoachCard extends StatelessWidget {
                     const Icon(Icons.verified_rounded, size: 12, color: Colors.white),
                     const SizedBox(width: 4),
                     Text(
-                      'Subscribed',
+                      AppLocalizations.of(context).subscribedBadge,
                       style: AppTypography.label.copyWith(fontSize: 11, fontWeight: FontWeight.w600),
                     ),
                   ],
