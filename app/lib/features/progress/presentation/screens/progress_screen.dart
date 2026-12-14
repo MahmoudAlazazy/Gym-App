@@ -4,6 +4,7 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/demo_badge.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
+import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../domain/entities/progress_summary.dart';
 import '../progress_controller.dart';
@@ -107,7 +108,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(value,
+            ScriptText(value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.title.copyWith(fontSize: 19, height: 1.05)),
@@ -193,14 +194,14 @@ class _ProgressScreenState extends State<ProgressScreen> {
                       ScriptText(session.title,
                           style: AppTypography.title.copyWith(fontSize: 15)),
                       const SizedBox(height: 3),
-                      Text(
+                      ScriptText(
                         '${l.setsOnly(session.sets)} · ${_volume(session.volumeKg)}',
                         style: AppTypography.caption.copyWith(fontSize: 11.5),
                       ),
                     ],
                   ),
                 ),
-                Text(
+                ScriptText(
                   '${session.completedAt.day}/${session.completedAt.month}',
                   style: AppTypography.label.copyWith(fontSize: 12, color: AppColors.textMuted),
                 ),
@@ -221,8 +222,10 @@ class _ProgressScreenState extends State<ProgressScreen> {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.hairline),
         ),
-        child: Text(l.progressEmpty,
-            style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5)),
+        child: EmptyState(
+          icon: Icons.show_chart_rounded,
+          title: l.progressEmpty,
+        ),
       );
 
   Widget _error(AppLocalizations l, String message) => Container(
@@ -233,8 +236,12 @@ class _ProgressScreenState extends State<ProgressScreen> {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: const Color(0x55E6171F)),
         ),
-        child: Text(message,
-            style: AppTypography.subtitle.copyWith(fontSize: 12.5, color: AppColors.red)),
+        child: LoadErrorState(
+          title: l.loadErrorTitle,
+          message: message,
+          retryLabel: l.retry,
+          onRetry: widget.controller?.busy ?? true ? null : () => widget.controller!.load(),
+        ),
       );
 }
 

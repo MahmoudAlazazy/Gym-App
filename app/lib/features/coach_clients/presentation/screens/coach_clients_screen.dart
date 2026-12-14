@@ -3,6 +3,7 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
+import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../domain/entities/coach_client.dart';
 import '../coach_clients_controller.dart';
@@ -55,8 +56,8 @@ class _CoachClientsScreenState extends State<CoachClientsScreen> {
                   Text(AppLocalizations.of(context).myClients,
                       style: AppTypography.screenTitle.copyWith(fontSize: 26, height: 0.95)),
                   const Spacer(),
-                  Text(
-                    '${clients.length}',
+                  ScriptText(
+                  '${clients.length}',
                     style: AppTypography.title.copyWith(fontSize: 18, color: AppColors.textMuted),
                   ),
                 ],
@@ -118,7 +119,8 @@ class _CoachClientsScreenState extends State<CoachClientsScreen> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text('${client.sessionsThisWeek}',
+                ScriptText(
+                  '${client.sessionsThisWeek}',
                     style: AppTypography.title.copyWith(fontSize: 16, color: AppColors.red)),
                 Text(AppLocalizations.of(context).thisWeek,
                     style: AppTypography.caption.copyWith(fontSize: 10)),
@@ -149,8 +151,8 @@ class _CoachClientsScreenState extends State<CoachClientsScreen> {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.hairline),
       ),
-      child: Text(
-        'No clients yet. A client shows up here while his subscription is active, '
+      child: ScriptText(
+                  'No clients yet. A client shows up here while his subscription is active, '
         'so this fills in when someone subscribes to you.',
         style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5),
       ),

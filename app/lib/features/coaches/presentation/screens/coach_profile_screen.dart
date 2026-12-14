@@ -3,19 +3,31 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
+import '../../../../core/ui/widgets/user_avatar.dart';
+import '../../domain/entities/coach.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 
 /// Reference: "Ahmed Khaled" coach profile. Full bleed hero, name, rating,
 /// three stat tiles, About, two plan cards, red Subscribe button.
 class CoachProfileScreen extends StatefulWidget {
-  const CoachProfileScreen({super.key, this.name, this.photoUrl});
+  const CoachProfileScreen({super.key, this.coach, this.name, this.photoUrl});
 
-  /// The coach being shown. Null in a golden, which uses the reference content.
+  /// The coach that was tapped. Null in a golden, which uses the reference
+  /// content, and null if the route was opened without one.
+  final Coach? coach;
+
+  /// Kept for the golden, which names the reference coach.
   final String? name;
 
-  /// His own photo. Null falls back to the bundled hero artwork.
+  /// His own photo. Only the reference coach falls back to bundled artwork.
   final String? photoUrl;
+
+  String? get _photo => coach?.coverUrl ?? photoUrl;
+
+  String get _name => coach?.displayName ?? name ?? 'Ahmed Khaled';
+
+  String? get _headline => coach?.headline ?? coach?.specialty;
 
   @override
   State<CoachProfileScreen> createState() => _CoachProfileScreenState();
@@ -40,7 +52,13 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      if (widget.photoUrl == null)
+                      if (widget.coach != null && widget._photo == null)
+                        ColoredBox(
+                          color: AppColors.surfaceRaised,
+                          child: Center(
+                              child: UserAvatar(name: widget._name, size: 120)),
+                        )
+                      else if (widget._photo == null)
                         Image.asset(
                           'assets/images/hero_profile.jpg',
                           fit: BoxFit.cover,
@@ -48,7 +66,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                         )
                       else
                         Image.network(
-                          widget.photoUrl!,
+                          widget._photo!,
                           fit: BoxFit.cover,
                           alignment: Alignment.topCenter,
                           errorBuilder: (_, __, ___) => Image.asset(
@@ -91,31 +109,44 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ScriptText(widget.name ?? 'Ahmed Khaled', style: AppTypography.title.copyWith(fontSize: 30, letterSpacing: -0.6, height: 1.0)),
+                      ScriptText(widget._name, style: AppTypography.title.copyWith(fontSize: 30, letterSpacing: -0.6, height: 1.0)),
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          Text(AppLocalizations.of(context).demoCoachHeadline,
+                          Text(widget._headline ??
+                                  AppLocalizations.of(context).demoCoachHeadline,
                               style: AppTypography.subtitle
                                   .copyWith(fontSize: 13.5, color: Colors.white)),
                           const SizedBox(width: 7),
                           const Icon(Icons.star_rounded, size: 18, color: AppColors.gold),
                           const SizedBox(width: 4),
-                          Text('4.9', style: AppTypography.label.copyWith(fontSize: 13.5, fontWeight: FontWeight.w600)),
+                          ScriptText(
+                              (widget.coach?.rating ?? 4.9).toStringAsFixed(1),
+                              style: AppTypography.label.copyWith(
+                                  fontSize: 13.5, fontWeight: FontWeight.w600)),
                           const SizedBox(width: 4),
-                          Text(
-                              '(${AppLocalizations.of(context).demoClientsCount('4.2')})',
+                          ScriptText(
+                              '(${widget.coach?.reviewsCount ?? 42})',
                               style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
                         ],
                       ),
                       const SizedBox(height: 23),
                       Row(
                         children: [
-                          _statTile(icon: Icons.calendar_today_outlined, value: '5+', label: AppLocalizations.of(context).years),
+                          _statTile(
+                              icon: Icons.calendar_today_outlined,
+                              value: '${widget.coach?.yearsExperience ?? 5}+',
+                              label: AppLocalizations.of(context).years),
                           const SizedBox(width: 10),
-                          _statTile(icon: Icons.people_alt_outlined, value: '4.2k', label: AppLocalizations.of(context).clients),
+                          _statTile(
+                              icon: Icons.people_alt_outlined,
+                              value: '${widget.coach?.clientsCount ?? 4200}',
+                              label: AppLocalizations.of(context).clients),
                           const SizedBox(width: 10),
-                          _statTile(icon: Icons.fitness_center, value: '5 / Week', label: ''),
+                          _statTile(
+                              icon: Icons.fitness_center,
+                              value: widget.coach?.specialty ?? '5 / Week',
+                              label: ''),
                         ],
                       ),
                       const SizedBox(height: 12),

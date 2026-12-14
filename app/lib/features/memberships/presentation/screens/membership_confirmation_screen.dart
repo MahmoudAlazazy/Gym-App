@@ -186,7 +186,7 @@ class _MembershipConfirmationScreenState extends State<MembershipConfirmationScr
                             letterSpacing: 1.2,
                             color: AppColors.textMuted)),
                     const SizedBox(height: 4),
-                    Text(Formatters.egp(plan.priceMinor),
+                    ScriptText(Formatters.egp(plan.priceMinor),
                         style: AppTypography.title
                             .copyWith(fontSize: 26, color: AppColors.red)),
                   ],

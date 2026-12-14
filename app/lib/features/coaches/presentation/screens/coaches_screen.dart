@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+import '../../../../core/ui/navigation/app_routes.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/app_chip.dart';
@@ -20,6 +21,7 @@ class CoachCardData {
     required this.priceMinor,
     required this.photoAsset,
     this.photoUrl,
+    this.coach,
     this.subscribed = false,
   });
 
@@ -32,6 +34,9 @@ class CoachCardData {
 
   /// The coach's own photo, when the directory carries one.
   final String? photoUrl;
+
+  /// The coach himself, so a tap can open his page. Null in the demo list.
+  final Coach? coach;
   final bool subscribed;
 }
 
@@ -109,6 +114,7 @@ class _CoachesScreenState extends State<CoachesScreen> {
         // The directory is the only readable place for a browsing client: a
         // coach's profile row is not visible until he is subscribed to him.
         photoUrl: coach.coverUrl,
+        coach: coach,
       );
 
   @override
@@ -152,7 +158,18 @@ class _CoachesScreenState extends State<CoachesScreen> {
                 padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
                 itemCount: _cards.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 18),
-                itemBuilder: (context, index) => _CoachCard(coach: _cards[index]),
+                itemBuilder: (context, index) => _CoachCard(
+                  coach: _cards[index],
+                  // A real coach opens his own page. The demo cards have no
+                  // coach behind them, so they say so instead of opening a
+                  // stranger's profile.
+                  onTap: _cards[index].coach == null
+                      ? null
+                      : () => Navigator.of(context).pushNamed(
+                            AppRoutes.coachProfile,
+                            arguments: _cards[index].coach,
+                          ),
+                ),
               ),
             ),
           ],
@@ -163,9 +180,10 @@ class _CoachesScreenState extends State<CoachesScreen> {
 }
 
 class _CoachCard extends StatelessWidget {
-  const _CoachCard({required this.coach});
+  const _CoachCard({required this.coach, this.onTap});
 
   final CoachCardData coach;
+  final VoidCallback? onTap;
 
   /// The bundled artwork in the demo list, the coach's own photo from the
   /// directory when it has one, and his initial otherwise. A real coach never
@@ -192,7 +210,10 @@ class _CoachCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
       height: 168,
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -214,7 +235,7 @@ class _CoachCard extends StatelessWidget {
                     children: [
                       ScriptText(coach.name, style: AppTypography.title.copyWith(fontSize: 19, letterSpacing: -0.3)),
                       const SizedBox(height: 4),
-                      Text(coach.role, style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
+                      ScriptText(coach.role, style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
                       const SizedBox(height: 8),
                       Row(
                         children: [
@@ -292,6 +313,7 @@ class _CoachCard extends StatelessWidget {
               ),
             ),
         ],
+      ),
       ),
     );
   }

@@ -218,7 +218,7 @@ class _ChatScreenState extends State<ChatScreen> {
         // Contrast, measured rather than eyeballed: white on #E6171F is 4.66:1
         // and the incoming #DCDCDE on #232323 is 10.8:1, both at or above the
         // WCAG AA 4.5:1 for body text. The old grey on red was 1.70:1.
-        child: Text(message.body,
+        child: ScriptText(message.body,
             style: AppTypography.subtitle.copyWith(
               fontSize: 13,
               height: 1.4,

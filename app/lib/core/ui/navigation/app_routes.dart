@@ -13,6 +13,7 @@ import '../../../features/coach_clients/presentation/coach_clients_controller.da
 import '../../../features/coach_clients/presentation/screens/coach_clients_screen.dart';
 import '../../../features/coach_onboarding/presentation/coach_application_flow.dart';
 import '../../../features/coaches/presentation/coaches_controller.dart';
+import '../../../features/coaches/domain/entities/coach.dart';
 import '../../../features/coaches/presentation/screens/coach_profile_screen.dart';
 import '../../../features/coaches/presentation/screens/coaches_screen.dart';
 import '../../../features/form_check/presentation/form_check_send_controller.dart';
@@ -149,7 +150,12 @@ abstract final class AppRoutes {
         coaches: (_) => CoachesScreen(
               controller: CoachesController(ServiceLocator.loadCoaches),
             ),
-        coachProfile: (_) => const CoachProfileScreen(),
+        // The card passes the coach it was built from, so his page shows him
+        // and not the reference coach.
+        coachProfile: (context) {
+          final coach = ModalRoute.of(context)?.settings.arguments;
+          return CoachProfileScreen(coach: coach is Coach ? coach : null);
+        },
         becomeCoach: (_) => CoachApplicationFlow(
               submitApplication: ServiceLocator.submitCoachApplication,
               uploadDocument: ServiceLocator.uploadCoachDocument,
