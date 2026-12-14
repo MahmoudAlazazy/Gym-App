@@ -62,7 +62,7 @@ class CoachesScreen extends StatefulWidget {
       String name,
       String role,
       double rating,
-      String reviews,
+      int reviewsCount,
       String asset, {
       bool subscribed = false,
     }) =>
@@ -70,7 +70,7 @@ class CoachesScreen extends StatefulWidget {
           name: name,
           role: role,
           rating: rating,
-          reviews: reviews,
+          reviews: Formatters.compact(reviewsCount),
           priceMinor: 49900,
           photoAsset: asset,
           subscribed: subscribed,
@@ -79,17 +79,17 @@ class CoachesScreen extends StatefulWidget {
             headline: role,
             displayName: name,
             rating: rating,
-            reviewsCount: int.parse(reviews.replaceAll(RegExp(r'[^0-9]'), '')),
+            reviewsCount: reviewsCount,
           ),
         );
     return [
-      card('demo-coach-1', l.demoCoach1Name, l.roleStrength, 4.9, Formatters.compact(4200),
+      card('demo-coach-1', l.demoCoach1Name, l.roleStrength, 4.9, 4200,
           'assets/images/coach1.jpg'),
-      card('demo-coach-2', l.demoCoach2Name, l.roleFatLoss, 4.8, Formatters.compact(3100),
+      card('demo-coach-2', l.demoCoach2Name, l.roleFatLoss, 4.8, 3100,
           'assets/images/coach2.jpg',
           subscribed: true),
       card('demo-coach-3', l.demoCoach3Name, l.roleCalisthenics, 4.7,
-          Formatters.compact(1800), 'assets/images/coach3.jpg'),
+          1800, 'assets/images/coach3.jpg'),
     ];
   }
 
@@ -123,7 +123,7 @@ class _CoachesScreenState extends State<CoachesScreen> {
         name: coach.displayName ?? l.coachFallbackName,
         role: coach.specialty ?? coach.headline ?? '',
         rating: coach.rating,
-        reviews: '(${coach.reviewsCount})',
+        reviews: '(${Formatters.compact(coach.reviewsCount)})',
         priceMinor: coach.priceMinor ?? 0,
         photoAsset: '',
         // The directory is the only readable place for a browsing client: a

@@ -151,7 +151,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                                   fontSize: 13.5, fontWeight: FontWeight.w600)),
                           const SizedBox(width: 4),
                           ScriptText(
-                              '(${widget.coach?.reviewsCount ?? 42})',
+                              '(${Formatters.compact(widget.coach?.reviewsCount ?? 0)})',
                               style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
                         ],
                       ),
