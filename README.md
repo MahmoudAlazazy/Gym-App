@@ -158,3 +158,50 @@ Leaving `API_BASE_URL` unset is the API build. There is no flag that turns the A
 off; the Supabase data sources remain in the tree as the fallback for the screens
 that have not moved yet, and they are selected per repository, not by a global
 switch. Which screens are on which authority is listed in `backend/COVERAGE.md`.
+
+## Email delivery: what is off, why, and what turns it on
+
+Email confirmation is **off**. Registration works end to end without the code: an
+account is created already active, the API returns a session, and the app goes
+straight in. Nobody is stuck at signup.
+
+That is a decision, not an oversight. The OTP mail cannot be sent from the host
+the API runs on today, and two providers were tried and are closed:
+
+**SMTP is blocked at the host.** The API runs on Render's free tier, which blocks
+the SMTP ports. An app password for the mailbox exists in the vault and is
+useless there: it can only speak SMTP. This rules out every SMTP provider at
+once, including the Gmail app password.
+
+**Brevo: blocked on phone verification.** Brevo refuses to create an API key
+until the account's phone is verified, and its panel only offers an SMS or a
+voice call to that number. Neither arrived for an Egyptian number (+20 ...).
+Without an API key there is nothing to call. This is Brevo's rule, not a setting
+we can turn off.
+
+**Gmail API over HTTPS: blocked on the Google sign-in.** The mailbox the mail
+should come from, malazazy101@gmail.com, signs in to Google with Google itself
+(passkey / "sign in with Google"), so there is no password to store in the vault
+and no password sign-in to drive an OAuth client setup. No Google Cloud project
+exists for this work yet, so nothing was created there either.
+
+### What will turn confirmation on
+
+One of these, then a short, known sequence:
+
+1. **A domain.** With a domain the sender can be verified by DNS instead of a
+   phone, which is what both blocked routes actually wanted, and a transactional
+   provider can be used over HTTPS.
+2. **A provider that will verify an Egyptian number**, or an account whose phone
+   can receive the code.
+
+Then, in order: create the provider key, put the secrets in the vault, set the
+API's mail environment on Render, redeploy, send one real message to a mailbox
+someone can open and read it in, and only after that flip email confirmation on
+for registration. A 200 from the send call is not proof; a delivered message is.
+
+### The ceiling to keep in mind
+
+A free Gmail mailbox sends roughly 500 messages a day. That is fine for the
+current volume and is the ceiling until a domain exists, at which point the limit
+belongs to the provider rather than a personal mailbox.
