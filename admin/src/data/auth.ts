@@ -1,5 +1,5 @@
 import type { Role } from '../lib/database.types';
-import { api, storeToken, storedToken } from '../lib/api';
+import { api, clearSession, storeIdentity, storeToken, storedIdentity, storedToken } from '../lib/api';
 
 export interface Identity {
   userId: string;
@@ -14,23 +14,15 @@ interface LoginResponse {
   user: { id: string; email: string | null; role: Role; full_name: string | null };
 }
 
-const IDENTITY_KEY = 'fitclub.admin.identity';
-
-function storeIdentity(identity: Identity | null): void {
-  try {
-    if (identity === null) window.localStorage.removeItem(IDENTITY_KEY);
-    else window.localStorage.setItem(IDENTITY_KEY, JSON.stringify(identity));
-  } catch {
-    // Storage blocked: the session still works, it just does not survive a reload.
-  }
+interface MeResponse {
+  user: { id: string; email: string | null; role: Role; full_name: string | null; status: string };
 }
 
 /**
  * Signing in, through the API.
  *
  * The API is the only authority: it decides whether the password is right,
- * whether the account is suspended, and which role the console may open. A
- * suspended admin is refused here, before any screen loads.
+ * whether the account is suspended, and which role the console may open.
  */
 export async function signIn(email: string, password: string): Promise<void> {
   const session = await api.post<LoginResponse>('/api/v1/auth/login', { email: email.trim(), password });
@@ -44,26 +36,31 @@ export async function signIn(email: string, password: string): Promise<void> {
 }
 
 export async function signOut(): Promise<void> {
-  storeToken(null);
-  storeIdentity(null);
+  clearSession();
 }
 
 /**
  * Who the signed-in user is.
  *
- * The login response is what the console keeps: the API hands back the account
- * it authenticated, and there is nothing else to ask. Every later call carries
- * the token, so a suspension still lands on the first screen that reads data -
- * the API refuses the token itself, whatever this says.
+ * It asks the API rather than trusting what was stored: a token that was
+ * revoked, expired, or belongs to an account suspended since it was issued is
+ * refused here, and a refused token means there is no session, not an error to
+ * put on a screen.
  */
 export async function fetchIdentity(): Promise<Identity> {
   if (!storedToken()) throw new Error('Not signed in.');
-  try {
-    const raw = window.localStorage.getItem(IDENTITY_KEY);
-    const identity = raw ? (JSON.parse(raw) as Identity) : null;
-    if (!identity) throw new Error('No identity stored');
-    return identity;
-  } catch {
-    throw new Error('This session has no account details stored. Sign in again.');
-  }
+  const me = await api.get<MeResponse>('/api/v1/auth/me');
+  const identity: Identity = {
+    userId: me.user.id,
+    email: me.user.email,
+    fullName: me.user.full_name,
+    role: me.user.role,
+  };
+  storeIdentity(identity);
+  return identity;
+}
+
+/** The identity kept from the last successful sign-in, for an instant first paint. */
+export function cachedIdentity(): Identity | null {
+  return storedIdentity<Identity>();
 }

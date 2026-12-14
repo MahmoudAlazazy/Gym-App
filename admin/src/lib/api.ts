@@ -11,6 +11,35 @@
  */
 const BASE = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '');
 const TOKEN_KEY = 'fitclub.admin.token';
+const IDENTITY_KEY = 'fitclub.admin.identity';
+
+/** Fired when the API refuses the token, so the shell can send him to sign in. */
+export const UNAUTHORIZED_EVENT = 'fitclub:unauthorized';
+
+/** The account the console last signed in with, kept next to the token. */
+export function storedIdentity<T>(): T | null {
+  try {
+    const raw = window.localStorage.getItem(IDENTITY_KEY);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function storeIdentity(identity: unknown | null): void {
+  try {
+    if (identity === null) window.localStorage.removeItem(IDENTITY_KEY);
+    else window.localStorage.setItem(IDENTITY_KEY, JSON.stringify(identity));
+  } catch {
+    // Storage blocked: the session works for this tab only.
+  }
+}
+
+/** Forget everything about the session. Used on sign-out and on a refused token. */
+export function clearSession(): void {
+  storeToken(null);
+  storeIdentity(null);
+}
 
 /** True when the console knows where the API is. */
 export const hasApiConfig = BASE.length > 0;
@@ -68,7 +97,12 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   const body = text.length > 0 ? (JSON.parse(text) as Envelope<T> & { error?: { code: string; message: string } }) : null;
 
   if (!response.ok) {
-    if (response.status === 401) storeToken(null);
+    if (response.status === 401) {
+      // An expired or revoked token is not an error to show an admin: it means
+      // there is no session, so the shell sends him to sign in.
+      clearSession();
+      window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+    }
     const error = body?.error;
     throw new ApiError(response.status, error?.code ?? 'request_failed', error?.message ?? `The API answered ${response.status}.`);
   }
