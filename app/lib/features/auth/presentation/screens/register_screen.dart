@@ -136,43 +136,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
       showArrow: false,
       footer: Column(
         children: [
-          Row(
-            children: [
-              const Expanded(child: Divider(color: AppColors.hairline)),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(t.orContinueWith,
-                    style: AppTypography.subtitle.copyWith(fontSize: 12)),
-              ),
-              const Expanded(child: Divider(color: AppColors.hairline)),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: _SocialButton(
-                  label: t.google,
-                  child: Image.asset('assets/images/google_g.png', width: 18, height: 18),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _SocialButton(
-                  label: t.apple,
-                  child: const Icon(Icons.apple, size: 20, color: Colors.white),
-                ),
-              ),
-            ],
-          ),
           if (_problem != null) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: 4),
             Text(_problem!,
                 textAlign: TextAlign.center,
                 style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.red)),
           ],
           if (_notice != null) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: 4),
             Text(_notice!,
                 textAlign: TextAlign.center,
                 style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.gold)),
@@ -205,33 +176,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
             controller: _confirm,
             trailing: _eye(),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SocialButton extends StatelessWidget {
-  const _SocialButton({required this.label, required this.child});
-
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 50,
-      decoration: BoxDecoration(
-        color: AppColors.surfaceDeep,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.hairline),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          child,
-          const SizedBox(width: 9),
-          Text(label, style: AppTypography.label.copyWith(fontSize: 14)),
         ],
       ),
     );

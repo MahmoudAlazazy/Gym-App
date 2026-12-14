@@ -1061,4 +1061,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get eqEzBarbell => 'بار متعرج';
+
+  @override
+  String get accountTypeTrain => 'عايز\nأتمرن';
+
+  @override
+  String get accountTypeCoach => 'أنا\nمدرب';
 }

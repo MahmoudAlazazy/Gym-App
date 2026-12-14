@@ -2110,6 +2110,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'EZ barbell'**
   String get eqEzBarbell;
+
+  /// No description provided for @accountTypeTrain.
+  ///
+  /// In en, this message translates to:
+  /// **'I want to\ntrain'**
+  String get accountTypeTrain;
+
+  /// No description provided for @accountTypeCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'I am a\ncoach'**
+  String get accountTypeCoach;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

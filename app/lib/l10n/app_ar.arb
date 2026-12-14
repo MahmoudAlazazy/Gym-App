@@ -506,5 +506,7 @@
   "eqKettlebell": "كيتل بل",
   "eqSmithMachine": "جهاز سميث",
   "eqStabilityBall": "كورة توازن",
-  "eqEzBarbell": "بار متعرج"
+  "eqEzBarbell": "بار متعرج",
+  "accountTypeTrain": "عايز\nأتمرن",
+  "accountTypeCoach": "أنا\nمدرب"
 }

@@ -506,5 +506,7 @@
   "eqKettlebell": "Kettlebell",
   "eqSmithMachine": "Smith machine",
   "eqStabilityBall": "Stability ball",
-  "eqEzBarbell": "EZ barbell"
+  "eqEzBarbell": "EZ barbell",
+  "accountTypeTrain": "I want to\ntrain",
+  "accountTypeCoach": "I am a\ncoach"
 }

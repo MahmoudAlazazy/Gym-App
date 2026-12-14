@@ -89,35 +89,6 @@ class _ChooseAccountTypeScreenState extends State<ChooseAccountTypeScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  const Expanded(child: Divider(color: AppColors.hairlineStrong, height: 1, thickness: 1)),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 11),
-                    child: Text(AppLocalizations.of(context).orWord, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
-                  ),
-                  const Expanded(child: Divider(color: AppColors.hairlineStrong, height: 1, thickness: 1)),
-                ],
-              ),
-              const SizedBox(height: 16),
-              GhostButton(
-                label: AppLocalizations.of(context).continueWithApple,
-                height: 52,
-                leading: const Icon(Icons.apple, color: Colors.white, size: 21),
-              ),
-              const SizedBox(height: 11),
-              GhostButton(
-                label: AppLocalizations.of(context).continueWithGoogle,
-                height: 52,
-                leading: Image.asset(
-                  'assets/images/google_g.png',
-                  width: 19,
-                  height: 19,
-                  filterQuality: FilterQuality.high,
-                ),
-                onPressed: () {},
-              ),
             ],
           ),
         ),
@@ -148,7 +119,6 @@ class _ChooseAccountTypeScreenState extends State<ChooseAccountTypeScreen> {
         ),
         child: Stack(
           children: [
-            if (selected) const Positioned(top: 12, right: 12, child: _CheckDot(size: 23)),
             Positioned(
               top: 56,
               left: 0,
@@ -166,7 +136,9 @@ class _ChooseAccountTypeScreenState extends State<ChooseAccountTypeScreen> {
               left: 0,
               right: 0,
               child: Text(
-                trainer ? 'I want to\ntrain' : 'I am a\ncoach',
+                trainer
+                    ? AppLocalizations.of(context).accountTypeTrain
+                    : AppLocalizations.of(context).accountTypeCoach,
                 textAlign: TextAlign.center,
                 style: AppTypography.title.copyWith(fontSize: 17, height: 1.25),
               ),
