@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gym_app/core/error/app_exception.dart';
 import 'package:gym_app/core/session/session_gate.dart';
 import 'package:gym_app/features/auth/domain/entities/app_user.dart';
 import 'package:gym_app/features/auth/domain/repositories/auth_repository.dart';
@@ -37,6 +38,23 @@ class _Auth implements AuthRepository {
 
   @override
   Future<void> signOut() async {}
+
+  @override
+  Future<AppUser> verifyEmail({required String email, required String code}) async =>
+      await currentUser() ?? (throw const AppException('nothing signed in', code: 'auth'));
+
+  @override
+  Future<void> resendVerification({required String email}) async {}
+
+  @override
+  Future<void> forgotPassword({required String email}) async {}
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {}
 }
 
 class _Applications implements CoachApplicationRepository {

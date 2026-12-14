@@ -6,6 +6,7 @@ import 'package:gym_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:gym_app/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:gym_app/features/auth/presentation/auth_controller.dart';
 import 'package:gym_app/features/auth/presentation/screens/register_screen.dart';
+import 'package:gym_app/features/auth/presentation/screens/verify_email_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 /// The journeys, walked as a person walks them: fill the form, press the button,
@@ -43,6 +44,23 @@ class _Auth implements AuthRepository {
 
   @override
   Future<void> signOut() async {}
+
+  @override
+  Future<AppUser> verifyEmail({required String email, required String code}) async =>
+      await currentUser() ?? (throw const AppException('nothing signed in', code: 'auth'));
+
+  @override
+  Future<void> resendVerification({required String email}) async {}
+
+  @override
+  Future<void> forgotPassword({required String email}) async {}
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {}
 }
 
 Widget _app(Widget home, {required String nextRoute, required Widget next}) {
@@ -125,7 +143,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(arrived, isFalse);
-    expect(find.textContaining('confirm the address'), findsOneWidget);
+    // The account does not exist yet: the next screen asks for the code the
+    // server emailed, which is where a sign-up that needs confirmation ends.
+    expect(find.byType(VerifyEmailScreen), findsOneWidget);
   });
 
   testWidgets('mismatched passwords never reach the server', (tester) async {
