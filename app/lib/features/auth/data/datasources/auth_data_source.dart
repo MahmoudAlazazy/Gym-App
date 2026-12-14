@@ -27,5 +27,15 @@ abstract class AuthDataSource {
   /// Sends a fresh code when the first one expired or never arrived.
   Future<void> resendVerification({required String email});
 
+  /// Emails a password reset code and link.
+  Future<void> forgotPassword({required String email});
+
+  /// Sets a new password with the emailed code.
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  });
+
   Future<void> signOut();
 }

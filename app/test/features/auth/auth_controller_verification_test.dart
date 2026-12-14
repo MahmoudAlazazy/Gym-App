@@ -14,6 +14,8 @@ class _FakeAuthRepository implements AuthRepository {
 
   final String expectedCode;
   final List<String> resentTo = <String>[];
+  final List<String> resetRequestedFor = <String>[];
+  final List<String> newPasswords = <String>[];
   bool signupNeedsConfirmation = true;
 
   @override
@@ -45,6 +47,23 @@ class _FakeAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> forgotPassword({required String email}) async {
+    resetRequestedFor.add(email);
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    if (code != expectedCode) {
+      throw const AppException('That reset code is not correct.', code: 'bad_code');
+    }
+    newPasswords.add(newPassword);
+  }
+
+  @override
   Future<void> signOut() async {}
 }
 
@@ -54,6 +73,8 @@ AuthController _controllerFor(_FakeAuthRepository repo) => AuthController(
       signOut: SignOut(repo),
       verifyEmail: VerifyEmail(repo),
       resendVerification: ResendVerification(repo),
+      forgotPassword: ForgotPassword(repo),
+      resetPassword: ResetPassword(repo),
     );
 
 void main() {
@@ -112,5 +133,41 @@ void main() {
     expect(await controller.verifyEmail('123456'), isFalse);
     expect(await controller.resendVerification(), isFalse);
     expect(repo.resentTo, isEmpty);
+  });
+
+  test('a reset asks for the code and then signs the person in with the new password', () async {
+    final repo = _FakeAuthRepository();
+    final controller = _controllerFor(repo);
+
+    expect(await controller.requestPasswordReset(' a@b.co '), isTrue);
+    expect(repo.resetRequestedFor, ['a@b.co']);
+
+    final ok = await controller.resetPassword('123456', 'new-secret');
+
+    expect(ok, isTrue, reason: 'a successful reset ends in a session, not at a login screen');
+    expect(repo.newPasswords, ['new-secret']);
+    expect(controller.user?.id, 'u1');
+    expect(controller.failure, isNull);
+  });
+
+  test('a wrong reset code says so and leaves nobody signed in', () async {
+    final repo = _FakeAuthRepository();
+    final controller = _controllerFor(repo);
+    await controller.requestPasswordReset('a@b.co');
+
+    final ok = await controller.resetPassword('000000', 'new-secret');
+
+    expect(ok, isFalse);
+    expect(controller.user, isNull);
+    expect(controller.failure, isA<AppException>());
+    expect(repo.newPasswords, isEmpty);
+  });
+
+  test('resetting without asking for a code first does nothing', () async {
+    final repo = _FakeAuthRepository();
+    final controller = _controllerFor(repo);
+
+    expect(await controller.resetPassword('123456', 'new-secret'), isFalse);
+    expect(repo.newPasswords, isEmpty);
   });
 }

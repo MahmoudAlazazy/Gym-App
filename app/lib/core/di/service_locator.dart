@@ -275,6 +275,16 @@ abstract final class ServiceLocator {
     return repo == null ? null : ResendVerification(repo);
   }
 
+  static ForgotPassword? get forgotPassword {
+    final repo = _authRepository;
+    return repo == null ? null : ForgotPassword(repo);
+  }
+
+  static ResetPassword? get resetPassword {
+    final repo = _authRepository;
+    return repo == null ? null : ResetPassword(repo);
+  }
+
   static LoadGoalProfile? get loadGoalProfile {
     final repo = _goalProfileRepository;
     return repo == null ? null : LoadGoalProfile(repo);

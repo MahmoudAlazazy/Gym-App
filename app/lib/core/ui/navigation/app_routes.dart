@@ -163,6 +163,8 @@ abstract final class AppRoutes {
         signOut: ServiceLocator.signOut,
         verifyEmail: ServiceLocator.verifyEmail,
         resendVerification: ServiceLocator.resendVerification,
+        forgotPassword: ServiceLocator.forgotPassword,
+        resetPassword: ServiceLocator.resetPassword,
       );
 
   static Map<String, WidgetBuilder> get map => {

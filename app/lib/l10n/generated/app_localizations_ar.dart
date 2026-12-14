@@ -1851,4 +1851,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get codeRejected => 'الكود غلط أو انتهت صلاحيته.';
+
+  @override
+  String get forgotPassword => 'نسيت كلمة السر؟';
+
+  @override
+  String get forgotTitle => 'استعادة كلمة السر';
+
+  @override
+  String get forgotBody => 'اكتب البريد المسجل عندنا وهنبعتلك كود من ٦ أرقام.';
+
+  @override
+  String get sendCode => 'ابعت الكود';
+
+  @override
+  String get resetTitle => 'اختر كلمة سر جديدة';
+
+  @override
+  String get newPasswordWord => 'كلمة السر الجديدة';
+
+  @override
+  String get resetAction => 'احفظها وادخل';
 }

@@ -874,5 +874,12 @@
   "verifyAction": "Verify",
   "resendCode": "Send a new code",
   "codeSent": "A new code is on its way.",
-  "codeRejected": "That code is wrong or has expired."
+  "codeRejected": "That code is wrong or has expired.",
+  "forgotPassword": "Forgot your password?",
+  "forgotTitle": "Reset your password",
+  "forgotBody": "Enter the email on your account and we will send a six-digit code.",
+  "sendCode": "Send the code",
+  "resetTitle": "Choose a new password",
+  "newPasswordWord": "New password",
+  "resetAction": "Save and sign in"
 }

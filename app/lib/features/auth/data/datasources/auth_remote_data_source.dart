@@ -90,6 +90,20 @@ class AuthRemoteDataSource implements AuthDataSource {
       _client.auth.resend(type: OtpType.signup, email: email.trim());
 
   @override
+  Future<void> forgotPassword({required String email}) =>
+      _client.auth.resetPasswordForEmail(email.trim());
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    await _client.auth.verifyOTP(type: OtpType.recovery, email: email.trim(), token: code.trim());
+    await _client.auth.updateUser(UserAttributes(password: newPassword));
+  }
+
+  @override
   Future<void> signOut() => _client.auth.signOut();
 
   Future<AppUser?> _profileOf(String id) async {

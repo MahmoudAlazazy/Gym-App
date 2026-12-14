@@ -6,6 +6,7 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../onboarding/presentation/widgets/questionnaire_scaffold.dart';
 import '../auth_controller.dart';
+import 'reset_password_screen.dart';
 
 /// The way back in.
 ///
@@ -105,6 +106,21 @@ class _SignInScreenState extends State<SignInScreen> {
                     style: AppTypography.label.copyWith(fontSize: 12.5, color: AppColors.red)),
               ),
             ],
+          ),
+          TextButton(
+            onPressed: _busy
+                ? null
+                : () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ResetPasswordScreen(
+                          controller: widget.controller,
+                          initialEmail: _email.text.trim(),
+                          onSignedIn: widget.onSignedIn,
+                        ),
+                      ),
+                    ),
+            child: Text(t.forgotPassword,
+                style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.textSecondary)),
           ),
         ],
       ),

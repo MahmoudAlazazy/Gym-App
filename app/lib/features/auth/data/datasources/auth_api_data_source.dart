@@ -115,6 +115,32 @@ class AuthApiDataSource implements AuthDataSource {
   }
 
   @override
+  @override
+  Future<void> forgotPassword({required String email}) async {
+    await _api.post(
+      '/api/v1/auth/forgot-password',
+      body: {'email': email.trim()},
+      authenticated: false,
+    );
+  }
+
+  /// The reset endpoint answers without a session, so the caller signs in with
+  /// the new password straight after - which is what makes the flow end signed
+  /// in rather than at a login screen with no explanation.
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    await _api.post(
+      '/api/v1/auth/reset-password',
+      body: {'email': email.trim(), 'code': code.trim(), 'password': newPassword},
+      authenticated: false,
+    );
+  }
+
+  @override
   Future<void> signOut() async {
     final refresh = await _tokens.readRefreshToken();
     try {

@@ -12,12 +12,16 @@ class AuthController extends Controller {
     SignOut? signOut,
     VerifyEmail? verifyEmail,
     ResendVerification? resendVerification,
+    ForgotPassword? forgotPassword,
+    ResetPassword? resetPassword,
   })  : _loadCurrentUser = loadCurrentUser,
         _signIn = signIn,
         _signUp = signUp,
         _signOut = signOut,
         _verifyEmail = verifyEmail,
-        _resendVerification = resendVerification;
+        _resendVerification = resendVerification,
+        _forgotPassword = forgotPassword,
+        _resetPassword = resetPassword;
 
   final LoadCurrentUser? _loadCurrentUser;
   final SignIn? _signIn;
@@ -25,6 +29,8 @@ class AuthController extends Controller {
   final SignOut? _signOut;
   final VerifyEmail? _verifyEmail;
   final ResendVerification? _resendVerification;
+  final ForgotPassword? _forgotPassword;
+  final ResetPassword? _resetPassword;
 
   AppUser? _user;
   bool _needsConfirmation = false;
@@ -103,6 +109,35 @@ class AuthController extends Controller {
     final email = _pendingEmail;
     if (useCase == null || email == null) return false;
     return run(() => useCase(email: email));
+  }
+
+  /// Asks for a reset code. The address is remembered so the next step knows
+  /// who it is resetting.
+  Future<bool> requestPasswordReset(String email) async {
+    final useCase = _forgotPassword;
+    if (useCase == null) return false;
+    final trimmed = email.trim();
+    final ok = await run(() async {
+      await useCase(email: trimmed);
+      _pendingEmail = trimmed;
+    });
+    return ok;
+  }
+
+  /// Sets the new password and then signs in with it, so a successful reset ends
+  /// in a session instead of back at the login screen wondering what happened.
+  Future<bool> resetPassword(String code, String newPassword) async {
+    final reset = _resetPassword;
+    final signInUseCase = _signIn;
+    final email = _pendingEmail;
+    if (reset == null || signInUseCase == null || email == null) return false;
+    final ok = await run(() async {
+      await reset(email: email, code: code, newPassword: newPassword);
+      _user = await signInUseCase(email: email, password: newPassword);
+      _needsConfirmation = false;
+      _pendingEmail = null;
+    });
+    return ok && _user != null;
   }
 
   Future<void> signOut() async {
