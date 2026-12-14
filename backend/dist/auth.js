@@ -33,7 +33,17 @@ function signAccessToken(user) {
     return jsonwebtoken_1.default.sign({ sub: user.id, role: user.role, email: user.email, typ: 'access', tv: user.token_version ?? 0 }, env_1.env.jwtSecret, { expiresIn: env_1.env.accessTokenTtl, algorithm: 'HS256' });
 }
 async function issueTokens(user, userAgent) {
-    const access = signAccessToken(user);
+    // A token carries the version it was issued at, and every request compares it
+    // with the account's current one. Callers hand over the account, not its
+    // version, so read it here: a token signed with the wrong version is refused
+    // by the very next request, which is what a dead session looks like from the
+    // console. Signing out and resetting a password both bump the version.
+    let version = user.token_version;
+    if (version === undefined) {
+        const row = await (0, db_1.one)(`select coalesce(token_version, 0) as token_version from api.users where id = $1`, [user.id]);
+        version = Number(row?.token_version ?? 0);
+    }
+    const access = signAccessToken({ ...user, token_version: version });
     const refresh = (0, util_1.randomToken)(32);
     const expires = (0, util_1.addDays)(env_1.env.refreshTokenTtlDays);
     await (0, db_1.q)(`insert into api.refresh_tokens (user_id, token_hash, expires_at, user_agent) values ($1,$2,$3,$4)`, [user.id, (0, util_1.sha256)(refresh), expires.toISOString(), userAgent?.slice(0, 300) ?? null]);
