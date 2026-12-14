@@ -231,9 +231,10 @@ class _SuccessPainter extends CustomPainter {
       canvas.save();
       canvas.translate(centre.dx, centre.dy);
       canvas.rotate(angle + math.pi / 2 + 0.35);
-      final colour = s[5] == 1
-          ? AppColors.red.withOpacity(s[4].clamp(0.0, 1.0))
-          : const Color(0xFF8A8A8C).withOpacity(s[4].clamp(0.0, 1.0));
+      // Every shard is red. The reference's ring has no grey in it, and the
+      // shorter rays keep their own opacity so the ring still reads as depth
+      // rather than a flat disc.
+      final colour = AppColors.red.withOpacity(s[4].clamp(0.0, 1.0));
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromCenter(center: Offset.zero, width: wid, height: len),

@@ -39,7 +39,23 @@ class CoachField extends StatelessWidget {
     final radius = BorderRadius.circular(12);
     return GestureDetector(
       onTap: onTap,
-      child: Container(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // The label sits above the box, the way his reference lays it out, so
+          // a filled field still says what it is and a required one keeps its
+          // asterisk in view.
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 2, bottom: 6),
+            child: Text.rich(
+              _labelSpan(context),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.caption.copyWith(
+                  fontSize: 12.5, color: AppColors.textSecondary),
+            ),
+          ),
+          Container(
         constraints: const BoxConstraints(minHeight: 48),
         padding: const EdgeInsets.fromLTRB(14, 6, 12, 6),
         decoration: BoxDecoration(
@@ -53,14 +69,14 @@ class CoachField extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: controller == null
-                  ? _label(context)
+                  ? _inside(context)
                   : ValueListenableBuilder<TextEditingValue>(
                       valueListenable: controller!,
                       builder: (context, value, _) => Stack(
                         alignment: AlignmentDirectional.centerStart,
                         children: [
                           if (value.text.isEmpty)
-                            IgnorePointer(child: _label(context)),
+                            IgnorePointer(child: _inside(context)),
                           TextField(
                             controller: controller,
                             keyboardType: keyboard,
@@ -87,12 +103,16 @@ class CoachField extends StatelessWidget {
             ],
           ],
         ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _label(BuildContext context) => Text.rich(
-        _labelSpan(context),
+  /// What sits inside the box before anything is typed: his hint when there is
+  /// one, and otherwise nothing, because the label now lives above.
+  Widget _inside(BuildContext context) => Text(
+        hint ?? '',
         maxLines: lines,
         style: AppTypography.bodyText.copyWith(
             fontSize: 13.5, color: AppColors.textSubtle),
@@ -132,7 +152,23 @@ class CoachPickerField extends StatelessWidget {
     final filled = value != null && value!.isNotEmpty;
     return GestureDetector(
       onTap: onTap,
-      child: Container(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 2, bottom: 6),
+            child: Text.rich(
+              TextSpan(text: label, children: [
+                if (required)
+                  const TextSpan(text: ' *', style: TextStyle(color: AppColors.red)),
+              ]),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.caption.copyWith(
+                  fontSize: 12.5, color: AppColors.textSecondary),
+            ),
+          ),
+          Container(
         height: 48,
         padding: const EdgeInsets.fromLTRB(14, 0, 12, 0),
         decoration: BoxDecoration(
@@ -145,15 +181,10 @@ class CoachPickerField extends StatelessWidget {
             Icon(icon, size: 18, color: AppColors.textMuted),
             const SizedBox(width: 12),
             Expanded(
-              child: Text.rich(
-                TextSpan(
-                  text: filled ? value : label,
-                  children: [
-                    if (!filled && required)
-                      const TextSpan(
-                          text: ' *', style: TextStyle(color: AppColors.red)),
-                  ],
-                ),
+              child: Text(
+                filled ? value! : '',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: AppTypography.bodyText.copyWith(
                   fontSize: 13.5,
                   color: filled ? AppColors.textPrimary : AppColors.textSubtle,
@@ -163,6 +194,8 @@ class CoachPickerField extends StatelessWidget {
             Icon(trailingIcon, size: 18, color: AppColors.textMuted),
           ],
         ),
+          ),
+        ],
       ),
     );
   }
