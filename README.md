@@ -200,6 +200,34 @@ API's mail environment on Render, redeploy, send one real message to a mailbox
 someone can open and read it in, and only after that flip email confirmation on
 for registration. A 200 from the send call is not proof; a delivered message is.
 
+
+### The plan for when the domain exists
+
+Cloudflare is issuing the domain. With it, the provider is **Resend**, not Brevo:
+Resend issues an API key with no phone verification, which is exactly the step
+that stopped Brevo and the Gmail route.
+
+What the domain needs, in DNS:
+
+| Record | Name | Purpose |
+| --- | --- | --- |
+| TXT | `send.<domain>` (or the subdomain Resend shows) | **SPF**: authorises Resend to send for the domain |
+| TXT | `resend._domainkey.<domain>` | **DKIM**: the public key Resend signs with, copied exactly as Resend shows it |
+
+Resend shows both records with their exact names and values in its Domains page
+once the domain is added; copy them from there rather than from memory, and wait
+for both to read verified.
+
+Then the sequence, which should be about ten minutes:
+
+1. Create the Resend API key, put it in the vault, and set the API's mail
+   environment on Render (`RESEND_API_KEY`, and the from-address on the new
+   domain), then redeploy.
+2. Send one real message to a mailbox someone can open and read, and confirm it
+   arrived rather than trusting a 200.
+3. Re-enable confirmation with the one switch that controls it, and register one
+   account end to end with the code.
+
 ### The ceiling to keep in mind
 
 A free Gmail mailbox sends roughly 500 messages a day. That is fine for the
