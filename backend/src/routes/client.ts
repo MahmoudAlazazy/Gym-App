@@ -367,6 +367,53 @@ route({
   },
 });
 
+route({
+  method: 'post',
+  path: '/api/client/targets',
+  tag: 'Client',
+  summary: 'Suggest nutrition targets for my coach to approve',
+  description: 'The numbers are stored unapproved: they are a suggestion, and only a coach approval makes them the target.',
+  auth: 'client',
+  body: z.object({
+    energy_kcal: z.coerce.number().min(500).max(8000),
+    protein_g: z.coerce.number().min(0).max(500),
+    carb_g: z.coerce.number().min(0).max(1000),
+    fat_g: z.coerce.number().min(0).max(400),
+    fibre_g: z.coerce.number().min(0).max(200).optional(),
+    inputs: z
+      .object({
+        weight_kg: z.coerce.number().min(20).max(400).optional(),
+        goal: z.string().trim().max(40).optional(),
+        days_per_week: z.coerce.number().int().min(0).max(7).optional(),
+        height_cm: z.coerce.number().min(80).max(260).optional(),
+        age: z.coerce.number().int().min(10).max(100).optional(),
+        used_fallback_weight: z.boolean().optional(),
+      })
+      .optional(),
+  }),
+  handler: async ({ body, user }: Ctx) => {
+    const coachId = await myCoachId(user!.id);
+    if (!coachId) throw badRequest('You have no coach yet, so there is nobody to approve a target.');
+    const row = await one<any>(
+      `insert into api.nutrition_targets
+         (client_id, coach_id, effective_from, energy_kcal, protein_g, carb_g, fat_g, fibre_g, source, inputs)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,'suggested',$9) returning *`,
+      [
+        user!.id,
+        coachId,
+        today(),
+        body.energy_kcal,
+        body.protein_g,
+        body.carb_g,
+        body.fat_g,
+        body.fibre_g ?? null,
+        body.inputs ? JSON.stringify(body.inputs) : null,
+      ],
+    );
+    return { target: row, message: 'Suggestion sent. It becomes your target when your coach approves it.' };
+  },
+});
+
 /* ------------------------------ programme + workouts ------------------------------ */
 
 route({
@@ -585,7 +632,40 @@ route({
       `select weight_kg, created_at from api.goal_profiles where client_id = $1 order by created_at desc limit 10`,
       [user!.id],
     );
-    return { workouts, sets, meals, weight_history: weight };
+    // The screen draws one row per session and a bar for each of the last seven
+    // days, so the API answers with those two shapes instead of leaving the app
+    // to guess them from a total.
+    const sessions = await q<any>(
+      `select coalesce(w.title, 'Workout') as title,
+              date_trunc('day', l.completed_at)::date as day,
+              count(*)::int as sets,
+              coalesce(sum(coalesce(l.weight_kg,0) * coalesce(l.reps,0)),0)::float as volume_kg
+         from api.workout_logs l
+         left join api.workout_assignments a on a.id = l.assignment_id
+         left join api.workouts w on w.id = a.workout_id
+        where l.client_id = $1 and l.completed_at >= now() - interval '120 days'
+        group by 1, 2
+        order by 2 desc, 1
+        limit 20`,
+      [user!.id],
+    );
+    const weekRows = await q<any>(
+      `select date_trunc('day', completed_at)::date as day, count(*)::int as sets
+         from api.workout_logs
+        where client_id = $1 and completed_at >= date_trunc('day', now()) - interval '6 days'
+        group by 1`,
+      [user!.id],
+    );
+    const byDay = new Map<string, number>();
+    for (const row of weekRows) byDay.set(String(row.day).slice(0, 10), Number(row.sets));
+    const week_sets: number[] = [];
+    for (let i = 6; i >= 0; i--) {
+      const day = new Date();
+      day.setHours(0, 0, 0, 0);
+      day.setDate(day.getDate() - i);
+      week_sets.push(byDay.get(day.toISOString().slice(0, 10)) ?? 0);
+    }
+    return { workouts, sets, meals, weight_history: weight, sessions, week_sets };
   },
 });
 
@@ -634,6 +714,12 @@ route({
     fat_g: z.coerce.number().min(0).max(1000).optional(),
     photo_url: z.string().trim().max(500).optional(),
     note: z.string().trim().max(500).optional(),
+    amount: z.coerce.number().min(0).max(100000).optional(),
+    unit: z.string().trim().max(20).optional(),
+    is_estimate: z.boolean().optional(),
+    brand: z.string().trim().max(80).optional(),
+    fibre_g: z.coerce.number().min(0).max(200).optional(),
+    food_id: uuid.optional(),
   }),
   handler: async ({ body, user }: Ctx) => {
     let kcal = body.energy_kcal ?? null;
@@ -650,8 +736,9 @@ route({
       fat = fat ?? Number(meal.fat_g ?? 0) * factor;
     }
     const row = await one<any>(
-      `insert into api.meal_entries (client_id, coach_id, eaten_on, meal_slot, name, meal_id, grams, energy_kcal, protein_g, carb_g, fat_g, photo_url, note)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) returning *`,
+      `insert into api.meal_entries (client_id, coach_id, eaten_on, meal_slot, name, meal_id, grams, energy_kcal, protein_g, carb_g, fat_g, photo_url, note,
+                                     amount, unit, is_estimate, brand, fibre_g, food_id)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19) returning *`,
       [
         user!.id,
         await myCoachId(user!.id),
@@ -666,6 +753,12 @@ route({
         fat,
         body.photo_url ?? null,
         body.note ?? null,
+        body.amount ?? null,
+        body.unit ?? null,
+        body.is_estimate ?? false,
+        body.brand ?? null,
+        body.fibre_g ?? null,
+        body.food_id ?? null,
       ],
     );
     return { entry: row };
@@ -800,13 +893,15 @@ route({
     video_url: z.string().trim().min(3).max(500),
     exercise: z.string().trim().max(120).optional(),
     note: z.string().trim().max(500).optional(),
+    duration_seconds: z.coerce.number().int().min(0).max(3600).optional(),
   }),
   handler: async ({ body, user }: Ctx) => {
     const coachId = await myCoachId(user!.id);
     if (!coachId) throw badRequest('You have no active coach yet, so there is nobody to review the clip.');
     const row = await one<any>(
-      `insert into api.form_checks (client_id, coach_id, exercise, video_url, note) values ($1,$2,$3,$4,$5) returning *`,
-      [user!.id, coachId, body.exercise ?? null, body.video_url, body.note ?? null],
+      `insert into api.form_checks (client_id, coach_id, exercise, video_url, note, duration_seconds)
+       values ($1,$2,$3,$4,$5,$6) returning *`,
+      [user!.id, coachId, body.exercise ?? null, body.video_url, body.note ?? null, body.duration_seconds ?? null],
     );
     return { form_check: row };
   },
