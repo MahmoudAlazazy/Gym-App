@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#050505" />
+    <title>FIT CLUB | Platform console</title>
+    <script>
+      // The language someone chose wins, and a fresh load is English. It is set
+      // here, before the first paint, so the page never flips in front of them.
+      (function () {
+        var locale = 'en';
+        try {
+          if (window.localStorage.getItem('fitclub.console.locale') === 'ar') locale = 'ar';
+        } catch (error) {
+          /* storage refused: English, which is the default anyway */
+        }
+        var root = document.documentElement;
+        root.lang = locale;
+        root.dir = locale === 'ar' ? 'rtl' : 'ltr';
+        document.title = locale === 'ar' ? 'FIT CLUB | لوحة تحكم المنصة' : 'FIT CLUB | Platform console';
+      })();
+    </script>
+    <link rel="preload" href="/console/fonts/BarlowCondensed-800-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/console/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/console/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/png" href="/console/fit-club-icon.png" />
+    <script type="module" crossorigin src="/console/assets/index-o6ARFVV9.js"></script>
+    <link rel="modulepreload" crossorigin href="/console/assets/rolldown-runtime-BLXQ4ufn.js">
+    <link rel="modulepreload" crossorigin href="/console/assets/query-D7oFlwBl.js">
+    <link rel="modulepreload" crossorigin href="/console/assets/react-yJK0QdPE.js">
+    <link rel="modulepreload" crossorigin href="/console/assets/copy-BMhtkFPc.js">
+    <link rel="modulepreload" crossorigin href="/console/assets/router-pRkUw6x0.js">
+    <link rel="stylesheet" crossorigin href="/console/assets/index-CKaovvQp.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
