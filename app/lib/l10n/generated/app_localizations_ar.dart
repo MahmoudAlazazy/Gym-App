@@ -1240,6 +1240,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingTitleTwoC => 'منك';
 
   @override
+  String get onboardingTitleThreeA => 'كل تكرار';
+
+  @override
+  String get onboardingTitleThreeB => 'محسوب';
+
+  @override
   String get onboardingTitleOne => 'اختار';
 
   @override
@@ -1247,9 +1253,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingBodyTwo => 'كل جولة وكل تكرار متسجلين أول بأول.';
-
-  @override
-  String get onboardingTitleThree => 'شوف الفرق';
 
   @override
   String get onboardingBodyThree => 'صور وفيديوهات وأرقام،\nفي مكان واحد';

@@ -2453,6 +2453,18 @@ abstract class AppLocalizations {
   /// **'YOU'**
   String get onboardingTitleTwoC;
 
+  /// No description provided for @onboardingTitleThreeA.
+  ///
+  /// In en, this message translates to:
+  /// **'EVERY REP'**
+  String get onboardingTitleThreeA;
+
+  /// No description provided for @onboardingTitleThreeB.
+  ///
+  /// In en, this message translates to:
+  /// **'COUNTS'**
+  String get onboardingTitleThreeB;
+
   /// No description provided for @onboardingTitleOne.
   ///
   /// In en, this message translates to:
@@ -2470,12 +2482,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every run, every set, tracked as you go.'**
   String get onboardingBodyTwo;
-
-  /// No description provided for @onboardingTitleThree.
-  ///
-  /// In en, this message translates to:
-  /// **'WATCH IT WORK'**
-  String get onboardingTitleThree;
 
   /// No description provided for @onboardingBodyThree.
   ///

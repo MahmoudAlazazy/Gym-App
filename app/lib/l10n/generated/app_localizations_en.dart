@@ -1240,6 +1240,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingTitleTwoC => 'YOU';
 
   @override
+  String get onboardingTitleThreeA => 'EVERY REP';
+
+  @override
+  String get onboardingTitleThreeB => 'COUNTS';
+
+  @override
   String get onboardingTitleOne => 'PICK YOUR';
 
   @override
@@ -1247,9 +1253,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBodyTwo => 'Every run, every set, tracked as you go.';
-
-  @override
-  String get onboardingTitleThree => 'WATCH IT WORK';
 
   @override
   String get onboardingBodyThree => 'Photos, videos and numbers,\nin one place';

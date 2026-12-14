@@ -33,7 +33,7 @@ class OnboardingScreen extends StatefulWidget {
   static const slides = <String>[
     'assets/images/onboard_hero.jpg',
     'assets/images/onboard_run.jpg',
-    'assets/images/formcheck.jpg',
+    'assets/images/onboard_reps.jpg',
   ];
 
   @override
@@ -140,7 +140,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           _Headline(l.onboardingTitleTwoB, accent: true),
           _Headline(l.onboardingTitleTwoC),
         ],
-        [_Headline(l.onboardingTitleThree)],
+        [_Headline(l.onboardingTitleThreeA), _Headline(l.onboardingTitleThreeB, accent: true)],
       ][i];
 
   Widget _slide(int i, AppLocalizationsEn l) {
