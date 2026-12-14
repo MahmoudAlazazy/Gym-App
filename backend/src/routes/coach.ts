@@ -1042,13 +1042,12 @@ route({
     );
     // The home screen draws a session row from exactly these fields, so the
     // payload carries them all rather than making the app invent the rest.
-    const sessionColumns = `s.id, s.client_id, s.title, s.starts_at, s.ends_at, s.status, s.program_id,
-              p.title as program_title, u.full_name as client_name`;
+    const sessionColumns = `s.id, s.client_id, s.title, s.starts_at, s.ends_at, s.status,
+              null::uuid as program_id, null::text as program_title, u.full_name as client_name`;
     const todaySessions = await q<any>(
       `select ${sessionColumns}
          from api.sessions s
          join api.users u on u.id = s.client_id
-         left join api.programs p on p.id = s.program_id
         where s.coach_id = $1 and s.starts_at::date = current_date and s.status = 'scheduled'
         order by s.starts_at`,
       [user!.id],
@@ -1057,7 +1056,6 @@ route({
       `select ${sessionColumns}
          from api.sessions s
          join api.users u on u.id = s.client_id
-         left join api.programs p on p.id = s.program_id
         where s.coach_id = $1 and s.status in ('scheduled','in_progress') and s.starts_at > now()
         order by s.starts_at
         limit 1`,
