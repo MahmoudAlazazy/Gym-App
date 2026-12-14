@@ -296,12 +296,15 @@ route({
   tag: 'Client',
   summary: 'Submit the questionnaire (goal, weight, height, training days)',
   auth: 'client',
+  // The questionnaire is answered a step at a time and saved as it goes, so
+  // only the goal is required: the body numbers arrive on a later step, and the
+  // suggested target is worked out on the save that brings them.
   body: z.object({
     goal: z.enum(['lose_fat', 'build_muscle', 'maintain', 'recomp']),
-    weight_kg: z.coerce.number().min(25).max(300),
-    height_cm: z.coerce.number().min(100).max(250),
+    weight_kg: z.coerce.number().min(25).max(300).optional(),
+    height_cm: z.coerce.number().min(100).max(250).optional(),
     age: z.coerce.number().int().min(12).max(90).optional(),
-    days_per_week: z.coerce.number().int().min(1).max(7),
+    days_per_week: z.coerce.number().int().min(1).max(7).optional(),
     activity: z.enum(['sedentary', 'light', 'moderate', 'high', 'athlete']).default('moderate'),
     injuries: z.array(z.string().trim().min(2).max(60)).max(20).default([]),
     place: z.enum(['gym', 'home', 'outdoors']).optional(),
@@ -316,10 +319,10 @@ route({
       [
         user!.id,
         body.goal,
-        body.weight_kg,
-        body.height_cm,
+        body.weight_kg ?? null,
+        body.height_cm ?? null,
         body.age ?? null,
-        body.days_per_week,
+        body.days_per_week ?? null,
         body.activity,
         body.injuries,
         body.place ?? null,
@@ -327,7 +330,12 @@ route({
         body.notes ?? null,
       ],
     );
-    // A suggested target the coach can approve or change (Mifflin-St Jeor + activity + goal).
+    // A suggested target the coach can approve or change (Mifflin-St Jeor +
+    // activity + goal). Without the body numbers there is nothing to work out,
+    // and a draft step is still saved.
+    if (body.weight_kg == null || body.height_cm == null || body.days_per_week == null) {
+      return { profile: row, suggested_target: null, message: 'Saved. The rest of the questionnaire comes next.' };
+    }
     const weight = body.weight_kg;
     const height = body.height_cm;
     const age = body.age ?? 25;
