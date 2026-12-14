@@ -12,6 +12,7 @@ export interface AuthUser {
   role: Role;
   status: string;
   full_name: string | null;
+  avatar_url: string | null;
   coach_status: string | null;
   /**
    * Bumped whenever every existing session for the account must stop working
@@ -107,7 +108,7 @@ export async function revokeAllForUser(userId: string): Promise<void> {
 
 export async function getUserById(id: string): Promise<AuthUser | null> {
   const row = await one<any>(
-    `select u.id, u.email, u.role, u.status, u.full_name, coalesce(u.token_version, 0) as token_version,
+    `select u.id, u.email, u.role, u.status, u.full_name, u.avatar_url, coalesce(u.token_version, 0) as token_version,
             c.approval_status as coach_status
        from api.users u
        left join api.coaches c on c.user_id = u.id
@@ -121,6 +122,7 @@ export async function getUserById(id: string): Promise<AuthUser | null> {
     role: row.role,
     status: row.status,
     full_name: row.full_name,
+    avatar_url: row.avatar_url ?? null,
     coach_status: row.coach_status ?? null,
     token_version: Number(row.token_version ?? 0),
   };
