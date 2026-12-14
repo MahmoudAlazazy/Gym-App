@@ -249,8 +249,19 @@ function shell(inner: string): string {
   </div></body></html>`;
 }
 
+/** A person's name goes into HTML mail, so it is escaped like any other input. */
+function esc(value: string | null | undefined): string {
+  if (!value) return '';
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export function verificationEmail(p: { name?: string | null; code: string; link: string; minutes: number; role: string }) {
-  const hello = p.name ? `Hi ${p.name},` : 'Hi,';
+  const hello = p.name ? `Hi ${esc(p.name)},` : 'Hi,';
   const roleLine = p.role === 'coach' ? 'حساب مدرب / coach account' : 'حساب عميل / client account';
   const text = [
     `${hello}`,
@@ -279,7 +290,7 @@ export function verificationEmail(p: { name?: string | null; code: string; link:
 }
 
 export function passwordResetEmail(p: { name?: string | null; code: string; link: string; minutes: number }) {
-  const hello = p.name ? `Hi ${p.name},` : 'Hi,';
+  const hello = p.name ? `Hi ${esc(p.name)},` : 'Hi,';
   const text = [
     hello,
     ``,
