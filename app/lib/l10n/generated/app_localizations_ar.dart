@@ -1172,4 +1172,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get closeWord => 'إغلاق';
+
+  @override
+  String get accountTypeTitle => 'اختار نوع الحساب';
+
+  @override
+  String get accountTypeHint => 'تقدر تغيّره بعدين من البروفايل.';
 }

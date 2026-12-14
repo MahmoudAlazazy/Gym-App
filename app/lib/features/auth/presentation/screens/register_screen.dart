@@ -147,6 +147,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     return QuestionnaireScaffold(
+      showSteps: false,
       step: 1,
       title: t.createYourAccount,
       subtitle: t.joinCommunity,

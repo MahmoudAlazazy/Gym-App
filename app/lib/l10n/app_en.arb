@@ -543,5 +543,7 @@
   "formCheckFileGone": "The file is no longer in storage.",
   "formCheckWatched": "watched",
   "formCheckUnwatched": "not watched yet",
-  "closeWord": "Close"
+  "closeWord": "Close",
+  "accountTypeTitle": "Choose Account Type",
+  "accountTypeHint": "You can change this later from your profile."
 }

@@ -16,6 +16,7 @@ class QuestionnaireScaffold extends StatelessWidget {
     this.onAction,
     this.showBack = true,
     this.showArrow = true,
+    this.showSteps = true,
     this.footer,
   });
 
@@ -28,6 +29,10 @@ class QuestionnaireScaffold extends StatelessWidget {
   final VoidCallback? onAction;
   final bool showBack;
   final bool showArrow;
+
+  /// The five-step indicator belongs to the questionnaire. The auth screens use
+  /// this shell for its layout but are not steps in it, so they turn it off.
+  final bool showSteps;
   final Widget? footer;
 
   @override
@@ -52,7 +57,10 @@ class QuestionnaireScaffold extends StatelessWidget {
                         : null,
                   ),
                   const SizedBox(width: 10),
-                  Expanded(child: SegmentedProgress(step: step)),
+                  Expanded(
+                      child: showSteps
+                          ? SegmentedProgress(step: step)
+                          : const SizedBox.shrink()),
                 ],
               ),
               const SizedBox(height: 22),
@@ -67,8 +75,10 @@ class QuestionnaireScaffold extends StatelessWidget {
               const SizedBox(height: 12),
               _action(context),
               if (footer != null) ...[const SizedBox(height: 12), footer!],
-              const SizedBox(height: 10),
-              Center(child: DotsProgress(step: step)),
+              if (showSteps) ...[
+                const SizedBox(height: 10),
+                Center(child: DotsProgress(step: step)),
+              ],
             ],
           ),
         ),

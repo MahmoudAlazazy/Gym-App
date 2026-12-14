@@ -21,52 +21,62 @@ class _ChooseAccountTypeScreenState extends State<ChooseAccountTypeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 35, 16, 8),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Transform.scale(
-                scaleX: 0.78,
-                child: const Text(
-                  'Choose Account Type',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: AppTypography.body,
-                    fontSize: 25,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.3,
-                    color: Colors.white,
-                  ),
+              Text(
+                l.accountTypeTitle,
+                textAlign: TextAlign.center,
+                style: AppTypography.title.copyWith(
+                    fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: -0.3),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l.accountTypeHint,
+                textAlign: TextAlign.center,
+                style: AppTypography.subtitle.copyWith(fontSize: 13, color: AppColors.textDim),
+              ),
+              // The two choices take the room between the title and the button,
+              // so the screen is a choice screen and not two chips at the top of
+              // an empty page.
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final cardHeight = (constraints.maxHeight * 0.92).clamp(220.0, 420.0);
+                    return Center(
+                      child: SizedBox(
+                        height: cardHeight,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(child: _typeCard(trainer: true)),
+                            const SizedBox(width: 14),
+                            Expanded(child: _typeCard(trainer: false)),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
-              const SizedBox(height: 15),
-              Row(
-                children: [
-                  Expanded(child: _typeCard(trainer: true)),
-                  const SizedBox(width: 14),
-                  Expanded(child: _typeCard(trainer: false)),
-                ],
-              ),
-              const SizedBox(height: 26),
               const SizedBox(height: 18),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: PrimaryButton(
-                  label: AppLocalizations.of(context).continueLabel,
-                  height: 56,
-                  // A coach goes to the application, a client to the account form.
-                  // The role itself is still decided by the database.
-                  // The choice travels with the tap, so the next screen knows
-                  // which branch it is on instead of guessing from a flag it
-                  // cannot see.
-                  onPressed: () => Navigator.of(context).pushNamed(
-                    AppRoutes.auth,
-                    arguments: _trainer ? AccountType.coach : AccountType.client,
-                  ),
+              PrimaryButton(
+                label: l.continueLabel,
+                height: 56,
+                // A coach goes to the application, a client to the account form.
+                // The role itself is still decided by the database.
+                // The choice travels with the tap, so the next screen knows
+                // which branch it is on instead of guessing from a flag it
+                // cannot see.
+                onPressed: () => Navigator.of(context).pushNamed(
+                  AppRoutes.auth,
+                  arguments: _trainer ? AccountType.coach : AccountType.client,
                 ),
               ),
             ],
@@ -78,10 +88,10 @@ class _ChooseAccountTypeScreenState extends State<ChooseAccountTypeScreen> {
 
   Widget _typeCard({required bool trainer}) {
     final bool selected = _trainer == trainer;
+    final l = AppLocalizations.of(context);
     return GestureDetector(
       onTap: () => setState(() => _trainer = trainer),
       child: Container(
-        height: 205,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
           color: selected ? null : AppColors.surfaceDeep,
@@ -99,28 +109,23 @@ class _ChooseAccountTypeScreenState extends State<ChooseAccountTypeScreen> {
         ),
         child: Stack(
           children: [
-            Positioned(
-              top: 56,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: Icon(
-                  trainer ? Icons.fitness_center : Icons.person,
-                  size: trainer ? 42 : 42,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-            Positioned(
-              top: 116,
-              left: 0,
-              right: 0,
-              child: Text(
-                trainer
-                    ? AppLocalizations.of(context).accountTypeTrain
-                    : AppLocalizations.of(context).accountTypeCoach,
-                textAlign: TextAlign.center,
-                style: AppTypography.title.copyWith(fontSize: 17, height: 1.25),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 20, 12, 20),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    trainer ? Icons.fitness_center : Icons.person,
+                    size: 46,
+                    color: Colors.white,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    trainer ? l.accountTypeTrain : l.accountTypeCoach,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.title.copyWith(fontSize: 17, height: 1.25),
+                  ),
+                ],
               ),
             ),
             Positioned(
@@ -131,7 +136,8 @@ class _ChooseAccountTypeScreenState extends State<ChooseAccountTypeScreen> {
                   : Container(
                       width: 23,
                       height: 23,
-                      decoration: const BoxDecoration(color: AppColors.surfaceRaised, shape: BoxShape.circle),
+                      decoration: const BoxDecoration(
+                          color: AppColors.surfaceRaised, shape: BoxShape.circle),
                     ),
             ),
           ],

@@ -77,6 +77,7 @@ class _SignInScreenState extends State<SignInScreen> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     return QuestionnaireScaffold(
+      showSteps: false,
       step: 1,
       title: t.welcomeBackTitle,
       subtitle: t.signInSubtitle,

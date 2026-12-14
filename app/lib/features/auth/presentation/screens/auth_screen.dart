@@ -44,10 +44,11 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    // The switch sits above the child screen's own Scaffold, so this paints the
-    // strip behind it. Without it that strip is the unpainted canvas, which
-    // reads as a white band across the top of the login screen.
-    return ColoredBox(
+    // The switch sits above the child screen's own Scaffold. A Material is not
+    // decoration here: without an ancestor Material the labels have no default
+    // text style and Flutter draws its debug yellow double underline through
+    // them, which must never reach a phone.
+    return Material(
       color: AppColors.background,
       child: Column(
       children: [

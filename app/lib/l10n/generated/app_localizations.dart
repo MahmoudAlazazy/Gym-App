@@ -2332,6 +2332,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get closeWord;
+
+  /// No description provided for @accountTypeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Account Type'**
+  String get accountTypeTitle;
+
+  /// No description provided for @accountTypeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change this later from your profile.'**
+  String get accountTypeHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

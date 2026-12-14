@@ -543,5 +543,7 @@
   "formCheckFileGone": "الملف مش موجود في التخزين.",
   "formCheckWatched": "اتشاف",
   "formCheckUnwatched": "لسه مااتشافش",
-  "closeWord": "إغلاق"
+  "closeWord": "إغلاق",
+  "accountTypeTitle": "اختار نوع الحساب",
+  "accountTypeHint": "تقدر تغيّره بعدين من البروفايل."
 }

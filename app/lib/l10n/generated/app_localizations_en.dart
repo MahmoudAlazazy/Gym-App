@@ -1172,4 +1172,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get closeWord => 'Close';
+
+  @override
+  String get accountTypeTitle => 'Choose Account Type';
+
+  @override
+  String get accountTypeHint => 'You can change this later from your profile.';
 }
