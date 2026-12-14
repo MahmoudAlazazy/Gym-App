@@ -585,7 +585,40 @@ route({
       `select weight_kg, created_at from api.goal_profiles where client_id = $1 order by created_at desc limit 10`,
       [user!.id],
     );
-    return { workouts, sets, meals, weight_history: weight };
+    // The screen draws one row per session and a bar for each of the last seven
+    // days, so the API answers with those two shapes instead of leaving the app
+    // to guess them from a total.
+    const sessions = await q<any>(
+      `select coalesce(w.title, 'Workout') as title,
+              date_trunc('day', l.completed_at)::date as day,
+              count(*)::int as sets,
+              coalesce(sum(coalesce(l.weight_kg,0) * coalesce(l.reps,0)),0)::float as volume_kg
+         from api.workout_logs l
+         left join api.workout_assignments a on a.id = l.assignment_id
+         left join api.workouts w on w.id = a.workout_id
+        where l.client_id = $1 and l.completed_at >= now() - interval '120 days'
+        group by 1, 2
+        order by 2 desc, 1
+        limit 20`,
+      [user!.id],
+    );
+    const weekRows = await q<any>(
+      `select date_trunc('day', completed_at)::date as day, count(*)::int as sets
+         from api.workout_logs
+        where client_id = $1 and completed_at >= date_trunc('day', now()) - interval '6 days'
+        group by 1`,
+      [user!.id],
+    );
+    const byDay = new Map<string, number>();
+    for (const row of weekRows) byDay.set(String(row.day).slice(0, 10), Number(row.sets));
+    const week_sets: number[] = [];
+    for (let i = 6; i >= 0; i--) {
+      const day = new Date();
+      day.setHours(0, 0, 0, 0);
+      day.setDate(day.getDate() - i);
+      week_sets.push(byDay.get(day.toISOString().slice(0, 10)) ?? 0);
+    }
+    return { workouts, sets, meals, weight_history: weight, sessions, week_sets };
   },
 });
 
