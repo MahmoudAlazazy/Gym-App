@@ -260,6 +260,11 @@ abstract final class ServiceLocator {
     return repo == null ? null : LoadConversation(repo);
   }
 
+  static WatchConversation? get watchConversation {
+    final repo = _chatRepository;
+    return repo == null ? null : WatchConversation(repo);
+  }
+
   static SendChatMessage? get sendChatMessage {
     final repo = _chatRepository;
     return repo == null ? null : SendChatMessage(repo);

@@ -22,6 +22,9 @@ class ChatRepositoryImpl implements ChatRepository {
   }
 
   @override
+  Stream<List<ChatMessage>> watch() => _remote.watch();
+
+  @override
   Future<void> send(String body) async {
     try {
       await _remote.send(body);

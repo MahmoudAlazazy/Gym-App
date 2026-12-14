@@ -5,8 +5,19 @@ plugins {
     id "dev.flutter.flutter-gradle-plugin"
 }
 
+// Release signing reads android/key.properties, which is not in the repo and
+// never should be (android/.gitignore already excludes it, *.jks and *.keystore).
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('key.properties')
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
 android {
-    namespace = "com.fitclub.gym_app"
+    // The app's identity. com.mahmoudalazazy.fitclub, not a com.example
+    // placeholder: Play refuses com.example outright, and changing this after the
+    // first upload makes the store treat it as a different app.
+    namespace = "com.mahmoudalazazy.fitclub"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -20,23 +31,54 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.fitclub.gym_app"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        applicationId = "com.mahmoudalazazy.fitclub"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
-    buildTypes {
-        release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.debug
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            release {
+                keyAlias = keystoreProperties['keyAlias']
+                keyPassword = keystoreProperties['keyPassword']
+                storeFile = file(keystoreProperties['storeFile'])
+                storePassword = keystoreProperties['storePassword']
+            }
         }
     }
+
+    buildTypes {
+        release {
+            // Never the debug key: a debug-signed build cannot be uploaded, and
+            // finding that out at upload time is worse than finding it out here.
+            signingConfig = keystorePropertiesFile.exists() ? signingConfigs.release : null
+        }
+    }
+}
+
+// Only a release task is refused, so `flutter run` in debug still works on a
+// machine that has no keystore yet.
+def wantsRelease = gradle.startParameter.taskNames.any { it.toLowerCase().contains('release') }
+if (wantsRelease && !keystorePropertiesFile.exists()) {
+    throw new GradleException('''
+Missing android/key.properties, so this release build cannot be signed.
+
+Create a keystore once, from the app/ directory:
+
+  keytool -genkey -v -keystore ~/fitclub-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias fitclub
+
+Then write android/key.properties (it is already git-ignored):
+
+  storePassword=<the password you typed>
+  keyPassword=<the same password>
+  keyAlias=fitclub
+  storeFile=/absolute/path/to/fitclub-upload.jks
+
+Keep the .jks and both passwords somewhere safe: losing them means the app can
+never be updated under the same listing again.
+''')
 }
 
 flutter {

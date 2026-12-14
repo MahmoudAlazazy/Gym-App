@@ -105,20 +105,21 @@ class _ChatScreenState extends State<ChatScreen> {
                 ],
               ),
             ),
-            // The thread is read on open and after a send; it is not live, so
-            // it says when it last read rather than letting a stale thread pass
-            // for a current one.
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Text(
-                _loadedAt == null
-                    ? l.chatNotLive
-                    : l.chatLoadedAt(
-                        '${_loadedAt!.hour.toString().padLeft(2, '0')}:'
-                        '${_loadedAt!.minute.toString().padLeft(2, '0')}'),
-                style: AppTypography.caption.copyWith(fontSize: 10.5, color: AppColors.textMuted),
+            // Live: no line at all, because a live screen needs no apology.
+            // If the socket drops, the thread stays and the line comes back
+            // saying when it was last read.
+            if (!(widget.controller?.live ?? false))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(
+                  _loadedAt == null
+                      ? l.chatNotLive
+                      : l.chatLoadedAt(
+                          '${_loadedAt!.hour.toString().padLeft(2, '0')}:'
+                          '${_loadedAt!.minute.toString().padLeft(2, '0')}'),
+                  style: AppTypography.caption.copyWith(fontSize: 10.5, color: AppColors.textMuted),
+                ),
               ),
-            ),
             if (widget.controller?.failure != null)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),

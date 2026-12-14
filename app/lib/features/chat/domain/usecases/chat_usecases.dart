@@ -9,6 +9,14 @@ class LoadConversation {
   Future<List<ChatMessage>> call() => _repository.conversation();
 }
 
+class WatchConversation {
+  const WatchConversation(this._repository);
+
+  final ChatRepository _repository;
+
+  Stream<List<ChatMessage>> call() => _repository.watch();
+}
+
 class SendChatMessage {
   const SendChatMessage(this._repository);
 

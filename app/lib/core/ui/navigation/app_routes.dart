@@ -149,6 +149,7 @@ abstract final class AppRoutes {
               controller: ChatController(
                 load: ServiceLocator.loadConversation,
                 send: ServiceLocator.sendChatMessage,
+                watch: ServiceLocator.watchConversation,
               ),
             ),
         yourPlan: (_) => YourPlanScreen(

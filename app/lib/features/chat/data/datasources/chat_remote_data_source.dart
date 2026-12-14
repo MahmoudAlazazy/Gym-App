@@ -38,6 +38,40 @@ class ChatRemoteDataSource {
     ];
   }
 
+  /// Supabase realtime over the same thread.
+  ///
+  /// supabase 2.13.4's stream builder takes a primary key and an order but no
+  /// column filters, so the thread is narrowed in Dart. RLS already limits the
+  /// rows this client can receive to his own conversation, so the filter is a
+  /// belt on top of that, not the only guard.
+  Stream<List<ChatMessage>> watch() async* {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) throw StateError('No signed-in user; chat needs one.');
+    final coachId = await _coachId(userId);
+    if (coachId == null) {
+      yield const [];
+      return;
+    }
+
+    // First the read, so the screen is never empty while the socket connects.
+    yield await conversation();
+
+    yield* _client
+        .from('chat_messages')
+        .stream(primaryKey: ['id'])
+        .order('created_at', ascending: true)
+        .map((List<Map<String, dynamic>> rows) => [
+              for (final row in rows)
+                if (row['client_id'] == userId && row['coach_id'] == coachId)
+                  ChatMessage(
+                    id: row['id'] as String,
+                    body: (row['body'] as String?) ?? '',
+                    sentAt: DateTime.parse(row['created_at'] as String).toLocal(),
+                    fromMe: row['sender_id'] == userId,
+                  ),
+            ]);
+  }
+
   Future<void> send(String body) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) throw StateError('No signed-in user; chat needs one.');
