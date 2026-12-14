@@ -559,5 +559,19 @@
   "notificationsMarkAllRead": "Mark all read",
   "notificationsUnread": "unread",
   "notificationsNoBackend": "Notifications appear here once the app is connected.",
-  "newHere": "New here?"
+  "newHere": "New here?",
+  "todayWord": "Today",
+  "yesterdayWord": "Yesterday",
+  "month1": "Jan",
+  "month2": "Feb",
+  "month3": "Mar",
+  "month4": "Apr",
+  "month5": "May",
+  "month6": "Jun",
+  "month7": "Jul",
+  "month8": "Aug",
+  "month9": "Sep",
+  "month10": "Oct",
+  "month11": "Nov",
+  "month12": "Dec"
 }

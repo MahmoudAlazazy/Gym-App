@@ -1220,4 +1220,46 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get newHere => 'جديد هنا؟';
+
+  @override
+  String get todayWord => 'النهارده';
+
+  @override
+  String get yesterdayWord => 'امبارح';
+
+  @override
+  String get month1 => 'يناير';
+
+  @override
+  String get month2 => 'فبراير';
+
+  @override
+  String get month3 => 'مارس';
+
+  @override
+  String get month4 => 'أبريل';
+
+  @override
+  String get month5 => 'مايو';
+
+  @override
+  String get month6 => 'يونيو';
+
+  @override
+  String get month7 => 'يوليو';
+
+  @override
+  String get month8 => 'أغسطس';
+
+  @override
+  String get month9 => 'سبتمبر';
+
+  @override
+  String get month10 => 'أكتوبر';
+
+  @override
+  String get month11 => 'نوفمبر';
+
+  @override
+  String get month12 => 'ديسمبر';
 }

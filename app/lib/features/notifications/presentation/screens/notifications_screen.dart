@@ -6,6 +6,7 @@ import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/demo_badge.dart';
 import '../../domain/entities/app_notification.dart';
 import '../notification_copy.dart';
+import '../notification_time.dart';
 import '../notifications_controller.dart';
 
 /// His decisions, in one list: coach application and subscription, approved or
@@ -158,7 +159,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             .copyWith(fontSize: 12, height: 1.45, color: AppColors.textDim)),
                   ],
                   const SizedBox(height: 4),
-                  Text(_when(n.createdAt),
+                  Text(notificationTime(l, n.createdAt),
                       style: AppTypography.caption
                           .copyWith(fontSize: 10.5, color: AppColors.textDim)),
                 ],
@@ -177,8 +178,4 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     );
   }
 
-  String _when(DateTime d) =>
-      '${d.year}-${_two(d.month)}-${_two(d.day)} ${_two(d.hour)}:${_two(d.minute)}';
-
-  String _two(int v) => v.toString().padLeft(2, '0');
 }

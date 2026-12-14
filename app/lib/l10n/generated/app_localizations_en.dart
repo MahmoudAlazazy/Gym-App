@@ -1220,4 +1220,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newHere => 'New here?';
+
+  @override
+  String get todayWord => 'Today';
+
+  @override
+  String get yesterdayWord => 'Yesterday';
+
+  @override
+  String get month1 => 'Jan';
+
+  @override
+  String get month2 => 'Feb';
+
+  @override
+  String get month3 => 'Mar';
+
+  @override
+  String get month4 => 'Apr';
+
+  @override
+  String get month5 => 'May';
+
+  @override
+  String get month6 => 'Jun';
+
+  @override
+  String get month7 => 'Jul';
+
+  @override
+  String get month8 => 'Aug';
+
+  @override
+  String get month9 => 'Sep';
+
+  @override
+  String get month10 => 'Oct';
+
+  @override
+  String get month11 => 'Nov';
+
+  @override
+  String get month12 => 'Dec';
 }

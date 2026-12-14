@@ -153,7 +153,7 @@ class _HomeScreenState extends State<HomeScreen> {
             left: 0,
             top: 0,
             bottom: 0,
-            width: 156,
+            width: 210,
             child: Image.asset('assets/images/home_coach.jpg', fit: BoxFit.cover, alignment: Alignment.centerLeft),
           ),
           const DecoratedBox(
@@ -161,8 +161,15 @@ class _HomeScreenState extends State<HomeScreen> {
               gradient: LinearGradient(
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
-                colors: [Color(0x00000000), AppColors.scrimStrong, AppColors.surface],
-                stops: [0.20, 0.46, 1],
+                // The scrim is fully opaque before the photo ends, so the
+                // photo has no visible edge: it dissolves into the card.
+                colors: [
+                  Color(0x00000000),
+                  Color(0xE6050505),
+                  AppColors.surface,
+                  AppColors.surface,
+                ],
+                stops: [0.12, 0.52, 0.70, 1],
               ),
             ),
           ),
