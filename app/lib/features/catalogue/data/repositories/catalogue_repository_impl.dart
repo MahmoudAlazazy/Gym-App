@@ -1,11 +1,11 @@
 import '../../domain/entities/catalogue_exercise.dart';
 import '../../domain/repositories/catalogue_repository.dart';
-import '../datasources/catalogue_remote_data_source.dart';
+import '../datasources/catalogue_data_source.dart';
 
 class CatalogueRepositoryImpl implements CatalogueRepository {
   const CatalogueRepositoryImpl(this._remote);
 
-  final CatalogueRemoteDataSource _remote;
+  final CatalogueDataSource _remote;
 
   @override
   Future<List<CatalogueExercise>> browse({

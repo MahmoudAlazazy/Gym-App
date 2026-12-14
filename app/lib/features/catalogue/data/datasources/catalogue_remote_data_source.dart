@@ -1,10 +1,11 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../domain/entities/catalogue_exercise.dart';
+import 'catalogue_data_source.dart';
 
 /// Reads `public.exercise_catalogue`. The table is readable by any signed-in
 /// user and writable by nobody from the app, so there is no write path here.
-class CatalogueRemoteDataSource {
+class CatalogueRemoteDataSource implements CatalogueDataSource {
   const CatalogueRemoteDataSource(this._client);
 
   final SupabaseClient _client;
@@ -13,6 +14,7 @@ class CatalogueRemoteDataSource {
       'id, name, body_part, equipment, target_muscle, secondary_muscles, '
       'category, instructions';
 
+  @override
   Future<List<CatalogueExercise>> browse({
     String query = '',
     String? bodyPart,
@@ -34,6 +36,7 @@ class CatalogueRemoteDataSource {
     return rows.map(_map).toList();
   }
 
+  @override
   Future<CatalogueExercise?> byId(String id) async {
     final rows = await _client
         .from('exercise_catalogue')

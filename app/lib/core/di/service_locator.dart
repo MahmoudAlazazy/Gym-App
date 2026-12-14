@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../core/network/api_cache.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_config.dart';
 import '../../core/network/secure_token_store.dart';
@@ -7,6 +8,7 @@ import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/usecases/auth_usecases.dart';
+import '../../features/catalogue/data/datasources/api_catalogue_data_source.dart';
 import '../../features/catalogue/data/datasources/catalogue_remote_data_source.dart';
 import '../../features/catalogue/data/repositories/catalogue_repository_impl.dart';
 import '../../features/catalogue/domain/repositories/catalogue_repository.dart';
@@ -117,9 +119,15 @@ abstract final class ServiceLocator {
   static void init() {
     if (!AppConfig.isBackendConfigured) return;
     final client = Supabase.instance.client;
+    final tokenStore = SecureTokenStore();
+    final apiClient = ApiClient(tokenStore: tokenStore);
     final exerciseRemote = ExerciseRemoteDataSource(client);
     final workoutRemote = WorkoutRemoteDataSource(client);
-    _catalogueRepository = CatalogueRepositoryImpl(CatalogueRemoteDataSource(client));
+    _catalogueRepository = CatalogueRepositoryImpl(
+      ApiConfig.isConfigured
+          ? ApiCatalogueDataSource(CachedApiClient(apiClient))
+          : CatalogueRemoteDataSource(client),
+    );
     _mealRepository = MealRepositoryImpl(MealRemoteDataSource(client));
     _exerciseRepository = ExerciseRepositoryImpl(exerciseRemote);
     _workoutRepository = WorkoutRepositoryImpl(workoutRemote);
@@ -127,8 +135,6 @@ abstract final class ServiceLocator {
     _coachDirectoryRepository = CoachDirectoryRepositoryImpl(CoachRemoteDataSource(client));
     _coachApplicationRepository =
         CoachApplicationRepositoryImpl(CoachApplicationRemoteDataSource(client));
-    final tokenStore = SecureTokenStore();
-    final apiClient = ApiClient(tokenStore: tokenStore);
     _authRepository = AuthRepositoryImpl(
       ApiConfig.isConfigured
           ? AuthApiDataSource(apiClient, tokenStore)
