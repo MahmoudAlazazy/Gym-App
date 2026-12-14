@@ -1,0 +1,601 @@
+import { z } from 'zod';
+import { one, q } from '../db';
+import { ApiError, audit, badRequest, list, notFound, pagination } from '../util';
+import { Ctx, route } from '../http';
+import { addMonths, commission, recordPayment } from '../domain';
+import { coachDecisionEmail, sendMail } from '../mailer';
+
+const uuid = z.string().uuid();
+
+/* ------------------------------ overview ------------------------------ */
+
+route({
+  method: 'get',
+  path: '/api/admin/stats',
+  tag: 'Super Admin',
+  summary: 'Dashboard counters',
+  auth: 'admin',
+  handler: async () => {
+    const users = await one<any>(
+      `select count(*)::int as total,
+              count(*) filter (where role = 'client')::int as clients,
+              count(*) filter (where role = 'coach')::int as coaches,
+              count(*) filter (where role = 'admin')::int as admins,
+              count(*) filter (where email_verified_at is null)::int as unverified
+         from api.users`,
+    );
+    const coaches = await one<any>(
+      `select count(*) filter (where approval_status = 'pending')::int as pending,
+              count(*) filter (where approval_status = 'approved')::int as approved,
+              count(*) filter (where approval_status = 'rejected')::int as rejected
+         from api.coaches`,
+    );
+    const subs = await one<any>(
+      `select count(*) filter (where status = 'pending')::int as pending,
+              count(*) filter (where status = 'active')::int as active,
+              count(*) filter (where status = 'canceled')::int as canceled
+         from api.subscriptions`,
+    );
+    const money = await one<any>(
+      `select coalesce(sum(amount_cents),0)::bigint as paid_cents, count(*)::int as payments
+         from api.payments where status = 'paid'`,
+    );
+    const rates = await commission();
+    const gross = Number(money?.paid_cents ?? 0);
+    return {
+      users,
+      coaches,
+      subscriptions: subs,
+      payments: { paid_cents: gross, count: Number(money?.payments ?? 0) },
+      commission: {
+        ...rates,
+        platform_cents: Math.round((gross * rates.coach_subscription_percent) / 100),
+      },
+    };
+  },
+});
+
+/* ------------------------------ users ------------------------------ */
+
+route({
+  method: 'get',
+  path: '/api/admin/users',
+  tag: 'Super Admin',
+  summary: 'List accounts',
+  auth: 'admin',
+  query: z.object({
+    q: z.string().trim().max(80).optional(),
+    role: z.enum(['client', 'coach', 'admin']).optional(),
+    status: z.enum(['active', 'suspended']).optional(),
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(20),
+  }),
+  handler: async ({ query }: Ctx) => {
+    const { page, limit, offset } = pagination(query);
+    const where: string[] = ['1=1'];
+    const params: unknown[] = [];
+    if (query.q) {
+      params.push(`%${query.q}%`);
+      where.push(`(email ilike $${params.length} or full_name ilike $${params.length})`);
+    }
+    if (query.role) {
+      params.push(query.role);
+      where.push(`role = $${params.length}`);
+    }
+    if (query.status) {
+      params.push(query.status);
+      where.push(`status = $${params.length}`);
+    }
+    const clause = `where ${where.join(' and ')}`;
+    const total = await one<{ count: string }>(`select count(*)::text as count from api.users ${clause}`, params);
+    const items = await q<any>(
+      `select u.id, u.email, u.role, u.full_name, u.phone, u.status, u.email_verified_at, u.created_at,
+              c.approval_status as coach_status
+         from api.users u left join api.coaches c on c.user_id = u.id ${clause}
+        order by u.created_at desc limit ${limit} offset ${offset}`,
+      params,
+    );
+    return list(items, Number(total?.count ?? 0), page, limit);
+  },
+});
+
+route({
+  method: 'get',
+  path: '/api/admin/users/:id',
+  tag: 'Super Admin',
+  summary: 'One account in full',
+  auth: 'admin',
+  handler: async ({ params }: Ctx) => {
+    const user = await one<any>(`select * from api.users where id = $1`, [params.id]);
+    if (!user) throw notFound('No such account');
+    delete user.password_hash;
+    const coach = await one<any>(`select * from api.coaches where user_id = $1`, [params.id]);
+    const subscriptions = await q<any>(`select * from api.subscriptions where client_id = $1 or coach_id = $1 order by created_at desc`, [
+      params.id,
+    ]);
+    const payments = await q<any>(`select * from api.payments where client_id = $1 or coach_id = $1 order by created_at desc`, [params.id]);
+    return { user, coach, subscriptions, payments };
+  },
+});
+
+route({
+  method: 'patch',
+  path: '/api/admin/users/:id',
+  tag: 'Super Admin',
+  summary: 'Suspend, reactivate or rename an account',
+  auth: 'admin',
+  body: z.object({
+    status: z.enum(['active', 'suspended']).optional(),
+    full_name: z.string().trim().min(1).max(120).optional(),
+    role: z.enum(['client', 'coach', 'admin']).optional(),
+  }),
+  handler: async ({ params, body, user }: Ctx) => {
+    if (params.id === user!.id && body.status === 'suspended') throw badRequest('You cannot suspend your own admin account.');
+    const row = await one<any>(
+      `update api.users set status = coalesce($2,status), full_name = coalesce($3,full_name), role = coalesce($4,role), updated_at = now()
+        where id = $1 returning id, email, role, full_name, status`,
+      [params.id, body.status ?? null, body.full_name ?? null, body.role ?? null],
+    );
+    if (!row) throw notFound('No such account');
+    if (body.role === 'coach') {
+      await q(`insert into api.coaches (user_id, approval_status) values ($1,'pending') on conflict (user_id) do nothing`, [params.id]);
+    }
+    await audit({ actorId: user!.id, actorEmail: user!.email, action: 'user.update', entity: 'user', entityId: params.id, details: body });
+    return { user: row };
+  },
+});
+
+/* ------------------------------ coach approvals ------------------------------ */
+
+route({
+  method: 'get',
+  path: '/api/admin/coach-applications',
+  tag: 'Super Admin',
+  summary: 'Coach applications waiting for a decision',
+  auth: 'admin',
+  query: z.object({ status: z.enum(['pending', 'approved', 'rejected']).default('pending') }),
+  handler: async ({ query }: Ctx) => {
+    const items = await q<any>(
+      `select a.*, u.email, u.full_name, u.phone, c.approval_status, c.headline, c.bio
+         from api.coach_applications a join api.users u on u.id = a.coach_id join api.coaches c on c.user_id = a.coach_id
+        where a.status = $1 order by a.created_at asc`,
+      [query.status],
+    );
+    return { items };
+  },
+});
+
+route({
+  method: 'post',
+  path: '/api/admin/coach-applications/:id/approve',
+  tag: 'Super Admin',
+  summary: 'Approve a coach (unlocks the coach surface)',
+  auth: 'admin',
+  handler: async ({ params, user }: Ctx) => {
+    const application = await one<any>(`select * from api.coach_applications where id = $1`, [params.id]);
+    if (!application) throw notFound('No such application');
+    if (application.status === 'approved') return { status: 'already_approved', application };
+    await q(`update api.coach_applications set status = 'approved', reviewed_by = $2, reviewed_at = now() where id = $1`, [
+      params.id,
+      user!.id,
+    ]);
+    await q(
+      `update api.coaches set approval_status = 'approved', approved_at = now(), approved_by = $2, rejection_reason = null, updated_at = now()
+        where user_id = $1`,
+      [application.coach_id, user!.id],
+    );
+    await audit({ actorId: user!.id, actorEmail: user!.email, action: 'coach.approve', entity: 'coach', entityId: application.coach_id, ip: (user as any).ip });
+    const target = await one<any>(`select email, full_name from api.users where id = $1`, [application.coach_id]);
+    const mail = coachDecisionEmail({ name: target?.full_name, approved: true });
+    const sent = await sendMail({ to: target!.email, ...mail });
+    return { status: 'approved', coach_id: application.coach_id, email_transport: sent.transport, email_sent: sent.delivered };
+  },
+});
+
+route({
+  method: 'post',
+  path: '/api/admin/coach-applications/:id/reject',
+  tag: 'Super Admin',
+  summary: 'Reject a coach application',
+  auth: 'admin',
+  body: z.object({ reason: z.string().trim().max(500).optional() }),
+  handler: async ({ params, body, user }: Ctx) => {
+    const application = await one<any>(`select * from api.coach_applications where id = $1`, [params.id]);
+    if (!application) throw notFound('No such application');
+    await q(
+      `update api.coach_applications set status = 'rejected', review_note = $3, reviewed_by = $2, reviewed_at = now() where id = $1`,
+      [params.id, user!.id, body.reason ?? null],
+    );
+    await q(`update api.coaches set approval_status = 'rejected', rejection_reason = $2, updated_at = now() where user_id = $1`, [
+      application.coach_id,
+      body.reason ?? null,
+    ]);
+    await audit({ actorId: user!.id, actorEmail: user!.email, action: 'coach.reject', entity: 'coach', entityId: application.coach_id, details: { reason: body.reason ?? null } });
+    const target = await one<any>(`select email, full_name from api.users where id = $1`, [application.coach_id]);
+    await sendMail({ to: target!.email, ...coachDecisionEmail({ name: target?.full_name, approved: false, reason: body.reason }) });
+    return { status: 'rejected', coach_id: application.coach_id };
+  },
+});
+
+route({
+  method: 'get',
+  path: '/api/admin/coaches',
+  tag: 'Super Admin',
+  summary: 'All coaches with their state',
+  auth: 'admin',
+  query: z.object({ status: z.enum(['pending', 'approved', 'rejected']).optional() }),
+  handler: async ({ query }: Ctx) => {
+    const params: unknown[] = [];
+    let clause = '';
+    if (query.status) {
+      params.push(query.status);
+      clause = `where c.approval_status = $1`;
+    }
+    const items = await q<any>(
+      `select c.*, u.email, u.full_name, u.status as account_status,
+              (select count(*)::int from api.subscriptions s where s.coach_id = c.user_id and s.status = 'active') as active_clients
+         from api.coaches c join api.users u on u.id = c.user_id ${clause} order by c.created_at desc`,
+      params,
+    );
+    return { items };
+  },
+});
+
+route({
+  method: 'patch',
+  path: '/api/admin/coaches/:id',
+  tag: 'Super Admin',
+  summary: 'List/unlist a coach, set a personal commission rate, force approval',
+  auth: 'admin',
+  body: z.object({
+    is_listed: z.boolean().optional(),
+    commission_percent: z.coerce.number().min(0).max(100).nullable().optional(),
+    approval_status: z.enum(['pending', 'approved', 'rejected']).optional(),
+  }),
+  handler: async ({ params, body, user }: Ctx) => {
+    const row = await one<any>(
+      `update api.coaches set
+         is_listed = coalesce($2, is_listed),
+         commission_percent = case when $3::boolean then $4 else commission_percent end,
+         approval_status = coalesce($5, approval_status),
+         approved_at = case when $5 = 'approved' then now() else approved_at end,
+         approved_by = case when $5 = 'approved' then $6 else approved_by end,
+         updated_at = now()
+       where user_id = $1 returning *`,
+      [params.id, body.is_listed ?? null, body.commission_percent !== undefined, body.commission_percent ?? null, body.approval_status ?? null, user!.id],
+    );
+    if (!row) throw notFound('No such coach');
+    await audit({ actorId: user!.id, actorEmail: user!.email, action: 'coach.update', entity: 'coach', entityId: params.id, details: body });
+    return { coach: row };
+  },
+});
+
+/* ------------------------------ settings + money ------------------------------ */
+
+route({
+  method: 'get',
+  path: '/api/admin/settings',
+  tag: 'Super Admin',
+  summary: 'Platform settings (the commission rate lives here)',
+  auth: 'admin',
+  handler: async () => {
+    const rows = await q<any>(`select key, value, updated_at from api.settings order by key`);
+    return { settings: rows, commission: await commission() };
+  },
+});
+
+route({
+  method: 'put',
+  path: '/api/admin/settings/commission',
+  tag: 'Super Admin',
+  summary: 'Set the platform commission rate',
+  description: 'Percent kept by the platform on each coach subscription payment and each client payment. 0-100.',
+  auth: 'admin',
+  body: z.object({
+    coach_subscription_percent: z.coerce.number().min(0).max(100).optional(),
+    client_payment_percent: z.coerce.number().min(0).max(100).optional(),
+  }),
+  handler: async ({ body, user }: Ctx) => {
+    const current = await commission();
+    const next = {
+      coach_subscription_percent: body.coach_subscription_percent ?? current.coach_subscription_percent,
+      client_payment_percent: body.client_payment_percent ?? current.client_payment_percent,
+    };
+    await q(
+      `insert into api.settings (key, value, updated_by, updated_at) values ('commission', $1::jsonb, $2, now())
+       on conflict (key) do update set value = excluded.value, updated_by = excluded.updated_by, updated_at = now()`,
+      [JSON.stringify(next), user!.id],
+    );
+    await audit({ actorId: user!.id, actorEmail: user!.email, action: 'settings.commission.update', entity: 'settings', entityId: 'commission', details: { from: current, to: next } });
+    return { commission: next };
+  },
+});
+
+route({
+  method: 'get',
+  path: '/api/admin/audit',
+  tag: 'Super Admin',
+  summary: 'Audit trail of admin actions',
+  auth: 'admin',
+  query: z.object({ limit: z.coerce.number().int().min(1).max(200).default(50) }),
+  handler: async ({ query }: Ctx) => {
+    const items = await q<any>(
+      `select id, actor_id, actor_email, action, entity, entity_id, details, ip, created_at
+         from api.audit_log order by created_at desc limit ${query.limit}`,
+    );
+    return { items };
+  },
+});
+
+route({
+  method: 'get',
+  path: '/api/admin/subscriptions',
+  tag: 'Super Admin',
+  summary: 'Subscriptions, filterable by status',
+  auth: 'admin',
+  query: z.object({
+    status: z.enum(['pending', 'active', 'past_due', 'canceled', 'expired', 'rejected']).optional(),
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(20),
+  }),
+  handler: async ({ query }: Ctx) => {
+    const { page, limit, offset } = pagination(query);
+    const params: unknown[] = [];
+    let clause = '';
+    if (query.status) {
+      params.push(query.status);
+      clause = `where s.status = $1`;
+    }
+    const total = await one<{ count: string }>(`select count(*)::text as count from api.subscriptions s ${clause}`, params);
+    const items = await q<any>(
+      `select s.*, cu.full_name as client_name, cu.email as client_email, ku.full_name as coach_name,
+              p.name as plan_name, p.price_cents, p.currency, p.interval_months
+         from api.subscriptions s
+         join api.users cu on cu.id = s.client_id
+         join api.users ku on ku.id = s.coach_id
+         join api.plans p on p.id = s.plan_id
+         ${clause} order by s.created_at desc limit ${limit} offset ${offset}`,
+      params,
+    );
+    return list(items, Number(total?.count ?? 0), page, limit);
+  },
+});
+
+route({
+  method: 'post',
+  path: '/api/admin/subscriptions/:id/approve',
+  tag: 'Super Admin',
+  summary: 'Approve a receipt: activates the subscription and books the payment',
+  auth: 'admin',
+  handler: async ({ params, user }: Ctx) => {
+    const sub = await one<any>(
+      `select s.*, p.price_cents, p.currency, p.interval_months from api.subscriptions s join api.plans p on p.id = s.plan_id where s.id = $1`,
+      [params.id],
+    );
+    if (!sub) throw notFound('No such subscription');
+    if (sub.status === 'active') return { status: 'already_active', subscription: sub };
+    const start = new Date();
+    const end = await addMonths(start, sub.interval_months ?? 1);
+    const updated = await one<any>(
+      `update api.subscriptions set status = 'active', started_at = $2, current_period_end = $3,
+         reviewed_by = $4, reviewed_at = now(), updated_at = now()
+       where id = $1 returning *`,
+      [params.id, start.toISOString(), end.toISOString(), user!.id],
+    );
+    const payment = await recordPayment({
+      subscription_id: sub.id,
+      client_id: sub.client_id,
+      coach_id: sub.coach_id,
+      amount_cents: sub.price_cents,
+      currency: sub.currency,
+      status: 'paid',
+      method: 'transfer_receipt',
+      reference: sub.receipt_url ?? null,
+    });
+    await q(`update api.coaches set clients_count = (select count(*) from api.subscriptions where coach_id = $1 and status = 'active') where user_id = $1`, [
+      sub.coach_id,
+    ]);
+    await audit({ actorId: user!.id, actorEmail: user!.email, action: 'subscription.approve', entity: 'subscription', entityId: sub.id, details: { amount_cents: sub.price_cents, currency: sub.currency } });
+    return { status: 'activated', subscription: updated, payment };
+  },
+});
+
+route({
+  method: 'post',
+  path: '/api/admin/subscriptions/:id/reject',
+  tag: 'Super Admin',
+  summary: 'Reject a receipt',
+  auth: 'admin',
+  body: z.object({ reason: z.string().trim().max(500).optional() }),
+  handler: async ({ params, body, user }: Ctx) => {
+    const row = await one<any>(
+      `update api.subscriptions set status = 'rejected', review_note = $3, reviewed_by = $2, reviewed_at = now(), updated_at = now()
+        where id = $1 returning *`,
+      [params.id, user!.id, body.reason ?? null],
+    );
+    if (!row) throw notFound('No such subscription');
+    await audit({ actorId: user!.id, actorEmail: user!.email, action: 'subscription.reject', entity: 'subscription', entityId: params.id, details: { reason: body.reason ?? null } });
+    return { status: 'rejected', subscription: row };
+  },
+});
+
+route({
+  method: 'get',
+  path: '/api/admin/payments',
+  tag: 'Super Admin',
+  summary: 'All payments',
+  auth: 'admin',
+  query: z.object({
+    status: z.enum(['pending', 'paid', 'failed', 'refunded']).optional(),
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(20),
+  }),
+  handler: async ({ query }: Ctx) => {
+    const { page, limit, offset } = pagination(query);
+    const params: unknown[] = [];
+    let clause = '';
+    if (query.status) {
+      params.push(query.status);
+      clause = `where p.status = $1`;
+    }
+    const total = await one<{ count: string }>(`select count(*)::text as count from api.payments p ${clause}`, params);
+    const items = await q<any>(
+      `select p.*, cu.full_name as client_name, ku.full_name as coach_name
+         from api.payments p
+         left join api.users cu on cu.id = p.client_id
+         left join api.users ku on ku.id = p.coach_id
+         ${clause} order by p.created_at desc limit ${limit} offset ${offset}`,
+      params,
+    );
+    return list(items, Number(total?.count ?? 0), page, limit);
+  },
+});
+
+route({
+  method: 'post',
+  path: '/api/admin/payments',
+  tag: 'Super Admin',
+  summary: 'Record a payment by hand',
+  auth: 'admin',
+  body: z.object({
+    subscription_id: uuid.optional(),
+    coach_id: uuid,
+    client_id: uuid.optional(),
+    amount_cents: z.coerce.number().int().min(0).max(100_000_000),
+    currency: z.string().trim().length(3).default('EGP'),
+    status: z.enum(['pending', 'paid', 'failed', 'refunded']).default('paid'),
+    method: z.string().trim().max(40).optional(),
+    reference: z.string().trim().max(120).optional(),
+  }),
+  handler: async ({ body }: Ctx) => {
+    const row = await recordPayment({
+      subscription_id: body.subscription_id ?? '',
+      client_id: body.client_id ?? '',
+      coach_id: body.coach_id,
+      amount_cents: body.amount_cents,
+      currency: body.currency,
+      status: body.status,
+      method: body.method ?? 'manual',
+      reference: body.reference ?? null,
+    });
+    return { payment: row };
+  },
+});
+
+route({
+  method: 'get',
+  path: '/api/admin/revenue',
+  tag: 'Super Admin',
+  summary: 'Monthly gross and the platform share',
+  auth: 'admin',
+  handler: async () => {
+    const rates = await commission();
+    const rows = await q<any>(
+      `select to_char(date_trunc('month', created_at), 'YYYY-MM') as month,
+              coalesce(sum(amount_cents),0)::bigint as gross_cents,
+              count(*)::int as payments
+         from api.payments where status = 'paid' group by 1 order by 1 desc limit 12`,
+    );
+    const items = rows.map((r) => ({
+      month: r.month,
+      gross_cents: Number(r.gross_cents),
+      platform_cents: Math.round((Number(r.gross_cents) * rates.coach_subscription_percent) / 100),
+      coach_cents: Number(r.gross_cents) - Math.round((Number(r.gross_cents) * rates.coach_subscription_percent) / 100),
+      payments: r.payments,
+    }));
+    return { commission: rates, items };
+  },
+});
+
+route({
+  method: 'get',
+  path: '/api/admin/coach-earnings',
+  tag: 'Super Admin',
+  summary: 'Per-coach gross and net',
+  auth: 'admin',
+  handler: async () => {
+    const rates = await commission();
+    const items = await q<any>(
+      `select p.coach_id, u.full_name as coach_name, coalesce(sum(p.amount_cents),0)::bigint as gross_cents,
+              count(*)::int as payments, c.commission_percent
+         from api.payments p join api.users u on u.id = p.coach_id left join api.coaches c on c.user_id = p.coach_id
+        where p.status = 'paid' group by p.coach_id, u.full_name, c.commission_percent order by gross_cents desc`,
+    );
+    return {
+      commission: rates,
+      items: items.map((r) => {
+        const percent = Number(r.commission_percent ?? rates.coach_subscription_percent);
+        const gross = Number(r.gross_cents);
+        return { ...r, gross_cents: gross, commission_percent: percent, commission_cents: Math.round((gross * percent) / 100), net_cents: gross - Math.round((gross * percent) / 100) };
+      }),
+    };
+  },
+});
+
+route({
+  method: 'get',
+  path: '/api/admin/applications',
+  tag: 'Super Admin',
+  summary: 'Alias of /api/admin/coach-applications',
+  auth: 'admin',
+  handler: async () => {
+    const items = await q<any>(
+      `select a.*, u.email, u.full_name from api.coach_applications a join api.users u on u.id = a.coach_id
+        where a.status = 'pending' order by a.created_at asc`,
+    );
+    return { items };
+  },
+});
+
+route({
+  method: 'post',
+  path: '/api/admin/announcements',
+  tag: 'Super Admin',
+  summary: 'Send an announcement to everyone, or to one role',
+  description: 'Writes one notification row per recipient; push delivery is a worker concern and both apps read these rows.',
+  auth: 'admin',
+  body: z.object({
+    title: z.string().trim().min(2).max(120),
+    body: z.string().trim().max(2000).optional(),
+    audience: z.enum(['all', 'client', 'coach']).default('all'),
+  }),
+  handler: async ({ body, user }: Ctx) => {
+    const recipients = await q<{ id: string }>(
+      body.audience === 'all'
+        ? `select id from api.users where status = 'active'`
+        : `select id from api.users where status = 'active' and role = $1`,
+      body.audience === 'all' ? [] : [body.audience],
+    );
+    for (const r of recipients) {
+      await q(
+        `insert into api.notifications (user_id, kind, title, body, data) values ($1,'announcement',$2,$3,$4)`,
+        [r.id, body.title, body.body ?? null, JSON.stringify({ from: user!.id })],
+      );
+    }
+    await audit({
+      actorId: user!.id,
+      actorEmail: user!.email,
+      action: 'announcement.send',
+      entity: 'notification',
+      entityId: null,
+      details: { audience: body.audience, recipients: recipients.length },
+    });
+    return { status: 'sent', recipients: recipients.length };
+  },
+});
+
+route({
+  method: 'get',
+  path: '/api/admin/announcements',
+  tag: 'Super Admin',
+  summary: 'Recent announcements',
+  auth: 'admin',
+  handler: async () => {
+    const items = await q<any>(
+      `select title, body, data, count(*)::int as recipients, min(created_at) as sent_at
+         from api.notifications where kind = 'announcement'
+        group by title, body, data order by sent_at desc limit 50`,
+    );
+    return { items };
+  },
+});
