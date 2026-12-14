@@ -1,9 +1,11 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/error/app_exception.dart';
 import '../../sessions/domain/coach_session.dart';
 import '../domain/client_answers.dart';
 import '../domain/client_detail.dart';
 import '../domain/coach_client.dart';
+import '../domain/nutrition_targets.dart';
 
 /// The coach's clients and everything the app shows about one of them.
 ///
@@ -16,6 +18,11 @@ abstract class ClientsRepository {
   Future<List<CoachClient>> loadClients();
 
   Future<ClientDetail> loadDetail(String clientId);
+
+  /// Approves a client's targets: the numbers become his, and his own screen
+  /// stops waiting for a coach. This is the coach's decision, so it exists only
+  /// on this side of the app.
+  Future<void> approveTargets(String clientId, TargetNumbers numbers);
 }
 
 class SupabaseClientsRepository implements ClientsRepository {
@@ -167,6 +174,17 @@ class SupabaseClientsRepository implements ClientsRepository {
           ),
       ],
       recentMeals: meals,
+    );
+  }
+
+  /// The legacy Supabase path never wrote an approved target from the coach
+  /// side, and guessing at its policies now would let a button look like it
+  /// worked when nothing was stored. It refuses out loud instead.
+  @override
+  Future<void> approveTargets(String clientId, TargetNumbers numbers) async {
+    throw const AppException(
+      'Approving nutrition targets needs the FIT CLUB API.',
+      code: 'api_required',
     );
   }
 

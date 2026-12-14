@@ -2,6 +2,7 @@ import '../../../core/state/controller.dart';
 import '../data/clients_repository.dart';
 import '../domain/client_detail.dart';
 import '../domain/coach_client.dart';
+import '../domain/nutrition_targets.dart';
 
 /// The coach's client list, with the search field's filter kept here so the
 /// screen stays a view.
@@ -55,6 +56,15 @@ class ClientDetailController extends Controller {
 
   Future<void> load() async {
     await run(() async {
+      _detail = await _repo.loadDetail(clientId);
+    });
+  }
+
+  /// Approves the numbers the coach confirmed, then reads the page again so the
+  /// card shows the target the client is on instead of the suggestion.
+  Future<bool> approveTargets(TargetNumbers numbers) async {
+    return run(() async {
+      await _repo.approveTargets(clientId, numbers);
       _detail = await _repo.loadDetail(clientId);
     });
   }

@@ -9,6 +9,7 @@ import '../../features/clients/data/clients_repository.dart';
 import '../../features/clients/domain/client_answers.dart';
 import '../../features/clients/domain/client_detail.dart';
 import '../../features/clients/domain/coach_client.dart';
+import '../../features/clients/domain/nutrition_targets.dart';
 import '../../features/coach_onboarding/data/coach_application_repository.dart';
 import '../../features/coach_onboarding/domain/entities/coach_application.dart';
 import '../../features/meals/data/barcode_lookup.dart';
@@ -109,8 +110,48 @@ class DemoBackend
         kcal: 588, proteinG: 25.1, carbsG: 20.0, fatG: 50.4),
   ];
 
+  /// One client's targets, keyed by client id: what he is on and any suggestion
+  /// still waiting for the coach.
+  final Map<String, List<CoachNutritionTarget>> _targets = {};
+
   void _seed() {
     final today = clock;
+
+    // c1 has a suggestion the coach has not answered, c2 is on approved numbers,
+    // so both states are on screen without touching anything.
+    _targets['c1'] = [
+      CoachNutritionTarget(
+        id: 't1',
+        energyKcal: 2450,
+        proteinG: 150,
+        carbG: 268,
+        fatG: 68,
+        source: 'suggested',
+        effectiveFrom: today,
+        createdAt: today.subtract(const Duration(hours: 20)),
+        inputs: const TargetInputs(
+          weightKg: 78,
+          goal: 'build_muscle',
+          daysPerWeek: 4,
+          heightCm: 178,
+          age: 24,
+        ),
+      ),
+    ];
+    _targets['c2'] = [
+      CoachNutritionTarget(
+        id: 't2',
+        energyKcal: 1900,
+        proteinG: 165,
+        carbG: 150,
+        fatG: 58,
+        fibreG: 32,
+        source: 'coach',
+        effectiveFrom: today.subtract(const Duration(days: 6)),
+        approvedAt: today.subtract(const Duration(days: 6)),
+        createdAt: today.subtract(const Duration(days: 6)),
+      ),
+    ];
 
     _clients.addAll([
       CoachClient(
@@ -600,6 +641,7 @@ class DemoBackend
     final mine = _assignments.where((a) => a.clientId == clientId).toList();
     return ClientDetail(
       client: client,
+      targets: ClientTargets.from(_targets[clientId] ?? const []),
       upcoming: mine.where((a) => !a.done).toList(),
       recentDone: mine.where((a) => a.done).toList(),
       recentMeals: [
@@ -784,6 +826,29 @@ class DemoBackend
       programId: programId,
       sent: true,
     ));
+  }
+
+  @override
+  Future<void> approveTargets(String clientId, TargetNumbers numbers) async {
+    await _wait();
+    final approved = CoachNutritionTarget(
+      id: 't-$clientId-${clock.millisecondsSinceEpoch}',
+      energyKcal: numbers.energyKcal,
+      proteinG: numbers.proteinG,
+      carbG: numbers.carbG,
+      fatG: numbers.fatG,
+      fibreG: numbers.fibreG,
+      source: 'coach',
+      effectiveFrom: clock,
+      approvedAt: clock,
+      createdAt: clock,
+    );
+    // The suggestion he just answered stops being a decision.
+    _targets[clientId] = [
+      approved,
+      for (final row in _targets[clientId] ?? const <CoachNutritionTarget>[])
+        if (!row.isApproved) row,
+    ];
   }
 
   // ---------------------------------------------------------------- meals
