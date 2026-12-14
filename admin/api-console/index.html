@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIT CLUB Super Admin (API)</title>
+<style>
+  :root { --bg:#0b0b0d; --card:#15161a; --line:#26272d; --text:#f2f2f4; --dim:#9a9ca6; --red:#e5322d; --green:#2fb26b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.5 -apple-system,Segoe UI,Roboto,Inter,sans-serif; }
+  header { display:flex; align-items:center; gap:16px; padding:16px 28px; border-bottom:1px solid var(--line); }
+  header b { letter-spacing:.2em; font-size:13px; } header b span { color:var(--red); }
+  nav { display:flex; gap:4px; margin-left:24px; }
+  nav button { background:none; border:0; color:var(--dim); padding:8px 14px; border-radius:8px; cursor:pointer; font:inherit; }
+  nav button.on { background:var(--card); color:var(--text); }
+  #who { margin-left:auto; color:var(--dim); font-size:12px; }
+  main { max-width:960px; margin:28px auto; padding:0 28px; }
+  h2 { margin:0 0 4px; font-size:20px; } p.sub { margin:0 0 20px; color:var(--dim); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:14px; }
+  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .grow { flex:1; min-width:220px; }
+  .name { font-weight:600; font-size:15px; } .meta { color:var(--dim); font-size:12.5px; }
+  .chips span { display:inline-block; background:#202229; border-radius:99px; padding:2px 10px; margin:6px 6px 0 0; font-size:12px; }
+  button.act { border:0; border-radius:10px; padding:9px 16px; font:inherit; font-weight:600; cursor:pointer; color:#fff; }
+  .approve { background:var(--green); } .reject { background:#2a2b31; } .primary { background:var(--red); }
+  input { background:#0f1013; border:1px solid var(--line); color:var(--text); border-radius:10px; padding:10px 12px; font:inherit; width:100%; }
+  label { display:block; color:var(--dim); font-size:12px; margin:0 0 6px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; } .msg { margin-top:12px; min-height:20px; font-size:13px; }
+  .ok { color:var(--green); } .bad { color:var(--red); } .empty { text-align:center; color:var(--dim); padding:36px; }
+  #login { max-width:360px; margin:12vh auto; } #login .card > * + * { margin-top:14px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+  'use strict';
+  var API = (new URLSearchParams(location.search).get('api')) || 'https://fitclub-api-9nnt.onrender.com';
+  var app = document.getElementById('app');
+  var state = { tab: location.hash === '#commission' ? 'commission' : 'queue', token: sessionStorage.getItem('fc_token'), email: sessionStorage.getItem('fc_email') };
+
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'class') n.className = attrs[k];
+      else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    });
+    [].concat(kids == null ? [] : kids).forEach(function (c) {
+      n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    });
+    return n;
+  }
+
+  function call(method, path, body) {
+    var headers = { Accept: 'application/json' };
+    if (body) headers['Content-Type'] = 'application/json';
+    if (state.token) headers.Authorization = 'Bearer ' + state.token;
+    return fetch(API + '/api/v1' + path, { method: method, headers: headers, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, json: j }; }); })
+      .then(function (res) {
+        if (res.status === 401) { signOut(); throw new Error('Session ended. Sign in again.'); }
+        if (res.status >= 300) throw new Error((res.json.error && res.json.error.message) || ('Request failed (' + res.status + ')'));
+        return res.json.data;
+      });
+  }
+
+  function signOut() { sessionStorage.clear(); state.token = null; render(); }
+
+  function renderLogin() {
+    var email = el('input', { type: 'email', placeholder: 'admin email', autocomplete: 'username' });
+    var pass = el('input', { type: 'password', placeholder: 'password', autocomplete: 'current-password' });
+    var msg = el('div', { class: 'msg bad' });
+    var go = el('button', { class: 'act primary', onclick: function () {
+      msg.textContent = '';
+      call('POST', '/auth/login', { email: email.value.trim(), password: pass.value }).then(function (d) {
+        if (!d.user || d.user.role !== 'admin') throw new Error('This console is for admins only.');
+        state.token = d.access_token; state.email = d.user.email;
+        sessionStorage.setItem('fc_token', state.token); sessionStorage.setItem('fc_email', state.email);
+        render();
+      }).catch(function (e) { msg.textContent = e.message; });
+    } }, 'Sign in');
+    app.replaceChildren(el('div', { id: 'login' }, el('div', { class: 'card' }, [
+      el('h2', {}, 'Super Admin'), el('p', { class: 'sub' }, 'Sign in with an admin account.'), email, pass, go, msg ])));
+  }
+
+  function renderShell(content) {
+    function tab(id, label) { return el('button', { class: state.tab === id ? 'on' : '', onclick: function () { state.tab = id; render(); } }, label); }
+    app.replaceChildren(
+      el('header', {}, [ el('b', {}, ['FIT CLUB ', el('span', {}, 'ADMIN')]), el('nav', {}, [tab('queue', 'Approval queue'), tab('commission', 'Commission')]),
+        el('span', { id: 'who' }, state.email || ''), el('button', { class: 'act reject', onclick: signOut }, 'Sign out') ]),
+      el('main', {}, content));
+  }
+
+  function renderQueue() {
+    var box = el('div', {}, el('div', { class: 'empty' }, 'Loading…'));
+    renderShell([el('h2', {}, 'Coach approval queue'), el('p', { class: 'sub' }, 'Pending coach applications, straight from the API.'), box]);
+    call('GET', '/admin/coach-applications?status=pending').then(function (d) {
+      var items = d.items || [];
+      if (!items.length) { box.replaceChildren(el('div', { class: 'card empty' }, 'No applications waiting.')); return; }
+      box.replaceChildren.apply(box, items.map(function (a) {
+        var note = el('input', { placeholder: 'Reason (shown on reject)' });
+        var msg = el('div', { class: 'msg' });
+        function decide(kind) {
+          msg.className = 'msg'; msg.textContent = 'Saving…';
+          call('POST', '/admin/coach-applications/' + a.id + '/' + kind, kind === 'reject' ? { reason: note.value.trim() || undefined } : undefined)
+            .then(function () { renderQueue(); })
+            .catch(function (e) { msg.className = 'msg bad'; msg.textContent = e.message; });
+        }
+        return el('div', { class: 'card' }, [
+          el('div', { class: 'row' }, [
+            el('div', { class: 'grow' }, [
+              el('div', { class: 'name' }, a.full_name || a.email),
+              el('div', { class: 'meta' }, [a.email, a.country, a.years_experience != null ? a.years_experience + ' yrs' : null].filter(Boolean).join(' · ')),
+              el('div', { class: 'chips' }, (a.specialities || []).map(function (s) { return el('span', {}, s); })) ]),
+            el('button', { class: 'act approve', onclick: function () { decide('approve'); } }, 'Approve'),
+            el('button', { class: 'act reject', onclick: function () { decide('reject'); } }, 'Reject') ]),
+          el('div', { style: 'margin-top:12px' }, note), msg ]);
+      }));
+    }).catch(function (e) { box.replaceChildren(el('div', { class: 'card bad' }, e.message)); });
+  }
+
+  function renderCommission() {
+    var box = el('div', {}, el('div', { class: 'empty' }, 'Loading…'));
+    renderShell([el('h2', {}, 'Commission'), el('p', { class: 'sub' }, 'The share the platform keeps. 0 to 100.'), box]);
+    call('GET', '/admin/settings').then(function (d) {
+      var c = d.commission;
+      var coach = el('input', { type: 'number', min: '0', max: '100', step: '0.1', value: String(c.coach_subscription_percent) });
+      var client = el('input', { type: 'number', min: '0', max: '100', step: '0.1', value: String(c.client_payment_percent) });
+      var msg = el('div', { class: 'msg' });
+      var save = el('button', { class: 'act primary', onclick: function () {
+        msg.className = 'msg'; msg.textContent = 'Saving…';
+        call('PUT', '/admin/settings/commission', { coach_subscription_percent: Number(coach.value), client_payment_percent: Number(client.value) })
+          .then(function (r) { msg.className = 'msg ok'; msg.textContent = 'Saved: coach ' + r.commission.coach_subscription_percent + '%, client ' + r.commission.client_payment_percent + '%.'; })
+          .catch(function (e) { msg.className = 'msg bad'; msg.textContent = e.message; });
+      } }, 'Save');
+      box.replaceChildren(el('div', { class: 'card' }, [
+        el('div', { class: 'grid' }, [ el('div', {}, [el('label', {}, 'Coach subscription payments (%)'), coach]), el('div', {}, [el('label', {}, 'Client payments (%)'), client]) ]),
+        el('div', { style: 'margin-top:16px' }, save), msg ]));
+    }).catch(function (e) { box.replaceChildren(el('div', { class: 'card bad' }, e.message)); });
+  }
+
+  function render() {
+    if (!state.token) return renderLogin();
+    if (state.tab === 'commission') renderCommission(); else renderQueue();
+  }
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+import '../../../core/network/api_client.dart';
+import '../domain/coach_session.dart';
+import 'sessions_repository.dart';
+
+/// The coach's sessions (workout templates and their exercises) through the API.
+///
+/// The list carries each session's exercises and how many times it is on a
+/// client's calendar this week, so the session cards cost one request. Saving
+/// sends the whole exercise list; the server replaces what is there, so an
+/// exercise the coach removed does not survive the save.
+class ApiSessionsRepository implements SessionsRepository {
+  ApiSessionsRepository(this._api);
+
+  final ApiClient _api;
+
+  int _int(Object? v, [int fallback = 0]) => v is num ? v.toInt() : (v is String ? int.tryParse(v) ?? fallback : fallback);
+
+  List<Map<String, dynamic>> _items(Object? data) => data is Map<String, dynamic>
+      ? (data['items'] as List<dynamic>? ?? const <dynamic>[]).whereType<Map<String, dynamic>>().toList()
+      : const <Map<String, dynamic>>[];
+
+  @override
+  Future<List<CoachSession>> loadSessions() async {
+    final data = await _api.get('/api/v1/coach/workouts');
+    return [
+      for (final row in _items(data))
+        CoachSession(
+          id: row['id'] as String,
+          title: row['title'] as String? ?? '',
+          description: row['description'] as String?,
+          level: row['level'] as String? ?? 'intermediate',
+          durationMinutes: row['duration_minutes'] == null ? null : _int(row['duration_minutes']),
+          exercises: [
+            for (final e in (row['exercises'] as List<dynamic>? ?? const <dynamic>[]).whereType<Map<String, dynamic>>())
+              SessionExercise(
+                name: e['name'] as String? ?? '',
+                sets: _int(e['sets'], 3),
+                reps: e['reps'] as String? ?? '10',
+                restSeconds: _int(e['rest_seconds'], 60),
+                targetMuscle: e['target_muscle'] as String?,
+                notes: e['notes'] as String?,
+              ),
+          ],
+          assignedThisWeek: _int(row['assigned_this_week']),
+        ),
+    ];
+  }
+
+  @override
+  Future<CoachSession> loadSession(String id) async {
+    final all = await loadSessions();
+    return all.firstWhere((s) => s.id == id);
+  }
+
+  List<Map<String, Object?>> _exercises(List<SessionExercise> exercises) => [
+        for (final e in exercises)
+          {
+            'name': e.name,
+            'sets': e.sets,
+            'reps': e.reps,
+            'rest_seconds': e.restSeconds,
+            if (e.targetMuscle != null && e.targetMuscle!.isNotEmpty) 'target_muscle': e.targetMuscle,
+            if (e.notes != null && e.notes!.isNotEmpty) 'notes': e.notes,
+          },
+      ];
+
+  @override
+  Future<String> saveSession({
+    String? id,
+    required String title,
+    String? description,
+    required String level,
+    int? durationMinutes,
+    required List<SessionExercise> exercises,
+  }) async {
+    final body = <String, Object?>{
+      'title': title,
+      'description': (description == null || description.isEmpty) ? null : description,
+      'level': level,
+      'duration_minutes': durationMinutes,
+      'exercises': _exercises(exercises),
+    };
+    if (id == null) {
+      final data = await _api.post('/api/v1/coach/workouts', body: body);
+      final workout = data is Map<String, dynamic> ? data['workout'] : null;
+      final saved = workout is Map<String, dynamic> ? workout['id'] as String? : null;
+      if (saved == null) throw StateError('the server saved the session but returned no id');
+      return saved;
+    }
+    final data = await _api.patch('/api/v1/coach/workouts/$id', body: body);
+    final workout = data is Map<String, dynamic> ? data['workout'] : null;
+    final saved = workout is Map<String, dynamic> ? workout['id'] as String? : id;
+    if (saved == null) throw StateError('the server saved the session but returned no id');
+    return saved;
+  }
+
+  @override
+  Future<void> deleteSession(String id) async {
+    await _api.delete('/api/v1/coach/workouts/$id');
+  }
+}

@@ -13,6 +13,7 @@ import '../../features/catalogue/data/datasources/catalogue_remote_data_source.d
 import '../../features/catalogue/data/repositories/catalogue_repository_impl.dart';
 import '../../features/catalogue/domain/repositories/catalogue_repository.dart';
 import '../../features/catalogue/domain/usecases/browse_catalogue.dart';
+import '../../features/chat/data/datasources/api_chat_source.dart';
 import '../../features/chat/data/datasources/chat_remote_data_source.dart';
 import '../../features/chat/data/repositories/chat_repository_impl.dart';
 import '../../features/chat/domain/repositories/chat_repository.dart';
@@ -145,7 +146,9 @@ abstract final class ServiceLocator {
     _membershipRepository =
         MembershipRepositoryImpl(MembershipRemoteDataSource(client));
     _progressRepository = ProgressRepositoryImpl(ProgressRemoteDataSource(client));
-    _chatRepository = ChatRepositoryImpl(ChatRemoteDataSource(client));
+    _chatRepository = ChatRepositoryImpl(
+      ApiConfig.isConfigured ? ApiChatSource(apiClient) : ChatRemoteDataSource(client),
+    );
     _formCheckRepository =
         FormCheckRepositoryImpl(FormCheckSupabaseGateway(client));
     _targetsRepository = TargetsRepositoryImpl(TargetsRemoteDataSource(client));

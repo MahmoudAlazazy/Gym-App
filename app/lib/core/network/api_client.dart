@@ -193,5 +193,25 @@ class ApiClient {
     return completer.future.then((_) async => (await _tokens.readAccessToken()) != null);
   }
 
+  /// A multipart upload: the API takes files as the `file` field. The bearer is
+  /// the same one every call uses and the envelope is unwrapped the same way.
+  Future<Object?> uploadFile(String path,
+      {required List<int> bytes, required String filename}) async {
+    final token = await _tokens.readAccessToken();
+    final request = http.MultipartRequest('POST', _uri(path));
+    request.headers['Accept'] = 'application/json';
+    if (token != null && token.isNotEmpty) {
+      request.headers['Authorization'] = 'Bearer $token';
+    }
+    request.files.add(http.MultipartFile.fromBytes('file', bytes, filename: filename));
+    final response = await http.Response.fromStream(await _http.send(request).timeout(timeout));
+    final decoded = _decode(response.body);
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      if (decoded is Map<String, dynamic> && decoded.containsKey('data')) return decoded['data'];
+      return decoded;
+    }
+    throw _errorFrom(response.statusCode, decoded);
+  }
+
   void close() => _http.close();
 }

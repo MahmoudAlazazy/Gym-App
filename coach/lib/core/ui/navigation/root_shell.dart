@@ -70,6 +70,7 @@ class _RootShellState extends State<RootShell> {
       clients: scope.clients,
       assignments: scope.assignments,
       meals: scope.meals,
+      apiHome: scope.home,
     )..load();
     _clients = ClientsController(scope.clients)..load();
     _meals = MealsController(scope.meals)..load();
