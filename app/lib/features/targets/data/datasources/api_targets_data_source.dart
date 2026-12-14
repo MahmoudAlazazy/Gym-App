@@ -1,5 +1,6 @@
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/network/json_number.dart';
 import '../../domain/entities/nutrition_target.dart';
 import '../../domain/entities/target_suggestion.dart';
 import 'targets_remote_data_source.dart';
@@ -15,8 +16,6 @@ class ApiTargetsDataSource implements TargetsRemoteDataSource {
 
   final ApiClient _api;
 
-  double _num(Object? v) => v is num ? v.toDouble() : (v is String ? double.tryParse(v) ?? 0 : 0);
-
   DateTime _date(Object? raw) {
     final text = raw as String? ?? '';
     final parsed = text.length >= 10 ? DateTime.tryParse(text.substring(0, 10)) : null;
@@ -26,10 +25,10 @@ class ApiTargetsDataSource implements TargetsRemoteDataSource {
 
   NutritionTarget _target(Map<String, dynamic> row, {required bool approved}) => NutritionTarget(
         id: row['id'] as String,
-        energyKcal: _num(row['energy_kcal']).round(),
-        proteinG: _num(row['protein_g']).round(),
-        carbG: _num(row['carb_g']).round(),
-        fatG: _num(row['fat_g']).round(),
+        energyKcal: (jsonDouble(row['energy_kcal']) ?? 0).round(),
+        proteinG: (jsonDouble(row['protein_g']) ?? 0).round(),
+        carbG: (jsonDouble(row['carb_g']) ?? 0).round(),
+        fatG: (jsonDouble(row['fat_g']) ?? 0).round(),
         source: row['source'] as String? ?? (approved ? 'coach' : 'suggested'),
         approvedAt: approved ? _date(row['approved_at'] ?? row['effective_from']) : null,
         effectiveFrom: _date(row['effective_from']),

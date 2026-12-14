@@ -126,4 +126,37 @@ void main() {
     expect(home.progress.completedDays, 0);
     expect(home, isA<HomeOverview>());
   });
+
+  test('a weight the database stores as a decimal string still gives calories', () async {
+    // The live API sends Postgres `numeric` columns as strings: weight_kg is
+    // "82.0", not 82.0. A bare cast here used to throw and take the screen down.
+    final source = sourceWith(override: {
+      'client': {'full_name': 'Mahmoud', 'avatar_url': null, 'weight_kg': '82.0'},
+      'coach_card': null,
+      'week': {'completed_days': '1', 'streak_days': '1', 'target_days': '4'},
+      'today_workout': null,
+      'logged_sets': [
+        {
+          'assignment_id': 'a1',
+          'exercise_id': 'e1',
+          'category': 'strength',
+          'rpe': '7',
+          'completed_at': '2026-12-14T16:00:00Z',
+        },
+        {
+          'assignment_id': 'a1',
+          'exercise_id': 'e2',
+          'category': 'strength',
+          'rpe': '8',
+          'completed_at': '2026-12-14T16:40:00Z',
+        },
+      ],
+    });
+
+    final home = await source.load(today: DateTime(2026, 12, 14));
+
+    expect(home.progress.completedDays, 1);
+    expect(home.progress.targetDays, 4);
+    expect(home.progress.caloriesKcal, greaterThan(0));
+  });
 }

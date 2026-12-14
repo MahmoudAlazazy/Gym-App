@@ -1,5 +1,6 @@
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/network/json_number.dart';
 import '../../domain/entities/goal_profile.dart';
 import '../../domain/repositories/goal_profile_repository.dart';
 
@@ -84,11 +85,11 @@ class ApiGoalProfileDataSource implements GoalProfileRepository {
     final injuries = row['injuries'];
     final answers = GoalAnswers(
       goal: _goalFromApi[row['goal'] as String? ?? ''],
-      weightKg: (row['weight_kg'] as num?)?.toDouble(),
-      heightCm: (row['height_cm'] as num?)?.toDouble(),
-      age: (row['age'] as num?)?.toInt(),
+      weightKg: jsonDouble(row['weight_kg']),
+      heightCm: jsonDouble(row['height_cm']),
+      age: jsonInt(row['age']),
       experience: ExperienceLevel.parse(row['experience_level'] as String?),
-      daysPerWeek: (row['days_per_week'] as num?)?.toInt(),
+      daysPerWeek: jsonInt(row['days_per_week']),
       environment: TrainingEnvironment.parse(row['place'] as String?),
       injuries: injuries is List && injuries.isNotEmpty ? injuries.join(', ') : null,
       preferredTime: null,
