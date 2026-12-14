@@ -3,6 +3,7 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
+import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../domain/entities/membership_plan.dart';
 import '../memberships_controller.dart';
@@ -110,7 +111,7 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
               style: AppTypography.label.copyWith(
                   fontSize: 10.5, letterSpacing: 1.2, color: AppColors.textMuted)),
           const SizedBox(height: 8),
-          Text(active.planName,
+          ScriptText(active.planName,
               style: AppTypography.title.copyWith(fontSize: 19, letterSpacing: -0.3)),
           const SizedBox(height: 3),
           Text(
@@ -142,7 +143,7 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
           Row(
             children: [
               Expanded(
-                child: Text(plan.name,
+                child: ScriptText(plan.name,
                     style: AppTypography.title.copyWith(fontSize: 17, letterSpacing: -0.2)),
               ),
               Text(
@@ -255,7 +256,7 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
               style: AppTypography.label.copyWith(
                   fontSize: 10.5, letterSpacing: 1.2, color: AppColors.gold)),
           const SizedBox(height: 8),
-          Text(pending.planName,
+          ScriptText(pending.planName,
               style: AppTypography.title.copyWith(fontSize: 19, letterSpacing: -0.3)),
           const SizedBox(height: 3),
           Text(

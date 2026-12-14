@@ -31,6 +31,7 @@ dev_dependencies:
   flutter_lints: ^4.0.0
   # tool/smoke_test.dart runs on the plain Dart VM against the live project.
   supabase: ^2.5.0
+  flutter_launcher_icons: 0.13.1
 
 flutter:
   generate: true
@@ -71,3 +72,18 @@ flutter:
           weight: 600
         - asset: assets/fonts/Cairo-700.ttf
           weight: 700
+
+# Launcher icons. Run: dart run flutter_launcher_icons
+# The legacy square keeps the artwork's own rounded red border. The adaptive
+# foreground is the same artwork padded with transparency into the 66dp safe
+# zone (0.64 of the 108dp canvas, already built into the file, so inset is 0),
+# on the black the artwork sits on, so the red border reads as the icon shape
+# instead of being cropped away by the launcher mask.
+flutter_launcher_icons:
+  android: "ic_launcher"
+  ios: false
+  image_path: "assets/branding/ic_launcher-1024.png"
+  min_sdk_android: 21
+  adaptive_icon_background: "#050505"
+  adaptive_icon_foreground: "assets/branding/ic_launcher_foreground-1024.png"
+  adaptive_icon_foreground_inset: 0

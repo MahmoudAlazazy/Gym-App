@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
-
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/demo_badge.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
+import '../../../../core/ui/widgets/script_text.dart';
 import '../../domain/entities/chat_message.dart';
 import '../chat_controller.dart';
 
@@ -98,7 +98,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   BackChevron(onTap: () => Navigator.of(context).maybePop()),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(widget.coachName ?? l.chatTitle,
+                    child: ScriptText(widget.coachName ?? l.chatTitle,
                         style: AppTypography.screenTitle.copyWith(fontSize: 22, height: 0.95)),
                   ),
                   if (demo) DemoBadge(text: l.demoBadge),

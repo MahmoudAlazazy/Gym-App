@@ -3,6 +3,7 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
+import '../../../../core/ui/widgets/script_text.dart';
 import '../../domain/entities/week_plan.dart';
 import '../week_plan_controller.dart';
 
@@ -268,10 +269,10 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 10),
-                Text(session.title ?? session.label ?? 'Session',
+                ScriptText(session.title ?? session.label ?? 'Session',
                     style: AppTypography.title.copyWith(fontSize: 20, letterSpacing: -0.3)),
                 const SizedBox(height: 2),
-                Text(session.summary ?? '',
+                ScriptText(session.summary ?? '',
                     style: AppTypography.subtitle.copyWith(fontSize: 13, color: const Color(0xFFE8D6D6))),
               ],
             ),
@@ -314,7 +315,7 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: AppTypography.title.copyWith(fontSize: 19, letterSpacing: -0.3)),
+              ScriptText(title, style: AppTypography.title.copyWith(fontSize: 19, letterSpacing: -0.3)),
               const SizedBox(height: 3),
               Text(meta, style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
             ],
@@ -349,7 +350,7 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: AppTypography.title.copyWith(fontSize: 16)),
+                ScriptText(title, style: AppTypography.title.copyWith(fontSize: 16)),
                 if (meta != null) ...[
                   const SizedBox(height: 2),
                   Text(meta, style: AppTypography.subtitle.copyWith(fontSize: 12.5)),

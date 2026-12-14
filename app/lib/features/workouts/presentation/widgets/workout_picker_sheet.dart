@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/script_text.dart';
 import '../../domain/usecases/workout_usecases.dart';
 
 /// Picks one of the coach's saved workouts for a day of the program. Rest is an
@@ -69,7 +70,7 @@ class _WorkoutPickerSheetState extends State<WorkoutPickerSheet> {
             for (final w in _items)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(w.title, style: AppTypography.label.copyWith(fontSize: 14)),
+                title: ScriptText(w.title, style: AppTypography.label.copyWith(fontSize: 14)),
                 subtitle: Text(AppLocalizations.of(context).exerciseCount(w.exerciseCount),
                     style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
                 onTap: () => Navigator.of(context).pop((id: w.id, label: w.title)),

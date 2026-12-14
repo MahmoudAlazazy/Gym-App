@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
-
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/demo_badge.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
+import '../../../../core/ui/widgets/script_text.dart';
 import '../../domain/entities/progress_summary.dart';
 import '../progress_controller.dart';
 
@@ -190,7 +190,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(session.title,
+                      ScriptText(session.title,
                           style: AppTypography.title.copyWith(fontSize: 15)),
                       const SizedBox(height: 3),
                       Text(

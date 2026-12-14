@@ -3,6 +3,7 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/app_chip.dart';
+import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../domain/entities/coach.dart';
 import '../coaches_controller.dart';
@@ -187,7 +188,7 @@ class _CoachCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(coach.name, style: AppTypography.title.copyWith(fontSize: 19, letterSpacing: -0.3)),
+                      ScriptText(coach.name, style: AppTypography.title.copyWith(fontSize: 19, letterSpacing: -0.3)),
                       const SizedBox(height: 4),
                       Text(coach.role, style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
                       const SizedBox(height: 8),

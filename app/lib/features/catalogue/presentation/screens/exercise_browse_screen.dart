@@ -3,6 +3,7 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/i18n/locale_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/script_text.dart';
 import '../../../workouts/presentation/widgets/exercise_title.dart';
 import '../../domain/entities/catalogue_exercise.dart';
 import '../../domain/usecases/browse_catalogue.dart';
@@ -251,7 +252,7 @@ class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(displayExerciseName(e.name),
+                  ScriptText(displayExerciseName(e.name),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.title.copyWith(fontSize: 15)),

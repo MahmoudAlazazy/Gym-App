@@ -5,6 +5,7 @@ import '../../../../core/i18n/locale_controller.dart';
 import '../../../../core/i18n/locale_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/script_text.dart';
 
 
 /// Profile: the language, the memberships link and the way out.
@@ -131,7 +132,7 @@ class ProfileScreen extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: active ? AppColors.red : AppColors.hairline),
           ),
-          child: Text(label,
+          child: ScriptText(label,
               style: AppTypography.label.copyWith(fontSize: 13, fontWeight: FontWeight.w700)),
         ),
       ),
@@ -151,7 +152,7 @@ class ProfileScreen extends StatelessWidget {
             children: [
               Icon(icon, size: 18, color: AppColors.textSecondary),
               const SizedBox(width: 12),
-              Expanded(child: Text(label, style: AppTypography.label.copyWith(fontSize: 14))),
+              Expanded(child: ScriptText(label, style: AppTypography.label.copyWith(fontSize: 14))),
               const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textSecondary),
             ],
           ),

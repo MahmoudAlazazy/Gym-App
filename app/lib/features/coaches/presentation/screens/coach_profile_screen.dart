@@ -4,6 +4,7 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
+import '../../../../core/ui/widgets/script_text.dart';
 
 /// Reference: "Ahmed Khaled" coach profile. Full bleed hero, name, rating,
 /// three stat tiles, About, two plan cards, red Subscribe button.
@@ -72,7 +73,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Ahmed Khaled', style: AppTypography.title.copyWith(fontSize: 30, letterSpacing: -0.6, height: 1.0)),
+                      ScriptText('Ahmed Khaled', style: AppTypography.title.copyWith(fontSize: 30, letterSpacing: -0.6, height: 1.0)),
                       const SizedBox(height: 4),
                       Row(
                         children: [
@@ -222,7 +223,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(title, style: AppTypography.label.copyWith(fontSize: 13.5)),
+                  ScriptText(title, style: AppTypography.label.copyWith(fontSize: 13.5)),
                   const SizedBox(height: 2),
                   FittedBox(
                     fit: BoxFit.scaleDown,
