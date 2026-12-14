@@ -4,6 +4,9 @@ import { q, one } from '../db';
 import { env } from '../env';
 import { ApiError, badRequest, notFound } from '../util';
 import { Ctx, route } from '../http';
+import { fileCsp } from '../security';
+import { sniffMatches } from '../files';
+import { clientIp, rateLimit } from '../ratelimit';
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -30,6 +33,13 @@ route({
     if (!ALLOWED.includes(file.mimetype)) {
       throw badRequest(`Unsupported file type ${file.mimetype}. Allowed: ${ALLOWED.join(', ')}`);
     }
+    // The declared type is the caller's word; the bytes have to agree with it.
+    if (!sniffMatches(file.mimetype, file.buffer)) {
+      throw badRequest(`That file does not look like ${file.mimetype}. Upload the real file.`);
+    }
+    // Uploads are storage: cap how fast one account can fill it.
+    rateLimit(`upload:${user!.id}`, 60, 10 * 60_000);
+    rateLimit(`upload-ip:${clientIp(req)}`, 120, 10 * 60_000);
     const row = await one<{ id: string }>(
       `insert into api.uploads (owner_id, mime, byte_size, data) values ($1,$2,$3,$4) returning id`,
       [user!.id, file.mimetype, file.size, file.buffer],
@@ -53,10 +63,17 @@ route({
   handler: async ({ params, res }: Ctx) => {
     const id = z.string().uuid().safeParse(params.id);
     if (!id.success) throw notFound('No such file');
-    const row = await one<{ mime: string; data: Buffer }>(`select mime, data from api.uploads where id = $1`, [id.data]);
+    const row = await one<{ id: string; mime: string; data: Buffer }>(
+      `select id, mime, data from api.uploads where id = $1`,
+      [id.data],
+    );
     if (!row) throw notFound('No such file');
     res.setHeader('Content-Type', row.mime);
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    // A file is served as a file, never as a page: no sniffing into HTML, no
+    // script, no frame, and a name that cannot be guessed from the URL.
+    res.setHeader('Content-Security-Policy', fileCsp());
+    res.setHeader('Content-Disposition', `inline; filename="${row.id}.${extensionFor(row.mime)}"`);
     res.status(200).send(row.data);
   },
 });
@@ -68,8 +85,32 @@ route({
   summary: 'Delete one of my uploads',
   auth: 'any',
   handler: async ({ params, user }: Ctx) => {
-    const rows = await q<{ id: string }>(`delete from api.uploads where id = $1 and owner_id = $2 returning id`, [params.id, user!.id]);
+    const id = z.string().uuid().safeParse(params.id);
+    if (!id.success) throw notFound('No such upload for this account');
+    const rows = await q<{ id: string }>(`delete from api.uploads where id = $1 and owner_id = $2 returning id`, [id.data, user!.id]);
     if (!rows.length) throw new ApiError(404, 'not_found', 'No such upload for this account');
     return { status: 'deleted', id: rows[0].id };
   },
 });
+
+/** The extension the browser should see beside the type it is given. */
+function extensionFor(mime: string): string {
+  switch (mime) {
+    case 'image/jpeg':
+      return 'jpg';
+    case 'image/png':
+      return 'png';
+    case 'image/webp':
+      return 'webp';
+    case 'image/heic':
+      return 'heic';
+    case 'video/mp4':
+      return 'mp4';
+    case 'video/quicktime':
+      return 'mov';
+    case 'application/pdf':
+      return 'pdf';
+    default:
+      return 'bin';
+  }
+}

@@ -1,5 +1,5 @@
 import { createApp } from './app';
-import { env } from './env';
+import { assertProductionConfig, env } from './env';
 import { pool, one, q } from './db';
 import { runMigrations } from './migrate';
 import { initMailer } from './mailer';
@@ -25,6 +25,7 @@ async function ensureAdmin(): Promise<void> {
 }
 
 async function main(): Promise<void> {
+  assertProductionConfig();
   if (!env.databaseUrl) {
     console.error('[boot] DATABASE_URL is not set');
     process.exit(1);
