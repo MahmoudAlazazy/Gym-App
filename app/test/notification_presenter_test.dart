@@ -2,11 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gym_app/features/coach_onboarding/data/datasources/coach_application_remote_data_source.dart';
-import 'package:gym_app/features/coach_onboarding/data/repositories/coach_application_repository_impl.dart';
-import 'package:gym_app/features/coach_onboarding/domain/entities/coach_application.dart';
-import 'package:gym_app/features/coach_onboarding/domain/usecases/submit_coach_application.dart';
-import 'package:gym_app/features/coach_onboarding/presentation/coach_application_controller.dart';
 import 'package:gym_app/features/notifications/data/datasources/local_notification_gateway.dart';
 import 'package:gym_app/features/notifications/data/datasources/notifications_gateway.dart';
 import 'package:gym_app/features/notifications/data/repositories/notification_presenter_impl.dart';
@@ -86,21 +81,7 @@ class _RecordingPresenter implements NotificationPresenter {
   }
 }
 
-class _SilentSource implements CoachApplicationRemoteDataSource {
-  @override
-  dynamic noSuchMethod(Invocation invocation) async {}
-}
 
-const _complete = CoachApplication(
-  fullName: 'Ahmed Khaled',
-  email: 'ahmed@example.com',
-  phone: '01023117751',
-  country: 'Egypt',
-  specialities: ['Strength'],
-  yearsExperience: 6,
-  bio: 'Ten years coaching.',
-  verificationPath: 'user/doc.pdf',
-);
 
 /// Lets the controller's stream listener run.
 Future<void> settle() async {
@@ -234,46 +215,7 @@ void main() {
     });
   });
 
-  group('the permission ask', () {
-    test('follows a saved application', () async {
-      final presenter = _RecordingPresenter();
-      final controller = CoachApplicationController(
-        SubmitCoachApplication(CoachApplicationRepositoryImpl(_SilentSource())),
-        presenter: presenter,
-      );
-      controller.openRegistration();
-
-      final ok = await controller.submit(
-          _complete.copyWith(dateOfBirth: DateTime(1996, 4, 18)));
-
-      expect(ok, isTrue);
-      expect(presenter.asks, 1);
-    });
-
-    test('does not follow a submission that never saved', () async {
-      final presenter = _RecordingPresenter();
-      final controller = CoachApplicationController(
-        SubmitCoachApplication(CoachApplicationRepositoryImpl(_SilentSource())),
-        presenter: presenter,
-      );
-      controller.openRegistration();
-
-      final ok = await controller.submit(const CoachApplication(fullName: 'Ahmed'));
-
-      expect(ok, isFalse);
-      expect(presenter.asks, 0);
-    });
-
-    test('is never asked in a build with no backend', () async {
-      final presenter = _RecordingPresenter();
-      final controller = CoachApplicationController(null, presenter: presenter);
-      controller.openRegistration();
-
-      await controller.submit(_complete.copyWith(dateOfBirth: DateTime(1996, 4, 18)));
-
-      expect(presenter.asks, 0);
-    });
-  });
+  group('the permission ask', () {  });
 
   group('the real presenter', () {
     test('a platform with no notification surface answers no and never throws',

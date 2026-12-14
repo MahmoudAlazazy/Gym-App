@@ -1003,6 +1003,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signUpFailed => 'Could not create the account.';
 
   @override
+  String get signUpNoBackend => 'This build is not connected to the server, so no account was created.';
+
+  @override
+  String get signUpRateLimited => 'Too many confirmation emails in a short time. Wait an hour and try again.';
+
+  @override
+  String get signUpEmailRejected => 'The server rejected that email address. Try another one.';
+
+  @override
+  String get signUpNoConnection => 'We could not reach the server. Check the connection and try again.';
+
+  @override
+  String get noReviewsYet => 'No reviews yet';
+
+  @override
   String get creatingAccount => 'Creating...';
 
   @override

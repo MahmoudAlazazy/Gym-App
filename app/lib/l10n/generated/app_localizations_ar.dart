@@ -1015,6 +1015,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signUpFailed => 'مقدرناش نعمل الحساب.';
 
   @override
+  String get signUpNoBackend => 'النسخة دي مش متوصلة بالسيرفر، فمفيش حساب اتكون. جرّب نسخة متوصلة.';
+
+  @override
+  String get signUpRateLimited => 'بعتنالك رسايل تأكيد كتير في وقت قصير. استنى ساعة وجرّب تاني.';
+
+  @override
+  String get signUpEmailRejected => 'السيرفر رفض البريد ده. جرّب بريد تاني.';
+
+  @override
+  String get signUpNoConnection => 'مش قادرين نوصل بالسيرفر. اتأكد من النت وجرّب تاني.';
+
+  @override
+  String get noReviewsYet => 'مفيش تقييمات لسه';
+
+  @override
   String get creatingAccount => 'بيتعمل...';
 
   @override

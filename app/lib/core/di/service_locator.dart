@@ -17,16 +17,6 @@ import '../../features/chat/data/datasources/chat_remote_data_source.dart';
 import '../../features/chat/data/repositories/chat_repository_impl.dart';
 import '../../features/chat/domain/repositories/chat_repository.dart';
 import '../../features/chat/domain/usecases/chat_usecases.dart';
-import '../../features/coach_clients/data/datasources/coach_clients_remote_data_source.dart';
-import '../../features/coach_clients/data/repositories/coach_clients_repository_impl.dart';
-import '../../features/coach_clients/domain/repositories/coach_clients_repository.dart';
-import '../../features/coach_clients/domain/usecases/load_my_clients.dart';
-import '../../features/coach_onboarding/data/datasources/coach_application_remote_data_source.dart';
-import '../../features/coach_onboarding/data/repositories/coach_application_repository_impl.dart';
-import '../../features/coach_onboarding/domain/repositories/coach_application_repository.dart';
-import '../../features/coach_onboarding/domain/usecases/load_my_coach_application.dart';
-import '../../features/coach_onboarding/domain/usecases/submit_coach_application.dart';
-import '../../features/coach_onboarding/domain/usecases/upload_coach_document.dart';
 import '../../features/coaches/data/datasources/coach_remote_data_source.dart';
 import '../../features/coaches/data/repositories/coach_directory_repository_impl.dart';
 import '../../features/coaches/domain/repositories/coach_directory_repository.dart';
@@ -100,13 +90,11 @@ abstract final class ServiceLocator {
   static ExerciseRepository? _exerciseRepository;
   static WorkoutRepository? _workoutRepository;
   static SessionRepository? _sessionRepository;
-  static CoachApplicationRepository? _coachApplicationRepository;
   static CoachDirectoryRepository? _coachDirectoryRepository;
   static AuthRepository? _authRepository;
   static GoalProfileRepository? _goalProfileRepository;
   static HomeRepository? _homeRepository;
   static WeekPlanRepository? _weekPlanRepository;
-  static CoachClientsRepository? _coachClientsRepository;
   static AttributionRepository? _attributionRepository;
   static MembershipRepository? _membershipRepository;
   static ProgressRepository? _progressRepository;
@@ -135,8 +123,6 @@ abstract final class ServiceLocator {
     _workoutRepository = WorkoutRepositoryImpl(workoutRemote);
     _sessionRepository = SessionRepositoryImpl(workoutRemote);
     _coachDirectoryRepository = CoachDirectoryRepositoryImpl(CoachRemoteDataSource(client));
-    _coachApplicationRepository =
-        CoachApplicationRepositoryImpl(CoachApplicationRemoteDataSource(client));
     _authRepository = AuthRepositoryImpl(
       ApiConfig.isConfigured
           ? AuthApiDataSource(apiClient, tokenStore)
@@ -154,8 +140,6 @@ abstract final class ServiceLocator {
           ? ApiWeekPlanDataSource(CachedApiClient(apiClient))
           : WeekPlanRemoteDataSource(client),
     );
-    _coachClientsRepository =
-        CoachClientsRepositoryImpl(CoachClientsRemoteDataSource(client));
     _attributionRepository =
         AttributionRepositoryImpl(AttributionRemoteDataSource(client));
     _membershipRepository =
@@ -209,9 +193,6 @@ abstract final class ServiceLocator {
   static WorkoutRepository? get workoutRepository => _workoutRepository;
   static SessionRepository? get sessionRepository => _sessionRepository;
 
-  static CoachApplicationRepository? get coachApplicationRepository =>
-      _coachApplicationRepository;
-
   static LoadCoaches? get loadCoaches {
     final repo = _coachDirectoryRepository;
     return repo == null ? null : LoadCoaches(repo);
@@ -222,26 +203,13 @@ abstract final class ServiceLocator {
     return repo == null ? null : LoadCoach(repo);
   }
 
-  static UploadCoachDocument? get uploadCoachDocument {
-    final repo = _coachApplicationRepository;
-    return repo == null ? null : UploadCoachDocument(repo);
-  }
 
-  static LoadMyCoachApplication? get loadMyCoachApplication {
-    final repo = _coachApplicationRepository;
-    return repo == null ? null : LoadMyCoachApplication(repo);
-  }
 
-  static SubmitCoachApplication? get submitCoachApplication {
-    final repo = _coachApplicationRepository;
-    return repo == null ? null : SubmitCoachApplication(repo);
-  }
 
   /// Everything the app needs to decide where it opens. Built here so a test can
   /// hand the same class different answers without a database.
   static SessionGate get sessionGate => SessionGate(
         loadCurrentUser: loadCurrentUser,
-        loadMyCoachApplication: loadMyCoachApplication,
         loadGoalProfile: loadGoalProfile,
       );
 
@@ -305,10 +273,6 @@ abstract final class ServiceLocator {
     return repo == null ? null : LoadWeekPlan(repo);
   }
 
-  static LoadMyClients? get loadMyClients {
-    final repo = _coachClientsRepository;
-    return repo == null ? null : LoadMyClients(repo);
-  }
 
   static LoadCurrentTarget? get loadCurrentTarget {
     final repo = _targetsRepository;

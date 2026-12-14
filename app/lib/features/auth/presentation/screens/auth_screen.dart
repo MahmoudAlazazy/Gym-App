@@ -3,7 +3,6 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
-import '../../domain/entities/account_type.dart';
 import '../auth_controller.dart';
 import 'register_screen.dart';
 import 'sign_in_screen.dart';
@@ -18,17 +17,15 @@ import 'sign_in_screen.dart';
 class AuthScreen extends StatefulWidget {
   const AuthScreen({
     super.key,
-    required this.accountType,
     this.controller,
     this.onSignedUp,
     this.onSignedIn,
   });
 
-  final AccountType accountType;
   final AuthController? controller;
 
-  /// Called after a successful sign-up, with the type he chose.
-  final void Function(AccountType type)? onSignedUp;
+  /// Called after a successful sign-up. This app only makes clients.
+  final VoidCallback? onSignedUp;
 
   /// Called after a successful sign-in. The caller decides the destination from
   /// the session, not from the tap.
@@ -50,7 +47,12 @@ class _AuthScreenState extends State<AuthScreen> {
     // them, which must never reach a phone.
     return Material(
       color: AppColors.background,
-      child: Column(
+      // One inset for the whole auth surface: the switch sits below the status
+      // bar, and the screen underneath sees the padding already consumed, so
+      // nothing is counted twice.
+      child: SafeArea(
+        bottom: false,
+        child: Column(
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
@@ -65,12 +67,12 @@ class _AuthScreenState extends State<AuthScreen> {
                 )
               : RegisterScreen(
                   controller: widget.controller,
-                  accountType: widget.accountType,
-                  onSignedUp: () => widget.onSignedUp?.call(widget.accountType),
+                  onSignedUp: () => widget.onSignedUp?.call(),
                   onGoToSignIn: () => setState(() => _signIn = true),
                 ),
         ),
       ],
+        ),
       ),
     );
   }

@@ -1,0 +1,124 @@
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import { env } from './env';
+import { one, q } from './db';
+import { ApiError, addDays, randomToken, sha256, unauthorized } from './util';
+
+export type Role = 'client' | 'coach' | 'admin';
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  role: Role;
+  status: string;
+  full_name: string | null;
+  coach_status: string | null;
+}
+
+export async function hashPassword(plain: string): Promise<string> {
+  return bcrypt.hash(plain, 10);
+}
+export async function verifyPassword(plain: string, hash: string): Promise<boolean> {
+  return bcrypt.compare(plain, hash);
+}
+
+export function signAccessToken(user: { id: string; role: Role; email: string }): string {
+  return jwt.sign({ sub: user.id, role: user.role, email: user.email, typ: 'access' }, env.jwtSecret, {
+    expiresIn: env.accessTokenTtl,
+  });
+}
+
+export interface TokenPair {
+  access_token: string;
+  refresh_token: string;
+  token_type: 'Bearer';
+  expires_in: number;
+  refresh_expires_in: number;
+}
+
+export async function issueTokens(user: { id: string; role: Role; email: string }, userAgent?: string): Promise<TokenPair> {
+  const access = signAccessToken(user);
+  const refresh = randomToken(32);
+  const expires = addDays(env.refreshTokenTtlDays);
+  await q(
+    `insert into api.refresh_tokens (user_id, token_hash, expires_at, user_agent) values ($1,$2,$3,$4)`,
+    [user.id, sha256(refresh), expires.toISOString(), userAgent?.slice(0, 300) ?? null],
+  );
+  return {
+    access_token: access,
+    refresh_token: refresh,
+    token_type: 'Bearer',
+    expires_in: env.accessTokenTtl,
+    refresh_expires_in: Math.floor((expires.getTime() - Date.now()) / 1000),
+  };
+}
+
+export async function rotateRefreshToken(rawToken: string, userAgent?: string): Promise<{ tokens: TokenPair; user: AuthUser }> {
+  const row = await one<{ id: string; user_id: string; expires_at: string; revoked_at: string | null }>(
+    `select id, user_id, expires_at, revoked_at from api.refresh_tokens where token_hash = $1`,
+    [sha256(rawToken)],
+  );
+  if (!row || row.revoked_at || new Date(row.expires_at).getTime() < Date.now()) {
+    throw new ApiError(401, 'invalid_refresh_token', 'Refresh token is invalid, revoked or expired');
+  }
+  await q(`update api.refresh_tokens set revoked_at = now() where id = $1`, [row.id]);
+  const user = await getUserById(row.user_id);
+  if (!user) throw unauthorized('Account no longer exists');
+  const tokens = await issueTokens(user, userAgent);
+  return { tokens, user };
+}
+
+export async function revokeRefreshToken(rawToken: string): Promise<void> {
+  await q(`update api.refresh_tokens set revoked_at = now() where token_hash = $1 and revoked_at is null`, [sha256(rawToken)]);
+}
+
+export async function revokeAllForUser(userId: string): Promise<void> {
+  await q(`update api.refresh_tokens set revoked_at = now() where user_id = $1 and revoked_at is null`, [userId]);
+}
+
+export async function getUserById(id: string): Promise<AuthUser | null> {
+  const row = await one<any>(
+    `select u.id, u.email, u.role, u.status, u.full_name, c.approval_status as coach_status
+       from api.users u
+       left join api.coaches c on c.user_id = u.id
+      where u.id = $1`,
+    [id],
+  );
+  if (!row) return null;
+  return {
+    id: row.id,
+    email: row.email,
+    role: row.role,
+    status: row.status,
+    full_name: row.full_name,
+    coach_status: row.coach_status ?? null,
+  };
+}
+
+export async function userFromRequest(req: { headers: Record<string, any> }): Promise<AuthUser | null> {
+  const header = String(req.headers['authorization'] || '');
+  const match = /^Bearer\s+(.+)$/i.exec(header.trim());
+  if (!match) return null;
+  let payload: any;
+  try {
+    payload = jwt.verify(match[1], env.jwtSecret);
+  } catch {
+    throw unauthorized('Access token is invalid or expired');
+  }
+  if (!payload || payload.typ !== 'access' || !payload.sub) throw unauthorized('Access token is invalid');
+  const user = await getUserById(String(payload.sub));
+  if (!user) throw unauthorized('Account no longer exists');
+  if (user.status !== 'active') throw new ApiError(403, 'account_suspended', 'This account is suspended');
+  return user;
+}
+
+export function publicUser(u: AuthUser) {
+  return {
+    id: u.id,
+    email: u.email,
+    role: u.role,
+    full_name: u.full_name,
+    status: u.status,
+    coach_status: u.coach_status,
+  };
+}

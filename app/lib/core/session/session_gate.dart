@@ -2,8 +2,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../features/auth/domain/entities/app_user.dart';
 import '../../features/auth/domain/usecases/auth_usecases.dart';
-import '../../features/coach_onboarding/domain/entities/coach_application.dart';
-import '../../features/coach_onboarding/domain/usecases/load_my_coach_application.dart';
 import '../../features/onboarding/domain/usecases/goal_usecases.dart';
 
 /// Where the app opens, decided from what is actually in the database rather
@@ -22,16 +20,6 @@ enum SessionDestination {
   /// Signed in as a client with a plan: the home screen.
   clientHome,
 
-  /// A client who applied to coach and is waiting for the admin.
-  coachPending,
-
-  /// An approved coach: his client list is his home.
-  coachClients,
-
-  /// A coach application exists but was never submitted, so the form is where
-  /// he left it rather than a fresh one.
-  coachApplicationForm,
-
   /// The database is missing a file that has not been run. The screen names it
   /// instead of showing an empty state that looks like "no data".
   missingSchema,
@@ -49,24 +37,18 @@ class SessionDecision {
   final String? detail;
 }
 
-/// Reads the session, the coach application and the questionnaire once, and
+/// Reads the session and the questionnaire once, and
 /// answers with one destination. No widget here: this is the part that a test
 /// can pin down without a screen.
 class SessionGate {
   const SessionGate({
     this.loadCurrentUser,
-    this.loadMyCoachApplication,
     this.loadGoalProfile,
   });
 
 
   final LoadCurrentUser? loadCurrentUser;
-  final LoadMyCoachApplication? loadMyCoachApplication;
   final LoadGoalProfile? loadGoalProfile;
-
-  /// File 16 creates coach_applications; without it the coach side has nothing
-  /// to read and the app must say so.
-  static const String coachApplicationsFile = '16-coach-applications.sql';
 
   /// File 18 creates the current_goal_profile view the questionnaire writes to.
   static const String goalProfileFile = '18-delta-goal-profile-and-met.sql';
@@ -88,38 +70,9 @@ class SessionGate {
       return const SessionDecision(SessionDestination.onboarding);
     }
 
-    // The role is the database's, never the sign-up call's.
-    if (user.role == UserRole.coach) {
-      return const SessionDecision(SessionDestination.coachClients);
-    }
-
-    CoachApplication? application;
-    final readApplication = loadMyCoachApplication;
-    if (readApplication != null) {
-      try {
-        application = await readApplication();
-      } on PostgrestException catch (e) {
-        if (_isMissingTable(e)) {
-          return SessionDecision.missing(coachApplicationsFile, detail: e.message);
-        }
-        return SessionDecision.missing('supabase/$coachApplicationsFile', detail: e.message);
-      }
-    }
-
-    if (application != null) {
-      switch (application.status) {
-        case CoachApplicationStatus.pending:
-          return const SessionDecision(SessionDestination.coachPending);
-        case CoachApplicationStatus.approved:
-          return const SessionDecision(SessionDestination.coachClients);
-        case CoachApplicationStatus.draft:
-        case CoachApplicationStatus.rejected:
-          // A rejected application goes back to the form, which will say why
-          // once the note is shown; a draft is simply unfinished.
-          return const SessionDecision(SessionDestination.coachApplicationForm);
-      }
-    }
-
+    // A coach account signs in here as a client: coaching happens in the coach
+    // app, and this one has no coach surface left. The role still comes from the
+    // database, never from the sign-up call.
     final readGoal = loadGoalProfile;
     if (readGoal != null) {
       try {

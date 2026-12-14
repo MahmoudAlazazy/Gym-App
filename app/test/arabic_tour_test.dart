@@ -5,24 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
-import 'package:gym_app/features/auth/domain/entities/account_type.dart';
 import 'package:gym_app/features/auth/domain/entities/app_user.dart';
 import 'package:gym_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:gym_app/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:gym_app/features/auth/presentation/screens/auth_screen.dart';
-import 'package:gym_app/features/auth/presentation/screens/choose_account_type_screen.dart';
 import 'package:gym_app/features/auth/presentation/screens/register_screen.dart';
 import 'package:gym_app/features/auth/presentation/screens/sign_in_screen.dart';
 import 'package:gym_app/features/chat/presentation/screens/chat_screen.dart';
-import 'package:gym_app/features/coach_clients/domain/entities/coach_client.dart';
-import 'package:gym_app/features/coach_clients/domain/repositories/coach_clients_repository.dart';
-import 'package:gym_app/features/coach_clients/domain/usecases/load_my_clients.dart';
-import 'package:gym_app/features/coach_clients/presentation/coach_clients_controller.dart';
-import 'package:gym_app/features/coach_clients/presentation/screens/coach_clients_screen.dart';
-import 'package:gym_app/features/coach_onboarding/domain/entities/coach_application.dart';
-import 'package:gym_app/features/coach_onboarding/domain/repositories/coach_application_repository.dart';
-import 'package:gym_app/features/coach_onboarding/domain/usecases/load_my_coach_application.dart';
-import 'package:gym_app/features/coach_onboarding/presentation/coach_application_flow.dart';
 import 'package:gym_app/features/coaches/domain/entities/coach.dart';
 import 'package:gym_app/features/coaches/domain/repositories/coach_directory_repository.dart';
 import 'package:gym_app/features/coaches/domain/usecases/load_coaches.dart';
@@ -127,22 +116,6 @@ class _Auth implements AuthRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
-class _Applications implements CoachApplicationRepository {
-  @override
-  Future<CoachApplication?> mine() async => const CoachApplication(
-        fullName: 'أحمد خالد',
-        email: 'ahmed@example.com',
-        phone: '01023117751',
-        country: 'Egypt',
-        specialities: ['Strength', 'Conditioning'],
-        yearsExperience: 8,
-        verificationPath: 'user/id.pdf',
-        status: CoachApplicationStatus.approved,
-      );
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
-}
 
 class _Directory implements CoachDirectoryRepository {
   @override
@@ -222,16 +195,6 @@ class _Home implements HomeRepository {
       );
 }
 
-class _Clients implements CoachClientsRepository {
-  @override
-  Future<List<CoachClient>> myClients() async => const [
-        CoachClient(id: 'c1', fullName: 'محمود محمد', programTitle: 'دفع وسحب وأرجل', programWeek: 3, programWeeks: 8),
-        CoachClient(id: 'c2', fullName: 'Sara Ali', programTitle: 'خسارة دهون', programWeek: 1, programWeeks: 6),
-      ];
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
-}
 
 class _Notifications implements NotificationsGateway {
   _Notifications(this.rows);
@@ -282,15 +245,13 @@ class _Avatars implements AvatarRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
-ProfileController _profile({required bool coach}) => ProfileController(
-      loadCurrentUser: LoadCurrentUser(_Auth(AppUser(
-        id: coach ? 'coach-1' : 'client-1',
-        role: coach ? UserRole.coach : UserRole.client,
-        fullName: coach ? 'أحمد خالد' : 'محمود محمد',
+ProfileController _profile() => ProfileController(
+      loadCurrentUser: LoadCurrentUser(_Auth(const AppUser(
+        id: 'client-1',
+        role: UserRole.client,
+        fullName: 'محمود محمد',
         phone: '01023117751',
       ))),
-      loadMyApplication: LoadMyCoachApplication(_Applications()),
-      loadCoach: LoadCoach(_Directory()),
       loadOffers: LoadMembershipOffers(_Memberships()),
       avatarRepository: _Avatars(),
     );
@@ -312,13 +273,10 @@ void main() {
   // --- signed out
   testWidgets('splash', (t) => _shoot(t, 'client-splash', const SplashScreen()));
   testWidgets('onboarding', (t) => _shoot(t, 'client-onboarding', const OnboardingScreen()));
-  testWidgets('account type',
-      (t) => _shoot(t, 'client-account-type', const ChooseAccountTypeScreen()));
   testWidgets('register',
-      (t) => _shoot(t, 'client-register', const RegisterScreen(accountType: AccountType.client)));
+      (t) => _shoot(t, 'client-register', const RegisterScreen()));
   testWidgets('sign in', (t) => _shoot(t, 'client-sign-in', const SignInScreen()));
-  testWidgets('auth',
-      (t) => _shoot(t, 'client-auth', const AuthScreen(accountType: AccountType.client)));
+  testWidgets('auth', (t) => _shoot(t, 'client-auth', const AuthScreen()));
 
   // --- client
   testWidgets('questionnaire',
@@ -332,7 +290,7 @@ void main() {
   testWidgets('progress', (t) => _shoot(t, 'client-progress', const ProgressScreen()));
   testWidgets('chat', (t) => _shoot(t, 'client-chat', const ChatScreen()));
   testWidgets('profile', (tester) async {
-    final controller = _profile(coach: false);
+    final controller = _profile();
     await controller.load();
     await _shoot(tester, 'client-profile', ProfileScreen(controller: controller));
   });
@@ -387,8 +345,6 @@ void main() {
                 reviewsCount: 128,
                 priceMinor: 129900,
               ))));
-  testWidgets('become a coach',
-      (t) => _shoot(t, 'client-become-coach', const CoachApplicationFlow(submitApplication: null)));
 
   // --- coach
   testWidgets('coach home', (tester) async {
@@ -397,13 +353,8 @@ void main() {
     await _shoot(tester, 'coach-home', HomeScreen(controller: controller));
   });
   testWidgets('coach profile', (tester) async {
-    final controller = _profile(coach: true);
+    final controller = _profile();
     await controller.load();
     await _shoot(tester, 'coach-profile', ProfileScreen(controller: controller));
-  });
-  testWidgets('coach clients', (tester) async {
-    final controller = CoachClientsController(LoadMyClients(_Clients()));
-    await controller.load();
-    await _shoot(tester, 'coach-clients', CoachClientsScreen(controller: controller));
   });
 }

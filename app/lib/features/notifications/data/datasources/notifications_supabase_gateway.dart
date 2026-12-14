@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../../core/data/write_result.dart';
 import 'notifications_gateway.dart';
 
 /// The Supabase half: one table, one token table, and realtime over the table.
@@ -9,7 +10,10 @@ class NotificationsSupabaseGateway implements NotificationsGateway {
   final SupabaseClient _client;
 
   static const String _table = 'notifications';
-  static const String _tokens = 'device_tokens';
+  // The table is push_tokens in the database, keyed on profile_id. The app
+  // used to write device_tokens with user_id, which is no table and no column:
+  // every token registration failed and no notification could reach a closed app.
+  static const String _tokens = 'push_tokens';
 
   @override
   Future<List<Map<String, dynamic>>> selectRows() async {
@@ -30,7 +34,12 @@ class NotificationsSupabaseGateway implements NotificationsGateway {
 
   @override
   Future<void> updateReadAt(String id, DateTime at) async {
-    await _client.from(_table).update(readAtPayload(at)).eq('id', id);
+    final rows = await _client
+        .from(_table)
+        .update(readAtPayload(at))
+        .eq('id', id)
+        .select('id');
+    ensureWritten(rows.cast<Map<String, dynamic>>());
   }
 
   @override
@@ -40,11 +49,12 @@ class NotificationsSupabaseGateway implements NotificationsGateway {
     required String platform,
   }) async {
     await _client.from(_tokens).upsert({
-      'user_id': userId,
+      'profile_id': userId,
       'token': token,
       'platform': platform,
       'updated_at': DateTime.now().toUtc().toIso8601String(),
-    }, onConflict: 'token');
+      // The unique key is (profile_id, token), not token alone.
+    }, onConflict: 'profile_id,token');
   }
 
   @override
