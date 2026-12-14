@@ -99,3 +99,7 @@ The service only sends real email when these are set (Render dashboard, or `PUT 
 - **true.** The original flow runs unchanged: a pending registration, an emailed six-digit code and link, and the account is created only when the code is used.
 
 Everything for the second mode is still in place - the code path, the verify and resend endpoints, the app's code screen and its tests - so switching back is one environment variable and one redeploy. Accounts created during this phase carry unconfirmed addresses; turning verification on means those people are asked to confirm before their next sign-in.
+
+## Building: the compiler comes from `node_modules`, never from the machine
+
+`npm run build` and `npm run typecheck` run `./node_modules/.bin/tsc`, the TypeScript pinned in `package.json` (5.5.4). They used to run bare `tsc`, which falls back to a global compiler when `node_modules` is missing - and a global TypeScript 7 rejects this tsconfig's `moduleResolution: "node"` with `TS5108`, so the build failed for a reason that had nothing to do with the code. With the path spelled out, a missing install is a plain "no such file" instead of a compiler that disagrees with the config. From a fresh clone: `npm ci && npm run build`, and `dist/` is built here, not committed (`backend/.gitignore` keeps it out of git).
