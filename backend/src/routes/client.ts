@@ -634,6 +634,12 @@ route({
     fat_g: z.coerce.number().min(0).max(1000).optional(),
     photo_url: z.string().trim().max(500).optional(),
     note: z.string().trim().max(500).optional(),
+    amount: z.coerce.number().min(0).max(100000).optional(),
+    unit: z.string().trim().max(20).optional(),
+    is_estimate: z.boolean().optional(),
+    brand: z.string().trim().max(80).optional(),
+    fibre_g: z.coerce.number().min(0).max(200).optional(),
+    food_id: uuid.optional(),
   }),
   handler: async ({ body, user }: Ctx) => {
     let kcal = body.energy_kcal ?? null;
@@ -650,8 +656,9 @@ route({
       fat = fat ?? Number(meal.fat_g ?? 0) * factor;
     }
     const row = await one<any>(
-      `insert into api.meal_entries (client_id, coach_id, eaten_on, meal_slot, name, meal_id, grams, energy_kcal, protein_g, carb_g, fat_g, photo_url, note)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) returning *`,
+      `insert into api.meal_entries (client_id, coach_id, eaten_on, meal_slot, name, meal_id, grams, energy_kcal, protein_g, carb_g, fat_g, photo_url, note,
+                                     amount, unit, is_estimate, brand, fibre_g, food_id)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19) returning *`,
       [
         user!.id,
         await myCoachId(user!.id),
@@ -666,6 +673,12 @@ route({
         fat,
         body.photo_url ?? null,
         body.note ?? null,
+        body.amount ?? null,
+        body.unit ?? null,
+        body.is_estimate ?? false,
+        body.brand ?? null,
+        body.fibre_g ?? null,
+        body.food_id ?? null,
       ],
     );
     return { entry: row };
