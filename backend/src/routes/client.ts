@@ -57,7 +57,12 @@ route({
     // coach is, and the week ring. The ring's active-energy number is deliberately
     // not computed here - the app owns that estimate - so the logged sets travel
     // with their session windows and exercise category instead.
-    const me = await one<any>(`select full_name, avatar_url from api.users where id = $1`, [user!.id]);
+    const me = await one<any>(
+      `select u.full_name, u.avatar_url,
+              (select weight_kg from api.goal_profiles g where g.client_id = u.id order by created_at desc limit 1) as weight_kg
+         from api.users u where u.id = $1`,
+      [user!.id],
+    );
     const coachCard = coachId
       ? await one<any>(
           `select c.user_id as id, u.full_name as name, c.headline, u.avatar_url
@@ -93,7 +98,7 @@ route({
       [user!.id],
     );
     return {
-      client: { full_name: me?.full_name ?? null, avatar_url: me?.avatar_url ?? null },
+      client: { full_name: me?.full_name ?? null, avatar_url: me?.avatar_url ?? null, weight_kg: me?.weight_kg ?? null },
       coach_card: coachCard,
       week: {
         completed_days: Number(week?.completed_days ?? 0),
