@@ -123,6 +123,16 @@ void main() {
     );
   });
 
+  test('a coach with a pending coaches row and no application is waiting, not in', () async {
+    final repo = _repo(_PendingCoachServer(), InMemoryTokenStore());
+
+    final profile = await repo.signIn(email: 'new@fitclub.app', password: 'secret');
+
+    expect(profile.isCoach, isTrue);
+    expect(profile.application?.status, CoachApplicationStatus.pending,
+        reason: 'the gate reads a pending approval as the waiting screen');
+  });
+
   test('no stored token means no session and no network call', () async {
     final server = _Server();
     final repo = _repo(server, InMemoryTokenStore());
@@ -142,4 +152,38 @@ void main() {
     expect(await tokens.readAccessToken(), isNull);
     expect(server.paths, contains('POST /api/v1/auth/logout'));
   });
+}
+
+/// A coach created through the API: a pending coaches row, no application row.
+class _PendingCoachServer extends _Server {
+  @override
+  http.Client get client => MockClient((request) async {
+        if (request.url.path == '/api/v1/auth/login') {
+          return http.Response(
+            jsonEncode({
+              'data': {
+                'access_token': 'access-1',
+                'refresh_token': 'refresh-1',
+                'user': {'id': 'u-2', 'email': 'new@fitclub.app', 'role': 'coach'},
+              },
+              'meta': {'request_id': 'r1'},
+            }),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        return http.Response(
+          jsonEncode({
+            'data': {
+              'user': {'id': 'u-2', 'email': 'new@fitclub.app', 'full_name': 'New Coach'},
+              'coach': {'user_id': 'u-2', 'approval_status': 'pending', 'is_listed': true},
+              'application': null,
+              'approved': false,
+            },
+            'meta': {'request_id': 'r2'},
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
 }

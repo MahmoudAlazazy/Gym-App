@@ -148,6 +148,14 @@ class ApiCoachRepository implements CoachRepository {
     await signIn(email: email, password: newPassword);
   }
 
+  /// No application row: the coaches row still says whether he may work. An
+  /// approved coach keeps a null application, which is what the gate reads as
+  /// "nothing outstanding".
+  CoachApplicationState? _applicationFromApproval(Object? approval) {
+    if (approval is! String || approval.isEmpty || approval == 'approved') return null;
+    return CoachApplicationState(status: CoachApplicationState.statusFromWire(approval));
+  }
+
   Future<CoachProfile> _load() async {
     final data = await _api.get('/api/v1/coach/me');
     final profile = _profileFrom(data);
@@ -181,7 +189,13 @@ class ApiCoachRepository implements CoachRepository {
       rating: asDouble(coach['rating']),
       clientsCount: asInt(coach['clients_count']),
       isListed: coach['is_listed'] as bool? ?? true,
-      application: application == null ? null : CoachApplicationState.fromRow(application),
+      // The coaches row is the authority on approval, not the application row:
+      // a coach created through the API has a pending coaches row and no
+      // application yet, and the gate must show him waiting rather than open a
+      // dashboard every save would be refused in.
+      application: application != null
+          ? CoachApplicationState.fromRow(application)
+          : _applicationFromApproval(coach['approval_status']),
     );
   }
 }
