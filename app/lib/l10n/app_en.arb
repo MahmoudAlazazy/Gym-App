@@ -881,5 +881,6 @@
   "sendCode": "Send the code",
   "resetTitle": "Choose a new password",
   "newPasswordWord": "New password",
-  "resetAction": "Save and sign in"
+  "resetAction": "Save and sign in",
+  "resetDone": "Password updated. Opening your account."
 }

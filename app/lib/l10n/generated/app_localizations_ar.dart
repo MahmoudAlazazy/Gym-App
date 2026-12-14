@@ -1872,4 +1872,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get resetAction => 'احفظها وادخل';
+
+  @override
+  String get resetDone => 'تم تحديث كلمة المرور. بنفتح حسابك الآن.';
 }

@@ -1845,4 +1845,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetAction => 'Save and sign in';
+
+  @override
+  String get resetDone => 'Password updated. Opening your account.';
 }
