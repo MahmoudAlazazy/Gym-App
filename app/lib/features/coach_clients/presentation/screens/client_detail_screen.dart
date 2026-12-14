@@ -106,6 +106,7 @@ class ClientDetailScreen extends StatelessWidget {
     this.programWeeks,
     this.lastSession,
     this.onAssign,
+    this.onTargets,
     this.clientId,
     this.clips,
   });
@@ -116,6 +117,9 @@ class ClientDetailScreen extends StatelessWidget {
   final int? programWeeks;
   final String? lastSession;
   final VoidCallback? onAssign;
+
+  /// Opens the nutrition targets for this client.
+  final VoidCallback? onTargets;
 
   /// The row this client came from, needed to ask for his clips. Null on the
   /// design-only render, where there is no database to ask.
@@ -145,6 +149,13 @@ class ClientDetailScreen extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.title.copyWith(fontSize: 19)),
                   ),
+                  if (onTargets != null)
+                    IconButton(
+                      onPressed: onTargets,
+                      tooltip: AppLocalizations.of(context).targetsTitle,
+                      icon: const Icon(Icons.flag_outlined,
+                          size: 20, color: AppColors.textSecondary),
+                    ),
                   const Icon(Icons.chat_bubble_outline, size: 20, color: AppColors.textSecondary),
                 ],
               ),

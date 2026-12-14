@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
 import '../../../features/auth/domain/entities/account_type.dart';
 import '../../../features/auth/presentation/auth_controller.dart';
 import '../../../features/auth/presentation/screens/auth_screen.dart';
@@ -9,7 +11,9 @@ import '../../../features/auth/presentation/screens/register_screen.dart';
 import '../../../features/auth/presentation/screens/sign_in_screen.dart';
 import '../../../features/chat/presentation/chat_controller.dart';
 import '../../../features/chat/presentation/screens/chat_screen.dart';
+import '../../../features/coach_clients/domain/entities/coach_client.dart';
 import '../../../features/coach_clients/presentation/coach_clients_controller.dart';
+import '../../../features/coach_clients/presentation/screens/client_detail_screen.dart';
 import '../../../features/coach_clients/presentation/screens/coach_clients_screen.dart';
 import '../../../features/coach_onboarding/presentation/coach_application_flow.dart';
 import '../../../features/coaches/domain/entities/coach.dart';
@@ -20,11 +24,15 @@ import '../../../features/form_check/presentation/form_check_send_controller.dar
 import '../../../features/form_check/presentation/screens/form_check_screen.dart';
 import '../../../features/home/presentation/home_controller.dart';
 import '../../../features/home/presentation/screens/home_screen.dart';
+import '../../../features/meals/domain/entities/meal_entry.dart';
+import '../../../features/meals/presentation/screens/meal_check_in_screen.dart';
+import '../../../features/meals/presentation/screens/meal_log_screen.dart';
 import '../../../features/memberships/presentation/memberships_controller.dart';
 import '../../../features/memberships/presentation/screens/memberships_screen.dart';
 import '../../../features/notifications/presentation/notifications_controller.dart';
 import '../../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../../features/notifications/presentation/widgets/notification_announcer.dart';
+import '../../../features/onboarding/domain/entities/goal_profile.dart';
 import '../../../features/onboarding/presentation/goal_profile_controller.dart';
 import '../../../features/onboarding/presentation/questionnaire_flow.dart';
 import '../../../features/onboarding/presentation/screens/onboarding_screen.dart';
@@ -35,6 +43,11 @@ import '../../../features/profile/presentation/profile_controller.dart';
 import '../../../features/profile/presentation/screens/profile_screen.dart';
 import '../../../features/progress/presentation/progress_controller.dart';
 import '../../../features/progress/presentation/screens/progress_screen.dart';
+import '../../../features/targets/domain/target_calculator.dart';
+import '../../../features/targets/presentation/screens/targets_screen.dart';
+import '../../../features/workouts/presentation/screens/program_week_screen.dart';
+import '../../../features/workouts/presentation/screens/session_log_screen.dart';
+import '../../../features/workouts/presentation/screens/workout_builder_screen.dart';
 import '../../di/service_locator.dart';
 import '../../session/session_gate.dart';
 import '../navigation/session_screens.dart';
@@ -62,6 +75,13 @@ abstract final class AppRoutes {
   static const String progress = '/progress';
   static const String chat = '/chat';
   static const String coachPending = '/coach/pending';
+  static const String clientDetail = '/coach/client';
+  static const String targets = '/coach/client/targets';
+  static const String programWeek = '/coach/program';
+  static const String workoutBuilder = '/coach/workout';
+  static const String sessionLog = '/session-log';
+  static const String mealLog = '/meals';
+  static const String mealCheckIn = '/meals/check-in';
   static const String missingSchema = '/setup';
 
   /// The route each session decision opens on. One place, so the gate and the
@@ -261,9 +281,58 @@ abstract final class AppRoutes {
                 submit: ServiceLocator.submitMembershipRequest,
               ),
             ),
-        coachClients: (_) => CoachClientsScreen(
+        // A client row opens that client: the row already had an onOpen hook
+        // that nothing supplied, so tapping did nothing.
+        coachClients: (context) => CoachClientsScreen(
               controller: CoachClientsController(ServiceLocator.loadMyClients),
+              onOpen: (client) => Navigator.of(context).pushNamed(
+                clientDetail,
+                arguments: ClientProfile.fromClient(client),
+              ),
             ),
+        clientDetail: (context) {
+          final args = ModalRoute.of(context)?.settings.arguments;
+          final profile = args is ClientProfile
+              ? args
+              : ClientProfile.fromClient(
+                  const CoachClient(id: 'demo-client', fullName: 'Omar Hassan'));
+          return ClientDetailScreen(
+            profile: profile,
+            onAssign: () => Navigator.of(context).pushNamed(programWeek),
+            onTargets: () => Navigator.of(context).pushNamed(
+              targets,
+              arguments: profile.name,
+            ),
+          );
+        },
+        targets: (context) {
+          final name = ModalRoute.of(context)?.settings.arguments as String?;
+          return TargetsScreen(
+            clientName: name ?? 'Omar Hassan',
+            suggestion: TargetCalculator.suggest(
+              weightKg: 78.5,
+              goal: FitnessGoal.buildMuscle,
+              daysPerWeek: 4,
+            ),
+          );
+        },
+        programWeek: (_) => const ProgramWeekScreen(),
+        workoutBuilder: (_) => const WorkoutBuilderScreen(),
+        sessionLog: (_) => const SessionLogScreen(),
+        // With onAddEntry the log is live: the add button opens the check-in
+        // for the slot it was tapped on.
+        mealLog: (context) => MealLogScreen(
+              onAddEntry: (slot) => Navigator.of(context).pushNamed(
+                mealCheckIn,
+                arguments: slot,
+              ),
+            ),
+        mealCheckIn: (context) {
+          final slot = ModalRoute.of(context)?.settings.arguments;
+          return MealCheckInScreen(
+            initialSlot: slot is MealSlot ? slot : MealSlot.lunch,
+          );
+        },
         coachPending: (context) => CoachPendingScreen(
               onBackToApp: () =>
                   Navigator.of(context).pushReplacementNamed(memberships),
