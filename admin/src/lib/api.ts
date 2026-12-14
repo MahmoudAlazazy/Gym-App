@@ -1,0 +1,84 @@
+/**
+ * The console's one door to the FIT CLUB API.
+ *
+ * The console used to read Supabase directly. Every screen now goes through
+ * here instead, so an admin sees exactly what the apps see, and a rule about who
+ * may do what lives in the API rather than in a second set of database policies.
+ *
+ * The admin's token is kept in local storage: it is his own session, it expires
+ * on its own, and a 401 clears it so a stale token cannot make a screen look
+ * empty when it is really signed out.
+ */
+const BASE = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '');
+const TOKEN_KEY = 'fitclub.admin.token';
+
+/** True when the console knows where the API is. */
+export const hasApiConfig = BASE.length > 0;
+
+export function storedToken(): string | null {
+  try {
+    return window.localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function storeToken(token: string | null): void {
+  try {
+    if (token === null) window.localStorage.removeItem(TOKEN_KEY);
+    else window.localStorage.setItem(TOKEN_KEY, token);
+  } catch {
+    // A browser with storage blocked still works for this session: the token
+    // simply does not survive a reload.
+  }
+}
+
+/** The API's error body, in the one shape the screens read. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+interface Envelope<T> {
+  data: T;
+  meta?: { request_id?: string };
+}
+
+/**
+ * One request, with the envelope unwrapped.
+ *
+ * A 401 clears the token: the console then shows the sign-in screen instead of
+ * an empty list that looks like "there is nothing here".
+ */
+export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+  if (!hasApiConfig) throw new ApiError(0, 'not_configured', 'VITE_API_URL is not set for this build.');
+
+  const token = storedToken();
+  const headers = new Headers(init.headers);
+  if (init.body !== undefined && !headers.has('content-type')) headers.set('content-type', 'application/json');
+  if (token) headers.set('authorization', `Bearer ${token}`);
+
+  const response = await fetch(`${BASE}${path}`, { ...init, headers });
+  const text = await response.text();
+  const body = text.length > 0 ? (JSON.parse(text) as Envelope<T> & { error?: { code: string; message: string } }) : null;
+
+  if (!response.ok) {
+    if (response.status === 401) storeToken(null);
+    const error = body?.error;
+    throw new ApiError(response.status, error?.code ?? 'request_failed', error?.message ?? `The API answered ${response.status}.`);
+  }
+  return (body as Envelope<T>).data;
+}
+
+export const api = {
+  get: <T>(path: string) => apiRequest<T>(path),
+  post: <T>(path: string, body?: unknown) =>
+    apiRequest<T>(path, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) }),
+  patch: <T>(path: string, body: unknown) => apiRequest<T>(path, { method: 'PATCH', body: JSON.stringify(body) }),
+  put: <T>(path: string, body: unknown) => apiRequest<T>(path, { method: 'PUT', body: JSON.stringify(body) }),
+};

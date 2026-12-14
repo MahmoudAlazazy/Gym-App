@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { signOut as signOutRequest } from '../data/auth';
-import { supabase } from '../lib/supabase';
+import { fetchIdentity, signOut as signOutRequest, type Identity } from '../data/auth';
+import { hasApiConfig, storedToken } from '../lib/api';
 
 type Status = 'loading' | 'signedOut' | 'signedIn';
 
@@ -14,48 +14,53 @@ interface AuthValue {
 const AuthContext = createContext<AuthValue | null>(null);
 
 /**
- * The Supabase session, kept in one place.
+ * The admin's session, kept in one place.
  *
- * The session is read from local storage first, so a returning coach is never
- * sent back to the sign-in screen while the check runs.
+ * The token is read from local storage first, so a returning admin is never sent
+ * back to the sign-in screen while the check runs. The check itself is a read of
+ * the stored identity; the API is what decides whether the token still counts,
+ * and a refused token clears it here.
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>('loading');
-  const [userId, setUserId] = useState<string | null>(null);
-  const [email, setEmail] = useState<string | null>(null);
+  const [identity, setIdentity] = useState<Identity | null>(null);
 
   useEffect(() => {
     let active = true;
 
-    void supabase()
-      .auth.getSession()
-      .then(({ data }) => {
+    async function boot() {
+      if (!hasApiConfig || !storedToken()) {
+        if (active) setStatus('signedOut');
+        return;
+      }
+      try {
+        const found = await fetchIdentity();
         if (!active) return;
-        setUserId(data.session?.user.id ?? null);
-        setEmail(data.session?.user.email ?? null);
-        setStatus(data.session ? 'signedIn' : 'signedOut');
-      });
+        setIdentity(found);
+        setStatus('signedIn');
+      } catch {
+        if (!active) return;
+        setIdentity(null);
+        setStatus('signedOut');
+      }
+    }
 
-    const { data } = supabase().auth.onAuthStateChange((_event, session) => {
-      setUserId(session?.user.id ?? null);
-      setEmail(session?.user.email ?? null);
-      setStatus(session ? 'signedIn' : 'signedOut');
-    });
-
+    void boot();
     return () => {
       active = false;
-      data.subscription.unsubscribe();
     };
   }, []);
 
   const signOut = useCallback(async () => {
     await signOutRequest();
     setStatus('signedOut');
-    setUserId(null);
-    setEmail(null);
+    setIdentity(null);
   }, []);
 
-  const value = useMemo<AuthValue>(() => ({ status, userId, email, signOut }), [status, userId, email, signOut]);
+  const value = useMemo<AuthValue>(
+    () => ({ status, userId: identity?.userId ?? null, email: identity?.email ?? null, signOut }),
+    [status, identity, signOut],
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
