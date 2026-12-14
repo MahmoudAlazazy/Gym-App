@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/data/write_result.dart';
+
 import '../domain/coach_meal.dart';
 
 /// The coach's own meal library, the shared food catalogue behind it, and the
@@ -111,13 +113,19 @@ class SupabaseMealsRepository implements MealsRepository {
       final row = await _db.from('coach_meals').insert(payload).select('id').single();
       return row['id'] as String;
     }
-    await _db.from('coach_meals').update(payload).eq('id', draft.id!);
+    await requireWritten(
+      _db.from('coach_meals').update(payload).eq('id', draft.id!).select('id'),
+      'the meal',
+    );
     return draft.id!;
   }
 
   @override
   Future<void> deleteMeal(String id) async {
-    await _db.from('coach_meals').delete().eq('id', id).eq('coach_id', _coachId);
+    await requireWritten(
+      _db.from('coach_meals').delete().eq('id', id).eq('coach_id', _coachId).select('id'),
+      'the meal',
+    );
   }
 
   @override

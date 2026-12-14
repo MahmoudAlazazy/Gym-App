@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/data/write_result.dart';
 import '../domain/coach_application_state.dart';
 import '../domain/coach_profile.dart';
 
@@ -77,10 +78,13 @@ class SupabaseCoachRepository implements CoachRepository {
     int? yearsExperience,
   }) async {
     final id = _requireUserId();
-    await _db.from('profiles').update({
-      if (fullName != null) 'full_name': fullName,
-      if (phone != null) 'phone': phone,
-    }).eq('id', id);
+    await requireWritten(
+      _db.from('profiles').update({
+        if (fullName != null) 'full_name': fullName,
+        if (phone != null) 'phone': phone,
+      }).eq('id', id).select('id'),
+      'the profile',
+    );
 
     // The public coach row may not exist yet for an account created before the
     // coach role was switched on; create it rather than fail the save.
@@ -108,7 +112,10 @@ class SupabaseCoachRepository implements CoachRepository {
           fileOptions: FileOptions(contentType: _mime(extension), upsert: true),
         );
     final url = _db.storage.from('avatars').getPublicUrl(path);
-    await _db.from('profiles').update({'avatar_url': url}).eq('id', id);
+    await requireWritten(
+      _db.from('profiles').update({'avatar_url': url}).eq('id', id).select('id'),
+      'the avatar',
+    );
     _cached = _cached?.copyWith(avatarUrl: url);
     return url;
   }

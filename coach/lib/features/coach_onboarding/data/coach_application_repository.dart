@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/data/write_result.dart';
 import '../domain/entities/coach_application.dart';
 
 /// His application to teach on the platform: the same
@@ -83,10 +84,13 @@ class SupabaseCoachApplicationRepository implements CoachApplicationRepository {
 
   @override
   Future<void> submit() async {
-    await _db.from('coach_applications').update({
-      'status': 'pending',
-      'submitted_at': DateTime.now().toUtc().toIso8601String(),
-    }).eq('user_id', _userId);
+    await requireWritten(
+      _db.from('coach_applications').update({
+        'status': 'pending',
+        'submitted_at': DateTime.now().toUtc().toIso8601String(),
+      }).eq('user_id', _userId).select('user_id'),
+      'the application',
+    );
   }
 
   @override

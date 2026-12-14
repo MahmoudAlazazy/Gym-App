@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/auth_surface.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -53,7 +54,7 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
             ),
           ),
-          SafeArea(
+          AuthSafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),

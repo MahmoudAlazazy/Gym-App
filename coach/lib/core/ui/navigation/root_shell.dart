@@ -167,8 +167,10 @@ class _RootShellState extends State<RootShell> {
 
   Widget _bar(BuildContext context, List<RootTab> tabs) {
     return Container(
-      height: 64 + MediaQuery.of(context).padding.bottom,
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
+      // The view's own inset, not the padding something above may have already
+      // consumed: the bar has to clear the home indicator on a real phone.
+      height: 64 + MediaQuery.viewPaddingOf(context).bottom,
+      padding: EdgeInsets.only(bottom: MediaQuery.viewPaddingOf(context).bottom),
       decoration: const BoxDecoration(
         color: Color(0xFF0A0A0A),
         border: Border(top: BorderSide(color: AppColors.hairline)),

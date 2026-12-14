@@ -1,5 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/data/write_result.dart';
+
 import '../domain/coach_session.dart';
 
 /// The coach's sessions: a `workouts` row and its exercises.
@@ -122,7 +124,10 @@ class SupabaseSessionsRepository implements SessionsRepository {
       sessionId = row['id'] as String;
     } else {
       sessionId = id;
-      await _db.from('workouts').update(payload).eq('id', id);
+      await requireWritten(
+        _db.from('workouts').update(payload).eq('id', id).select('id'),
+        'the session',
+      );
       await _db.from('workout_exercises').delete().eq('workout_id', id);
     }
 
@@ -146,6 +151,9 @@ class SupabaseSessionsRepository implements SessionsRepository {
 
   @override
   Future<void> deleteSession(String id) async {
-    await _db.from('workouts').delete().eq('id', id);
+    await requireWritten(
+      _db.from('workouts').delete().eq('id', id).select('id'),
+      'the session',
+    );
   }
 }

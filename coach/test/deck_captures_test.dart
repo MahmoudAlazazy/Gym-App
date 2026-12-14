@@ -302,7 +302,7 @@ void main() {
   });
 
   for (final step in [0, 1, 2]) {
-    testWidgets('1${9 + step} registration step ${step + 1} en', (tester) async {
+    testWidgets('${19 + step} registration step ${step + 1} en', (tester) async {
       final backend = SeededBackend();
       await shoot(
         tester,

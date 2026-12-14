@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/services/document_picker.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/auth_surface.dart';
 import '../../../../core/ui/widgets/receipt_picker.dart';
 import '../../domain/entities/coach_application.dart';
 import '../widgets/coach_decor.dart';
@@ -216,7 +217,7 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
               ),
             ),
           ),
-          SafeArea(
+          AuthSafeArea(
             child: Column(
               children: [
                 const SizedBox(height: 32),

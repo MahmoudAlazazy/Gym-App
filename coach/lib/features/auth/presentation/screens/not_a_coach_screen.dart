@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/di/app_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/auth_surface.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -38,7 +39,7 @@ class NotACoachScreen extends StatelessWidget {
               ),
             ),
           ),
-          SafeArea(
+          AuthSafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
               child: Column(

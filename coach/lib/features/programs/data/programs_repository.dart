@@ -1,5 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/data/write_result.dart';
+
 import '../domain/training_program.dart';
 
 /// The coach's programs: the title, the weeks, and the day grid.
@@ -136,12 +138,15 @@ class SupabaseProgramsRepository implements ProgramsRepository {
     String? goal,
     String? notes,
   }) async {
-    await _db.from('training_programs').update({
-      'title': title,
-      'weeks': weeks,
-      'goal': (goal == null || goal.isEmpty) ? null : goal,
-      'notes': (notes == null || notes.isEmpty) ? null : notes,
-    }).eq('id', id);
+    await requireWritten(
+      _db.from('training_programs').update({
+        'title': title,
+        'weeks': weeks,
+        'goal': (goal == null || goal.isEmpty) ? null : goal,
+        'notes': (notes == null || notes.isEmpty) ? null : notes,
+      }).eq('id', id).select('id'),
+      'the program',
+    );
   }
 
   @override
@@ -185,6 +190,9 @@ class SupabaseProgramsRepository implements ProgramsRepository {
 
   @override
   Future<void> deleteProgram(String id) async {
-    await _db.from('training_programs').delete().eq('id', id);
+    await requireWritten(
+      _db.from('training_programs').delete().eq('id', id).select('id'),
+      'the program',
+    );
   }
 }

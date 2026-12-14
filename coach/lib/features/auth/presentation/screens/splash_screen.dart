@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/auth_surface.dart';
 import '../../../../core/ui/widgets/brand_mark.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 
@@ -31,7 +32,7 @@ class SplashScreen extends StatelessWidget {
               ),
             ),
           ),
-          SafeArea(
+          AuthSafeArea(
             child: Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,

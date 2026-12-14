@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/di/app_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/auth_surface.dart';
 import '../../../../core/ui/widgets/brand_mark.dart';
 import '../../../../core/ui/widgets/coach_field.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
@@ -93,7 +94,7 @@ class _SignInScreenState extends State<SignInScreen> {
               ),
             ),
           ),
-          SafeArea(
+          AuthSafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(22, 26, 22, 26),
               child: Column(

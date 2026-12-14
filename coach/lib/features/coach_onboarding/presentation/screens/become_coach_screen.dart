@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/auth_surface.dart';
 import '../widgets/coach_fields.dart';
 
 /// His coach entry screen: his artwork as the background layer, our type and
@@ -49,10 +50,16 @@ class BecomeCoachScreen extends StatelessWidget {
               ),
             ),
           ),
-          SafeArea(
-            child: Padding(
+          AuthSafeArea(
+            // Tall screens spread the blocks, short ones scroll: a fixed column
+            // pushed the last line under the home indicator on a real phone.
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(30, 26, 30, 26),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight - 52),
               child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
@@ -103,7 +110,7 @@ class BecomeCoachScreen extends StatelessWidget {
                         style: AppTypography.subtitle.copyWith(
                             fontSize: 13.5, height: 1.55)),
                   ),
-                  const Spacer(flex: 3),
+                  const SizedBox(height: 28),
                   _Benefit(
                     icon: Icons.fitness_center,
                     title: t.coachBenefit1Title,
@@ -121,7 +128,7 @@ class BecomeCoachScreen extends StatelessWidget {
                     title: t.coachBenefit3Title,
                     body: t.coachBenefit3Body,
                   ),
-                  const Spacer(flex: 2),
+                  const SizedBox(height: 24),
                   CoachPillButton(
                     label: t.registerAsCoach,
                     onPressed: onRegister,
@@ -146,6 +153,8 @@ class BecomeCoachScreen extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+              ),
               ),
             ),
           ),
