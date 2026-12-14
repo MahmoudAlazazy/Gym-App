@@ -64,6 +64,7 @@ import '../../features/plan/domain/usecases/load_week_plan.dart';
 import '../../features/profile/data/datasources/avatar_supabase_gateway.dart';
 import '../../features/profile/data/repositories/avatar_repository_impl.dart';
 import '../../features/profile/domain/repositories/avatar_repository.dart';
+import '../../features/progress/data/datasources/api_progress_data_source.dart';
 import '../../features/progress/data/datasources/progress_remote_data_source.dart';
 import '../../features/progress/data/repositories/progress_repository_impl.dart';
 import '../../features/progress/domain/repositories/progress_repository.dart';
@@ -151,7 +152,9 @@ abstract final class ServiceLocator {
         AttributionRepositoryImpl(AttributionRemoteDataSource(client));
     _membershipRepository =
         MembershipRepositoryImpl(MembershipRemoteDataSource(client));
-    _progressRepository = ProgressRepositoryImpl(ProgressRemoteDataSource(client));
+    _progressRepository = ProgressRepositoryImpl(
+      ApiConfig.isConfigured ? ApiProgressDataSource(apiClient) : ProgressRemoteDataSource(client),
+    );
     _chatRepository = ChatRepositoryImpl(
       ApiConfig.isConfigured ? ApiChatSource(apiClient) : ChatRemoteDataSource(client),
     );
