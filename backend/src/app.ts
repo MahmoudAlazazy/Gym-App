@@ -81,7 +81,19 @@ export function createApp() {
    */
   const consoleDir = path.join(process.cwd(), 'public', 'console');
   if (fs.existsSync(consoleDir)) {
-    app.use('/console', express.static(consoleDir, { index: 'index.html', maxAge: 0, etag: true }));
+    app.use(
+      '/console',
+      express.static(consoleDir, {
+        index: 'index.html',
+        maxAge: 0,
+        etag: true,
+        // The HTML names the hashed bundle of this exact deploy. It must never
+        // be reused from a cache, or a browser asks for files that are gone.
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-store');
+        },
+      }),
+    );
     // A deep link such as /console/clients is the app's own route, not a file.
     app.get(['/console', '/console/*'], (_req, res) => {
       res.setHeader('Cache-Control', 'no-store');
