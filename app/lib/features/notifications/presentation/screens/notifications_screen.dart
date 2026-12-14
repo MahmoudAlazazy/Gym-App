@@ -4,6 +4,7 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/demo_badge.dart';
+import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../domain/entities/app_notification.dart';
 import '../notification_copy.dart';
@@ -33,6 +34,18 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final controller = widget.controller;
+    if (controller == null) return _body(context);
+    // The list is filled by an async read that starts in initState, so the
+    // screen has to follow the controller: without this a first load that fails
+    // after the first frame left "nothing yet" on screen for ever.
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) => _body(context),
+    );
+  }
+
+  Widget _body(BuildContext context) {
     final l = AppLocalizations.of(context);
     final controller = widget.controller;
     final items = controller?.items ?? const <AppNotification>[];
@@ -67,10 +80,30 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               ),
             Expanded(
               child: controller == null
-                  ? _note(l.notificationsNoBackend)
-                  : items.isEmpty
-                      ? _note(l.notificationsEmpty)
-                      : ListView.separated(
+                  ? EmptyState(
+                      icon: Icons.notifications_none_rounded,
+                      title: l.notificationsNoBackend,
+                    )
+                  // A read that failed is not an empty list: it says so, and it
+                  // offers the one action that can fix it.
+                  : controller.failure != null
+                      ? Center(
+                          child: LoadErrorState(
+                            title: l.loadErrorTitle,
+                            message: l.loadErrorBody,
+                            retryLabel: l.retry,
+                            onRetry: controller.busy ? null : controller.load,
+                          ),
+                        )
+                      : items.isEmpty
+                          ? Center(
+                              child: EmptyState(
+                                icon: Icons.notifications_none_rounded,
+                                title: l.notificationsEmptyTitle,
+                                body: l.notificationsEmpty,
+                              ),
+                            )
+                          : ListView.separated(
                           padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                           itemCount: items.length,
                           separatorBuilder: (_, __) => const SizedBox(height: 10),
@@ -131,13 +164,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         NotificationKind.announcement => Colors.white,
         NotificationKind.unknown => AppColors.textDim,
       };
-
-  Widget _note(String text) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
-        child: Text(text,
-            style: AppTypography.subtitle
-                .copyWith(fontSize: 13, height: 1.5, color: AppColors.textDim)),
-      );
 
   Widget _tile(AppLocalizations l, NotificationsController controller, AppNotification n) {
     final copy = NotificationCopy.of(l, n);

@@ -868,6 +868,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileMore => 'المزيد';
 
   @override
+  String get loadErrorTitle => 'مش قادرين نوصل للسيرفر';
+
+  @override
+  String get loadErrorBody => 'اتأكد من النت وجرّب تاني. مفيش حاجة ضاعت.';
+
+  @override
+  String get retry => 'جرّب تاني';
+
+  @override
+  String get notificationsEmptyTitle => 'لسه مفيش إشعارات';
+
+  @override
+  String get chatEmptyTitle => 'لسه مفيش رسائل';
+
+  @override
   String get profileTitle => 'حسابي';
 
   @override

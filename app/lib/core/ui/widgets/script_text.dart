@@ -43,23 +43,80 @@ class ScriptText extends StatelessWidget {
     return hasArabic && !hasLatin;
   }
 
+  /// Wraps every non-Arabic run in a Unicode isolate, so a number, a unit, a
+  /// price or an English word keeps its own order inside an Arabic line.
+  ///
+  /// Without this the paragraph direction reaches into the run: "45 min • 4
+  /// exercises" comes out as "min • 4 exercises 45", and "7.8 t" as "t 7.8".
+  /// The isolate is invisible and belongs to the string, not to the widget, so
+  /// the same text is correct wherever it is drawn.
+  static String isolateRuns(String value) {
+    if (value.isEmpty) return value;
+    final buffer = StringBuffer();
+    var last = 0;
+    for (final match in _nonArabic.allMatches(value)) {
+      buffer.write(value.substring(last, match.start));
+      final span = match[0]!;
+      final core = span.trim();
+      if (core.isEmpty) {
+        buffer.write(span);
+      } else {
+        final lead = span.indexOf(core);
+        buffer
+          ..write(span.substring(0, lead))
+          ..write('\u2066$core\u2069')
+          ..write(span.substring(lead + core.length));
+      }
+      last = match.end;
+    }
+    buffer.write(value.substring(last));
+    return buffer.toString();
+  }
+
+  /// Everything that is not an Arabic letter. Spaces and punctuation around a
+  /// run travel with it, so a phrase is isolated as one piece.
+  static final RegExp _nonArabic = RegExp(r'[^\u0600-\u06FF]+');
+
   @override
   Widget build(BuildContext context) {
-    final child = Text(
-      text,
+    final hasArabic = RegExp(r'[\u0600-\u06FF]').hasMatch(text);
+    if (isLatin(text)) {
+      // A Latin string is laid out left to right even in an Arabic screen.
+      return Directionality(
+        textDirection: TextDirection.ltr,
+        child: Text(
+          text,
+          style: style,
+          textAlign: textAlign,
+          maxLines: maxLines,
+          overflow: overflow,
+          softWrap: softWrap,
+        ),
+      );
+    }
+    if (!hasArabic) {
+      return Text(
+        text,
+        style: style,
+        textAlign: textAlign,
+        maxLines: maxLines,
+        overflow: overflow,
+        softWrap: softWrap,
+      );
+    }
+    // Arabic, alone or mixed: every non-Arabic run inside it is isolated, so a
+    // number, a unit or an English word keeps its own order.
+    final isolated = Text(
+      isolateRuns(text),
       style: style,
       textAlign: textAlign,
       maxLines: maxLines,
       overflow: overflow,
       softWrap: softWrap,
     );
-    if (isLatin(text)) {
-      return Directionality(textDirection: TextDirection.ltr, child: child);
-    }
     if (isArabic(text)) {
-      return Directionality(textDirection: TextDirection.rtl, child: child);
+      return Directionality(textDirection: TextDirection.rtl, child: isolated);
     }
-    // Mixed or neither: the screen's own direction is the honest answer.
-    return child;
+    return isolated;
   }
 }

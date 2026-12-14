@@ -4,6 +4,7 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/demo_badge.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
+import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../domain/entities/chat_message.dart';
 import '../chat_controller.dart';
@@ -120,20 +121,24 @@ class _ChatScreenState extends State<ChatScreen> {
                   style: AppTypography.caption.copyWith(fontSize: 10.5, color: AppColors.textMuted),
                 ),
               ),
-            if (widget.controller?.failure != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text('${l.chatLoadFailed} ${widget.controller!.failure}',
-                    style: AppTypography.caption.copyWith(fontSize: 11.5, color: AppColors.red)),
-              ),
             Expanded(
-              child: _messages.isEmpty
+              child: widget.controller?.failure != null
                   ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 32),
-                        child: Text(l.chatEmpty,
-                            textAlign: TextAlign.center,
-                            style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5)),
+                      child: LoadErrorState(
+                        title: l.loadErrorTitle,
+                        message: l.loadErrorBody,
+                        retryLabel: l.retry,
+                        onRetry: widget.controller!.busy
+                            ? null
+                            : () => widget.controller!.load(),
+                      ),
+                    )
+                  : _messages.isEmpty
+                  ? Center(
+                      child: EmptyState(
+                        icon: Icons.chat_bubble_outline_rounded,
+                        title: l.chatEmptyTitle,
+                        body: l.chatEmpty,
                       ),
                     )
                   : ListView.separated(
@@ -228,13 +233,13 @@ class _ChatScreenState extends State<ChatScreen> {
 final _demoMessages = [
   ChatMessage(
     id: 'demo-1',
-    body: 'Ready for tomorrow? Push day, four sets on the bench.',
+    body: 'جاهز لبكرة؟ يوم دفع، أربع سِت على البنش.',
     sentAt: DateTime(2026, 12, 13, 18, 4),
     fromMe: false,
   ),
   ChatMessage(
     id: 'demo-2',
-    body: 'Ready. Same weight as last week?',
+    body: 'جاهز. نفس الوزن بتاع الأسبوع اللي فات؟',
     sentAt: DateTime(2026, 12, 13, 18, 9),
     fromMe: true,
   ),

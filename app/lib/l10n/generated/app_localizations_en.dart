@@ -868,6 +868,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileMore => 'MORE';
 
   @override
+  String get loadErrorTitle => 'Could not reach the server';
+
+  @override
+  String get loadErrorBody => 'Check your connection and try again. Nothing was lost.';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String get notificationsEmptyTitle => 'No notifications yet';
+
+  @override
+  String get chatEmptyTitle => 'No messages yet';
+
+  @override
   String get profileTitle => 'Profile';
 
   @override
