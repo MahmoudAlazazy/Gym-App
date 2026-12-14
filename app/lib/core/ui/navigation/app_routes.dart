@@ -161,6 +161,8 @@ abstract final class AppRoutes {
         signIn: ServiceLocator.signIn,
         signUp: ServiceLocator.signUp,
         signOut: ServiceLocator.signOut,
+        verifyEmail: ServiceLocator.verifyEmail,
+        resendVerification: ServiceLocator.resendVerification,
       );
 
   static Map<String, WidgetBuilder> get map => {

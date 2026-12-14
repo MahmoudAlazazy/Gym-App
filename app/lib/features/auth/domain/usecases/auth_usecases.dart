@@ -45,3 +45,23 @@ class SignOut {
 
   Future<void> call() => _repository.signOut();
 }
+
+/// Finish the signup with the code from the email.
+class VerifyEmail {
+  const VerifyEmail(this._repository);
+
+  final AuthRepository _repository;
+
+  Future<AppUser> call({required String email, required String code}) =>
+      _repository.verifyEmail(email: email, code: code);
+}
+
+/// Ask for a fresh code.
+class ResendVerification {
+  const ResendVerification(this._repository);
+
+  final AuthRepository _repository;
+
+  Future<void> call({required String email}) =>
+      _repository.resendVerification(email: email);
+}

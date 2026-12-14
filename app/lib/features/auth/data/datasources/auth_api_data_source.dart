@@ -88,6 +88,7 @@ class AuthApiDataSource implements AuthDataSource {
   }
 
   /// Finishes a signup with the 6-digit code. Returns the signed-in account.
+  @override
   Future<AppUser> verifyEmail({required String email, required String code}) async {
     final data = await _api.post(
       _verifyPath,
@@ -104,6 +105,7 @@ class AuthApiDataSource implements AuthDataSource {
     return user;
   }
 
+  @override
   Future<void> resendVerification({required String email}) async {
     await _api.post(
       _resendPath,

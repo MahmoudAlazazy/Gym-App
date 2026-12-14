@@ -33,6 +33,14 @@ class AuthRepositoryImpl implements AuthRepository {
           ));
 
   @override
+  Future<AppUser> verifyEmail({required String email, required String code}) =>
+      _guard(() => _remote.verifyEmail(email: email, code: code));
+
+  @override
+  Future<void> resendVerification({required String email}) =>
+      _guard(() => _remote.resendVerification(email: email));
+
+  @override
   Future<void> signOut() => _guard(_remote.signOut);
 
   Future<T> _guard<T>(Future<T> Function() run) async {

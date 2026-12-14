@@ -68,6 +68,28 @@ class AuthRemoteDataSource implements AuthDataSource {
   }
 
   @override
+  Future<AppUser> verifyEmail({required String email, required String code}) async {
+    final response = await _client.auth.verifyOTP(
+      type: OtpType.signup,
+      email: email.trim(),
+      token: code.trim(),
+    );
+    final user = response.user;
+    if (user == null) {
+      throw const AppException('The code was accepted but no session came back.', code: 'no-user');
+    }
+    final profile = await _profileOf(user.id);
+    if (profile == null) {
+      throw const AppException('Confirmed, but the profile row is missing.', code: 'no-profile');
+    }
+    return profile;
+  }
+
+  @override
+  Future<void> resendVerification({required String email}) =>
+      _client.auth.resend(type: OtpType.signup, email: email.trim());
+
+  @override
   Future<void> signOut() => _client.auth.signOut();
 
   Future<AppUser?> _profileOf(String id) async {

@@ -14,5 +14,11 @@ abstract interface class AuthRepository {
     String? phone,
   });
 
+  /// Finishes a signup with the six-digit code from the email.
+  Future<AppUser> verifyEmail({required String email, required String code});
+
+  /// Sends a fresh code when the first one expired or never arrived.
+  Future<void> resendVerification({required String email});
+
   Future<void> signOut();
 }

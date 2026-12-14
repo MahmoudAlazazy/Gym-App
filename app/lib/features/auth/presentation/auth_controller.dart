@@ -10,15 +10,21 @@ class AuthController extends Controller {
     SignIn? signIn,
     SignUp? signUp,
     SignOut? signOut,
+    VerifyEmail? verifyEmail,
+    ResendVerification? resendVerification,
   })  : _loadCurrentUser = loadCurrentUser,
         _signIn = signIn,
         _signUp = signUp,
-        _signOut = signOut;
+        _signOut = signOut,
+        _verifyEmail = verifyEmail,
+        _resendVerification = resendVerification;
 
   final LoadCurrentUser? _loadCurrentUser;
   final SignIn? _signIn;
   final SignUp? _signUp;
   final SignOut? _signOut;
+  final VerifyEmail? _verifyEmail;
+  final ResendVerification? _resendVerification;
 
   AppUser? _user;
   bool _needsConfirmation = false;
@@ -68,8 +74,35 @@ class AuthController extends Controller {
       );
       _user = outcome.user;
       _needsConfirmation = outcome.needsConfirmation;
+      _pendingEmail = outcome.needsConfirmation ? email.trim() : null;
     });
     return ok;
+  }
+
+  /// The address a signup is waiting on, so the code screen knows what to send.
+  String? _pendingEmail;
+
+  String? get pendingEmail => _pendingEmail;
+
+  /// Confirms the address with the emailed code. On success the session exists
+  /// and the app can open the home screen.
+  Future<bool> verifyEmail(String code) async {
+    final useCase = _verifyEmail;
+    final email = _pendingEmail;
+    if (useCase == null || email == null) return false;
+    final ok = await run(() async {
+      _user = await useCase(email: email, code: code);
+      _needsConfirmation = false;
+      _pendingEmail = null;
+    });
+    return ok && _user != null;
+  }
+
+  Future<bool> resendVerification() async {
+    final useCase = _resendVerification;
+    final email = _pendingEmail;
+    if (useCase == null || email == null) return false;
+    return run(() => useCase(email: email));
   }
 
   Future<void> signOut() async {
