@@ -15,10 +15,15 @@ import '../chat_controller.dart';
 /// send keeps the words and says why. In demo mode nothing is sent and the badge
 /// says so, because a bubble that looks sent but never left is the worst of both.
 class ChatScreen extends StatefulWidget {
-  const ChatScreen({super.key, this.controller, this.coachName});
+  const ChatScreen(
+      {super.key, this.controller, this.coachName, this.onCheckInMeal});
 
   final ChatController? controller;
   final String? coachName;
+
+  /// Opens the meal check-in from the conversation. Null when the screen is
+  /// shown without a way to log a meal.
+  final VoidCallback? onCheckInMeal;
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -102,6 +107,13 @@ class _ChatScreenState extends State<ChatScreen> {
                     child: ScriptText(widget.coachName ?? l.chatTitle,
                         style: AppTypography.screenTitle.copyWith(fontSize: 22, height: 0.95)),
                   ),
+                  if (widget.onCheckInMeal != null)
+                    IconButton(
+                      onPressed: widget.onCheckInMeal,
+                      tooltip: l.mealCheckIn,
+                      icon: const Icon(Icons.restaurant_outlined,
+                          size: 21, color: AppColors.textSecondary),
+                    ),
                   if (demo) DemoBadge(text: l.demoBadge),
                 ],
               ),

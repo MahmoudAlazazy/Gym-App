@@ -264,7 +264,9 @@ abstract final class AppRoutes {
         },
         notifications: (_) => NotificationsScreen(controller: _notificationsController()..load()),
         progress: (_) => ProgressScreen(controller: ProgressController(ServiceLocator.loadProgress)),
-        chat: (_) => ChatScreen(
+        chat: (context) => ChatScreen(
+              onCheckInMeal: () =>
+                  Navigator.of(context).pushNamed(mealCheckIn),
               controller: ChatController(
                 load: ServiceLocator.loadConversation,
                 send: ServiceLocator.sendChatMessage,
@@ -327,10 +329,32 @@ abstract final class AppRoutes {
                 arguments: slot,
               ),
             ),
+        // The send writes through the same use case the rest of the app uses.
+        // With no backend there is no use case, so onSend stays null and the
+        // screen shows its demo badge instead of a button that pretends.
         mealCheckIn: (context) {
           final slot = ModalRoute.of(context)?.settings.arguments;
+          final log = ServiceLocator.logMealEntry;
           return MealCheckInScreen(
             initialSlot: slot is MealSlot ? slot : MealSlot.lunch,
+            onSend: log == null
+                ? null
+                : (slot, note) {
+                    unawaited(log(MealEntry(
+                      id: '',
+                      eatenOn: DateTime.now(),
+                      slot: slot,
+                      // The note is what the client typed: a free-text meal
+                      // carries its own numbers, so none are invented here.
+                      name: note.trim().isEmpty ? slot.name : note.trim(),
+                      amount: 1,
+                      unit: 'meal',
+                      energyKcal: 0,
+                      note: note.trim().isEmpty ? null : note.trim(),
+                    )).then((_) {
+                      if (context.mounted) Navigator.of(context).maybePop();
+                    }));
+                  },
           );
         },
         coachPending: (context) => CoachPendingScreen(
