@@ -4,6 +4,7 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/app_chip.dart';
 import '../../../../core/ui/widgets/script_text.dart';
+import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../domain/entities/coach.dart';
 import '../coaches_controller.dart';
@@ -18,6 +19,7 @@ class CoachCardData {
     required this.reviews,
     required this.priceMinor,
     required this.photoAsset,
+    this.photoUrl,
     this.subscribed = false,
   });
 
@@ -27,6 +29,9 @@ class CoachCardData {
   final String reviews;
   final int priceMinor; // EGP, in minor units (piastres)
   final String photoAsset;
+
+  /// The coach's own photo, when the directory carries one.
+  final String? photoUrl;
   final bool subscribed;
 }
 
@@ -101,6 +106,9 @@ class _CoachesScreenState extends State<CoachesScreen> {
         reviews: '(${coach.reviewsCount})',
         priceMinor: coach.priceMinor ?? 0,
         photoAsset: '',
+        // The directory is the only readable place for a browsing client: a
+        // coach's profile row is not visible until he is subscribed to him.
+        photoUrl: coach.coverUrl,
       );
 
   @override
@@ -159,6 +167,29 @@ class _CoachCard extends StatelessWidget {
 
   final CoachCardData coach;
 
+  /// The bundled artwork in the demo list, the coach's own photo from the
+  /// directory when it has one, and his initial otherwise. A real coach never
+  /// renders as an empty rectangle.
+  Widget _photo(CoachCardData coach) {
+    if (coach.photoAsset.isNotEmpty) {
+      return Image.asset(coach.photoAsset, fit: BoxFit.cover);
+    }
+    final url = coach.photoUrl;
+    if (url != null && url.isNotEmpty) {
+      return Image.network(
+        url,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _initials(coach.name),
+      );
+    }
+    return _initials(coach.name);
+  }
+
+  Widget _initials(String? name) => ColoredBox(
+        color: AppColors.surfaceAlt,
+        child: Center(child: UserAvatar(name: name, size: 78)),
+      );
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -174,14 +205,7 @@ class _CoachCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (coach.photoAsset.isEmpty)
-                const ColoredBox(color: AppColors.surfaceAlt)
-              else
-              Image.asset(
-                coach.photoAsset,
-                width: 131,
-                fit: BoxFit.cover,
-              ),
+              SizedBox(width: 131, child: _photo(coach)),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(17, 24, 10, 16),

@@ -800,6 +800,74 @@ class AppLocalizationsAr extends AppLocalizations {
   String get setupNeededBody => 'التطبيق محتاج ملف SQL كمان على مشروعك قبل ما الشاشة دي توري بيانات حقيقية. افتح Supabase، SQL editor، وشغّل الملف ده:';
 
   @override
+  String get photoFailed => 'الصورة ما اترفعتش. جرّب تاني.';
+
+  @override
+  String get profileNoName => 'ملفك الشخصي';
+
+  @override
+  String get savingPhoto => 'بيترفع';
+
+  @override
+  String get photoNeedsConnection => 'لازم التطبيق يتوصل بالسيرفر عشان تضيف صورة.';
+
+  @override
+  String get profileRoleCoach => 'مدرب';
+
+  @override
+  String get profileRoleClient => 'عميل';
+
+  @override
+  String get accountDetails => 'بيانات الحساب';
+
+  @override
+  String get profileName => 'الاسم';
+
+  @override
+  String get profilePhone => 'الموبايل';
+
+  @override
+  String get coachingDetails => 'بيانات التدريب';
+
+  @override
+  String get profileYears => 'الخبرة';
+
+  @override
+  String profileYearsValue(int n) {
+    return '$n سنة';
+  }
+
+  @override
+  String get profileSpecialities => 'التخصصات';
+
+  @override
+  String get profilePlanPrice => 'سعر الخطة';
+
+  @override
+  String get profileVerification => 'الهوية';
+
+  @override
+  String get profileOnFile => 'مرفوعة';
+
+  @override
+  String get profileYourCoach => 'مدربك';
+
+  @override
+  String get profileYourPlan => 'خطتك';
+
+  @override
+  String get profileNoCoach => 'لسه مفيش مدرب';
+
+  @override
+  String get profileNoPlan => 'لسه مفيش خطة';
+
+  @override
+  String get profilePreferences => 'التفضيلات';
+
+  @override
+  String get profileMore => 'المزيد';
+
+  @override
   String get profileTitle => 'حسابي';
 
   @override

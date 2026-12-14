@@ -60,6 +60,9 @@ import '../../features/plan/data/datasources/week_plan_remote_data_source.dart';
 import '../../features/plan/data/repositories/week_plan_repository_impl.dart';
 import '../../features/plan/domain/repositories/week_plan_repository.dart';
 import '../../features/plan/domain/usecases/load_week_plan.dart';
+import '../../features/profile/data/datasources/avatar_supabase_gateway.dart';
+import '../../features/profile/data/repositories/avatar_repository_impl.dart';
+import '../../features/profile/domain/repositories/avatar_repository.dart';
 import '../../features/progress/data/datasources/progress_remote_data_source.dart';
 import '../../features/progress/data/repositories/progress_repository_impl.dart';
 import '../../features/progress/domain/repositories/progress_repository.dart';
@@ -104,6 +107,7 @@ abstract final class ServiceLocator {
   static TargetsRepository? _targetsRepository;
   static NotificationsRepository? _notificationsRepository;
   static NotificationPresenter? _notificationPresenter;
+  static AvatarRepository? _avatarRepository;
 
   /// Call once from main() after Supabase.initialize.
   static void init() {
@@ -137,6 +141,7 @@ abstract final class ServiceLocator {
     _targetsRepository = TargetsRepositoryImpl(TargetsRemoteDataSource(client));
     _notificationsRepository =
         NotificationsRepositoryImpl(NotificationsSupabaseGateway(client));
+    _avatarRepository = AvatarRepositoryImpl(AvatarSupabaseGateway(client));
   }
 
   static NotificationsRepository? get notificationsRepository => _notificationsRepository;
@@ -144,6 +149,10 @@ abstract final class ServiceLocator {
   /// The phone's notification surface. Built on first use and independent of
   /// the backend: the ask and the shade work in a demo build too, so a screen
   /// never has to branch on whether Supabase is configured.
+  /// Storing a profile photo. Null in a build with no backend, where the photo
+  /// block says so instead of offering an upload that cannot land.
+  static AvatarRepository? get avatarRepository => _avatarRepository;
+
   static NotificationPresenter get notificationPresenter =>
       _notificationPresenter ??=
           NotificationPresenterImpl(LocalNotificationGateway());

@@ -51,6 +51,7 @@ class HomeRemoteDataSource {
 
     return HomeOverview(
       firstName: profile?.firstName,
+      avatarUrl: profile?.avatarUrl,
       coach: coach,
       today: todayWorkout,
       progress: _progress(logged, day, profile?.daysPerWeek, weekKcal),
@@ -62,17 +63,22 @@ class HomeRemoteDataSource {
     try {
       rows = await _client
           .from('profiles')
-          .select('full_name, days_per_week')
+          .select('full_name, days_per_week, avatar_url')
           .eq('id', userId)
           .limit(1);
     } on PostgrestException catch (e) {
       if (e.code != '42703') rethrow;
-      rows = await _client.from('profiles').select('full_name').eq('id', userId).limit(1);
+      rows = await _client
+          .from('profiles')
+          .select('full_name, avatar_url')
+          .eq('id', userId)
+          .limit(1);
     }
     if (rows.isEmpty) return null;
     return _ProfileRow(
       firstName: _firstNameOf(rows.first['full_name'] as String?),
       daysPerWeek: (rows.first['days_per_week'] as num?)?.toInt(),
+      avatarUrl: rows.first['avatar_url'] as String?,
     );
   }
 
@@ -101,7 +107,25 @@ class HomeRemoteDataSource {
       id: rows.first['id'] as String,
       name: rows.first['display_name'] as String?,
       headline: rows.first['headline'] as String?,
+      avatarUrl: await _coachAvatar(coachId),
     );
+  }
+
+  /// The coach's photo lives on his profile, not on the coaches table. A
+  /// subscribed client may read his own coach's profile, so this is one small
+  /// read; a coach with no photo returns null and the card draws his initial.
+  Future<String?> _coachAvatar(String coachId) async {
+    try {
+      final rows = await _client
+          .from('profiles')
+          .select('avatar_url')
+          .eq('id', coachId)
+          .limit(1);
+      if (rows.isEmpty) return null;
+      return rows.first['avatar_url'] as String?;
+    } on PostgrestException {
+      return null;
+    }
   }
 
   Future<_AssignmentRow?> _todayAssignment(String userId, DateTime day) async {
@@ -317,10 +341,11 @@ class HomeRemoteDataSource {
 }
 
 class _ProfileRow {
-  const _ProfileRow({this.firstName, this.daysPerWeek});
+  const _ProfileRow({this.firstName, this.daysPerWeek, this.avatarUrl});
 
   final String? firstName;
   final int? daysPerWeek;
+  final String? avatarUrl;
 }
 
 class _AssignmentRow {

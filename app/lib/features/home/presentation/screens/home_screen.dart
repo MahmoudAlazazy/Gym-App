@@ -4,6 +4,7 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
+import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../notifications/presentation/notifications_controller.dart';
 import '../../../notifications/presentation/widgets/notification_bell.dart';
 import '../../domain/energy_estimate.dart';
@@ -116,9 +117,9 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _header() {
     return Row(
       children: [
-        ClipOval(
-          child: Image.asset('assets/images/avatar.jpg', width: 42, height: 42, fit: BoxFit.cover),
-        ),
+        // His own photo, or his initial. A bundled stranger's face on every
+        // account was the most visible wrong thing on the screen.
+        UserAvatar(name: _view.firstName, photoUrl: _view.avatarUrl, size: 42),
         const SizedBox(width: 12),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -137,6 +138,30 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  /// The coach's own photo when he has one, his initial when he does not. The
+  /// bundled artwork stays for the demo build, where there is no coach at all.
+  Widget _coachPhoto() {
+    final url = _view.coach?.avatarUrl;
+    if (url != null && url.isNotEmpty) {
+      return Image.network(
+        url,
+        fit: BoxFit.cover,
+        alignment: Alignment.centerLeft,
+        errorBuilder: (_, __, ___) => _coachInitials(),
+      );
+    }
+    if (widget.controller == null) {
+      return Image.asset('assets/images/home_coach.jpg',
+          fit: BoxFit.cover, alignment: Alignment.centerLeft);
+    }
+    return _coachInitials();
+  }
+
+  Widget _coachInitials() => ColoredBox(
+        color: AppColors.surfaceRaised,
+        child: Center(child: UserAvatar(name: _view.coach?.name, size: 92)),
+      );
+
   Widget _coachCard(BuildContext context) {
     return Container(
       height: 200,
@@ -154,7 +179,7 @@ class _HomeScreenState extends State<HomeScreen> {
             top: 0,
             bottom: 0,
             width: 210,
-            child: Image.asset('assets/images/home_coach.jpg', fit: BoxFit.cover, alignment: Alignment.centerLeft),
+            child: _coachPhoto(),
           ),
           const DecoratedBox(
             decoration: BoxDecoration(

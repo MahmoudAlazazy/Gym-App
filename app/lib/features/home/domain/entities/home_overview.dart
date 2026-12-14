@@ -2,6 +2,7 @@
 class HomeOverview {
   const HomeOverview({
     this.firstName,
+    this.avatarUrl,
     this.coach,
     this.today,
     required this.progress,
@@ -9,6 +10,10 @@ class HomeOverview {
 
   /// The client's first name, or null when the profile has none yet.
   final String? firstName;
+
+  /// His own photo, or null when he has not set one. The header draws his
+  /// initial in that case rather than a stranger's face.
+  final String? avatarUrl;
 
   /// The coach he is subscribed to, or null when he has none.
   final CoachSummary? coach;
@@ -20,11 +25,14 @@ class HomeOverview {
 }
 
 class CoachSummary {
-  const CoachSummary({required this.id, this.name, this.headline});
+  const CoachSummary({required this.id, this.name, this.headline, this.avatarUrl});
 
   final String id;
   final String? name;
   final String? headline;
+
+  /// The coach's photo from his profile. Null until he sets one.
+  final String? avatarUrl;
 }
 
 class TodayWorkout {

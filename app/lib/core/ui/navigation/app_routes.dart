@@ -30,6 +30,7 @@ import '../../../features/onboarding/presentation/screens/onboarding_screen.dart
 import '../../../features/onboarding/presentation/screens/splash_screen.dart';
 import '../../../features/plan/presentation/screens/your_plan_screen.dart';
 import '../../../features/plan/presentation/week_plan_controller.dart';
+import '../../../features/profile/presentation/profile_controller.dart';
 import '../../../features/profile/presentation/screens/profile_screen.dart';
 import '../../../features/progress/presentation/progress_controller.dart';
 import '../../../features/progress/presentation/screens/progress_screen.dart';
@@ -194,6 +195,13 @@ abstract final class AppRoutes {
                   Navigator.of(context).pushReplacementNamed(home)),
             ),
         profile: (context) => ProfileScreen(
+              controller: ProfileController(
+                loadCurrentUser: ServiceLocator.loadCurrentUser,
+                loadMyApplication: ServiceLocator.loadMyCoachApplication,
+                loadCoach: ServiceLocator.loadCoach,
+                loadOffers: ServiceLocator.loadMembershipOffers,
+                avatarRepository: ServiceLocator.avatarRepository,
+              ),
               onOpenMemberships: () => Navigator.of(context).pushNamed(memberships),
               onOpenFormCheck: () => Navigator.of(context).pushNamed(formCheck),
               onSignOut: () async {

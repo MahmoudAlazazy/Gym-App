@@ -394,6 +394,35 @@
   "saveWorkout": "Save workout",
   "setupNeededTitle": "Setup not finished",
   "setupNeededBody": "The app needs one more SQL file on your project before this screen can show real data. Open Supabase, SQL editor, and run this file:",
+  "photoFailed": "The photo did not upload. Try again.",
+  "profileNoName": "Your profile",
+  "savingPhoto": "Uploading",
+  "photoNeedsConnection": "Connect the app to add a photo.",
+  "profileRoleCoach": "Coach",
+  "profileRoleClient": "Client",
+  "accountDetails": "ACCOUNT DETAILS",
+  "profileName": "Name",
+  "profilePhone": "Phone",
+  "coachingDetails": "COACHING DETAILS",
+  "profileYears": "Experience",
+  "profileYearsValue": "{n} years",
+  "profileSpecialities": "Specialities",
+  "profilePlanPrice": "Plan price",
+  "profileVerification": "ID",
+  "profileOnFile": "On file",
+  "profileYourCoach": "YOUR COACH",
+  "profileYourPlan": "YOUR PLAN",
+  "profileNoCoach": "No coach yet",
+  "profileNoPlan": "No plan yet",
+  "profilePreferences": "PREFERENCES",
+  "profileMore": "MORE",
+  "@profileYearsValue": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "profileTitle": "Profile",
   "signOut": "Sign out",
   "languageStoredOnDevice": "Stored on this device. It stays after you close the app.",

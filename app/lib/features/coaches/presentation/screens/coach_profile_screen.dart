@@ -9,7 +9,13 @@ import '../../../../core/ui/widgets/script_text.dart';
 /// Reference: "Ahmed Khaled" coach profile. Full bleed hero, name, rating,
 /// three stat tiles, About, two plan cards, red Subscribe button.
 class CoachProfileScreen extends StatefulWidget {
-  const CoachProfileScreen({super.key});
+  const CoachProfileScreen({super.key, this.name, this.photoUrl});
+
+  /// The coach being shown. Null in a golden, which uses the reference content.
+  final String? name;
+
+  /// His own photo. Null falls back to the bundled hero artwork.
+  final String? photoUrl;
 
   @override
   State<CoachProfileScreen> createState() => _CoachProfileScreenState();
@@ -34,11 +40,23 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      Image.asset(
-                        'assets/images/hero_profile.jpg',
-                        fit: BoxFit.cover,
-                        alignment: Alignment.topCenter,
-                      ),
+                      if (widget.photoUrl == null)
+                        Image.asset(
+                          'assets/images/hero_profile.jpg',
+                          fit: BoxFit.cover,
+                          alignment: Alignment.topCenter,
+                        )
+                      else
+                        Image.network(
+                          widget.photoUrl!,
+                          fit: BoxFit.cover,
+                          alignment: Alignment.topCenter,
+                          errorBuilder: (_, __, ___) => Image.asset(
+                            'assets/images/hero_profile.jpg',
+                            fit: BoxFit.cover,
+                            alignment: Alignment.topCenter,
+                          ),
+                        ),
                       const DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
@@ -73,7 +91,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ScriptText('Ahmed Khaled', style: AppTypography.title.copyWith(fontSize: 30, letterSpacing: -0.6, height: 1.0)),
+                      ScriptText(widget.name ?? 'Ahmed Khaled', style: AppTypography.title.copyWith(fontSize: 30, letterSpacing: -0.6, height: 1.0)),
                       const SizedBox(height: 4),
                       Row(
                         children: [

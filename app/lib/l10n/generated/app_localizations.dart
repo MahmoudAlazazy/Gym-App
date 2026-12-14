@@ -1601,6 +1601,138 @@ abstract class AppLocalizations {
   /// **'The app needs one more SQL file on your project before this screen can show real data. Open Supabase, SQL editor, and run this file:'**
   String get setupNeededBody;
 
+  /// No description provided for @photoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo did not upload. Try again.'**
+  String get photoFailed;
+
+  /// No description provided for @profileNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile'**
+  String get profileNoName;
+
+  /// No description provided for @savingPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading'**
+  String get savingPhoto;
+
+  /// No description provided for @photoNeedsConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect the app to add a photo.'**
+  String get photoNeedsConnection;
+
+  /// No description provided for @profileRoleCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach'**
+  String get profileRoleCoach;
+
+  /// No description provided for @profileRoleClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Client'**
+  String get profileRoleClient;
+
+  /// No description provided for @accountDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'ACCOUNT DETAILS'**
+  String get accountDetails;
+
+  /// No description provided for @profileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get profileName;
+
+  /// No description provided for @profilePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get profilePhone;
+
+  /// No description provided for @coachingDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'COACHING DETAILS'**
+  String get coachingDetails;
+
+  /// No description provided for @profileYears.
+  ///
+  /// In en, this message translates to:
+  /// **'Experience'**
+  String get profileYears;
+
+  /// No description provided for @profileYearsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} years'**
+  String profileYearsValue(int n);
+
+  /// No description provided for @profileSpecialities.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialities'**
+  String get profileSpecialities;
+
+  /// No description provided for @profilePlanPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan price'**
+  String get profilePlanPrice;
+
+  /// No description provided for @profileVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'ID'**
+  String get profileVerification;
+
+  /// No description provided for @profileOnFile.
+  ///
+  /// In en, this message translates to:
+  /// **'On file'**
+  String get profileOnFile;
+
+  /// No description provided for @profileYourCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR COACH'**
+  String get profileYourCoach;
+
+  /// No description provided for @profileYourPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR PLAN'**
+  String get profileYourPlan;
+
+  /// No description provided for @profileNoCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'No coach yet'**
+  String get profileNoCoach;
+
+  /// No description provided for @profileNoPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'No plan yet'**
+  String get profileNoPlan;
+
+  /// No description provided for @profilePreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'PREFERENCES'**
+  String get profilePreferences;
+
+  /// No description provided for @profileMore.
+  ///
+  /// In en, this message translates to:
+  /// **'MORE'**
+  String get profileMore;
+
   /// No description provided for @profileTitle.
   ///
   /// In en, this message translates to:

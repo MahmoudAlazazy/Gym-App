@@ -800,6 +800,74 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupNeededBody => 'The app needs one more SQL file on your project before this screen can show real data. Open Supabase, SQL editor, and run this file:';
 
   @override
+  String get photoFailed => 'The photo did not upload. Try again.';
+
+  @override
+  String get profileNoName => 'Your profile';
+
+  @override
+  String get savingPhoto => 'Uploading';
+
+  @override
+  String get photoNeedsConnection => 'Connect the app to add a photo.';
+
+  @override
+  String get profileRoleCoach => 'Coach';
+
+  @override
+  String get profileRoleClient => 'Client';
+
+  @override
+  String get accountDetails => 'ACCOUNT DETAILS';
+
+  @override
+  String get profileName => 'Name';
+
+  @override
+  String get profilePhone => 'Phone';
+
+  @override
+  String get coachingDetails => 'COACHING DETAILS';
+
+  @override
+  String get profileYears => 'Experience';
+
+  @override
+  String profileYearsValue(int n) {
+    return '$n years';
+  }
+
+  @override
+  String get profileSpecialities => 'Specialities';
+
+  @override
+  String get profilePlanPrice => 'Plan price';
+
+  @override
+  String get profileVerification => 'ID';
+
+  @override
+  String get profileOnFile => 'On file';
+
+  @override
+  String get profileYourCoach => 'YOUR COACH';
+
+  @override
+  String get profileYourPlan => 'YOUR PLAN';
+
+  @override
+  String get profileNoCoach => 'No coach yet';
+
+  @override
+  String get profileNoPlan => 'No plan yet';
+
+  @override
+  String get profilePreferences => 'PREFERENCES';
+
+  @override
+  String get profileMore => 'MORE';
+
+  @override
   String get profileTitle => 'Profile';
 
   @override
