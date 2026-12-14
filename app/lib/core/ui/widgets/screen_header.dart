@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../navigation/root_shell.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 
@@ -11,6 +13,11 @@ class BackChevron extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Inside a root tab there is nothing to go back to: the tab is a sibling of
+    // the others, not a pushed page, so the arrow would pop the whole shell.
+    if (RootTabScope.of(context) && onTap == null) {
+      return const SizedBox(width: 34, height: 34);
+    }
     return GestureDetector(
       onTap: onTap ?? () => Navigator.of(context).maybePop(),
       behavior: HitTestBehavior.opaque,

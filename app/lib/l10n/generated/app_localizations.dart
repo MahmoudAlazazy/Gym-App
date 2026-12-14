@@ -101,6 +101,30 @@ abstract class AppLocalizations {
   /// **'FIT CLUB'**
   String get appTitle;
 
+  /// No description provided for @navPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans'**
+  String get navPlans;
+
+  /// No description provided for @navProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get navProgress;
+
+  /// No description provided for @navChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get navChat;
+
+  /// No description provided for @navClients.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients'**
+  String get navClients;
+
   /// No description provided for @navHome.
   ///
   /// In en, this message translates to:

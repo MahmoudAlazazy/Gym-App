@@ -1,6 +1,10 @@
 {
   "@@locale": "ar",
   "appTitle": "فت كلوب",
+  "navPlans": "خططي",
+  "navProgress": "تقدمي",
+  "navChat": "المحادثة",
+  "navClients": "عملائي",
   "navHome": "الرئيسية",
   "navPlan": "خطتي",
   "navExercises": "التمارين",

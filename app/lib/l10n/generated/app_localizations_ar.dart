@@ -10,6 +10,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appTitle => 'فت كلوب';
 
   @override
+  String get navPlans => 'خططي';
+
+  @override
+  String get navProgress => 'تقدمي';
+
+  @override
+  String get navChat => 'المحادثة';
+
+  @override
+  String get navClients => 'عملائي';
+
+  @override
   String get navHome => 'الرئيسية';
 
   @override

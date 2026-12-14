@@ -1,6 +1,10 @@
 {
   "@@locale": "en",
   "appTitle": "FIT CLUB",
+  "navPlans": "Plans",
+  "navProgress": "Progress",
+  "navChat": "Chat",
+  "navClients": "Clients",
   "navHome": "Home",
   "navPlan": "Plan",
   "navExercises": "Exercises",

@@ -1,0 +1,152 @@
+import 'package:flutter/material.dart';
+import 'package:gym_app/l10n/generated/app_localizations.dart';
+
+import '../theme/app_colors.dart';
+import '../theme/app_typography.dart';
+
+/// One root tab: its icon, its label, and the screen it shows.
+class RootTab {
+  const RootTab({required this.icon, required this.label, required this.screen});
+
+  final IconData icon;
+  final String label;
+  final Widget screen;
+}
+
+/// Marks a subtree as living inside a root tab, so a screen can tell that it
+/// is not a pushed page and drop its back arrow.
+class RootTabScope extends InheritedWidget {
+  const RootTabScope({super.key, required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<RootTabScope>() != null;
+
+  @override
+  bool updateShouldNotify(RootTabScope oldWidget) => false;
+}
+
+/// The shell every root tab lives in: one bottom bar, five or four siblings,
+/// swapped in place.
+///
+/// The tabs sit in an [IndexedStack], so each one keeps its state and its
+/// scroll position when the client moves away and comes back, and no tab is
+/// pushed on top of another. Before this, every tab was a pushed page with a
+/// back arrow, so tapping a tab and going back landed on home instead of
+/// moving between tabs.
+class RootShell extends StatefulWidget {
+  const RootShell({super.key, required this.tabs, this.initialIndex = 0});
+
+  final List<RootTab> tabs;
+  final int initialIndex;
+
+  @override
+  State<RootShell> createState() => _RootShellState();
+}
+
+class _RootShellState extends State<RootShell> {
+  late int _index = widget.initialIndex.clamp(0, widget.tabs.length - 1);
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      // Back on a root tab leaves the tab, it does not drop the whole shell on
+      // top of home: the tabs are siblings, not a stack.
+      canPop: _index == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _index != 0) setState(() => _index = 0);
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        body: RootTabScope(
+          child: IndexedStack(
+            index: _index,
+            children: [for (final tab in widget.tabs) tab.screen],
+          ),
+        ),
+        bottomNavigationBar: _bar(context),
+      ),
+    );
+  }
+
+  Widget _bar(BuildContext context) {
+    return Container(
+      height: 64 + MediaQuery.of(context).padding.bottom,
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
+      decoration: const BoxDecoration(
+        color: Color(0xFF0A0A0A),
+        border: Border(top: BorderSide(color: AppColors.hairline)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          for (var i = 0; i < widget.tabs.length; i++)
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => setState(() => _index = i),
+              child: Semantics(
+                button: true,
+                selected: i == _index,
+                label: widget.tabs[i].label,
+                child: SizedBox(
+                  width: 64,
+                  height: 56,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        widget.tabs[i].icon,
+                        size: 23,
+                        color: i == _index ? AppColors.red : AppColors.textSecondary,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        widget.tabs[i].label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.navLabel.copyWith(
+                          fontSize: 10.5,
+                          color: i == _index ? AppColors.red : AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The client's five tabs.
+List<RootTab> clientTabs({
+  required Widget home,
+  required Widget plan,
+  required Widget progress,
+  required Widget chat,
+  required Widget profile,
+  required AppLocalizations l,
+}) =>
+    [
+      RootTab(icon: Icons.home_rounded, label: l.navHome, screen: home),
+      RootTab(icon: Icons.assignment_outlined, label: l.navPlans, screen: plan),
+      RootTab(icon: Icons.bar_chart_rounded, label: l.navProgress, screen: progress),
+      RootTab(icon: Icons.chat_bubble_outline_rounded, label: l.navChat, screen: chat),
+      RootTab(icon: Icons.person_outline_rounded, label: l.navProfile, screen: profile),
+    ];
+
+/// The coach's four tabs. Plans is left out until he asks for it.
+List<RootTab> coachTabs({
+  required Widget home,
+  required Widget clients,
+  required Widget chat,
+  required Widget profile,
+  required AppLocalizations l,
+}) =>
+    [
+      RootTab(icon: Icons.home_rounded, label: l.navHome, screen: home),
+      RootTab(icon: Icons.people_outline_rounded, label: l.navClients, screen: clients),
+      RootTab(icon: Icons.chat_bubble_outline_rounded, label: l.navChat, screen: chat),
+      RootTab(icon: Icons.person_outline_rounded, label: l.navProfile, screen: profile),
+    ];

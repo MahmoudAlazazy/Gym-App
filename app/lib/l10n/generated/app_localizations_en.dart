@@ -10,6 +10,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'FIT CLUB';
 
   @override
+  String get navPlans => 'Plans';
+
+  @override
+  String get navProgress => 'Progress';
+
+  @override
+  String get navChat => 'Chat';
+
+  @override
+  String get navClients => 'Clients';
+
+  @override
   String get navHome => 'Home';
 
   @override

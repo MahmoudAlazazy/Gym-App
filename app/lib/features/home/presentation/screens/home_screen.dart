@@ -18,13 +18,24 @@ import '../home_controller.dart';
 /// runs on [_demoOverview] and says nothing was loaded; with one, the numbers
 /// are the client's own.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.controller, this.onTab, this.notifications, this.onNotifications});
+  const HomeScreen({
+    super.key,
+    this.controller,
+    this.onTab,
+    this.notifications,
+    this.onNotifications,
+    this.showTabBar = true,
+  });
 
   final HomeController? controller;
 
   /// The tab bar is navigation, not decoration: 0 home, 1 plan, 2 progress,
   /// 3 chat, 4 profile. Null in a golden, where nothing is tapped.
   final void Function(int index)? onTab;
+
+  /// False when the screen sits inside [RootShell], which draws the one bar
+  /// every root tab shares.
+  final bool showTabBar;
 
   /// The bell's count. Null in a golden, where there is no backend.
   final NotificationsController? notifications;
@@ -108,7 +119,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
-          _tabBar(),
+          if (widget.showTabBar) _tabBar(),
         ],
       ),
     );

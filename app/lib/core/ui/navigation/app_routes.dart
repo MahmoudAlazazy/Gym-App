@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../features/auth/domain/entities/account_type.dart';
 import '../../../features/auth/presentation/auth_controller.dart';
@@ -51,6 +52,7 @@ import '../../../features/workouts/presentation/screens/workout_builder_screen.d
 import '../../di/service_locator.dart';
 import '../../session/session_gate.dart';
 import '../navigation/session_screens.dart';
+import 'root_shell.dart';
 
 /// Route table. START_SCREEN lets a build open straight on one screen,
 /// which is how each screen is screenshotted for design review.
@@ -131,6 +133,25 @@ abstract final class AppRoutes {
 
   /// The bell and the list share one controller per screen, built from the
   /// locator, so the badge and the rows cannot disagree.
+  static Widget _profileScreen(BuildContext context) => ProfileScreen(
+        controller: ProfileController(
+          loadCurrentUser: ServiceLocator.loadCurrentUser,
+          loadMyApplication: ServiceLocator.loadMyCoachApplication,
+          loadCoach: ServiceLocator.loadCoach,
+          loadOffers: ServiceLocator.loadMembershipOffers,
+          avatarRepository: ServiceLocator.avatarRepository,
+        ),
+        onOpenMemberships: () => Navigator.of(context).pushNamed(memberships),
+        onOpenFormCheck: () => Navigator.of(context).pushNamed(formCheck),
+        onSignOut: () async {
+          await AuthController(signOut: ServiceLocator.signOut).signOut();
+          if (context.mounted) {
+            unawaited(Navigator.of(context)
+                .pushNamedAndRemoveUntil(onboarding, (_) => false));
+          }
+        },
+      );
+
   static NotificationsController _notificationsController() =>
       NotificationsController(repository: ServiceLocator.notificationsRepository);
 
@@ -141,21 +162,6 @@ abstract final class AppRoutes {
         signUp: ServiceLocator.signUp,
         signOut: ServiceLocator.signOut,
       );
-
-  /// The tab bar's destinations. A tab with no screen yet says so instead of
-  /// doing nothing: silence reads as a broken button.
-  static void _openTab(BuildContext context, int index) {
-    switch (index) {
-      case 1:
-        unawaited(Navigator.of(context).pushNamed(yourPlan));
-      case 4:
-        unawaited(Navigator.of(context).pushNamed(profile));
-      case 2:
-        unawaited(Navigator.of(context).pushNamed(progress));
-      case 3:
-        unawaited(Navigator.of(context).pushNamed(chat));
-    }
-  }
 
   static Map<String, WidgetBuilder> get map => {
         splash: (_) => SplashScreen(gate: ServiceLocator.sessionGate),
@@ -227,40 +233,44 @@ abstract final class AppRoutes {
               onDone: () => unawaited(
                   Navigator.of(context).pushReplacementNamed(home)),
             ),
-        profile: (context) => ProfileScreen(
-              controller: ProfileController(
-                loadCurrentUser: ServiceLocator.loadCurrentUser,
-                loadMyApplication: ServiceLocator.loadMyCoachApplication,
-                loadCoach: ServiceLocator.loadCoach,
-                loadOffers: ServiceLocator.loadMembershipOffers,
-                avatarRepository: ServiceLocator.avatarRepository,
-              ),
-              onOpenMemberships: () => Navigator.of(context).pushNamed(memberships),
-              onOpenFormCheck: () => Navigator.of(context).pushNamed(formCheck),
-              onSignOut: () async {
-                await AuthController(signOut: ServiceLocator.signOut).signOut();
-                if (context.mounted) {
-                  unawaited(Navigator.of(context)
-                      .pushNamedAndRemoveUntil(onboarding, (_) => false));
-                }
-              },
-            ),
+        profile: _profileScreen,
         // The announcer wraps home so the live feed runs while he is anywhere
         // on the main screen: the badge moves and the phone gets a line, not
         // just the badge.
+        // One shell, one bar, five siblings: the client's root tabs swap in
+        // place and each keeps its own state.
         home: (context) {
+          final l = AppLocalizations.of(context);
           final bell = _notificationsController()..load();
-          return NotificationAnnouncer(
-            controller: bell,
-            presenter: ServiceLocator.notificationPresenter,
-            child: HomeScreen(
-              controller: HomeController(ServiceLocator.loadHomeOverview),
-              onTab: (index) => _openTab(context, index),
-              notifications: bell,
-              onNotifications: () =>
-                  unawaited(Navigator.of(context).pushNamed(notifications)),
+          return RootShell(tabs: clientTabs(
+            l: l,
+            home: NotificationAnnouncer(
+              controller: bell,
+              presenter: ServiceLocator.notificationPresenter,
+              child: HomeScreen(
+                controller: HomeController(ServiceLocator.loadHomeOverview),
+                notifications: bell,
+                showTabBar: false,
+                onNotifications: () =>
+                    Navigator.of(context).pushNamed(notifications),
+              ),
             ),
-          );
+            plan: YourPlanScreen(
+              controller: WeekPlanController(ServiceLocator.loadWeekPlan),
+            ),
+            progress: ProgressScreen(
+              controller: ProgressController(ServiceLocator.loadProgress),
+            ),
+            chat: ChatScreen(
+              controller: ChatController(
+                load: ServiceLocator.loadConversation,
+                send: ServiceLocator.sendChatMessage,
+                watch: ServiceLocator.watchConversation,
+              ),
+              onCheckInMeal: () => Navigator.of(context).pushNamed(mealCheckIn),
+            ),
+            profile: _profileScreen(context),
+          ));
         },
         notifications: (_) => NotificationsScreen(controller: _notificationsController()..load()),
         progress: (_) => ProgressScreen(controller: ProgressController(ServiceLocator.loadProgress)),
