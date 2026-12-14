@@ -1,5 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.LOGIN_LOCK_MINUTES = exports.MAX_FAILED_LOGINS = void 0;
 const zod_1 = require("zod");
 const db_1 = require("../db");
 const env_1 = require("../env");
@@ -27,6 +28,8 @@ const loginBody = zod_1.z.object({
     password: zod_1.z.string().min(1).max(72),
 });
 const refreshBody = zod_1.z.object({ refresh_token: zod_1.z.string().min(10) });
+/** Wrong reset codes allowed before that reset is burned. */
+const MAX_RESET_ATTEMPTS = 8;
 const forgotBody = zod_1.z.object({ email: emailSchema });
 const resetBody = zod_1.z
     .object({
@@ -53,10 +56,10 @@ function verificationLink(token) {
 function resetLink(token) {
     return `${env_1.env.publicBaseUrl}/api/auth/reset-password/confirm?token=${token}`;
 }
-async function createVerifiedAccount(email, passwordHash, fullName, role, phone = null) {
+async function createVerifiedAccount(email, passwordHash, fullName, role, phone = null, emailConfirmed = true) {
     return (0, db_1.one)(`with new_user as (
        insert into api.users (email, password_hash, role, full_name, phone, email_verified_at)
-       values ($1, $2, $3, $4, $5, now())
+       values ($1, $2, $3, $4, $5, case when $6 then now() else null end)
        returning id, email, role, full_name, status
      ), coach_row as (
        insert into api.coaches (user_id, approval_status)
@@ -65,15 +68,15 @@ async function createVerifiedAccount(email, passwordHash, fullName, role, phone 
      )
      select n.id, n.email, n.role, n.full_name, n.status,
             (select approval_status from api.coaches c where c.user_id = n.id) as coach_status
-       from new_user n`, [email, passwordHash, role, fullName, phone]);
+       from new_user n`, [email, passwordHash, role, fullName, phone, emailConfirmed]);
 }
 /* ---------------------------- register ---------------------------- */
 (0, http_1.route)({
     method: 'post',
     path: '/api/auth/register',
     tag: 'Auth',
-    summary: 'Start a signup: emails a 6-digit code and a confirmation link',
-    description: 'The account is **not** created here. It is created only when the emailed code or link is used (POST /api/auth/verify-email or the link). Answer says which address the mail went to and how long the code lives.',
+    summary: 'Sign up: creates the account, or emails a code first when verification is required',
+    description: 'With `REQUIRE_EMAIL_VERIFICATION=true` the account is **not** created here: it is created only when the emailed code or link is used (POST /api/auth/verify-email). With it false (the launch-phase setting, used because no sender is verified yet) the account is created and marked active immediately, the answer carries the token pair, and the email address is **unverified** until verification is switched back on.',
     auth: 'public',
     body: registerBody,
     responses: { '409': 'That email already has an account', '429': 'Too many attempts' },
@@ -84,11 +87,33 @@ async function createVerifiedAccount(email, passwordHash, fullName, role, phone 
         run: async () => {
             (0, ratelimit_1.rateLimit)(`register:${(0, ratelimit_1.clientIp)(req)}`, 20, 15 * 60_000);
             (0, ratelimit_1.rateLimit)(`register:${body.email}`, 5, 15 * 60_000);
+            // Any existing row is a conflict, verified or not. The launch-phase flow
+            // creates accounts with email_verified_at null, so gating on that flag let a
+            // second signup for the same address reach the insert and come back as a
+            // database error instead of an honest answer.
             const existing = await (0, db_1.one)(`select id, email_verified_at, status from api.users where lower(email) = $1`, [body.email]);
-            if (existing && existing.email_verified_at) {
-                throw (0, util_1.conflict)('This email already has a confirmed account. Log in instead.', 'email_already_registered');
+            if (existing) {
+                throw (0, util_1.conflict)('This email already has an account. Log in instead.', 'email_already_registered');
             }
             const passwordHash = await (0, auth_1.hashPassword)(body.password);
+            // Launch phase: no sender is verified yet, so the account is created and
+            // the person is signed in straight away. The email is left unverified on
+            // purpose and the whole code flow below stays intact for the day
+            // REQUIRE_EMAIL_VERIFICATION goes back to true.
+            if (!env_1.env.requireEmailVerification) {
+                const created = await createVerifiedAccount(body.email, passwordHash, body.full_name ?? null, body.role, body.phone ?? null, false);
+                const tokens = await (0, auth_1.issueTokens)({ id: created.id, role: created.role, email: created.email }, req.headers['user-agent']);
+                const user = await (0, auth_1.getUserById)(created.id);
+                return {
+                    status: 'account_created',
+                    email_verified: false,
+                    message: 'Account created. Email confirmation is switched off for now, so you can sign in.',
+                    email: body.email,
+                    role: created.role,
+                    user: (0, auth_1.publicUser)(user),
+                    ...tokens,
+                };
+            }
             const code = (0, util_1.randomCode)(6);
             const token = (0, util_1.randomToken)(32);
             const expiresAt = (0, util_1.addMinutes)(env_1.env.verificationCodeTtlMinutes);
@@ -252,6 +277,22 @@ function confirmPage(opts) {
     },
 });
 /* ---------------------------- login ---------------------------- */
+/** Wrong passwords allowed before the account locks, and for how long. */
+exports.MAX_FAILED_LOGINS = 5;
+exports.LOGIN_LOCK_MINUTES = 15;
+/**
+ * Count one wrong password and lock the account once the count reaches the cap.
+ * The counter is per account, not per address, so a distributed attempt against
+ * one email meets the same wall as a single one.
+ */
+async function registerFailedLogin(userId, current) {
+    const next = current + 1;
+    if (next >= exports.MAX_FAILED_LOGINS) {
+        await (0, db_1.q)(`update api.users set failed_login_count = 0, locked_until = now() + ($2 || ' minutes')::interval where id = $1`, [userId, String(exports.LOGIN_LOCK_MINUTES)]);
+        return;
+    }
+    await (0, db_1.q)(`update api.users set failed_login_count = $2 where id = $1`, [userId, next]);
+}
 (0, http_1.route)({
     method: 'post',
     path: '/api/auth/login',
@@ -264,15 +305,28 @@ function confirmPage(opts) {
     handler: async ({ body, req }) => {
         (0, ratelimit_1.rateLimit)(`login:${(0, ratelimit_1.clientIp)(req)}`, 25, 15 * 60_000);
         (0, ratelimit_1.rateLimit)(`login:${body.email}`, 10, 15 * 60_000);
-        const row = await (0, db_1.one)(`select id, email, role, password_hash, email_verified_at, status from api.users where lower(email) = $1`, [
-            body.email,
-        ]);
+        const row = await (0, db_1.one)(`select id, email, role, password_hash, email_verified_at, status,
+              coalesce(failed_login_count, 0) as failed_login_count, locked_until
+         from api.users where lower(email) = $1`, [body.email]);
         if (!row)
             throw (0, util_1.unauthorized)('Wrong email or password.');
+        // The lockout lives on the account, so it holds across instances and across
+        // a restart of the in-process limiter above.
+        if (row.locked_until && new Date(row.locked_until).getTime() > Date.now()) {
+            const minutes = Math.max(1, Math.ceil((new Date(row.locked_until).getTime() - Date.now()) / 60_000));
+            throw new util_1.ApiError(423, 'account_locked', `Too many wrong passwords. Try again in ${minutes} minutes.`, {
+                retry_after_seconds: minutes * 60,
+            });
+        }
         const ok = await (0, auth_1.verifyPassword)(body.password, row.password_hash);
-        if (!ok)
+        if (!ok) {
+            await registerFailedLogin(row.id, Number(row.failed_login_count ?? 0));
             throw (0, util_1.unauthorized)('Wrong email or password.');
-        if (!row.email_verified_at) {
+        }
+        if (Number(row.failed_login_count ?? 0) > 0 || row.locked_until) {
+            await (0, db_1.q)(`update api.users set failed_login_count = 0, locked_until = null where id = $1`, [row.id]);
+        }
+        if (!row.email_verified_at && env_1.env.requireEmailVerification) {
             throw new util_1.ApiError(403, 'email_not_verified', 'Confirm your email first. Use the code from the email or ask for a new one.');
         }
         if (row.status !== 'active')
@@ -312,9 +366,10 @@ function confirmPage(opts) {
     path: '/api/auth/forgot-password',
     tag: 'Auth',
     summary: 'Email a password reset code and link',
-    description: 'Always answers 200 so nobody can probe which addresses exist.',
+    description: 'Answers 200 for an address with no account, so nobody can probe which addresses exist. Answers 502 only when the address exists and the mail really failed.',
     auth: 'public',
     body: forgotBody,
+    responses: { '502': 'The address exists but the reset email could not be sent' },
     handler: async ({ body, req }) => {
         (0, ratelimit_1.rateLimit)(`forgot:${body.email}`, 3, 15 * 60_000);
         (0, ratelimit_1.rateLimit)(`forgot-ip:${(0, ratelimit_1.clientIp)(req)}`, 10, 15 * 60_000);
@@ -329,7 +384,15 @@ function confirmPage(opts) {
                 link: resetLink(token),
                 minutes: env_1.env.passwordResetTtlMinutes,
             });
-            await (0, mailer_1.sendMail)({ to: user.email, ...mail });
+            const delivery = await (0, mailer_1.sendMail)({ to: user.email, ...mail });
+            // The address exists and the mail really did not leave. Saying "on the way"
+            // here would leave a real person waiting for a code that is not coming, so
+            // this is the one case that answers with an error. An address with no
+            // account never reaches this line and keeps the generic 200, so the
+            // endpoint still does not say whether an address has an account.
+            if (!delivery.delivered) {
+                throw new util_1.ApiError(502, 'email_delivery_failed', 'The reset email could not be sent right now. Try again in a few minutes.');
+            }
         }
         return {
             status: 'reset_email_sent',
@@ -357,7 +420,14 @@ function confirmPage(opts) {
             if (user) {
                 reset = await (0, db_1.one)(`select * from api.password_resets where user_id = $1 and consumed_at is null order by created_at desc limit 1`, [user.id]);
                 if (reset && (0, util_1.sha256)(body.code) !== reset.code_hash) {
-                    await (0, db_1.q)(`update api.password_resets set attempts = attempts + 1 where id = $1`, [reset.id]);
+                    const attempts = Number(reset.attempts ?? 0) + 1;
+                    await (0, db_1.q)(`update api.password_resets set attempts = $2 where id = $1`, [reset.id, attempts]);
+                    if (attempts >= MAX_RESET_ATTEMPTS) {
+                        // The code space is a million wide; without a ceiling the endpoint
+                        // was a slow but complete brute force against a real account.
+                        await (0, db_1.q)(`update api.password_resets set consumed_at = now() where id = $1`, [reset.id]);
+                        throw new util_1.ApiError(429, 'too_many_attempts', 'Too many wrong codes. Ask for a new reset email.');
+                    }
                     throw (0, util_1.badRequest)('That reset code is not correct.');
                 }
             }

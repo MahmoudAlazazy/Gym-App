@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.isProd = exports.env = void 0;
+exports.isProd = exports.env = exports.DEV_JWT_SECRET = void 0;
+exports.assertProductionConfig = assertProductionConfig;
 require("dotenv/config");
 function str(name, fallback = '') {
     const v = process.env[name];
@@ -17,6 +18,8 @@ function bool(name, fallback) {
         return fallback;
     return ['1', 'true', 'yes', 'on'].includes(v.toLowerCase());
 }
+/** The placeholder from .env.example. Refused in production, tolerated locally. */
+exports.DEV_JWT_SECRET = 'dev-only-secret-change-me';
 exports.env = {
     port: num('PORT', 8080),
     // Render injects RENDER_EXTERNAL_URL; it is the truth for the public host, so it
@@ -25,11 +28,17 @@ exports.env = {
         str('PUBLIC_BASE_URL') ||
         `http://localhost:${num('PORT', 8080)}`).replace(/\/+$/, ''),
     appName: str('APP_NAME', 'FIT CLUB'),
-    corsOrigins: str('CORS_ORIGINS', '*'),
+    // Empty means "use the built-in list in security.ts". '*' is honoured outside
+    // production only; in production it falls back to that list as well, because
+    // reflecting every origin is what let any page on the internet call the API.
+    corsOrigins: str('CORS_ORIGINS', ''),
     databaseUrl: str('DATABASE_URL'),
     databaseSsl: bool('DATABASE_SSL', true),
     runMigrations: bool('RUN_MIGRATIONS', true),
-    jwtSecret: str('JWT_SECRET', 'dev-only-secret-change-me'),
+    // No usable default: the value below is refused at boot in production (see
+    // assertProductionConfig). A signing key that ships in the source is a key
+    // anyone can mint tokens with.
+    jwtSecret: str('JWT_SECRET', exports.DEV_JWT_SECRET),
     accessTokenTtl: num('ACCESS_TOKEN_TTL', 900),
     refreshTokenTtlDays: num('REFRESH_TOKEN_TTL_DAYS', 30),
     verificationCodeTtlMinutes: num('VERIFICATION_CODE_TTL_MINUTES', 30),
@@ -41,6 +50,25 @@ exports.env = {
     smtpUser: str('SMTP_USER'),
     smtpPass: str('SMTP_PASS'),
     smtpTransport: str('SMTP_TRANSPORT', ''), // '', 'smtp' or 'ethereal'
+    // HTTPS mail provider. Free hosts block the SMTP ports, so this is the transport that works
+    // there; when the key is set it wins over SMTP.
+    brevoApiKey: str('BREVO_API_KEY', ''),
+    brevoApiUrl: str('BREVO_API_URL', 'https://api.brevo.com/v3/smtp/email'),
+    // Mailjet, same idea: HTTPS only, so it works where the SMTP ports are closed.
+    mailjetApiKey: str('MAILJET_API_KEY', ''),
+    mailjetApiSecret: str('MAILJET_API_SECRET', ''),
+    mailjetApiUrl: str('MAILJET_API_URL', 'https://api.mailjet.com/v3.1/send'),
+    // Elastic Email: HTTPS API, one header, no SMTP ports and no domain needed.
+    elasticEmailApiKey: str('ELASTICEMAIL_API_KEY', ''),
+    elasticEmailApiUrl: str('ELASTICEMAIL_API_URL', 'https://api.elasticemail.com/v4/emails/transactional'),
+    // Launch-phase switch. With this false a signup creates an active account
+    // immediately and returns a session, because no sender is verified yet. With
+    // it true the pending-registration + emailed code flow runs unchanged.
+    requireEmailVerification: bool('REQUIRE_EMAIL_VERIFICATION', false),
+    // Force one transport ('smtp', 'mailjet', 'brevo', 'elasticemail' or 'log').
+    // Empty picks the first provider that has credentials, so a key in the
+    // environment is enough.
+    mailProvider: str('MAIL_PROVIDER', '').toLowerCase(),
     // Google Sign-In: comma-separated OAuth client ids the ID token may be issued for
     // (the Web/Server client id is the one Android and iOS apps receive).
     googleClientIds: str('GOOGLE_CLIENT_IDS')
@@ -49,3 +77,26 @@ exports.env = {
         .filter(Boolean),
 };
 exports.isProd = process.env.NODE_ENV === 'production';
+const MIN_JWT_SECRET_LENGTH = 32;
+/**
+ * Refuse to start in production with a signing key that is missing, short or
+ * the committed placeholder. Runs before the server listens, so a
+ * misconfigured deploy fails loudly instead of quietly accepting forged tokens.
+ */
+function assertProductionConfig() {
+    if (!exports.isProd) {
+        if (exports.env.jwtSecret === exports.DEV_JWT_SECRET) {
+            console.warn('[boot] JWT_SECRET is the development placeholder; fine locally, refused in production');
+        }
+        return;
+    }
+    if (!exports.env.jwtSecret || exports.env.jwtSecret === exports.DEV_JWT_SECRET) {
+        throw new Error('JWT_SECRET is not set (or is the development placeholder). Set a long random value before starting in production.');
+    }
+    if (exports.env.jwtSecret.length < MIN_JWT_SECRET_LENGTH) {
+        throw new Error(`JWT_SECRET is shorter than ${MIN_JWT_SECRET_LENGTH} characters. Use a long random value.`);
+    }
+    if (!exports.env.databaseUrl) {
+        throw new Error('DATABASE_URL is not set.');
+    }
+}

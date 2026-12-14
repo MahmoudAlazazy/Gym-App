@@ -23,6 +23,7 @@ async function ensureAdmin() {
     console.log(`[boot] created admin account ${email}`);
 }
 async function main() {
+    (0, env_1.assertProductionConfig)();
     if (!env_1.env.databaseUrl) {
         console.error('[boot] DATABASE_URL is not set');
         process.exit(1);

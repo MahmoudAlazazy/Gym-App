@@ -25,9 +25,7 @@ async function verifyPassword(plain, hash) {
     return bcryptjs_1.default.compare(plain, hash);
 }
 function signAccessToken(user) {
-    return jsonwebtoken_1.default.sign({ sub: user.id, role: user.role, email: user.email, typ: 'access' }, env_1.env.jwtSecret, {
-        expiresIn: env_1.env.accessTokenTtl,
-    });
+    return jsonwebtoken_1.default.sign({ sub: user.id, role: user.role, email: user.email, typ: 'access', tv: user.token_version ?? 0 }, env_1.env.jwtSecret, { expiresIn: env_1.env.accessTokenTtl, algorithm: 'HS256' });
 }
 async function issueTokens(user, userAgent) {
     const access = signAccessToken(user);
@@ -44,7 +42,17 @@ async function issueTokens(user, userAgent) {
 }
 async function rotateRefreshToken(rawToken, userAgent) {
     const row = await (0, db_1.one)(`select id, user_id, expires_at, revoked_at from api.refresh_tokens where token_hash = $1`, [(0, util_1.sha256)(rawToken)]);
-    if (!row || row.revoked_at || new Date(row.expires_at).getTime() < Date.now()) {
+    if (!row) {
+        throw new util_1.ApiError(401, 'invalid_refresh_token', 'Refresh token is invalid, revoked or expired');
+    }
+    if (row.revoked_at) {
+        // A token that was already rotated has come back. Either it was stolen or
+        // the copy in the app is being replayed; both mean the whole family is
+        // suspect, so every session for the account ends here.
+        await revokeAllForUser(row.user_id);
+        throw new util_1.ApiError(401, 'refresh_token_reused', 'That refresh token was already used. Sign in again.');
+    }
+    if (new Date(row.expires_at).getTime() < Date.now()) {
         throw new util_1.ApiError(401, 'invalid_refresh_token', 'Refresh token is invalid, revoked or expired');
     }
     await (0, db_1.q)(`update api.refresh_tokens set revoked_at = now() where id = $1`, [row.id]);
@@ -59,9 +67,13 @@ async function revokeRefreshToken(rawToken) {
 }
 async function revokeAllForUser(userId) {
     await (0, db_1.q)(`update api.refresh_tokens set revoked_at = now() where user_id = $1 and revoked_at is null`, [userId]);
+    // The access tokens issued so far carry the old version and are refused from
+    // their next request on, not when they happen to expire.
+    await (0, db_1.q)(`update api.users set token_version = token_version + 1 where id = $1`, [userId]);
 }
 async function getUserById(id) {
-    const row = await (0, db_1.one)(`select u.id, u.email, u.role, u.status, u.full_name, c.approval_status as coach_status
+    const row = await (0, db_1.one)(`select u.id, u.email, u.role, u.status, u.full_name, coalesce(u.token_version, 0) as token_version,
+            c.approval_status as coach_status
        from api.users u
        left join api.coaches c on c.user_id = u.id
       where u.id = $1`, [id]);
@@ -74,6 +86,7 @@ async function getUserById(id) {
         status: row.status,
         full_name: row.full_name,
         coach_status: row.coach_status ?? null,
+        token_version: Number(row.token_version ?? 0),
     };
 }
 async function userFromRequest(req) {
@@ -90,9 +103,14 @@ async function userFromRequest(req) {
     }
     if (!payload || payload.typ !== 'access' || !payload.sub)
         throw (0, util_1.unauthorized)('Access token is invalid');
+    if (payload.iss && payload.iss !== 'fitclub-api')
+        throw (0, util_1.unauthorized)('Access token is invalid');
     const user = await getUserById(String(payload.sub));
     if (!user)
         throw (0, util_1.unauthorized)('Account no longer exists');
+    if (Number(payload.tv ?? 0) !== user.token_version) {
+        throw (0, util_1.unauthorized)('That session was ended. Sign in again.');
+    }
     if (user.status !== 'active')
         throw new util_1.ApiError(403, 'account_suspended', 'This account is suspended');
     return user;

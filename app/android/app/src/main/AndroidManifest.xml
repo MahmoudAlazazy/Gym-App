@@ -3,6 +3,9 @@
          app asks at the moment it first has something to tell him. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:usesCleartextTraffic="false"
         android:label="FIT CLUB"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"

@@ -11,7 +11,7 @@ const uuid = zod_1.z.string().uuid();
     method: 'get',
     path: '/api/client/home',
     tag: 'Client',
-    summary: 'Everything the home screen needs in one call',
+    summary: 'Everything the home screen needs in one call: summary, coach card, week ring and the logged sets behind its energy estimate',
     auth: 'client',
     handler: async ({ user }) => {
         const coachId = await (0, domain_1.myCoachId)(user.id);
@@ -20,7 +20,8 @@ const uuid = zod_1.z.string().uuid();
              from api.subscriptions s join api.users u on u.id = s.coach_id join api.plans p on p.id = s.plan_id
             where s.client_id = $1 and s.status in ('active','past_due','pending') order by s.created_at desc limit 1`, [user.id])
             : null;
-        const todayWorkout = await (0, db_1.one)(`select a.id, a.status, a.scheduled_for, w.title, w.duration_minutes
+        const todayWorkout = await (0, db_1.one)(`select a.id, a.status, a.scheduled_for, w.id as workout_id, w.title, w.duration_minutes, w.level,
+              (select count(*)::int from api.workout_exercises we where we.workout_id = w.id) as exercise_count
          from api.workout_assignments a join api.workouts w on w.id = a.workout_id
         where a.client_id = $1 and a.scheduled_for = current_date
         order by a.created_at desc limit 1`, [user.id]);
@@ -32,7 +33,47 @@ const uuid = zod_1.z.string().uuid();
         where client_id = $1 and sender_id <> $1 and read_at is null`, [user.id]);
         const upcoming = await (0, db_1.q)(`select id, title, starts_at, ends_at, status from api.sessions
         where client_id = $1 and starts_at >= now() and status = 'scheduled' order by starts_at limit 3`, [user.id]);
+        // What the home screen draws beyond the summary: who the client is, who his
+        // coach is, and the week ring. The ring's active-energy number is deliberately
+        // not computed here - the app owns that estimate - so the logged sets travel
+        // with their session windows and exercise category instead.
+        const me = await (0, db_1.one)(`select u.full_name, u.avatar_url,
+              (select weight_kg from api.goal_profiles g where g.client_id = u.id order by created_at desc limit 1) as weight_kg
+         from api.users u where u.id = $1`, [user.id]);
+        const coachCard = coachId
+            ? await (0, db_1.one)(`select c.user_id as id, u.full_name as name, c.headline, u.avatar_url
+             from api.coaches c join api.users u on u.id = c.user_id where c.user_id = $1`, [coachId])
+            : null;
+        const week = await (0, db_1.one)(`with days as (
+         select distinct completed_at::date as day from api.workout_logs
+          where client_id = $1 and completed_at >= current_date - interval '30 days'
+       ), this_week as (
+         select count(*)::int as n from days where day >= date_trunc('week', current_date)::date
+       ), streak as (
+         select count(*)::int as n
+           from (select day, row_number() over (order by day desc) as rn from days) s
+          where s.day = current_date - (s.rn - 1)::int
+       )
+       select (select n from this_week) as completed_days,
+              (select n from streak) as streak_days,
+              (select days_per_week from api.goal_profiles where client_id = $1 order by created_at desc limit 1) as target_days`, [user.id]);
+        const loggedSets = await (0, db_1.q)(`select l.assignment_id, a.workout_id, a.scheduled_for, l.exercise_id,
+              ec.category, l.set_number, l.reps, l.weight_kg, l.rpe, l.completed_at
+         from api.workout_logs l
+         join api.workout_assignments a on a.id = l.assignment_id
+         left join api.workout_exercises we on we.id = l.exercise_id
+         left join api.exercise_catalogue ec on ec.id = we.catalogue_id
+        where l.client_id = $1 and l.completed_at >= date_trunc('week', current_date)
+        order by l.completed_at`, [user.id]);
         return {
+            client: { full_name: me?.full_name ?? null, avatar_url: me?.avatar_url ?? null, weight_kg: me?.weight_kg ?? null },
+            coach_card: coachCard,
+            week: {
+                completed_days: Number(week?.completed_days ?? 0),
+                streak_days: Number(week?.streak_days ?? 0),
+                target_days: week?.target_days ?? null,
+            },
+            logged_sets: loggedSets,
             subscription,
             has_coach: !!coachId,
             today_workout: todayWorkout,
@@ -243,8 +284,55 @@ const uuid = zod_1.z.string().uuid();
     auth: 'client',
     handler: async ({ user }) => {
         const approved = await (0, db_1.one)(`select * from api.nutrition_targets where client_id = $1 and approved_at is not null order by effective_from desc limit 1`, [user.id]);
-        const suggested = await (0, db_1.one)(`select * from api.nutrition_targets where client_id = $1 and approved_at is null order by created_at desc limit 1`, [user.id]);
+        const suggested = await (0, db_1.one)(`select * from api.nutrition_targets
+        where client_id = $1 and approved_at is null
+          and ($2::timestamptz is null or created_at > $2::timestamptz)
+        order by created_at desc limit 1`, [user.id, approved?.created_at ?? null]);
         return { approved, waiting_for_coach: suggested };
+    },
+});
+(0, http_1.route)({
+    method: 'post',
+    path: '/api/client/targets',
+    tag: 'Client',
+    summary: 'Suggest nutrition targets for my coach to approve',
+    description: 'The numbers are stored unapproved: they are a suggestion, and only a coach approval makes them the target.',
+    auth: 'client',
+    body: zod_1.z.object({
+        energy_kcal: zod_1.z.coerce.number().min(500).max(8000),
+        protein_g: zod_1.z.coerce.number().min(0).max(500),
+        carb_g: zod_1.z.coerce.number().min(0).max(1000),
+        fat_g: zod_1.z.coerce.number().min(0).max(400),
+        fibre_g: zod_1.z.coerce.number().min(0).max(200).optional(),
+        inputs: zod_1.z
+            .object({
+            weight_kg: zod_1.z.coerce.number().min(20).max(400).optional(),
+            goal: zod_1.z.string().trim().max(40).optional(),
+            days_per_week: zod_1.z.coerce.number().int().min(0).max(7).optional(),
+            height_cm: zod_1.z.coerce.number().min(80).max(260).optional(),
+            age: zod_1.z.coerce.number().int().min(10).max(100).optional(),
+            used_fallback_weight: zod_1.z.boolean().optional(),
+        })
+            .optional(),
+    }),
+    handler: async ({ body, user }) => {
+        const coachId = await (0, domain_1.myCoachId)(user.id);
+        if (!coachId)
+            throw (0, util_1.badRequest)('You have no coach yet, so there is nobody to approve a target.');
+        const row = await (0, db_1.one)(`insert into api.nutrition_targets
+         (client_id, coach_id, effective_from, energy_kcal, protein_g, carb_g, fat_g, fibre_g, source, inputs)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,'suggested',$9) returning *`, [
+            user.id,
+            coachId,
+            (0, util_1.today)(),
+            body.energy_kcal,
+            body.protein_g,
+            body.carb_g,
+            body.fat_g,
+            body.fibre_g ?? null,
+            body.inputs ? JSON.stringify(body.inputs) : null,
+        ]);
+        return { target: row, message: 'Suggestion sent. It becomes your target when your coach approves it.' };
     },
 });
 /* ------------------------------ programme + workouts ------------------------------ */
@@ -252,16 +340,48 @@ const uuid = zod_1.z.string().uuid();
     method: 'get',
     path: '/api/client/program',
     tag: 'Client',
-    summary: 'My active training programme with its week days',
+    summary: 'The programme I was sent: current week, coach name, and that week\'s days with their assignment status',
     auth: 'client',
     handler: async ({ user }) => {
-        const program = await (0, db_1.one)(`select * from api.training_programs where client_id = $1 and is_active order by created_at desc limit 1`, [user.id]);
+        // Shaped for the plan screen: the programme the client was actually sent,
+        // which week of it he is in today, the coach's name, and that week's days
+        // with their assignment status. The app no longer has to work the week out
+        // from a sent_at it cannot see.
+        const assignment = await (0, db_1.one)(`select program_id, created_at from api.workout_assignments
+        where client_id = $1 and program_id is not null order by created_at desc limit 1`, [user.id]);
+        // Fall back to the client's own active programme: assignments created before
+        // program_id existed carry no link, and the plan screen still has to open.
+        const program = assignment
+            ? await (0, db_1.one)(`select p.id, p.title, p.weeks, p.coach_id, p.created_at, u.full_name as coach_name
+             from api.training_programs p left join api.users u on u.id = p.coach_id
+            where p.id = $1`, [assignment.program_id])
+            : await (0, db_1.one)(`select p.id, p.title, p.weeks, p.coach_id, p.created_at, u.full_name as coach_name
+             from api.training_programs p left join api.users u on u.id = p.coach_id
+            where p.client_id = $1 and p.is_active order by p.created_at desc limit 1`, [user.id]);
         if (!program)
-            return { program: null, days: [] };
-        const days = await (0, db_1.q)(`select d.*, w.title as workout_title, w.level, w.duration_minutes
-         from api.program_days d left join api.workouts w on w.id = d.workout_id
-        where d.program_id = $1 order by d.week_index, d.day_of_week`, [program.id]);
-        return { program, days };
+            return { program: null, week_index: null, days: [] };
+        const weeks = Number(program.weeks ?? 4) || 4;
+        const sentAtRaw = assignment ? assignment.created_at : program.created_at ?? null;
+        const sentAt = sentAtRaw ? new Date(sentAtRaw).getTime() : Number.NaN;
+        const elapsedDays = Number.isFinite(sentAt) ? Math.floor((Date.now() - sentAt) / 86_400_000) : 0;
+        const weekIndex = Math.min(weeks, Math.max(1, Math.floor(elapsedDays / 7) + 1));
+        const days = await (0, db_1.q)(`select d.id, d.day_of_week, d.label, d.workout_id,
+              w.title as workout_title, w.level, w.duration_minutes,
+              (select count(*)::int from api.workout_exercises we where we.workout_id = d.workout_id) as exercise_count,
+              a.id as assignment_id, a.status as assignment_status, a.scheduled_for
+         from api.program_days d
+         left join api.workouts w on w.id = d.workout_id
+         left join api.workout_assignments a
+                on a.client_id = $1 and a.workout_id = d.workout_id
+               and a.scheduled_for >= date_trunc('week', current_date)::date
+               and a.scheduled_for < date_trunc('week', current_date)::date + 7
+        where d.program_id = $2 and d.week_index = $3
+        order by d.day_of_week`, [user.id, program.id, weekIndex]);
+        return {
+            program: { id: program.id, title: program.title, weeks, coach_name: program.coach_name ?? null },
+            week_index: weekIndex,
+            days,
+        };
     },
 });
 (0, http_1.route)({
@@ -385,7 +505,35 @@ const uuid = zod_1.z.string().uuid();
         const meals = await (0, db_1.one)(`select count(*)::int as entries, coalesce(avg(energy_kcal),0)::float as avg_kcal
          from api.meal_entries where client_id = $1 and eaten_on >= current_date - interval '30 days'`, [user.id]);
         const weight = await (0, db_1.q)(`select weight_kg, created_at from api.goal_profiles where client_id = $1 order by created_at desc limit 10`, [user.id]);
-        return { workouts, sets, meals, weight_history: weight };
+        // The screen draws one row per session and a bar for each of the last seven
+        // days, so the API answers with those two shapes instead of leaving the app
+        // to guess them from a total.
+        const sessions = await (0, db_1.q)(`select coalesce(w.title, 'Workout') as title,
+              date_trunc('day', l.completed_at)::date as day,
+              count(*)::int as sets,
+              coalesce(sum(coalesce(l.weight_kg,0) * coalesce(l.reps,0)),0)::float as volume_kg
+         from api.workout_logs l
+         left join api.workout_assignments a on a.id = l.assignment_id
+         left join api.workouts w on w.id = a.workout_id
+        where l.client_id = $1 and l.completed_at >= now() - interval '120 days'
+        group by 1, 2
+        order by 2 desc, 1
+        limit 20`, [user.id]);
+        const weekRows = await (0, db_1.q)(`select date_trunc('day', completed_at)::date as day, count(*)::int as sets
+         from api.workout_logs
+        where client_id = $1 and completed_at >= date_trunc('day', now()) - interval '6 days'
+        group by 1`, [user.id]);
+        const byDay = new Map();
+        for (const row of weekRows)
+            byDay.set(String(row.day).slice(0, 10), Number(row.sets));
+        const week_sets = [];
+        for (let i = 6; i >= 0; i--) {
+            const day = new Date();
+            day.setHours(0, 0, 0, 0);
+            day.setDate(day.getDate() - i);
+            week_sets.push(byDay.get(day.toISOString().slice(0, 10)) ?? 0);
+        }
+        return { workouts, sets, meals, weight_history: weight, sessions, week_sets };
     },
 });
 /* ------------------------------ meals ------------------------------ */
@@ -425,6 +573,12 @@ const uuid = zod_1.z.string().uuid();
         fat_g: zod_1.z.coerce.number().min(0).max(1000).optional(),
         photo_url: zod_1.z.string().trim().max(500).optional(),
         note: zod_1.z.string().trim().max(500).optional(),
+        amount: zod_1.z.coerce.number().min(0).max(100000).optional(),
+        unit: zod_1.z.string().trim().max(20).optional(),
+        is_estimate: zod_1.z.boolean().optional(),
+        brand: zod_1.z.string().trim().max(80).optional(),
+        fibre_g: zod_1.z.coerce.number().min(0).max(200).optional(),
+        food_id: uuid.optional(),
     }),
     handler: async ({ body, user }) => {
         let kcal = body.energy_kcal ?? null;
@@ -441,8 +595,9 @@ const uuid = zod_1.z.string().uuid();
             carb = carb ?? Number(meal.carbs_g ?? 0) * factor;
             fat = fat ?? Number(meal.fat_g ?? 0) * factor;
         }
-        const row = await (0, db_1.one)(`insert into api.meal_entries (client_id, coach_id, eaten_on, meal_slot, name, meal_id, grams, energy_kcal, protein_g, carb_g, fat_g, photo_url, note)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) returning *`, [
+        const row = await (0, db_1.one)(`insert into api.meal_entries (client_id, coach_id, eaten_on, meal_slot, name, meal_id, grams, energy_kcal, protein_g, carb_g, fat_g, photo_url, note,
+                                     amount, unit, is_estimate, brand, fibre_g, food_id)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19) returning *`, [
             user.id,
             await (0, domain_1.myCoachId)(user.id),
             body.eaten_on ?? (0, util_1.today)(),
@@ -456,6 +611,12 @@ const uuid = zod_1.z.string().uuid();
             fat,
             body.photo_url ?? null,
             body.note ?? null,
+            body.amount ?? null,
+            body.unit ?? null,
+            body.is_estimate ?? false,
+            body.brand ?? null,
+            body.fibre_g ?? null,
+            body.food_id ?? null,
         ]);
         return { entry: row };
     },
@@ -570,12 +731,14 @@ const uuid = zod_1.z.string().uuid();
         video_url: zod_1.z.string().trim().min(3).max(500),
         exercise: zod_1.z.string().trim().max(120).optional(),
         note: zod_1.z.string().trim().max(500).optional(),
+        duration_seconds: zod_1.z.coerce.number().int().min(0).max(3600).optional(),
     }),
     handler: async ({ body, user }) => {
         const coachId = await (0, domain_1.myCoachId)(user.id);
         if (!coachId)
             throw (0, util_1.badRequest)('You have no active coach yet, so there is nobody to review the clip.');
-        const row = await (0, db_1.one)(`insert into api.form_checks (client_id, coach_id, exercise, video_url, note) values ($1,$2,$3,$4,$5) returning *`, [user.id, coachId, body.exercise ?? null, body.video_url, body.note ?? null]);
+        const row = await (0, db_1.one)(`insert into api.form_checks (client_id, coach_id, exercise, video_url, note, duration_seconds)
+       values ($1,$2,$3,$4,$5,$6) returning *`, [user.id, coachId, body.exercise ?? null, body.video_url, body.note ?? null, body.duration_seconds ?? null]);
         return { form_check: row };
     },
 });

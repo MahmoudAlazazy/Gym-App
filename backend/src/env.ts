@@ -15,6 +15,9 @@ function bool(name: string, fallback: boolean): boolean {
   return ['1', 'true', 'yes', 'on'].includes(v.toLowerCase());
 }
 
+/** The placeholder from .env.example. Refused in production, tolerated locally. */
+export const DEV_JWT_SECRET = 'dev-only-secret-change-me';
+
 export const env = {
   port: num('PORT', 8080),
   // Render injects RENDER_EXTERNAL_URL; it is the truth for the public host, so it
@@ -25,13 +28,19 @@ export const env = {
     `http://localhost:${num('PORT', 8080)}`
   ).replace(/\/+$/, ''),
   appName: str('APP_NAME', 'FIT CLUB'),
-  corsOrigins: str('CORS_ORIGINS', '*'),
+  // Empty means "use the built-in list in security.ts". '*' is honoured outside
+  // production only; in production it falls back to that list as well, because
+  // reflecting every origin is what let any page on the internet call the API.
+  corsOrigins: str('CORS_ORIGINS', ''),
 
   databaseUrl: str('DATABASE_URL'),
   databaseSsl: bool('DATABASE_SSL', true),
   runMigrations: bool('RUN_MIGRATIONS', true),
 
-  jwtSecret: str('JWT_SECRET', 'dev-only-secret-change-me'),
+  // No usable default: the value below is refused at boot in production (see
+  // assertProductionConfig). A signing key that ships in the source is a key
+  // anyone can mint tokens with.
+  jwtSecret: str('JWT_SECRET', DEV_JWT_SECRET),
   accessTokenTtl: num('ACCESS_TOKEN_TTL', 900),
   refreshTokenTtlDays: num('REFRESH_TOKEN_TTL_DAYS', 30),
   verificationCodeTtlMinutes: num('VERIFICATION_CODE_TTL_MINUTES', 30),
@@ -78,3 +87,28 @@ export const env = {
 };
 
 export const isProd = process.env.NODE_ENV === 'production';
+
+const MIN_JWT_SECRET_LENGTH = 32;
+
+/**
+ * Refuse to start in production with a signing key that is missing, short or
+ * the committed placeholder. Runs before the server listens, so a
+ * misconfigured deploy fails loudly instead of quietly accepting forged tokens.
+ */
+export function assertProductionConfig(): void {
+  if (!isProd) {
+    if (env.jwtSecret === DEV_JWT_SECRET) {
+      console.warn('[boot] JWT_SECRET is the development placeholder; fine locally, refused in production');
+    }
+    return;
+  }
+  if (!env.jwtSecret || env.jwtSecret === DEV_JWT_SECRET) {
+    throw new Error('JWT_SECRET is not set (or is the development placeholder). Set a long random value before starting in production.');
+  }
+  if (env.jwtSecret.length < MIN_JWT_SECRET_LENGTH) {
+    throw new Error(`JWT_SECRET is shorter than ${MIN_JWT_SECRET_LENGTH} characters. Use a long random value.`);
+  }
+  if (!env.databaseUrl) {
+    throw new Error('DATABASE_URL is not set.');
+  }
+}
