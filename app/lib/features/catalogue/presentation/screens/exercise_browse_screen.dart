@@ -46,6 +46,14 @@ class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
     super.initState();
     _rows = widget.exercises;
     _search.addListener(_load);
+    // Open with the list, not with an empty screen that waits for a keystroke.
+    // The read is cache-first, so a second visit paints the previous rows while
+    // the fresh copy is on its way.
+    if (_live) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _load();
+      });
+    }
   }
 
   @override
