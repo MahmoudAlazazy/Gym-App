@@ -1824,4 +1824,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get codeRejected => 'That code is wrong or has expired.';
+
+  @override
+  String get forgotPassword => 'Forgot your password?';
+
+  @override
+  String get forgotTitle => 'Reset your password';
+
+  @override
+  String get forgotBody => 'Enter the email on your account and we will send a six-digit code.';
+
+  @override
+  String get sendCode => 'Send the code';
+
+  @override
+  String get resetTitle => 'Choose a new password';
+
+  @override
+  String get newPasswordWord => 'New password';
+
+  @override
+  String get resetAction => 'Save and sign in';
 }

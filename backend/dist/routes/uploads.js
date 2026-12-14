@@ -1,0 +1,75 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const multer_1 = __importDefault(require("multer"));
+const zod_1 = require("zod");
+const db_1 = require("../db");
+const env_1 = require("../env");
+const util_1 = require("../util");
+const http_1 = require("../http");
+const upload = (0, multer_1.default)({
+    storage: multer_1.default.memoryStorage(),
+    limits: { fileSize: 8 * 1024 * 1024 },
+});
+const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'video/mp4', 'video/quicktime', 'application/pdf'];
+(0, http_1.route)({
+    method: 'post',
+    path: '/api/uploads',
+    tag: 'Uploads',
+    summary: 'Upload a file (multipart field "file") and get a URL back',
+    description: 'Files up to 8 MB, stored in Postgres so they survive a host restart. Use the returned `url` anywhere the API asks for a receipt, meal photo, avatar or form-check clip.',
+    auth: 'any',
+    responses: { '400': 'Unsupported file type', '413': 'File too large' },
+    handler: async ({ req, res, user }) => {
+        await new Promise((resolve, reject) => {
+            upload.single('file')(req, res, (err) => (err ? reject(err) : resolve()));
+        });
+        const file = req.file;
+        if (!file)
+            throw (0, util_1.badRequest)('Send the file in a multipart field named "file"');
+        if (!ALLOWED.includes(file.mimetype)) {
+            throw (0, util_1.badRequest)(`Unsupported file type ${file.mimetype}. Allowed: ${ALLOWED.join(', ')}`);
+        }
+        const row = await (0, db_1.one)(`insert into api.uploads (owner_id, mime, byte_size, data) values ($1,$2,$3,$4) returning id`, [user.id, file.mimetype, file.size, file.buffer]);
+        return {
+            id: row.id,
+            url: `${env_1.env.publicBaseUrl}/api/uploads/${row.id}`,
+            mime: file.mimetype,
+            byte_size: file.size,
+        };
+    },
+});
+(0, http_1.route)({
+    method: 'get',
+    path: '/api/uploads/:id',
+    tag: 'Uploads',
+    summary: 'Read an uploaded file',
+    description: 'Public by unguessable id so an <img> tag can load it without a token.',
+    auth: 'public',
+    handler: async ({ params, res }) => {
+        const id = zod_1.z.string().uuid().safeParse(params.id);
+        if (!id.success)
+            throw (0, util_1.notFound)('No such file');
+        const row = await (0, db_1.one)(`select mime, data from api.uploads where id = $1`, [id.data]);
+        if (!row)
+            throw (0, util_1.notFound)('No such file');
+        res.setHeader('Content-Type', row.mime);
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        res.status(200).send(row.data);
+    },
+});
+(0, http_1.route)({
+    method: 'delete',
+    path: '/api/uploads/:id',
+    tag: 'Uploads',
+    summary: 'Delete one of my uploads',
+    auth: 'any',
+    handler: async ({ params, user }) => {
+        const rows = await (0, db_1.q)(`delete from api.uploads where id = $1 and owner_id = $2 returning id`, [params.id, user.id]);
+        if (!rows.length)
+            throw new util_1.ApiError(404, 'not_found', 'No such upload for this account');
+        return { status: 'deleted', id: rows[0].id };
+    },
+});

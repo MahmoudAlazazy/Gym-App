@@ -860,5 +860,12 @@
   "verifyAction": "تأكيد",
   "resendCode": "ابعت كود جديد",
   "codeSent": "كود جديد في الطريق.",
-  "codeRejected": "الكود غلط أو انتهت صلاحيته."
+  "codeRejected": "الكود غلط أو انتهت صلاحيته.",
+  "forgotPassword": "نسيت كلمة السر؟",
+  "forgotTitle": "استعادة كلمة السر",
+  "forgotBody": "اكتب البريد المسجل عندنا وهنبعتلك كود من ٦ أرقام.",
+  "sendCode": "ابعت الكود",
+  "resetTitle": "اختر كلمة سر جديدة",
+  "newPasswordWord": "كلمة السر الجديدة",
+  "resetAction": "احفظها وادخل"
 }

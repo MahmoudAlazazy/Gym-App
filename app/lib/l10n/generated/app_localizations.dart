@@ -3484,6 +3484,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That code is wrong or has expired.'**
   String get codeRejected;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your password?'**
+  String get forgotPassword;
+
+  /// No description provided for @forgotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your password'**
+  String get forgotTitle;
+
+  /// No description provided for @forgotBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the email on your account and we will send a six-digit code.'**
+  String get forgotBody;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the code'**
+  String get sendCode;
+
+  /// No description provided for @resetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new password'**
+  String get resetTitle;
+
+  /// No description provided for @newPasswordWord.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPasswordWord;
+
+  /// No description provided for @resetAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and sign in'**
+  String get resetAction;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
