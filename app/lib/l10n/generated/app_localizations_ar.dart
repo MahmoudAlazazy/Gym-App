@@ -1172,7 +1172,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signInTab => 'تسجيل الدخول';
 
   @override
-  String get onboardingTitleOne => 'اختار مدربك';
+  String get slideOneTitleAccent => 'كوتشك';
+
+  @override
+  String get onboardingTitleOne => 'اختار';
 
   @override
   String get onboardingBodyOne => 'مدربين حقيقيين وخطط مخصوصة،\nوتقدّم تشوفه';

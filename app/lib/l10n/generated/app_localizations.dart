@@ -2321,10 +2321,16 @@ abstract class AppLocalizations {
   /// **'Sign in'**
   String get signInTab;
 
+  /// No description provided for @slideOneTitleAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'COACH'**
+  String get slideOneTitleAccent;
+
   /// No description provided for @onboardingTitleOne.
   ///
   /// In en, this message translates to:
-  /// **'PICK YOUR COACH'**
+  /// **'PICK YOUR'**
   String get onboardingTitleOne;
 
   /// No description provided for @onboardingBodyOne.

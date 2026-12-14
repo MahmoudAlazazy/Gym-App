@@ -19,11 +19,12 @@ class OnboardingScreen extends StatefulWidget {
 
   final VoidCallback? onSkip;
 
-  /// One entry per slide. Images are the owner's own artwork.
-  static const slides = <(String, String)>[
-    ('assets/images/onboard_back.jpg', 'slideOneTitle'),
-    ('assets/images/hero_workout_plan.jpg', 'slideTwoTitle'),
-    ('assets/images/formcheck.jpg', 'slideThreeTitle'),
+  /// One entry per slide: artwork, the first headline line, and an optional
+  /// second line that is drawn in red under it. Images are the owner's artwork.
+  static const slides = <(String, String, String?)>[
+    ('assets/images/onboard_hero.jpg', 'onboardingTitleOne', 'slideOneTitleAccent'),
+    ('assets/images/hero_workout_plan.jpg', 'slideTwoTitle', null),
+    ('assets/images/formcheck.jpg', 'slideThreeTitle', null),
   ];
 
   @override
@@ -116,12 +117,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Widget _slide(int i, AppLocalizations l) {
-    final (image, _) = OnboardingScreen.slides[i];
+    final (image, _, accentKey) = OnboardingScreen.slides[i];
     final copy = [
       (l.onboardingTitleOne, l.onboardingBodyOne),
       (l.onboardingTitleTwo, l.onboardingBodyTwo),
       (l.onboardingTitleThree, l.onboardingBodyThree),
     ][i];
+    final accent = accentKey == null
+        ? null
+        : [l.slideOneTitleAccent, null, null][i];
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -132,12 +136,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Color(0xCC000000),
+                Color(0x99000000),
                 Color(0x00000000),
-                AppColors.scrimStrong,
+                Color(0xCC000000),
+                Color(0xF2050505),
                 AppColors.background,
               ],
-              stops: [0, 0.28, 0.62, 0.82],
+              stops: [0, 0.24, 0.58, 0.74, 0.88],
             ),
           ),
         ),
@@ -149,9 +154,31 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ScriptText(copy.$1,
-                  style: AppTypography.heroTitle.copyWith(color: Colors.white)),
-              const SizedBox(height: 14),
+              // The headline is the reference's two-line shape: the first line
+              // white, the second red, both in the heavy italic display face.
+              if (accent == null)
+                ScriptText(copy.$1,
+                    style: AppTypography.heroTitle.copyWith(color: Colors.white))
+              else
+                // One paragraph with a red second line, so both lines share the
+                // display face's leading instead of stacking two text blocks.
+                Text.rich(
+                  TextSpan(children: [
+                    TextSpan(
+                        text: copy.$1,
+                        style: const TextStyle(color: Colors.white)),
+                    TextSpan(
+                        text: '\n',
+                        style: const TextStyle(color: Colors.white)),
+                    TextSpan(
+                        text: accent, style: const TextStyle(color: AppColors.red)),
+                  ]),
+                  style: AppTypography.heroTitle,
+                ),
+              // The display face's descenders reach below its line box, so the
+              // two-line headline needs more room before the red rule than the
+              // one-line slides do.
+              SizedBox(height: accent == null ? 14 : 26),
               Container(width: 62, height: 3, color: AppColors.red),
               const SizedBox(height: 16),
               SizedBox(

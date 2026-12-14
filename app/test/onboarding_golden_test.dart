@@ -96,7 +96,7 @@ void main() {
         // precaching only the first page's images would capture black frames.
         await tester.runAsync(() async {
           final context = tester.element(find.byType(OnboardingScreen));
-          for (final (asset, _) in OnboardingScreen.slides) {
+          for (final (asset, _, _) in OnboardingScreen.slides) {
             await precacheImage(AssetImage(asset), context);
           }
         });

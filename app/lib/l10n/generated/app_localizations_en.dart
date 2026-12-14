@@ -1172,7 +1172,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signInTab => 'Sign in';
 
   @override
-  String get onboardingTitleOne => 'PICK YOUR COACH';
+  String get slideOneTitleAccent => 'COACH';
+
+  @override
+  String get onboardingTitleOne => 'PICK YOUR';
 
   @override
   String get onboardingBodyOne => 'Real coaches, real plans,\nreal progress';
