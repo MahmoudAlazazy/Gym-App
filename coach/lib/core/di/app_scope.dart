@@ -7,6 +7,7 @@ import '../../features/chat/data/api_chat_repository.dart';
 import '../../features/chat/data/chat_repository.dart';
 import '../../features/clients/data/api_clients_repository.dart';
 import '../../features/clients/data/clients_repository.dart';
+import '../../features/coach_onboarding/data/api_coach_application_repository.dart';
 import '../../features/coach_onboarding/data/coach_application_repository.dart';
 import '../../features/home/data/api_home_source.dart';
 import '../../features/meals/data/api_meals_repository.dart';
@@ -23,6 +24,7 @@ import '../demo/demo_backend.dart';
 import '../network/api_client.dart';
 import '../network/api_config.dart';
 import '../network/secure_token_store.dart';
+import '../network/token_store.dart';
 
 /// Everything a screen needs to read or write, in one place.
 ///
@@ -87,15 +89,23 @@ class AppScope extends InheritedWidget {
   static ApiHomeSource? _homeSource() {
     if (!ApiConfig.isConfigured) return null;
     return ApiHomeSource(ApiClient(
-      tokenStore: SecureTokenStore(),
+      tokenStore: tokens,
       baseUrl: ApiConfig.normalizedBaseUrl,
     ));
+  }
+
+  static CoachApplicationRepository _applicationRepository(SupabaseClient client) {
+    if (!ApiConfig.isConfigured) return SupabaseCoachApplicationRepository(client);
+    return ApiCoachApplicationRepository(
+      ApiClient(tokenStore: tokens, baseUrl: ApiConfig.normalizedBaseUrl),
+      tokens,
+    );
   }
 
   static SessionsRepository _sessionsRepository(SupabaseClient client) {
     if (!ApiConfig.isConfigured) return SupabaseSessionsRepository(client);
     return ApiSessionsRepository(ApiClient(
-      tokenStore: SecureTokenStore(),
+      tokenStore: tokens,
       baseUrl: ApiConfig.normalizedBaseUrl,
     ));
   }
@@ -103,7 +113,7 @@ class AppScope extends InheritedWidget {
   static AssignmentsRepository _assignmentsRepository(SupabaseClient client) {
     if (!ApiConfig.isConfigured) return SupabaseAssignmentsRepository(client);
     return ApiAssignmentsRepository(ApiClient(
-      tokenStore: SecureTokenStore(),
+      tokenStore: tokens,
       baseUrl: ApiConfig.normalizedBaseUrl,
     ));
   }
@@ -111,7 +121,7 @@ class AppScope extends InheritedWidget {
   static ProgramsRepository _programsRepository(SupabaseClient client) {
     if (!ApiConfig.isConfigured) return SupabaseProgramsRepository(client);
     return ApiProgramsRepository(ApiClient(
-      tokenStore: SecureTokenStore(),
+      tokenStore: tokens,
       baseUrl: ApiConfig.normalizedBaseUrl,
     ));
   }
@@ -119,7 +129,7 @@ class AppScope extends InheritedWidget {
   static ClientsRepository _clientsRepository(SupabaseClient client) {
     if (!ApiConfig.isConfigured) return SupabaseClientsRepository(client);
     return ApiClientsRepository(ApiClient(
-      tokenStore: SecureTokenStore(),
+      tokenStore: tokens,
       baseUrl: ApiConfig.normalizedBaseUrl,
     ));
   }
@@ -127,7 +137,7 @@ class AppScope extends InheritedWidget {
   static MealsRepository _mealsRepository(SupabaseClient client) {
     if (!ApiConfig.isConfigured) return SupabaseMealsRepository(client);
     return ApiMealsRepository(ApiClient(
-      tokenStore: SecureTokenStore(),
+      tokenStore: tokens,
       baseUrl: ApiConfig.normalizedBaseUrl,
     ));
   }
@@ -135,7 +145,7 @@ class AppScope extends InheritedWidget {
   static ChatRepository _chatRepository(SupabaseClient client) {
     if (!ApiConfig.isConfigured) return SupabaseChatRepository(client);
     return ApiChatRepository(ApiClient(
-      tokenStore: SecureTokenStore(),
+      tokenStore: tokens,
       baseUrl: ApiConfig.normalizedBaseUrl,
     ));
   }
@@ -143,13 +153,17 @@ class AppScope extends InheritedWidget {
   static AppScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppScope>();
 
+  /// The one token store every API client shares, so "am I signed in" has a
+  /// single answer for the whole app.
+  static final SessionAwareTokenStore tokens = SessionAwareTokenStore(SecureTokenStore());
+
   /// Wires the real project when it is configured, the demo backend when it is
   /// not.
   factory AppScope.live(SupabaseClient client, {required Widget child}) {
     return AppScope(
       coach: _coachRepository(client),
       home: _homeSource(),
-      application: SupabaseCoachApplicationRepository(client),
+      application: _applicationRepository(client),
       clients: _clientsRepository(client),
       programs: _programsRepository(client),
       sessions: _sessionsRepository(client),
