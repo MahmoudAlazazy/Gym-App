@@ -429,6 +429,24 @@ route({
 });
 
 route({
+  method: 'get',
+  path: '/api/auth/me',
+  tag: 'Auth',
+  summary: 'The account behind the current token',
+  auth: 'any',
+  handler: async ({ user }: Ctx) => ({
+    user: {
+      id: user!.id,
+      email: user!.email,
+      role: user!.role,
+      full_name: user!.full_name ?? null,
+      status: user!.status,
+      coach_status: user!.coach_status ?? null,
+    },
+  }),
+});
+
+route({
   method: 'post',
   path: '/api/auth/refresh',
   tag: 'Auth',
