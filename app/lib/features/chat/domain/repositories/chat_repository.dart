@@ -1,3 +1,4 @@
+import '../entities/chat_attachment.dart';
 import '../entities/chat_message.dart';
 
 abstract interface class ChatRepository {
@@ -11,5 +12,20 @@ abstract interface class ChatRepository {
 
   /// Sends a message as the signed-in user. The row is what proves it was sent;
   /// the screen only clears the field after the insert returns.
-  Future<void> send(String body);
+  ///
+  /// [clientToken] makes a retry of the same message the same row: the unique
+  /// index on (sender, token) rejects the duplicate instead of posting it twice.
+  Future<void> send(String body, {String? clientToken});
+
+  /// Uploads a file to the conversation's bucket and posts the row that points
+  /// at it. The row is what the other side reads, so a failed insert takes the
+  /// uploaded file back out of the bucket.
+  Future<void> sendAttachment(ChatAttachment attachment, {String? clientToken});
+
+  /// True while the other person in the thread has the screen open and is
+  /// typing. Presence, not a row: it lives only while a screen is open.
+  Stream<bool> peerTyping();
+
+  /// Tells the other side whether this user is typing.
+  Future<void> setTyping(bool typing);
 }

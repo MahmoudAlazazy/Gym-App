@@ -57,6 +57,10 @@
   "caloriesLabel": "Calories",
   "caloriesHint": "0",
   "fromCoachLibrary": "From your coach",
+  "receiptSent": "Sent",
+  "receiptDelivered": "Delivered",
+  "receiptRead": "Read",
+  "receiptNotSent": "Not sent yet",
   "mealType": "Meal type",
   "retake": "Retake",
   "notes": "Notes",
@@ -510,6 +514,18 @@
       }
     }
   },
+  "chatTyping": "Typing...",
+  "chatQueued": "{count} not sent yet",
+  "@chatQueued": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatAttachPhoto": "Attach a photo",
+  "chatAttachmentFailed": "The photo did not send.",
+  "chatImageUnavailable": "The photo could not be loaded",
   "injuryLabelShort": "Injury or condition",
   "demoCoachHeadline": "Strength coach",
   "demoClientsCount": "{count}k clients",

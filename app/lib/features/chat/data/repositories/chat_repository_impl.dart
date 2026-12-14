@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/error/app_exception.dart';
+import '../../domain/entities/chat_attachment.dart';
 import '../../domain/entities/chat_message.dart';
 import '../../domain/repositories/chat_repository.dart';
 import '../datasources/chat_remote_data_source.dart';
@@ -25,13 +26,32 @@ class ChatRepositoryImpl implements ChatRepository {
   Stream<List<ChatMessage>> watch() => _remote.watch();
 
   @override
-  Future<void> send(String body) async {
+  Future<void> send(String body, {String? clientToken}) async {
     try {
-      await _remote.send(body);
+      await _remote.send(body, clientToken: clientToken);
     } on PostgrestException catch (e) {
       throw AppException(e.message, code: e.code ?? 'backend');
     } catch (e) {
       throw AppException(e.toString(), code: 'unknown');
     }
   }
+
+  @override
+  Future<void> sendAttachment(ChatAttachment attachment, {String? clientToken}) async {
+    try {
+      await _remote.sendAttachment(attachment, clientToken: clientToken);
+    } on StorageException catch (e) {
+      throw AppException(e.message, code: e.statusCode ?? 'storage');
+    } on PostgrestException catch (e) {
+      throw AppException(e.message, code: e.code ?? 'backend');
+    } catch (e) {
+      throw AppException(e.toString(), code: 'unknown');
+    }
+  }
+
+  @override
+  Stream<bool> peerTyping() => _remote.peerTyping();
+
+  @override
+  Future<void> setTyping(bool typing) => _remote.setTyping(typing);
 }

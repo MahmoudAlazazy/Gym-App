@@ -1,3 +1,4 @@
+import '../entities/chat_attachment.dart';
 import '../entities/chat_message.dart';
 import '../repositories/chat_repository.dart';
 
@@ -22,5 +23,31 @@ class SendChatMessage {
 
   final ChatRepository _repository;
 
-  Future<void> call(String body) => _repository.send(body);
+  Future<void> call(String body, {String? clientToken}) =>
+      _repository.send(body, clientToken: clientToken);
+}
+
+class SendChatAttachment {
+  const SendChatAttachment(this._repository);
+
+  final ChatRepository _repository;
+
+  Future<void> call(ChatAttachment attachment, {String? clientToken}) =>
+      _repository.sendAttachment(attachment, clientToken: clientToken);
+}
+
+class WatchPeerTyping {
+  const WatchPeerTyping(this._repository);
+
+  final ChatRepository _repository;
+
+  Stream<bool> call() => _repository.peerTyping();
+}
+
+class SetChatTyping {
+  const SetChatTyping(this._repository);
+
+  final ChatRepository _repository;
+
+  Future<void> call(bool typing) => _repository.setTyping(typing);
 }

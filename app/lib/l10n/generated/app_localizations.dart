@@ -395,6 +395,30 @@ abstract class AppLocalizations {
   /// **'From your coach'**
   String get fromCoachLibrary;
 
+  /// No description provided for @receiptSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get receiptSent;
+
+  /// No description provided for @receiptDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get receiptDelivered;
+
+  /// No description provided for @receiptRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get receiptRead;
+
+  /// No description provided for @receiptNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent yet'**
+  String get receiptNotSent;
+
   /// No description provided for @mealType.
   ///
   /// In en, this message translates to:
@@ -2128,6 +2152,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last read at {time}'**
   String chatLoadedAt(String time);
+
+  /// No description provided for @chatTyping.
+  ///
+  /// In en, this message translates to:
+  /// **'Typing...'**
+  String get chatTyping;
+
+  /// No description provided for @chatQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} not sent yet'**
+  String chatQueued(int count);
+
+  /// No description provided for @chatAttachPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach a photo'**
+  String get chatAttachPhoto;
+
+  /// No description provided for @chatAttachmentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo did not send.'**
+  String get chatAttachmentFailed;
+
+  /// No description provided for @chatImageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo could not be loaded'**
+  String get chatImageUnavailable;
 
   /// No description provided for @injuryLabelShort.
   ///

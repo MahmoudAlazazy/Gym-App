@@ -159,6 +159,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fromCoachLibrary => 'From your coach';
 
   @override
+  String get receiptSent => 'Sent';
+
+  @override
+  String get receiptDelivered => 'Delivered';
+
+  @override
+  String get receiptRead => 'Read';
+
+  @override
+  String get receiptNotSent => 'Not sent yet';
+
+  @override
   String get mealType => 'Meal type';
 
   @override
@@ -1070,6 +1082,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String chatLoadedAt(String time) {
     return 'Last read at $time';
   }
+
+  @override
+  String get chatTyping => 'Typing...';
+
+  @override
+  String chatQueued(int count) {
+    return '$count not sent yet';
+  }
+
+  @override
+  String get chatAttachPhoto => 'Attach a photo';
+
+  @override
+  String get chatAttachmentFailed => 'The photo did not send.';
+
+  @override
+  String get chatImageUnavailable => 'The photo could not be loaded';
 
   @override
   String get injuryLabelShort => 'Injury or condition';

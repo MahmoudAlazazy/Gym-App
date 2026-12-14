@@ -1,22 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/demo_badge.dart';
 import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
+import '../../domain/entities/chat_attachment.dart';
 import '../../domain/entities/chat_message.dart';
 import '../chat_controller.dart';
 
 /// The client's thread with his coach, from `chat_messages`.
 ///
 /// Sending is real: the field clears only after the insert returns, and a failed
-/// send keeps the words and says why. In demo mode nothing is sent and the badge
-/// says so, because a bubble that looks sent but never left is the worst of both.
+/// send keeps the words, says why, and offers the retry. In demo mode nothing is
+/// sent and the badge says so, because a bubble that looks sent but never left
+/// is the worst of both.
 class ChatScreen extends StatefulWidget {
-  const ChatScreen(
-      {super.key, this.controller, this.coachName, this.onCheckInMeal});
+  const ChatScreen({
+    super.key,
+    this.controller,
+    this.coachName,
+    this.onCheckInMeal,
+    this.pickImage,
+  });
 
   final ChatController? controller;
   final String? coachName;
@@ -24,6 +32,10 @@ class ChatScreen extends StatefulWidget {
   /// Opens the meal check-in from the conversation. Null when the screen is
   /// shown without a way to log a meal.
   final VoidCallback? onCheckInMeal;
+
+  /// Injected so a test can hand the screen a photo without a platform picker.
+  /// The default is the phone's own gallery.
+  final Future<ChatAttachment?> Function()? pickImage;
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -81,17 +93,63 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
+  Future<ChatAttachment?> _pickFromGallery() async {
+    final picked = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1600,
+      imageQuality: 85,
+    );
+    if (picked == null) return null; // cancelled is a normal outcome
+    final bytes = await picked.readAsBytes();
+    final name = picked.name;
+    final extension = name.contains('.') ? name.split('.').last.toLowerCase() : 'jpg';
+    return ChatAttachment(
+      name: name,
+      bytes: bytes,
+      mime: switch (extension) {
+        'png' => 'image/png',
+        'webp' => 'image/webp',
+        'gif' => 'image/gif',
+        _ => 'image/jpeg',
+      },
+      type: 'image',
+    );
+  }
+
+  Future<void> _attach() async {
+    final controller = widget.controller;
+    final l = AppLocalizations.of(context);
+    if (controller == null || controller.isDemo) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.demoNothingSaved)));
+      return;
+    }
+    final attachment = await (widget.pickImage ?? _pickFromGallery)();
+    if (attachment == null || !mounted) return;
+    final ok = await controller.sendAttachment(attachment);
+    if (!mounted) return;
+    if (ok) {
+      setState(() => _loadedAt = DateTime.now());
+    } else {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.chatAttachmentFailed)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final controller = widget.controller;
     final demo = controller == null || controller.isDemo;
-    final body = _body(l, demo);
-    if (controller == null) return body;
+    if (controller == null) return _body(l, demo);
     return AnimatedBuilder(animation: controller, builder: (_, __) => _body(l, demo));
   }
 
   Widget _body(AppLocalizations l, bool demo) {
+    final controller = widget.controller;
+    final queued = controller?.queued ?? 0;
+    final typing = controller?.peerTyping ?? false;
+    final uploading = controller?.uploading ?? false;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -121,7 +179,7 @@ class _ChatScreenState extends State<ChatScreen> {
             // Live: no line at all, because a live screen needs no apology.
             // If the socket drops, the thread stays and the line comes back
             // saying when it was last read.
-            if (!(widget.controller?.live ?? false))
+            if (!(controller?.live ?? false))
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Text(
@@ -134,15 +192,13 @@ class _ChatScreenState extends State<ChatScreen> {
                 ),
               ),
             Expanded(
-              child: widget.controller?.failure != null
+              child: controller?.failure != null
                   ? Center(
                       child: LoadErrorState(
                         title: l.loadErrorTitle,
                         message: l.loadErrorBody,
                         retryLabel: l.retry,
-                        onRetry: widget.controller!.busy
-                            ? null
-                            : () => widget.controller!.load(),
+                        onRetry: controller!.busy ? null : controller.load,
                       ),
                     )
                   : _messages.isEmpty
@@ -160,14 +216,73 @@ class _ChatScreenState extends State<ChatScreen> {
                       itemBuilder: (context, index) => _bubble(_messages[index]),
                     ),
             ),
+            // Typing is presence, so it is only ever shown while the other
+            // phone has the screen open.
+            if (typing)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4, right: 20, left: 20),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceRaised,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: ScriptText(l.chatTyping,
+                        style: AppTypography.caption
+                            .copyWith(fontSize: 11, color: AppColors.textSecondary)),
+                  ),
+                ),
+              ),
+            // A message that has not reached the server is counted here, with
+            // the one tap that tries again. It never shows as sent.
+            if (queued > 0)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+                color: AppColors.surfaceRaised,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(l.chatQueued(queued),
+                          style: AppTypography.caption
+                              .copyWith(fontSize: 11.5, color: AppColors.textSecondary)),
+                    ),
+                    TextButton(
+                      onPressed: () => controller?.flushQueue(),
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(0, 34),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        foregroundColor: AppColors.red,
+                      ),
+                      child: Text(l.retry,
+                          style: AppTypography.label
+                              .copyWith(fontSize: 12, fontWeight: FontWeight.w700)),
+                    ),
+                  ],
+                ),
+              ),
             Container(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+              padding: const EdgeInsets.fromLTRB(8, 8, 12, 12),
               decoration: const BoxDecoration(
                 color: AppColors.surface,
                 border: Border(top: BorderSide(color: AppColors.hairline)),
               ),
               child: Row(
                 children: [
+                  IconButton(
+                    onPressed: uploading ? null : _attach,
+                    tooltip: l.chatAttachPhoto,
+                    icon: uploading
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.add_photo_alternate_outlined,
+                            size: 21, color: AppColors.textSecondary),
+                  ),
                   Expanded(
                     child: Container(
                       height: 46,
@@ -180,6 +295,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       child: TextField(
                         controller: _text,
                         style: AppTypography.label.copyWith(fontSize: 14),
+                        onChanged: (_) => controller?.notifyTyping(),
                         decoration: InputDecoration(
                           isDense: true,
                           border: InputBorder.none,
@@ -230,13 +346,87 @@ class _ChatScreenState extends State<ChatScreen> {
         // Contrast, measured rather than eyeballed: white on #E6171F is 4.66:1
         // and the incoming #DCDCDE on #232323 is 10.8:1, both at or above the
         // WCAG AA 4.5:1 for body text. The old grey on red was 1.70:1.
-        child: ScriptText(message.body,
-            style: AppTypography.subtitle.copyWith(
-              fontSize: 13,
-              height: 1.4,
-              color: mine ? Colors.white : const Color(0xFFDCDCDE),
-            )),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (message.hasAttachment) ...[
+              _attachment(message),
+              if (message.body.isNotEmpty) const SizedBox(height: 6),
+            ],
+            if (message.body.isNotEmpty)
+              ScriptText(message.body,
+                  style: AppTypography.subtitle.copyWith(
+                    fontSize: 13,
+                    height: 1.4,
+                    color: mine ? Colors.white : const Color(0xFFDCDCDE),
+                  )),
+            // The sender's tick reads the row's own timestamps, so it can only
+            // say what actually happened to that message.
+            if (mine) ...[
+              const SizedBox(height: 3),
+              _tick(message.receipt),
+            ],
+          ],
+        ),
       ),
+    );
+  }
+
+  /// A picture when the file can be shown, and a named row when it cannot: an
+  /// attachment that failed to load still has to say what was sent.
+  Widget _attachment(ChatMessage message) {
+    final l = AppLocalizations.of(context);
+    final url = message.mediaUrl;
+    if (message.isImage && url != null) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Image.network(
+          url,
+          width: 220,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) =>
+              _fileRow(l.chatImageUnavailable, Icons.broken_image_outlined, mine: message.fromMe),
+        ),
+      );
+    }
+    return _fileRow(
+      message.attachmentName ?? message.body,
+      message.isImage ? Icons.image_outlined : Icons.attach_file,
+      mine: message.fromMe,
+    );
+  }
+
+  Widget _fileRow(String name, IconData icon, {required bool mine}) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: ScriptText(name,
+              style: AppTypography.caption.copyWith(
+                fontSize: 12,
+                color: mine ? Colors.white : const Color(0xFFDCDCDE),
+              )),
+        ),
+        const SizedBox(width: 6),
+        Icon(icon, size: 16, color: mine ? Colors.white : const Color(0xFFDCDCDE)),
+      ],
+    );
+  }
+
+  /// Sent, delivered, read, or not sent at all. A queued message shows a clock,
+  /// never a tick, because it has not reached the server.
+  Widget _tick(MessageReceipt receipt) {
+    final l = AppLocalizations.of(context);
+    final (icon, color, label) = switch (receipt) {
+      MessageReceipt.failed => (Icons.schedule, Colors.white70, l.receiptNotSent),
+      MessageReceipt.sent => (Icons.check, Colors.white70, l.receiptSent),
+      MessageReceipt.delivered => (Icons.done_all, Colors.white70, l.receiptDelivered),
+      MessageReceipt.read => (Icons.done_all, AppColors.greenBright, l.receiptRead),
+    };
+    return Semantics(
+      label: label,
+      child: Icon(icon, size: 13, color: color),
     );
   }
 }

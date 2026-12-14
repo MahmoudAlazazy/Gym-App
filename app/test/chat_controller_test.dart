@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gym_app/features/chat/domain/entities/chat_attachment.dart';
 import 'package:gym_app/features/chat/domain/entities/chat_message.dart';
 import 'package:gym_app/features/chat/domain/repositories/chat_repository.dart';
 import 'package:gym_app/features/chat/domain/usecases/chat_usecases.dart';
@@ -28,12 +29,34 @@ class _Fake implements ChatRepository {
   Future<List<ChatMessage>> conversation() async => stored;
 
   @override
-  Future<void> send(String body) async {
+  Future<void> send(String body, {String? clientToken}) async {
     stored = [
       ...stored,
       ChatMessage(id: 'm${stored.length}', body: body, sentAt: DateTime(2026, 12, 14), fromMe: true),
     ];
   }
+
+  @override
+  Future<void> sendAttachment(ChatAttachment attachment, {String? clientToken}) async {
+    stored = [
+      ...stored,
+      ChatMessage(
+        id: 'm${stored.length}',
+        body: '',
+        sentAt: DateTime(2026, 12, 14),
+        fromMe: true,
+        attachmentPath: 'me/${attachment.name}',
+        attachmentType: attachment.type,
+        attachmentName: attachment.name,
+      ),
+    ];
+  }
+
+  @override
+  Stream<bool> peerTyping() => const Stream<bool>.empty();
+
+  @override
+  Future<void> setTyping(bool typing) async {}
 
   @override
   Stream<List<ChatMessage>> watch() {

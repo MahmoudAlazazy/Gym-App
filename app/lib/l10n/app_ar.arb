@@ -57,6 +57,10 @@
   "caloriesLabel": "السعرات",
   "caloriesHint": "0",
   "fromCoachLibrary": "من مكتبة مدربك",
+  "receiptSent": "تم الإرسال",
+  "receiptDelivered": "تم التسليم",
+  "receiptRead": "تمت القراءة",
+  "receiptNotSent": "لم يُرسل بعد",
   "mealType": "نوع الأكلة",
   "retake": "غيّر الصورة",
   "notes": "ملاحظات",
@@ -496,6 +500,18 @@
       }
     }
   },
+  "chatTyping": "بيكتب...",
+  "chatQueued": "{count} لم تُرسل بعد",
+  "@chatQueued": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatAttachPhoto": "إرفاق صورة",
+  "chatAttachmentFailed": "الصورة لم تُرسل.",
+  "chatImageUnavailable": "الصورة مش ظاهرة",
   "injuryLabelShort": "إصابة أو حالة طبية",
   "demoCoachHeadline": "مدرب قوة",
   "demoClientsCount": "{count} ألف عميل",

@@ -329,6 +329,21 @@ abstract final class ServiceLocator {
     return repo == null ? null : SendChatMessage(repo);
   }
 
+  static SendChatAttachment? get sendChatAttachment {
+    final repo = _chatRepository;
+    return repo == null ? null : SendChatAttachment(repo);
+  }
+
+  static WatchPeerTyping? get watchPeerTyping {
+    final repo = _chatRepository;
+    return repo == null ? null : WatchPeerTyping(repo);
+  }
+
+  static SetChatTyping? get setChatTyping {
+    final repo = _chatRepository;
+    return repo == null ? null : SetChatTyping(repo);
+  }
+
   static LoadMembershipOffers? get loadMembershipOffers {
     final repo = _membershipRepository;
     return repo == null ? null : LoadMembershipOffers(repo);
