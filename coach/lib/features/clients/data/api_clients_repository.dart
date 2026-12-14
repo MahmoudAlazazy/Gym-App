@@ -3,6 +3,7 @@ import '../../sessions/domain/coach_session.dart';
 import '../domain/client_answers.dart';
 import '../domain/client_detail.dart';
 import '../domain/coach_client.dart';
+import '../domain/nutrition_targets.dart';
 import 'clients_repository.dart';
 
 /// The coach's roster and one client's page, through the API.
@@ -130,6 +131,11 @@ class ApiClientsRepository implements ClientsRepository {
 
     return ClientDetail(
       client: client,
+      targets: ClientTargets.from([
+        for (final row in (map['nutrition_targets'] as List<dynamic>? ?? const <dynamic>[])
+            .whereType<Map<String, dynamic>>())
+          _target(row),
+      ]),
       upcoming: upcoming.take(10).toList(),
       recentDone: done.take(6).toList(),
       recentMeals: [
@@ -145,5 +151,46 @@ class ApiClientsRepository implements ClientsRepository {
           ),
       ],
     );
+  }
+
+  /// The numbers a suggestion was worked out from. The API stores them next to
+  /// the suggestion, and a target the coach set carries none.
+  TargetInputs? _inputs(Object? raw) {
+    if (raw is! Map) return null;
+    final map = raw.cast<String, dynamic>();
+    final inputs = TargetInputs(
+      weightKg: _num(map['weight_kg']),
+      goal: map['goal'] as String?,
+      daysPerWeek: _int(map['days_per_week']),
+      heightCm: _num(map['height_cm']),
+      age: _int(map['age']),
+      usedFallbackWeight: map['used_fallback_weight'] as bool? ?? false,
+    );
+    return inputs.isEmpty && !inputs.usedFallbackWeight ? null : inputs;
+  }
+
+  CoachNutritionTarget _target(Map<String, dynamic> row) => CoachNutritionTarget(
+        id: row['id'] as String? ?? '',
+        energyKcal: (_num(row['energy_kcal']) ?? 0).round(),
+        proteinG: (_num(row['protein_g']) ?? 0).round(),
+        carbG: (_num(row['carb_g']) ?? 0).round(),
+        fatG: (_num(row['fat_g']) ?? 0).round(),
+        fibreG: _num(row['fibre_g'])?.round(),
+        source: row['source'] as String? ?? 'suggested',
+        approvedAt: _date(row['approved_at']),
+        effectiveFrom: _date(row['effective_from']),
+        createdAt: _date(row['created_at']),
+        inputs: _inputs(row['inputs']),
+      );
+
+  @override
+  Future<void> approveTargets(String clientId, TargetNumbers numbers) async {
+    await _api.put('/api/v1/coach/clients/$clientId/targets', body: {
+      'energy_kcal': numbers.energyKcal,
+      'protein_g': numbers.proteinG,
+      'carb_g': numbers.carbG,
+      'fat_g': numbers.fatG,
+      if (numbers.fibreG != null) 'fibre_g': numbers.fibreG,
+    });
   }
 }
