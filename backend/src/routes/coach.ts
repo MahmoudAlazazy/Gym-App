@@ -1040,11 +1040,31 @@ route({
       `select count(*)::int as pending from api.subscriptions where coach_id = $1 and status = 'pending'`,
       [user!.id],
     );
+    // The home screen draws a session row from exactly these fields, so the
+    // payload carries them all rather than making the app invent the rest.
+    const sessionColumns = `s.id, s.client_id, s.title, s.starts_at, s.ends_at, s.status, s.program_id,
+              p.title as program_title, u.full_name as client_name`;
     const todaySessions = await q<any>(
-      `select s.id, s.title, s.starts_at, s.ends_at, s.status, u.full_name as client_name
-         from api.sessions s join api.users u on u.id = s.client_id
+      `select ${sessionColumns}
+         from api.sessions s
+         join api.users u on u.id = s.client_id
+         left join api.programs p on p.id = s.program_id
         where s.coach_id = $1 and s.starts_at::date = current_date and s.status = 'scheduled'
         order by s.starts_at`,
+      [user!.id],
+    );
+    const nextSession = await one<any>(
+      `select ${sessionColumns}
+         from api.sessions s
+         join api.users u on u.id = s.client_id
+         left join api.programs p on p.id = s.program_id
+        where s.coach_id = $1 and s.status in ('scheduled','in_progress') and s.starts_at > now()
+        order by s.starts_at
+        limit 1`,
+      [user!.id],
+    );
+    const meals = await one<{ count: string }>(
+      `select count(*)::text as count from api.meals where coach_id = $1`,
       [user!.id],
     );
     const unread = await one<{ count: string }>(
@@ -1059,6 +1079,8 @@ route({
       clients,
       pending_subscriptions: Number(pending?.pending ?? 0),
       today_sessions: todaySessions,
+      next_session: nextSession,
+      meals_in_library: Number(meals?.count ?? 0),
       unread_messages: Number(unread?.count ?? 0),
       form_checks_waiting: Number(formChecks?.count ?? 0),
     };
