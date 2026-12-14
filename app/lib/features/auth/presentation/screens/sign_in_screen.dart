@@ -78,6 +78,7 @@ class _SignInScreenState extends State<SignInScreen> {
     final t = AppLocalizations.of(context);
     return QuestionnaireScaffold(
       showSteps: false,
+      backdrop: 'assets/images/gym_bg.jpg',
       step: 1,
       title: t.welcomeBackTitle,
       subtitle: t.signInSubtitle,

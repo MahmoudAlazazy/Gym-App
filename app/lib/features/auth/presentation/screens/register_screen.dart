@@ -148,6 +148,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final t = AppLocalizations.of(context);
     return QuestionnaireScaffold(
       showSteps: false,
+      backdrop: 'assets/images/gym_bg.jpg',
       step: 1,
       title: t.createYourAccount,
       subtitle: t.joinCommunity,

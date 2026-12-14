@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+
 import 'package:gym_app/core/ui/widgets/forward_arrow.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/auth_backdrop.dart';
 
 /// The client's own registration and questionnaire set (references sent
 /// 23:30): a five step dot-progress sequence, his copy and his tile counts.
@@ -19,6 +21,7 @@ class QuestionnaireScaffold extends StatelessWidget {
     this.showArrow = true,
     this.showSteps = true,
     this.footer,
+    this.backdrop,
   });
 
   /// 1-based step number, out of five.
@@ -36,11 +39,13 @@ class QuestionnaireScaffold extends StatelessWidget {
   final bool showSteps;
   final Widget? footer;
 
+  /// His artwork behind the whole screen. The questionnaire leaves it null and
+  /// stays on the flat surface; the two auth screens pass their photograph.
+  final String? backdrop;
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
+    final surface = SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
           child: Column(
@@ -102,7 +107,13 @@ class QuestionnaireScaffold extends StatelessWidget {
             ],
           ),
         ),
-      ),
+      );
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: backdrop == null
+          ? surface
+          : Stack(fit: StackFit.expand, children: [AuthBackdrop(asset: backdrop!), surface]),
     );
   }
 
