@@ -396,8 +396,9 @@ route({
     if (!program) return { program: null, week_index: null, days: [] };
 
     const weeks = Number(program.weeks ?? 4) || 4;
-    const sentAt = new Date(assignment.sent_at ?? assignment.created_at).getTime();
-    const elapsedDays = Math.floor((Date.now() - sentAt) / 86_400_000);
+    const sentAtRaw = assignment.sent_at ?? assignment.created_at;
+    const sentAt = sentAtRaw ? new Date(sentAtRaw).getTime() : Number.NaN;
+    const elapsedDays = Number.isFinite(sentAt) ? Math.floor((Date.now() - sentAt) / 86_400_000) : 0;
     const weekIndex = Math.min(weeks, Math.max(1, Math.floor(elapsedDays / 7) + 1));
 
     const days = await q<any>(
