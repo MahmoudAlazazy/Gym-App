@@ -37,6 +37,7 @@ import '../../features/home/data/datasources/home_remote_data_source.dart';
 import '../../features/home/data/repositories/home_repository_impl.dart';
 import '../../features/home/domain/repositories/home_repository.dart';
 import '../../features/home/domain/usecases/load_home_overview.dart';
+import '../../features/meals/data/datasources/api_meal_data_source.dart';
 import '../../features/meals/data/datasources/meal_remote_data_source.dart';
 import '../../features/meals/data/repositories/meal_repository_impl.dart';
 import '../../features/meals/domain/repositories/meal_repository.dart';
@@ -120,7 +121,9 @@ abstract final class ServiceLocator {
           ? ApiCatalogueDataSource(CachedApiClient(apiClient))
           : CatalogueRemoteDataSource(client),
     );
-    _mealRepository = MealRepositoryImpl(MealRemoteDataSource(client));
+    _mealRepository = MealRepositoryImpl(
+      ApiConfig.isConfigured ? ApiMealDataSource(apiClient) : MealRemoteDataSource(client),
+    );
     _exerciseRepository = ExerciseRepositoryImpl(exerciseRemote);
     _workoutRepository = WorkoutRepositoryImpl(workoutRemote);
     _sessionRepository = SessionRepositoryImpl(workoutRemote);
