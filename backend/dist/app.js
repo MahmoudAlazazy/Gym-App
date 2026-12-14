@@ -5,6 +5,8 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.createApp = createApp;
 const express_1 = __importDefault(require("express"));
+const fs_1 = __importDefault(require("fs"));
+const path_1 = __importDefault(require("path"));
 const cors_1 = __importDefault(require("cors"));
 const env_1 = require("./env");
 const http_1 = require("./http");
@@ -67,6 +69,24 @@ function createApp() {
             },
         });
     });
+    /**
+     * The admin console, served from this same origin.
+     *
+     * GitHub Pages sends its HTML with a ten minute cache and a fresh asset hash
+     * on every deploy, so a page held in a cache asked for JavaScript that no
+     * longer existed and rendered nothing. Here the HTML and its assets ship
+     * together with the API that answers them: one origin, one deploy, and a
+     * browser that asks again gets the build that is actually there.
+     */
+    const consoleDir = path_1.default.join(process.cwd(), 'public', 'console');
+    if (fs_1.default.existsSync(consoleDir)) {
+        app.use('/console', express_1.default.static(consoleDir, { index: 'index.html', maxAge: 0, etag: true }));
+        // A deep link such as /console/clients is the app's own route, not a file.
+        app.get(['/console', '/console/*'], (_req, res) => {
+            res.setHeader('Cache-Control', 'no-store');
+            res.sendFile(path_1.default.join(consoleDir, 'index.html'));
+        });
+    }
     app.get('/docs', (_req, res) => {
         res.setHeader('Content-Security-Policy', (0, security_1.docsCsp)());
         res.type('html').send((0, http_1.docsHtml)());
