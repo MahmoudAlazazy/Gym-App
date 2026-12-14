@@ -43,7 +43,7 @@ class PushDayScreen extends StatelessWidget {
                             Text(AppLocalizations.of(context).pushDayTitle,
                                 style: AppTypography.screenTitle.copyWith(fontSize: 30, height: 0.95)),
                             const SizedBox(height: 5),
-                            Text(AppLocalizations.of(context).coachLine('Ahmed Khaled'),
+                            Text(AppLocalizations.of(context).coachLine('أحمد خالد'),
                                 style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
                           ],
                         ),

@@ -29,7 +29,7 @@ class YourPlanScreen extends StatefulWidget {
 WeekPlan _demoWeek(AppLocalizations l) => WeekPlan(
   weekIndex: 1,
   weeks: 4,
-  coachName: 'Ahmed Khaled',
+  coachName: 'أحمد خالد',
   programTitle: l.demoProgramTitle,
   sessions: [
     PlanSession(

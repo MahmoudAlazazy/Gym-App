@@ -302,7 +302,7 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
 MembershipOffers _demoOffers(BuildContext context) {
   final l = AppLocalizations.of(context);
   return MembershipOffers(
-  coachName: 'Ahmed Khaled',
+  coachName: 'أحمد خالد',
   plans: [
     MembershipPlan(
       id: 'demo-basic',

@@ -268,12 +268,26 @@ class _CoachCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       ScriptText(coach.role, style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
                       const SizedBox(height: 8),
+                      // The score first, then the star, then the count in
+                      // brackets. Left to right on purpose: in the right-to-left
+                      // paragraph the bracketed count jumped ahead of the score.
                       Row(
+                        textDirection: TextDirection.ltr,
                         children: [
+                          Text(
+                            '${coach.rating}',
+                            textDirection: TextDirection.ltr,
+                            style: AppTypography.label.copyWith(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
                           const Icon(Icons.star_rounded, size: 16, color: AppColors.gold),
                           const SizedBox(width: 4),
                           Text(
-                            '${coach.rating} ${coach.reviews}',
+                            coach.reviews,
+                            textDirection: TextDirection.ltr,
                             style: AppTypography.label.copyWith(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w600,

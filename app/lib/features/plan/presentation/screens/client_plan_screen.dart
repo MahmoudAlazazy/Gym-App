@@ -13,7 +13,7 @@ class ClientPlanScreen extends StatelessWidget {
   const ClientPlanScreen({
     super.key,
     required this.sessions,
-    this.coachName = 'Ahmed Khaled',
+    this.coachName = 'أحمد خالد',
     this.onOpenSession,
   });
 

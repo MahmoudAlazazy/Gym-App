@@ -53,7 +53,7 @@ class SessionLogScreen extends StatefulWidget {
   const SessionLogScreen({
     super.key,
     this.workoutTitle,
-    this.coachName = 'Ahmed Khaled',
+    this.coachName = 'أحمد خالد',
     this.exercises = const [],
     this.onFinish,
     this.logSet,

@@ -61,7 +61,7 @@ HomeOverview _demoOverview(BuildContext context) {
   final l = AppLocalizations.of(context);
   return HomeOverview(
   firstName: 'Mahmoud',
-  coach: CoachSummary(id: 'demo-coach', name: 'Ahmed Khaled', headline: l.demoCoachHeadline),
+  coach: CoachSummary(id: 'demo-coach', name: 'أحمد خالد', headline: l.demoCoachHeadline),
   today: TodayWorkout(
     assignmentId: 'demo-assignment',
     workoutId: 'demo-push',

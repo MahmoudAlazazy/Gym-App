@@ -111,7 +111,7 @@ class _Auth implements AuthRepository {
 class _Applications implements CoachApplicationRepository {
   @override
   Future<CoachApplication?> mine() async => const CoachApplication(
-        fullName: 'Ahmed Khaled',
+        fullName: 'أحمد خالد',
         email: 'ahmed@example.com',
         phone: '01023117751',
         country: 'Egypt',
@@ -131,7 +131,7 @@ class _Directory implements CoachDirectoryRepository {
         Coach(
           id: 'coach-1',
           headline: 'Strength and conditioning',
-          displayName: 'Ahmed Khaled',
+          displayName: 'أحمد خالد',
           specialty: 'Strength',
           yearsExperience: 8,
           rating: 4.9,
@@ -141,7 +141,7 @@ class _Directory implements CoachDirectoryRepository {
         Coach(
           id: 'coach-2',
           headline: 'Fat loss',
-          displayName: 'Sara Ali',
+          displayName: 'سارة علي',
           specialty: 'Fat Loss',
           yearsExperience: 5,
           rating: 4.7,
@@ -166,13 +166,13 @@ class _Memberships implements MembershipRepository {
           MembershipPlan(
               id: 'p2', coachId: 'coach-1', name: 'Pro', priceMinor: 129900, intervalMonths: 3),
         ],
-        coachName: 'Ahmed Khaled',
+        coachName: 'أحمد خالد',
         active: ActiveMembership(
           planName: 'Pro',
           priceMinor: 129900,
           intervalMonths: 3,
           status: 'active',
-          coachName: 'Ahmed Khaled',
+          coachName: 'أحمد خالد',
         ),
       );
 
@@ -184,7 +184,7 @@ class _Home implements HomeRepository {
   @override
   Future<HomeOverview> load({required DateTime today}) async => const HomeOverview(
         firstName: 'Mahmoud',
-        coach: CoachSummary(id: 'coach-1', name: 'Ahmed Khaled', headline: 'مدرب قوة'),
+        coach: CoachSummary(id: 'coach-1', name: 'أحمد خالد', headline: 'مدرب قوة'),
         today: TodayWorkout(
           assignmentId: 'a1',
           workoutId: 'w1',
@@ -206,7 +206,7 @@ class _Clients implements CoachClientsRepository {
             programWeek: 3,
             programWeeks: 8),
         CoachClient(
-            id: 'c2', fullName: 'Sara Ali', programTitle: 'خسارة دهون', programWeek: 1, programWeeks: 6),
+            id: 'c2', fullName: 'سارة علي', programTitle: 'خسارة دهون', programWeek: 1, programWeeks: 6),
       ];
 
   @override
@@ -265,7 +265,7 @@ ProfileController _profile({required bool coach}) => ProfileController(
       loadCurrentUser: LoadCurrentUser(_Auth(AppUser(
         id: coach ? 'coach-1' : 'client-1',
         role: coach ? UserRole.coach : UserRole.client,
-        fullName: coach ? 'Ahmed Khaled' : 'Mahmoud Mohamed',
+        fullName: coach ? 'أحمد خالد' : 'Mahmoud Mohamed',
         phone: '01023117751',
       ))),
       loadMyApplication: LoadMyCoachApplication(_Applications()),
