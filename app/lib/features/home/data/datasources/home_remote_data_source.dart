@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../domain/energy_estimate.dart';
 import '../../domain/entities/home_overview.dart';
+import 'home_data_source.dart';
 
 /// The five reads behind the home screen: the profile name and weekly target,
 /// the active subscription's coach, today's assignment, its exercise count, and
@@ -10,11 +11,12 @@ import '../../domain/entities/home_overview.dart';
 /// They run together and every one selects only the columns it needs. Calories
 /// are not in this list because nothing records them: the app has no MET table
 /// and no wearable, so the screen says so instead of inventing a number.
-class HomeRemoteDataSource {
+class HomeRemoteDataSource implements HomeDataSource {
   const HomeRemoteDataSource(this._client);
 
   final SupabaseClient _client;
 
+  @override
   Future<HomeOverview> load({required DateTime today}) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {

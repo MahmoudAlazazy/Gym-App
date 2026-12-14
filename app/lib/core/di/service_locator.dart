@@ -40,6 +40,7 @@ import '../../features/form_check/data/repositories/form_check_repository_impl.d
 import '../../features/form_check/domain/repositories/form_check_repository.dart';
 import '../../features/form_check/domain/usecases/form_check_usecases.dart';
 import '../../features/form_check/domain/usecases/send_form_check_clip.dart';
+import '../../features/home/data/datasources/api_home_data_source.dart';
 import '../../features/home/data/datasources/home_remote_data_source.dart';
 import '../../features/home/data/repositories/home_repository_impl.dart';
 import '../../features/home/domain/repositories/home_repository.dart';
@@ -142,7 +143,11 @@ abstract final class ServiceLocator {
     );
     _goalProfileRepository =
         GoalProfileRepositoryImpl(GoalProfileRemoteDataSource(client));
-    _homeRepository = HomeRepositoryImpl(HomeRemoteDataSource(client));
+    _homeRepository = HomeRepositoryImpl(
+      ApiConfig.isConfigured
+          ? ApiHomeDataSource(CachedApiClient(apiClient))
+          : HomeRemoteDataSource(client),
+    );
     _weekPlanRepository = WeekPlanRepositoryImpl(WeekPlanRemoteDataSource(client));
     _coachClientsRepository =
         CoachClientsRepositoryImpl(CoachClientsRemoteDataSource(client));
