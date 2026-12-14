@@ -7,3 +7,4 @@ dist
 
 # The template is committed on purpose; the real file never is.
 !.env.example
+dist-console
