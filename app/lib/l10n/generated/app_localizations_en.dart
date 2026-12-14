@@ -1067,4 +1067,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountTypeCoach => 'I am a\ncoach';
+
+  @override
+  String get welcomeBackTitle => 'Welcome back';
+
+  @override
+  String get signInSubtitle => 'Sign in to your account and pick up where you left off.';
+
+  @override
+  String get signingIn => 'Signing in...';
+
+  @override
+  String get enterPassword => 'Enter your password.';
+
+  @override
+  String get signInFailed => 'Could not sign in.';
+
+  @override
+  String get registerAsClient => 'Create an account';
+
+  @override
+  String get goToSignIn => 'I already have an account';
+
+  @override
+  String get registerTab => 'Create account';
+
+  @override
+  String get signInTab => 'Sign in';
+
+  @override
+  String get onboardingTitleOne => 'PICK YOUR COACH';
+
+  @override
+  String get onboardingBodyOne => 'Real coaches, real plans,\nreal progress';
+
+  @override
+  String get onboardingTitleTwo => 'TRAIN WITH A PLAN';
+
+  @override
+  String get onboardingBodyTwo => 'Your coach writes the week,\nyou log every set';
+
+  @override
+  String get onboardingTitleThree => 'WATCH IT WORK';
+
+  @override
+  String get onboardingBodyThree => 'Photos, videos and numbers,\nin one place';
 }

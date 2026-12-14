@@ -4,6 +4,7 @@ import '../../../../core/ui/navigation/app_routes.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
+import '../../domain/entities/account_type.dart';
 
 /// Reference: "Choose Account Type".
 /// Measured against his screen at 336x684: 16pt side margins, cards 145x205
@@ -50,32 +51,7 @@ class _ChooseAccountTypeScreenState extends State<ChooseAccountTypeScreen> {
                   Expanded(child: _typeCard(trainer: false)),
                 ],
               ),
-              const SizedBox(height: 22),
-              Text(AppLocalizations.of(context).emailAddress, style: AppTypography.label),
-              const SizedBox(height: 9),
-              Container(
-                height: 54,
-                padding: const EdgeInsets.symmetric(horizontal: 15),
-                decoration: BoxDecoration(
-                  color: AppColors.field,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.hairline),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.mail, size: 18, color: Color(0xFF8A8A8C)),
-                    const SizedBox(width: 12),
-                    Text(
-                      'you@example.com',
-                      style: AppTypography.label.copyWith(
-                        color: AppColors.placeholder,
-                        fontWeight: FontWeight.w400,
-                        fontSize: 15,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              const SizedBox(height: 26),
               const SizedBox(height: 18),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -84,8 +60,12 @@ class _ChooseAccountTypeScreenState extends State<ChooseAccountTypeScreen> {
                   height: 56,
                   // A coach goes to the application, a client to the account form.
                   // The role itself is still decided by the database.
+                  // The choice travels with the tap, so the next screen knows
+                  // which branch it is on instead of guessing from a flag it
+                  // cannot see.
                   onPressed: () => Navigator.of(context).pushNamed(
-                    _trainer ? AppRoutes.becomeCoach : AppRoutes.register,
+                    AppRoutes.auth,
+                    arguments: _trainer ? AccountType.coach : AccountType.client,
                   ),
                 ),
               ),

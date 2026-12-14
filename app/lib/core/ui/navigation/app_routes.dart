@@ -1,9 +1,12 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../../../features/auth/domain/entities/account_type.dart';
 import '../../../features/auth/presentation/auth_controller.dart';
+import '../../../features/auth/presentation/screens/auth_screen.dart';
 import '../../../features/auth/presentation/screens/choose_account_type_screen.dart';
 import '../../../features/auth/presentation/screens/register_screen.dart';
+import '../../../features/auth/presentation/screens/sign_in_screen.dart';
 import '../../../features/chat/presentation/chat_controller.dart';
 import '../../../features/chat/presentation/screens/chat_screen.dart';
 import '../../../features/coach_clients/presentation/coach_clients_controller.dart';
@@ -39,6 +42,8 @@ abstract final class AppRoutes {
   static const String coachProfile = '/coach-profile';
   static const String becomeCoach = '/become-a-coach';
   static const String register = '/register';
+  static const String signIn = '/sign-in';
+  static const String auth = '/auth';
   static const String questionnaire = '/questionnaire';
   static const String home = '/home';
   static const String memberships = '/memberships';
@@ -85,6 +90,24 @@ abstract final class AppRoutes {
     };
   }
 
+  /// After a sign-in the session decides where the app opens, not the pill he
+  /// tapped before signing in: the database role and any coach application are
+  /// the truth, and the gate already knows how to read them.
+  static Future<void> _afterSignIn(BuildContext context) async {
+    final decision = await ServiceLocator.sessionGate.decide();
+    if (!context.mounted) return;
+    await Navigator.of(context)
+        .pushReplacementNamed(routeFor(decision), arguments: decision);
+  }
+
+  /// One controller for the auth routes, built from the locator.
+  static AuthController _authController() => AuthController(
+        loadCurrentUser: ServiceLocator.loadCurrentUser,
+        signIn: ServiceLocator.signIn,
+        signUp: ServiceLocator.signUp,
+        signOut: ServiceLocator.signOut,
+      );
+
   /// The tab bar's destinations. A tab with no screen yet says so instead of
   /// doing nothing: silence reads as a broken button.
   static void _openTab(BuildContext context, int index) {
@@ -112,16 +135,37 @@ abstract final class AppRoutes {
               submitApplication: ServiceLocator.submitCoachApplication,
               uploadDocument: ServiceLocator.uploadCoachDocument,
             ),
-        register: (context) => RegisterScreen(
-              controller: AuthController(
-                loadCurrentUser: ServiceLocator.loadCurrentUser,
-                signIn: ServiceLocator.signIn,
-                signUp: ServiceLocator.signUp,
-                signOut: ServiceLocator.signOut,
-              ),
-              onSignedUp: () => unawaited(
-                  Navigator.of(context).pushReplacementNamed(questionnaire)),
+        auth: (context) {
+          final type = AccountType.parse(
+              ModalRoute.of(context)?.settings.arguments as String?);
+          return AuthScreen(
+            accountType: type,
+            controller: _authController(),
+            onSignedUp: (chosen) => unawaited(Navigator.of(context).pushReplacementNamed(
+              chosen == AccountType.coach ? becomeCoach : questionnaire,
+            )),
+            onSignedIn: () => unawaited(_afterSignIn(context)),
+          );
+        },
+        signIn: (context) => SignInScreen(
+              controller: _authController(),
+              onSignedIn: () => unawaited(Navigator.of(context).pushReplacementNamed(home)),
+              onRegister: () => unawaited(Navigator.of(context).pushReplacementNamed(register)),
             ),
+        register: (context) {
+          // The fork he picked on the previous screen arrives as an argument.
+          final type = AccountType.parse(
+              ModalRoute.of(context)?.settings.arguments as String?);
+          return RegisterScreen(
+            controller: _authController(),
+            accountType: type,
+            onSignedUp: () => unawaited(Navigator.of(context).pushReplacementNamed(
+              type == AccountType.coach ? becomeCoach : questionnaire,
+            )),
+            onGoToSignIn: () => unawaited(
+                Navigator.of(context).pushReplacementNamed(signIn)),
+          );
+        },
         questionnaire: (context) => QuestionnaireFlow(
               controller: GoalProfileController(
                 load: ServiceLocator.loadGoalProfile,

@@ -508,5 +508,20 @@
   "eqStabilityBall": "Stability ball",
   "eqEzBarbell": "EZ barbell",
   "accountTypeTrain": "I want to\ntrain",
-  "accountTypeCoach": "I am a\ncoach"
+  "accountTypeCoach": "I am a\ncoach",
+  "welcomeBackTitle": "Welcome back",
+  "signInSubtitle": "Sign in to your account and pick up where you left off.",
+  "signingIn": "Signing in...",
+  "enterPassword": "Enter your password.",
+  "signInFailed": "Could not sign in.",
+  "registerAsClient": "Create an account",
+  "goToSignIn": "I already have an account",
+  "registerTab": "Create account",
+  "signInTab": "Sign in",
+  "onboardingTitleOne": "PICK YOUR COACH",
+  "onboardingBodyOne": "Real coaches, real plans,\nreal progress",
+  "onboardingTitleTwo": "TRAIN WITH A PLAN",
+  "onboardingBodyTwo": "Your coach writes the week,\nyou log every set",
+  "onboardingTitleThree": "WATCH IT WORK",
+  "onboardingBodyThree": "Photos, videos and numbers,\nin one place"
 }

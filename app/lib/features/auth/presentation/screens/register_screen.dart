@@ -5,6 +5,7 @@ import '../../../../core/error/app_exception.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../onboarding/presentation/widgets/questionnaire_scaffold.dart';
+import '../../domain/entities/account_type.dart';
 import '../auth_controller.dart';
 
 /// "Create Your Account" - the client's own reference, step 1 of his five.
@@ -14,7 +15,14 @@ import '../auth_controller.dart';
 /// signed in, needs to confirm the address, or failed with the server's reason.
 /// A failed sign-up leaves nobody looking signed in.
 class RegisterScreen extends StatefulWidget {
-  const RegisterScreen({super.key, this.controller, this.onSignedUp});
+  const RegisterScreen({
+    super.key,
+    this.controller,
+    this.onSignedUp,
+    this.onGoToSignIn,
+    this.initialEmail,
+    this.accountType = AccountType.client,
+  });
 
   final AuthController? controller;
 
@@ -22,13 +30,24 @@ class RegisterScreen extends StatefulWidget {
   /// questionnaire. Not called when confirmation is still needed.
   final VoidCallback? onSignedUp;
 
+  /// The way back for someone who already has an account.
+  final VoidCallback? onGoToSignIn;
+
+  /// Carried over from the account type screen, so he does not type it twice.
+  final String? initialEmail;
+
+  /// The branch he picked. Defaults to client, which is what the database does
+  /// with every new account: a coach exists only after an admin approves one.
+  final AccountType accountType;
+
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
   final _name = TextEditingController();
-  final _email = TextEditingController();
+  late final TextEditingController _email =
+      TextEditingController(text: widget.initialEmail ?? '');
   final _password = TextEditingController();
   final _confirm = TextEditingController();
 

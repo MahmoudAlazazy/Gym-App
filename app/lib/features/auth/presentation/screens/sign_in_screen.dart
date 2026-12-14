@@ -1,0 +1,128 @@
+import 'package:flutter/material.dart';
+import 'package:gym_app/l10n/generated/app_localizations.dart';
+
+import '../../../../core/error/app_exception.dart';
+import '../../../../core/ui/theme/app_colors.dart';
+import '../../../../core/ui/theme/app_typography.dart';
+import '../../../onboarding/presentation/widgets/questionnaire_scaffold.dart';
+import '../auth_controller.dart';
+
+/// The way back in.
+///
+/// It exists because registration alone is not a door: a client who signs out,
+/// changes phone or comes back a week later needs a way to reach the account he
+/// already has. The gate decides where he lands afterwards, so this screen only
+/// establishes the session and says what went wrong when it cannot.
+class SignInScreen extends StatefulWidget {
+  const SignInScreen({super.key, this.controller, this.onSignedIn, this.onRegister, this.initialEmail});
+
+  final AuthController? controller;
+
+  /// Called once a session exists.
+  final VoidCallback? onSignedIn;
+
+  /// Called when he says he has no account yet.
+  final VoidCallback? onRegister;
+
+  final String? initialEmail;
+
+  @override
+  State<SignInScreen> createState() => _SignInScreenState();
+}
+
+class _SignInScreenState extends State<SignInScreen> {
+  late final TextEditingController _email =
+      TextEditingController(text: widget.initialEmail ?? '');
+  final _password = TextEditingController();
+  String? _problem;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final t = AppLocalizations.of(context);
+    setState(() => _problem = null);
+    final email = _email.text.trim();
+    if (!email.contains('@')) {
+      setState(() => _problem = t.enterValidEmail);
+      return;
+    }
+    if (_password.text.isEmpty) {
+      setState(() => _problem = t.enterPassword);
+      return;
+    }
+    final controller = widget.controller;
+    if (controller == null) {
+      setState(() => _problem = t.demoNothingSaved);
+      return;
+    }
+    setState(() => _busy = true);
+    final ok = await controller.signIn(email: email, password: _password.text);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (!ok || controller.user == null) {
+      final failure = controller.failure;
+      setState(() => _problem = failure is AppException ? failure.message : t.signInFailed);
+      return;
+    }
+    widget.onSignedIn?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return QuestionnaireScaffold(
+      step: 1,
+      title: t.welcomeBackTitle,
+      subtitle: t.signInSubtitle,
+      actionLabel: _busy ? t.signingIn : t.login,
+      onAction: _busy ? null : _submit,
+      showArrow: false,
+      footer: Column(
+        children: [
+          if (_problem != null) ...[
+            const SizedBox(height: 4),
+            Text(_problem!,
+                textAlign: TextAlign.center,
+                style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.red)),
+          ],
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(t.alreadyHaveAccount,
+                  style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
+              TextButton(
+                onPressed: widget.onRegister,
+                child: Text(t.registerAsClient,
+                    style: AppTypography.label.copyWith(fontSize: 12.5, color: AppColors.red)),
+              ),
+            ],
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          QField(
+            icon: Icons.mail_outline,
+            hint: t.emailAddress,
+            keyboard: TextInputType.emailAddress,
+            controller: _email,
+          ),
+          const SizedBox(height: 12),
+          QField(
+            icon: Icons.lock_outline,
+            hint: t.passwordWord,
+            obscure: true,
+            controller: _password,
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -2122,6 +2122,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I am a\ncoach'**
   String get accountTypeCoach;
+
+  /// No description provided for @welcomeBackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get welcomeBackTitle;
+
+  /// No description provided for @signInSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to your account and pick up where you left off.'**
+  String get signInSubtitle;
+
+  /// No description provided for @signingIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in...'**
+  String get signingIn;
+
+  /// No description provided for @enterPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get enterPassword;
+
+  /// No description provided for @signInFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign in.'**
+  String get signInFailed;
+
+  /// No description provided for @registerAsClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account'**
+  String get registerAsClient;
+
+  /// No description provided for @goToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'I already have an account'**
+  String get goToSignIn;
+
+  /// No description provided for @registerTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get registerTab;
+
+  /// No description provided for @signInTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInTab;
+
+  /// No description provided for @onboardingTitleOne.
+  ///
+  /// In en, this message translates to:
+  /// **'PICK YOUR COACH'**
+  String get onboardingTitleOne;
+
+  /// No description provided for @onboardingBodyOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Real coaches, real plans,\nreal progress'**
+  String get onboardingBodyOne;
+
+  /// No description provided for @onboardingTitleTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'TRAIN WITH A PLAN'**
+  String get onboardingTitleTwo;
+
+  /// No description provided for @onboardingBodyTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach writes the week,\nyou log every set'**
+  String get onboardingBodyTwo;
+
+  /// No description provided for @onboardingTitleThree.
+  ///
+  /// In en, this message translates to:
+  /// **'WATCH IT WORK'**
+  String get onboardingTitleThree;
+
+  /// No description provided for @onboardingBodyThree.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos, videos and numbers,\nin one place'**
+  String get onboardingBodyThree;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

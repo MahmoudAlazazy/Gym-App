@@ -1067,4 +1067,49 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accountTypeCoach => 'أنا\nمدرب';
+
+  @override
+  String get welcomeBackTitle => 'أهلاً بيك تاني';
+
+  @override
+  String get signInSubtitle => 'سجّل الدخول وكمّل من حيث ما وقفت.';
+
+  @override
+  String get signingIn => 'بيسجّل الدخول...';
+
+  @override
+  String get enterPassword => 'اكتب كلمة السر.';
+
+  @override
+  String get signInFailed => 'مقدرناش نسجّل الدخول.';
+
+  @override
+  String get registerAsClient => 'اعمل حساب';
+
+  @override
+  String get goToSignIn => 'عندي حساب بالفعل';
+
+  @override
+  String get registerTab => 'حساب جديد';
+
+  @override
+  String get signInTab => 'تسجيل الدخول';
+
+  @override
+  String get onboardingTitleOne => 'اختار مدربك';
+
+  @override
+  String get onboardingBodyOne => 'مدربين حقيقيين وخطط مخصوصة،\nوتقدّم تشوفه';
+
+  @override
+  String get onboardingTitleTwo => 'اتمرن بخطة';
+
+  @override
+  String get onboardingBodyTwo => 'مدربك بيكتب الأسبوع،\nوإنت بتسجّل كل سِت';
+
+  @override
+  String get onboardingTitleThree => 'شوف الفرق';
+
+  @override
+  String get onboardingBodyThree => 'صور وفيديوهات وأرقام،\nفي مكان واحد';
 }

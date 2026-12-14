@@ -508,5 +508,20 @@
   "eqStabilityBall": "كورة توازن",
   "eqEzBarbell": "بار متعرج",
   "accountTypeTrain": "عايز\nأتمرن",
-  "accountTypeCoach": "أنا\nمدرب"
+  "accountTypeCoach": "أنا\nمدرب",
+  "welcomeBackTitle": "أهلاً بيك تاني",
+  "signInSubtitle": "سجّل الدخول وكمّل من حيث ما وقفت.",
+  "signingIn": "بيسجّل الدخول...",
+  "enterPassword": "اكتب كلمة السر.",
+  "signInFailed": "مقدرناش نسجّل الدخول.",
+  "registerAsClient": "اعمل حساب",
+  "goToSignIn": "عندي حساب بالفعل",
+  "registerTab": "حساب جديد",
+  "signInTab": "تسجيل الدخول",
+  "onboardingTitleOne": "اختار مدربك",
+  "onboardingBodyOne": "مدربين حقيقيين وخطط مخصوصة،\nوتقدّم تشوفه",
+  "onboardingTitleTwo": "اتمرن بخطة",
+  "onboardingBodyTwo": "مدربك بيكتب الأسبوع،\nوإنت بتسجّل كل سِت",
+  "onboardingTitleThree": "شوف الفرق",
+  "onboardingBodyThree": "صور وفيديوهات وأرقام،\nفي مكان واحد"
 }
