@@ -85,7 +85,11 @@ never be updated under the same listing again.
 }
 
 dependencies {
-    // The desugaring runtime that goes with coreLibraryDesugaringEnabled above.
+    // The desugaring runtime for the flag above. 2.1.4 is the version the
+    // desugar_jdk_libs changelog says needs AGP 8.0.0 or later, and this project
+    // is on AGP 8.1.0. The plugin's own module asks for 1.2.2, which is what
+    // Gradle would pick if nothing else asked for more; a higher version wins
+    // for the whole build and only adds APIs to the runtime, so this stays.
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
 }
 

@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gym_app/features/notifications/presentation/widgets/notification_announcer.dart';
-import 'package:gym_app/l10n/generated/app_localizations.dart';
 import 'package:gym_app/features/coach_onboarding/data/datasources/coach_application_remote_data_source.dart';
 import 'package:gym_app/features/coach_onboarding/data/repositories/coach_application_repository_impl.dart';
 import 'package:gym_app/features/coach_onboarding/domain/entities/coach_application.dart';
@@ -15,6 +13,8 @@ import 'package:gym_app/features/notifications/data/repositories/notification_pr
 import 'package:gym_app/features/notifications/data/repositories/notifications_repository_impl.dart';
 import 'package:gym_app/features/notifications/domain/repositories/notification_presenter.dart';
 import 'package:gym_app/features/notifications/presentation/notifications_controller.dart';
+import 'package:gym_app/features/notifications/presentation/widgets/notification_announcer.dart';
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 /// The permission ask and the line on the shade, without a phone.
 ///
