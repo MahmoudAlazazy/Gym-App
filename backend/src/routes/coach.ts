@@ -1249,6 +1249,23 @@ route({
 });
 
 route({
+  method: 'patch',
+  path: '/api/coach/form-checks/:id/watched',
+  tag: 'Coach',
+  summary: 'Mark a form-check clip as opened',
+  auth: 'coach-approved',
+  handler: async ({ params, user }: Ctx) => {
+    const row = await one<any>(
+      `update api.form_checks set watched_at = coalesce(watched_at, now())
+        where id = $1 and coach_id = $2 returning *`,
+      [params.id, user!.id],
+    );
+    if (!row) throw notFound('No such clip for this coach');
+    return { form_check: row };
+  },
+});
+
+route({
   method: 'post',
   path: '/api/coach/form-checks/:id/reply',
   tag: 'Coach',

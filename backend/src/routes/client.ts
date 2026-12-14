@@ -846,13 +846,15 @@ route({
     video_url: z.string().trim().min(3).max(500),
     exercise: z.string().trim().max(120).optional(),
     note: z.string().trim().max(500).optional(),
+    duration_seconds: z.coerce.number().int().min(0).max(3600).optional(),
   }),
   handler: async ({ body, user }: Ctx) => {
     const coachId = await myCoachId(user!.id);
     if (!coachId) throw badRequest('You have no active coach yet, so there is nobody to review the clip.');
     const row = await one<any>(
-      `insert into api.form_checks (client_id, coach_id, exercise, video_url, note) values ($1,$2,$3,$4,$5) returning *`,
-      [user!.id, coachId, body.exercise ?? null, body.video_url, body.note ?? null],
+      `insert into api.form_checks (client_id, coach_id, exercise, video_url, note, duration_seconds)
+       values ($1,$2,$3,$4,$5,$6) returning *`,
+      [user!.id, coachId, body.exercise ?? null, body.video_url, body.note ?? null, body.duration_seconds ?? null],
     );
     return { form_check: row };
   },
