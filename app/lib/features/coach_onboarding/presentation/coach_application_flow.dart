@@ -6,6 +6,7 @@ import '../../../../core/services/document_picker.dart';
 import '../../../../core/state/controller.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
+import '../../notifications/domain/repositories/notification_presenter.dart';
 import '../domain/entities/coach_application.dart';
 import '../domain/usecases/submit_coach_application.dart';
 import '../domain/usecases/upload_coach_document.dart';
@@ -31,11 +32,16 @@ class CoachApplicationFlow extends StatefulWidget {
     this.onDone,
     this.initialStep,
     this.initial,
+    this.notifications,
   });
 
   final SubmitCoachApplication? submitApplication;
   final UploadCoachDocument? uploadDocument;
   final VoidCallback? onDone;
+
+  /// The permission ask that follows a real submission. Null where there is no
+  /// notification surface to ask about.
+  final NotificationPresenter? notifications;
 
   /// Design review and goldens only; the app always starts at the intro.
   final int? initialStep;
@@ -49,6 +55,7 @@ class _CoachApplicationFlowState extends State<CoachApplicationFlow> {
   late final CoachApplicationController _controller = CoachApplicationController(
     widget.submitApplication,
     initialStep: widget.initialStep,
+    presenter: widget.notifications,
   );
 
   @override

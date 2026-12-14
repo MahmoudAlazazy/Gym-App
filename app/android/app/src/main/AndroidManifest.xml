@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Android 13 and later refuse a notification until he says yes, and the
+         app asks at the moment it first has something to tell him. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:label="FIT CLUB"
         android:name="${applicationName}"

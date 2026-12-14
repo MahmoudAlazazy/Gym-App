@@ -22,6 +22,9 @@ android {
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // flutter_local_notifications uses java.time, which needs desugaring to
+        // run on the older Android versions this app still supports.
+        coreLibraryDesugaringEnabled true
         sourceCompatibility = JavaVersion.VERSION_1_8
         targetCompatibility = JavaVersion.VERSION_1_8
     }
@@ -79,6 +82,11 @@ Then write android/key.properties (it is already git-ignored):
 Keep the .jks and both passwords somewhere safe: losing them means the app can
 never be updated under the same listing again.
 ''')
+}
+
+dependencies {
+    // The desugaring runtime that goes with coreLibraryDesugaringEnabled above.
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
 }
 
 flutter {

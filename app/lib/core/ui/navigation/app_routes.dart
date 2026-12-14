@@ -23,6 +23,7 @@ import '../../../features/memberships/presentation/memberships_controller.dart';
 import '../../../features/memberships/presentation/screens/memberships_screen.dart';
 import '../../../features/notifications/presentation/notifications_controller.dart';
 import '../../../features/notifications/presentation/screens/notifications_screen.dart';
+import '../../../features/notifications/presentation/widgets/notification_announcer.dart';
 import '../../../features/onboarding/presentation/goal_profile_controller.dart';
 import '../../../features/onboarding/presentation/questionnaire_flow.dart';
 import '../../../features/onboarding/presentation/screens/onboarding_screen.dart';
@@ -151,6 +152,7 @@ abstract final class AppRoutes {
         becomeCoach: (_) => CoachApplicationFlow(
               submitApplication: ServiceLocator.submitCoachApplication,
               uploadDocument: ServiceLocator.uploadCoachDocument,
+              notifications: ServiceLocator.notificationPresenter,
             ),
         auth: (context) {
           final type = AccountType.parse(
@@ -202,13 +204,23 @@ abstract final class AppRoutes {
                 }
               },
             ),
-        home: (context) => HomeScreen(
+        // The announcer wraps home so the live feed runs while he is anywhere
+        // on the main screen: the badge moves and the phone gets a line, not
+        // just the badge.
+        home: (context) {
+          final bell = _notificationsController()..load();
+          return NotificationAnnouncer(
+            controller: bell,
+            presenter: ServiceLocator.notificationPresenter,
+            child: HomeScreen(
               controller: HomeController(ServiceLocator.loadHomeOverview),
               onTab: (index) => _openTab(context, index),
-              notifications: _notificationsController()..load(),
+              notifications: bell,
               onNotifications: () =>
                   unawaited(Navigator.of(context).pushNamed(notifications)),
             ),
+          );
+        },
         notifications: (_) => NotificationsScreen(controller: _notificationsController()..load()),
         progress: (_) => ProgressScreen(controller: ProgressController(ServiceLocator.loadProgress)),
         chat: (_) => ChatScreen(

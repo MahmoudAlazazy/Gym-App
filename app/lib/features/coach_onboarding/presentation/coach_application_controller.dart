@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/state/controller.dart';
+import '../../notifications/domain/repositories/notification_presenter.dart';
 import '../domain/entities/coach_application.dart';
 import '../domain/usecases/submit_coach_application.dart';
 
@@ -13,14 +14,22 @@ enum CoachFlowError { demo, incomplete, failed }
 ///
 /// It holds no text: the screens turn [error] into words in the user's language.
 class CoachApplicationController extends Controller {
-  CoachApplicationController(this._submitApplication, {int? initialStep})
-      : _page = switch (initialStep) {
+  CoachApplicationController(
+    this._submitApplication, {
+    int? initialStep,
+    NotificationPresenter? presenter,
+  })  : _presenter = presenter,
+        _page = switch (initialStep) {
           1 => 1,
           2 => 2,
           _ => 0,
         };
 
   final SubmitCoachApplication? _submitApplication;
+
+  /// Asked only after a real submission, when the app has something to tell him
+  /// about. Null in a test or a demo build.
+  final NotificationPresenter? _presenter;
 
   int _page;
   CoachFlowError? _error;
@@ -68,6 +77,10 @@ class CoachApplicationController extends Controller {
     if (ok) {
       _page = 2;
       notifyListeners();
+      // The application is in and a decision will land on this phone, so this
+      // is the moment the ask makes sense. It cannot throw, and a no changes
+      // nothing here: the decision still arrives in the list.
+      await _presenter?.ensurePermission();
       return true;
     }
     final failure = this.failure;

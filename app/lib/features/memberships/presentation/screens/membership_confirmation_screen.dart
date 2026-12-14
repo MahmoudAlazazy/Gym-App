@@ -23,6 +23,7 @@ class MembershipConfirmationScreen extends StatefulWidget {
     this.onPickDocument,
     this.onUploadReceipt,
     this.onSubmit,
+    this.onSaved,
     this.demo = false,
   });
 
@@ -37,6 +38,11 @@ class MembershipConfirmationScreen extends StatefulWidget {
 
   /// Creates the pending subscription. Null in demo mode.
   final Future<void> Function(String receiptPath)? onSubmit;
+
+  /// Runs once the receipt is really in, never in demo mode. It is where the
+  /// notification permission is asked: the app now has something to tell him
+  /// about, which is the only moment the ask has a reason behind it.
+  final Future<void> Function()? onSaved;
 
   /// Demo mode picks and previews but writes nothing, and the screen says so.
   final bool demo;
@@ -98,6 +104,7 @@ class _MembershipConfirmationScreenState extends State<MembershipConfirmationScr
         _busy = false;
         _sent = true;
       });
+      await widget.onSaved?.call();
     } catch (e) {
       if (!mounted) return;
       setState(() {

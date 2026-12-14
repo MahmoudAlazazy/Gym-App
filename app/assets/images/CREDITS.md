@@ -10,6 +10,10 @@
 | `coach_success_bg.jpg` | Coach registration success background: the check badge high up, the barbell at the bottom, red light and smoke between them. Used exactly as sent, no crop. | Sent by the owner at 01:53 on 14 Dec 2026 (`/downloads/image-0a8000c7.jpg`, 738x1600), with the iOS status bar and home indicator already removed by him. His own work. |
 | `coach_hero.png`, `coach_logo.png`, `coach_bg.png` | Crops taken from the owner's coach-flow reference sheet (`/downloads/image-2bd98755.jpg`): the coach figure, the red F mark, and the dark barbell art. | His own work, cropped by the build for earlier versions of these screens. Kept in case the full artwork is replaced. |
 
+| `onboard_back.jpg` | The first onboarding slide: the athlete from behind, the red F on the tank, red smoke down the left. | A crop of his reference screen sent at 22:59 on 13 Dec 2026 (`/downloads/image-444c4034.jpg`, offset 82,142, verified by pixel match). His own artwork. |
+| `formcheck.jpg` | The third onboarding slide, and the form-check hero: a bench press, with red viewfinder brackets and a 00:15 timer baked into the original. The cover fit crops both out of frame. | A crop of his reference sheet (`/downloads/image-1aeb19ff.jpg`, offset 27,277, verified by pixel match). His own artwork. |
+| `hero_workout_plan.jpg` | The second onboarding slide, and the workout-plan hero: the same athlete from behind with a dumbbell. | Real artwork he sent, but **the source file is no longer on disk**, so the exact crop cannot be proved. Re-cut it from the original when he resends it. |
+
 ## Third-party
 
 | File | Licence |

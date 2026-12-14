@@ -16,8 +16,12 @@ class NotificationsController extends Controller {
   final NotificationsRepository? repository;
 
   List<AppNotification> _items = const [];
+  final List<AppNotification> _arrivals = [];
   StreamSubscription<List<AppNotification>>? _subscription;
   Object? _streamError;
+
+  /// The first snapshot from the feed is the list he already has, not news.
+  bool _sawFirstSnapshot = false;
 
   /// The last error the live feed reported, if any. Null when it is healthy.
   Object? get streamError => _streamError;
@@ -39,12 +43,32 @@ class NotificationsController extends Controller {
     });
   }
 
-  /// Follows the table while the screen is open. Safe to call twice.
+  /// Rows that landed after the list was already showing and that he has not
+  /// seen. Taken rather than read, so each row is announced once and no rebuild
+  /// puts the same line on the shade again.
+  List<AppNotification> takeArrivals() {
+    if (_arrivals.isEmpty) return const [];
+    final taken = List<AppNotification>.unmodifiable(_arrivals);
+    _arrivals.clear();
+    return taken;
+  }
+
+  /// Follows the table while the app is open. Safe to call twice.
   void watch() {
     final repo = repository;
     if (repo == null || _subscription != null) return;
     _subscription = repo.watch().listen(
       (rows) {
+        // Announcing the first snapshot would fire a notification for every
+        // unread row the moment he opens the app, which is the one time he can
+        // see the list himself.
+        if (_sawFirstSnapshot) {
+          final known = {for (final n in _items) n.id};
+          _arrivals.addAll([
+            for (final n in rows) if (!known.contains(n.id) && n.isUnread) n,
+          ]);
+        }
+        _sawFirstSnapshot = true;
         _items = rows;
         notifyListeners();
       },

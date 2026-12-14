@@ -24,7 +24,9 @@ dependencies:
   file_picker: 11.0.3
   image_picker: 1.1.2
   video_player: 2.9.2
-  flutter_local_notifications: ^19.5.0
+  # Pinned to the 18 line: 19 compiles against Android SDK 35 and this project
+  # builds with 34, which is what the Flutter release he is on provides.
+  flutter_local_notifications: ^18.0.0
 
 dev_dependencies:
   flutter_test:
