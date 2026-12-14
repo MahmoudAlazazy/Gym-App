@@ -22,13 +22,26 @@
         document.title = locale === 'ar' ? 'FIT CLUB | لوحة تحكم المنصة' : 'FIT CLUB | Platform console';
       })();
     </script>
-    <link rel="preload" href="/fonts/BarlowCondensed-800-italic.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="%BASE_URL%fonts/BarlowCondensed-800-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="%BASE_URL%fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="%BASE_URL%fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/png" href="%BASE_URL%fit-club-icon.png" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="boot-splash" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#050505;color:#e8e8e8;font-family:system-ui,-apple-system,'Segoe UI',sans-serif">
+        <div style="font-size:26px;font-weight:800;letter-spacing:.14em">FIT CLUB</div>
+        <div style="font-size:11px;letter-spacing:.28em;color:#9c9c9e">PLATFORM CONSOLE</div>
+        <div style="width:26px;height:26px;border:2px solid #2a2a2c;border-top-color:#e6171f;border-radius:50%;animation:fitclub-spin .9s linear infinite"></div>
+        <div style="font-size:11px;letter-spacing:.2em;color:#6f6f72">LOADING</div>
+      </div>
+      <style>@keyframes fitclub-spin{to{transform:rotate(360deg)}}</style>
+    </div>
+    <noscript>
+      <div style="padding:24px;background:#050505;color:#e8e8e8;font-family:system-ui,sans-serif">
+        This console needs JavaScript. Turn it on and reload the page.
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
