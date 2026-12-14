@@ -11,7 +11,7 @@ import { useLocale } from '../../lib/locale';
 import { cn } from '../../lib/cn';
 
 export default function SignInPage() {
-  const { status } = useAuth();
+  const { status, reload } = useAuth();
   const { locale } = useLocale();
   const location = useLocation();
   const [email, setEmail] = useState('');
@@ -30,6 +30,7 @@ export default function SignInPage() {
     setError(null);
     try {
       await signIn(email, password);
+      await reload();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t('تسجيل الدخول فشل.'));
       setBusy(false);

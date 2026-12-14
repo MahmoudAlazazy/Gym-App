@@ -9,6 +9,8 @@ interface AuthValue {
   userId: string | null;
   email: string | null;
   signOut: () => Promise<void>;
+  /** Re-read the stored session after a sign-in, so the guards move forward. */
+  reload: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -51,6 +53,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const reload = useCallback(async () => {
+    setStatus('loading');
+    if (!hasApiConfig || !storedToken()) {
+      setIdentity(null);
+      setStatus('signedOut');
+      return;
+    }
+    try {
+      setIdentity(await fetchIdentity());
+      setStatus('signedIn');
+    } catch {
+      setIdentity(null);
+      setStatus('signedOut');
+    }
+  }, []);
+
   const signOut = useCallback(async () => {
     await signOutRequest();
     setStatus('signedOut');
@@ -58,8 +76,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<AuthValue>(
-    () => ({ status, userId: identity?.userId ?? null, email: identity?.email ?? null, signOut }),
-    [status, identity, signOut],
+    () => ({ status, userId: identity?.userId ?? null, email: identity?.email ?? null, signOut, reload }),
+    [status, identity, signOut, reload],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
