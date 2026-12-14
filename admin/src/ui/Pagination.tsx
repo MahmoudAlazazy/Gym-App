@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { rangeOfTotal, type CountKind } from '../lib/arabic';
 import { Icon } from './Icon';
 import { t } from '../lib/copy';
@@ -14,6 +15,13 @@ export function Pagination({ page, pageSize, total, onPage, kind }: PaginationPr
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const first = total === 0 ? 0 : page * pageSize + 1;
   const last = Math.min(total, (page + 1) * pageSize);
+
+  // A filter, a search or a shorter list can leave the view on a page that no
+  // longer exists: an empty table with a pager pointing past the end. Pull the
+  // page back to the last one that has rows.
+  useEffect(() => {
+    if (page > pages - 1) onPage(pages - 1);
+  }, [page, pages, onPage]);
 
   return (
     <div className="flex items-center justify-between gap-4 pt-1">

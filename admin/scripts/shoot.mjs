@@ -315,6 +315,14 @@ await context.route('**/rest/v1/**', async (route) => {
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(null) });
   }
 
+  // --settings=unwritable answers a write with no rows, the way PostgREST does
+  // when the update matches nothing: the screen has to say so, not say saved.
+  if (request.method() === 'PATCH' && table === 'platform_settings') {
+    const unwritable = flag('settings', 'set') === 'unwritable';
+    const body = unwritable ? [] : (rows.platform_settings ?? []);
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+  }
+
   if (request.method() === 'POST' && table === 'notifications') {
     const payload = request.postDataJSON();
     const incoming = Array.isArray(payload) ? payload : [payload];

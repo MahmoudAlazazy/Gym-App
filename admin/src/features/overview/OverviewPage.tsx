@@ -139,7 +139,7 @@ export default function OverviewPage() {
             <span className="label text-fg-secondary">{t('تسجيلات جديدة، آخر 12 أسبوع')}</span>
             {data ? (
               <p className="num mt-1.5 text-[11px] text-fg-dim">
-                {counted(signupTotal, 'account', { get one() { return t('جديد'); }, get two() { return t('جديدان'); }, get few() { return t('جديدة'); }, get many() { return t('جديدًا'); } })}
+                {counted(signupTotal, 'account', { get one() { return t('جديد'); }, get two() { return t('جديدان'); }, get few() { return t('جديدة'); }, get many() { return t('جديدًا'); }, get en() { return 'new'; } })}
               </p>
             ) : null}
           </div>

@@ -46,7 +46,9 @@ export async function saveSettings(input: {
   basis: CommissionBasis | null;
   adminId: string;
 }): Promise<void> {
-  const { error } = await supabase()
+  // .select() so the write reports the rows it touched: an update that matches
+  // no row is not a save, and the screen must not say it is.
+  const { data, error } = await supabase()
     .from('platform_settings')
     .update({
       commission_percent_coach_subscription: input.percentCoachSubscription,
@@ -55,6 +57,10 @@ export async function saveSettings(input: {
       updated_at: new Date().toISOString(),
       updated_by: input.adminId,
     })
-    .eq('id', 'platform');
+    .eq('id', 'platform')
+    .select('id');
   if (error) throw new Error(error.message);
+  if (!data || data.length === 0) {
+    throw new Error('platform_settings has no row with id = platform, so nothing was saved.');
+  }
 }
