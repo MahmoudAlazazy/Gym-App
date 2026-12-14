@@ -4,12 +4,12 @@ import '../../../../core/error/app_exception.dart';
 import '../../domain/entities/chat_attachment.dart';
 import '../../domain/entities/chat_message.dart';
 import '../../domain/repositories/chat_repository.dart';
-import '../datasources/chat_remote_data_source.dart';
+import '../datasources/chat_source.dart';
 
 class ChatRepositoryImpl implements ChatRepository {
   const ChatRepositoryImpl(this._remote);
 
-  final ChatRemoteDataSource _remote;
+  final ChatSource _remote;
 
   @override
   Future<List<ChatMessage>> conversation() async {
