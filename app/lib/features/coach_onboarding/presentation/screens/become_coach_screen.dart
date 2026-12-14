@@ -100,21 +100,26 @@ class BecomeCoachScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 100),
+                  // Built like the first onboarding slide: the plain line, then
+                  // the accented word on its own line with the line box left
+                  // tall enough for its tail, then the paragraph clear of it.
+                  // No letter spacing: it breaks Arabic joins and pushes the
+                  // word into the edge.
                   Text(t.coachHeroLine1,
                       style: AppTypography.heroTitle.copyWith(
-                          fontSize: 36, height: 0.96, letterSpacing: 0.6)),
+                          fontSize: 38, height: 1.05, letterSpacing: 0)),
                   Text(t.coachHeroLine2,
                       style: AppTypography.heroTitle.copyWith(
-                          fontSize: 64,
-                          height: 0.86,
-                          letterSpacing: 0.2,
+                          fontSize: 54,
+                          height: 1.3,
+                          letterSpacing: 0,
                           color: AppColors.red)),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 62),
                   SizedBox(
-                    width: 214,
+                    width: 250,
                     child: Text(t.becomeCoachBody,
                         style: AppTypography.subtitle.copyWith(
-                            fontSize: 13.5, height: 1.5)),
+                            fontSize: 13.5, height: 1.55)),
                   ),
                   const Spacer(flex: 3),
                   _Benefit(
