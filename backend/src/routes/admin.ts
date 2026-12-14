@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { one, q } from '../db';
-import { ApiError, badRequest, list, notFound, pagination } from '../util';
+import { ApiError, audit, badRequest, list, notFound, pagination } from '../util';
 import { Ctx, route } from '../http';
 import { addMonths, commission, recordPayment } from '../domain';
 import { coachDecisionEmail, sendMail } from '../mailer';
@@ -140,6 +140,7 @@ route({
     if (body.role === 'coach') {
       await q(`insert into api.coaches (user_id, approval_status) values ($1,'pending') on conflict (user_id) do nothing`, [params.id]);
     }
+    await audit({ actorId: user!.id, actorEmail: user!.email, action: 'user.update', entity: 'user', entityId: params.id, details: body });
     return { user: row };
   },
 });
@@ -183,6 +184,7 @@ route({
         where user_id = $1`,
       [application.coach_id, user!.id],
     );
+    await audit({ actorId: user!.id, actorEmail: user!.email, action: 'coach.approve', entity: 'coach', entityId: application.coach_id, ip: (user as any).ip });
     const target = await one<any>(`select email, full_name from api.users where id = $1`, [application.coach_id]);
     const mail = coachDecisionEmail({ name: target?.full_name, approved: true });
     const sent = await sendMail({ to: target!.email, ...mail });
@@ -208,6 +210,7 @@ route({
       application.coach_id,
       body.reason ?? null,
     ]);
+    await audit({ actorId: user!.id, actorEmail: user!.email, action: 'coach.reject', entity: 'coach', entityId: application.coach_id, details: { reason: body.reason ?? null } });
     const target = await one<any>(`select email, full_name from api.users where id = $1`, [application.coach_id]);
     await sendMail({ to: target!.email, ...coachDecisionEmail({ name: target?.full_name, approved: false, reason: body.reason }) });
     return { status: 'rejected', coach_id: application.coach_id };
@@ -262,6 +265,7 @@ route({
       [params.id, body.is_listed ?? null, body.commission_percent !== undefined, body.commission_percent ?? null, body.approval_status ?? null, user!.id],
     );
     if (!row) throw notFound('No such coach');
+    await audit({ actorId: user!.id, actorEmail: user!.email, action: 'coach.update', entity: 'coach', entityId: params.id, details: body });
     return { coach: row };
   },
 });
@@ -302,7 +306,24 @@ route({
        on conflict (key) do update set value = excluded.value, updated_by = excluded.updated_by, updated_at = now()`,
       [JSON.stringify(next), user!.id],
     );
+    await audit({ actorId: user!.id, actorEmail: user!.email, action: 'settings.commission.update', entity: 'settings', entityId: 'commission', details: { from: current, to: next } });
     return { commission: next };
+  },
+});
+
+route({
+  method: 'get',
+  path: '/api/admin/audit',
+  tag: 'Super Admin',
+  summary: 'Audit trail of admin actions',
+  auth: 'admin',
+  query: z.object({ limit: z.coerce.number().int().min(1).max(200).default(50) }),
+  handler: async ({ query }: Ctx) => {
+    const items = await q<any>(
+      `select id, actor_id, actor_email, action, entity, entity_id, details, ip, created_at
+         from api.audit_log order by created_at desc limit ${query.limit}`,
+    );
+    return { items };
   },
 });
 
@@ -374,6 +395,7 @@ route({
     await q(`update api.coaches set clients_count = (select count(*) from api.subscriptions where coach_id = $1 and status = 'active') where user_id = $1`, [
       sub.coach_id,
     ]);
+    await audit({ actorId: user!.id, actorEmail: user!.email, action: 'subscription.approve', entity: 'subscription', entityId: sub.id, details: { amount_cents: sub.price_cents, currency: sub.currency } });
     return { status: 'activated', subscription: updated, payment };
   },
 });
@@ -392,6 +414,7 @@ route({
       [params.id, user!.id, body.reason ?? null],
     );
     if (!row) throw notFound('No such subscription');
+    await audit({ actorId: user!.id, actorEmail: user!.email, action: 'subscription.reject', entity: 'subscription', entityId: params.id, details: { reason: body.reason ?? null } });
     return { status: 'rejected', subscription: row };
   },
 });

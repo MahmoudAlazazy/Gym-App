@@ -34,6 +34,27 @@ export interface RouteSpec {
 
 export const routes: RouteSpec[] = [];
 
+/** Every route is versioned: /api/client/... is served at /api/v1/client/... */
+export const API_VERSION = 'v1';
+export function versionedPath(path: string): string {
+  return path.replace(/^\/api\//, `/api/${API_VERSION}/`);
+}
+
+/** Request id, echoed in the meta block and in the X-Request-Id header. */
+export function requestId(req: any): string {
+  return (req && req.requestId) || 'unknown';
+}
+
+export function envelope(result: any, req: any) {
+  return { data: result, meta: { request_id: requestId(req), api_version: API_VERSION } };
+}
+
+/** Validate with unknown fields refused (no mass assignment). */
+function parseStrict<T>(schema: z.ZodTypeAny, value: unknown): T {
+  const strict = (schema as any).strict ? (schema as any).strict() : schema;
+  return strict.parse(value ?? {}) as T;
+}
+
 export function route(spec: RouteSpec): void {
   routes.push(spec);
 }
@@ -77,9 +98,9 @@ export function registerRoutes(app: Express): void {
         throw new ApiError(401, 'unauthorized', 'This endpoint needs a Bearer access token');
       }
       if (user) checkRole(user, spec.auth, spec.path);
-      const body = spec.body ? spec.body.parse(req.body ?? {}) : req.body;
-      const query = spec.query ? spec.query.parse(req.query ?? {}) : req.query;
-      const params = spec.params ? spec.params.parse(req.params ?? {}) : req.params;
+      const body = spec.body ? parseStrict<any>(spec.body, req.body) : req.body;
+      const query = spec.query ? parseStrict<any>(spec.query, req.query) : req.query;
+      const params = spec.params ? parseStrict<any>(spec.params, req.params) : req.params;
       const result = await spec.handler({ req, res, user, body, query, params });
       if (res.headersSent) return;
       if (result && typeof result === 'object' && '__status' in result && '__body' in result) {
@@ -90,12 +111,12 @@ export function registerRoutes(app: Express): void {
         res.status(204).end();
         return;
       }
-      res.status(200).json(result);
+      res.status(200).json(envelope(result, req));
       } catch (err) {
         next(err);
       }
     };
-    (app as any)[spec.method](spec.path, handler);
+    (app as any)[spec.method](versionedPath(spec.path), handler);
   }
 }
 
@@ -165,7 +186,7 @@ function pathParams(path: string): string[] {
 export function buildOpenApi(): any {
   const paths: Record<string, any> = {};
   for (const spec of routes) {
-    const oaPath = spec.path.replace(/:([A-Za-z0-9_]+)/g, '{$1}');
+    const oaPath = versionedPath(spec.path).replace(/:([A-Za-z0-9_]+)/g, '{$1}');
     const item = (paths[oaPath] = paths[oaPath] ?? {});
     const params: any[] = pathParams(oaPath).map((name) => ({
       name,

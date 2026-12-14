@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { one, q } from '../db';
-import { ApiError, badRequest, conflict, forbidden, list, notFound, pagination, today } from '../util';
+import { ApiError, badRequest, conflict, forbidden, idempotent, list, notFound, pagination, requestKey, today } from '../util';
 import { Ctx, route } from '../http';
 import { assertCoachOwnsClient, clientOfCoach, commission, coachPlanOwned, recordPayment, workoutOwned } from '../domain';
 
@@ -87,7 +87,12 @@ route({
     message: z.string().trim().max(2000).optional(),
     receipt_url: z.string().trim().max(500).optional(),
   }),
-  handler: async ({ body, user }: Ctx) => {
+  handler: async ({ body, user, req }: Ctx) =>
+    idempotent({
+      key: requestKey(req.headers as any),
+      route: 'POST /api/coach/application',
+      userId: user!.id,
+      run: async () => {
     const open = await one<any>(
       `select id, status from api.coach_applications where coach_id = $1 and status = 'pending' limit 1`,
       [user!.id],
@@ -103,7 +108,8 @@ route({
       body.specialty,
     ]);
     return { application: row, message: 'Application sent. An admin reviews it and the answer arrives by email.' };
-  },
+      },
+    }),
 });
 
 route({

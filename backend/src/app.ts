@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import { env } from './env';
-import { buildOpenApi, docsHtml, registerRoutes } from './http';
+import { API_VERSION, buildOpenApi, docsHtml, registerRoutes } from './http';
 import { ApiError } from './util';
 import { ping } from './db';
 import { mailMode } from './mailer';
@@ -22,6 +22,26 @@ export function createApp() {
 
   const origins = env.corsOrigins === '*' ? '*' : env.corsOrigins.split(',').map((o) => o.trim());
   app.use(cors({ origin: origins === '*' ? true : origins }));
+  // Request / correlation id for every call, echoed in responses and logs.
+  app.use((req: any, res, next) => {
+    const incoming = String(req.headers['x-request-id'] || '').trim();
+    req.requestId = incoming || require('crypto').randomUUID();
+    res.setHeader('X-Request-Id', req.requestId);
+    const started = Date.now();
+    res.on('finish', () => {
+      console.log(
+        JSON.stringify({
+          level: 'info',
+          request_id: req.requestId,
+          method: req.method,
+          path: req.originalUrl,
+          status: res.statusCode,
+          ms: Date.now() - started,
+        }),
+      );
+    });
+    next();
+  });
   app.use(express.json({ limit: '2mb' }));
   app.use(express.urlencoded({ extended: true }));
 
@@ -30,6 +50,7 @@ export function createApp() {
       name: `${env.appName} API`,
       status: 'ok',
       docs: `${env.publicBaseUrl}/docs`,
+      api_version: API_VERSION,
       openapi: `${env.publicBaseUrl}/openapi.json`,
       surfaces: {
         auth_and_shared: '/api/auth/*, /api/catalogue/*, /api/uploads/*',
@@ -48,7 +69,7 @@ export function createApp() {
     res.json(buildOpenApi());
   });
 
-  app.get('/api/health', async (_req, res) => {
+  const health = async (_req: any, res: any) => {
     res.json({
       status: 'ok',
       db: (await ping()) ? 'up' : 'down',
@@ -56,12 +77,17 @@ export function createApp() {
       google_signin: env.googleClientIds.length ? 'configured' : 'not_configured',
       time: new Date().toISOString(),
     });
-  });
+  };
+  app.get('/api/health', health);
+  app.get(`/api/${API_VERSION}/health`, health);
 
   registerRoutes(app);
 
-  app.use((req, res) => {
-    res.status(404).json({ error: { code: 'not_found', message: `No route ${req.method} ${req.path}` } });
+  app.use((req: any, res) => {
+    res.status(404).json({
+      error: { code: 'not_found', message: `No route ${req.method} ${req.path}` },
+      meta: { request_id: req.requestId ?? null },
+    });
   });
 
   app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
@@ -72,19 +98,26 @@ export function createApp() {
           message: 'Some fields are not valid.',
           details: err.issues.map((i) => ({ field: i.path.join('.'), message: i.message })),
         },
+        meta: { request_id: (_req as any).requestId ?? null },
       });
       return;
     }
     if (err instanceof ApiError) {
-      res.status(err.status).json({ error: { code: err.code, message: err.message, details: err.details } });
+      res.status(err.status).json({
+        error: { code: err.code, message: err.message, details: err.details },
+        meta: { request_id: (_req as any).requestId ?? null },
+      });
       return;
     }
     if (err?.type === 'entity.too.large') {
-      res.status(413).json({ error: { code: 'payload_too_large', message: 'Body too large' } });
+      res.status(413).json({ error: { code: 'payload_too_large', message: 'Body too large' }, meta: { request_id: (_req as any).requestId ?? null } });
       return;
     }
     console.error('[api] unhandled error', err);
-    res.status(500).json({ error: { code: 'internal_error', message: 'Something went wrong on our side.' } });
+    res.status(500).json({
+      error: { code: 'internal_error', message: 'Something went wrong on our side.' },
+      meta: { request_id: (_req as any).requestId ?? null },
+    });
   });
 
   return app;

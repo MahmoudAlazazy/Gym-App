@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { q, one } from '../db';
 import { env } from '../env';
-import { ApiError, addMinutes, badRequest, conflict, randomCode, randomToken, sha256, unauthorized } from '../util';
+import { ApiError, addMinutes, badRequest, conflict, idempotent, randomCode, randomToken, requestKey, sha256, unauthorized } from '../util';
 import { Ctx, route } from '../http';
 import {
   AuthUser,
@@ -98,9 +98,14 @@ route({
   auth: 'public',
   body: registerBody,
   responses: { '409': 'That email already has an account', '429': 'Too many attempts' },
-  handler: async ({ body, req }: Ctx) => {
-    rateLimit(`register:${clientIp(req)}`, 8, 15 * 60_000);
-    rateLimit(`register:${body.email}`, 4, 15 * 60_000);
+  handler: async ({ body, req }: Ctx) =>
+    idempotent({
+      key: requestKey(req.headers as any),
+      route: 'POST /api/auth/register',
+      userId: null,
+      run: async () => {
+    rateLimit(`register:${clientIp(req)}`, 20, 15 * 60_000);
+    rateLimit(`register:${body.email}`, 5, 15 * 60_000);
 
     const existing = await one<{ id: string; email_verified_at: string | null; status: string }>(
       `select id, email_verified_at, status from api.users where lower(email) = $1`,
@@ -150,7 +155,8 @@ route({
       email_transport: sent.transport,
       email_preview_url: sent.preview_url ?? null,
     };
-  },
+      },
+    }),
 });
 
 /* ---------------------------- verify ---------------------------- */
