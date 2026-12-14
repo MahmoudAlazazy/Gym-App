@@ -35,11 +35,12 @@ abstract final class Formatters {
         (m) => '${m[1]},',
       );
 
-  /// 4200 -> "4.2k"
+  /// 4200 -> "4.2 ألف". The count is Arabic like the rest of the screen; a
+  /// Latin "k" was the only Latin left on the coaches page.
   static String compact(int value) {
     if (value >= 1000) {
       final k = value / 1000;
-      return '${k.toStringAsFixed(k >= 10 ? 0 : 1)}k';
+      return '${k.toStringAsFixed(k >= 10 ? 0 : 1)} ألف';
     }
     return '$value';
   }

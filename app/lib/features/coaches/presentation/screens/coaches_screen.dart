@@ -83,13 +83,13 @@ class CoachesScreen extends StatefulWidget {
           ),
         );
     return [
-      card('demo-coach-1', l.demoCoach1Name, l.roleStrength, 4.9, '(4.2k)',
+      card('demo-coach-1', l.demoCoach1Name, l.roleStrength, 4.9, Formatters.compact(4200),
           'assets/images/coach1.jpg'),
-      card('demo-coach-2', l.demoCoach2Name, l.roleFatLoss, 4.8, '(3.1k)',
+      card('demo-coach-2', l.demoCoach2Name, l.roleFatLoss, 4.8, Formatters.compact(3100),
           'assets/images/coach2.jpg',
           subscribed: true),
       card('demo-coach-3', l.demoCoach3Name, l.roleCalisthenics, 4.7,
-          '(1.8k)', 'assets/images/coach3.jpg'),
+          Formatters.compact(1800), 'assets/images/coach3.jpg'),
     ];
   }
 
