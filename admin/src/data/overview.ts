@@ -48,6 +48,7 @@ interface ApiOverview {
   users: { total: number; clients: number; coaches: number; suspended: number };
   subscriptions: { pending: number; active: number };
   receipts: { waiting: number };
+  coaches_clients: number;
   signups: { week: string; total: number }[];
   revenue: { month: string; gross_cents: number; payments: number }[];
 }
@@ -108,7 +109,7 @@ export async function loadOverview(): Promise<OverviewData> {
     coaches: data.users.coaches,
     clients: data.users.clients,
     activeSubscriptions: data.subscriptions.active,
-    clientsCountedByCoaches: 0,
+    clientsCountedByCoaches: Number(data.coaches_clients ?? 0),
     subscriptionsLookBlocked: data.subscriptions.active === 0 && data.users.clients > 0,
     revenueThisMonth,
     revenueUnavailable: revenue.unavailable,

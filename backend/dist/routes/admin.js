@@ -693,10 +693,16 @@ async function lastActivityFor(ids) {
               count(*) filter (where status = 'active')::int as active
          from api.subscriptions`);
         const receipts = await (0, db_1.one)(`select count(*)::int as waiting from api.subscriptions where receipt_url is not null and status = 'pending'`);
+        // Each coach's own active clients, summed: the dashboard says how many
+        // people the coaches are carrying, which is not the same as the account count.
+        const carried = await (0, db_1.one)(`select coalesce(sum(n),0)::int as clients from (
+         select count(*) as n from api.subscriptions where status = 'active' group by coach_id
+       ) t`);
         return {
             users,
             subscriptions,
             receipts,
+            coaches_clients: Number(carried?.clients ?? 0),
             signups: signups.map((row) => ({ week: row.week, total: row.total })),
             revenue: revenue.map((row) => ({ month: row.month, gross_cents: Number(row.gross_cents), payments: row.payments })),
         };
