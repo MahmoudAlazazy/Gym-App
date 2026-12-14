@@ -1,0 +1,1 @@
+function e(e){var t,n,r;return{percentCoachSubscription:(t=e==null?void 0:e.commissionPercentCoachSubscription)==null?null:t,percentClientPayment:(n=e==null?void 0:e.commissionPercentClientPayment)==null?null:n,basis:(r=e==null?void 0:e.commissionBasis)==null?null:r}}export{e as t};

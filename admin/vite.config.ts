@@ -23,7 +23,9 @@ export default defineConfig({
   base: '/Gym-App/',
   plugins: [react(), tailwindcss(), pagesFallback()],
   build: {
-    target: 'es2022',
+    // Older phones in the field must parse this: es2019 with a Safari 13 floor
+    // is the widest target that still ships one bundle.
+    target: ['es2019', 'safari13'],
     rollupOptions: {
       output: {
         // Stable vendors, cached across deploys, so a change to one screen never

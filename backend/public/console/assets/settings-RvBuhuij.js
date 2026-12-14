@@ -1,1 +1,0 @@
-function e(e){return{percentCoachSubscription:e?.commissionPercentCoachSubscription??null,percentClientPayment:e?.commissionPercentClientPayment??null,basis:e?.commissionBasis??null}}export{e as t};
