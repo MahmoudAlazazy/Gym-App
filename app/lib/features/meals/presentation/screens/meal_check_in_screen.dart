@@ -6,6 +6,8 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/demo_badge.dart';
+import '../../domain/entities/coach_meal.dart';
+import '../../domain/entities/meal_check_in_draft.dart';
 import '../../domain/entities/meal_entry.dart';
 
 /// The client's send screen, built to his reference: back arrow, MEAL CHECK-IN,
@@ -24,6 +26,7 @@ class MealCheckInScreen extends StatefulWidget {
     this.photoBytes,
     this.onPickPhoto,
     this.onSend,
+    this.library = const [],
   });
 
   final String? coachName;
@@ -32,7 +35,11 @@ class MealCheckInScreen extends StatefulWidget {
   final String? initialNote;
   final Uint8List? photoBytes;
   final VoidCallback? onPickPhoto;
-  final void Function(MealSlot slot, String note)? onSend;
+
+  /// His coach's meal library. Picking one fills the name and the calories, and
+  /// the client can still adjust both before sending.
+  final List<CoachMeal> library;
+  final void Function(MealCheckInDraft draft)? onSend;
 
   @override
   State<MealCheckInScreen> createState() => _MealCheckInScreenState();
@@ -41,13 +48,24 @@ class MealCheckInScreen extends StatefulWidget {
 class _MealCheckInScreenState extends State<MealCheckInScreen> {
   late MealSlot _slot = widget.initialSlot;
   late final _note = TextEditingController(text: widget.initialNote ?? '');
+  final _calories = TextEditingController();
+  CoachMeal? _picked;
 
   bool get _live => widget.onSend != null;
 
   @override
   void dispose() {
     _note.dispose();
+    _calories.dispose();
     super.dispose();
+  }
+
+  void _pickFromLibrary(CoachMeal meal) {
+    setState(() {
+      _picked = meal;
+      _calories.text = meal.kcal.round().toString();
+      if (_note.text.trim().isEmpty) _note.text = meal.displayName;
+    });
   }
 
   @override
@@ -90,62 +108,150 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
                   ],
                 ),
               ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-              child: _photoCard(t),
-            ),
-            const SizedBox(height: 20),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text(t.mealType,
-                  style: AppTypography.subtitle.copyWith(fontSize: 12.5, color: AppColors.textDim)),
-            ),
-            const SizedBox(height: 8),
-            SizedBox(
-              height: 40,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                children: [
-                  for (final slot in MealSlot.values) ...[
-                    _chip(t, slot),
-                    if (slot != MealSlot.values.last) const SizedBox(width: 10),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-                decoration: BoxDecoration(
-                  color: AppColors.field,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.hairline),
-                ),
+            Expanded(
+              child: SingleChildScrollView(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(t.notes,
-                        style: AppTypography.caption.copyWith(fontSize: 11.5, color: AppColors.textDim)),
-                    TextField(
-                      controller: _note,
-                      style: AppTypography.bodyText.copyWith(fontSize: 14),
-                      cursorColor: AppColors.red,
-                      maxLines: 2,
-                      decoration: InputDecoration(
-                        isDense: true,
-                        border: InputBorder.none,
-                        hintText: t.notesHint,
-                        hintStyle: const TextStyle(color: AppColors.placeholder, fontSize: 13.5),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                child: _photoCard(t),
+              ),
+              const SizedBox(height: 20),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Text(t.mealType,
+                    style: AppTypography.subtitle.copyWith(fontSize: 12.5, color: AppColors.textDim)),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 40,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  children: [
+                    for (final slot in MealSlot.values) ...[
+                      _chip(t, slot),
+                      if (slot != MealSlot.values.last) const SizedBox(width: 10),
+                    ],
+                  ],
+                ),
+              ),
+              if (widget.library.isNotEmpty) ...[
+                const SizedBox(height: 18),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Text(t.fromCoachLibrary,
+                      style: AppTypography.subtitle
+                          .copyWith(fontSize: 12.5, color: AppColors.textDim)),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  height: 38,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    itemCount: widget.library.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    itemBuilder: (context, i) {
+                      final meal = widget.library[i];
+                      final selected = _picked?.id == meal.id;
+                      return GestureDetector(
+                        onTap: () => _pickFromLibrary(meal),
+                        behavior: HitTestBehavior.opaque,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: selected ? AppColors.redDeep : AppColors.field,
+                            borderRadius: BorderRadius.circular(19),
+                            border: Border.all(
+                                color: selected ? AppColors.red : AppColors.hairline),
+                          ),
+                          child: Text('${meal.displayName} · ${meal.kcal.round()}',
+                              style: AppTypography.label.copyWith(fontSize: 12.5)),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+              const SizedBox(height: 18),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
+                  decoration: BoxDecoration(
+                    color: AppColors.field,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.hairline),
+                  ),
+                  child: Row(
+                    children: [
+                      Text(t.caloriesLabel,
+                          style: AppTypography.caption
+                              .copyWith(fontSize: 11.5, color: AppColors.textDim)),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextField(
+                          controller: _calories,
+                          keyboardType: TextInputType.number,
+                          textAlign: TextAlign.end,
+                          style: AppTypography.bodyText.copyWith(fontSize: 15),
+                          cursorColor: AppColors.red,
+                          decoration: InputDecoration(
+                            isDense: true,
+                            border: InputBorder.none,
+                            hintText: t.caloriesHint,
+                            hintStyle: const TextStyle(
+                                color: AppColors.placeholder, fontSize: 13.5),
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 6),
+                      Text(t.kcalUnit,
+                          style: AppTypography.caption
+                              .copyWith(fontSize: 11.5, color: AppColors.textDim)),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                  decoration: BoxDecoration(
+                    color: AppColors.field,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.hairline),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(t.notes,
+                          style: AppTypography.caption.copyWith(fontSize: 11.5, color: AppColors.textDim)),
+                      TextField(
+                        controller: _note,
+                        style: AppTypography.bodyText.copyWith(fontSize: 14),
+                        cursorColor: AppColors.red,
+                        maxLines: 2,
+                        decoration: InputDecoration(
+                          isDense: true,
+                          border: InputBorder.none,
+                          hintText: t.notesHint,
+                          hintStyle: const TextStyle(color: AppColors.placeholder, fontSize: 13.5),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
                   ],
                 ),
               ),
             ),
-            const Spacer(),
             if (!_live)
               const Padding(
                 padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
@@ -157,7 +263,16 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
                 height: 54,
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: widget.onSend == null ? null : () => widget.onSend!(_slot, _note.text),
+                  onPressed: widget.onSend == null
+                      ? null
+                      : () => widget.onSend!(MealCheckInDraft(
+                            slot: _slot,
+                            note: _note.text,
+                            calories: int.tryParse(_calories.text.trim()),
+                            photoBytes: widget.photoBytes,
+                            libraryMealId: _picked?.id,
+                            mealName: _picked?.displayName,
+                          )),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.red,
                     foregroundColor: Colors.white,

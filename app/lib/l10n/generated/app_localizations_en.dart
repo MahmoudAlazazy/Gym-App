@@ -150,6 +150,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coachPrefix => 'Coach:';
 
   @override
+  String get caloriesLabel => 'Calories';
+
+  @override
+  String get caloriesHint => '0';
+
+  @override
+  String get fromCoachLibrary => 'From your coach';
+
+  @override
   String get mealType => 'Meal type';
 
   @override

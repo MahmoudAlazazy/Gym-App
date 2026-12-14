@@ -99,6 +99,52 @@ class MealRemoteDataSource {
     return row['id'] as String;
   }
 
+  /// Saves what the check-in collected: the photo, the slot, the note, the
+  /// calories and the library meal it came from, as one row. The photo is
+  /// uploaded first, so a row never points at bytes that were not stored.
+  Future<String> saveCheckIn({
+    required MealSlot slot,
+    required int calories,
+    String? note,
+    List<int>? photoBytes,
+    String? libraryMealId,
+    DateTime? day,
+  }) async {
+    String? path;
+    if (photoBytes != null && photoBytes.isNotEmpty) {
+      path = '$_userId/${DateTime.now().microsecondsSinceEpoch}.jpg';
+      await _client.storage.from('meals').uploadBinary(
+            path,
+            Uint8List.fromList(photoBytes),
+            fileOptions: const FileOptions(contentType: 'image/jpeg'),
+          );
+    }
+    // The coach is whoever the client is subscribed to right now, so the row
+    // reaches the coach's screen without the client choosing him again.
+    final subscription = await _client
+        .from('subscriptions')
+        .select('coach_id')
+        .eq('client_id', _userId)
+        .eq('status', 'active')
+        .limit(1)
+        .maybeSingle();
+    final row = await _client
+        .from('meal_photos')
+        .insert({
+          'client_id': _userId,
+          'coach_id': subscription?['coach_id'],
+          'eaten_on': _day(day ?? DateTime.now()),
+          'meal_slot': slot.wire,
+          'storage_path': path ?? '',
+          'caption': note,
+          'calories': calories,
+          'library_meal_id': libraryMealId,
+        })
+        .select('id')
+        .single();
+    return row['id'] as String;
+  }
+
   Future<NutritionTarget?> currentTarget({String? clientId}) async {
     final who = clientId ?? _userId;
     final rows = await _client

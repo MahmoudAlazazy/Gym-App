@@ -150,6 +150,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get coachPrefix => 'المدرب:';
 
   @override
+  String get caloriesLabel => 'السعرات';
+
+  @override
+  String get caloriesHint => '0';
+
+  @override
+  String get fromCoachLibrary => 'من مكتبة مدربك';
+
+  @override
   String get mealType => 'نوع الأكلة';
 
   @override

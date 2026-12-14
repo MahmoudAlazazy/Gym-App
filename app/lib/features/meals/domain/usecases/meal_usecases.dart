@@ -33,3 +33,28 @@ class LogMealEntry {
     return _repository.logEntry(entry);
   }
 }
+
+/// Saves the check-in. Everything the screen collected arrives here: the photo
+/// used to be dropped between the screen and the save.
+class SaveMealCheckIn {
+  const SaveMealCheckIn(this._repository);
+
+  final MealRepository _repository;
+
+  Future<String> call({
+    required MealSlot slot,
+    required int calories,
+    String? note,
+    List<int>? photoBytes,
+    String? libraryMealId,
+    DateTime? day,
+  }) =>
+      _repository.saveCheckIn(
+        slot: slot,
+        calories: calories,
+        note: note,
+        photoBytes: photoBytes,
+        libraryMealId: libraryMealId,
+        day: day,
+      );
+}

@@ -34,5 +34,23 @@ class MealRepositoryImpl implements MealRepository {
       );
 
   @override
+  Future<String> saveCheckIn({
+    required MealSlot slot,
+    required int calories,
+    String? note,
+    List<int>? photoBytes,
+    String? libraryMealId,
+    DateTime? day,
+  }) =>
+      _remote.saveCheckIn(
+        slot: slot,
+        calories: calories,
+        note: note,
+        photoBytes: photoBytes,
+        libraryMealId: libraryMealId,
+        day: day,
+      );
+
+  @override
   Future<NutritionTarget?> currentTarget() => _remote.currentTarget();
 }

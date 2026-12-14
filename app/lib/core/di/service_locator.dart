@@ -171,6 +171,11 @@ abstract final class ServiceLocator {
     return repo == null ? null : LoadMealDay(repo);
   }
 
+  static SaveMealCheckIn? get saveMealCheckIn {
+    final repo = _mealRepository;
+    return repo == null ? null : SaveMealCheckIn(repo);
+  }
+
   static LogMealEntry? get logMealEntry {
     final repo = _mealRepository;
     return repo == null ? null : LogMealEntry(repo);

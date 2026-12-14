@@ -19,6 +19,17 @@ abstract interface class MealRepository {
     String? caption,
   });
 
+  /// Saves the meal check-in as one row: photo, slot, note, calories and the
+  /// library meal it came from.
+  Future<String> saveCheckIn({
+    required MealSlot slot,
+    required int calories,
+    String? note,
+    List<int>? photoBytes,
+    String? libraryMealId,
+    DateTime? day,
+  });
+
   /// The coach's approved target, or null when he has not set one.
   Future<NutritionTarget?> currentTarget();
 }

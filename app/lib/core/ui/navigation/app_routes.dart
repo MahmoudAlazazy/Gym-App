@@ -344,24 +344,22 @@ abstract final class AppRoutes {
         // screen shows its demo badge instead of a button that pretends.
         mealCheckIn: (context) {
           final slot = ModalRoute.of(context)?.settings.arguments;
-          final log = ServiceLocator.logMealEntry;
+          final save = ServiceLocator.saveMealCheckIn;
           return MealCheckInScreen(
             initialSlot: slot is MealSlot ? slot : MealSlot.lunch,
-            onSend: log == null
+            // The draft carries the photo and the calories with the slot and
+            // the note, so nothing the screen collected is dropped on the way
+            // to the row.
+            onSend: save == null
                 ? null
-                : (slot, note) {
-                    unawaited(log(MealEntry(
-                      id: '',
-                      eatenOn: DateTime.now(),
-                      slot: slot,
-                      // The note is what the client typed: a free-text meal
-                      // carries its own numbers, so none are invented here.
-                      name: note.trim().isEmpty ? slot.name : note.trim(),
-                      amount: 1,
-                      unit: 'meal',
-                      energyKcal: 0,
-                      note: note.trim().isEmpty ? null : note.trim(),
-                    )).then((_) {
+                : (draft) {
+                    unawaited(save(
+                      slot: draft.slot,
+                      calories: draft.calories ?? 0,
+                      note: draft.note.trim().isEmpty ? null : draft.note.trim(),
+                      photoBytes: draft.photoBytes,
+                      libraryMealId: draft.libraryMealId,
+                    ).then((_) {
                       if (context.mounted) Navigator.of(context).maybePop();
                     }));
                   },

@@ -15,6 +15,9 @@ dependencies:
   shared_preferences: ^2.5.3
   cupertino_icons: ^1.0.8
   supabase_flutter: ^2.5.0
+  # Open Food Facts is a plain HTTPS lookup, so the app needs its own client
+  # rather than reaching through the Supabase SDK.
+  http: ^1.2.2
   # Pinned exactly, not with a caret. The picking API changed shape between
   # major versions (a static pickFiles returning FilePickerResult here; earlier
   # versions returned List<PlatformFile> and had no withData), and a loose

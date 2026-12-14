@@ -28,6 +28,17 @@ class _FakeMealRepository implements MealRepository {
   Future<void> deleteEntry(String id) async {}
 
   @override
+  Future<String> saveCheckIn({
+    required MealSlot slot,
+    required int calories,
+    String? note,
+    List<int>? photoBytes,
+    String? libraryMealId,
+    DateTime? day,
+  }) async =>
+      'check-in';
+
+  @override
   Future<String> attachPhoto({
     required DateTime day,
     required MealSlot slot,

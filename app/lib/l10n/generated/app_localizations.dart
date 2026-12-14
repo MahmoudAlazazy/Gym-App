@@ -377,6 +377,24 @@ abstract class AppLocalizations {
   /// **'Coach:'**
   String get coachPrefix;
 
+  /// No description provided for @caloriesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories'**
+  String get caloriesLabel;
+
+  /// No description provided for @caloriesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'0'**
+  String get caloriesHint;
+
+  /// No description provided for @fromCoachLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'From your coach'**
+  String get fromCoachLibrary;
+
   /// No description provided for @mealType.
   ///
   /// In en, this message translates to:
