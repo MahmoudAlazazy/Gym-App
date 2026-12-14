@@ -90,3 +90,12 @@ The service only sends real email when these are set (Render dashboard, or `PUT 
 | `MAIL_FROM` | `FIT CLUB <mailbox>` | From header |
 
 `GET /api/health` reports `"email_transport": "smtp"` once SMTP is configured, and `"log"` while mail is only written to the log.
+
+## Launch-phase switch: `REQUIRE_EMAIL_VERIFICATION`
+
+`REQUIRE_EMAIL_VERIFICATION=false` is set on the live service while no mail sender is verified. It changes one thing:
+
+- **false (current live setting).** `POST /api/auth/register` creates the account immediately and returns the token pair, so the app goes straight in. The address is stored with `email_verified_at = null`, so it is honestly recorded as unconfirmed, and `POST /api/auth/login` accepts it.
+- **true.** The original flow runs unchanged: a pending registration, an emailed six-digit code and link, and the account is created only when the code is used.
+
+Everything for the second mode is still in place - the code path, the verify and resend endpoints, the app's code screen and its tests - so switching back is one environment variable and one redeploy. Accounts created during this phase carry unconfirmed addresses; turning verification on means those people are asked to confirm before their next sign-in.
