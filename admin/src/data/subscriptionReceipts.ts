@@ -1,6 +1,6 @@
-import { supabase } from '../lib/supabase';
 import type { PendingReceipt, ReceiptFilter, ReviewDecision } from '../domain/subscriptionReceipt';
 import type { SubscriptionStatus } from '../lib/database.types';
+import { api } from '../lib/api';
 
 export const RECEIPTS_PAGE_SIZE = 20;
 
@@ -11,106 +11,67 @@ export interface ReceiptQueue {
   totalAll: number;
 }
 
-const COLUMNS =
-  'id, client_id, coach_id, plan_id, status, receipt_path, receipt_uploaded_at, reviewed_at, reviewed_by, review_note, created_at' as const;
+interface ApiReceipt {
+  id: string;
+  client_id: string;
+  status: SubscriptionStatus;
+  receipt_url: string | null;
+  reviewed_at: string | null;
+  review_note: string | null;
+  created_at: string;
+  client_name: string | null;
+  coach_name: string | null;
+  plan_name: string | null;
+  price_cents: string | number | null;
+  currency: string | null;
+  interval_months: number | null;
+  reviewed_by_name: string | null;
+}
 
 /**
- * Subscriptions that had a receipt to judge, newest first.
+ * The receipt queue, from the API.
  *
- * Pending rows are the queue. `active` and `rejected` are the history: the
- * decision, who made it and the note stay readable after the row leaves the
- * queue. A subscription paid by card never had a receipt, so it is excluded in
- * every filter by the receipt_path condition rather than by status.
+ * A receipt on the API is an upload URL, not a path in a private bucket, so the
+ * picture the admin judges is the URL the row carries.
  */
 export async function listReceipts(params: { status: ReceiptFilter; page: number }): Promise<ReceiptQueue> {
-  const from = params.page * RECEIPTS_PAGE_SIZE;
-  let query = supabase()
-    .from('subscriptions')
-    .select(COLUMNS, { count: 'exact' })
-    .not('receipt_path', 'is', null)
-    .order('reviewed_at', { ascending: false, nullsFirst: false })
-    .order('receipt_uploaded_at', { ascending: false, nullsFirst: false })
-    .order('created_at', { ascending: false })
-    .range(from, from + RECEIPTS_PAGE_SIZE - 1);
-  if (params.status) query = query.eq('status', params.status);
-
-  const [pageResult, allResult] = await Promise.all([
-    query,
-    supabase().from('subscriptions').select('*', { count: 'exact', head: true }).not('receipt_path', 'is', null),
+  const query = new URLSearchParams({ page: String(params.page + 1), limit: String(RECEIPTS_PAGE_SIZE) });
+  if (params.status) query.set('status', params.status);
+  const [page_, pending] = await Promise.all([
+    api.get<{ items: ApiReceipt[]; total: number }>(`/api/v1/admin/receipts?${query.toString()}`),
+    api.get<{ items: ApiReceipt[]; total: number }>('/api/v1/admin/receipts?status=pending&limit=100'),
   ]);
-  if (pageResult.error) throw new Error(pageResult.error.message);
-  if (allResult.error) throw new Error(allResult.error.message);
-
-  const rows = pageResult.data ?? [];
-  const clientIds = [...new Set(rows.map((row) => row.client_id))];
-  const coachIds = [...new Set(rows.map((row) => row.coach_id))];
-  const planIds = [...new Set(rows.map((row) => row.plan_id))];
-  const reviewerIds = [...new Set(rows.map((row) => row.reviewed_by).filter((id): id is string => Boolean(id)))];
-
-  const [clients, coaches, plans, reviewers] = await Promise.all([
-    clientIds.length > 0
-      ? supabase().from('profiles').select('id, full_name').in('id', clientIds)
-      : Promise.resolve({ data: [], error: null }),
-    coachIds.length > 0
-      ? supabase().from('coaches').select('id, display_name').in('id', coachIds)
-      : Promise.resolve({ data: [], error: null }),
-    planIds.length > 0
-      ? supabase().from('plans').select('id, name, price_cents, currency, interval_months').in('id', planIds)
-      : Promise.resolve({ data: [], error: null }),
-    reviewerIds.length > 0
-      ? supabase().from('profiles').select('id, full_name').in('id', reviewerIds)
-      : Promise.resolve({ data: [], error: null }),
-  ]);
-
-  const clientName = new Map((clients.data ?? []).map((row) => [row.id, row.full_name]));
-  // A blocked or missing profile row is not the same as a profile with no name,
-  // and the screen says which one it is instead of inventing a label.
-  const profilesUnreadable = Boolean(clients.error);
-  const coachName = new Map((coaches.data ?? []).map((row) => [row.id, row.display_name]));
-  const plan = new Map((plans.data ?? []).map((row) => [row.id, row]));
-  const reviewerName = new Map((reviewers.data ?? []).map((row) => [row.id, row.full_name]));
 
   return {
-    total: pageResult.count ?? rows.length,
-    totalAll: allResult.count ?? rows.length,
-    rows: rows.map((row) => {
-      const tier = plan.get(row.plan_id);
-      const name = clientName.get(row.client_id);
-      return {
-        id: row.id,
-        clientId: row.client_id,
-        clientName: name ?? null,
-        clientNameState:
-          profilesUnreadable || !clientName.has(row.client_id)
-            ? 'unreadable'
-            : name === null || name === undefined || name.trim() === ''
-              ? 'no-name'
-              : 'ok',
-        coachName: coachName.get(row.coach_id) ?? null,
-        planName: tier?.name ?? null,
-        priceCents: tier?.price_cents ?? null,
-        currency: tier?.currency ?? null,
-        intervalMonths: tier?.interval_months ?? null,
-        receiptPath: row.receipt_path ?? '',
-        uploadedAt: row.receipt_uploaded_at,
-        createdAt: row.created_at,
-        status: row.status as SubscriptionStatus,
-        reviewedAt: row.reviewed_at,
-        reviewerName: row.reviewed_by ? reviewerName.get(row.reviewed_by) ?? null : null,
-        reviewNote: row.review_note,
-      };
-    }),
+    total: page_.total,
+    totalAll: pending.total,
+    rows: page_.items.map((row) => ({
+      id: row.id,
+      clientId: row.client_id,
+      clientName: row.client_name,
+      clientNameState: row.client_name?.trim() ? 'ok' : 'no-name',
+      coachName: row.coach_name,
+      planName: row.plan_name,
+      priceCents: row.price_cents === null ? null : Number(row.price_cents),
+      currency: row.currency,
+      intervalMonths: row.interval_months,
+      receiptPath: row.receipt_url ?? '',
+      uploadedAt: row.created_at,
+      createdAt: row.created_at,
+      status: row.status,
+      reviewedAt: row.reviewed_at,
+      reviewerName: row.reviewed_by_name,
+      reviewNote: row.review_note,
+    })),
   };
 }
 
 /**
  * Approve or refuse one receipt.
  *
- * `review_subscription` is the only place a pending subscription becomes
- * active, and it checks the caller's role itself: the console's button is not
- * the security boundary. `p_reviewer` has to be the signed-in user, which is
- * why the caller passes his own id. It returns the whole subscription row, so
- * the decision is what this returns, not the payload.
+ * The API decides: approving activates the subscription and books the payment in
+ * one place, and a refusal keeps the note. What comes back is the decision the
+ * API recorded, not the one this file asked for.
  */
 export async function reviewReceipt(params: {
   subscriptionId: string;
@@ -118,13 +79,10 @@ export async function reviewReceipt(params: {
   decision: ReviewDecision;
   note: string | null;
 }): Promise<ReviewDecision> {
-  const { data, error } = await supabase().rpc('review_subscription', {
-    p_subscription: params.subscriptionId,
-    p_reviewer: params.reviewerId,
-    p_decision: params.decision,
-    p_note: params.note,
-  });
-  if (error) throw new Error(error.message);
-  const row = data as { status?: string } | null;
-  return row?.status === 'rejected' ? 'rejected' : params.decision;
+  const path = `/api/v1/admin/subscriptions/${params.subscriptionId}/${params.decision === 'active' ? 'approve' : 'reject'}`;
+  const result =
+    params.decision === 'active'
+      ? await api.post<{ status?: string }>(path)
+      : await api.post<{ status?: string }>(path, { reason: params.note ?? undefined });
+  return result.status === 'rejected' ? 'rejected' : params.decision;
 }

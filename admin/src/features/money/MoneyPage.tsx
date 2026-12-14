@@ -75,7 +75,7 @@ export default function MoneyPage() {
       {revenue.data?.unavailable ? (
         <Notice tone={revenue.data.unavailable === 'blocked' ? 'error' : 'warn'} title={t('الإيراد غير مقروء')}>
           {revenue.data.unavailable === 'view-missing'
-            ? 'The platform_revenue_monthly view is not on the project, and PostgREST here refuses aggregate functions, so the console cannot sum payments itself. Run supabase/19-admin-console.sql.'
+            ? 'GET /api/admin/revenue did not answer, so the console cannot show a month it did not read.'
             : t('صلاحية قراءة المدفوعات للأدمن ناقصة، فالقراءة بترجع فاضية للحساب ده.')}
         </Notice>
       ) : null}
@@ -221,7 +221,7 @@ export default function MoneyPage() {
         {earnings.data?.unavailable ? (
           <div className="mt-3">
             <Notice tone="warn" title={t('عرض الإيرادات ناقص')}>
-              {' '}{t('شغّل')}{' '}<code className="rounded bg-white/5 px-1.5 py-0.5">supabase/19-admin-console.sql</code> {' '}{t('لإضافة coach_earnings. وحتى ذلك الحين لا يمكن بناء هذا الجدول، فيُترك خارج الشاشة بدلًا من عرضه فارغًا.')}{' '}</Notice>
+              {' '}{t('شغّل')}{' '}<code className="rounded bg-white/5 px-1.5 py-0.5">/api/admin/coach-earnings</code> {' '}{t('حتى ذلك الحين يُترك هذا الجدول خارج الشاشة بدلًا من عرضه فارغًا.')}{' '}</Notice>
           </div>
         ) : earnings.isPending ? (
           <Skeleton className="mt-3 h-32 w-full rounded-[20px]" />

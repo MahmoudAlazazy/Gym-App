@@ -1435,6 +1435,14 @@ route({
       `select count(*)::text as count from api.form_checks where coach_id = $1 and status = 'pending'`,
       [user!.id],
     );
+    const plans = await one<{ count: string }>(`select count(*)::text as count from api.plans where coach_id = $1`, [user!.id]);
+    const paid = await one<any>(
+      `select coalesce(sum(amount_cents),0)::bigint as gross_cents, count(*)::int as payments,
+              coalesce(min(currency),'EGP') as currency
+         from api.payments
+        where coach_id = $1 and status = 'paid' and created_at >= date_trunc('month', now())`,
+      [user!.id],
+    );
     return {
       clients,
       pending_subscriptions: Number(pending?.pending ?? 0),
@@ -1443,7 +1451,31 @@ route({
       meals_in_library: Number(meals?.count ?? 0),
       unread_messages: Number(unread?.count ?? 0),
       form_checks_waiting: Number(formChecks?.count ?? 0),
+      plans: Number(plans?.count ?? 0),
+      paid_this_month: {
+        gross_cents: Number(paid?.gross_cents ?? 0),
+        payments: Number(paid?.payments ?? 0),
+        currency: paid?.currency ?? 'EGP',
+      },
     };
+  },
+});
+
+route({
+  method: 'get',
+  path: '/api/coach/payments',
+  tag: 'Coach',
+  summary: 'Payments on my subscriptions',
+  auth: 'coach-approved',
+  handler: async ({ user }: Ctx) => {
+    const items = await q<any>(
+      `select p.id, p.amount_cents, p.currency, p.status, p.created_at,
+              p.client_id, u.full_name as client_name
+         from api.payments p left join api.users u on u.id = p.client_id
+        where p.coach_id = $1 order by p.created_at desc limit 200`,
+      [user!.id],
+    );
+    return { items };
   },
 });
 

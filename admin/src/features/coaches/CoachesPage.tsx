@@ -63,7 +63,7 @@ export default function CoachesPage() {
       {coaches.data?.earningsUnavailable ? (
         <Notice tone="warn" title={t('الإيرادات غير مقروءة')}>
           {' '}{t('عرض coach_earnings غير موجود، فعمود الإيرادات فارغ لا صفر. شغّل')}{' '}
-          <code className="rounded bg-white/5 px-1.5 py-0.5">supabase/19-admin-console.sql</code>.
+          <code className="rounded bg-white/5 px-1.5 py-0.5">/api/admin/coaches</code>.
         </Notice>
       ) : null}
 

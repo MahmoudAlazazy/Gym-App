@@ -1,6 +1,6 @@
 import type { CoachApplication } from '../domain/application';
 import type { ApplicationStatus } from '../lib/database.types';
-import { supabase } from '../lib/supabase';
+import { api } from '../lib/api';
 
 export const APPLICATIONS_PAGE_SIZE = 10;
 
@@ -11,43 +11,45 @@ export interface ApplicationPage {
   totalAll: number;
 }
 
+interface ApiApplication {
+  id: string;
+  coach_id: string;
+  status: ApplicationStatus;
+  created_at: string;
+  reviewed_at: string | null;
+  review_note: string | null;
+  full_name: string | null;
+  email: string | null;
+  phone: string | null;
+  country: string | null;
+  date_of_birth: string | null;
+  specialities: string[] | null;
+  years_experience: number | null;
+  certifications: string | null;
+  bio: string | null;
+  verification_url: string | null;
+}
+
+/**
+ * The application queue, from the API.
+ *
+ * The API filters by status and returns the newest decisions with the person's
+ * own details, so the screen does not join anything.
+ */
 export async function listApplications(params: {
   status: ApplicationStatus | null;
   page: number;
 }): Promise<ApplicationPage> {
-  const from = params.page * APPLICATIONS_PAGE_SIZE;
-  let query = supabase()
-    .from('coach_applications')
-    .select(
-      'id, user_id, full_name, email, phone, country, date_of_birth, specialities, years_experience, certifications, bio, verification_path, status, submitted_at, reviewed_at, reviewed_by, review_note, created_at' as const,
-      { count: 'exact' },
-    )
-    .order('submitted_at', { ascending: false, nullsFirst: false })
-    .range(from, from + APPLICATIONS_PAGE_SIZE - 1);
-  if (params.status) query = query.eq('status', params.status);
-
-  const [pageResult, allResult] = await Promise.all([
-    query,
-    supabase().from('coach_applications').select('*', { count: 'exact', head: true }),
+  const status = params.status ?? 'pending';
+  const [page_, all] = await Promise.all([
+    api.get<{ items: ApiApplication[] }>(`/api/v1/admin/coach-applications?status=${status}`),
+    api.get<{ items: ApiApplication[] }>('/api/v1/admin/coach-applications?status=pending'),
   ]);
-  if (pageResult.error) throw new Error(pageResult.error.message);
-  if (allResult.error) throw new Error(allResult.error.message);
 
-  // Who decided each row. A missing profile is a readable state of its own, not a
-  // blank name: the reviewer column is set to null when that account is gone.
-  const reviewerIds = [
-    ...new Set((pageResult.data ?? []).map((row) => row.reviewed_by).filter((id): id is string => Boolean(id))),
-  ];
-  const reviewers =
-    reviewerIds.length > 0
-      ? await supabase().from('profiles').select('id, full_name').in('id', reviewerIds)
-      : { data: [], error: null };
-  const reviewerName = new Map((reviewers.data ?? []).map((row) => [row.id, row.full_name]));
-
-  return {
-    rows: (pageResult.data ?? []).map((row) => ({
+  const rows = page_.items
+    .map((row) => ({
       id: row.id,
-      userId: row.user_id,
+      userId: row.coach_id,
       fullName: row.full_name,
       email: row.email,
       phone: row.phone,
@@ -57,36 +59,38 @@ export async function listApplications(params: {
       yearsExperience: row.years_experience,
       certifications: row.certifications,
       bio: row.bio,
-      verificationPath: row.verification_path,
+      verificationPath: row.verification_url,
       status: row.status,
-      submittedAt: row.submitted_at,
+      submittedAt: row.created_at,
       reviewedAt: row.reviewed_at,
-      reviewedByName: row.reviewed_by ? reviewerName.get(row.reviewed_by) ?? null : null,
+      reviewedByName: null,
       reviewNote: row.review_note,
       createdAt: row.created_at,
-    })),
-    total: pageResult.count ?? 0,
-    totalAll: allResult.count ?? 0,
+    }))
+    .sort((a, b) => (a.submittedAt < b.submittedAt ? -1 : 1));
+
+  const from = params.page * APPLICATIONS_PAGE_SIZE;
+  return {
+    rows: rows.slice(from, from + APPLICATIONS_PAGE_SIZE),
+    total: rows.length,
+    totalAll: all.items.length,
   };
 }
 
 /**
  * Approve or reject one application.
  *
- * The function itself checks is_admin() and then does what the app's own review
- * flow does: flips the application, promotes the profile to coach and writes the
- * directory row. A client calling it gets a permission error from Postgres.
+ * The API does the promotion and the mail; the console only asks. A refusal is
+ * the API's own message, kept as it came.
  */
 export async function reviewApplication(params: {
   applicationId: string;
   approve: boolean;
   note: string | null;
 }): Promise<string> {
-  const { data, error } = await supabase().rpc('approve_coach_application', {
-    p_application: params.applicationId,
-    p_approve: params.approve,
-    p_note: params.note,
-  });
-  if (error) throw new Error(error.message);
-  return data;
+  const path = `/api/v1/admin/coach-applications/${params.applicationId}/${params.approve ? 'approve' : 'reject'}`;
+  const result = params.approve
+    ? await api.post<{ status: string; email_sent?: boolean }>(path)
+    : await api.post<{ status: string }>(path, { reason: params.note ?? undefined });
+  return result.status;
 }

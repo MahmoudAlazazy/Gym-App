@@ -1,6 +1,6 @@
 import type { CommissionBasis } from '../lib/database.types';
 import type { PlatformSettings } from '../domain/settings';
-import { supabase } from '../lib/supabase';
+import { api } from '../lib/api';
 
 export type SettingsRead =
   | { status: 'ok'; settings: PlatformSettings }
@@ -8,36 +8,34 @@ export type SettingsRead =
   | { status: 'no-row' }
   | { status: 'denied'; message: string };
 
-function isMissingTable(code: string | undefined): boolean {
-  return code === 'PGRST205' || code === '42P01';
+interface ApiSettings {
+  settings: { key: string; value: unknown; updated_at: string }[];
+  commission: { coach_subscription_percent: number; client_payment_percent: number };
 }
 
-/** The one settings row. A missing table or an invisible row is reported, not defaulted. */
+/**
+ * The platform's rates, from the API.
+ *
+ * The API keeps one commission object, so there is no separate "basis" choice to
+ * read: the screen shows the two percentages and says the basis is fixed.
+ */
 export async function readSettings(): Promise<SettingsRead> {
-  const { data, error } = await supabase()
-    .from('platform_settings')
-    .select(
-      'id, commission_percent_coach_subscription, commission_percent_client_payment, commission_basis, updated_at, updated_by' as const,
-    )
-    .eq('id', 'platform')
-    .maybeSingle();
-
-  if (error) {
-    if (isMissingTable(error.code)) return { status: 'missing-table' };
-    return { status: 'denied', message: error.message };
+  try {
+    const data = await api.get<ApiSettings>('/api/v1/admin/settings');
+    const row = data.settings.find((entry) => entry.key === 'commission');
+    return {
+      status: 'ok',
+      settings: {
+        commissionPercentCoachSubscription: data.commission.coach_subscription_percent,
+        commissionPercentClientPayment: data.commission.client_payment_percent,
+        commissionBasis: 'per_payment' as CommissionBasis,
+        updatedAt: row?.updated_at ?? new Date().toISOString(),
+        updatedBy: null,
+      },
+    };
+  } catch (error) {
+    return { status: 'denied', message: (error as Error).message };
   }
-  if (!data) return { status: 'no-row' };
-
-  return {
-    status: 'ok',
-    settings: {
-      commissionPercentCoachSubscription: data.commission_percent_coach_subscription,
-      commissionPercentClientPayment: data.commission_percent_client_payment,
-      commissionBasis: data.commission_basis,
-      updatedAt: data.updated_at,
-      updatedBy: data.updated_by,
-    },
-  };
 }
 
 export async function saveSettings(input: {
@@ -46,21 +44,9 @@ export async function saveSettings(input: {
   basis: CommissionBasis | null;
   adminId: string;
 }): Promise<void> {
-  // .select() so the write reports the rows it touched: an update that matches
-  // no row is not a save, and the screen must not say it is.
-  const { data, error } = await supabase()
-    .from('platform_settings')
-    .update({
-      commission_percent_coach_subscription: input.percentCoachSubscription,
-      commission_percent_client_payment: input.percentClientPayment,
-      commission_basis: input.basis,
-      updated_at: new Date().toISOString(),
-      updated_by: input.adminId,
-    })
-    .eq('id', 'platform')
-    .select('id');
-  if (error) throw new Error(error.message);
-  if (!data || data.length === 0) {
-    throw new Error('platform_settings has no row with id = platform, so nothing was saved.');
-  }
+  const body: { coach_subscription_percent?: number; client_payment_percent?: number } = {};
+  if (input.percentCoachSubscription !== null) body.coach_subscription_percent = input.percentCoachSubscription;
+  if (input.percentClientPayment !== null) body.client_payment_percent = input.percentClientPayment;
+  if (Object.keys(body).length === 0) throw new Error('Nothing to save: both rates are empty.');
+  await api.put('/api/v1/admin/settings/commission', body);
 }

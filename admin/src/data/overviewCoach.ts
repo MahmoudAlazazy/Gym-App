@@ -1,4 +1,4 @@
-import { supabase } from '../lib/supabase';
+import { api } from '../lib/api';
 
 export interface CoachOverview {
   clients: number;
@@ -9,51 +9,26 @@ export interface CoachOverview {
   plans: number;
 }
 
+interface ApiCoachHome {
+  clients: { active: number; pending?: number };
+  plans: number;
+  paid_this_month: { gross_cents: number; payments: number; currency: string };
+}
+
 /**
- * A coach's own numbers.
+ * A coach's own numbers, from the API.
  *
- * Every read here is a table the policies already scope to him: his
- * subscriptions, and the payments that hang off them. Nothing is filtered in
- * this file, because a filter here would be the only thing standing between a
- * coach and another coach's money, and a filter is not a boundary.
+ * The API scopes the answer to the token it was given, so nothing here filters
+ * by coach: a coach id from somewhere else cannot widen what comes back.
  */
-export async function coachOverview(coachId: string): Promise<CoachOverview> {
-  const { data: subs, error } = await supabase()
-    .from('subscriptions')
-    .select('id, client_id, status, created_at')
-    .eq('coach_id', coachId);
-  if (error) throw new Error(error.message);
-
-  const rows = subs ?? [];
-  const clients = new Set(rows.map((row) => row.client_id)).size;
-  const activeSubscriptions = rows.filter((row) => row.status === 'active').length;
-
-  const subscriptionIds = rows.map((row) => row.id);
-  const monthStart = new Date();
-  monthStart.setDate(1);
-  monthStart.setHours(0, 0, 0, 0);
-
-  const [paid, plans] = await Promise.all([
-    subscriptionIds.length > 0
-      ? supabase()
-          .from('payments')
-          .select('amount_cents, currency, status, created_at')
-          .in('subscription_id', subscriptionIds)
-          .eq('status', 'paid')
-          .gte('created_at', monthStart.toISOString())
-      : Promise.resolve({ data: [], error: null }),
-    supabase().from('plans').select('id').eq('coach_id', coachId),
-  ]);
-  if (paid.error) throw new Error(paid.error.message);
-  if (plans.error) throw new Error(plans.error.message);
-
-  const paidRows = paid.data ?? [];
+export async function coachOverview(_coachId: string): Promise<CoachOverview> {
+  const home = await api.get<ApiCoachHome>('/api/v1/coach/home');
   return {
-    clients,
-    activeSubscriptions,
-    paidThisMonthCents: paidRows.reduce((total, row) => total + Number(row.amount_cents), 0),
-    paidThisMonthCount: paidRows.length,
-    currency: paidRows[0]?.currency ?? null,
-    plans: (plans.data ?? []).length,
+    clients: Number(home.clients?.active ?? 0),
+    activeSubscriptions: Number(home.clients?.active ?? 0),
+    paidThisMonthCents: Number(home.paid_this_month?.gross_cents ?? 0),
+    paidThisMonthCount: Number(home.paid_this_month?.payments ?? 0),
+    currency: home.paid_this_month?.currency ?? null,
+    plans: Number(home.plans ?? 0),
   };
 }

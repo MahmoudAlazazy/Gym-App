@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { supabase } from '../../lib/supabase';
+import { api } from '../../lib/api';
 import { useIdentity } from '../../app/identity';
 import { formatCents, formatMonth } from '../../domain/money';
 import { formatTimestamp } from '../../lib/format';
@@ -11,14 +11,6 @@ import { ScreenHeader } from '../../ui/ScreenHeader';
 import { StatCard, StatCardSkeleton } from '../../ui/StatCard';
 import { Skeleton } from '../../ui/Skeleton';
 import { t, tt } from '../../lib/copy';
-
-interface PaymentLine {
-  id: string;
-  amountCents: number;
-  currency: string | null;
-  status: string;
-  createdAt: string;
-}
 
 /**
  * A coach's money, read from the payments attached to his own subscriptions.
@@ -32,23 +24,11 @@ export default function CoachMoney() {
   const money = useQuery({
     queryKey: ['coach-money', identity.userId],
     queryFn: async () => {
-      const { data: subs, error } = await supabase()
-        .from('subscriptions')
-        .select('id')
-        .eq('coach_id', identity.userId);
-      if (error) throw new Error(error.message);
-      const ids = (subs ?? []).map((row) => row.id);
-      if (ids.length === 0) return { payments: [] as PaymentLine[] };
-
-      const { data, error: paidError } = await supabase()
-        .from('payments')
-        .select('id, amount_cents, currency, status, created_at')
-        .in('subscription_id', ids)
-        .order('created_at', { ascending: false })
-        .limit(200);
-      if (paidError) throw new Error(paidError.message);
+      const data = await api.get<{
+        items: { id: string; amount_cents: string | number; currency: string | null; status: string; created_at: string }[];
+      }>('/api/v1/coach/payments');
       return {
-        payments: (data ?? []).map((row) => ({
+        payments: data.items.map((row) => ({
           id: row.id,
           amountCents: Number(row.amount_cents),
           currency: row.currency,
