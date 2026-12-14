@@ -221,7 +221,10 @@ abstract final class AppRoutes {
         signIn: (context) => SignInScreen(
               controller: _authController(),
               onSignedIn: () => unawaited(Navigator.of(context).pushReplacementNamed(home)),
-              onRegister: () => unawaited(Navigator.of(context).pushReplacementNamed(register)),
+              // A new person picks client or coach first, then lands on the
+              // register form with that choice; the fork is not lost.
+              onRegister: () => unawaited(
+                  Navigator.of(context).pushReplacementNamed(chooseAccountType)),
             ),
         register: (context) {
           // The fork he picked on the previous screen arrives as an argument.

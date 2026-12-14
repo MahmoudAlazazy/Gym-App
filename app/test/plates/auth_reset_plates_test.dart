@@ -10,6 +10,9 @@ import 'package:gym_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:gym_app/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:gym_app/features/auth/presentation/auth_controller.dart';
 import 'package:gym_app/features/auth/presentation/screens/reset_password_screen.dart';
+import 'package:gym_app/features/auth/presentation/screens/register_screen.dart';
+import 'package:gym_app/features/auth/presentation/screens/sign_in_screen.dart';
+import 'package:gym_app/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 /// Plates for the forgot and reset password screens, shot the way the coach app
@@ -230,5 +233,26 @@ void main() {
     await pumpScreen(tester, ResetPasswordScreen(controller: _controller()),
         locale: const Locale('ar'));
     await shoot(tester, 'reset-06-forgot-arabic');
+  });
+
+  testWidgets('plate 07 - sign in with the forgot link, English', (tester) async {
+    await pumpScreen(tester, SignInScreen(controller: _controller()));
+    await shoot(tester, 'reset-07-sign-in-en');
+  });
+
+  testWidgets('plate 08 - sign in with the forgot link, Arabic', (tester) async {
+    await pumpScreen(tester, SignInScreen(controller: _controller()),
+        locale: const Locale('ar'));
+    await shoot(tester, 'reset-08-sign-in-ar');
+  });
+
+  testWidgets('plate 09 - onboarding, the screen before sign-in', (tester) async {
+    await pumpScreen(tester, const OnboardingScreen());
+    await shoot(tester, 'reset-09-onboarding');
+  });
+
+  testWidgets('plate 10 - register, reached from sign-in', (tester) async {
+    await pumpScreen(tester, RegisterScreen(controller: _controller()));
+    await shoot(tester, 'reset-10-register');
   });
 }

@@ -1,5 +1,5 @@
-// ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -54,8 +54,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notCoachTitle => 'الحساب ده مش حساب كوتش';
 
   @override
-  String get notCoachBody =>
-      'تطبيق الكوتش بيفتح لحساب كوتش بس. ادخل بالحساب اللي بتدرّب بيه.';
+  String get notCoachBody => 'تطبيق الكوتش بيفتح لحساب كوتش بس. ادخل بالحساب اللي بتدرّب بيه.';
 
   @override
   String get backToSignIn => 'رجوع للدخول';
@@ -64,8 +63,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get demoBadge => 'تجريبي';
 
   @override
-  String get demoNote =>
-      'مفيش باك إند متوصل: البيانات دي تجريبية ومفيش حاجة بتتحفظ.';
+  String get demoNote => 'مفيش باك إند متوصل: البيانات دي تجريبية ومفيش حاجة بتتحفظ.';
 
   @override
   String get loadErrorTitle => 'مقدرتش أحمّل';
@@ -154,8 +152,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get clientsSearch => 'دوّر على عميل';
 
   @override
-  String get clientsEmpty =>
-      'مفيش عميل عنده اشتراك شغّال. القائمة بتتملي لما حد يشترك معاك.';
+  String get clientsEmpty => 'مفيش عميل عنده اشتراك شغّال. القائمة بتتملي لما حد يشترك معاك.';
 
   @override
   String get noSearchResults => 'مفيش نتايج بالكلمة دي.';
@@ -546,8 +543,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get photoFailed => 'رفع الصورة فشل.';
 
   @override
-  String get dataCredits =>
-      'بيانات الأكل: USDA FoodData Central (CC0) و Open Food Facts (ODbL).';
+  String get dataCredits => 'بيانات الأكل: USDA FoodData Central (CC0) و Open Food Facts (ODbL).';
 
   @override
   String kcalValue(String value) {
@@ -581,8 +577,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chatEmptyThread => 'لسه مفيش رسائل. ابدأ إنت.';
 
   @override
-  String get conversationsEmpty =>
-      'لسه مفيش محادثات. المحادثة بتفتح لما عميل يشترك معاك.';
+  String get conversationsEmpty => 'لسه مفيش محادثات. المحادثة بتفتح لما عميل يشترك معاك.';
 
   @override
   String chatNotLive(String time) {
@@ -902,8 +897,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get coachOnboardingOneB => 'في مكان واحد';
 
   @override
-  String get coachOnboardingOneBody =>
-      'برامج وجلسات وإجابات،\nلكل اللي بتدرّبهم';
+  String get coachOnboardingOneBody => 'برامج وجلسات وإجابات،\nلكل اللي بتدرّبهم';
 
   @override
   String get coachOnboardingTwoA => 'اكتب';
@@ -936,15 +930,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pendingApproval => 'حسابك في انتظار موافقة الأدمن';
 
   @override
-  String get pendingApprovalBody =>
-      'تطبيق الكوتش بيفتح بعد ما الأدمن يوافق على حسابك. جرّب تاني بعد كده، أو ادخل تاني بعدين.';
+  String get pendingApprovalBody => 'تطبيق الكوتش بيفتح بعد ما الأدمن يوافق على حسابك. جرّب تاني بعد كده، أو ادخل تاني بعدين.';
 
   @override
   String get applicationRejectedTitle => 'طلبك ما اتوافقش عليه.';
 
   @override
-  String get applicationRejectedBody =>
-      'ادخل بحساب تاني، أو كلّم الأدمن تسأله إيه اللي محتاج يتصلح.';
+  String get applicationRejectedBody => 'ادخل بحساب تاني، أو كلّم الأدمن تسأله إيه اللي محتاج يتصلح.';
 
   @override
   String get checkAgain => 'اتأكد تاني';
@@ -983,8 +975,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get alreadyHaveAccount => 'عندك حساب بالفعل؟';
 
   @override
-  String get becomeCoachBody =>
-      'اجذب عملاءك بالطريقة اللي تناسبك. اعمل الخطط، حدد سعرك، وسيب الباقي على التطبيق.';
+  String get becomeCoachBody => 'اجذب عملاءك بالطريقة اللي تناسبك. اعمل الخطط، حدد سعرك، وسيب الباقي على التطبيق.';
 
   @override
   String get bio => 'عنك';
@@ -1104,8 +1095,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tellUsWhatYouCoach => 'بتدرّب إيه؟';
 
   @override
-  String get underReview =>
-      'طلبك تحت المراجعة. هتقدر تدخل بعد ما الأدمن يوافق عليه.';
+  String get underReview => 'طلبك تحت المراجعة. هتقدر تدخل بعد ما الأدمن يوافق عليه.';
 
   @override
   String get uploadDocument => 'ارفع صورة الإيصال';
@@ -1114,8 +1104,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get uploadingDocument => 'بيترفع...';
 
   @override
-  String get verificationBody =>
-      'ارفع صورة إيصال التحويل الخاص بالاشتراك. الأدمن بيراجعها قبل ما يتم قبول حسابك.';
+  String get verificationBody => 'ارفع صورة إيصال التحويل الخاص بالاشتراك. الأدمن بيراجعها قبل ما يتم قبول حسابك.';
 
   @override
   String get verificationTitle => 'إيصال الدفع';
@@ -1127,8 +1116,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get createCoachAccount => 'اعمل حساب الكوتش بتاعك';
 
   @override
-  String get createCoachAccountBody =>
-      'هتدخل بيه بعد ما الأدمن يوافق على حسابك.';
+  String get createCoachAccountBody => 'هتدخل بيه بعد ما الأدمن يوافق على حسابك.';
 
   @override
   String get confirmEmailThenSignIn => 'أكّد الإيميل بتاعك، وبعدها ادخل.';
@@ -1198,4 +1186,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get countryOther => 'دولة تانية';
+
+  @override
+  String get forgotPassword => 'نسيت كلمة السر؟';
+
+  @override
+  String get forgotTitle => 'استعادة كلمة السر';
+
+  @override
+  String get forgotBody => 'اكتب البريد الإلكتروني المسجل عندنا وهنبعتلك كود من ٦ أرقام.';
+
+  @override
+  String get sendCode => 'ابعت الكود';
+
+  @override
+  String get resetTitle => 'اختر كلمة سر جديدة';
+
+  @override
+  String get resetCodeLabel => 'الكود المكوّن من ٦ أرقام';
+
+  @override
+  String get newPasswordLabel => 'كلمة السر الجديدة';
+
+  @override
+  String get resetAction => 'احفظ وادخل';
+
+  @override
+  String get resetDone => 'تم تحديث كلمة السر. بنفتح حسابك.';
+
+  @override
+  String get resetCodeRejected => 'الكود غلط أو انتهت صلاحيته.';
+
+  @override
+  String get resetEmailFailed => 'معرفناش نبعت الكود. جرّب تاني.';
+
+  @override
+  String get resetPasswordTooShort => 'كلمة السر لازم ٦ حروف على الأقل.';
+
+  @override
+  String get resetEnterEmail => 'اكتب بريد إلكتروني صحيح.';
 }

@@ -523,6 +523,25 @@ class DemoBackend
   }
 
   @override
+  @override
+  Future<void> forgotPassword(String email) async {
+    _resetEmail = email.trim();
+  }
+
+  String? _resetEmail;
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    if (code != '123456') {
+      throw StateError('invalid code');
+    }
+    _resetEmail = email.trim();
+  }
+
   Future<void> signOut() async {
     await _wait();
   }
