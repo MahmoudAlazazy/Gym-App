@@ -522,7 +522,6 @@ class DemoBackend
     return profile;
   }
 
-  @override
   /// The address a code was last sent to, so the demo flow can answer the same
   /// way the server does without a mailbox.
   String? _resetEmail;
