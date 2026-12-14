@@ -16,6 +16,10 @@ class AuthRemoteDataSource implements AuthDataSource {
 
   static const _columns = 'id, role, full_name, phone, avatar_url';
 
+  /// Registered in the project's redirect allow-list and declared in the
+  /// Android manifest. One constant, so the three cannot drift apart.
+  static const String confirmRedirect = 'fitclub://confirm';
+
   @override
   Future<AppUser?> current() async {
     final user = _client.auth.currentUser;
@@ -51,6 +55,9 @@ class AuthRemoteDataSource implements AuthDataSource {
     final response = await _client.auth.signUp(
       email: email.trim(),
       password: password,
+      // Straight back into the app, not to a web page: this is the address the
+      // confirmation link opens.
+      emailRedirectTo: confirmRedirect,
       data: <String, dynamic>{
         if (fullName != null && fullName.trim().isNotEmpty) 'full_name': fullName.trim(),
         if (phone != null && phone.trim().isNotEmpty) 'phone': phone.trim(),

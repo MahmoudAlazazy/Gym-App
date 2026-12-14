@@ -111,7 +111,13 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(12, 50, 12, 16),
+              // The status bar plus the design's own gap, with a floor so a
+              // render with no inset still shows the breathing room he drew.
+              padding: EdgeInsets.fromLTRB(
+                  12,
+                  math.max(44, MediaQuery.of(context).padding.top + 8),
+                  12,
+                  16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

@@ -1943,6 +1943,36 @@ abstract class AppLocalizations {
   /// **'Could not create the account.'**
   String get signUpFailed;
 
+  /// No description provided for @signUpNoBackend.
+  ///
+  /// In en, this message translates to:
+  /// **'This build is not connected to the server, so no account was created.'**
+  String get signUpNoBackend;
+
+  /// No description provided for @signUpRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many confirmation emails in a short time. Wait an hour and try again.'**
+  String get signUpRateLimited;
+
+  /// No description provided for @signUpEmailRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The server rejected that email address. Try another one.'**
+  String get signUpEmailRejected;
+
+  /// No description provided for @signUpNoConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not reach the server. Check the connection and try again.'**
+  String get signUpNoConnection;
+
+  /// No description provided for @noReviewsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews yet'**
+  String get noReviewsYet;
+
   /// No description provided for @creatingAccount.
   ///
   /// In en, this message translates to:

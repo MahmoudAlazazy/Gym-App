@@ -9,9 +9,6 @@ import 'package:gym_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:gym_app/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:gym_app/features/auth/presentation/auth_controller.dart';
 import 'package:gym_app/features/auth/presentation/screens/register_screen.dart';
-import 'package:gym_app/features/coach_clients/domain/entities/coach_client.dart';
-import 'package:gym_app/features/coach_clients/domain/repositories/coach_clients_repository.dart';
-import 'package:gym_app/features/coach_clients/domain/usecases/load_my_clients.dart';
 import 'package:gym_app/features/memberships/domain/entities/membership_plan.dart';
 import 'package:gym_app/features/memberships/domain/repositories/membership_repository.dart';
 import 'package:gym_app/features/memberships/presentation/screens/membership_confirmation_screen.dart';
@@ -116,26 +113,7 @@ class _Backend {
   /// What the admin does in the console: review_subscription(...) in SQL.
   void adminApproves() => subscriptionStatus = 'active';
 
-  Future<List<CoachClient>> myClients() async {
-    if (subscriptionStatus != 'active') return const [];
-    return [
-      CoachClient(
-        id: 'client-1',
-        fullName: 'Mahmoud',
-        goal: answers?.goal?.dbValue,
-        goalProfile: answers == null
-            ? null
-            : GoalProfile(
-                answers: answers!,
-                createdAt: DateTime(2026, 12, 14),
-                completedAt: completedAt,
-              ),
-        programWeek: 1,
-        programWeeks: 4,
-        sessionsThisWeek: 2,
-      ),
-    ];
-  }
+
 }
 
 class _AuthAdapter implements AuthRepository {
@@ -197,12 +175,6 @@ class _MembershipAdapter implements MembershipRepository {
       backend.uploadReceipt(bytes: bytes, extension: extension);
 }
 
-class _ClientsAdapter implements CoachClientsRepository {
-  _ClientsAdapter(this.backend);
-  final _Backend backend;
-  @override
-  Future<List<CoachClient>> myClients() => backend.myClients();
-}
 
 Widget _app(Widget home) => MaterialApp(
       locale: const Locale('en'),
@@ -292,15 +264,11 @@ void main() {
     expect(backend.receiptPath, 'client-1/receipt.jpg');
     expect(find.text('WAITING FOR REVIEW'), findsOneWidget);
 
-    // 4. The coach has nobody until the admin approves.
-    final clients = LoadMyClients(_ClientsAdapter(backend));
-    expect(await clients(), isEmpty);
-
+    // 4. The subscription is pending until the admin approves it in the
+    // console. What the coach sees after that is the coach app's business, not
+    // this one's.
+    expect(backend.subscriptionStatus, 'pending');
     backend.adminApproves();
-    final afterApproval = await clients();
-    expect(afterApproval, hasLength(1));
-    expect(afterApproval.single.fullName, 'Mahmoud');
-    expect(afterApproval.single.goal, FitnessGoal.buildMuscle.dbValue,
-        reason: 'the coach reads the goal the client answered');
+    expect(backend.subscriptionStatus, 'active');
   });
 }

@@ -1,0 +1,190 @@
+import { z } from 'zod';
+import { one, q } from '../db';
+import { notFound } from '../util';
+import { Ctx, route } from '../http';
+import { list, pagination } from '../util';
+
+const listQuery = z.object({
+  q: z.string().trim().max(80).optional(),
+  body_part: z.string().trim().max(40).optional(),
+  equipment: z.string().trim().max(40).optional(),
+  target_muscle: z.string().trim().max(40).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+});
+
+route({
+  method: 'get',
+  path: '/api/catalogue/exercises',
+  tag: 'Catalogue',
+  summary: 'Search the exercise catalogue (1322 exercises)',
+  auth: 'any',
+  query: listQuery,
+  handler: async ({ query }: Ctx) => {
+    const { page, limit, offset } = pagination(query);
+    const where: string[] = [];
+    const params: unknown[] = [];
+    if (query.q) {
+      params.push(`%${query.q}%`);
+      where.push(`(name ilike $${params.length} or target_muscle ilike $${params.length})`);
+    }
+    if (query.body_part) {
+      params.push(query.body_part);
+      where.push(`body_part = $${params.length}`);
+    }
+    if (query.equipment) {
+      params.push(query.equipment);
+      where.push(`equipment = $${params.length}`);
+    }
+    if (query.target_muscle) {
+      params.push(query.target_muscle);
+      where.push(`target_muscle = $${params.length}`);
+    }
+    const clause = where.length ? `where ${where.join(' and ')}` : '';
+    const total = await one<{ count: string }>(`select count(*)::text as count from api.exercise_catalogue ${clause}`, params);
+    const items = await q<any>(
+      `select id, name, body_part, equipment, target_muscle, secondary_muscles, category, difficulty, media_path, is_hold, is_assisted, track_by, needs_kit, source, source_license
+         from api.exercise_catalogue ${clause}
+        order by name asc
+        limit ${limit} offset ${offset}`,
+      params,
+    );
+    return list(items, Number(total?.count ?? 0), page, limit);
+  },
+});
+
+route({
+  method: 'get',
+  path: '/api/catalogue/exercises/:id',
+  tag: 'Catalogue',
+  summary: 'One exercise with its instructions',
+  auth: 'any',
+  handler: async ({ params }: Ctx) => {
+    const row = await one<any>(`select * from api.exercise_catalogue where id = $1`, [params.id]);
+    if (!row) throw notFound('No exercise with that id');
+    return { exercise: row };
+  },
+});
+
+route({
+  method: 'get',
+  path: '/api/catalogue/meta',
+  tag: 'Catalogue',
+  summary: 'Filter values for the catalogue screens',
+  auth: 'any',
+  handler: async () => {
+    const bodyParts = await q<any>(`select body_part as value, count(*)::int as count from api.exercise_catalogue group by 1 order by 2 desc`);
+    const equipment = await q<any>(`select equipment as value, count(*)::int as count from api.exercise_catalogue group by 1 order by 2 desc`);
+    const muscles = await q<any>(`select target_muscle as value, count(*)::int as count from api.exercise_catalogue group by 1 order by 2 desc`);
+    return { body_parts: bodyParts, equipment, target_muscles: muscles };
+  },
+});
+
+route({
+  method: 'get',
+  path: '/api/catalogue/meals',
+  tag: 'Catalogue',
+  summary: 'Meal library (public meals plus my coach\'s own meals)',
+  auth: 'any',
+  query: z.object({
+    q: z.string().trim().max(80).optional(),
+    coach_id: z.string().uuid().optional(),
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(20),
+  }),
+  handler: async ({ query, user }: Ctx) => {
+    const { page, limit, offset } = pagination(query);
+    const params: unknown[] = [];
+    const where: string[] = [];
+    let coachId = query.coach_id ?? null;
+    if (!coachId && user!.role === 'client') {
+      const mine = await one<{ coach_id: string }>(
+        `select coach_id from api.subscriptions where client_id = $1 and status = 'active' order by created_at desc limit 1`,
+        [user!.id],
+      );
+      coachId = mine?.coach_id ?? null;
+    }
+    if (coachId) {
+      params.push(coachId);
+      where.push(`(is_public or coach_id = $${params.length})`);
+    } else {
+      where.push(`is_public`);
+    }
+    if (query.q) {
+      params.push(`%${query.q}%`);
+      where.push(`(name ilike $${params.length} or name_ar ilike $${params.length})`);
+    }
+    const clause = `where ${where.join(' and ')}`;
+    const total = await one<{ count: string }>(`select count(*)::text as count from api.meals ${clause}`, params);
+    const items = await q<any>(
+      `select id, coach_id, name, name_ar, kcal, protein_g, carbs_g, fat_g, photo_url, category
+         from api.meals ${clause} order by name asc limit ${limit} offset ${offset}`,
+      params,
+    );
+    return list(items, Number(total?.count ?? 0), page, limit);
+  },
+});
+
+route({
+  method: 'get',
+  path: '/api/catalogue/meals/:id',
+  tag: 'Catalogue',
+  summary: 'One meal from the library',
+  auth: 'any',
+  handler: async ({ params }: Ctx) => {
+    const row = await one<any>(`select * from api.meals where id = $1`, [params.id]);
+    if (!row) throw notFound('No meal with that id');
+    return { meal: row };
+  },
+});
+
+route({
+  method: 'get',
+  path: '/api/catalogue/foods',
+  tag: 'Catalogue',
+  summary: 'Search foods by name or barcode (the meal screens)',
+  auth: 'any',
+  query: z.object({
+    q: z.string().trim().max(80).optional(),
+    barcode: z.string().trim().max(40).optional(),
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(20),
+  }),
+  handler: async ({ query }: Ctx) => {
+    const { page, limit, offset } = pagination(query);
+    const where: string[] = [];
+    const params: unknown[] = [];
+    if (query.barcode) {
+      params.push(query.barcode);
+      where.push(`barcode = $${params.length}`);
+    }
+    if (query.q) {
+      params.push(`%${query.q}%`);
+      where.push(`(name ilike $${params.length} or name_ar ilike $${params.length})`);
+    }
+    const clause = where.length ? `where ${where.join(' and ')}` : '';
+    const total = await one<{ count: string }>(`select count(*)::text as count from api.foods ${clause}`, params);
+    const items = await q<any>(
+      `select id, name, name_ar, barcode, kcal, protein_g, carbs_g, fat_g, source
+         from api.foods ${clause} order by name limit ${limit} offset ${offset}`,
+      params,
+    );
+    return list(items, Number(total?.count ?? 0), page, limit);
+  },
+});
+
+route({
+  method: 'get',
+  path: '/api/catalogue/terms',
+  tag: 'Catalogue',
+  summary: 'Attribution lines the credits screen shows',
+  auth: 'any',
+  handler: async () => {
+    const items = await q<any>(
+      `select source, source_license, count(*)::int as exercises, min(source_attribution) as attribution
+         from api.exercise_catalogue
+        group by source, source_license order by exercises desc`,
+    );
+    return { items };
+  },
+});

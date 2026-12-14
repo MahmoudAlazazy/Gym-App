@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../../core/data/write_result.dart';
+
 import '../../domain/entities/meal_entry.dart';
 import '../../domain/entities/nutrition_target.dart';
 
@@ -69,7 +71,13 @@ class MealRemoteDataSource {
   }
 
   Future<void> deleteEntry(String id) async {
-    await _client.from('meal_entries').delete().eq('id', id).eq('client_id', _userId);
+    final rows = await _client
+        .from('meal_entries')
+        .delete()
+        .eq('id', id)
+        .eq('client_id', _userId)
+        .select('id');
+    ensureWritten(rows.cast<Map<String, dynamic>>());
   }
 
   Future<String> attachPhoto({
