@@ -52,6 +52,11 @@ Gmail needs 2-Step Verification before an app password can be created. Consumer
 Gmail allows roughly 500 recipients a day. Swapping to a real provider later is a
 change of these variables only.
 
+## What the apps change
+
+See `APP-MIGRATION.md`: base URL, auth calls, the Google sign-in call, and every
+Supabase call that gets replaced.
+
 ## Layout
 
 ```
