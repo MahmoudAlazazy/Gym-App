@@ -50,6 +50,15 @@ export const env = {
   brevoApiKey: str('BREVO_API_KEY', ''),
   brevoApiUrl: str('BREVO_API_URL', 'https://api.brevo.com/v3/smtp/email'),
 
+  // Mailjet, same idea: HTTPS only, so it works where the SMTP ports are closed.
+  mailjetApiKey: str('MAILJET_API_KEY', ''),
+  mailjetApiSecret: str('MAILJET_API_SECRET', ''),
+  mailjetApiUrl: str('MAILJET_API_URL', 'https://api.mailjet.com/v3.1/send'),
+
+  // Force one transport ('smtp', 'mailjet', 'brevo' or 'log'). Empty picks the
+  // first provider that has credentials, so a key in the environment is enough.
+  mailProvider: str('MAIL_PROVIDER', '').toLowerCase(),
+
   // Google Sign-In: comma-separated OAuth client ids the ID token may be issued for
   // (the Web/Server client id is the one Android and iOS apps receive).
   googleClientIds: str('GOOGLE_CLIENT_IDS')
