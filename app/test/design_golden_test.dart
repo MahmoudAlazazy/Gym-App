@@ -1046,14 +1046,76 @@ void main() {
             email: 'ahmed.khaled@example.com',
             phone: '0102 311 7751',
             country: 'Egypt',
-            specialities: ['Strength', 'Fat loss'],
+            dateOfBirth: null,
+            specialities: ['Strength', 'Fat loss', 'Mobility'],
             yearsExperience: 10,
+            certifications: 'NASM-CPT, CSCS',
+            bio: 'Ten years coaching lifters from their first squat to their '
+                'first meet. Programs built around your week, not mine.',
           ),
         ),
         physical: coachPhysical,
         dpr: coachDpr,
         topInset: 44,
-        footer: 'REAL RENDER - step 2 of 3, specialities as chips');
+        footer: 'REAL RENDER - step 2 of 3, specialities, experience, '
+            'certifications and bio filled');
+  });
+
+  // The same two steps again at real phone size, 1008x2400, so the copy can be
+  // read at native resolution instead of a downscaled sheet crop.
+  testWidgets('coach registration step 2 at phone size', (tester) async {
+    await shoot(
+        tester,
+        'coach-registration-step2-3x',
+        const CoachRegistrationScreen(
+          initialStep: 1,
+          initial: CoachApplication(
+            fullName: 'Ahmed Khaled',
+            email: 'ahmed.khaled@example.com',
+            phone: '0102 311 7751',
+            country: 'Egypt',
+            specialities: ['Strength', 'Fat loss', 'Mobility'],
+            yearsExperience: 10,
+            certifications: 'NASM-CPT, CSCS',
+            bio: 'Ten years coaching lifters from their first squat to their '
+                'first meet. Programs built around your week, not mine.',
+          ),
+        ),
+        physical: const Size(1008, 2400),
+        dpr: 3,
+        topInset: 44);
+  });
+
+  testWidgets('coach registration step 3 at phone size', (tester) async {
+    final receipt = File('test/fixtures/transfer_receipt.jpg').readAsBytesSync();
+    await shoot(
+        tester,
+        'coach-registration-step3-3x',
+        CoachRegistrationScreen(
+          initialStep: 2,
+          initial: CoachApplication(
+            fullName: 'Ahmed Khaled',
+            email: 'ahmed.khaled@example.com',
+            phone: '0102 311 7751',
+            country: 'Egypt',
+            dateOfBirth: DateTime(1996, 4, 18),
+            specialities: ['Strength', 'Fat loss', 'Mobility'],
+            yearsExperience: 10,
+            certifications: 'NASM-CPT, CSCS',
+            bio: 'Ten years coaching lifters from their first squat to their '
+                'first meet. Programs built around your week, not mine.',
+          ),
+          onPickDocument: () async => StoredDocument(
+            path: 'coach-docs/nasm-cpt.jpg',
+            name: 'nasm-cpt.jpg',
+            bytes: receipt,
+            extension: 'jpg',
+          ),
+        ),
+        tap: 'Upload the receipt photo',
+        physical: const Size(1008, 2400),
+        dpr: 3,
+        topInset: 44);
   });
 
   testWidgets('coach registration success', (tester) async {

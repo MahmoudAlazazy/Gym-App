@@ -245,26 +245,31 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
                 const SizedBox(height: 42),
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
                     children: [
                       if (_step == 0) ..._personal(t),
                       if (_step == 1) ..._professional(t),
                       if (_step == 2) ..._verification(t),
-                      const SizedBox(height: 40),
-                      CoachPillButton(
-                        label: _step < 2 ? t.nextStep : t.submitApplication,
-                        height: 54,
-                        onPressed: !_canAdvance
-                            ? null
-                            : () {
-                                if (_step < 2) {
-                                  setState(() => _step++);
-                                } else {
-                                  widget.onSubmit?.call(_application);
-                                }
-                              },
-                      ),
                     ],
+                  ),
+                ),
+                // The action is pinned, not scrolled to: with a label above every
+                // field the form is taller than one screen, and his reference has
+                // the button in view while the fields are being filled.
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+                  child: CoachPillButton(
+                    label: _step < 2 ? t.nextStep : t.submitApplication,
+                    height: 54,
+                    onPressed: !_canAdvance
+                        ? null
+                        : () {
+                            if (_step < 2) {
+                              setState(() => _step++);
+                            } else {
+                              widget.onSubmit?.call(_application);
+                            }
+                          },
                   ),
                 ),
               ],
@@ -327,7 +332,7 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
         const SizedBox(height: 3),
         Text(t.tellUsWhatYouCoach,
             style: AppTypography.subtitle.copyWith(fontSize: 13)),
-        const SizedBox(height: 22),
+        const SizedBox(height: 16),
         Text(t.specialities,
             style: AppTypography.caption.copyWith(
                 fontSize: 11.5, color: AppColors.textDim, letterSpacing: 0.4)),
@@ -344,7 +349,7 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
                       : _specialities.add(s);
                 }),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                   decoration: BoxDecoration(
                     color: _specialities.contains(s)
                         ? AppColors.wineDeep
@@ -365,7 +370,7 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
               ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         CoachField(
           icon: Icons.timeline,
           label: t.yearsExperience,
@@ -373,19 +378,19 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
           keyboard: TextInputType.number,
           onChanged: (_) => setState(() {}),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         CoachField(
           icon: Icons.workspace_premium_outlined,
           label: t.certifications,
           controller: _certs,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         CoachField(
           icon: Icons.notes_outlined,
           label: t.bio,
           hint: t.bioHint,
           controller: _bio,
-          lines: 3,
+          lines: 2,
         ),
       ];
 

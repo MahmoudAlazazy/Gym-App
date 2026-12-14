@@ -46,7 +46,7 @@ class CoachField extends StatelessWidget {
           // a filled field still says what it is and a required one keeps its
           // asterisk in view.
           Padding(
-            padding: const EdgeInsetsDirectional.only(start: 2, bottom: 6),
+            padding: const EdgeInsetsDirectional.only(start: 2, bottom: 4),
             child: Text.rich(
               _labelSpan(context),
               maxLines: 1,
@@ -56,7 +56,7 @@ class CoachField extends StatelessWidget {
             ),
           ),
           Container(
-        constraints: const BoxConstraints(minHeight: 48),
+        constraints: const BoxConstraints(minHeight: 46),
         padding: const EdgeInsets.fromLTRB(14, 6, 12, 6),
         decoration: BoxDecoration(
           color: AppColors.surfaceSunken,
@@ -156,7 +156,7 @@ class CoachPickerField extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsetsDirectional.only(start: 2, bottom: 6),
+            padding: const EdgeInsetsDirectional.only(start: 2, bottom: 4),
             child: Text.rich(
               TextSpan(text: label, children: [
                 if (required)
@@ -169,7 +169,7 @@ class CoachPickerField extends StatelessWidget {
             ),
           ),
           Container(
-        height: 48,
+        height: 46,
         padding: const EdgeInsets.fromLTRB(14, 0, 12, 0),
         decoration: BoxDecoration(
           color: AppColors.surfaceSunken,
