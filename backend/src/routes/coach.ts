@@ -323,7 +323,7 @@ route({
     const client = await clientOfCoach(user!.id, params.id);
     const goal = await one<any>(`select * from api.goal_profiles where client_id = $1 order by created_at desc limit 1`, [params.id]);
     const targets = await q<any>(
-      `select * from api.nutrition_targets where client_id = $1 order by effective_from desc limit 5`,
+      `select * from api.nutrition_targets where client_id = $1 order by effective_from desc, created_at desc limit 5`,
       [params.id],
     );
     const program = await one<any>(
