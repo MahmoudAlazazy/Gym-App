@@ -385,18 +385,26 @@ route({
         where client_id = $1 and program_id is not null order by created_at desc limit 1`,
       [user!.id],
     );
-    if (!assignment) return { program: null, week_index: null, days: [] };
 
-    const program = await one<any>(
-      `select p.id, p.title, p.weeks, p.coach_id, u.full_name as coach_name
-         from api.training_programs p left join api.users u on u.id = p.coach_id
-        where p.id = $1`,
-      [assignment.program_id],
-    );
+    // Fall back to the client's own active programme: assignments created before
+    // program_id existed carry no link, and the plan screen still has to open.
+    const program = assignment
+      ? await one<any>(
+          `select p.id, p.title, p.weeks, p.coach_id, p.created_at, u.full_name as coach_name
+             from api.training_programs p left join api.users u on u.id = p.coach_id
+            where p.id = $1`,
+          [assignment.program_id],
+        )
+      : await one<any>(
+          `select p.id, p.title, p.weeks, p.coach_id, p.created_at, u.full_name as coach_name
+             from api.training_programs p left join api.users u on u.id = p.coach_id
+            where p.client_id = $1 and p.is_active order by p.created_at desc limit 1`,
+          [user!.id],
+        );
     if (!program) return { program: null, week_index: null, days: [] };
 
     const weeks = Number(program.weeks ?? 4) || 4;
-    const sentAtRaw = assignment.sent_at ?? assignment.created_at;
+    const sentAtRaw = assignment ? assignment.sent_at ?? assignment.created_at : program.created_at ?? null;
     const sentAt = sentAtRaw ? new Date(sentAtRaw).getTime() : Number.NaN;
     const elapsedDays = Number.isFinite(sentAt) ? Math.floor((Date.now() - sentAt) / 86_400_000) : 0;
     const weekIndex = Math.min(weeks, Math.max(1, Math.floor(elapsedDays / 7) + 1));
