@@ -13,7 +13,7 @@ route({
   method: 'get',
   path: '/api/client/home',
   tag: 'Client',
-  summary: 'Everything the home screen needs in one call',
+  summary: 'Everything the home screen needs in one call: summary, coach card, week ring and the logged sets behind its energy estimate',
   auth: 'client',
   handler: async ({ user }: Ctx) => {
     const coachId = await myCoachId(user!.id);
@@ -52,7 +52,55 @@ route({
         where client_id = $1 and starts_at >= now() and status = 'scheduled' order by starts_at limit 3`,
       [user!.id],
     );
+
+    // What the home screen draws beyond the summary: who the client is, who his
+    // coach is, and the week ring. The ring's active-energy number is deliberately
+    // not computed here - the app owns that estimate - so the logged sets travel
+    // with their session windows and exercise category instead.
+    const me = await one<any>(`select full_name, avatar_url from api.users where id = $1`, [user!.id]);
+    const coachCard = coachId
+      ? await one<any>(
+          `select c.user_id as id, u.full_name as name, c.headline, u.avatar_url
+             from api.coaches c join api.users u on u.id = c.user_id where c.user_id = $1`,
+          [coachId],
+        )
+      : null;
+    const week = await one<any>(
+      `with days as (
+         select distinct completed_at::date as day from api.workout_logs
+          where client_id = $1 and completed_at >= current_date - interval '30 days'
+       ), this_week as (
+         select count(*)::int as n from days where day >= date_trunc('week', current_date)::date
+       ), streak as (
+         select count(*)::int as n
+           from (select day, row_number() over (order by day desc) as rn from days) s
+          where s.day = current_date - (s.rn - 1)::int
+       )
+       select (select n from this_week) as completed_days,
+              (select n from streak) as streak_days,
+              (select days_per_week from api.goal_profiles where client_id = $1 order by created_at desc limit 1) as target_days`,
+      [user!.id],
+    );
+    const loggedSets = await q<any>(
+      `select l.assignment_id, a.workout_id, a.scheduled_for, l.exercise_id,
+              ec.category, l.set_number, l.reps, l.weight_kg, l.rpe, l.completed_at
+         from api.workout_logs l
+         join api.workout_assignments a on a.id = l.assignment_id
+         left join api.workout_exercises we on we.id = l.exercise_id
+         left join api.exercise_catalogue ec on ec.id = we.catalogue_id
+        where l.client_id = $1 and l.completed_at >= date_trunc('week', current_date)
+        order by l.completed_at`,
+      [user!.id],
+    );
     return {
+      client: { full_name: me?.full_name ?? null, avatar_url: me?.avatar_url ?? null },
+      coach_card: coachCard,
+      week: {
+        completed_days: Number(week?.completed_days ?? 0),
+        streak_days: Number(week?.streak_days ?? 0),
+        target_days: week?.target_days ?? null,
+      },
+      logged_sets: loggedSets,
       subscription,
       has_coach: !!coachId,
       today_workout: todayWorkout,
