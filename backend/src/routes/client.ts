@@ -13,7 +13,7 @@ route({
   method: 'get',
   path: '/api/client/home',
   tag: 'Client',
-  summary: 'Everything the home screen needs in one call',
+  summary: 'Everything the home screen needs in one call: summary, coach card, week ring and the logged sets behind its energy estimate',
   auth: 'client',
   handler: async ({ user }: Ctx) => {
     const coachId = await myCoachId(user!.id);
@@ -26,7 +26,8 @@ route({
         )
       : null;
     const todayWorkout = await one<any>(
-      `select a.id, a.status, a.scheduled_for, w.title, w.duration_minutes
+      `select a.id, a.status, a.scheduled_for, w.id as workout_id, w.title, w.duration_minutes, w.level,
+              (select count(*)::int from api.workout_exercises we where we.workout_id = w.id) as exercise_count
          from api.workout_assignments a join api.workouts w on w.id = a.workout_id
         where a.client_id = $1 and a.scheduled_for = current_date
         order by a.created_at desc limit 1`,
@@ -52,7 +53,60 @@ route({
         where client_id = $1 and starts_at >= now() and status = 'scheduled' order by starts_at limit 3`,
       [user!.id],
     );
+
+    // What the home screen draws beyond the summary: who the client is, who his
+    // coach is, and the week ring. The ring's active-energy number is deliberately
+    // not computed here - the app owns that estimate - so the logged sets travel
+    // with their session windows and exercise category instead.
+    const me = await one<any>(
+      `select u.full_name, u.avatar_url,
+              (select weight_kg from api.goal_profiles g where g.client_id = u.id order by created_at desc limit 1) as weight_kg
+         from api.users u where u.id = $1`,
+      [user!.id],
+    );
+    const coachCard = coachId
+      ? await one<any>(
+          `select c.user_id as id, u.full_name as name, c.headline, u.avatar_url
+             from api.coaches c join api.users u on u.id = c.user_id where c.user_id = $1`,
+          [coachId],
+        )
+      : null;
+    const week = await one<any>(
+      `with days as (
+         select distinct completed_at::date as day from api.workout_logs
+          where client_id = $1 and completed_at >= current_date - interval '30 days'
+       ), this_week as (
+         select count(*)::int as n from days where day >= date_trunc('week', current_date)::date
+       ), streak as (
+         select count(*)::int as n
+           from (select day, row_number() over (order by day desc) as rn from days) s
+          where s.day = current_date - (s.rn - 1)::int
+       )
+       select (select n from this_week) as completed_days,
+              (select n from streak) as streak_days,
+              (select days_per_week from api.goal_profiles where client_id = $1 order by created_at desc limit 1) as target_days`,
+      [user!.id],
+    );
+    const loggedSets = await q<any>(
+      `select l.assignment_id, a.workout_id, a.scheduled_for, l.exercise_id,
+              ec.category, l.set_number, l.reps, l.weight_kg, l.rpe, l.completed_at
+         from api.workout_logs l
+         join api.workout_assignments a on a.id = l.assignment_id
+         left join api.workout_exercises we on we.id = l.exercise_id
+         left join api.exercise_catalogue ec on ec.id = we.catalogue_id
+        where l.client_id = $1 and l.completed_at >= date_trunc('week', current_date)
+        order by l.completed_at`,
+      [user!.id],
+    );
     return {
+      client: { full_name: me?.full_name ?? null, avatar_url: me?.avatar_url ?? null, weight_kg: me?.weight_kg ?? null },
+      coach_card: coachCard,
+      week: {
+        completed_days: Number(week?.completed_days ?? 0),
+        streak_days: Number(week?.streak_days ?? 0),
+        target_days: week?.target_days ?? null,
+      },
+      logged_sets: loggedSets,
       subscription,
       has_coach: !!coachId,
       today_workout: todayWorkout,
@@ -319,21 +373,63 @@ route({
   method: 'get',
   path: '/api/client/program',
   tag: 'Client',
-  summary: 'My active training programme with its week days',
+  summary: 'The programme I was sent: current week, coach name, and that week\'s days with their assignment status',
   auth: 'client',
   handler: async ({ user }: Ctx) => {
-    const program = await one<any>(
-      `select * from api.training_programs where client_id = $1 and is_active order by created_at desc limit 1`,
+    // Shaped for the plan screen: the programme the client was actually sent,
+    // which week of it he is in today, the coach's name, and that week's days
+    // with their assignment status. The app no longer has to work the week out
+    // from a sent_at it cannot see.
+    const assignment = await one<any>(
+      `select program_id, created_at from api.workout_assignments
+        where client_id = $1 and program_id is not null order by created_at desc limit 1`,
       [user!.id],
     );
-    if (!program) return { program: null, days: [] };
+
+    // Fall back to the client's own active programme: assignments created before
+    // program_id existed carry no link, and the plan screen still has to open.
+    const program = assignment
+      ? await one<any>(
+          `select p.id, p.title, p.weeks, p.coach_id, p.created_at, u.full_name as coach_name
+             from api.training_programs p left join api.users u on u.id = p.coach_id
+            where p.id = $1`,
+          [assignment.program_id],
+        )
+      : await one<any>(
+          `select p.id, p.title, p.weeks, p.coach_id, p.created_at, u.full_name as coach_name
+             from api.training_programs p left join api.users u on u.id = p.coach_id
+            where p.client_id = $1 and p.is_active order by p.created_at desc limit 1`,
+          [user!.id],
+        );
+    if (!program) return { program: null, week_index: null, days: [] };
+
+    const weeks = Number(program.weeks ?? 4) || 4;
+    const sentAtRaw = assignment ? assignment.created_at : program.created_at ?? null;
+    const sentAt = sentAtRaw ? new Date(sentAtRaw).getTime() : Number.NaN;
+    const elapsedDays = Number.isFinite(sentAt) ? Math.floor((Date.now() - sentAt) / 86_400_000) : 0;
+    const weekIndex = Math.min(weeks, Math.max(1, Math.floor(elapsedDays / 7) + 1));
+
     const days = await q<any>(
-      `select d.*, w.title as workout_title, w.level, w.duration_minutes
-         from api.program_days d left join api.workouts w on w.id = d.workout_id
-        where d.program_id = $1 order by d.week_index, d.day_of_week`,
-      [program.id],
+      `select d.id, d.day_of_week, d.label, d.workout_id,
+              w.title as workout_title, w.level, w.duration_minutes,
+              (select count(*)::int from api.workout_exercises we where we.workout_id = d.workout_id) as exercise_count,
+              a.id as assignment_id, a.status as assignment_status, a.scheduled_for
+         from api.program_days d
+         left join api.workouts w on w.id = d.workout_id
+         left join api.workout_assignments a
+                on a.client_id = $1 and a.workout_id = d.workout_id
+               and a.scheduled_for >= date_trunc('week', current_date)::date
+               and a.scheduled_for < date_trunc('week', current_date)::date + 7
+        where d.program_id = $2 and d.week_index = $3
+        order by d.day_of_week`,
+      [user!.id, program.id, weekIndex],
     );
-    return { program, days };
+
+    return {
+      program: { id: program.id, title: program.title, weeks, coach_name: program.coach_name ?? null },
+      week_index: weekIndex,
+      days,
+    };
   },
 });
 

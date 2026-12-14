@@ -76,11 +76,12 @@ async function createVerifiedAccount(
   fullName: string | null,
   role: 'client' | 'coach',
   phone: string | null = null,
+  emailConfirmed = true,
 ) {
   return one<any>(
     `with new_user as (
        insert into api.users (email, password_hash, role, full_name, phone, email_verified_at)
-       values ($1, $2, $3, $4, $5, now())
+       values ($1, $2, $3, $4, $5, case when $6 then now() else null end)
        returning id, email, role, full_name, status
      ), coach_row as (
        insert into api.coaches (user_id, approval_status)
@@ -90,7 +91,7 @@ async function createVerifiedAccount(
      select n.id, n.email, n.role, n.full_name, n.status,
             (select approval_status from api.coaches c where c.user_id = n.id) as coach_status
        from new_user n`,
-    [email, passwordHash, role, fullName, phone],
+    [email, passwordHash, role, fullName, phone, emailConfirmed],
   );
 }
 
@@ -100,9 +101,9 @@ route({
   method: 'post',
   path: '/api/auth/register',
   tag: 'Auth',
-  summary: 'Start a signup: emails a 6-digit code and a confirmation link',
+  summary: 'Sign up: creates the account, or emails a code first when verification is required',
   description:
-    'The account is **not** created here. It is created only when the emailed code or link is used (POST /api/auth/verify-email or the link). Answer says which address the mail went to and how long the code lives.',
+    'With `REQUIRE_EMAIL_VERIFICATION=true` the account is **not** created here: it is created only when the emailed code or link is used (POST /api/auth/verify-email). With it false (the launch-phase setting, used because no sender is verified yet) the account is created and marked active immediately, the answer carries the token pair, and the email address is **unverified** until verification is switched back on.',
   auth: 'public',
   body: registerBody,
   responses: { '409': 'That email already has an account', '429': 'Too many attempts' },
@@ -124,6 +125,36 @@ route({
     }
 
     const passwordHash = await hashPassword(body.password);
+
+    // Launch phase: no sender is verified yet, so the account is created and
+    // the person is signed in straight away. The email is left unverified on
+    // purpose and the whole code flow below stays intact for the day
+    // REQUIRE_EMAIL_VERIFICATION goes back to true.
+    if (!env.requireEmailVerification) {
+      const created = await createVerifiedAccount(
+        body.email,
+        passwordHash,
+        body.full_name ?? null,
+        body.role,
+        body.phone ?? null,
+        false,
+      );
+      const tokens = await issueTokens(
+        { id: created.id, role: created.role, email: created.email },
+        req.headers['user-agent'],
+      );
+      const user = await getUserById(created.id);
+      return {
+        status: 'account_created',
+        email_verified: false,
+        message: 'Account created. Email confirmation is switched off for now, so you can sign in.',
+        email: body.email,
+        role: created.role,
+        user: publicUser(user as AuthUser),
+        ...tokens,
+      };
+    }
+
     const code = randomCode(6);
     const token = randomToken(32);
     const expiresAt = addMinutes(env.verificationCodeTtlMinutes);
@@ -343,7 +374,7 @@ route({
     if (!row) throw unauthorized('Wrong email or password.');
     const ok = await verifyPassword(body.password, row.password_hash);
     if (!ok) throw unauthorized('Wrong email or password.');
-    if (!row.email_verified_at) {
+    if (!row.email_verified_at && env.requireEmailVerification) {
       throw new ApiError(403, 'email_not_verified', 'Confirm your email first. Use the code from the email or ask for a new one.');
     }
     if (row.status !== 'active') throw new ApiError(403, 'account_suspended', 'This account is suspended.');
@@ -385,9 +416,11 @@ route({
   path: '/api/auth/forgot-password',
   tag: 'Auth',
   summary: 'Email a password reset code and link',
-  description: 'Always answers 200 so nobody can probe which addresses exist.',
+  description:
+    'Answers 200 for an address with no account, so nobody can probe which addresses exist. Answers 502 only when the address exists and the mail really failed.',
   auth: 'public',
   body: forgotBody,
+  responses: { '502': 'The address exists but the reset email could not be sent' },
   handler: async ({ body, req }: Ctx) => {
     rateLimit(`forgot:${body.email}`, 3, 15 * 60_000);
     rateLimit(`forgot-ip:${clientIp(req)}`, 10, 15 * 60_000);
@@ -405,7 +438,19 @@ route({
         link: resetLink(token),
         minutes: env.passwordResetTtlMinutes,
       });
-      await sendMail({ to: user.email, ...mail });
+      const delivery = await sendMail({ to: user.email, ...mail });
+      // The address exists and the mail really did not leave. Saying "on the way"
+      // here would leave a real person waiting for a code that is not coming, so
+      // this is the one case that answers with an error. An address with no
+      // account never reaches this line and keeps the generic 200, so the
+      // endpoint still does not say whether an address has an account.
+      if (!delivery.delivered) {
+        throw new ApiError(
+          502,
+          'email_delivery_failed',
+          'The reset email could not be sent right now. Try again in a few minutes.',
+        );
+      }
     }
     return {
       status: 'reset_email_sent',

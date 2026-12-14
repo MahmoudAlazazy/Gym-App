@@ -45,6 +45,30 @@ export const env = {
   smtpPass: str('SMTP_PASS'),
   smtpTransport: str('SMTP_TRANSPORT', ''), // '', 'smtp' or 'ethereal'
 
+  // HTTPS mail provider. Free hosts block the SMTP ports, so this is the transport that works
+  // there; when the key is set it wins over SMTP.
+  brevoApiKey: str('BREVO_API_KEY', ''),
+  brevoApiUrl: str('BREVO_API_URL', 'https://api.brevo.com/v3/smtp/email'),
+
+  // Mailjet, same idea: HTTPS only, so it works where the SMTP ports are closed.
+  mailjetApiKey: str('MAILJET_API_KEY', ''),
+  mailjetApiSecret: str('MAILJET_API_SECRET', ''),
+  mailjetApiUrl: str('MAILJET_API_URL', 'https://api.mailjet.com/v3.1/send'),
+
+  // Elastic Email: HTTPS API, one header, no SMTP ports and no domain needed.
+  elasticEmailApiKey: str('ELASTICEMAIL_API_KEY', ''),
+  elasticEmailApiUrl: str('ELASTICEMAIL_API_URL', 'https://api.elasticemail.com/v4/emails/transactional'),
+
+  // Launch-phase switch. With this false a signup creates an active account
+  // immediately and returns a session, because no sender is verified yet. With
+  // it true the pending-registration + emailed code flow runs unchanged.
+  requireEmailVerification: bool('REQUIRE_EMAIL_VERIFICATION', false),
+
+  // Force one transport ('smtp', 'mailjet', 'brevo', 'elasticemail' or 'log').
+  // Empty picks the first provider that has credentials, so a key in the
+  // environment is enough.
+  mailProvider: str('MAIL_PROVIDER', '').toLowerCase(),
+
   // Google Sign-In: comma-separated OAuth client ids the ID token may be issued for
   // (the Web/Server client id is the one Android and iOS apps receive).
   googleClientIds: str('GOOGLE_CLIENT_IDS')
