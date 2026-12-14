@@ -1,4 +1,8 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../core/network/api_client.dart';
+import '../../core/network/api_config.dart';
+import '../../core/network/secure_token_store.dart';
+import '../../features/auth/data/datasources/auth_api_data_source.dart';
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
@@ -123,7 +127,13 @@ abstract final class ServiceLocator {
     _coachDirectoryRepository = CoachDirectoryRepositoryImpl(CoachRemoteDataSource(client));
     _coachApplicationRepository =
         CoachApplicationRepositoryImpl(CoachApplicationRemoteDataSource(client));
-    _authRepository = AuthRepositoryImpl(AuthRemoteDataSource(client));
+    final tokenStore = SecureTokenStore();
+    final apiClient = ApiClient(tokenStore: tokenStore);
+    _authRepository = AuthRepositoryImpl(
+      ApiConfig.isConfigured
+          ? AuthApiDataSource(apiClient, tokenStore)
+          : AuthRemoteDataSource(client),
+    );
     _goalProfileRepository =
         GoalProfileRepositoryImpl(GoalProfileRemoteDataSource(client));
     _homeRepository = HomeRepositoryImpl(HomeRemoteDataSource(client));

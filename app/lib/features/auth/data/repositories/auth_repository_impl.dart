@@ -3,13 +3,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/error/app_exception.dart';
 import '../../domain/entities/app_user.dart';
 import '../../domain/repositories/auth_repository.dart';
-import '../datasources/auth_remote_data_source.dart';
+import '../datasources/auth_data_source.dart';
 
 /// One [AppException] out of the data layer, whatever the provider threw.
 class AuthRepositoryImpl implements AuthRepository {
   const AuthRepositoryImpl(this._remote);
 
-  final AuthRemoteDataSource _remote;
+  final AuthDataSource _remote;
 
   @override
   Future<AppUser?> currentUser() => _guard(_remote.current);

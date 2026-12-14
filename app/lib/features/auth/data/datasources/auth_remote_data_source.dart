@@ -2,25 +2,28 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/error/app_exception.dart';
 import '../../domain/entities/app_user.dart';
+import 'auth_data_source.dart';
 
 /// `auth.users` for the credentials, `public.profiles` for who the person is.
 ///
 /// The role is read back from the profile row on every sign-in: that is the
 /// only place it is trusted, because the row is written by a trigger and the
 /// app cannot set it.
-class AuthRemoteDataSource {
+class AuthRemoteDataSource implements AuthDataSource {
   const AuthRemoteDataSource(this._client);
 
   final SupabaseClient _client;
 
   static const _columns = 'id, role, full_name, phone, avatar_url';
 
+  @override
   Future<AppUser?> current() async {
     final user = _client.auth.currentUser;
     if (user == null) return null;
     return _profileOf(user.id);
   }
 
+  @override
   Future<AppUser> signIn({required String email, required String password}) async {
     final response =
         await _client.auth.signInWithPassword(email: email.trim(), password: password);
@@ -38,6 +41,7 @@ class AuthRemoteDataSource {
     return profile;
   }
 
+  @override
   Future<SignUpOutcome> signUp({
     required String email,
     required String password,
@@ -63,6 +67,7 @@ class AuthRemoteDataSource {
     return SignUpOutcome(user: profile, needsConfirmation: false);
   }
 
+  @override
   Future<void> signOut() => _client.auth.signOut();
 
   Future<AppUser?> _profileOf(String id) async {

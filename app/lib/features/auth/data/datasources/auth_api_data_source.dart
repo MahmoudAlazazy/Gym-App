@@ -2,6 +2,7 @@ import '../../../../core/error/app_exception.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/token_store.dart';
 import '../../domain/entities/app_user.dart';
+import 'auth_data_source.dart';
 
 /// The account endpoints of the FIT CLUB API.
 ///
@@ -12,7 +13,7 @@ import '../../domain/entities/app_user.dart';
 ///
 /// Nothing here trusts a role sent by the caller. The role comes back from the
 /// server on every call and is read from `api.users` there.
-class AuthApiDataSource {
+class AuthApiDataSource implements AuthDataSource {
   const AuthApiDataSource(this._api, this._tokens);
 
   final ApiClient _api;
@@ -30,6 +31,7 @@ class AuthApiDataSource {
   /// A 401 here means the refresh token is gone or revoked: the session layer
   /// has already been told through [ApiClient.onSessionExpired], so the app
   /// shows the walkthrough instead of an error.
+  @override
   Future<AppUser?> current() async {
     final access = await _tokens.readAccessToken();
     if (access == null || access.isEmpty) return null;
@@ -37,6 +39,7 @@ class AuthApiDataSource {
     return _userOf(data);
   }
 
+  @override
   Future<AppUser> signIn({required String email, required String password}) async {
     final data = await _api.post(
       _loginPath,
@@ -58,6 +61,7 @@ class AuthApiDataSource {
   /// The account does not exist yet: the server creates it only when the code
   /// (or the emailed link) comes back. That is why this returns
   /// [SignUpOutcome.needsConfirmation] instead of a user.
+  @override
   Future<SignUpOutcome> signUp({
     required String email,
     required String password,
@@ -108,6 +112,7 @@ class AuthApiDataSource {
     );
   }
 
+  @override
   Future<void> signOut() async {
     final refresh = await _tokens.readRefreshToken();
     try {
