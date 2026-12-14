@@ -13,6 +13,13 @@ export interface AuthUser {
   status: string;
   full_name: string | null;
   coach_status: string | null;
+  /**
+   * Bumped whenever every existing session for the account must stop working
+   * (password change, password reset, refresh-token reuse). The access token
+   * carries the value it was minted with, so an old token dies immediately
+   * instead of living out its 15 minutes.
+   */
+  token_version: number;
 }
 
 export async function hashPassword(plain: string): Promise<string> {
@@ -22,10 +29,12 @@ export async function verifyPassword(plain: string, hash: string): Promise<boole
   return bcrypt.compare(plain, hash);
 }
 
-export function signAccessToken(user: { id: string; role: Role; email: string }): string {
-  return jwt.sign({ sub: user.id, role: user.role, email: user.email, typ: 'access' }, env.jwtSecret, {
-    expiresIn: env.accessTokenTtl,
-  });
+export function signAccessToken(user: { id: string; role: Role; email: string; token_version?: number }): string {
+  return jwt.sign(
+    { sub: user.id, role: user.role, email: user.email, typ: 'access', tv: user.token_version ?? 0 },
+    env.jwtSecret,
+    { expiresIn: env.accessTokenTtl, algorithm: 'HS256' },
+  );
 }
 
 export interface TokenPair {
@@ -36,7 +45,10 @@ export interface TokenPair {
   refresh_expires_in: number;
 }
 
-export async function issueTokens(user: { id: string; role: Role; email: string }, userAgent?: string): Promise<TokenPair> {
+export async function issueTokens(
+  user: { id: string; role: Role; email: string; token_version?: number },
+  userAgent?: string,
+): Promise<TokenPair> {
   const access = signAccessToken(user);
   const refresh = randomToken(32);
   const expires = addDays(env.refreshTokenTtlDays);
@@ -58,7 +70,17 @@ export async function rotateRefreshToken(rawToken: string, userAgent?: string): 
     `select id, user_id, expires_at, revoked_at from api.refresh_tokens where token_hash = $1`,
     [sha256(rawToken)],
   );
-  if (!row || row.revoked_at || new Date(row.expires_at).getTime() < Date.now()) {
+  if (!row) {
+    throw new ApiError(401, 'invalid_refresh_token', 'Refresh token is invalid, revoked or expired');
+  }
+  if (row.revoked_at) {
+    // A token that was already rotated has come back. Either it was stolen or
+    // the copy in the app is being replayed; both mean the whole family is
+    // suspect, so every session for the account ends here.
+    await revokeAllForUser(row.user_id);
+    throw new ApiError(401, 'refresh_token_reused', 'That refresh token was already used. Sign in again.');
+  }
+  if (new Date(row.expires_at).getTime() < Date.now()) {
     throw new ApiError(401, 'invalid_refresh_token', 'Refresh token is invalid, revoked or expired');
   }
   await q(`update api.refresh_tokens set revoked_at = now() where id = $1`, [row.id]);
@@ -74,11 +96,15 @@ export async function revokeRefreshToken(rawToken: string): Promise<void> {
 
 export async function revokeAllForUser(userId: string): Promise<void> {
   await q(`update api.refresh_tokens set revoked_at = now() where user_id = $1 and revoked_at is null`, [userId]);
+  // The access tokens issued so far carry the old version and are refused from
+  // their next request on, not when they happen to expire.
+  await q(`update api.users set token_version = token_version + 1 where id = $1`, [userId]);
 }
 
 export async function getUserById(id: string): Promise<AuthUser | null> {
   const row = await one<any>(
-    `select u.id, u.email, u.role, u.status, u.full_name, c.approval_status as coach_status
+    `select u.id, u.email, u.role, u.status, u.full_name, coalesce(u.token_version, 0) as token_version,
+            c.approval_status as coach_status
        from api.users u
        left join api.coaches c on c.user_id = u.id
       where u.id = $1`,
@@ -92,6 +118,7 @@ export async function getUserById(id: string): Promise<AuthUser | null> {
     status: row.status,
     full_name: row.full_name,
     coach_status: row.coach_status ?? null,
+    token_version: Number(row.token_version ?? 0),
   };
 }
 
@@ -106,8 +133,12 @@ export async function userFromRequest(req: { headers: Record<string, any> }): Pr
     throw unauthorized('Access token is invalid or expired');
   }
   if (!payload || payload.typ !== 'access' || !payload.sub) throw unauthorized('Access token is invalid');
+  if (payload.iss && payload.iss !== 'fitclub-api') throw unauthorized('Access token is invalid');
   const user = await getUserById(String(payload.sub));
   if (!user) throw unauthorized('Account no longer exists');
+  if (Number(payload.tv ?? 0) !== user.token_version) {
+    throw unauthorized('That session was ended. Sign in again.');
+  }
   if (user.status !== 'active') throw new ApiError(403, 'account_suspended', 'This account is suspended');
   return user;
 }

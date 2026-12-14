@@ -19,7 +19,22 @@ export function rateLimit(key: string, max: number, windowMs: number): void {
   }
 }
 
+/** Test seam: drop every bucket. Never called from request handling. */
+export function resetRateLimits(): void {
+  buckets.clear();
+}
+
+/**
+ * The caller's address.
+ *
+ * `req.ip` is the only trustworthy source: Express derives it from the socket
+ * plus the number of trusted proxy hops configured in app.ts. The
+ * X-Forwarded-For header on its own is whatever the caller typed, so reading it
+ * here would let one client pretend to be a new address on every request and
+ * walk straight through every limiter keyed on it.
+ */
 export function clientIp(req: { ip?: string; headers: Record<string, any> }): string {
-  const forwarded = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-  return forwarded || req.ip || 'unknown';
+  const ip = String(req.ip || '').trim();
+  if (ip) return ip.replace(/^::ffff:/, '');
+  return 'unknown';
 }
