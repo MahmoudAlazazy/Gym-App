@@ -304,7 +304,7 @@
       }
     }
   },
-  "setsCount": "{done}/{total} سِت",
+  "setsCount": "{done}/{total} سيت",
   "@setsCount": {
     "placeholders": {
       "done": {
@@ -315,9 +315,9 @@
       }
     }
   },
-  "setSaveFailed": "مقدرناش نحفظ السِت",
+  "setSaveFailed": "مقدرناش نحفظ السيت",
   "saveThatFailed": "مقدرناش نحفظ ده:",
-  "setNumber": "سِت {number}",
+  "setNumber": "سيت {number}",
   "@setNumber": {
     "placeholders": {
       "number": {
@@ -465,11 +465,27 @@
   "progressTitle": "التقدّم",
   "progressFailed": "مقدرناش نقرا سجلك.",
   "progressSessions": "تمرينات",
-  "progressSets": "سِتات",
+  "progressSets": "سيتات",
+  "exercisesCountLabel": "{n, plural, one{تمرين} two{تمرينين} few{تمارين} many{تمرين} other{تمرين}}",
+  "@exercisesCountLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "setsCountLabel": "{n, plural, one{سيت} two{سيتين} few{سيتات} many{سيت} other{سيت}}",
+  "@setsCountLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "progressVolume": "الحجم",
   "progressThisWeek": "الأسبوع ده",
   "progressRecent": "آخر التمرينات",
-  "progressEmpty": "مفيش حاجة متسجلة لسه. السِتات هتظهر هنا أول ما تخلّص واحد.",
+  "progressEmpty": "مفيش حاجة متسجلة لسه. السيتات هتظهر هنا أول ما تخلّص واحد.",
   "weekdaySun": "حد",
   "weekdayMon": "اتنين",
   "weekdayTue": "تلات",
@@ -483,7 +499,7 @@
   "chatSend": "ابعت",
   "chatFailed": "مقدرناش نبعت.",
   "chatLoadFailed": "مقدرناش نقرا المحادثة.",
-  "setsOnly": "{count} سِت",
+  "setsOnly": "{count, plural, one{سيت} two{سيتين} few{{count} سيتات} many{{count} سيت} other{{count} سيت}}",
   "@setsOnly": {
     "placeholders": {
       "count": {

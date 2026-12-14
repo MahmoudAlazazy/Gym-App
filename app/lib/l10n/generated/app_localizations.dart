@@ -2033,6 +2033,18 @@ abstract class AppLocalizations {
   /// **'Sets'**
   String get progressSets;
 
+  /// No description provided for @exercisesCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{exercise} other{exercises}}'**
+  String exercisesCountLabel(int n);
+
+  /// No description provided for @setsCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{set} other{sets}}'**
+  String setsCountLabel(int n);
+
   /// No description provided for @progressVolume.
   ///
   /// In en, this message translates to:

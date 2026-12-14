@@ -206,7 +206,9 @@ class CoachPillButton extends StatelessWidget {
           children: [
             Text(label, style: AppTypography.button.copyWith(fontSize: 15.5)),
             Align(
-              alignment: Alignment.centerRight,
+              // The arrow sits at the end of the reading direction: the right
+              // edge in English, the left edge in Arabic.
+              alignment: AlignmentDirectional.centerEnd,
               child: circleArrow
                   ? Container(
                       width: 30,

@@ -32,7 +32,7 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
-  static const AssetImage _frame = AssetImage('assets/images/splash_full.jpg');
+  static const AssetImage _frame = AssetImage('assets/images/splash_full_ar.jpg');
 
   Timer? _timer;
   bool _left = false;

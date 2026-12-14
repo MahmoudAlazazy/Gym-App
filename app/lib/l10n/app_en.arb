@@ -480,6 +480,22 @@
   "progressFailed": "Could not read your log.",
   "progressSessions": "Sessions",
   "progressSets": "Sets",
+  "exercisesCountLabel": "{n, plural, one{exercise} other{exercises}}",
+  "@exercisesCountLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "setsCountLabel": "{n, plural, one{set} other{sets}}",
+  "@setsCountLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "progressVolume": "Volume",
   "progressThisWeek": "THIS WEEK",
   "progressRecent": "Recent sessions",

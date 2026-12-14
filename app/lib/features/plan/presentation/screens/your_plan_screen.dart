@@ -33,7 +33,7 @@ WeekPlan _demoWeek(AppLocalizations l) => WeekPlan(
   programTitle: l.demoProgramTitle,
   sessions: [
     PlanSession(
-      date: DateTime(2026, 11, 16),
+      date: DateTime(2026, 12, 14),
       dayOfWeek: 1,
       title: l.demoPushDay,
       workoutId: 'demo-push',
@@ -41,7 +41,7 @@ WeekPlan _demoWeek(AppLocalizations l) => WeekPlan(
       exerciseCount: 4,
     ),
     PlanSession(
-      date: DateTime(2026, 11, 17),
+      date: DateTime(2026, 12, 15),
       dayOfWeek: 2,
       title: l.demoPullDay,
       workoutId: 'demo-pull',
@@ -50,7 +50,7 @@ WeekPlan _demoWeek(AppLocalizations l) => WeekPlan(
       done: true,
     ),
     PlanSession(
-      date: DateTime(2026, 11, 18),
+      date: DateTime(2026, 12, 16),
       dayOfWeek: 3,
       title: l.demoLegsDay,
       workoutId: 'demo-legs',
@@ -58,9 +58,9 @@ WeekPlan _demoWeek(AppLocalizations l) => WeekPlan(
       exerciseCount: 5,
       done: true,
     ),
-    PlanSession(date: DateTime(2026, 11, 19), dayOfWeek: 4, label: l.demoRestDay),
+    PlanSession(date: DateTime(2026, 12, 17), dayOfWeek: 4, label: l.demoRestDay),
     PlanSession(
-      date: DateTime(2026, 11, 20),
+      date: DateTime(2026, 12, 18),
       dayOfWeek: 5,
       title: l.demoFullBody,
       workoutId: 'demo-full',
@@ -96,15 +96,19 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
     return l.homeFactLine(minutes, exercises);
   }
 
-  /// The Monday of the week the plan sits in.
-  DateTime get _monday {
+  /// The Sunday that starts the week the plan sits in.
+  ///
+  /// Sunday, not Monday, because the progress chart's axis starts on Sunday:
+  /// the two are read one above the other, so they have to agree on which day
+  /// is the first column.
+  DateTime get _weekStart {
     final first = _view.sessions.isEmpty ? DateTime.now() : _view.sessions.first.date;
     final day = DateTime(first.year, first.month, first.day);
-    return day.subtract(Duration(days: day.weekday - 1));
+    return day.subtract(Duration(days: WeekDays.indexOf(day)));
   }
 
   List<DateTime> get _weekDates => [
-        for (var i = 0; i < 7; i++) _monday.add(Duration(days: i)),
+        for (var i = 0; i < 7; i++) _weekStart.add(Duration(days: i)),
       ];
 
   @override

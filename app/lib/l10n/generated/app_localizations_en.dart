@@ -1046,6 +1046,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get progressSets => 'Sets';
 
   @override
+  String exercisesCountLabel(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'exercises',
+      one: 'exercise',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String setsCountLabel(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'sets',
+      one: 'set',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get progressVolume => 'Volume';
 
   @override

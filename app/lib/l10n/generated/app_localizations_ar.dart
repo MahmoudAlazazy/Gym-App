@@ -694,18 +694,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String setsCount(int done, int total) {
-    return '$done/$total سِت';
+    return '$done/$total سيت';
   }
 
   @override
-  String get setSaveFailed => 'مقدرناش نحفظ السِت';
+  String get setSaveFailed => 'مقدرناش نحفظ السيت';
 
   @override
   String get saveThatFailed => 'مقدرناش نحفظ ده:';
 
   @override
   String setNumber(int number) {
-    return 'سِت $number';
+    return 'سيت $number';
   }
 
   @override
@@ -1055,7 +1055,35 @@ class AppLocalizationsAr extends AppLocalizations {
   String get progressSessions => 'تمرينات';
 
   @override
-  String get progressSets => 'سِتات';
+  String get progressSets => 'سيتات';
+
+  @override
+  String exercisesCountLabel(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'تمرين',
+      many: 'تمرين',
+      few: 'تمارين',
+      two: 'تمرينين',
+      one: 'تمرين',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String setsCountLabel(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'سيت',
+      many: 'سيت',
+      few: 'سيتات',
+      two: 'سيتين',
+      one: 'سيت',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get progressVolume => 'الحجم';
@@ -1067,7 +1095,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get progressRecent => 'آخر التمرينات';
 
   @override
-  String get progressEmpty => 'مفيش حاجة متسجلة لسه. السِتات هتظهر هنا أول ما تخلّص واحد.';
+  String get progressEmpty => 'مفيش حاجة متسجلة لسه. السيتات هتظهر هنا أول ما تخلّص واحد.';
 
   @override
   String get weekdaySun => 'حد';
@@ -1110,7 +1138,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String setsOnly(int count) {
-    return '$count سِت';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سيت',
+      many: '$count سيت',
+      few: '$count سيتات',
+      two: 'سيتين',
+      one: 'سيت',
+    );
+    return '$_temp0';
   }
 
   @override

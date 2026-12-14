@@ -117,11 +117,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       : l.nextCaps,
                   height: 56,
                   radius: 28,
-                  // The arrow follows the reading direction: right in English,
-                  // left in Arabic.
-                  icon: Directionality.of(context) == TextDirection.rtl
-                      ? const Icon(Icons.arrow_back, color: Colors.white, size: 22)
-                      : const ForwardArrow( color: Colors.white, size: 22),
+                  // The arrow follows the reading direction. It comes from the
+                  // shared widget: picking the glyph here by hand is what let
+                  // Material mirror it a second time and point it backwards.
+                  icon: const ForwardArrow(color: Colors.white, size: 22),
                   onPressed: _next,
                 ),
               ],

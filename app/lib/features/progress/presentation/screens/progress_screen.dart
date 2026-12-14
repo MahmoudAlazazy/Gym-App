@@ -90,9 +90,13 @@ class _ProgressScreenState extends State<ProgressScreen> {
   Widget _stats(AppLocalizations l) {
     return Row(
       children: [
-        Expanded(child: _stat(l.progressSessions, '${_view.sessions.length}')),
+        Expanded(
+            child: _stat(l.exercisesCountLabel(_view.sessions.length),
+                '${_view.sessions.length}')),
         const SizedBox(width: 10),
-        Expanded(child: _stat(l.progressSets, '${_view.totalSets}')),
+        Expanded(
+            child:
+                _stat(l.setsCountLabel(_view.totalSets), '${_view.totalSets}')),
         const SizedBox(width: 10),
         Expanded(child: _stat(l.progressVolume, _volume(_view.totalVolumeKg))),
       ],
@@ -133,9 +137,11 @@ class _ProgressScreenState extends State<ProgressScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // No letter spacing on an Arabic line: it breaks the joins and makes
+          // الأسبوع read as if it were a different word.
           Text(l.progressThisWeek,
               style: AppTypography.label
-                  .copyWith(fontSize: 10.5, letterSpacing: 1.2, color: AppColors.textMuted)),
+                  .copyWith(fontSize: 10.5, letterSpacing: 0, color: AppColors.textMuted)),
           const SizedBox(height: 12),
           SizedBox(
             height: 80,
@@ -247,8 +253,10 @@ class _ProgressScreenState extends State<ProgressScreen> {
 }
 
 /// Tonnes once the number gets long, so the stat never truncates mid-number.
+/// The unit is Arabic: a Latin "t" inside an Arabic line is the one thing the
+/// audit is there to catch, and it slipped through here.
 String _volume(double kg) =>
-    kg >= 1000 ? '${(kg / 1000).toStringAsFixed(1)} t' : '${kg.round()} kg';
+    kg >= 1000 ? '${(kg / 1000).toStringAsFixed(1)} طن' : '${kg.round()} كجم';
 
 
 

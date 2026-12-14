@@ -127,7 +127,8 @@ const _alreadyCurrent = <String, Map<String, String>>{
     'في الجيم': 'the gym is the default: _selected = 0',
   },
   'your-plan': {
-    '17': 'the second day chip is the default: _day = 1',
+    '14': 'the second day chip is the default: _day = 1, and the week starts on '
+        'Sunday now, so index 1 is Monday the 14th',
   },
   'chat': {
     'ابعت': 'send with an empty field: there is nothing to send',
