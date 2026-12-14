@@ -15,8 +15,11 @@ class ForwardArrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    // Forcing the icon's own direction off stops Material mirroring the glyph
+    // a second time: arrow_back and chevron_left are already marked as
+    // direction-sensitive, so in Arabic they would flip back the wrong way.
     return Icon(rtl ? Icons.arrow_back : Icons.arrow_forward,
-        size: size, color: color);
+        size: size, color: color, textDirection: TextDirection.ltr);
   }
 }
 
@@ -31,6 +34,6 @@ class DrillChevron extends StatelessWidget {
   Widget build(BuildContext context) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return Icon(rtl ? Icons.chevron_left : Icons.chevron_right,
-        size: size, color: color);
+        size: size, color: color, textDirection: TextDirection.ltr);
   }
 }
