@@ -97,6 +97,66 @@ route({
 });
 
 route({
+  method: 'put',
+  path: '/api/coach/application/draft',
+  tag: 'Coach',
+  summary: 'Save the application as it is being filled in',
+  description:
+    'The coach app saves each step as it is filled, so a half-written application survives closing the app. One draft row per coach, replaced on every save. Submitting replaces it with the pending application.',
+  auth: 'coach',
+  body: z.object({
+    full_name: z.string().trim().max(120).nullable().optional(),
+    email: z.string().trim().max(200).nullable().optional(),
+    phone: z.string().trim().max(32).nullable().optional(),
+    date_of_birth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use yyyy-mm-dd').nullable().optional(),
+    country: z.string().trim().max(80).nullable().optional(),
+    specialities: z.array(z.string().trim().min(1).max(60)).max(12).optional(),
+    years_experience: z.coerce.number().int().min(0).max(70).nullable().optional(),
+    certifications: z.string().trim().max(1000).nullable().optional(),
+    bio: z.string().trim().max(2000).nullable().optional(),
+    verification_url: z.string().trim().max(500).nullable().optional(),
+  }),
+  handler: async ({ body, user }: Ctx) => {
+    const open = await one<any>(
+      `select id, status from api.coach_applications where coach_id = $1 and status in ('pending','approved') limit 1`,
+      [user!.id],
+    );
+    if (open) throw conflict('Your application is already with the reviewers.', 'application_locked');
+    const row = await one<any>(
+      `insert into api.coach_applications
+         (coach_id, full_name, email, phone, date_of_birth, country, specialities, years_experience, certifications, bio, verification_url, status)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'draft')
+       on conflict (coach_id) where status = 'draft' do update set
+         full_name = coalesce(excluded.full_name, api.coach_applications.full_name),
+         email = coalesce(excluded.email, api.coach_applications.email),
+         phone = coalesce(excluded.phone, api.coach_applications.phone),
+         date_of_birth = coalesce(excluded.date_of_birth, api.coach_applications.date_of_birth),
+         country = coalesce(excluded.country, api.coach_applications.country),
+         specialities = coalesce(excluded.specialities, api.coach_applications.specialities),
+         years_experience = coalesce(excluded.years_experience, api.coach_applications.years_experience),
+         certifications = coalesce(excluded.certifications, api.coach_applications.certifications),
+         bio = coalesce(excluded.bio, api.coach_applications.bio),
+         verification_url = coalesce(excluded.verification_url, api.coach_applications.verification_url)
+       returning *`,
+      [
+        user!.id,
+        body.full_name ?? null,
+        body.email ?? null,
+        body.phone ?? null,
+        body.date_of_birth ?? null,
+        body.country ?? null,
+        body.specialities ?? null,
+        body.years_experience ?? null,
+        body.certifications ?? null,
+        body.bio ?? null,
+        body.verification_url ?? null,
+      ],
+    );
+    return { application: row, message: 'Draft saved.' };
+  },
+});
+
+route({
   method: 'post',
   path: '/api/coach/application',
   tag: 'Coach',
@@ -173,6 +233,8 @@ route({
           body.phone,
           body.full_name,
         ]);
+        // The draft has become the application, so it must not linger beside it.
+        await q(`delete from api.coach_applications where coach_id = $1 and status = 'draft'`, [user!.id]);
         return { application: row, message: 'Application sent. An admin reviews it and the answer arrives by email.' };
       },
     }),
@@ -186,7 +248,9 @@ route({
   auth: 'coach',
   handler: async ({ user }: Ctx) => {
     const items = await q<any>(`select * from api.coach_applications where coach_id = $1 order by created_at desc`, [user!.id]);
-    return { items, latest: items[0] ?? null };
+    const draft = items.find((a: any) => a.status === 'draft') ?? null;
+    const submitted = items.find((a: any) => a.status !== 'draft') ?? null;
+    return { items, latest: submitted ?? draft, draft, submitted };
   },
 });
 
