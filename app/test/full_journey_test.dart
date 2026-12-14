@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gym_app/core/error/app_exception.dart';
 import 'package:gym_app/core/services/document_picker.dart';
 import 'package:gym_app/features/auth/domain/entities/app_user.dart';
 import 'package:gym_app/features/auth/domain/repositories/auth_repository.dart';
@@ -155,6 +156,23 @@ class _AuthAdapter implements AuthRepository {
       backend.signUp(email: email, password: password, fullName: fullName, phone: phone);
   @override
   Future<void> signOut() => backend.signOut();
+
+  @override
+  Future<AppUser> verifyEmail({required String email, required String code}) async =>
+      await currentUser() ?? (throw const AppException('nothing signed in', code: 'auth'));
+
+  @override
+  Future<void> resendVerification({required String email}) async {}
+
+  @override
+  Future<void> forgotPassword({required String email}) async {}
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {}
 }
 
 class _GoalsAdapter implements GoalProfileRepository {
