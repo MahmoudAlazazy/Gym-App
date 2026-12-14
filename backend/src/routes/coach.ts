@@ -59,8 +59,22 @@ route({
     years_experience: z.coerce.number().int().min(0).max(70).optional(),
     cover_url: z.string().trim().max(500).optional(),
     is_listed: z.boolean().optional(),
+    // The account fields the coach app's profile form edits. They live on
+    // api.users, so they are written here and not through a second authority.
+    full_name: z.string().trim().min(1).max(120).optional(),
+    phone: z.string().trim().max(40).optional(),
+    avatar_url: z.string().trim().max(500).optional(),
   }),
   handler: async ({ body, user }: Ctx) => {
+    if (body.full_name !== undefined || body.phone !== undefined || body.avatar_url !== undefined) {
+      await q(
+        `update api.users set
+           full_name = coalesce($2, full_name), phone = coalesce($3, phone),
+           avatar_url = coalesce($4, avatar_url), updated_at = now()
+         where id = $1`,
+        [user!.id, body.full_name ?? null, body.phone ?? null, body.avatar_url ?? null],
+      );
+    }
     const coach = await one<any>(
       `update api.coaches set
          headline = coalesce($2, headline), bio = coalesce($3, bio), specialty = coalesce($4, specialty),
