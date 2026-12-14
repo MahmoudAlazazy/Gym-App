@@ -208,10 +208,39 @@ route({
     }
     const items = await q<any>(
       `select u.id, u.email, u.full_name, u.phone, u.avatar_url,
-              s.id as subscription_id, s.status as subscription_status, s.current_period_end,
+              s.id as subscription_id, s.status as subscription_status,
+              s.current_period_end, s.created_at as joined_on,
+              p.name as plan_name,
               (select count(*)::int from api.workout_assignments a where a.client_id = u.id and a.coach_id = $1 and a.status = 'done') as workouts_done,
-              (select max(created_at) from api.chat_messages m where m.client_id = u.id and m.coach_id = $1) as last_message_at
+              (select count(*)::int from api.workout_assignments a
+                where a.client_id = u.id and a.coach_id = $1 and a.status = 'done'
+                  and a.scheduled_for >= date_trunc('week', current_date)::date) as sessions_this_week,
+              (select max(a.scheduled_for) from api.workout_assignments a
+                where a.client_id = u.id and a.coach_id = $1 and a.status = 'done') as last_trained_on,
+              (select max(m.created_at) from api.chat_messages m where m.client_id = u.id and m.coach_id = $1) as last_message_at,
+              (select m.body from api.chat_messages m where m.client_id = u.id and m.coach_id = $1
+                order by m.created_at desc limit 1) as last_message,
+              (select count(*)::int from api.chat_messages m
+                where m.client_id = u.id and m.coach_id = $1 and m.sender_id = u.id and m.read_at is null) as unread_messages,
+              tp.id as program_id, tp.title as program_title, tp.weeks as program_weeks,
+              tp.created_at as program_started_at,
+              nx.scheduled_for as next_session_on, nx.title as next_session_title,
+              gp.goal, gp.weight_kg, gp.height_cm, gp.age, gp.experience_level,
+              gp.days_per_week, gp.place, gp.injuries, gp.notes,
+              gp.created_at as answers_at
          from api.subscriptions s join api.users u on u.id = s.client_id
+         left join api.plans p on p.id = s.plan_id
+         left join lateral (select t.* from api.training_programs t
+                             where t.client_id = u.id and t.coach_id = $1 and t.is_active
+                             order by t.created_at desc limit 1) tp on true
+         left join lateral (select a.scheduled_for, w.title from api.workout_assignments a
+                             join api.workouts w on w.id = a.workout_id
+                            where a.client_id = u.id and a.coach_id = $1
+                              and a.status in ('scheduled','in_progress')
+                              and a.scheduled_for >= current_date
+                            order by a.scheduled_for asc limit 1) nx on true
+         left join lateral (select g.* from api.goal_profiles g
+                             where g.client_id = u.id order by g.created_at desc limit 1) gp on true
         where s.coach_id = $1 and s.status in ('active','past_due') ${clause}
         order by u.full_name`,
       params,
@@ -238,12 +267,22 @@ route({
       [params.id, user!.id],
     );
     const assignments = await q<any>(
-      `select a.id, a.scheduled_for, a.status, w.title from api.workout_assignments a join api.workouts w on w.id = a.workout_id
-        where a.client_id = $1 and a.coach_id = $2 order by a.scheduled_for desc limit 10`,
+      `select a.id, a.scheduled_for, a.status, a.program_id, a.created_at,
+              w.title, tp.title as program_title,
+              (a.status <> 'scheduled' or a.scheduled_for <= current_date) as sent
+         from api.workout_assignments a
+         join api.workouts w on w.id = a.workout_id
+         left join api.training_programs tp on tp.id = a.program_id
+        where a.client_id = $1 and a.coach_id = $2
+        order by a.scheduled_for desc limit 60`,
       [params.id, user!.id],
     );
     const meals = await q<any>(
-      `select * from api.meal_entries where client_id = $1 order by created_at desc limit 10`,
+      `select e.*, m.name as library_meal_name
+         from api.meal_entries e
+         left join api.meals m on m.id = e.meal_id
+        where e.client_id = $1
+        order by e.created_at desc limit 10`,
       [params.id],
     );
     return { client, goal_profile: goal, nutrition_targets: targets, program, recent_assignments: assignments, recent_meals: meals };
