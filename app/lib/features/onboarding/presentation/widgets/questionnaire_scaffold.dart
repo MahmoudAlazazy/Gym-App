@@ -72,14 +72,33 @@ class QuestionnaireScaffold extends StatelessWidget {
                 Text(subtitle!, style: AppTypography.subtitle.copyWith(fontSize: 13)),
               ],
               const SizedBox(height: 20),
-              Expanded(child: SingleChildScrollView(child: child)),
-              const SizedBox(height: 12),
-              _action(context),
-              if (footer != null) ...[const SizedBox(height: 12), footer!],
-              if (showSteps) ...[
-                const SizedBox(height: 10),
-                Center(child: DotsProgress(step: step)),
-              ],
+              // The content block and the button travel together, centred in
+              // the space under the title. Pinning the button to the bottom
+              // edge left a void between a short form and its own submit, which
+              // read as an unfinished screen.
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, constraints) => SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          child,
+                          const SizedBox(height: 20),
+                          _action(context),
+                          if (footer != null) ...[const SizedBox(height: 12), footer!],
+                          if (showSteps) ...[
+                            const SizedBox(height: 10),
+                            Center(child: DotsProgress(step: step)),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
