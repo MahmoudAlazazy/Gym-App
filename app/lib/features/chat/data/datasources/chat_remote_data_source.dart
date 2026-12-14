@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../domain/entities/chat_attachment.dart';
 import '../../domain/entities/chat_message.dart';
+import 'chat_source.dart';
 
 /// The client's thread with his coach, from `chat_messages`.
 ///
@@ -12,7 +13,7 @@ import '../../domain/entities/chat_message.dart';
 /// exists, the coach who assigned his program), which is the same rule the
 /// memberships read uses, so the two screens cannot disagree about who his coach
 /// is.
-class ChatRemoteDataSource {
+class ChatRemoteDataSource implements ChatSource {
   ChatRemoteDataSource(this._client);
 
   final SupabaseClient _client;
@@ -24,6 +25,7 @@ class ChatRemoteDataSource {
   static const _columns = 'id, body, sender_id, created_at, delivered_at, read_at, '
       'client_token, attachment_path, attachment_type, attachment_name, attachment_bytes';
 
+@override
   Future<List<ChatMessage>> conversation() async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) throw StateError('No signed-in user; chat needs one.');
@@ -80,6 +82,7 @@ class ChatRemoteDataSource {
   /// column filters, so the thread is narrowed in Dart. RLS already limits the
   /// rows this client can receive to his own conversation, so the filter is a
   /// belt on top of that, not the only guard.
+@override
   Stream<List<ChatMessage>> watch() async* {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) throw StateError('No signed-in user; chat needs one.');
@@ -103,6 +106,7 @@ class ChatRemoteDataSource {
             ]);
   }
 
+@override
   Future<void> send(String body, {String? clientToken}) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) throw StateError('No signed-in user; chat needs one.');
@@ -119,6 +123,7 @@ class ChatRemoteDataSource {
     });
   }
 
+@override
   Future<void> sendAttachment(ChatAttachment attachment, {String? clientToken}) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) throw StateError('No signed-in user; a file needs one.');
@@ -166,6 +171,7 @@ class ChatRemoteDataSource {
 
   /// Typing is presence on the conversation's channel: it exists only while a
   /// screen is open, and nothing is written to the database for it.
+@override
   Stream<bool> peerTyping() {
     final controller = StreamController<bool>();
     var closed = false;
@@ -215,6 +221,7 @@ class ChatRemoteDataSource {
     return controller.stream;
   }
 
+@override
   Future<void> setTyping(bool typing) async {
     final channel = _presence;
     if (channel == null) return;

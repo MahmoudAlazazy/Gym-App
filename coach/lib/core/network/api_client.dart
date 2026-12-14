@@ -69,6 +69,9 @@ class ApiClient {
   Future<Object?> patch(String path, {Object? body, bool authenticated = true}) =>
       _send('PATCH', path, body: body, authenticated: authenticated);
 
+  Future<Object?> put(String path, {Object? body, bool authenticated = true}) =>
+      _send('PUT', path, body: body, authenticated: authenticated);
+
   Future<Object?> delete(String path, {Object? body, bool authenticated = true}) =>
       _send('DELETE', path, body: body, authenticated: authenticated);
 
