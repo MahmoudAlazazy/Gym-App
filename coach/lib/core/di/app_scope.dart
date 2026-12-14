@@ -14,6 +14,8 @@ import '../../features/meals/data/barcode_lookup.dart';
 import '../../features/meals/data/meals_repository.dart';
 import '../../features/programs/data/api_programs_repository.dart';
 import '../../features/programs/data/programs_repository.dart';
+import '../../features/sessions/data/api_assignments_repository.dart';
+import '../../features/sessions/data/api_sessions_repository.dart';
 import '../../features/sessions/data/assignments_repository.dart';
 import '../../features/sessions/data/sessions_repository.dart';
 import '../config/app_config.dart';
@@ -90,6 +92,22 @@ class AppScope extends InheritedWidget {
     ));
   }
 
+  static SessionsRepository _sessionsRepository(SupabaseClient client) {
+    if (!ApiConfig.isConfigured) return SupabaseSessionsRepository(client);
+    return ApiSessionsRepository(ApiClient(
+      tokenStore: SecureTokenStore(),
+      baseUrl: ApiConfig.normalizedBaseUrl,
+    ));
+  }
+
+  static AssignmentsRepository _assignmentsRepository(SupabaseClient client) {
+    if (!ApiConfig.isConfigured) return SupabaseAssignmentsRepository(client);
+    return ApiAssignmentsRepository(ApiClient(
+      tokenStore: SecureTokenStore(),
+      baseUrl: ApiConfig.normalizedBaseUrl,
+    ));
+  }
+
   static ProgramsRepository _programsRepository(SupabaseClient client) {
     if (!ApiConfig.isConfigured) return SupabaseProgramsRepository(client);
     return ApiProgramsRepository(ApiClient(
@@ -134,8 +152,8 @@ class AppScope extends InheritedWidget {
       application: SupabaseCoachApplicationRepository(client),
       clients: _clientsRepository(client),
       programs: _programsRepository(client),
-      sessions: SupabaseSessionsRepository(client),
-      assignments: SupabaseAssignmentsRepository(client),
+      sessions: _sessionsRepository(client),
+      assignments: _assignmentsRepository(client),
       meals: _mealsRepository(client),
       barcode: OpenFoodFactsLookup(),
       chat: _chatRepository(client),
