@@ -63,6 +63,7 @@ import '../../features/plan/data/datasources/week_plan_remote_data_source.dart';
 import '../../features/plan/data/repositories/week_plan_repository_impl.dart';
 import '../../features/plan/domain/repositories/week_plan_repository.dart';
 import '../../features/plan/domain/usecases/load_week_plan.dart';
+import '../../features/profile/data/datasources/api_avatar_gateway.dart';
 import '../../features/profile/data/datasources/avatar_supabase_gateway.dart';
 import '../../features/profile/data/repositories/avatar_repository_impl.dart';
 import '../../features/profile/domain/repositories/avatar_repository.dart';
@@ -167,7 +168,9 @@ abstract final class ServiceLocator {
     _notificationsRepository = NotificationsRepositoryImpl(
       ApiConfig.isConfigured ? ApiNotificationsGateway(apiClient) : NotificationsSupabaseGateway(client),
     );
-    _avatarRepository = AvatarRepositoryImpl(AvatarSupabaseGateway(client));
+    _avatarRepository = AvatarRepositoryImpl(
+      ApiConfig.isConfigured ? ApiAvatarGateway(apiClient) : AvatarSupabaseGateway(client),
+    );
   }
 
   static NotificationsRepository? get notificationsRepository => _notificationsRepository;
