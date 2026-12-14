@@ -22,6 +22,7 @@ create table if not exists api.pending_registrations (
   password_hash text not null,
   full_name     text,
   role          text not null default 'client' check (role in ('client','coach')),
+  phone         text,
   code_hash     text not null,
   token_hash    text not null,
   attempts      int  not null default 0,

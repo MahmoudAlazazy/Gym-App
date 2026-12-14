@@ -24,10 +24,17 @@ route({
     const plans = await q<any>(`select id, name, price_cents, currency, interval_months, is_active from api.plans where coach_id = $1`, [
       user!.id,
     ]);
+    const profile = await one<any>(`select phone, avatar_url from api.users where id = $1`, [user!.id]);
     return {
-      user: { id: user!.id, email: user!.email, full_name: user!.full_name },
+      user: {
+        id: user!.id,
+        email: user!.email,
+        full_name: user!.full_name,
+        phone: profile?.phone ?? null,
+        avatar_url: profile?.avatar_url ?? null,
+      },
       coach,
-      application,
+      application: application ? { ...application, submitted_at: application.created_at } : null,
       approved: coach?.approval_status === 'approved',
       plans,
       message:
@@ -79,35 +86,80 @@ route({
   method: 'post',
   path: '/api/coach/application',
   tag: 'Coach',
-  summary: 'Apply to become a coach (with the transfer receipt)',
+  summary: 'Send the coach application (the three steps in the coach app)',
+  description:
+    'Takes exactly what the coach app collects: personal details from step 1, specialities chips plus years and certifications from step 2, bio and the uploaded certificate from step 3. Upload the certificate first with POST /api/uploads and send its url as `verification_url`.',
   auth: 'coach',
   body: z.object({
-    specialty: z.string().trim().min(1).max(80),
-    experience: z.string().trim().max(1000).optional(),
-    message: z.string().trim().max(2000).optional(),
-    receipt_url: z.string().trim().max(500).optional(),
+    full_name: z.string().trim().min(1).max(120),
+    email: z.string().trim().email().max(200),
+    phone: z.string().trim().min(5).max(32),
+    date_of_birth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use yyyy-mm-dd'),
+    country: z.string().trim().min(2).max(80),
+    specialities: z.array(z.string().trim().min(2).max(60)).min(1).max(12),
+    years_experience: z.coerce.number().int().min(0).max(70),
+    certifications: z.string().trim().max(1000).optional(),
+    bio: z.string().trim().min(1).max(2000),
+    verification_url: z.string().trim().min(3).max(500),
   }),
+  responses: { '409': 'An application is already waiting for review' },
   handler: async ({ body, user, req }: Ctx) =>
     idempotent({
       key: requestKey(req.headers as any),
       route: 'POST /api/coach/application',
       userId: user!.id,
       run: async () => {
-    const open = await one<any>(
-      `select id, status from api.coach_applications where coach_id = $1 and status = 'pending' limit 1`,
-      [user!.id],
-    );
-    if (open) throw conflict('You already have an application waiting for review.', 'application_pending');
-    const row = await one<any>(
-      `insert into api.coach_applications (coach_id, specialty, experience, message, receipt_url)
-       values ($1,$2,$3,$4,$5) returning *`,
-      [user!.id, body.specialty, body.experience ?? null, body.message ?? null, body.receipt_url ?? null],
-    );
-    await q(`update api.coaches set specialty = coalesce(specialty, $2), updated_at = now() where user_id = $1`, [
-      user!.id,
-      body.specialty,
-    ]);
-    return { application: row, message: 'Application sent. An admin reviews it and the answer arrives by email.' };
+        const open = await one<any>(
+          `select id, status from api.coach_applications where coach_id = $1 and status = 'pending' limit 1`,
+          [user!.id],
+        );
+        if (open) throw conflict('You already have an application waiting for review.', 'application_pending');
+        const row = await one<any>(
+          `insert into api.coach_applications
+             (coach_id, full_name, email, phone, date_of_birth, country, specialities, years_experience, certifications, bio, verification_url)
+           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning *`,
+          [
+            user!.id,
+            body.full_name,
+            body.email,
+            body.phone,
+            body.date_of_birth,
+            body.country,
+            body.specialities,
+            body.years_experience,
+            body.certifications ?? null,
+            body.bio,
+            body.verification_url,
+          ],
+        );
+        await q(
+          `update api.coaches set
+             specialty = coalesce(specialty, $2),
+             specialities = $3,
+             years_experience = coalesce(years_experience, $4),
+             certifications = coalesce($5, certifications),
+             bio = coalesce(bio, $6),
+             date_of_birth = coalesce(date_of_birth, $7),
+             country = coalesce(country, $8),
+             updated_at = now()
+           where user_id = $1`,
+          [
+            user!.id,
+            body.specialities[0] ?? null,
+            body.specialities,
+            body.years_experience,
+            body.certifications ?? null,
+            body.bio,
+            body.date_of_birth,
+            body.country,
+          ],
+        );
+        await q(`update api.users set phone = coalesce(phone, $2), full_name = coalesce(full_name, $3) where id = $1`, [
+          user!.id,
+          body.phone,
+          body.full_name,
+        ]);
+        return { application: row, message: 'Application sent. An admin reviews it and the answer arrives by email.' };
       },
     }),
 });
@@ -759,6 +811,47 @@ route({
 });
 
 route({
+  method: 'patch',
+  path: '/api/coach/meals/:id',
+  tag: 'Coach',
+  summary: 'Edit a meal in my library',
+  auth: 'coach-approved',
+  body: z.object({
+    name: z.string().trim().min(1).max(120).optional(),
+    name_ar: z.string().trim().max(120).optional(),
+    kcal: z.coerce.number().min(0).max(5000).optional(),
+    protein_g: z.coerce.number().min(0).max(500).optional(),
+    carbs_g: z.coerce.number().min(0).max(500).optional(),
+    fat_g: z.coerce.number().min(0).max(500).optional(),
+    category: z.string().trim().max(60).optional(),
+    photo_url: z.string().trim().max(500).optional(),
+  }),
+  handler: async ({ params, body, user }: Ctx) => {
+    const row = await one<any>(
+      `update api.meals set
+         name = coalesce($3,name), name_ar = coalesce($4,name_ar), kcal = coalesce($5,kcal),
+         protein_g = coalesce($6,protein_g), carbs_g = coalesce($7,carbs_g), fat_g = coalesce($8,fat_g),
+         category = coalesce($9,category), photo_url = coalesce($10,photo_url), updated_at = now()
+       where id = $1 and coach_id = $2 returning *`,
+      [
+        params.id,
+        user!.id,
+        body.name ?? null,
+        body.name_ar ?? null,
+        body.kcal ?? null,
+        body.protein_g ?? null,
+        body.carbs_g ?? null,
+        body.fat_g ?? null,
+        body.category ?? null,
+        body.photo_url ?? null,
+      ],
+    );
+    if (!row) throw notFound('No such meal in your library');
+    return { meal: row };
+  },
+});
+
+route({
   method: 'delete',
   path: '/api/coach/meals/:id',
   tag: 'Coach',
@@ -915,5 +1008,67 @@ route({
       payments: Number(totals?.payments ?? 0),
       monthly,
     };
+  },
+});
+
+route({
+  method: 'get',
+  path: '/api/coach/home',
+  tag: 'Coach',
+  summary: 'Everything the coach home screen shows',
+  auth: 'coach-approved',
+  handler: async ({ user }: Ctx) => {
+    const clients = await one<any>(
+      `select count(*)::int as active from api.subscriptions where coach_id = $1 and status = 'active'`,
+      [user!.id],
+    );
+    const pending = await one<any>(
+      `select count(*)::int as pending from api.subscriptions where coach_id = $1 and status = 'pending'`,
+      [user!.id],
+    );
+    const todaySessions = await q<any>(
+      `select s.id, s.title, s.starts_at, s.ends_at, s.status, u.full_name as client_name
+         from api.sessions s join api.users u on u.id = s.client_id
+        where s.coach_id = $1 and s.starts_at::date = current_date and s.status = 'scheduled'
+        order by s.starts_at`,
+      [user!.id],
+    );
+    const unread = await one<{ count: string }>(
+      `select count(*)::text as count from api.chat_messages where coach_id = $1 and sender_id <> $1 and read_at is null`,
+      [user!.id],
+    );
+    const formChecks = await one<{ count: string }>(
+      `select count(*)::text as count from api.form_checks where coach_id = $1 and status = 'pending'`,
+      [user!.id],
+    );
+    return {
+      clients,
+      pending_subscriptions: Number(pending?.pending ?? 0),
+      today_sessions: todaySessions,
+      unread_messages: Number(unread?.count ?? 0),
+      form_checks_waiting: Number(formChecks?.count ?? 0),
+    };
+  },
+});
+
+route({
+  method: 'get',
+  path: '/api/coach/conversations',
+  tag: 'Coach',
+  summary: 'Conversations list: last message and unread count per client',
+  auth: 'coach-approved',
+  handler: async ({ user }: Ctx) => {
+    const items = await q<any>(
+      `select m.client_id, u.full_name as client_name, u.avatar_url,
+              (array_agg(m.body order by m.created_at desc))[1] as last_message,
+              max(m.created_at) as last_at,
+              count(*) filter (where m.sender_id <> $1 and m.read_at is null)::int as unread
+         from api.chat_messages m join api.users u on u.id = m.client_id
+        where m.coach_id = $1
+        group by m.client_id, u.full_name, u.avatar_url
+        order by last_at desc`,
+      [user!.id],
+    );
+    return { items };
   },
 });

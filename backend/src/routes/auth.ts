@@ -18,12 +18,14 @@ import { passwordResetEmail, sendMail, verificationEmail } from '../mailer';
 import { clientIp, rateLimit } from '../ratelimit';
 
 const emailSchema = z.string().trim().toLowerCase().email().max(200);
-const passwordSchema = z.string().min(8, 'Password must be at least 8 characters').max(72);
+// Matches the rule the client app already enforces on its form (6 characters).
+const passwordSchema = z.string().min(6, 'Password must be at least 6 characters').max(72);
 
 const registerBody = z.object({
   email: emailSchema,
   password: passwordSchema,
   full_name: z.string().trim().min(1).max(120).optional(),
+  phone: z.string().trim().max(32).optional(),
   role: z.enum(['client', 'coach']).default('client'),
 });
 
@@ -68,11 +70,17 @@ function resetLink(token: string): string {
   return `${env.publicBaseUrl}/api/auth/reset-password/confirm?token=${token}`;
 }
 
-async function createVerifiedAccount(email: string, passwordHash: string, fullName: string | null, role: 'client' | 'coach') {
+async function createVerifiedAccount(
+  email: string,
+  passwordHash: string,
+  fullName: string | null,
+  role: 'client' | 'coach',
+  phone: string | null = null,
+) {
   return one<any>(
     `with new_user as (
-       insert into api.users (email, password_hash, role, full_name, email_verified_at)
-       values ($1, $2, $3, $4, now())
+       insert into api.users (email, password_hash, role, full_name, phone, email_verified_at)
+       values ($1, $2, $3, $4, $5, now())
        returning id, email, role, full_name, status
      ), coach_row as (
        insert into api.coaches (user_id, approval_status)
@@ -82,7 +90,7 @@ async function createVerifiedAccount(email: string, passwordHash: string, fullNa
      select n.id, n.email, n.role, n.full_name, n.status,
             (select approval_status from api.coaches c where c.user_id = n.id) as coach_status
        from new_user n`,
-    [email, passwordHash, role, fullName],
+    [email, passwordHash, role, fullName, phone],
   );
 }
 
@@ -121,8 +129,8 @@ route({
     const expiresAt = addMinutes(env.verificationCodeTtlMinutes);
 
     await q(
-      `insert into api.pending_registrations (email, password_hash, full_name, role, code_hash, token_hash, expires_at, attempts, last_sent_at)
-       values ($1,$2,$3,$4,$5,$6,$7,0,now())
+      `insert into api.pending_registrations (email, password_hash, full_name, role, code_hash, token_hash, expires_at, attempts, last_sent_at, phone)
+       values ($1,$2,$3,$4,$5,$6,$7,0,now(),$8)
        on conflict (lower(email)) do update
          set password_hash = excluded.password_hash,
              full_name = excluded.full_name,
@@ -131,8 +139,9 @@ route({
              token_hash = excluded.token_hash,
              expires_at = excluded.expires_at,
              attempts = 0,
+             phone = excluded.phone,
              last_sent_at = now()`,
-      [body.email, passwordHash, body.full_name ?? null, body.role, sha256(code), sha256(token), expiresAt.toISOString()],
+      [body.email, passwordHash, body.full_name ?? null, body.role, sha256(code), sha256(token), expiresAt.toISOString(), body.phone ?? null],
     );
 
     const mail = verificationEmail({
@@ -187,7 +196,13 @@ route({
       await q(`update api.pending_registrations set attempts = attempts + 1 where id = $1`, [pending.id]);
       throw badRequest('That code is not correct.');
     }
-    const created = await createVerifiedAccount(pending.email, pending.password_hash, pending.full_name, pending.role);
+    const created = await createVerifiedAccount(
+      pending.email,
+      pending.password_hash,
+      pending.full_name,
+      pending.role,
+      pending.phone ?? null,
+    );
     await q(`delete from api.pending_registrations where id = $1`, [pending.id]);
     const user = await getUserById(created.id);
     const tokens = await issueTokens({ id: created.id, role: created.role, email: created.email }, req.headers['user-agent']);
@@ -244,7 +259,13 @@ route({
       );
       return;
     }
-    const created = await createVerifiedAccount(pending.email, pending.password_hash, pending.full_name, pending.role);
+    const created = await createVerifiedAccount(
+      pending.email,
+      pending.password_hash,
+      pending.full_name,
+      pending.role,
+      pending.phone ?? null,
+    );
     await q(`delete from api.pending_registrations where id = $1`, [pending.id]);
     res.status(200).send(
       confirmPage({

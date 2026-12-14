@@ -137,3 +137,54 @@ route({
     return { meal: row };
   },
 });
+
+route({
+  method: 'get',
+  path: '/api/catalogue/foods',
+  tag: 'Catalogue',
+  summary: 'Search foods by name or barcode (the meal screens)',
+  auth: 'any',
+  query: z.object({
+    q: z.string().trim().max(80).optional(),
+    barcode: z.string().trim().max(40).optional(),
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(20),
+  }),
+  handler: async ({ query }: Ctx) => {
+    const { page, limit, offset } = pagination(query);
+    const where: string[] = [];
+    const params: unknown[] = [];
+    if (query.barcode) {
+      params.push(query.barcode);
+      where.push(`barcode = $${params.length}`);
+    }
+    if (query.q) {
+      params.push(`%${query.q}%`);
+      where.push(`(name ilike $${params.length} or name_ar ilike $${params.length})`);
+    }
+    const clause = where.length ? `where ${where.join(' and ')}` : '';
+    const total = await one<{ count: string }>(`select count(*)::text as count from api.foods ${clause}`, params);
+    const items = await q<any>(
+      `select id, name, name_ar, barcode, kcal, protein_g, carbs_g, fat_g, source
+         from api.foods ${clause} order by name limit ${limit} offset ${offset}`,
+      params,
+    );
+    return list(items, Number(total?.count ?? 0), page, limit);
+  },
+});
+
+route({
+  method: 'get',
+  path: '/api/catalogue/terms',
+  tag: 'Catalogue',
+  summary: 'Attribution lines the credits screen shows',
+  auth: 'any',
+  handler: async () => {
+    const items = await q<any>(
+      `select source, source_license, count(*)::int as exercises, min(source_attribution) as attribution
+         from api.exercise_catalogue
+        group by source, source_license order by exercises desc`,
+    );
+    return { items };
+  },
+});

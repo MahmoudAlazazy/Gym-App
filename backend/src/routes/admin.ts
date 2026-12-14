@@ -546,3 +546,56 @@ route({
     return { items };
   },
 });
+
+route({
+  method: 'post',
+  path: '/api/admin/announcements',
+  tag: 'Super Admin',
+  summary: 'Send an announcement to everyone, or to one role',
+  description: 'Writes one notification row per recipient; push delivery is a worker concern and both apps read these rows.',
+  auth: 'admin',
+  body: z.object({
+    title: z.string().trim().min(2).max(120),
+    body: z.string().trim().max(2000).optional(),
+    audience: z.enum(['all', 'client', 'coach']).default('all'),
+  }),
+  handler: async ({ body, user }: Ctx) => {
+    const recipients = await q<{ id: string }>(
+      body.audience === 'all'
+        ? `select id from api.users where status = 'active'`
+        : `select id from api.users where status = 'active' and role = $1`,
+      body.audience === 'all' ? [] : [body.audience],
+    );
+    for (const r of recipients) {
+      await q(
+        `insert into api.notifications (user_id, kind, title, body, data) values ($1,'announcement',$2,$3,$4)`,
+        [r.id, body.title, body.body ?? null, JSON.stringify({ from: user!.id })],
+      );
+    }
+    await audit({
+      actorId: user!.id,
+      actorEmail: user!.email,
+      action: 'announcement.send',
+      entity: 'notification',
+      entityId: null,
+      details: { audience: body.audience, recipients: recipients.length },
+    });
+    return { status: 'sent', recipients: recipients.length };
+  },
+});
+
+route({
+  method: 'get',
+  path: '/api/admin/announcements',
+  tag: 'Super Admin',
+  summary: 'Recent announcements',
+  auth: 'admin',
+  handler: async () => {
+    const items = await q<any>(
+      `select title, body, data, count(*)::int as recipients, min(created_at) as sent_at
+         from api.notifications where kind = 'announcement'
+        group by title, body, data order by sent_at desc limit 50`,
+    );
+    return { items };
+  },
+});

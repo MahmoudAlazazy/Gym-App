@@ -11,6 +11,7 @@ import './routes/auth';
 import './routes/google';
 import './routes/catalogue';
 import './routes/uploads';
+import './routes/notifications';
 import './routes/client';
 import './routes/coach';
 import './routes/admin';

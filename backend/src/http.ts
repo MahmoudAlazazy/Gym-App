@@ -4,8 +4,8 @@ import { env } from './env';
 import { ApiError, pagination } from './util';
 import { AuthUser, Role, userFromRequest } from './auth';
 
-export type Tag = 'Auth' | 'Catalogue' | 'Uploads' | 'Client' | 'Coach' | 'Super Admin';
-export const TAG_ORDER: Tag[] = ['Auth', 'Catalogue', 'Uploads', 'Client', 'Coach', 'Super Admin'];
+export type Tag = 'Auth' | 'Catalogue' | 'Uploads' | 'Notifications' | 'Client' | 'Coach' | 'Super Admin';
+export const TAG_ORDER: Tag[] = ['Auth', 'Catalogue', 'Uploads', 'Notifications', 'Client', 'Coach', 'Super Admin'];
 
 export type AuthLevel = 'public' | 'any' | 'client' | 'coach' | 'coach-approved' | 'admin';
 
@@ -257,6 +257,8 @@ export function buildOpenApi(): any {
           ? 'Read-only exercise catalogue and meal library shared by both apps.'
           : name === 'Uploads'
           ? 'Small file uploads (receipts, meal photos, form-check clips) stored by the API.'
+          : name === 'Notifications'
+          ? 'Notifications and device push tokens, shared by both apps.'
           : name === 'Client'
           ? 'Client app surface: /api/client/* (role client).'
           : name === 'Coach'

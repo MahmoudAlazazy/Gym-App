@@ -17,7 +17,13 @@ function bool(name: string, fallback: boolean): boolean {
 
 export const env = {
   port: num('PORT', 8080),
-  publicBaseUrl: str('PUBLIC_BASE_URL', `http://localhost:${num('PORT', 8080)}`).replace(/\/+$/, ''),
+  // Render injects RENDER_EXTERNAL_URL; it is the truth for the public host, so it
+  // wins over a stale PUBLIC_BASE_URL left in the dashboard.
+  publicBaseUrl: (
+    str('RENDER_EXTERNAL_URL') ||
+    str('PUBLIC_BASE_URL') ||
+    `http://localhost:${num('PORT', 8080)}`
+  ).replace(/\/+$/, ''),
   appName: str('APP_NAME', 'FIT CLUB'),
   corsOrigins: str('CORS_ORIGINS', '*'),
 

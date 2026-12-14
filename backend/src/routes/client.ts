@@ -249,13 +249,29 @@ route({
     age: z.coerce.number().int().min(12).max(90).optional(),
     days_per_week: z.coerce.number().int().min(1).max(7),
     activity: z.enum(['sedentary', 'light', 'moderate', 'high', 'athlete']).default('moderate'),
+    injuries: z.array(z.string().trim().min(2).max(60)).max(20).default([]),
+    place: z.enum(['gym', 'home', 'outdoors']).optional(),
+    experience_level: z.enum(['beginner', 'intermediate', 'advanced']).optional(),
     notes: z.string().trim().max(1000).optional(),
   }),
   handler: async ({ body, user }: Ctx) => {
     const row = await one<any>(
-      `insert into api.goal_profiles (client_id, goal, weight_kg, height_cm, age, days_per_week, activity, notes)
-       values ($1,$2,$3,$4,$5,$6,$7,$8) returning *`,
-      [user!.id, body.goal, body.weight_kg, body.height_cm, body.age ?? null, body.days_per_week, body.activity, body.notes ?? null],
+      `insert into api.goal_profiles
+         (client_id, goal, weight_kg, height_cm, age, days_per_week, activity, injuries, place, experience_level, notes)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning *`,
+      [
+        user!.id,
+        body.goal,
+        body.weight_kg,
+        body.height_cm,
+        body.age ?? null,
+        body.days_per_week,
+        body.activity,
+        body.injuries,
+        body.place ?? null,
+        body.experience_level ?? null,
+        body.notes ?? null,
+      ],
     );
     // A suggested target the coach can approve or change (Mifflin-St Jeor + activity + goal).
     const weight = body.weight_kg;
@@ -715,5 +731,82 @@ route({
       [coachId],
     );
     return { coach };
+  },
+});
+
+route({
+  method: 'post',
+  path: '/api/client/workouts/:id/exercises/:exerciseId/status',
+  tag: 'Client',
+  summary: 'Tick one exercise inside a workout (pending / done / skipped)',
+  auth: 'client',
+  body: z.object({ status: z.enum(['pending', 'done', 'skipped']) }),
+  handler: async ({ params, body, user }: Ctx) => {
+    const assignment = await one<any>(`select id from api.workout_assignments where id = $1 and client_id = $2`, [params.id, user!.id]);
+    if (!assignment) throw notFound('No such workout for you');
+    const exercise = await one<any>(
+      `select e.id from api.workout_exercises e join api.workout_assignments a on a.workout_id = e.workout_id
+        where e.id = $1 and a.id = $2`,
+      [params.exerciseId, assignment.id],
+    );
+    if (!exercise) throw notFound('That exercise is not part of this workout');
+    const row = await one<any>(
+      `insert into api.workout_exercise_status (assignment_id, workout_exercise_id, client_id, status)
+       values ($1,$2,$3,$4)
+       on conflict (assignment_id, workout_exercise_id)
+         do update set status = excluded.status, updated_at = now()
+       returning *`,
+      [assignment.id, params.exerciseId, user!.id, body.status],
+    );
+    return { exercise_status: row };
+  },
+});
+
+route({
+  method: 'post',
+  path: '/api/client/workouts',
+  tag: 'Client',
+  summary: 'Build my own workout from the catalogue and start it today',
+  description: 'For the client workout builder: creates a personal workout plus an assignment for today, so it behaves like any other workout on his screens.',
+  auth: 'client',
+  body: z.object({
+    title: z.string().trim().min(2).max(120),
+    level: z.enum(['beginner', 'intermediate', 'advanced']).default('intermediate'),
+    scheduled_for: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    exercises: z
+      .array(
+        z.object({
+          catalogue_id: z.string().trim().max(40).optional(),
+          name: z.string().trim().min(2).max(120),
+          sets: z.coerce.number().int().min(1).max(20).default(3),
+          reps: z.string().trim().max(20).default('10'),
+          rest_seconds: z.coerce.number().int().min(0).max(600).default(60),
+          target_muscle: z.string().trim().max(60).optional(),
+        }),
+      )
+      .min(1)
+      .max(40),
+  }),
+  handler: async ({ body, user }: Ctx) => {
+    const coachId = await myCoachId(user!.id);
+    const workout = await one<any>(
+      `insert into api.workouts (coach_id, title, level, is_template) values ($1,$2,$3,false) returning *`,
+      [coachId ?? user!.id, body.title, body.level],
+    );
+    for (let i = 0; i < body.exercises.length; i++) {
+      const e = body.exercises[i];
+      await q(
+        `insert into api.workout_exercises (workout_id, catalogue_id, name, sets, reps, rest_seconds, target_muscle, position_index)
+         values ($1,$2,$3,$4,$5,$6,$7,$8)`,
+        [workout!.id, e.catalogue_id ?? null, e.name, e.sets, e.reps, e.rest_seconds, e.target_muscle ?? null, i],
+      );
+    }
+    const assignment = await one<any>(
+      `insert into api.workout_assignments (workout_id, client_id, coach_id, scheduled_for)
+       values ($1,$2,$3,$4) returning *`,
+      [workout!.id, user!.id, coachId ?? user!.id, body.scheduled_for ?? today()],
+    );
+    const exercises = await q<any>(`select * from api.workout_exercises where workout_id = $1 order by position_index`, [workout!.id]);
+    return { workout, exercises, assignment };
   },
 });
