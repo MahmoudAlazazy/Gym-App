@@ -11,7 +11,7 @@ import '../../../../core/ui/widgets/screen_header.dart';
 class PushDayScreen extends StatelessWidget {
   const PushDayScreen({super.key});
 
-  static const List<String> _muscles = ['Chest', 'Shoulders', 'Triceps'];
+  static const List<String> _muscles = ['صدر', 'أكتاف', 'ترايسبس'];
 
   static const List<List<String>> _exercises = [
     ['Bench Press', '4 x 10', 'assets/images/ex1.jpg'],

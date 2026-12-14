@@ -8,11 +8,13 @@ import '../../../../core/ui/theme/app_typography.dart';
 class WorkoutPlanScreen extends StatelessWidget {
   const WorkoutPlanScreen({super.key});
 
-  static const _rows = <(String, String)>[
-    ('Bench Press', '4 sets x 10 reps'),
-    ('Incline Dumbbell Press', '4 sets x 10 reps'),
-    ('Shoulder Press', '3 sets x 12 reps'),
-    ('Triceps Pushdown', '3 sets x 12 reps'),
+  /// The exercise name stays Latin - it is what the coach and the client call
+  /// it - and the sets and reps line speaks the app's language.
+  static const _rows = <(String, int, int)>[
+    ('Bench Press', 4, 10),
+    ('Incline Dumbbell Press', 4, 10),
+    ('Shoulder Press', 3, 12),
+    ('Triceps Pushdown', 3, 12),
   ];
 
   @override
@@ -154,7 +156,7 @@ class WorkoutPlanScreen extends StatelessWidget {
                                 color: AppColors.red)),
                         const SizedBox(height: 12),
                         for (var i = 0; i < _rows.length; i++) ...[
-                          _row(_rows[i].$1, _rows[i].$2),
+                          _row(_rows[i].$1, AppLocalizations.of(context).setsByReps(_rows[i].$2, _rows[i].$3)),
                           if (i != _rows.length - 1) const SizedBox(height: 16),
                         ],
                       ],

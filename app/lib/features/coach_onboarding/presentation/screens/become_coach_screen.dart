@@ -19,7 +19,7 @@ class BecomeCoachScreen extends StatelessWidget {
   final VoidCallback? onRegister;
   final VoidCallback? onLogin;
 
-  /// Height / width of `assets/images/coach_hero.jpg` (903x1600).
+  /// Height / width of `assets/images/coach_hero_clean.jpg` (425x936).
   static const double _heroAspect = 1600 / 903;
 
   @override
@@ -41,18 +41,15 @@ class BecomeCoachScreen extends StatelessWidget {
             left: 0,
             right: 0,
             child: Image.asset(
-              'assets/images/coach_hero.jpg',
+              'assets/images/coach_hero_clean.jpg',
               height: heroHeight,
               fit: BoxFit.fitWidth,
               alignment: Alignment.topCenter,
             ),
           ),
-          // His artwork has a headline, a line of copy and the three benefit
-          // rows baked into the pixels, and our widgets own those. One soft
-          // gradient over the whole hero holds his logo and the coach's face
-          // clear at the top and deepens towards the cards, so it reads as the
-          // lighting of the piece rather than a patch over it. The moment he
-          // sends the artwork without the baked copy, this goes away entirely.
+          // The artwork carries no words now: the coach, the red streaks and
+          // nothing else. One soft gradient at the bottom keeps the copy legible
+          // and hands the eye to the cards; there is no baked headline to hide.
           Positioned(
             top: topInset,
             left: 0,
@@ -66,13 +63,12 @@ class BecomeCoachScreen extends StatelessWidget {
                     end: Alignment.bottomCenter,
                     colors: [
                       Color(0x00050505),
-                      Color(0x1F050505),
+                      Color(0x4D050505),
                       AppColors.scrimMedium,
                       Color(0xEB050505),
-                      Color(0xFA050505),
                       AppColors.background,
                     ],
-                    stops: [0, 0.15, 0.27, 0.36, 0.58, 0.80],
+                    stops: [0, 0.26, 0.58, 0.84, 1],
                   ),
                 ),
               ),

@@ -25,7 +25,22 @@ const _allowed = <String>[
   'EGP',
   'Starter',
   'Pro',
+  'Elite',
   'Basic',
+  // Product and file names that stay as they are, inside an Arabic sentence.
+  'Paymob',
+  'pubspec.yaml',
+];
+
+/// Exercise names stay Latin on purpose: a coach and a client in Egypt say
+/// "bench press", and a translated session log reads worse, not more Arabic.
+/// The plan names and the muscles they train are Arabic.
+const _exerciseNames = <String>[
+  'Bench Press', 'Incline Dumbbell Press', 'Shoulder Press', 'Overhead Press',
+  'Triceps Pushdown', 'Triceps Rope Pushdown', 'Cable Fly', 'Lateral Raise',
+  'Deadlift', 'Pull Up', 'Barbell Row', 'Face Pull', 'Hammer Curl',
+  'Goblet Squat', 'Push Up', 'Dumbbell Row', 'Plank', 'Squat', 'Lunge',
+  'Lat Pulldown', 'Leg Press', 'Romanian Deadlift', 'Bicep Curl', 'Dip',
 ];
 
 /// A string is a finding when it has a Latin word in it and is not one of the
@@ -45,8 +60,18 @@ bool _isFinding(String text) {
   }
   // A phone number, or a name the fixtures use.
   if (RegExp(r'^[+\d\s()-]+$').hasMatch(trimmed)) return false;
-  const names = ['Mahmoud Mohamed', 'Ahmed Khaled', 'Sara Ali', 'Omar Hassan'];
-  if (names.contains(trimmed)) return false;
+  // A person's name is stored as its owner typed it, and it may sit inside an
+  // Arabic sentence: "المدرب: Ahmed Khaled" is right, and the only Latin in it
+  // is his name.
+  const names = ['Mahmoud', 'Mahmoud Mohamed', 'Ahmed Khaled', 'Sara Ali', 'Omar Hassan'];
+  var withoutNames = trimmed;
+  for (final name in names) {
+    withoutNames = withoutNames.replaceAll(name, ' ');
+  }
+  if (!RegExp('[A-Za-z]{2,}').hasMatch(withoutNames)) return false;
+  if (_exerciseNames.any((name) => name.toLowerCase() == trimmed.toLowerCase())) {
+    return false;
+  }
   return true;
 }
 

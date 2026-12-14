@@ -439,7 +439,7 @@ Map<String, Widget Function(BuildContext)> allScreens() => {
       'exercise-detail': (_) => const ExerciseDetailScreen(name: 'Bench Press'),
       'exercise-picker': (c) => ExercisePickerScreen(onDone: (_) => _open(c, 'picked')),
       'muscle-map': (_) =>
-          const MuscleMapScreen(exerciseName: 'Bench Press', targetMuscle: 'Chest'),
+          const MuscleMapScreen(exerciseName: 'Bench Press', targetMuscle: 'صدر'),
       'program-week': (c) => ProgramWeekScreen(
             onAssign: () => _open(c, 'assign'),
             onAssignRequested: (_) => _open(c, 'assign-requested'),

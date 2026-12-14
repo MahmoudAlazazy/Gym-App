@@ -52,7 +52,7 @@ class SetEntry {
 class SessionLogScreen extends StatefulWidget {
   const SessionLogScreen({
     super.key,
-    this.workoutTitle = 'Push Day',
+    this.workoutTitle,
     this.coachName = 'Ahmed Khaled',
     this.exercises = const [],
     this.onFinish,
@@ -61,7 +61,8 @@ class SessionLogScreen extends StatefulWidget {
     this.assignmentId,
   });
 
-  final String workoutTitle;
+  /// Null means the demo title, in the app's language.
+  final String? workoutTitle;
   final String coachName;
   final List<LoggedExercise> exercises;
   final VoidCallback? onFinish;
@@ -102,7 +103,7 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(widget.workoutTitle,
+                        Text(widget.workoutTitle ?? AppLocalizations.of(context).demoPushDay,
                             style: AppTypography.title.copyWith(fontSize: 18)),
                         const SizedBox(height: 2),
                         Text(AppLocalizations.of(context).setByCoach(widget.coachName),
