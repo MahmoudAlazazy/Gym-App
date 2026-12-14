@@ -4,6 +4,7 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
+import '../../../../core/utils/week_days.dart';
 import '../../domain/entities/week_plan.dart';
 import '../week_plan_controller.dart';
 
@@ -70,14 +71,6 @@ WeekPlan _demoWeek(AppLocalizations l) => WeekPlan(
 );
 
 class _YourPlanScreenState extends State<YourPlanScreen> {
-  static const List<String> _weekday = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
-  /// The same weekdays in Arabic. A calendar strip in Arabic that says "Mon" is
-  /// half a translation, and it reorders inside the line besides.
-  static const List<String> _weekdayAr = ['اثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت', 'أحد'];
-
-  List<String> _weekdayLabels(BuildContext context) =>
-      Localizations.localeOf(context).languageCode == 'ar' ? _weekdayAr : _weekday;
 
   int _day = 1;
 
@@ -168,7 +161,7 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                       Column(
                         children: [
                           ScriptText(
-                            _weekdayLabels(context)[i],
+                            WeekDays.shortFor(AppLocalizations.of(context), _weekDates[i]),
                             style: AppTypography.subtitle.copyWith(
                               fontSize: 12,
                               color: i == _day ? Colors.white : AppColors.textSecondary,

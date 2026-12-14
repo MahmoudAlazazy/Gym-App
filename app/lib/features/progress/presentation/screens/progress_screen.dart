@@ -6,6 +6,7 @@ import '../../../../core/ui/widgets/demo_badge.dart';
 import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
+import '../../../../core/utils/week_days.dart';
 import '../../domain/entities/progress_summary.dart';
 import '../progress_controller.dart';
 
@@ -154,7 +155,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        Text(_weekday(l, i),
+                        Text(WeekDays.short(l, i),
                             style: AppTypography.caption
                                 .copyWith(fontSize: 9.5, color: AppColors.textMuted)),
                       ],
@@ -249,15 +250,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
 String _volume(double kg) =>
     kg >= 1000 ? '${(kg / 1000).toStringAsFixed(1)} t' : '${kg.round()} kg';
 
-String _weekday(AppLocalizations l, int index) => switch (index) {
-      0 => l.weekdaySun,
-      1 => l.weekdayMon,
-      2 => l.weekdayTue,
-      3 => l.weekdayWed,
-      4 => l.weekdayThu,
-      5 => l.weekdayFri,
-      _ => l.weekdaySat,
-    };
+
 
 /// What the screen shows with no backend: a week of sets and two sessions, so
 /// the layout is reviewable and the badge says none of it is real.
