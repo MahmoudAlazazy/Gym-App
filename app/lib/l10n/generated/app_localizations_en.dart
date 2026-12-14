@@ -1163,4 +1163,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get formCheckFailed => 'Not sent:';
+
+  @override
+  String get formCheckClipsTitle => 'Form check clips';
+
+  @override
+  String get formCheckNoClips => 'He has not sent a clip yet.';
+
+  @override
+  String get formCheckNoBackend => 'Clips appear here once the app is connected.';
+
+  @override
+  String get formCheckFileGone => 'The file is no longer in storage.';
+
+  @override
+  String get formCheckWatched => 'watched';
+
+  @override
+  String get formCheckUnwatched => 'not watched yet';
+
+  @override
+  String get closeWord => 'Close';
 }

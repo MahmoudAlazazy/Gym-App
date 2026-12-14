@@ -2314,6 +2314,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not sent:'**
   String get formCheckFailed;
+
+  /// No description provided for @formCheckClipsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Form check clips'**
+  String get formCheckClipsTitle;
+
+  /// No description provided for @formCheckNoClips.
+  ///
+  /// In en, this message translates to:
+  /// **'He has not sent a clip yet.'**
+  String get formCheckNoClips;
+
+  /// No description provided for @formCheckNoBackend.
+  ///
+  /// In en, this message translates to:
+  /// **'Clips appear here once the app is connected.'**
+  String get formCheckNoBackend;
+
+  /// No description provided for @formCheckFileGone.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is no longer in storage.'**
+  String get formCheckFileGone;
+
+  /// No description provided for @formCheckWatched.
+  ///
+  /// In en, this message translates to:
+  /// **'watched'**
+  String get formCheckWatched;
+
+  /// No description provided for @formCheckUnwatched.
+  ///
+  /// In en, this message translates to:
+  /// **'not watched yet'**
+  String get formCheckUnwatched;
+
+  /// No description provided for @closeWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeWord;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

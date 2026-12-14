@@ -1163,4 +1163,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get formCheckFailed => 'مش اتبعت:';
+
+  @override
+  String get formCheckClipsTitle => 'فيديوهات مراجعة الأداء';
+
+  @override
+  String get formCheckNoClips => 'لسه مبعتش أي فيديو.';
+
+  @override
+  String get formCheckNoBackend => 'الفيديوهات تظهر هنا لما التطبيق يتوصل بالسيرفر.';
+
+  @override
+  String get formCheckFileGone => 'الملف مش موجود في التخزين.';
+
+  @override
+  String get formCheckWatched => 'اتشاف';
+
+  @override
+  String get formCheckUnwatched => 'لسه مااتشافش';
+
+  @override
+  String get closeWord => 'إغلاق';
 }

@@ -540,5 +540,12 @@
   "formCheckMissingBucket": "The clips bucket is not on this project yet. Run supabase/19-form-check-clips.sql, then try again.",
   "formCheckNoCoach": "No coach is linked to your account yet, so there is nobody to send this to.",
   "formCheckDemo": "Demo mode: nothing was sent.",
-  "formCheckFailed": "Not sent:"
+  "formCheckFailed": "Not sent:",
+  "formCheckClipsTitle": "Form check clips",
+  "formCheckNoClips": "He has not sent a clip yet.",
+  "formCheckNoBackend": "Clips appear here once the app is connected.",
+  "formCheckFileGone": "The file is no longer in storage.",
+  "formCheckWatched": "watched",
+  "formCheckUnwatched": "not watched yet",
+  "closeWord": "Close"
 }

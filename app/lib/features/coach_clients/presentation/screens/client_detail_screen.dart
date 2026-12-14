@@ -3,6 +3,8 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
+import '../../../form_check/presentation/coach_clips_controller.dart';
+import '../../../form_check/presentation/widgets/coach_clips_card.dart';
 import '../../../onboarding/domain/entities/goal_profile.dart';
 import '../../domain/entities/coach_client.dart';
 
@@ -104,6 +106,8 @@ class ClientDetailScreen extends StatelessWidget {
     this.programWeeks,
     this.lastSession,
     this.onAssign,
+    this.clientId,
+    this.clips,
   });
 
   final ClientProfile profile;
@@ -112,6 +116,11 @@ class ClientDetailScreen extends StatelessWidget {
   final int? programWeeks;
   final String? lastSession;
   final VoidCallback? onAssign;
+
+  /// The row this client came from, needed to ask for his clips. Null on the
+  /// design-only render, where there is no database to ask.
+  final String? clientId;
+  final CoachClipsController? clips;
 
   @override
   Widget build(BuildContext context) {
@@ -185,6 +194,12 @@ class ClientDetailScreen extends StatelessWidget {
                                 .copyWith(fontSize: 13, height: 1.45, color: AppColors.textDim),
                           ),
                   ),
+                  const SizedBox(height: 12),
+                  if (profile.name.isNotEmpty)
+                    CoachClipsCard(
+                      clientId: clientId ?? '',
+                      controller: clips,
+                    ),
                   const SizedBox(height: 12),
                   _card(
                     title: AppLocalizations.of(context).injuriesMedical,

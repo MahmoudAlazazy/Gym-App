@@ -540,5 +540,12 @@
   "formCheckMissingBucket": "مخزن الفيديوهات لسه مش موجود على المشروع. شغّل supabase/19-form-check-clips.sql وحاول تاني.",
   "formCheckNoCoach": "لسه مفيش مدرب مربوط بحسابك، فمفيش حد تبعتهوله.",
   "formCheckDemo": "وضع العرض: مفيش حاجة اتبعتت.",
-  "formCheckFailed": "مش اتبعت:"
+  "formCheckFailed": "مش اتبعت:",
+  "formCheckClipsTitle": "فيديوهات مراجعة الأداء",
+  "formCheckNoClips": "لسه مبعتش أي فيديو.",
+  "formCheckNoBackend": "الفيديوهات تظهر هنا لما التطبيق يتوصل بالسيرفر.",
+  "formCheckFileGone": "الملف مش موجود في التخزين.",
+  "formCheckWatched": "اتشاف",
+  "formCheckUnwatched": "لسه مااتشافش",
+  "closeWord": "إغلاق"
 }
