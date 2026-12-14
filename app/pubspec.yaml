@@ -13,6 +13,9 @@ dependencies:
     sdk: flutter
   intl: any
   shared_preferences: ^2.5.3
+  # Tokens are credentials: the access and refresh pair lives in the platform
+  # keystore, not in shared preferences.
+  flutter_secure_storage: ^9.2.2
   cupertino_icons: ^1.0.8
   supabase_flutter: ^2.5.0
   # Open Food Facts is a plain HTTPS lookup, so the app needs its own client
