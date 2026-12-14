@@ -40,6 +40,8 @@ const loginBody = z.object({
 });
 
 const refreshBody = z.object({ refresh_token: z.string().min(10) });
+/** Wrong reset codes allowed before that reset is burned. */
+const MAX_RESET_ATTEMPTS = 8;
 const forgotBody = z.object({ email: emailSchema });
 const resetBody = z
   .object({
@@ -116,12 +118,16 @@ route({
     rateLimit(`register:${clientIp(req)}`, 20, 15 * 60_000);
     rateLimit(`register:${body.email}`, 5, 15 * 60_000);
 
+    // Any existing row is a conflict, verified or not. The launch-phase flow
+    // creates accounts with email_verified_at null, so gating on that flag let a
+    // second signup for the same address reach the insert and come back as a
+    // database error instead of an honest answer.
     const existing = await one<{ id: string; email_verified_at: string | null; status: string }>(
       `select id, email_verified_at, status from api.users where lower(email) = $1`,
       [body.email],
     );
-    if (existing && existing.email_verified_at) {
-      throw conflict('This email already has a confirmed account. Log in instead.', 'email_already_registered');
+    if (existing) {
+      throw conflict('This email already has an account. Log in instead.', 'email_already_registered');
     }
 
     const passwordHash = await hashPassword(body.password);
@@ -356,6 +362,27 @@ route({
 
 /* ---------------------------- login ---------------------------- */
 
+/** Wrong passwords allowed before the account locks, and for how long. */
+export const MAX_FAILED_LOGINS = 5;
+export const LOGIN_LOCK_MINUTES = 15;
+
+/**
+ * Count one wrong password and lock the account once the count reaches the cap.
+ * The counter is per account, not per address, so a distributed attempt against
+ * one email meets the same wall as a single one.
+ */
+async function registerFailedLogin(userId: string, current: number): Promise<void> {
+  const next = current + 1;
+  if (next >= MAX_FAILED_LOGINS) {
+    await q(
+      `update api.users set failed_login_count = 0, locked_until = now() + ($2 || ' minutes')::interval where id = $1`,
+      [userId, String(LOGIN_LOCK_MINUTES)],
+    );
+    return;
+  }
+  await q(`update api.users set failed_login_count = $2 where id = $1`, [userId, next]);
+}
+
 route({
   method: 'post',
   path: '/api/auth/login',
@@ -368,12 +395,29 @@ route({
   handler: async ({ body, req }: Ctx) => {
     rateLimit(`login:${clientIp(req)}`, 25, 15 * 60_000);
     rateLimit(`login:${body.email}`, 10, 15 * 60_000);
-    const row = await one<any>(`select id, email, role, password_hash, email_verified_at, status from api.users where lower(email) = $1`, [
-      body.email,
-    ]);
+    const row = await one<any>(
+      `select id, email, role, password_hash, email_verified_at, status,
+              coalesce(failed_login_count, 0) as failed_login_count, locked_until
+         from api.users where lower(email) = $1`,
+      [body.email],
+    );
     if (!row) throw unauthorized('Wrong email or password.');
+    // The lockout lives on the account, so it holds across instances and across
+    // a restart of the in-process limiter above.
+    if (row.locked_until && new Date(row.locked_until).getTime() > Date.now()) {
+      const minutes = Math.max(1, Math.ceil((new Date(row.locked_until).getTime() - Date.now()) / 60_000));
+      throw new ApiError(423, 'account_locked', `Too many wrong passwords. Try again in ${minutes} minutes.`, {
+        retry_after_seconds: minutes * 60,
+      });
+    }
     const ok = await verifyPassword(body.password, row.password_hash);
-    if (!ok) throw unauthorized('Wrong email or password.');
+    if (!ok) {
+      await registerFailedLogin(row.id, Number(row.failed_login_count ?? 0));
+      throw unauthorized('Wrong email or password.');
+    }
+    if (Number(row.failed_login_count ?? 0) > 0 || row.locked_until) {
+      await q(`update api.users set failed_login_count = 0, locked_until = null where id = $1`, [row.id]);
+    }
     if (!row.email_verified_at && env.requireEmailVerification) {
       throw new ApiError(403, 'email_not_verified', 'Confirm your email first. Use the code from the email or ask for a new one.');
     }
@@ -481,7 +525,14 @@ route({
           [user.id],
         );
         if (reset && sha256(body.code) !== reset.code_hash) {
-          await q(`update api.password_resets set attempts = attempts + 1 where id = $1`, [reset.id]);
+          const attempts = Number(reset.attempts ?? 0) + 1;
+          await q(`update api.password_resets set attempts = $2 where id = $1`, [reset.id, attempts]);
+          if (attempts >= MAX_RESET_ATTEMPTS) {
+            // The code space is a million wide; without a ceiling the endpoint
+            // was a slow but complete brute force against a real account.
+            await q(`update api.password_resets set consumed_at = now() where id = $1`, [reset.id]);
+            throw new ApiError(429, 'too_many_attempts', 'Too many wrong codes. Ask for a new reset email.');
+          }
           throw badRequest('That reset code is not correct.');
         }
       }

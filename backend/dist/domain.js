@@ -18,15 +18,26 @@ async function commission() {
         client_payment_percent: Number(v.client_payment_percent ?? 10),
     };
 }
+/**
+ * The coach a client is actually entitled to right now.
+ *
+ * `status = 'active'` alone was not enough: nothing moves a subscription to
+ * `expired` when its paid period runs out, so a member kept coach access for
+ * ever after the first payment. A row with a period end in the past no longer
+ * counts. A null period end (an admin-approved arrangement with no end date)
+ * still does.
+ */
 async function myCoachId(clientId) {
     const row = await (0, db_1.one)(`select coach_id from api.subscriptions
       where client_id = $1 and status = 'active'
+        and (current_period_end is null or current_period_end > now())
       order by created_at desc limit 1`, [clientId]);
     return row?.coach_id ?? null;
 }
 async function assertCoachOwnsClient(coachId, clientId) {
     const row = await (0, db_1.one)(`select id from api.subscriptions
       where coach_id = $1 and client_id = $2 and status in ('active','past_due')
+        and (current_period_end is null or current_period_end > now())
       order by created_at desc limit 1`, [coachId, clientId]);
     if (!row)
         throw (0, util_1.forbidden)('That client is not on your active roster.', 'not_your_client');

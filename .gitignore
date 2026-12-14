@@ -59,3 +59,9 @@ app/lib/l10n/generated/
 coach/lib/l10n/generated/
 app/pubspec.lock
 coach/pubspec.lock
+
+# The dependency tree is installed on the machine that runs the API, not kept in
+# git: a committed node_modules is a supply-chain blind spot (it is what actually
+# executes, and nothing audits it) and it hides the real dependency set.
+backend/node_modules/
+backend/test/.tmp/

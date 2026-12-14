@@ -10,6 +10,7 @@ const env_1 = require("./env");
 const http_1 = require("./http");
 const util_1 = require("./util");
 const db_1 = require("./db");
+const security_1 = require("./security");
 const mailer_1 = require("./mailer");
 const zod_1 = require("zod");
 require("./routes/auth");
@@ -22,10 +23,15 @@ require("./routes/coach");
 require("./routes/admin");
 function createApp() {
     const app = (0, express_1.default)();
-    app.set('trust proxy', true);
+    // Render puts exactly one proxy in front of the app. Trusting an unbounded
+    // chain lets a caller set X-Forwarded-For itself and choose the IP every rate
+    // limiter keys on, so the hop count is fixed instead of "true".
+    app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS || 1));
     app.disable('x-powered-by');
-    const origins = env_1.env.corsOrigins === '*' ? '*' : env_1.env.corsOrigins.split(',').map((o) => o.trim());
-    app.use((0, cors_1.default)({ origin: origins === '*' ? true : origins }));
+    app.use(security_1.securityHeaders);
+    // Exact-match allowlist from security.ts: the API's own host, the published
+    // console and the local dev servers unless CORS_ORIGINS names others.
+    app.use((0, cors_1.default)({ origin: security_1.corsOriginCheck, methods: ['GET', 'HEAD', 'POST', 'PATCH', 'PUT', 'DELETE'], maxAge: 600 }));
     // Request / correlation id for every call, echoed in responses and logs.
     app.use((req, res, next) => {
         const incoming = String(req.headers['x-request-id'] || '').trim();
@@ -37,7 +43,7 @@ function createApp() {
                 level: 'info',
                 request_id: req.requestId,
                 method: req.method,
-                path: req.originalUrl,
+                path: req.path,
                 status: res.statusCode,
                 ms: Date.now() - started,
             }));
@@ -62,6 +68,7 @@ function createApp() {
         });
     });
     app.get('/docs', (_req, res) => {
+        res.setHeader('Content-Security-Policy', (0, security_1.docsCsp)());
         res.type('html').send((0, http_1.docsHtml)());
     });
     app.get('/openapi.json', (_req, res) => {

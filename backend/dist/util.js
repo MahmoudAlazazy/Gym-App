@@ -103,7 +103,12 @@ async function idempotent(opts) {
     if (!key)
         return run();
     const { one, q } = await Promise.resolve().then(() => __importStar(require('./db')));
-    const existing = await one(`select response from api.idempotency where key = $1 and route = $2 and created_at > now() - interval '24 hours'`, [key, route]);
+    // Scoped to the caller: an idempotency key is a client-chosen string, and the
+    // stored response can contain a token pair. Looking it up by key and route
+    // alone would let anyone who guesses a key replay another account's answer.
+    const existing = await one(`select response from api.idempotency
+      where key = $1 and route = $2 and user_id is not distinct from $3
+        and created_at > now() - interval '24 hours'`, [key, route, userId]);
     if (existing)
         return existing.response;
     const result = await run();

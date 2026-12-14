@@ -4,6 +4,7 @@ import { env } from './env';
 import { API_VERSION, buildOpenApi, docsHtml, registerRoutes } from './http';
 import { ApiError } from './util';
 import { ping } from './db';
+import { corsOriginCheck, docsCsp, securityHeaders } from './security';
 import { mailMode } from './mailer';
 import { ZodError } from 'zod';
 
@@ -18,11 +19,16 @@ import './routes/admin';
 
 export function createApp() {
   const app = express();
-  app.set('trust proxy', true);
+  // Render puts exactly one proxy in front of the app. Trusting an unbounded
+  // chain lets a caller set X-Forwarded-For itself and choose the IP every rate
+  // limiter keys on, so the hop count is fixed instead of "true".
+  app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS || 1));
   app.disable('x-powered-by');
 
-  const origins = env.corsOrigins === '*' ? '*' : env.corsOrigins.split(',').map((o) => o.trim());
-  app.use(cors({ origin: origins === '*' ? true : origins }));
+  app.use(securityHeaders);
+  // Exact-match allowlist from security.ts: the API's own host, the published
+  // console and the local dev servers unless CORS_ORIGINS names others.
+  app.use(cors({ origin: corsOriginCheck, methods: ['GET', 'HEAD', 'POST', 'PATCH', 'PUT', 'DELETE'], maxAge: 600 }));
   // Request / correlation id for every call, echoed in responses and logs.
   app.use((req: any, res, next) => {
     const incoming = String(req.headers['x-request-id'] || '').trim();
@@ -35,7 +41,7 @@ export function createApp() {
           level: 'info',
           request_id: req.requestId,
           method: req.method,
-          path: req.originalUrl,
+          path: req.path,
           status: res.statusCode,
           ms: Date.now() - started,
         }),
@@ -63,6 +69,7 @@ export function createApp() {
   });
 
   app.get('/docs', (_req, res) => {
+    res.setHeader('Content-Security-Policy', docsCsp());
     res.type('html').send(docsHtml());
   });
 

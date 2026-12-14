@@ -2,6 +2,20 @@ import { z } from 'zod';
 import { one, q } from '../db';
 import { notFound } from '../util';
 import { Ctx, route } from '../http';
+import { myCoachId } from '../domain';
+
+/**
+ * Whose private meal library the caller may read.
+ *
+ * A coach sees his own; a client sees his coach's. Nobody else: the meal id is
+ * not a capability, and a coach's library is his working material, not public
+ * catalogue data.
+ */
+async function allowedMealCoachId(user: { id: string; role: string } | null): Promise<string | null> {
+  if (!user) return null;
+  if (user.role === 'coach' || user.role === 'admin') return user.id;
+  return myCoachId(user.id);
+}
 import { list, pagination } from '../util';
 
 const listQuery = z.object({
@@ -96,14 +110,12 @@ route({
     const { page, limit, offset } = pagination(query);
     const params: unknown[] = [];
     const where: string[] = [];
+    // A coach_id in the query is only honoured when it is the caller's own
+    // library; otherwise the answer is public meals alone.
+    const own = await allowedMealCoachId(user);
     let coachId = query.coach_id ?? null;
-    if (!coachId && user!.role === 'client') {
-      const mine = await one<{ coach_id: string }>(
-        `select coach_id from api.subscriptions where client_id = $1 and status = 'active' order by created_at desc limit 1`,
-        [user!.id],
-      );
-      coachId = mine?.coach_id ?? null;
-    }
+    if (coachId && coachId !== own) coachId = null;
+    if (!coachId) coachId = own;
     if (coachId) {
       params.push(coachId);
       where.push(`(is_public or coach_id = $${params.length})`);
@@ -131,8 +143,14 @@ route({
   tag: 'Catalogue',
   summary: 'One meal from the library',
   auth: 'any',
-  handler: async ({ params }: Ctx) => {
+  handler: async ({ params, user }: Ctx) => {
     const row = await one<any>(`select * from api.meals where id = $1`, [params.id]);
+    // A private meal belongs to the coach who wrote it and the clients he
+    // trains; the id alone is not permission to read it.
+    if (row && !row.is_public) {
+      const own = await allowedMealCoachId(user);
+      if (!own || row.coach_id !== own) throw notFound('No meal with that id');
+    }
     if (!row) throw notFound('No meal with that id');
     return { meal: row };
   },
