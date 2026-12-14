@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gym_app/core/ui/widgets/forward_arrow.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../../core/ui/navigation/app_routes.dart';
@@ -120,7 +121,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   // left in Arabic.
                   icon: Directionality.of(context) == TextDirection.rtl
                       ? const Icon(Icons.arrow_back, color: Colors.white, size: 22)
-                      : const Icon(Icons.arrow_forward, color: Colors.white, size: 22),
+                      : const ForwardArrow( color: Colors.white, size: 22),
                   onPressed: _next,
                 ),
               ],

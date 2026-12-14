@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gym_app/core/ui/widgets/forward_arrow.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/i18n/locale_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
@@ -269,7 +270,7 @@ class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, size: 18, color: AppColors.textDim),
+            const DrillChevron( size: 18, color: AppColors.textDim),
           ],
         ),
       ),

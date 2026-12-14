@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gym_app/core/ui/widgets/forward_arrow.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -115,7 +116,7 @@ class _Interstitial extends StatelessWidget {
                               style: AppTypography.label
                                   .copyWith(fontSize: 15.5, fontWeight: FontWeight.w700)),
                           const SizedBox(width: 8),
-                          const Icon(Icons.arrow_forward, size: 18, color: Colors.white),
+                          const ForwardArrow( size: 18, color: Colors.white),
                         ],
                       ),
                     ),

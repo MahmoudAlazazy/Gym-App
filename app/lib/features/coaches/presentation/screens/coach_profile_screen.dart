@@ -165,8 +165,8 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                             child: _statTile(
                                 icon: Icons.calendar_today_outlined,
                                 value: ScriptText.isolateRuns(
-                                    '${widget.coach?.yearsExperience ?? 5} '
-                                    '${AppLocalizations.of(context).statYearsUnit}')),
+                                    AppLocalizations.of(context).profileYearsValue(
+                                        widget.coach?.yearsExperience ?? 5))),
                           ),
                           const SizedBox(width: 10),
                           Expanded(

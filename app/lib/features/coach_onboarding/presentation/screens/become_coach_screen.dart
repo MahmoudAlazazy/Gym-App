@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gym_app/core/ui/widgets/forward_arrow.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
@@ -91,7 +92,7 @@ class BecomeCoachScreen extends StatelessWidget {
                                 style: AppTypography.bodyText
                                     .copyWith(fontSize: 13.5, height: 1.1)),
                             const SizedBox(width: 4),
-                            const Icon(Icons.chevron_right,
+                            const DrillChevron(
                                 size: 18, color: AppColors.textPrimary),
                           ],
                         ),

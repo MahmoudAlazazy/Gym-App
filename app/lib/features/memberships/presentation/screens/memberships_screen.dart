@@ -114,11 +114,13 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
           const SizedBox(height: 8),
           ScriptText(active.planName,
               style: AppTypography.title.copyWith(fontSize: 19, letterSpacing: -0.3)),
-          const SizedBox(height: 3),
-          Text(
-            '${Formatters.egp(active.priceMinor)}'
-            '${active.intervalMonths == 1 ? AppLocalizations.of(context).perMonthLong : AppLocalizations.of(context).perMonths(active.intervalMonths)}',
-            style: AppTypography.subtitle.copyWith(fontSize: 12.5, color: const Color(0xFFE8D6D6)),
+          const SizedBox(height: 4),
+          _priceLine(
+            priceMinor: active.priceMinor,
+            period: active.intervalMonths == 1
+                ? AppLocalizations.of(context).perMonthLong
+                : AppLocalizations.of(context).perMonths(active.intervalMonths),
+            light: true,
           ),
           if (active.renewsOn != null) ...[
             const SizedBox(height: 6),
@@ -127,6 +129,25 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
           ],
         ],
       ),
+    );
+  }
+
+  /// Price and period on one line, each its own isolated run: the price keeps
+  /// Latin digit order and the period stays a separate word, so nothing can
+  /// drag a slash or the period into the middle of the amount.
+  Widget _priceLine({required int priceMinor, required String period, bool light = false}) {
+    final priceStyle = light
+        ? AppTypography.subtitle.copyWith(fontSize: 13.5, color: const Color(0xFFE8D6D6))
+        : AppTypography.label.copyWith(fontSize: 14, color: AppColors.red);
+    return Row(
+      children: [
+        ScriptText(Formatters.egp(priceMinor), style: priceStyle),
+        const SizedBox(width: 6),
+        Text(period,
+            style: light
+                ? AppTypography.caption.copyWith(fontSize: 12, color: const Color(0xFFE8D6D6))
+                : AppTypography.caption.copyWith(fontSize: 12.5, color: AppColors.textMuted)),
+      ],
     );
   }
 
@@ -141,18 +162,14 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: ScriptText(plan.name,
-                    style: AppTypography.title.copyWith(fontSize: 17, letterSpacing: -0.2)),
-              ),
-              Text(
-                '${Formatters.egp(plan.priceMinor)}'
-                '${plan.isMonthly ? AppLocalizations.of(context).perMonthShort : AppLocalizations.of(context).perMonthsShort(plan.intervalMonths)}',
-                style: AppTypography.label.copyWith(fontSize: 14, color: AppColors.red),
-              ),
-            ],
+          ScriptText(plan.name,
+              style: AppTypography.title.copyWith(fontSize: 17, letterSpacing: -0.2)),
+          const SizedBox(height: 6),
+          _priceLine(
+            priceMinor: plan.priceMinor,
+            period: plan.isMonthly
+                ? AppLocalizations.of(context).perMonthShort
+                : AppLocalizations.of(context).perMonthsShort(plan.intervalMonths),
           ),
           if (plan.description != null) ...[
             const SizedBox(height: 4),

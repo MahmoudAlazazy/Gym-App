@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -363,7 +365,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get createYourAccount => 'اعمل حسابك';
 
   @override
-  String get joinCommunity => 'انضم للمجتمع الرياضي وابدأ تمرينك النهارده.';
+  String get joinCommunity => 'خليك جزء من المجتمع الرياضي وابدأ تمرينك النهارده.';
 
   @override
   String get orContinueWith => 'أو كمّل بـ';
@@ -728,7 +730,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String periodMonths(int n) {
-    return '$n شهر';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n شهر',
+      many: '$n شهر',
+      few: '$n شهور',
+      two: 'شهران',
+      one: 'شهر',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -805,19 +816,37 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noTiersYet => 'مفيش باقات لسه. العضويات بتيجي من المدرب، فدي هتظهر لما يبقى عندك مدرب.';
 
   @override
-  String get perMonthShort => ' / شهر';
+  String get perMonthShort => 'شهر';
 
   @override
-  String get perMonthLong => ' / شهر';
+  String get perMonthLong => 'شهر';
 
   @override
   String perMonthsShort(int n) {
-    return ' / $n شهر';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n شهر',
+      many: '$n شهر',
+      few: '$n شهور',
+      two: 'شهران',
+      one: 'شهر',
+    );
+    return '$_temp0';
   }
 
   @override
   String perMonths(int n) {
-    return ' / $n شهر';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n شهر',
+      many: '$n شهر',
+      few: '$n شهور',
+      two: 'شهران',
+      one: 'شهر',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -867,7 +896,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String profileYearsValue(int n) {
-    return '$n سنة';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n سنة',
+      many: '$n سنة',
+      few: '$n سنوات',
+      two: 'سنتين',
+      one: 'سنة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1198,7 +1236,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get welcomeBackTitle => 'أهلاً بيك تاني';
 
   @override
-  String get signInSubtitle => 'سجّل الدخول وكمّل من حيث ما وقفت.';
+  String get signInSubtitle => 'ادخل على حسابك وكمّل من حيث ما وقفت.';
 
   @override
   String get signingIn => 'بيسجّل الدخول...';

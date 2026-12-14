@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -728,7 +730,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String periodMonths(int n) {
-    return '$n months';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n months',
+      one: 'month',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -812,12 +820,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String perMonthsShort(int n) {
-    return ' / $n mo';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n months',
+      one: 'month',
+    );
+    return '$_temp0';
   }
 
   @override
   String perMonths(int n) {
-    return ' / $n months';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n months',
+      one: 'month',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -867,7 +887,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String profileYearsValue(int n) {
-    return '$n years';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n years',
+      one: 'year',
+    );
+    return '$_temp0';
   }
 
   @override

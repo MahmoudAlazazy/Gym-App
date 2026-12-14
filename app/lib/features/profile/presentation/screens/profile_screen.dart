@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gym_app/core/ui/widgets/forward_arrow.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../../core/i18n/locale_controller.dart';
@@ -384,7 +385,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Expanded(
                   child: ScriptText(label,
                       style: AppTypography.label.copyWith(fontSize: 14))),
-              const Icon(Icons.chevron_right_rounded,
+              const DrillChevron(
                   size: 18, color: AppColors.textSecondary),
             ],
           ),

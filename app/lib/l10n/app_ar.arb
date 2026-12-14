@@ -125,7 +125,7 @@
   "continueLabel": "كمّل",
   "orWord": "أو",
   "createYourAccount": "اعمل حسابك",
-  "joinCommunity": "انضم للمجتمع الرياضي وابدأ تمرينك النهارده.",
+  "joinCommunity": "خليك جزء من المجتمع الرياضي وابدأ تمرينك النهارده.",
   "orContinueWith": "أو كمّل بـ",
   "checkoutTitle": "الدفع",
   "whatYouAreBuying": "بتشتري إيه",
@@ -338,7 +338,7 @@
   "amountLabel": "المبلغ",
   "periodLabel": "المدة",
   "periodMonthly": "كل شهر",
-  "periodMonths": "{n} شهر",
+  "periodMonths": "{n, plural, one{شهر} two{شهران} few{{n} شهور} many{{n} شهر} other{{n} شهر}}",
   "@periodMonths": {
     "placeholders": {
       "n": {
@@ -383,9 +383,9 @@
     }
   },
   "noTiersYet": "مفيش باقات لسه. العضويات بتيجي من المدرب، فدي هتظهر لما يبقى عندك مدرب.",
-  "perMonthShort": " / شهر",
-  "perMonthLong": " / شهر",
-  "perMonthsShort": " / {n} شهر",
+  "perMonthShort": "شهر",
+  "perMonthLong": "شهر",
+  "perMonthsShort": "{n, plural, one{شهر} two{شهران} few{{n} شهور} many{{n} شهر} other{{n} شهر}}",
   "@perMonthsShort": {
     "placeholders": {
       "n": {
@@ -393,7 +393,7 @@
       }
     }
   },
-  "perMonths": " / {n} شهر",
+  "perMonths": "{n, plural, one{شهر} two{شهران} few{{n} شهور} many{{n} شهر} other{{n} شهر}}",
   "@perMonths": {
     "placeholders": {
       "n": {
@@ -416,7 +416,7 @@
   "profilePhone": "الموبايل",
   "coachingDetails": "بيانات التدريب",
   "profileYears": "الخبرة",
-  "profileYearsValue": "{n} سنة",
+  "profileYearsValue": "{n, plural, one{سنة} two{سنتين} few{{n} سنوات} many{{n} سنة} other{{n} سنة}}",
   "profileSpecialities": "التخصصات",
   "profilePlanPrice": "سعر الخطة",
   "profileVerification": "الهوية",
@@ -557,7 +557,7 @@
   "accountTypeTrain": "عايز\nأتمرن",
   "accountTypeCoach": "أنا\nمدرب",
   "welcomeBackTitle": "أهلاً بيك تاني",
-  "signInSubtitle": "سجّل الدخول وكمّل من حيث ما وقفت.",
+  "signInSubtitle": "ادخل على حسابك وكمّل من حيث ما وقفت.",
   "signingIn": "بيسجّل الدخول...",
   "enterPassword": "اكتب كلمة السر.",
   "signInFailed": "مقدرناش نسجّل الدخول.",

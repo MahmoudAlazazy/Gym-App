@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gym_app/core/ui/widgets/forward_arrow.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -140,7 +141,7 @@ class _OptionalRow extends StatelessWidget {
           const SizedBox(width: 8),
           Text(AppLocalizations.of(context).optional, style: AppTypography.subtitle.copyWith(fontSize: 12)),
           const SizedBox(width: 4),
-          const Icon(Icons.chevron_right, size: 20, color: AppColors.textDim),
+          const DrillChevron( size: 20, color: AppColors.textDim),
         ],
       ),
     );

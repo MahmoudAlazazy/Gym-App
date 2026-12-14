@@ -180,6 +180,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // The unread mark sits at the top of the line, on the right in
+            // Arabic, so it is the first thing the eye lands on.
+            if (unread)
+              Container(
+                width: 8,
+                height: 8,
+                margin: const EdgeInsets.only(top: 5, left: 8),
+                decoration: const BoxDecoration(color: AppColors.red, shape: BoxShape.circle),
+              ),
             Icon(_iconFor(n.kind), size: 20, color: _toneFor(n.kind)),
             const SizedBox(width: 10),
             Expanded(
@@ -217,13 +226,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 ],
               ),
             ),
-            if (unread)
-              Container(
-                width: 8,
-                height: 8,
-                margin: const EdgeInsets.only(top: 4, left: 6),
-                decoration: const BoxDecoration(color: AppColors.red, shape: BoxShape.circle),
-              ),
           ],
         ),
       ),

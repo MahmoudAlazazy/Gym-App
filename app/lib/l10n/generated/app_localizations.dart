@@ -1478,7 +1478,7 @@ abstract class AppLocalizations {
   /// No description provided for @periodMonths.
   ///
   /// In en, this message translates to:
-  /// **'{n} months'**
+  /// **'{n, plural, one{month} other{{n} months}}'**
   String periodMonths(int n);
 
   /// No description provided for @whatHappensNext.
@@ -1634,13 +1634,13 @@ abstract class AppLocalizations {
   /// No description provided for @perMonthsShort.
   ///
   /// In en, this message translates to:
-  /// **' / {n} mo'**
+  /// **'{n, plural, one{month} other{{n} months}}'**
   String perMonthsShort(int n);
 
   /// No description provided for @perMonths.
   ///
   /// In en, this message translates to:
-  /// **' / {n} months'**
+  /// **'{n, plural, one{month} other{{n} months}}'**
   String perMonths(int n);
 
   /// No description provided for @savingWorkout.
@@ -1736,7 +1736,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileYearsValue.
   ///
   /// In en, this message translates to:
-  /// **'{n} years'**
+  /// **'{n, plural, one{year} other{{n} years}}'**
   String profileYearsValue(int n);
 
   /// No description provided for @profileSpecialities.

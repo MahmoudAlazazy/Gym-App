@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gym_app/core/ui/widgets/forward_arrow.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -123,7 +124,7 @@ class ClientPlanScreen extends StatelessWidget {
                 else if (skipped)
                   const Icon(Icons.remove_circle_outline, size: 20, color: AppColors.textDim)
                 else
-                  const Icon(Icons.chevron_right, size: 20, color: AppColors.textDim),
+                  const DrillChevron( size: 20, color: AppColors.textDim),
               ],
             ),
             if (s.exercises.isNotEmpty) ...[

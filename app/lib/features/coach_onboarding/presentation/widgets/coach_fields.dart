@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gym_app/core/ui/widgets/forward_arrow.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -212,10 +213,10 @@ class CoachPillButton extends StatelessWidget {
                       height: 30,
                       decoration: const BoxDecoration(
                           color: Colors.white, shape: BoxShape.circle),
-                      child: Icon(Icons.arrow_forward,
+                      child: ForwardArrow(
                           size: 17, color: enabled ? AppColors.red : AppColors.textSubtle),
                     )
-                  : Icon(Icons.arrow_forward,
+                  : ForwardArrow(
                       size: 18,
                       color: enabled ? Colors.white : AppColors.textSubtle),
             ),

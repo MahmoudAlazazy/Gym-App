@@ -338,7 +338,7 @@
   "amountLabel": "AMOUNT",
   "periodLabel": "PERIOD",
   "periodMonthly": "Every month",
-  "periodMonths": "{n} months",
+  "periodMonths": "{n, plural, one{month} other{{n} months}}",
   "@periodMonths": {
     "placeholders": {
       "n": {
@@ -385,7 +385,7 @@
   "noTiersYet": "No tiers yet. Memberships come from your coach, so this fills in once you have one.",
   "perMonthShort": " / mo",
   "perMonthLong": " / month",
-  "perMonthsShort": " / {n} mo",
+  "perMonthsShort": "{n, plural, one{month} other{{n} months}}",
   "@perMonthsShort": {
     "placeholders": {
       "n": {
@@ -393,7 +393,7 @@
       }
     }
   },
-  "perMonths": " / {n} months",
+  "perMonths": "{n, plural, one{month} other{{n} months}}",
   "@perMonths": {
     "placeholders": {
       "n": {
@@ -416,7 +416,7 @@
   "profilePhone": "Phone",
   "coachingDetails": "COACHING DETAILS",
   "profileYears": "Experience",
-  "profileYearsValue": "{n} years",
+  "profileYearsValue": "{n, plural, one{year} other{{n} years}}",
   "profileSpecialities": "Specialities",
   "profilePlanPrice": "Plan price",
   "profileVerification": "ID",
