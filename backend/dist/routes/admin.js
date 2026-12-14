@@ -77,7 +77,7 @@ const uuid = zod_1.z.string().uuid();
         }
         const clause = `where ${where.join(' and ')}`;
         const total = await (0, db_1.one)(`select count(*)::text as count from api.users ${clause}`, params);
-        const items = await (0, db_1.q)(`select u.id, u.email, u.role, u.full_name, u.phone, u.status, u.email_verified_at, u.created_at,
+        const items = await (0, db_1.q)(`select u.id, u.email, u.role, u.full_name, u.phone, u.avatar_url, u.status, u.email_verified_at, u.created_at,
               c.approval_status as coach_status
          from api.users u left join api.coaches c on c.user_id = u.id ${clause}
         order by u.created_at desc limit ${limit} offset ${offset}`, params);
@@ -204,7 +204,7 @@ const uuid = zod_1.z.string().uuid();
             params.push(query.status);
             clause = `where c.approval_status = $1`;
         }
-        const items = await (0, db_1.q)(`select c.*, u.email, u.full_name, u.status as account_status,
+        const items = await (0, db_1.q)(`select c.*, u.email, u.full_name, u.avatar_url, u.status as account_status,
               (select count(*)::int from api.subscriptions s where s.coach_id = c.user_id and s.status = 'active') as active_clients
          from api.coaches c join api.users u on u.id = c.user_id ${clause} order by c.created_at desc`, params);
         return { items };
@@ -519,5 +519,205 @@ const uuid = zod_1.z.string().uuid();
          from api.notifications where kind = 'announcement'
         group by title, body, data order by sent_at desc limit 50`);
         return { items };
+    },
+});
+/* ------------------------------ people, in depth ------------------------------ */
+/**
+ * The last thing each of these people did.
+ *
+ * The API has no "last opened the app" column, so this answers with what the
+ * data can prove: the last workout logged, meal logged, form check sent or
+ * message written. The console labels it activity, not a visit, because that is
+ * what it is.
+ */
+async function lastActivityFor(ids) {
+    const result = new Map();
+    if (ids.length === 0)
+        return result;
+    const rows = await (0, db_1.q)(`select client_id, at, what from (
+       select client_id, completed_at as at, 'workout' as what from api.workout_logs where client_id = any($1::uuid[])
+       union all select client_id, created_at as at, 'meal' as what from api.meal_entries where client_id = any($1::uuid[])
+       union all select client_id, created_at as at, 'clip' as what from api.form_checks where client_id = any($1::uuid[])
+       union all select client_id, created_at as at, 'message' as what from api.chat_messages where client_id = any($1::uuid[])
+     ) t where at is not null order by at desc`, [ids]);
+    for (const row of rows) {
+        if (!result.has(row.client_id))
+            result.set(row.client_id, { at: row.at, what: row.what });
+    }
+    return result;
+}
+(0, http_1.route)({
+    method: 'get',
+    path: '/api/admin/coaches/:id',
+    tag: 'Super Admin',
+    summary: 'One coach: his plans, the people under him and what he has earned',
+    auth: 'admin',
+    handler: async ({ params }) => {
+        const coach = await (0, db_1.one)(`select c.*, u.email, u.full_name, u.phone, u.avatar_url, u.status as account_status, u.created_at as joined_at
+         from api.coaches c join api.users u on u.id = c.user_id where c.user_id = $1`, [params.id]);
+        if (!coach)
+            throw (0, util_1.notFound)('No such coach');
+        const [plans, subs, earnings] = await Promise.all([
+            (0, db_1.q)(`select * from api.plans where coach_id = $1 order by sort_order, price_cents`, [params.id]),
+            (0, db_1.q)(`select s.*, cu.full_name as client_name, cu.email as client_email, p.name as plan_name
+           from api.subscriptions s
+           join api.users cu on cu.id = s.client_id
+           join api.plans p on p.id = s.plan_id
+          where s.coach_id = $1 order by s.created_at desc`, [params.id]),
+            (0, db_1.one)(`select coalesce(sum(amount_cents),0)::bigint as gross_cents, count(*)::int as payments,
+                coalesce(min(currency),'EGP') as currency
+           from api.payments where coach_id = $1 and status = 'paid'`, [params.id]),
+        ]);
+        const current = new Map();
+        for (const row of subs) {
+            const existing = current.get(row.client_id);
+            if (!existing || (existing.status !== 'active' && row.status === 'active'))
+                current.set(row.client_id, row);
+        }
+        const activity = await lastActivityFor([...current.keys()]);
+        return {
+            coach: {
+                id: coach.user_id,
+                name: coach.display_name?.trim() || coach.full_name?.trim() || null,
+                email: coach.email,
+                phone: coach.phone,
+                avatar_url: coach.avatar_url ?? null,
+                headline: coach.headline,
+                bio: coach.bio,
+                city: coach.city,
+                specialities: coach.specialities ?? null,
+                years_experience: coach.years_experience,
+                rating: Number(coach.rating ?? 0),
+                reviews_count: coach.reviews_count ?? 0,
+                clients_count: coach.clients_count ?? 0,
+                is_listed: coach.is_listed,
+                approval_status: coach.approval_status,
+                commission_percent: coach.commission_percent,
+                applied_at: coach.applied_at,
+                joined_at: coach.joined_at,
+                account_status: coach.account_status,
+            },
+            plans: plans.map((plan) => ({
+                id: plan.id,
+                name: plan.name,
+                price_cents: Number(plan.price_cents),
+                currency: plan.currency,
+                interval_months: plan.interval_months,
+                is_active: plan.is_active,
+            })),
+            clients: [...current.values()].map((row) => ({
+                id: row.client_id,
+                name: row.client_name,
+                email: row.client_email,
+                subscription_status: row.status,
+                plan_name: row.plan_name,
+                started_at: row.started_at,
+                period_end: row.current_period_end,
+                last_activity: activity.get(row.client_id) ?? null,
+            })),
+            active_subscriptions: subs.filter((row) => row.status === 'active').length,
+            earnings: {
+                gross_cents: Number(earnings?.gross_cents ?? 0),
+                currency: earnings?.currency ?? 'EGP',
+                payment_count: Number(earnings?.payments ?? 0),
+            },
+        };
+    },
+});
+(0, http_1.route)({
+    method: 'get',
+    path: '/api/admin/clients/:id',
+    tag: 'Super Admin',
+    summary: 'One client: his subscription, his payments, his answers and his last activity',
+    auth: 'admin',
+    handler: async ({ params }) => {
+        const user = await (0, db_1.one)(`select id, email, full_name, phone, avatar_url, status, created_at from api.users where id = $1`, [params.id]);
+        if (!user)
+            throw (0, util_1.notFound)('No such client');
+        const [subscription, payments, goal, activity] = await Promise.all([
+            (0, db_1.one)(`select s.*, ku.full_name as coach_name, p.name as plan_name, p.price_cents, p.currency, p.interval_months
+           from api.subscriptions s
+           join api.users ku on ku.id = s.coach_id
+           join api.plans p on p.id = s.plan_id
+          where s.client_id = $1
+          order by (s.status = 'active') desc, s.created_at desc limit 1`, [params.id]),
+            (0, db_1.q)(`select id, amount_cents, currency, status, created_at from api.payments
+          where client_id = $1 order by created_at desc limit 50`, [params.id]),
+            (0, db_1.one)(`select goal, days_per_week, weight_kg, height_cm, age, activity, created_at
+           from api.goal_profiles where client_id = $1 order by created_at desc limit 1`, [params.id]),
+            lastActivityFor([params.id]),
+        ]);
+        return {
+            user,
+            subscription: subscription ?? null,
+            payments,
+            goal: goal ?? null,
+            last_activity: activity.get(params.id) ?? null,
+        };
+    },
+});
+(0, http_1.route)({
+    method: 'get',
+    path: '/api/admin/overview',
+    tag: 'Super Admin',
+    summary: 'The dashboard in one read: counters, signups by week and money by month',
+    auth: 'admin',
+    handler: async () => {
+        const users = await (0, db_1.one)(`select count(*)::int as total,
+              count(*) filter (where role = 'client')::int as clients,
+              count(*) filter (where role = 'coach')::int as coaches,
+              count(*) filter (where status = 'suspended')::int as suspended
+         from api.users`);
+        const signups = await (0, db_1.q)(`select to_char(date_trunc('week', created_at), 'YYYY-MM-DD') as week, count(*)::int as total
+         from api.users where created_at >= now() - interval '8 weeks' group by 1 order by 1`);
+        const revenue = await (0, db_1.q)(`select to_char(date_trunc('month', created_at), 'YYYY-MM') as month,
+              coalesce(sum(amount_cents),0)::bigint as gross_cents, count(*)::int as payments
+         from api.payments where status = 'paid' group by 1 order by 1 desc limit 6`);
+        const subscriptions = await (0, db_1.one)(`select count(*) filter (where status = 'pending')::int as pending,
+              count(*) filter (where status = 'active')::int as active
+         from api.subscriptions`);
+        const receipts = await (0, db_1.one)(`select count(*)::int as waiting from api.subscriptions where receipt_url is not null and status = 'pending'`);
+        return {
+            users,
+            subscriptions,
+            receipts,
+            signups: signups.map((row) => ({ week: row.week, total: row.total })),
+            revenue: revenue.map((row) => ({ month: row.month, gross_cents: Number(row.gross_cents), payments: row.payments })),
+        };
+    },
+});
+(0, http_1.route)({
+    method: 'get',
+    path: '/api/admin/receipts',
+    tag: 'Super Admin',
+    summary: 'Transfer receipts: the queue and its history',
+    auth: 'admin',
+    query: zod_1.z.object({
+        status: zod_1.z.enum(['pending', 'active', 'past_due', 'canceled', 'expired', 'rejected']).optional(),
+        page: zod_1.z.coerce.number().int().min(1).default(1),
+        limit: zod_1.z.coerce.number().int().min(1).max(100).default(20),
+    }),
+    handler: async ({ query }) => {
+        const { page, limit, offset } = (0, util_1.pagination)(query);
+        const params = [];
+        let clause = `where s.receipt_url is not null`;
+        if (query.status) {
+            params.push(query.status);
+            clause += ` and s.status = $${params.length}`;
+        }
+        const total = await (0, db_1.one)(`select count(*)::text as count from api.subscriptions s ${clause}`, params);
+        const items = await (0, db_1.q)(`select s.id, s.client_id, s.coach_id, s.plan_id, s.status, s.receipt_url, s.reviewed_at, s.review_note,
+              s.created_at, s.started_at, s.current_period_end,
+              cu.full_name as client_name, ku.full_name as coach_name, p.name as plan_name,
+              p.price_cents, p.currency, p.interval_months, ru.full_name as reviewed_by_name
+         from api.subscriptions s
+         join api.users cu on cu.id = s.client_id
+         join api.users ku on ku.id = s.coach_id
+         join api.plans p on p.id = s.plan_id
+         left join api.users ru on ru.id = s.reviewed_by
+         ${clause}
+        order by s.reviewed_at desc nulls first, s.created_at desc
+        limit ${limit} offset ${offset}`, params);
+        return (0, util_1.list)(items, Number(total?.count ?? 0), page, limit);
     },
 });

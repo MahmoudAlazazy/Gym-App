@@ -89,7 +89,7 @@ route({
     const clause = `where ${where.join(' and ')}`;
     const total = await one<{ count: string }>(`select count(*)::text as count from api.users ${clause}`, params);
     const items = await q<any>(
-      `select u.id, u.email, u.role, u.full_name, u.phone, u.status, u.email_verified_at, u.created_at,
+      `select u.id, u.email, u.role, u.full_name, u.phone, u.avatar_url, u.status, u.email_verified_at, u.created_at,
               c.approval_status as coach_status
          from api.users u left join api.coaches c on c.user_id = u.id ${clause}
         order by u.created_at desc limit ${limit} offset ${offset}`,
@@ -232,7 +232,7 @@ route({
       clause = `where c.approval_status = $1`;
     }
     const items = await q<any>(
-      `select c.*, u.email, u.full_name, u.status as account_status,
+      `select c.*, u.email, u.full_name, u.avatar_url, u.status as account_status,
               (select count(*)::int from api.subscriptions s where s.coach_id = c.user_id and s.status = 'active') as active_clients
          from api.coaches c join api.users u on u.id = c.user_id ${clause} order by c.created_at desc`,
       params,
@@ -636,7 +636,7 @@ route({
   auth: 'admin',
   handler: async ({ params }: Ctx) => {
     const coach = await one<any>(
-      `select c.*, u.email, u.full_name, u.phone, u.status as account_status, u.created_at as joined_at
+      `select c.*, u.email, u.full_name, u.phone, u.avatar_url, u.status as account_status, u.created_at as joined_at
          from api.coaches c join api.users u on u.id = c.user_id where c.user_id = $1`,
       [params.id],
     );
@@ -673,6 +673,7 @@ route({
         name: coach.display_name?.trim() || coach.full_name?.trim() || null,
         email: coach.email,
         phone: coach.phone,
+        avatar_url: coach.avatar_url ?? null,
         headline: coach.headline,
         bio: coach.bio,
         city: coach.city,
@@ -724,7 +725,7 @@ route({
   auth: 'admin',
   handler: async ({ params }: Ctx) => {
     const user = await one<any>(
-      `select id, email, full_name, phone, status, created_at from api.users where id = $1`,
+      `select id, email, full_name, phone, avatar_url, status, created_at from api.users where id = $1`,
       [params.id],
     );
     if (!user) throw notFound('No such client');

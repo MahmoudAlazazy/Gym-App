@@ -337,6 +337,24 @@ async function registerFailedLogin(userId, current) {
     },
 });
 (0, http_1.route)({
+    method: 'get',
+    path: '/api/auth/me',
+    tag: 'Auth',
+    summary: 'The account behind the current token',
+    auth: 'any',
+    handler: async ({ user }) => ({
+        user: {
+            id: user.id,
+            email: user.email,
+            role: user.role,
+            full_name: user.full_name ?? null,
+            avatar_url: user.avatar_url ?? null,
+            status: user.status,
+            coach_status: user.coach_status ?? null,
+        },
+    }),
+});
+(0, http_1.route)({
     method: 'post',
     path: '/api/auth/refresh',
     tag: 'Auth',

@@ -77,7 +77,7 @@ async function revokeAllForUser(userId) {
     await (0, db_1.q)(`update api.users set token_version = token_version + 1 where id = $1`, [userId]);
 }
 async function getUserById(id) {
-    const row = await (0, db_1.one)(`select u.id, u.email, u.role, u.status, u.full_name, coalesce(u.token_version, 0) as token_version,
+    const row = await (0, db_1.one)(`select u.id, u.email, u.role, u.status, u.full_name, u.avatar_url, coalesce(u.token_version, 0) as token_version,
             c.approval_status as coach_status
        from api.users u
        left join api.coaches c on c.user_id = u.id
@@ -90,6 +90,7 @@ async function getUserById(id) {
         role: row.role,
         status: row.status,
         full_name: row.full_name,
+        avatar_url: row.avatar_url ?? null,
         coach_status: row.coach_status ?? null,
         token_version: Number(row.token_version ?? 0),
     };

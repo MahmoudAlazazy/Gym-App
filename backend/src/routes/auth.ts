@@ -440,6 +440,7 @@ route({
       email: user!.email,
       role: user!.role,
       full_name: user!.full_name ?? null,
+      avatar_url: user!.avatar_url ?? null,
       status: user!.status,
       coach_status: user!.coach_status ?? null,
     },
