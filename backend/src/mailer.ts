@@ -1,7 +1,7 @@
 import nodemailer, { Transporter } from 'nodemailer';
 import { env } from './env';
 
-type Mode = 'smtp' | 'brevo' | 'mailjet' | 'ethereal' | 'log';
+type Mode = 'smtp' | 'brevo' | 'mailjet' | 'elasticemail' | 'ethereal' | 'log';
 let transporter: Transporter | null = null;
 let mode: Mode = 'log';
 
@@ -23,6 +23,11 @@ export async function initMailer(): Promise<void> {
   // provider is the only transport that works there. A provider wins over SMTP when both
   // are configured; MAIL_PROVIDER forces one when several keys are present.
   const allows = (name: string) => env.mailProvider === '' || env.mailProvider === name;
+  if (allows('elasticemail') && env.elasticEmailApiKey) {
+    mode = 'elasticemail';
+    console.log('[mail] using the Elastic Email HTTPS API (no SMTP ports involved)');
+    return;
+  }
   if (allows('mailjet') && env.mailjetApiKey && env.mailjetApiSecret) {
     mode = 'mailjet';
     console.log('[mail] using the Mailjet HTTPS API (no SMTP ports involved)');
@@ -168,7 +173,46 @@ async function sendViaMailjet(opts: { to: string; subject: string; text: string;
   }
 }
 
+async function sendViaElasticEmail(opts: { to: string; subject: string; text: string; html: string }): Promise<SendResult> {
+  try {
+    const res = await fetch(env.elasticEmailApiUrl, {
+      method: 'POST',
+      headers: {
+        'X-API-KEY': env.elasticEmailApiKey,
+        'content-type': 'application/json',
+        accept: 'application/json',
+      },
+      body: JSON.stringify({
+        Recipients: [{ Email: opts.to }],
+        Content: {
+          From: fromAddress(),
+          Subject: opts.subject,
+          Body: [
+            { ContentType: 'HTML', Content: opts.html, Charset: 'utf-8' },
+            { ContentType: 'PlainText', Content: opts.text, Charset: 'utf-8' },
+          ],
+        },
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    const body: any = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const message = body?.Error || body?.error || `HTTP ${res.status}`;
+      console.error('[mail] elastic email rejected the message:', message);
+      return { delivered: false, transport: 'elasticemail', error: message };
+    }
+    return { delivered: true, transport: 'elasticemail', message_id: body?.MessageID || body?.TransactionID };
+  } catch (err: any) {
+    const message = err?.message || String(err);
+    console.error('[mail] elastic email send failed:', message);
+    return { delivered: false, transport: 'elasticemail', error: message };
+  }
+}
+
 export async function sendMail(opts: { to: string; subject: string; text: string; html: string }): Promise<SendResult> {
+  if (mode === 'elasticemail') {
+    return sendViaElasticEmail(opts);
+  }
   if (mode === 'brevo') {
     return sendViaBrevo(opts);
   }
