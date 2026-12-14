@@ -14,6 +14,7 @@ import '../../features/catalogue/data/repositories/catalogue_repository_impl.dar
 import '../../features/catalogue/domain/repositories/catalogue_repository.dart';
 import '../../features/catalogue/domain/usecases/browse_catalogue.dart';
 import '../../features/chat/data/datasources/api_chat_source.dart';
+import '../../features/onboarding/data/datasources/api_goal_profile_data_source.dart';
 import '../../features/chat/data/datasources/chat_remote_data_source.dart';
 import '../../features/chat/data/repositories/chat_repository_impl.dart';
 import '../../features/chat/domain/repositories/chat_repository.dart';
@@ -116,65 +117,78 @@ abstract final class ServiceLocator {
 
   /// Call once from main() after Supabase.initialize.
   static void init() {
-    if (!AppConfig.isBackendConfigured) return;
-    final client = Supabase.instance.client;
+    // The API is the authority and needs nothing from a file: its address has a
+    // default, so a plain `flutter run` on a fresh clone is wired. The Supabase
+    // client is only for the few screens that still read the old project, and it
+    // exists only when those credentials are present.
+    if (!ApiConfig.isConfigured && !AppConfig.isBackendConfigured) return;
+    final client = AppConfig.isBackendConfigured ? Supabase.instance.client : null;
     final tokenStore = SecureTokenStore();
     final apiClient = ApiClient(tokenStore: tokenStore);
-    final exerciseRemote = ExerciseRemoteDataSource(client);
-    final workoutRemote = WorkoutRemoteDataSource(client);
     _catalogueRepository = CatalogueRepositoryImpl(
       ApiConfig.isConfigured
           ? ApiCatalogueDataSource(CachedApiClient(apiClient))
-          : CatalogueRemoteDataSource(client),
+          : CatalogueRemoteDataSource(client!),
     );
     _mealRepository = MealRepositoryImpl(
-      ApiConfig.isConfigured ? ApiMealDataSource(apiClient) : MealRemoteDataSource(client),
+      ApiConfig.isConfigured ? ApiMealDataSource(apiClient) : MealRemoteDataSource(client!),
     );
-    _exerciseRepository = ExerciseRepositoryImpl(exerciseRemote);
-    _workoutRepository = WorkoutRepositoryImpl(workoutRemote);
-    _sessionRepository = SessionRepositoryImpl(workoutRemote);
+    // The workout library, the sessions and the attribution read the old project
+    // directly and have no API source yet: they are built only where those
+    // credentials exist, and the screens that need them say so when they do not.
+    if (client != null) {
+      final exerciseRemote = ExerciseRemoteDataSource(client);
+      final workoutRemote = WorkoutRemoteDataSource(client);
+      _exerciseRepository = ExerciseRepositoryImpl(exerciseRemote);
+      _workoutRepository = WorkoutRepositoryImpl(workoutRemote);
+      _sessionRepository = SessionRepositoryImpl(workoutRemote);
+      _goalProfileRepository =
+          GoalProfileRepositoryImpl(GoalProfileRemoteDataSource(client));
+      _attributionRepository =
+          AttributionRepositoryImpl(AttributionRemoteDataSource(client));
+    } else {
+      // The API source implements the repository itself: it maps the API's
+      // goal names to the app's and throws the same AppException.
+      _goalProfileRepository = ApiGoalProfileDataSource(apiClient);
+    }
     _coachDirectoryRepository = CoachDirectoryRepositoryImpl(
-      ApiConfig.isConfigured ? ApiCoachDataSource(apiClient) : CoachRemoteDataSource(client),
+      ApiConfig.isConfigured ? ApiCoachDataSource(apiClient) : CoachRemoteDataSource(client!),
     );
     _authRepository = AuthRepositoryImpl(
       ApiConfig.isConfigured
           ? AuthApiDataSource(apiClient, tokenStore)
-          : AuthRemoteDataSource(client),
+          : AuthRemoteDataSource(client!),
     );
-    _goalProfileRepository =
-        GoalProfileRepositoryImpl(GoalProfileRemoteDataSource(client));
     _homeRepository = HomeRepositoryImpl(
       ApiConfig.isConfigured
           ? ApiHomeDataSource(CachedApiClient(apiClient))
-          : HomeRemoteDataSource(client),
+          : HomeRemoteDataSource(client!),
     );
     _weekPlanRepository = WeekPlanRepositoryImpl(
       ApiConfig.isConfigured
           ? ApiWeekPlanDataSource(CachedApiClient(apiClient))
-          : WeekPlanRemoteDataSource(client),
+          : WeekPlanRemoteDataSource(client!),
     );
-    _attributionRepository =
-        AttributionRepositoryImpl(AttributionRemoteDataSource(client));
     _membershipRepository = MembershipRepositoryImpl(
-      ApiConfig.isConfigured ? ApiMembershipDataSource(apiClient) : MembershipRemoteDataSource(client),
+      ApiConfig.isConfigured ? ApiMembershipDataSource(apiClient) : MembershipRemoteDataSource(client!),
     );
     _progressRepository = ProgressRepositoryImpl(
-      ApiConfig.isConfigured ? ApiProgressDataSource(apiClient) : ProgressRemoteDataSource(client),
+      ApiConfig.isConfigured ? ApiProgressDataSource(apiClient) : ProgressRemoteDataSource(client!),
     );
     _chatRepository = ChatRepositoryImpl(
-      ApiConfig.isConfigured ? ApiChatSource(apiClient) : ChatRemoteDataSource(client),
+      ApiConfig.isConfigured ? ApiChatSource(apiClient) : ChatRemoteDataSource(client!),
     );
     _formCheckRepository = FormCheckRepositoryImpl(
-      ApiConfig.isConfigured ? ApiFormCheckGateway(apiClient) : FormCheckSupabaseGateway(client),
+      ApiConfig.isConfigured ? ApiFormCheckGateway(apiClient) : FormCheckSupabaseGateway(client!),
     );
     _targetsRepository = TargetsRepositoryImpl(
-      ApiConfig.isConfigured ? ApiTargetsDataSource(apiClient) : TargetsRemoteDataSource(client),
+      ApiConfig.isConfigured ? ApiTargetsDataSource(apiClient) : TargetsRemoteDataSource(client!),
     );
     _notificationsRepository = NotificationsRepositoryImpl(
-      ApiConfig.isConfigured ? ApiNotificationsGateway(apiClient) : NotificationsSupabaseGateway(client),
+      ApiConfig.isConfigured ? ApiNotificationsGateway(apiClient) : NotificationsSupabaseGateway(client!),
     );
     _avatarRepository = AvatarRepositoryImpl(
-      ApiConfig.isConfigured ? ApiAvatarGateway(apiClient) : AvatarSupabaseGateway(client),
+      ApiConfig.isConfigured ? ApiAvatarGateway(apiClient) : AvatarSupabaseGateway(client!),
     );
   }
 

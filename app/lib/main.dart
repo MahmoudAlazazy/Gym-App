@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
 import 'core/config/app_config.dart';
 import 'core/config/config_error_app.dart';
+import 'core/network/api_config.dart';
 import 'core/di/service_locator.dart';
 import 'core/i18n/locale_controller.dart';
 import 'core/session/deep_link.dart';
@@ -29,20 +30,27 @@ Future<void> main() async {
   // The muscle map reads its vendored path data before the first frame.
   await MuscleMapBody.preload();
 
+  // The API is where the app lives, and its address has a default, so the app is
+  // wired on a plain `flutter run` with no file to create. The Supabase client
+  // is only for the few screens that still read the old project.
   if (AppConfig.isBackendConfigured) {
     await Supabase.initialize(
       url: AppConfig.supabaseUrl,
       publishableKey: AppConfig.supabaseAnonKey,
     );
-    ServiceLocator.init();
-    // Opened from the confirmation email: finish the sign-in before the first
-    // frame, so the session gate sends the person to the questionnaire rather
-    // than to a login screen holding a token it cannot use.
-    final fromLink = WidgetsBinding.instance.platformDispatcher.defaultRouteName;
-    await DeepLink.complete(fromLink);
   }
-  // With no credentials the app runs in demo mode: no client, no repositories,
-  // and the screens fall back to their local fixtures.
+  if (ApiConfig.isConfigured || AppConfig.isBackendConfigured) {
+    ServiceLocator.init();
+    if (AppConfig.isBackendConfigured) {
+      // Opened from the confirmation email: finish the sign-in before the first
+      // frame, so the session gate sends the person to the questionnaire rather
+      // than to a login screen holding a token it cannot use.
+      final fromLink = WidgetsBinding.instance.platformDispatcher.defaultRouteName;
+      await DeepLink.complete(fromLink);
+    }
+  }
+  // With neither an API address nor old-project credentials the app runs in demo
+  // mode: no repositories, and the screens fall back to their local fixtures.
 
   runApp(GymApp(locales: locales));
 }
