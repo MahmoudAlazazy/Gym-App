@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { q, one } from '../db';
 import { env } from '../env';
 import { ApiError, badRequest, notFound } from '../util';
-import { Ctx, route } from '../http';
+import type { Response } from 'express';
+import { API_VERSION, Ctx, route } from '../http';
 import { fileCsp } from '../security';
 import { sniffMatches } from '../files';
 import { clientIp, rateLimit } from '../ratelimit';
@@ -12,6 +13,31 @@ const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 8 * 1024 * 1024 },
 });
+
+/**
+ * Send one stored file.
+ *
+ * Public by unguessable id, so an <img> tag loads it without a token. Files
+ * uploaded before the API URL carried its version were recorded as
+ * /api/uploads/<id>; that path still serves the same bytes, because those URLs
+ * are already stored in profiles, receipts and meal rows.
+ */
+export async function sendUpload(rawId: string, res: Response): Promise<void> {
+  const id = z.string().uuid().safeParse(rawId);
+  if (!id.success) throw notFound('No such file');
+  const row = await one<{ id: string; mime: string; data: Buffer }>(
+    `select id, mime, data from api.uploads where id = $1`,
+    [id.data],
+  );
+  if (!row) throw notFound('No such file');
+  res.setHeader('Content-Type', row.mime);
+  res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  // A file is served as a file, never as a page: no sniffing into HTML, no
+  // script, no frame, and a name that cannot be guessed from the URL.
+  res.setHeader('Content-Security-Policy', fileCsp());
+  res.setHeader('Content-Disposition', `inline; filename="${row.id}.${extensionFor(row.mime)}"`);
+  res.status(200).send(row.data);
+}
 
 const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'video/mp4', 'video/quicktime', 'application/pdf'];
 
@@ -46,7 +72,7 @@ route({
     );
     return {
       id: row!.id,
-      url: `${env.publicBaseUrl}/api/uploads/${row!.id}`,
+      url: `${env.publicBaseUrl}/api/${API_VERSION}/uploads/${row!.id}`,
       mime: file.mimetype,
       byte_size: file.size,
     };
@@ -60,22 +86,7 @@ route({
   summary: 'Read an uploaded file',
   description: 'Public by unguessable id so an <img> tag can load it without a token.',
   auth: 'public',
-  handler: async ({ params, res }: Ctx) => {
-    const id = z.string().uuid().safeParse(params.id);
-    if (!id.success) throw notFound('No such file');
-    const row = await one<{ id: string; mime: string; data: Buffer }>(
-      `select id, mime, data from api.uploads where id = $1`,
-      [id.data],
-    );
-    if (!row) throw notFound('No such file');
-    res.setHeader('Content-Type', row.mime);
-    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-    // A file is served as a file, never as a page: no sniffing into HTML, no
-    // script, no frame, and a name that cannot be guessed from the URL.
-    res.setHeader('Content-Security-Policy', fileCsp());
-    res.setHeader('Content-Disposition', `inline; filename="${row.id}.${extensionFor(row.mime)}"`);
-    res.status(200).send(row.data);
-  },
+  handler: async ({ params, res }: Ctx) => sendUpload(params.id, res),
 });
 
 route({

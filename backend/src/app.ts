@@ -4,6 +4,7 @@ import path from 'path';
 import cors from 'cors';
 import { env } from './env';
 import { API_VERSION, buildOpenApi, docsHtml, registerRoutes } from './http';
+import { sendUpload } from './routes/uploads';
 import { ApiError } from './util';
 import { ping } from './db';
 import { corsOriginCheck, docsCsp, securityHeaders } from './security';
@@ -123,6 +124,12 @@ export function createApp() {
   app.get(`/api/${API_VERSION}/health`, health);
 
   registerRoutes(app);
+
+  // Uploads recorded before the URL was versioned still point at the plain
+  // path; serve the same file there so an old avatar or receipt keeps working.
+  app.get('/api/uploads/:id', (req, res, next) => {
+    sendUpload(String(req.params.id), res).catch(next);
+  });
 
   app.use((req: any, res) => {
     res.status(404).json({
