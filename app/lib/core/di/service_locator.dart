@@ -47,6 +47,7 @@ import '../../features/memberships/data/datasources/membership_remote_data_sourc
 import '../../features/memberships/data/repositories/membership_repository_impl.dart';
 import '../../features/memberships/domain/repositories/membership_repository.dart';
 import '../../features/memberships/domain/usecases/load_membership_offers.dart';
+import '../../features/notifications/data/datasources/api_notifications_gateway.dart';
 import '../../features/notifications/data/datasources/local_notification_gateway.dart';
 import '../../features/notifications/data/datasources/notifications_supabase_gateway.dart';
 import '../../features/notifications/data/repositories/notification_presenter_impl.dart';
@@ -163,8 +164,9 @@ abstract final class ServiceLocator {
     _formCheckRepository =
         FormCheckRepositoryImpl(FormCheckSupabaseGateway(client));
     _targetsRepository = TargetsRepositoryImpl(TargetsRemoteDataSource(client));
-    _notificationsRepository =
-        NotificationsRepositoryImpl(NotificationsSupabaseGateway(client));
+    _notificationsRepository = NotificationsRepositoryImpl(
+      ApiConfig.isConfigured ? ApiNotificationsGateway(apiClient) : NotificationsSupabaseGateway(client),
+    );
     _avatarRepository = AvatarRepositoryImpl(AvatarSupabaseGateway(client));
   }
 
