@@ -13,6 +13,17 @@ const BASE = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '');
 const TOKEN_KEY = 'fitclub.admin.token';
 const IDENTITY_KEY = 'fitclub.admin.identity';
 
+/**
+ * The session in this tab's memory, behind local storage.
+ *
+ * Some browsers block local storage outright (Safari's "Block All Cookies" does
+ * it on iOS). Storage is still where the session lives across reloads, but the
+ * token is kept here too, so a sign-in on such a browser is not a session that
+ * evaporates before the next screen asks for data.
+ */
+let memoryToken: string | null = null;
+let memoryIdentity: unknown = null;
+
 /** Fired when the API refuses the token, so the shell can send him to sign in. */
 export const UNAUTHORIZED_EVENT = 'fitclub:unauthorized';
 
@@ -20,13 +31,15 @@ export const UNAUTHORIZED_EVENT = 'fitclub:unauthorized';
 export function storedIdentity<T>(): T | null {
   try {
     const raw = window.localStorage.getItem(IDENTITY_KEY);
-    return raw ? (JSON.parse(raw) as T) : null;
+    if (raw) return JSON.parse(raw) as T;
   } catch {
-    return null;
+    // Fall through to the copy this tab is holding.
   }
+  return (memoryIdentity as T | null) ?? null;
 }
 
 export function storeIdentity(identity: unknown | null): void {
+  memoryIdentity = identity;
   try {
     if (identity === null) window.localStorage.removeItem(IDENTITY_KEY);
     else window.localStorage.setItem(IDENTITY_KEY, JSON.stringify(identity));
@@ -45,14 +58,17 @@ export function clearSession(): void {
 export const hasApiConfig = BASE.length > 0;
 
 export function storedToken(): string | null {
+  if (memoryToken) return memoryToken;
   try {
-    return window.localStorage.getItem(TOKEN_KEY);
+    memoryToken = window.localStorage.getItem(TOKEN_KEY);
   } catch {
-    return null;
+    // Storage blocked: the tab's own copy is all there is.
   }
+  return memoryToken;
 }
 
 export function storeToken(token: string | null): void {
+  memoryToken = token;
   try {
     if (token === null) window.localStorage.removeItem(TOKEN_KEY);
     else window.localStorage.setItem(TOKEN_KEY, token);
