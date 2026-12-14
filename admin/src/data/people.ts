@@ -1,28 +1,27 @@
-import { supabase } from '../lib/supabase';
 import type { AccountPage } from '../domain/account';
 import type { AccountStatus, Role } from '../lib/database.types';
+import { api } from '../lib/api';
 
 export const PEOPLE_PAGE_SIZE = 20;
 
-type AccountRow = {
+interface ApiAccount {
   id: string;
   full_name: string | null;
+  avatar_url: string | null;
   email: string | null;
   phone: string | null;
   role: Role;
   status: AccountStatus;
   created_at: string;
   coach_listed: boolean | null;
-  active_subscriptions: number;
-  total_count: number;
-};
+  active_subscriptions: number | null;
+}
 
 /**
- * Every account, with its email.
+ * Every account, from the API.
  *
- * Email lives in auth.users, which the publishable key cannot read, so this goes
- * through `admin_accounts()` in 23-admin-people.sql. That function checks
- * is_admin() itself: the screen is not the security boundary.
+ * The API already holds the email, so there is no second authority to read and
+ * no database function to call: the admin token is the whole permission.
  */
 export async function listAccounts(params: {
   search: string;
@@ -30,21 +29,20 @@ export async function listAccounts(params: {
   status: AccountStatus | null;
   page: number;
 }): Promise<AccountPage> {
-  const { data, error } = await supabase().rpc('admin_accounts', {
-    p_search: params.search.trim() === '' ? null : params.search.trim(),
-    p_role: params.role,
-    p_status: params.status,
-    p_limit: PEOPLE_PAGE_SIZE,
-    p_offset: params.page * PEOPLE_PAGE_SIZE,
-  });
-  if (error) throw new Error(error.message);
+  const query = new URLSearchParams();
+  if (params.search.trim() !== '') query.set('q', params.search.trim());
+  if (params.role) query.set('role', params.role);
+  if (params.status) query.set('status', params.status);
+  query.set('page', String(params.page + 1));
+  query.set('limit', String(PEOPLE_PAGE_SIZE));
 
-  const rows = (data ?? []) as AccountRow[];
+  const page = await api.get<{ items: ApiAccount[]; total: number }>(`/api/v1/admin/users?${query.toString()}`);
   return {
-    total: rows.length > 0 ? Number(rows[0].total_count) : 0,
-    rows: rows.map((row) => ({
+    total: page.total,
+    rows: page.items.map((row) => ({
       id: row.id,
       fullName: row.full_name,
+      avatarUrl: row.avatar_url ?? null,
       email: row.email,
       phone: row.phone,
       role: row.role,
@@ -56,14 +54,12 @@ export async function listAccounts(params: {
   };
 }
 
-/** Change one account's role. The guardrails (self, last admin) are in the function. */
+/** Change one account's role. The API refuses what the console must not do. */
 export async function setAccountRole(userId: string, role: Role): Promise<void> {
-  const { error } = await supabase().rpc('admin_set_role', { p_user: userId, p_role: role });
-  if (error) throw new Error(error.message);
+  await api.patch(`/api/v1/admin/users/${userId}`, { role });
 }
 
-/** Suspend or restore one account. Suspending also bans the next sign-in. */
+/** Suspend or reinstate one account. A suspended account is refused by the API itself. */
 export async function setAccountStatus(userId: string, suspended: boolean): Promise<void> {
-  const { error } = await supabase().rpc('admin_set_status', { p_user: userId, p_suspended: suspended });
-  if (error) throw new Error(error.message);
+  await api.patch(`/api/v1/admin/users/${userId}`, { status: suspended ? 'suspended' : 'active' });
 }

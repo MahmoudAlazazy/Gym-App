@@ -17,6 +17,7 @@ import { ScreenHeader } from '../../ui/ScreenHeader';
 import { SearchInput } from '../../ui/SearchInput';
 import { RowsSkeleton } from '../../ui/Skeleton';
 import { t, tt } from '../../lib/copy';
+import { Avatar } from '../../ui/Avatar';
 
 const LISTING_TONE = { listed: 'green', hidden: 'gold', pending: 'neutral' } as const;
 const LISTING_LABEL = { get listed() { return t('ظاهر'); }, get hidden() { return t('مخفي'); }, get pending() { return t('لم يقدّم'); } } as const;
@@ -106,10 +107,15 @@ export default function CoachesPage() {
                   return (
                     <tr key={coach.id} className="border-b border-hairline transition-colors last:border-b-0 hover:bg-white/[0.03]">
                       <td className="px-4 py-3">
-                        <p className="font-medium text-fg">{coach.name}</p>
-                        <p className="text-[11px] text-fg-dim">
-                          {[coach.headline, coach.city].filter(Boolean).join(' · ') || t('لا يوجد وصف بعد')}
-                        </p>
+                        <div className="flex items-center gap-3">
+                          <Avatar name={coach.name} src={coach.avatarUrl} size={34} />
+                          <div>
+                            <p className="font-medium text-fg">{coach.name}</p>
+                            <p className="text-[11px] text-fg-dim">
+                              {[coach.headline, coach.city].filter(Boolean).join(' · ') || t('لا يوجد وصف بعد')}
+                            </p>
+                          </div>
+                        </div>
                       </td>
                       <td className="px-4 py-3">
                         <Badge tone={LISTING_TONE[state]}>{LISTING_LABEL[state]}</Badge>

@@ -4,6 +4,7 @@ import { t } from '../lib/copy';
 export interface Account {
   id: string;
   fullName: string | null;
+  avatarUrl: string | null;
   email: string | null;
   phone: string | null;
   role: Role;
