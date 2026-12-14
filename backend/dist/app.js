@@ -10,6 +10,7 @@ const path_1 = __importDefault(require("path"));
 const cors_1 = __importDefault(require("cors"));
 const env_1 = require("./env");
 const http_1 = require("./http");
+const uploads_1 = require("./routes/uploads");
 const util_1 = require("./util");
 const db_1 = require("./db");
 const security_1 = require("./security");
@@ -116,6 +117,11 @@ function createApp() {
     app.get('/api/health', health);
     app.get(`/api/${http_1.API_VERSION}/health`, health);
     (0, http_1.registerRoutes)(app);
+    // Uploads recorded before the URL was versioned still point at the plain
+    // path; serve the same file there so an old avatar or receipt keeps working.
+    app.get('/api/uploads/:id', (req, res, next) => {
+        (0, uploads_1.sendUpload)(String(req.params.id), res).catch(next);
+    });
     app.use((req, res) => {
         res.status(404).json({
             error: { code: 'not_found', message: `No route ${req.method} ${req.path}` },

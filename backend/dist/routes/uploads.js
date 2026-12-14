@@ -3,6 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.sendUpload = sendUpload;
 const multer_1 = __importDefault(require("multer"));
 const zod_1 = require("zod");
 const db_1 = require("../db");
@@ -16,6 +17,29 @@ const upload = (0, multer_1.default)({
     storage: multer_1.default.memoryStorage(),
     limits: { fileSize: 8 * 1024 * 1024 },
 });
+/**
+ * Send one stored file.
+ *
+ * Public by unguessable id, so an <img> tag loads it without a token. Files
+ * uploaded before the API URL carried its version were recorded as
+ * /api/uploads/<id>; that path still serves the same bytes, because those URLs
+ * are already stored in profiles, receipts and meal rows.
+ */
+async function sendUpload(rawId, res) {
+    const id = zod_1.z.string().uuid().safeParse(rawId);
+    if (!id.success)
+        throw (0, util_1.notFound)('No such file');
+    const row = await (0, db_1.one)(`select id, mime, data from api.uploads where id = $1`, [id.data]);
+    if (!row)
+        throw (0, util_1.notFound)('No such file');
+    res.setHeader('Content-Type', row.mime);
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    // A file is served as a file, never as a page: no sniffing into HTML, no
+    // script, no frame, and a name that cannot be guessed from the URL.
+    res.setHeader('Content-Security-Policy', (0, security_1.fileCsp)());
+    res.setHeader('Content-Disposition', `inline; filename="${row.id}.${extensionFor(row.mime)}"`);
+    res.status(200).send(row.data);
+}
 const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'video/mp4', 'video/quicktime', 'application/pdf'];
 (0, http_1.route)({
     method: 'post',
@@ -45,7 +69,7 @@ const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'video/m
         const row = await (0, db_1.one)(`insert into api.uploads (owner_id, mime, byte_size, data) values ($1,$2,$3,$4) returning id`, [user.id, file.mimetype, file.size, file.buffer]);
         return {
             id: row.id,
-            url: `${env_1.env.publicBaseUrl}/api/uploads/${row.id}`,
+            url: `${env_1.env.publicBaseUrl}/api/${http_1.API_VERSION}/uploads/${row.id}`,
             mime: file.mimetype,
             byte_size: file.size,
         };
@@ -58,21 +82,7 @@ const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'video/m
     summary: 'Read an uploaded file',
     description: 'Public by unguessable id so an <img> tag can load it without a token.',
     auth: 'public',
-    handler: async ({ params, res }) => {
-        const id = zod_1.z.string().uuid().safeParse(params.id);
-        if (!id.success)
-            throw (0, util_1.notFound)('No such file');
-        const row = await (0, db_1.one)(`select id, mime, data from api.uploads where id = $1`, [id.data]);
-        if (!row)
-            throw (0, util_1.notFound)('No such file');
-        res.setHeader('Content-Type', row.mime);
-        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-        // A file is served as a file, never as a page: no sniffing into HTML, no
-        // script, no frame, and a name that cannot be guessed from the URL.
-        res.setHeader('Content-Security-Policy', (0, security_1.fileCsp)());
-        res.setHeader('Content-Disposition', `inline; filename="${row.id}.${extensionFor(row.mime)}"`);
-        res.status(200).send(row.data);
-    },
+    handler: async ({ params, res }) => sendUpload(params.id, res),
 });
 (0, http_1.route)({
     method: 'delete',
