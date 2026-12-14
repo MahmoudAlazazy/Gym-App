@@ -1594,6 +1594,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{No new messages} =1{1 new message} other{{count} new messages}}'**
   String countUnread(int count);
+
+  /// No description provided for @coachOnboardingOneA.
+  ///
+  /// In en, this message translates to:
+  /// **'EVERY CLIENT'**
+  String get coachOnboardingOneA;
+
+  /// No description provided for @coachOnboardingOneB.
+  ///
+  /// In en, this message translates to:
+  /// **'IN ONE PLACE'**
+  String get coachOnboardingOneB;
+
+  /// No description provided for @coachOnboardingOneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Programs, sessions and answers,\nfor everyone you coach'**
+  String get coachOnboardingOneBody;
+
+  /// No description provided for @coachOnboardingTwoA.
+  ///
+  /// In en, this message translates to:
+  /// **'BUILD THE'**
+  String get coachOnboardingTwoA;
+
+  /// No description provided for @coachOnboardingTwoB.
+  ///
+  /// In en, this message translates to:
+  /// **'PROGRAM'**
+  String get coachOnboardingTwoB;
+
+  /// No description provided for @coachOnboardingTwoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions and meals, put together\nin a minute'**
+  String get coachOnboardingTwoBody;
+
+  /// No description provided for @coachOnboardingThreeA.
+  ///
+  /// In en, this message translates to:
+  /// **'STAY IN'**
+  String get coachOnboardingThreeA;
+
+  /// No description provided for @coachOnboardingThreeB.
+  ///
+  /// In en, this message translates to:
+  /// **'THE WORK'**
+  String get coachOnboardingThreeB;
+
+  /// No description provided for @coachOnboardingThreeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Their chat, their progress,\none screen'**
+  String get coachOnboardingThreeBody;
+
+  /// No description provided for @coachOnboardingFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'GET STARTED'**
+  String get coachOnboardingFinish;
+
+  /// No description provided for @coachOnboardingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'NEXT'**
+  String get coachOnboardingNext;
+
+  /// No description provided for @coachOnboardingSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get coachOnboardingSkip;
 }
 
 class _AppLocalizationsDelegate

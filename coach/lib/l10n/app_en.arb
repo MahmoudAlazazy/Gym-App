@@ -475,5 +475,17 @@
         "type": "int"
       }
     }
-  }
+  },
+  "coachOnboardingOneA": "EVERY CLIENT",
+  "coachOnboardingOneB": "IN ONE PLACE",
+  "coachOnboardingOneBody": "Programs, sessions and answers,\nfor everyone you coach",
+  "coachOnboardingTwoA": "BUILD THE",
+  "coachOnboardingTwoB": "PROGRAM",
+  "coachOnboardingTwoBody": "Sessions and meals, put together\nin a minute",
+  "coachOnboardingThreeA": "STAY IN",
+  "coachOnboardingThreeB": "THE WORK",
+  "coachOnboardingThreeBody": "Their chat, their progress,\none screen",
+  "coachOnboardingFinish": "GET STARTED",
+  "coachOnboardingNext": "NEXT",
+  "coachOnboardingSkip": "Skip"
 }

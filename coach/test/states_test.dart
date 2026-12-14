@@ -5,6 +5,7 @@ import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// The states that are easy to get wrong because nobody looks at them: a coach
 /// with nothing yet, and a read that failed. A failure must never look like an
@@ -24,6 +25,10 @@ Widget _app(DemoBackend backend) => AppScope.demo(
     );
 
 void main() {
+  // The walkthrough runs once per install, before sign-in. These tests are
+  // about what comes after it, so they start as a coach who has seen it.
+  setUp(() => SharedPreferences.setMockInitialValues({'coach_walkthrough_seen': true}));
+
   testWidgets('a coach with nothing yet sees zeros and empty states', (tester) async {
     tester.view.physicalSize = const Size(672, 1456);
     tester.view.devicePixelRatio = 2.0;

@@ -16,11 +16,22 @@ class CoachField extends StatelessWidget {
     this.suffix,
     this.onChanged,
     this.textInputAction,
+    this.icon,
+    this.labelInside = false,
   });
 
   final String label;
   final TextEditingController controller;
   final String? hint;
+
+  /// A leading glyph, used when the label sits inside the field.
+  final IconData? icon;
+
+  /// Puts the label inside the field as its placeholder, the way the client
+  /// app's auth fields read: a field with a label above it is a form, and a
+  /// field with the label inside it is a way in. It also removes the small
+  /// label that collides in Arabic at 11 points.
+  final bool labelInside;
   final TextInputType? keyboardType;
   final int maxLines;
   final Widget? suffix;
@@ -29,6 +40,7 @@ class CoachField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (labelInside) return _insideField(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -54,6 +66,51 @@ class CoachField extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _insideField(BuildContext context) {
+    return Container(
+      height: 54,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceDeep,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.hairline),
+      ),
+      child: Row(
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 19, color: AppColors.textSecondary),
+            const SizedBox(width: 12),
+          ],
+          Expanded(
+            child: TextField(
+              controller: controller,
+              keyboardType: keyboardType,
+              maxLines: maxLines,
+              onChanged: onChanged,
+              textInputAction: textInputAction,
+              style: AppTypography.label.copyWith(fontSize: 14),
+              decoration: InputDecoration(
+                isDense: true,
+                filled: false,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                contentPadding: EdgeInsets.zero,
+                hintText: label,
+                hintStyle: AppTypography.subtitle.copyWith(
+                  fontSize: 13.5,
+                  color: AppColors.textDim,
+                ),
+                suffixIcon: suffix,
+                suffixIconConstraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

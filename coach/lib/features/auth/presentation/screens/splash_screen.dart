@@ -17,13 +17,17 @@ class SplashScreen extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset('assets/images/gym_bg.jpg', fit: BoxFit.cover),
+          // Full bleed, held to the right of the frame so the rack and the red
+          // light stay in shot at any screen height.
+          Image.asset('assets/images/auth_bg.jpg',
+              fit: BoxFit.cover, alignment: Alignment.centerRight),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xE6050505), Color(0xF2050505)],
+                colors: [Color(0x99050505), Color(0xC6050505), Color(0xE6050505)],
+                stops: [0.0, 0.45, 0.8],
               ),
             ),
           ),

@@ -876,4 +876,43 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get coachOnboardingOneA => 'EVERY CLIENT';
+
+  @override
+  String get coachOnboardingOneB => 'IN ONE PLACE';
+
+  @override
+  String get coachOnboardingOneBody =>
+      'Programs, sessions and answers,\nfor everyone you coach';
+
+  @override
+  String get coachOnboardingTwoA => 'BUILD THE';
+
+  @override
+  String get coachOnboardingTwoB => 'PROGRAM';
+
+  @override
+  String get coachOnboardingTwoBody =>
+      'Sessions and meals, put together\nin a minute';
+
+  @override
+  String get coachOnboardingThreeA => 'STAY IN';
+
+  @override
+  String get coachOnboardingThreeB => 'THE WORK';
+
+  @override
+  String get coachOnboardingThreeBody =>
+      'Their chat, their progress,\none screen';
+
+  @override
+  String get coachOnboardingFinish => 'GET STARTED';
+
+  @override
+  String get coachOnboardingNext => 'NEXT';
+
+  @override
+  String get coachOnboardingSkip => 'Skip';
 }

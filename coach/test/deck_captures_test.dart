@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:fit_club_coach/core/di/app_scope.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
 import 'package:fit_club_coach/features/auth/presentation/screens/not_a_coach_screen.dart';
+import 'package:fit_club_coach/features/auth/presentation/screens/onboarding_screen.dart';
 import 'package:fit_club_coach/features/auth/presentation/screens/sign_in_screen.dart';
 import 'package:fit_club_coach/features/auth/presentation/screens/splash_screen.dart';
 import 'package:fit_club_coach/features/auth/presentation/session_controller.dart';
@@ -21,9 +22,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'support/material_icon_font.dart';
 
 import 'fixtures/seeded_backend.dart';
+import 'support/material_icon_font.dart';
 
 /// The six captures the deck uses, rendered from the real widgets at the same
 /// native size as the design goldens: 672 x 1456 (336 x 728 logical at 2x), no
@@ -89,7 +90,8 @@ void main() {
   final dpr = _deckDpr();
   final deckDir = dpr == 2.0 ? 'deck' : 'deck/${dpr.toStringAsFixed(0)}x';
 
-  Future<void> shoot(WidgetTester tester, String name, Widget screen, SeededBackend backend) async {
+  Future<void> shoot(WidgetTester tester, String name, Widget screen, SeededBackend backend,
+      {Locale locale = const Locale('ar')}) async {
     tester.view.physicalSize = Size(336 * dpr, 728 * dpr);
     tester.view.devicePixelRatio = dpr;
     addTearDown(tester.view.reset);
@@ -100,7 +102,7 @@ void main() {
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: AppTheme.dark,
-          locale: const Locale('ar'),
+          locale: locale,
           supportedLocales: const [Locale('en'), Locale('ar')],
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           home: screen,
@@ -194,18 +196,34 @@ void main() {
     final backend = SeededBackend();
     final session = SessionController(backend);
     await session.restore();
-    await shoot(tester, 'coach-07-sign-in', SignInScreen(session: session), backend);
+    await shoot(tester, 'coach-07-sign-in', SignInScreen(session: session), backend,
+        locale: const Locale('en'));
   });
 
   testWidgets('08 not a coach', (tester) async {
     final backend = SeededBackend();
     final session = SessionController(backend);
     await session.restore();
-    await shoot(tester, 'coach-08-not-a-coach', NotACoachScreen(session: session), backend);
+    await shoot(tester, 'coach-08-not-a-coach', NotACoachScreen(session: session), backend,
+        locale: const Locale('en'));
   });
 
   testWidgets('09 splash', (tester) async {
     final backend = SeededBackend();
-    await shoot(tester, 'coach-09-splash', const SplashScreen(), backend);
+    await shoot(tester, 'coach-09-splash', const SplashScreen(), backend,
+        locale: const Locale('en'));
   });
+
+  for (var slide = 0; slide < 3; slide++) {
+    testWidgets('1${slide + 1} walkthrough ${slide + 1}', (tester) async {
+      final backend = SeededBackend();
+      await shoot(
+        tester,
+        'coach-1${slide + 1}-walkthrough-${slide + 1}',
+        OnboardingScreen(onFinish: () {}, initialPage: slide),
+        backend,
+        locale: const Locale('en'),
+      );
+    });
+  }
 }

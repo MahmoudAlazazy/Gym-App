@@ -5,6 +5,7 @@ import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// The coach's journey, driven the way a person drives it: real taps, real
 /// typing, real writes into the demo backend.
@@ -66,6 +67,10 @@ Future<void> _openTab(WidgetTester tester, int index) async {
 }
 
 void main() {
+  // The walkthrough runs once per install, before sign-in. These tests are
+  // about what comes after it, so they start as a coach who has seen it.
+  setUp(() => SharedPreferences.setMockInitialValues({'coach_walkthrough_seen': true}));
+
   testWidgets('sign in opens the coach dashboard with real counts', (tester) async {
     tester.view.physicalSize = const Size(672, 1456);
     tester.view.devicePixelRatio = 2.0;

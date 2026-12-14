@@ -10,6 +10,10 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../session_controller.dart';
 
 /// The coach signs in here, with the account he coaches with.
+///
+/// The block is centred in the screen: a form pushed to the top leaves the
+/// bottom third of a phone empty, which reads as a screen that failed to load.
+/// The brand sits above it, outside the centred block, so it stays put.
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key, required this.session});
 
@@ -61,95 +65,132 @@ class _SignInScreenState extends State<SignInScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset('assets/images/gym_bg.jpg', fit: BoxFit.cover),
+          // Full bleed, held to the right of the frame so the rack and the red
+          // light stay in shot at any screen height.
+          Image.asset('assets/images/auth_bg.jpg',
+              fit: BoxFit.cover, alignment: Alignment.centerRight),
+          // The scrim is lighter at the top, where only the brand sits, and
+          // closes to solid where the fields and the button are.
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xF2050505), Color(0xFF050505)],
-                stops: [0.05, 0.55],
+                colors: [
+                  Color(0xA6050505),
+                  Color(0xE6050505),
+                  Color(0xE6050505),
+                  Color(0xF2050505),
+                ],
+                stops: [0.0, 0.35, 0.72, 1.0],
               ),
             ),
           ),
           SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(22, 30, 22, 24),
-              children: [
-                Row(
-                  children: [
-                    const BrandMark(size: 46),
-                    const SizedBox(width: 12),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('FIT CLUB',
-                            style: AppTypography.screenTitle.copyWith(fontSize: 22, height: 1)),
-                        Text('COACH',
-                            style: AppTypography.caption.copyWith(
-                                fontSize: 9.5,
-                                letterSpacing: 3,
-                                color: AppColors.red,
-                                fontWeight: FontWeight.w700)),
-                      ],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 46),
-                AnimatedBuilder(
-                  animation: widget.session,
-                  builder: (context, _) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(22, 26, 22, 26),
+              child: Column(
+                children: [
+                  Row(
                     children: [
-                      Text(l.signInTitle,
-                          style: AppTypography.screenTitleFor(Directionality.of(context))),
-                      const SizedBox(height: 10),
-                      ScriptText(l.signInSubtitle,
-                          style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5)),
-                      const SizedBox(height: 26),
-                      CoachField(
-                        label: l.emailLabel,
-                        controller: _email,
-                        hint: 'coach@fitclub.app',
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.next,
-                      ),
-                      const SizedBox(height: 16),
-                      CoachField(
-                        label: l.passwordLabel,
-                        controller: _password,
-                        hint: '••••••••',
-                        suffix: IconButton(
-                          onPressed: () => setState(() => _obscure = !_obscure),
-                          icon: Icon(
-                            _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                            size: 18,
-                            color: AppColors.textDim,
-                          ),
-                        ),
-                        onChanged: (_) {},
-                      ),
-                      const SizedBox(height: 24),
-                      PrimaryButton(
-                        label: widget.session.busy ? l.signingIn : l.signIn,
-                        onPressed: widget.session.busy ? null : _submit,
-                      ),
-                      const SizedBox(height: 18),
-                      Row(
+                      const BrandMark(size: 46),
+                      const SizedBox(width: 12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.info_outline, size: 15, color: AppColors.textDim),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: ScriptText(l.notCoachBody,
-                                style: AppTypography.caption
-                                    .copyWith(fontSize: 11, height: 1.5, color: AppColors.textDim)),
-                          ),
+                          Text('FIT CLUB',
+                              style: AppTypography.screenTitle
+                                  .copyWith(fontSize: 22, height: 1)),
+                          Text('COACH',
+                              style: AppTypography.caption.copyWith(
+                                  fontSize: 9.5,
+                                  letterSpacing: 3,
+                                  color: AppColors.red,
+                                  fontWeight: FontWeight.w700)),
                         ],
                       ),
                     ],
                   ),
-                ),
-              ],
+                  Expanded(
+                    // Centred in what is left under the brand: a form pinned to
+                    // the top leaves the bottom of a phone empty, and that reads
+                    // as a screen that failed to load. The scroll view is the
+                    // fallback for a short screen or a large text scale.
+                    child: LayoutBuilder(
+                      builder: (context, box) => SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(minHeight: box.maxHeight),
+                          child: Center(
+                            child: AnimatedBuilder(
+                          animation: widget.session,
+                          builder: (context, _) => Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(l.signInTitle,
+                                  style: AppTypography.screenTitleFor(
+                                      Directionality.of(context))),
+                              const SizedBox(height: 10),
+                              ScriptText(l.signInSubtitle,
+                                  style: AppTypography.subtitle
+                                      .copyWith(fontSize: 13, height: 1.5)),
+                              const SizedBox(height: 26),
+                              CoachField(
+                                label: l.emailLabel,
+                                controller: _email,
+                                icon: Icons.mail_outline,
+                                labelInside: true,
+                                keyboardType: TextInputType.emailAddress,
+                                textInputAction: TextInputAction.next,
+                              ),
+                              const SizedBox(height: 12),
+                              CoachField(
+                                label: l.passwordLabel,
+                                controller: _password,
+                                icon: Icons.lock_outline,
+                                labelInside: true,
+                                suffix: IconButton(
+                                  onPressed: () => setState(() => _obscure = !_obscure),
+                                  icon: Icon(
+                                    _obscure
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                    size: 18,
+                                    color: AppColors.textDim,
+                                  ),
+                                ),
+                                onChanged: (_) {},
+                              ),
+                              const SizedBox(height: 24),
+                              PrimaryButton(
+                                label: widget.session.busy ? l.signingIn : l.signIn,
+                                onPressed: widget.session.busy ? null : _submit,
+                              ),
+                              const SizedBox(height: 18),
+                              Row(
+                                children: [
+                                  const Icon(Icons.info_outline,
+                                      size: 15, color: AppColors.textDim),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: ScriptText(l.notCoachBody,
+                                        style: AppTypography.caption.copyWith(
+                                            fontSize: 11,
+                                            height: 1.5,
+                                            color: AppColors.textDim)),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],

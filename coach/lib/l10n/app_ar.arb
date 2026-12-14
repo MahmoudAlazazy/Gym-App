@@ -475,5 +475,17 @@
         "type": "int"
       }
     }
-  }
+  },
+  "coachOnboardingOneA": "كل عميل",
+  "coachOnboardingOneB": "في مكان واحد",
+  "coachOnboardingOneBody": "برامج وجلسات وإجابات،\nلكل اللي بتدرّبهم",
+  "coachOnboardingTwoA": "اكتب",
+  "coachOnboardingTwoB": "البرنامج",
+  "coachOnboardingTwoBody": "جلسات ووجبات، تجهزهم\nفي دقيقة",
+  "coachOnboardingThreeA": "خليك",
+  "coachOnboardingThreeB": "جوه الشغل",
+  "coachOnboardingThreeBody": "الشات والتقدّم،\nعلى شاشة واحدة",
+  "coachOnboardingFinish": "يلا نبدأ",
+  "coachOnboardingNext": "الخطوة الجاية",
+  "coachOnboardingSkip": "تخطي"
 }

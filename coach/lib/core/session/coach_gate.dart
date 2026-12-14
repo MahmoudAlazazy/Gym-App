@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/auth/presentation/screens/not_a_coach_screen.dart';
+import '../../features/auth/presentation/screens/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/sign_in_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/auth/presentation/session_controller.dart';
@@ -9,8 +11,9 @@ import '../di/app_scope.dart';
 import '../ui/navigation/root_shell.dart';
 
 /// Decides what the app opens on: the splash while the stored session is read,
-/// sign-in when there is none, a plain refusal when the account is not a coach,
-/// and the coach's own shell when it is.
+/// the walkthrough the first time this install runs, sign-in when there is no
+/// session, a plain refusal when the account is not a coach, and the coach's own
+/// shell when it is.
 class CoachGate extends StatefulWidget {
   const CoachGate({super.key});
 
@@ -20,6 +23,30 @@ class CoachGate extends StatefulWidget {
 
 class _CoachGateState extends State<CoachGate> {
   SessionController? _session;
+  bool? _seenWalkthrough;
+
+  /// Set once the walkthrough has been through, so it never comes back on its
+  /// own: a coach who signs out lands on sign-in, not on the slides again.
+  static const String _walkthroughKey = 'coach_walkthrough_seen';
+
+  @override
+  void initState() {
+    super.initState();
+    _readWalkthrough();
+  }
+
+  Future<void> _readWalkthrough() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _seenWalkthrough = prefs.getBool(_walkthroughKey) ?? false);
+  }
+
+  Future<void> _finishWalkthrough() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_walkthroughKey, true);
+    if (!mounted) return;
+    setState(() => _seenWalkthrough = true);
+  }
 
   @override
   void didChangeDependencies() {
@@ -41,7 +68,10 @@ class _CoachGateState extends State<CoachGate> {
   @override
   Widget build(BuildContext context) {
     final session = _session;
-    if (session == null) return const SplashScreen();
+    if (session == null || _seenWalkthrough == null) return const SplashScreen();
+    if (_seenWalkthrough == false) {
+      return OnboardingScreen(onFinish: _finishWalkthrough);
+    }
     return AnimatedBuilder(
       animation: session,
       builder: (context, _) {

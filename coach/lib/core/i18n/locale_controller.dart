@@ -8,9 +8,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// - A stored choice is read on every launch and always wins. Nothing resets it,
 ///   not a sign out, not an update.
 /// - Only an explicit [set] moves it.
-/// - With nothing stored yet the device locale decides once (Arabic if the
-///   phone is Arabic, English otherwise) and that decision is written down, so
-///   from then on it no longer depends on the device.
+/// - With nothing stored yet the app starts in English, his instruction: the
+///   app is not Arabic by device any more. That first decision is written down
+///   at once, so a later change of the phone's language never moves it, and the
+///   switch in the profile is the only thing that changes it after that.
 class LocaleController extends ChangeNotifier {
   LocaleController({SharedPreferences? preferences}) : _prefs = preferences;
 
@@ -35,8 +36,7 @@ class LocaleController extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    final device = PlatformDispatcher.instance.locale;
-    _locale = device.languageCode == 'ar' ? arabic : english;
+    _locale = english;
     await _prefs!.setString(storageKey, _locale.languageCode);
     _loaded = true;
     notifyListeners();

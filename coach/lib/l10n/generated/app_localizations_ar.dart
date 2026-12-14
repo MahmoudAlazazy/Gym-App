@@ -894,4 +894,41 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get coachOnboardingOneA => 'كل عميل';
+
+  @override
+  String get coachOnboardingOneB => 'في مكان واحد';
+
+  @override
+  String get coachOnboardingOneBody =>
+      'برامج وجلسات وإجابات،\nلكل اللي بتدرّبهم';
+
+  @override
+  String get coachOnboardingTwoA => 'اكتب';
+
+  @override
+  String get coachOnboardingTwoB => 'البرنامج';
+
+  @override
+  String get coachOnboardingTwoBody => 'جلسات ووجبات، تجهزهم\nفي دقيقة';
+
+  @override
+  String get coachOnboardingThreeA => 'خليك';
+
+  @override
+  String get coachOnboardingThreeB => 'جوه الشغل';
+
+  @override
+  String get coachOnboardingThreeBody => 'الشات والتقدّم،\nعلى شاشة واحدة';
+
+  @override
+  String get coachOnboardingFinish => 'يلا نبدأ';
+
+  @override
+  String get coachOnboardingNext => 'الخطوة الجاية';
+
+  @override
+  String get coachOnboardingSkip => 'تخطي';
 }
