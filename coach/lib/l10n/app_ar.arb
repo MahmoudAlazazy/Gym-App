@@ -587,5 +587,29 @@
   "resetCodeRejected": "الكود غلط أو انتهت صلاحيته.",
   "resetEmailFailed": "معرفناش نبعت الكود. جرّب تاني.",
   "resetPasswordTooShort": "كلمة السر لازم ٦ حروف على الأقل.",
-  "resetEnterEmail": "اكتب بريد إلكتروني صحيح."
+  "resetEnterEmail": "اكتب بريد إلكتروني صحيح.",
+  "targetsTitle": "السعرات والماكروز",
+  "targetsWaiting": "مستنية موافقتك",
+  "targetsNone": "مفيش أهداف لسه. هو مطلبش، وانت محددتلوش.",
+  "targetsSuggestedFrom": "محسوبة من",
+  "targetFallbackWeight": "وزن افتراضي، لسه مسجلش وزنه",
+  "approveTargets": "اعتمد الأرقام دي",
+  "editTargets": "غيّر الأرقام",
+  "setTargets": "حدد الأهداف",
+  "targetsApproveTitle": "اعتماد الأهداف",
+  "targetSave": "اعتمد",
+  "targetsSaved": "تم الاعتماد. بيشوفها دلوقتي.",
+  "targetsSaveFailed": "مقدرتش أحفظ الأهداف.",
+  "targetsNumbersRequired": "اكتب السعرات والماكروز التلاتة.",
+  "targetKcalRange": "السعرات بين 500 و 8000.",
+  "targetMacroRange": "بروتين لحد 500، كارب لحد 1000، دهون لحد 400، ألياف لحد 200.",
+  "fibreLabel": "ألياف (جم)",
+  "gramsUnit": "{value} جم",
+  "@gramsUnit": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  }
 }
