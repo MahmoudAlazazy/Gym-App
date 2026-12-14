@@ -76,11 +76,12 @@ async function createVerifiedAccount(
   fullName: string | null,
   role: 'client' | 'coach',
   phone: string | null = null,
+  emailConfirmed = true,
 ) {
   return one<any>(
     `with new_user as (
        insert into api.users (email, password_hash, role, full_name, phone, email_verified_at)
-       values ($1, $2, $3, $4, $5, now())
+       values ($1, $2, $3, $4, $5, case when $6 then now() else null end)
        returning id, email, role, full_name, status
      ), coach_row as (
        insert into api.coaches (user_id, approval_status)
@@ -90,7 +91,7 @@ async function createVerifiedAccount(
      select n.id, n.email, n.role, n.full_name, n.status,
             (select approval_status from api.coaches c where c.user_id = n.id) as coach_status
        from new_user n`,
-    [email, passwordHash, role, fullName, phone],
+    [email, passwordHash, role, fullName, phone, emailConfirmed],
   );
 }
 
@@ -136,6 +137,7 @@ route({
         body.full_name ?? null,
         body.role,
         body.phone ?? null,
+        false,
       );
       const tokens = await issueTokens(
         { id: created.id, role: created.role, email: created.email },
@@ -372,7 +374,7 @@ route({
     if (!row) throw unauthorized('Wrong email or password.');
     const ok = await verifyPassword(body.password, row.password_hash);
     if (!ok) throw unauthorized('Wrong email or password.');
-    if (!row.email_verified_at) {
+    if (!row.email_verified_at && env.requireEmailVerification) {
       throw new ApiError(403, 'email_not_verified', 'Confirm your email first. Use the code from the email or ask for a new one.');
     }
     if (row.status !== 'active') throw new ApiError(403, 'account_suspended', 'This account is suspended.');
