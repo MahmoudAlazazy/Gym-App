@@ -523,12 +523,14 @@ class DemoBackend
   }
 
   @override
+  /// The address a code was last sent to, so the demo flow can answer the same
+  /// way the server does without a mailbox.
+  String? _resetEmail;
+
   @override
   Future<void> forgotPassword(String email) async {
     _resetEmail = email.trim();
   }
-
-  String? _resetEmail;
 
   @override
   Future<void> resetPassword({
@@ -536,12 +538,12 @@ class DemoBackend
     required String code,
     required String newPassword,
   }) async {
-    if (code != '123456') {
+    if (code != '123456' || email.trim() != _resetEmail) {
       throw StateError('invalid code');
     }
-    _resetEmail = email.trim();
   }
 
+  @override
   Future<void> signOut() async {
     await _wait();
   }

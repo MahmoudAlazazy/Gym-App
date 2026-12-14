@@ -149,14 +149,16 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       ),
       child: Column(
         children: [
-          QField(
-            icon: Icons.mail_outline,
-            hint: t.emailAddress,
-            keyboard: TextInputType.emailAddress,
-            controller: _email,
-          ),
-          if (_codeSent) ...[
-            const SizedBox(height: 12),
+          // On the first step the address is the input. On the code step the
+          // address is a statement in the subtitle, so it is not shown twice.
+          if (!_codeSent) ...[
+            QField(
+              icon: Icons.mail_outline,
+              hint: t.emailAddress,
+              keyboard: TextInputType.emailAddress,
+              controller: _email,
+            ),
+          ] else ...[
             QField(
               icon: Icons.pin_outlined,
               hint: t.codeWord,

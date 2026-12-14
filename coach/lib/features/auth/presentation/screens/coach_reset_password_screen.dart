@@ -169,13 +169,17 @@ class _CoachResetPasswordScreenState extends State<CoachResetPasswordScreen> {
                                       .copyWith(fontSize: 13, height: 1.5),
                                 ),
                                 const SizedBox(height: 26),
-                                CoachField(
-                                  label: l.emailLabel,
-                                  controller: _email,
-                                  icon: Icons.mail_outline,
-                                  labelInside: true,
-                                  keyboardType: TextInputType.emailAddress,
-                                ),
+                                // The address is an input on the first step and a
+                                // statement in the subtitle on the second, never
+                                // both at once.
+                                if (!_codeSent)
+                                  CoachField(
+                                    label: l.emailLabel,
+                                    controller: _email,
+                                    icon: Icons.mail_outline,
+                                    labelInside: true,
+                                    keyboardType: TextInputType.emailAddress,
+                                  ),
                                 if (_codeSent) ...[
                                   const SizedBox(height: 12),
                                   CoachField(
