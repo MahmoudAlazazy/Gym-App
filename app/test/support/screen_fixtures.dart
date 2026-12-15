@@ -26,13 +26,16 @@ import 'package:gym_app/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:gym_app/features/auth/presentation/screens/auth_screen.dart';
 import 'package:gym_app/features/auth/presentation/screens/register_screen.dart';
 import 'package:gym_app/features/auth/presentation/screens/sign_in_screen.dart';
+import 'package:gym_app/features/catalogue/presentation/screens/exercise_browse_screen.dart';
 import 'package:gym_app/features/chat/presentation/screens/chat_screen.dart';
+import 'package:gym_app/features/checkout/presentation/screens/checkout_screen.dart';
 import 'package:gym_app/features/coaches/domain/entities/coach.dart';
 import 'package:gym_app/features/coaches/domain/repositories/coach_directory_repository.dart';
 import 'package:gym_app/features/coaches/domain/usecases/load_coaches.dart';
 import 'package:gym_app/features/coaches/presentation/coaches_controller.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coach_profile_screen.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coaches_screen.dart';
+import 'package:gym_app/features/credits/presentation/screens/credits_screen.dart';
 import 'package:gym_app/features/form_check/presentation/screens/form_check_screen.dart';
 import 'package:gym_app/features/home/domain/entities/home_overview.dart';
 import 'package:gym_app/features/home/domain/repositories/home_repository.dart';
@@ -59,6 +62,7 @@ import 'package:gym_app/features/onboarding/presentation/screens/injuries_screen
 import 'package:gym_app/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:gym_app/features/onboarding/presentation/screens/place_screen.dart';
 import 'package:gym_app/features/onboarding/presentation/screens/splash_screen.dart';
+import 'package:gym_app/features/plan/presentation/screens/client_plan_screen.dart';
 import 'package:gym_app/features/plan/presentation/screens/your_plan_screen.dart';
 import 'package:gym_app/features/profile/domain/repositories/avatar_repository.dart';
 import 'package:gym_app/features/profile/presentation/profile_controller.dart';
@@ -67,9 +71,14 @@ import 'package:gym_app/features/progress/presentation/screens/progress_screen.d
 import 'package:gym_app/features/targets/domain/entities/nutrition_target.dart';
 import 'package:gym_app/features/targets/domain/target_calculator.dart';
 import 'package:gym_app/features/targets/presentation/screens/targets_screen.dart';
+import 'package:gym_app/features/workouts/presentation/screens/exercise_detail_screen.dart';
+import 'package:gym_app/features/workouts/presentation/screens/exercise_picker_screen.dart';
+import 'package:gym_app/features/workouts/presentation/screens/muscle_map_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/program_week_screen.dart';
+import 'package:gym_app/features/workouts/presentation/screens/push_day_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/session_log_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_builder_screen.dart';
+import 'package:gym_app/features/workouts/presentation/screens/workout_plan_screen.dart';
 
 // ---------------------------------------------------------------- fixtures
 
@@ -356,16 +365,29 @@ Map<String, Widget Function(BuildContext)> allScreens() => {
             onSubmit: (_) async => _open(c, 'submitted'),
             onSaved: () async {},
           ),
+      'checkout': (_) => const CheckoutScreen(plan: _plan),
+      'credits': (_) => const CreditsScreen(),
       'form-check': (c) => FormCheckScreen(picker: WalkPicker(() => _open(c, 'picker'))),
+      'exercise-browse': (c) => ExerciseBrowseScreen(onOpen: (_) => _open(c, 'exercise')),
+      'exercise-detail': (_) => const ExerciseDetailScreen(name: 'Bench Press'),
+      'exercise-picker': (c) => ExercisePickerScreen(onDone: (_) => _open(c, 'picked')),
+      'muscle-map': (_) =>
+          const MuscleMapScreen(exerciseName: 'Bench Press', targetMuscle: 'صدر'),
       'program-week': (c) => ProgramWeekScreen(
             onAssign: () => _open(c, 'assign'),
             onAssignRequested: (_) => _open(c, 'assign-requested'),
           ),
+      'push-day': (_) => const PushDayScreen(),
+      'workout-plan': (_) => const WorkoutPlanScreen(),
       'workout-builder': (c) => WorkoutBuilderScreen(
             onAddExercises: () => _open(c, 'add-exercises'),
             onSave: (_, __) => _open(c, 'saved'),
           ),
       'session-log': (c) => SessionLogScreen(onFinish: () => _open(c, 'finished')),
+      'client-plan': (c) => ClientPlanScreen(
+            sessions: const [],
+            onOpenSession: (_) => _open(c, 'session'),
+          ),
       'targets': (c) => TargetsScreen(
             clientName: 'Mahmoud Mohamed',
             suggestion: TargetCalculator.suggest(
