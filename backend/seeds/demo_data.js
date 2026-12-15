@@ -8,8 +8,8 @@
 //
 //   node seeds/demo_data.js        (with DATABASE_URL in the environment)
 //
-const { Pool } = require('/tmp/Gym-App/backend/node_modules/pg');
-const bcrypt = require('/tmp/Gym-App/backend/node_modules/bcryptjs');
+const { Pool } = require('pg');
+const bcrypt = require('bcryptjs');
 
 const PASSWORD = 'Demo!2026';
 const DOMAIN = 'fitclub-demo.test';
