@@ -665,5 +665,6 @@
   "commonSaving": "جاري الحفظ...",
   "nutritionPlanTitle": "الخطة الغذائية",
   "nutritionPlanBlurb": "اعمل وجباته من كتالوج الأكل وابعتله الخطة. هو بيشوفها في تطبيقه وجبة وجبة.",
-  "nutritionPlanOpen": "افتح الخطة الغذائية"
+  "nutritionPlanOpen": "افتح الخطة الغذائية",
+  "exerciseWeightKg": "الوزن (كجم)"
 }

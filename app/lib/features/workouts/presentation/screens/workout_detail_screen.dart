@@ -359,7 +359,13 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
                           style: AppTypography.label.copyWith(fontSize: 13, height: 1.2)),
                     ),
                     const SizedBox(width: 10),
-                    ScriptText(l.setsRepsFull(exercises[i].sets, exercises[i].reps),
+                    // The prescription as the coach wrote it: sets, reps, and
+                    // the load to put on the bar when he set one.
+                    ScriptText(
+                        exercises[i].targetWeightKg == null
+                            ? l.setsRepsFull(exercises[i].sets, exercises[i].reps)
+                            : '${l.setsRepsFull(exercises[i].sets, exercises[i].reps)} · '
+                                '${_weight(exercises[i].targetWeightKg!)} ${l.kgUnit}',
                         style: AppTypography.caption.copyWith(
                             fontSize: 11.5, color: AppColors.textSecondary)),
                   ],
@@ -369,6 +375,10 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
       ),
     );
   }
+
+  /// 40 rather than 40.0, and 42.5 kept as it is.
+  static String _weight(double kg) =>
+      kg == kg.roundToDouble() ? '${kg.round()}' : kg.toStringAsFixed(1);
 
   double _tracking(BuildContext context, double latin) =>
       Localizations.localeOf(context).languageCode == 'ar' ? 0 : latin;

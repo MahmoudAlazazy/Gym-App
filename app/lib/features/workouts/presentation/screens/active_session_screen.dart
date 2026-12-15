@@ -157,6 +157,7 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
             sets: exercise.sets,
             reps: exercise.reps,
             restSeconds: exercise.restSeconds,
+            targetWeightKg: exercise.targetWeightKg,
           ),
       ],
       logSet: LogSet(_ApiSessionRepository(sessionSource)),

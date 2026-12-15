@@ -13,6 +13,9 @@ class ApiSessionsRepository implements SessionsRepository {
 
   final ApiClient _api;
 
+  double? _weight(Object? v) => v == null ? null : double.tryParse('$v');
+
+
   int _int(Object? v, [int fallback = 0]) => v is num ? v.toInt() : (v is String ? int.tryParse(v) ?? fallback : fallback);
 
   List<Map<String, dynamic>> _items(Object? data) => data is Map<String, dynamic>
@@ -37,6 +40,7 @@ class ApiSessionsRepository implements SessionsRepository {
                 sets: _int(e['sets'], 3),
                 reps: e['reps'] as String? ?? '10',
                 restSeconds: _int(e['rest_seconds'], 60),
+                targetWeightKg: _weight(e['target_weight_kg']),
                 targetMuscle: e['target_muscle'] as String?,
                 notes: e['notes'] as String?,
               ),
@@ -59,6 +63,9 @@ class ApiSessionsRepository implements SessionsRepository {
             'sets': e.sets,
             'reps': e.reps,
             'rest_seconds': e.restSeconds,
+            // Always sent, null included: clearing a prescribed weight is a
+            // change the coach meant, not a field he left alone.
+            'target_weight_kg': e.targetWeightKg,
             if (e.targetMuscle != null && e.targetMuscle!.isNotEmpty) 'target_muscle': e.targetMuscle,
             if (e.notes != null && e.notes!.isNotEmpty) 'notes': e.notes,
           },
