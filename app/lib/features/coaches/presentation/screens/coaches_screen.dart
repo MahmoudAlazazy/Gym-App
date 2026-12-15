@@ -156,9 +156,14 @@ class _CoachesScreenState extends State<CoachesScreen> {
     for (final card in loaded) {
       final value = card.role.trim();
       if (value.isEmpty) continue;
-      final key = value.toLowerCase();
+      // A chip is a category, not a paragraph: a coach whose specialty is a
+      // sentence is found under All, and his sentence stays on his card.
+      final words = value.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+      if (words > 3 || value.length > 26) continue;
+      final label = value[0].toUpperCase() + value.substring(1);
+      final key = label.toLowerCase();
       if (seen.any((s) => s.toLowerCase() == key)) continue;
-      seen.add(value);
+      seen.add(label);
     }
     return seen;
   }
@@ -453,24 +458,32 @@ class _CoachCard extends StatelessWidget {
             ),
           ),
           if (coach.subscribed)
+            // Anchored to the card's top-right corner, as the reference has it:
+            // the top edge sits on the card's top edge, the right edge is flush
+            // with the card's right edge and the card's own corner clips it, and
+            // only the left end is rounded.
             Positioned(
-              top: 9,
-              right: 11,
+              top: 0,
+              right: 0,
               child: Container(
-                height: 22,
-                padding: const EdgeInsets.symmetric(horizontal: 9),
-                decoration: BoxDecoration(
+                height: 26,
+                padding: const EdgeInsets.only(left: 11, right: 12),
+                decoration: const BoxDecoration(
                   color: AppColors.green,
-                  borderRadius: BorderRadius.circular(11),
+                  borderRadius: BorderRadius.horizontal(left: Radius.circular(13)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.verified_rounded, size: 12, color: Colors.white),
-                    const SizedBox(width: 4),
+                    const Icon(Icons.verified_user_rounded, size: 14, color: Colors.white),
+                    const SizedBox(width: 5),
                     Text(
                       AppLocalizations.of(context).subscribedBadge,
-                      style: AppTypography.label.copyWith(fontSize: 11, fontWeight: FontWeight.w600),
+                      style: AppTypography.label.copyWith(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
                     ),
                   ],
                 ),

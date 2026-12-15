@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_app/core/network/api_cache.dart';
 import 'package:gym_app/core/network/api_client.dart';
 import 'package:gym_app/core/network/token_store.dart';
+import 'package:gym_app/core/ui/navigation/root_shell.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/features/auth/data/datasources/auth_api_data_source.dart';
 import 'package:gym_app/features/coaches/data/datasources/api_coach_data_source.dart';
@@ -151,7 +152,9 @@ void main() {
     final coachesController = CoachesController(
         LoadCoaches(CoachDirectoryRepositoryImpl(ApiCoachDataSource(live.api))));
     await tester.runAsync(coachesController.load);
-    await _shoot(tester, 'live-coaches', CoachesScreen(controller: coachesController), settle: false);
+    // In the shell, because the coaches list is the first tab after signing in
+    // and the bar has to be under it.
+    await _shoot(tester, 'live-coaches', _CoachesInShell(coachesController), settle: false);
 
     await _shoot(
         tester,
@@ -256,4 +259,30 @@ class _Live {
   final List<Coach> coaches;
   final Coach coach;
   final List<MembershipPlan> plans;
+}
+
+
+/// The coaches list inside the five-tab shell, which is how it is shown as the
+/// first screen after signing in.
+class _CoachesInShell extends StatelessWidget {
+  const _CoachesInShell(this.controller);
+
+  final CoachesController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return RootShell(
+      tabs: clientTabs(
+        l: l,
+        firstTabLabel: l.allCoaches,
+        firstTabIcon: Icons.people_outline_rounded,
+        home: CoachesScreen(controller: controller),
+        plan: const SizedBox.shrink(),
+        progress: const SizedBox.shrink(),
+        chat: const SizedBox.shrink(),
+        profile: const SizedBox.shrink(),
+      ),
+    );
+  }
 }
