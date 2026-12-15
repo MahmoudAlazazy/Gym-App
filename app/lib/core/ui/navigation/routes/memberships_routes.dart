@@ -22,6 +22,8 @@ Map<String, WidgetBuilder> get membershipsRoutes => {
       coachName: args.coachName,
       initialPlanId: args.planId,
       loadPlans: ServiceLocator.loadCoachPlans,
+      // So a request that is still pending opens this page in its sent state.
+      loadOffers: ServiceLocator.loadMembershipOffers,
       demo: upload == null || submit == null,
       onUploadReceipt: upload == null
           ? null
