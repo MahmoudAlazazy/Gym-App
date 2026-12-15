@@ -32,7 +32,13 @@ void main() {
     final backend = _CountingBackend();
     final session = SessionController(backend);
     await session.restore();
-    final home = HomeController(clients: backend, assignments: backend, meals: backend);
+    final home = HomeController(
+      clients: backend,
+      assignments: backend,
+      meals: backend,
+      // The fixture lives on one fixed day; the dashboard must ask about that day.
+      clock: () => seedNow,
+    );
     await home.load();
     expect(backend.clientReads, 1);
 

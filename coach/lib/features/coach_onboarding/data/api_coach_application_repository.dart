@@ -121,9 +121,12 @@ class ApiCoachApplicationRepository implements CoachApplicationRepository {
         ? data['tokens'] as Map<String, dynamic>
         : data;
     final access = tokens['access_token'];
+    if (access is! String || access.isEmpty) return false;
+    // The pair is what keeps him signed in, but a server that answers with the
+    // access token alone still signed him in: keep what came back rather than
+    // failing a registration that succeeded.
     final refresh = tokens['refresh_token'];
-    if (access is! String || refresh is! String) return false;
-    await _tokens.save(accessToken: access, refreshToken: refresh);
+    await _tokens.save(accessToken: access, refreshToken: refresh is String ? refresh : '');
     return true;
   }
 }
