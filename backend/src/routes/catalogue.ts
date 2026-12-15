@@ -190,7 +190,10 @@ route({
       // A search shows the food that starts with what he typed first, then the
       // shorter, plainer names: "chicken" opens on chicken, not on a restaurant
       // platter that happens to sort first alphabetically.
-      rank = `(name ilike ${n} || '%' or name_ar ilike ${n} || '%') desc, length(name), `;
+      // coalesce, because a food with no Arabic name makes the second test
+      // null, and a desc sort puts nulls first: the untranslated rows would
+      // have jumped the queue.
+      rank = `(coalesce(name ilike ${n} || '%', false) or coalesce(name_ar ilike ${n} || '%', false)) desc, length(name), `;
     }
     const clause = where.length ? `where ${where.join(' and ')}` : '';
     const total = await one<{ count: string }>(`select count(*)::text as count from api.foods ${clause}`, params);
