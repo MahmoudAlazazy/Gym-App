@@ -176,14 +176,26 @@ const listQuery = zod_1.z.object({
             params.push(query.barcode);
             where.push(`barcode = $${params.length}`);
         }
+        // One parameter holds what he typed; the wildcards are added in SQL so the
+        // same value can rank the results without a second placeholder.
+        let rank = '';
         if (query.q) {
-            params.push(`%${query.q}%`);
-            where.push(`(name ilike $${params.length} or name_ar ilike $${params.length})`);
+            params.push(query.q);
+            const n = `$${params.length}`;
+            where.push(`(name ilike '%' || ${n} || '%' or name_ar ilike '%' || ${n} || '%')`);
+            // A search shows the food that starts with what he typed first, then the
+            // shorter, plainer names: "chicken" opens on chicken, not on a restaurant
+            // platter that happens to sort first alphabetically.
+            // coalesce, because a food with no Arabic name makes the second test
+            // null, and a desc sort puts nulls first: the untranslated rows would
+            // have jumped the queue.
+            rank = `(coalesce(name ilike ${n} || '%', false) or coalesce(name_ar ilike ${n} || '%', false)) desc, length(name), `;
         }
         const clause = where.length ? `where ${where.join(' and ')}` : '';
         const total = await (0, db_1.one)(`select count(*)::text as count from api.foods ${clause}`, params);
+        const order = `order by ${rank}name`;
         const items = await (0, db_1.q)(`select id, name, name_ar, barcode, kcal, protein_g, carbs_g, fat_g, fibre_g, sugar_g, source
-         from api.foods ${clause} order by name limit ${limit} offset ${offset}`, params);
+         from api.foods ${clause} ${order} limit ${limit} offset ${offset}`, params);
         return (0, util_2.list)(items, Number(total?.count ?? 0), page, limit);
     },
 });
