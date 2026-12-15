@@ -164,9 +164,9 @@ void main() {
         weeks: 2,
         notes: null,
       );
-      final grid = [
-        ProgramDay(weekIndex: 1, dayOfWeek: 1, workoutId: null, label: 'Probe day'),
-        ProgramDay(weekIndex: 1, dayOfWeek: 3, workoutId: null, label: 'Probe day two'),
+      const grid = [
+        ProgramDay(weekIndex: 1, dayOfWeek: 1, label: 'Probe day'),
+        ProgramDay(weekIndex: 1, dayOfWeek: 3, label: 'Probe day two'),
       ];
       await programs.saveDays(programId, grid);
       // The second save is the one that used to fail: the grid keeps a day

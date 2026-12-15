@@ -14,6 +14,7 @@ import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/presentation/session_controller.dart';
 import '../../../clients/presentation/screens/client_detail_screen.dart';
+import '../../../form_checks/presentation/screens/form_checks_screen.dart';
 import '../../../meals/presentation/screens/meal_editor_screen.dart';
 import '../../../programs/presentation/screens/program_editor_screen.dart';
 import '../../../programs/presentation/screens/programs_screen.dart';
@@ -83,6 +84,8 @@ class HomeScreen extends StatelessWidget {
                 )
               else ...[
                 _stats(context, l, controller),
+                const SizedBox(height: 12),
+                _formChecksCard(context, l, controller),
                 const SizedBox(height: 22),
                 SectionTitle(text: l.todaySessions),
                 const SizedBox(height: 12),
@@ -320,6 +323,64 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+
+  /// The clips waiting on him. The client app promises the coach looks at the
+  /// form and answers, so the count has a door next to it instead of sitting
+  /// there as a number he cannot act on.
+  Widget _formChecksCard(BuildContext context, AppLocalizations l, HomeController? controller) {
+    final waiting = controller?.formChecksWaiting ?? 0;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () async {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const FormChecksScreen()),
+        );
+        await controller?.load();
+      },
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: waiting > 0 ? AppColors.redDeep : AppColors.hairline),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: const Color(0x1AE6171F),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(Icons.videocam_outlined, size: 18, color: AppColors.red),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ScriptText(l.formChecksTitle,
+                      style: AppTypography.title.copyWith(fontSize: 14.5)),
+                  const SizedBox(height: 3),
+                  ScriptText(
+                    waiting == 0 ? l.formChecksNoneWaiting : l.formChecksWaitingCount(waiting),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.caption.copyWith(
+                      fontSize: 11,
+                      color: waiting == 0 ? AppColors.textSecondary : AppColors.red,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const RowChevron(),
+          ],
+        ),
+      ),
     );
   }
 

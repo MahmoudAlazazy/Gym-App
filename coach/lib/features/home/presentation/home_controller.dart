@@ -33,6 +33,10 @@ class HomeController extends Controller {
   int sessionsToday = 0;
   int unreadMessages = 0;
   int mealsInLibrary = 0;
+
+  /// Clips waiting for him to look at. The same number the form-check list
+  /// counts, read from the same payload.
+  int formChecksWaiting = 0;
   List<Assignment> today = const [];
   Assignment? next;
 
@@ -45,6 +49,7 @@ class HomeController extends Controller {
         sessionsToday = snapshot.sessionsToday;
         unreadMessages = snapshot.unreadMessages;
         mealsInLibrary = snapshot.mealsInLibrary;
+        formChecksWaiting = snapshot.formChecksWaiting;
         today = snapshot.today;
         next = snapshot.next;
         return;

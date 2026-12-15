@@ -1,0 +1,291 @@
+import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
+
+import '../../../../core/ui/theme/app_colors.dart';
+import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/primary_button.dart';
+import '../../../../core/ui/widgets/screen_header.dart';
+import '../../../../core/ui/widgets/script_text.dart';
+import '../../../../core/ui/widgets/user_avatar.dart';
+import '../../../../core/utils/date_labels.dart';
+import '../../../../l10n/generated/app_localizations.dart';
+import '../../domain/form_check.dart';
+import '../form_checks_controller.dart';
+
+/// One clip: watch it, then answer it.
+///
+/// Opening it marks it watched, which is what the client sees on his own side,
+/// and the answer goes back to him through the same API. The field stays open
+/// on an answered clip so the coach can say one more thing.
+class FormCheckScreen extends StatefulWidget {
+  const FormCheckScreen({super.key, required this.formCheck, required this.controller});
+
+  final FormCheck formCheck;
+  final FormChecksController controller;
+
+  @override
+  State<FormCheckScreen> createState() => _FormCheckScreenState();
+}
+
+class _FormCheckScreenState extends State<FormCheckScreen> {
+  final TextEditingController _reply = TextEditingController();
+  VideoPlayerController? _video;
+  bool _videoReady = false;
+  bool _videoFailed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.watched(widget.formCheck.id);
+    _reply.text = widget.formCheck.reply ?? '';
+    _reply.addListener(_onTyped);
+    _openVideo();
+  }
+
+  @override
+  void dispose() {
+    _reply.removeListener(_onTyped);
+    _reply.dispose();
+    _video?.dispose();
+    super.dispose();
+  }
+
+  void _onTyped() {
+    widget.controller.clearSent();
+    setState(() {});
+  }
+
+  Future<void> _openVideo() async {
+    final url = widget.formCheck.videoUrl;
+    if (url == null || url.isEmpty) {
+      setState(() => _videoFailed = true);
+      return;
+    }
+    final controller = VideoPlayerController.networkUrl(Uri.parse(url));
+    _video = controller;
+    try {
+      await controller.initialize();
+      if (!mounted) return;
+      setState(() => _videoReady = true);
+      await controller.play();
+    } catch (_) {
+      // A clip that cannot be played here is said plainly, not left as a black
+      // box that looks like a loading screen forever.
+      if (!mounted) return;
+      setState(() => _videoFailed = true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: widget.controller,
+      builder: (context, _) => _body(context),
+    );
+  }
+
+  Widget _body(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final controller = widget.controller;
+    // The row is read again after an answer, so the screen shows the server's
+    // version of the reply rather than what was typed.
+    final check = controller.byId(widget.formCheck.id) ?? widget.formCheck;
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const BackChevron(),
+                  const SizedBox(width: 6),
+                  UserAvatar(name: check.clientName, size: 38),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ScriptText(
+                          check.clientName.isEmpty ? l.clientNoName : check.clientName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.title.copyWith(fontSize: 17),
+                        ),
+                        if (check.createdAt != null)
+                          ScriptText(DateLabels.short(l, check.createdAt!),
+                              style: AppTypography.caption.copyWith(fontSize: 11)),
+                      ],
+                    ),
+                  ),
+                  if (check.isWatched)
+                    ScriptText(l.formCheckWatched,
+                        style: AppTypography.caption
+                            .copyWith(fontSize: 10.5, color: AppColors.textDim)),
+                ],
+              ),
+              const SizedBox(height: 14),
+              _videoBox(l),
+              if (check.exercise != null && check.exercise!.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                ScriptText(check.exercise!,
+                    style: AppTypography.sectionTitle.copyWith(fontSize: 18)),
+              ],
+              if (check.note != null && check.note!.trim().isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.hairline),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ScriptText(l.formCheckNoteLabel,
+                          style: AppTypography.label.copyWith(
+                              fontSize: 10.5,
+                              letterSpacing: 1.1,
+                              color: AppColors.textMuted)),
+                      const SizedBox(height: 6),
+                      ScriptText(check.note!.trim(),
+                          style: AppTypography.bodyText.copyWith(fontSize: 13.5)),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 18),
+              ScriptText(l.formCheckReplyLabel,
+                  style: AppTypography.label.copyWith(
+                      fontSize: 10.5, letterSpacing: 1.1, color: AppColors.textMuted)),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _reply,
+                minLines: 3,
+                maxLines: 6,
+                maxLength: 2000,
+                textInputAction: TextInputAction.newline,
+                style: AppTypography.bodyText.copyWith(fontSize: 13.5),
+                decoration: InputDecoration(
+                  hintText: l.formCheckReplyHint,
+                  counterText: '',
+                  contentPadding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                ),
+              ),
+              if (check.isAnswered && check.repliedAt != null) ...[
+                const SizedBox(height: 6),
+                ScriptText(l.formCheckAnsweredOn(DateLabels.short(l, check.repliedAt!)),
+                    style: AppTypography.caption
+                        .copyWith(fontSize: 11, color: AppColors.textDim)),
+              ],
+              const SizedBox(height: 14),
+              PrimaryButton(
+                label: controller.busy
+                    ? l.formCheckSending
+                    : (check.isAnswered ? l.formCheckSendAgain : l.formCheckSend),
+                onPressed: _canSend(controller, check) ? () => _send(check) : null,
+              ),
+              if (_status(l, controller) != null) ...[
+                const SizedBox(height: 10),
+                _status(l, controller)!,
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  bool _canSend(FormChecksController controller, FormCheck check) {
+    if (controller.busy) return false;
+    final text = _reply.text.trim();
+    if (text.isEmpty) return false;
+    // Nothing changed since the last answer is not something to send again.
+    return text != (check.reply ?? '').trim();
+  }
+
+  Future<void> _send(FormCheck check) async {
+    FocusScope.of(context).unfocus();
+    await widget.controller.answer(id: check.id, body: _reply.text);
+  }
+
+  Widget? _status(AppLocalizations l, FormChecksController controller) {
+    if (controller.busy) return null;
+    if (controller.sent) {
+      return ScriptText(l.formCheckSent,
+          style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.greenBright));
+    }
+    if (controller.hasFailed) {
+      return ScriptText(l.formCheckFailed,
+          style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.red));
+    }
+    return null;
+  }
+
+  Widget _videoBox(AppLocalizations l) {
+    final video = _video;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        width: double.infinity,
+        height: 210,
+        color: AppColors.surface,
+        child: _videoReady && video != null
+            ? GestureDetector(
+                onTap: () {
+                  setState(() {
+                    if (video.value.isPlaying) {
+                      video.pause();
+                    } else {
+                      video.play();
+                    }
+                  });
+                },
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    AspectRatio(
+                      aspectRatio: video.value.aspectRatio == 0 ? 16 / 9 : video.value.aspectRatio,
+                      child: VideoPlayer(video),
+                    ),
+                    if (!video.value.isPlaying)
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: const BoxDecoration(
+                          color: AppColors.redGlow,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.play_arrow_rounded, size: 26, color: Colors.white),
+                      ),
+                  ],
+                ),
+              )
+            : Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      _videoFailed ? Icons.videocam_off_outlined : Icons.hourglass_empty_rounded,
+                      size: 26,
+                      color: AppColors.textDim,
+                    ),
+                    const SizedBox(height: 8),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: ScriptText(
+                        _videoFailed ? l.formCheckVideoFailed : l.formCheckLoadingClip,
+                        textAlign: TextAlign.center,
+                        style: AppTypography.caption.copyWith(fontSize: 11.5),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+      ),
+    );
+  }
+}
