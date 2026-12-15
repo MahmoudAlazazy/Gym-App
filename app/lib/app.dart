@@ -33,7 +33,7 @@ class GymApp extends StatelessWidget {
             supportedLocales: LocaleController.supported,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             initialRoute: AppRoutes.startRoute,
-            routes: AppRoutes.map,
+            onGenerateRoute: AppRoutes.onGenerateRoute,
           ),
         );
       },

@@ -54,6 +54,22 @@ import '../../di/service_locator.dart';
 import '../../session/session_gate.dart';
 import '../navigation/session_screens.dart';
 import 'root_shell.dart';
+import '../../../features/auth/presentation/screens/reset_password_screen.dart';
+import '../../../features/catalogue/presentation/screens/exercise_browse_screen.dart';
+import '../../../features/checkout/presentation/screens/checkout_screen.dart';
+import '../../../features/credits/presentation/screens/credits_screen.dart';
+import '../../../features/home/presentation/screens/workout_home_screen.dart';
+import '../../../features/onboarding/presentation/screens/journey_screens.dart';
+import '../../../features/plan/presentation/screens/client_plan_screen.dart';
+import '../../../features/workouts/presentation/screens/exercise_detail_screen.dart';
+import '../../../features/workouts/presentation/screens/exercise_picker_screen.dart';
+import '../../../features/workouts/presentation/screens/muscle_map_screen.dart';
+import '../../../features/workouts/presentation/screens/push_day_screen.dart';
+import '../../../features/workouts/presentation/screens/workout_plan_screen.dart';
+import 'args.dart';
+import 'hosts/entry_bar_host.dart';
+import 'route_error_screen.dart';
+import 'screen_index_screen.dart';
 
 /// Route table. START_SCREEN lets a build open straight on one screen,
 /// which is how each screen is screenshotted for design review.
@@ -85,6 +101,21 @@ abstract final class AppRoutes {
   static const String mealLog = '/meals';
   static const String mealCheckIn = '/meals/check-in';
   static const String missingSchema = '/setup';
+  static const String journeyIntro = '/journey-intro';
+  static const String registrationSuccess = '/registration-success';
+  static const String verifyEmail = '/verify-email';
+  static const String resetPassword = '/reset-password';
+  static const String checkout = '/checkout';
+  static const String credits = '/credits';
+  static const String clientPlan = '/plan/client';
+  static const String workoutHome = '/workout-home';
+  static const String exerciseBrowse = '/exercises';
+  static const String exerciseDetail = '/exercises/detail';
+  static const String exercisePicker = '/exercises/picker';
+  static const String muscleMap = '/exercises/muscle-map';
+  static const String pushDay = '/workouts/push-day';
+  static const String workoutPlan = '/workouts/plan';
+  static const String screenIndex = '/screens';
 
   /// The route each session decision opens on. One place, so the gate and the
   /// table cannot drift apart.
@@ -108,15 +139,25 @@ abstract final class AppRoutes {
   static String get startRoute {
     final requested = _fromUrl ?? (_start.isEmpty ? null : _start);
     if (requested == null) return splash;
-    return switch (requested) {
-      'onboarding' => onboarding,
-      'coaches' => coaches,
-      'coach-profile' => coachProfile,
-      'workout-detail' => workoutDetail,
-      'programme' => programme,
-      'session' => session,
-      _ => splash,
-    };
+    // Any registered route can be opened by name or by path, so the design and
+    // capture tooling reaches every screen and not a chosen few. An unknown
+    // name falls back to the splash rather than to a blank route.
+    final key = requested.startsWith('/') ? requested : '/$requested';
+    return map.containsKey(key) ? key : splash;
+  }
+
+  /// The one route factory. A name that is not in the table lands on the route
+  /// error screen, and each builder validates its own typed argument, so a bad
+  /// deep link says what happened instead of throwing in a widget's build.
+  static Route<dynamic> onGenerateRoute(RouteSettings settings) {
+    final builder = map[settings.name];
+    if (builder == null) {
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => RouteErrorScreen(route: settings.name ?? '(no route name)'),
+      );
+    }
+    return MaterialPageRoute<void>(settings: settings, builder: builder);
   }
 
   /// After a sign-in the session decides where the app opens, not the pill he
@@ -173,7 +214,15 @@ abstract final class AppRoutes {
           presenter: ServiceLocator.notificationPresenter,
           child: first,
         ),
-        plan: YourPlanScreen(controller: WeekPlanController(ServiceLocator.loadWeekPlan)),
+        plan: EntryBarHost(
+          entries: [
+            NavEntry(
+                'Client plan',
+                () => Navigator.of(context).pushNamed(clientPlan,
+                    arguments: const ClientPlanArgs(sessions: []))),
+          ],
+          child: YourPlanScreen(controller: WeekPlanController(ServiceLocator.loadWeekPlan)),
+        ),
         progress: ProgressScreen(controller: ProgressController(ServiceLocator.loadProgress)),
         chat: ChatScreen(
           controller: ChatController(
@@ -186,7 +235,13 @@ abstract final class AppRoutes {
           ),
           onCheckInMeal: () => Navigator.of(context).pushNamed(mealCheckIn),
         ),
-        profile: _profileScreen(context),
+        profile: EntryBarHost(
+          entries: [
+            NavEntry('Credits', () => Navigator.of(context).pushNamed(credits)),
+            NavEntry('All screens', () => Navigator.of(context).pushNamed(screenIndex)),
+          ],
+          child: _profileScreen(context),
+        ),
       ),
     );
   }
@@ -372,7 +427,12 @@ abstract final class AppRoutes {
                 firstIcon: noCoach ? Icons.people_outline_rounded : Icons.home_rounded,
                 first: noCoach
                     ? CoachesScreen(controller: CoachesController(ServiceLocator.loadCoaches))
-                    : HomeScreen(
+                    : EntryBarHost(
+                        entries: [
+                          NavEntry('Workout home',
+                              () => Navigator.of(context).pushNamed(workoutHome)),
+                        ],
+                        child: HomeScreen(
                         controller: homeController,
                         notifications: bell,
                         showTabBar: false,
@@ -388,6 +448,7 @@ abstract final class AppRoutes {
                           await Navigator.of(context).pushNamed(coaches);
                           await homeController.load();
                         },
+                      ),
                       ),
               );
             },
@@ -463,7 +524,13 @@ abstract final class AppRoutes {
             ),
           );
         },
-        programWeek: (_) => const ProgramWeekScreen(),
+        programWeek: (context) => EntryBarHost(
+              entries: [
+                NavEntry('Workout detail',
+                    () => Navigator.of(context).pushNamed(workoutDetail)),
+              ],
+              child: const ProgramWeekScreen(),
+            ),
         workoutBuilder: (_) => const WorkoutBuilderScreen(),
         sessionLog: (_) => const SessionLogScreen(),
         // With onAddEntry the log is live: the add button opens the check-in
@@ -500,6 +567,114 @@ abstract final class AppRoutes {
                   },
           );
         },
+        journeyIntro: (context) => EntryBarHost(
+              entries: [
+                NavEntry('Continue to the questionnaire',
+                    () => Navigator.of(context).pushReplacementNamed(questionnaire)),
+              ],
+              child: const JourneyIntroScreen(),
+            ),
+        registrationSuccess: (context) => EntryBarHost(
+              entries: [
+                NavEntry('Find a coach',
+                    () => Navigator.of(context).pushNamedAndRemoveUntil(coaches, (_) => false)),
+              ],
+              child: const RegistrationSuccessScreen(),
+            ),
+        verifyEmail: (context) => VerifyEmailScreen(
+              controller: _authController(),
+              onVerified: () =>
+                  Navigator.of(context).pushNamedAndRemoveUntil(coaches, (_) => false),
+            ),
+        resetPassword: (context) => ResetPasswordScreen(
+              controller: _authController(),
+              onSignedIn: () => unawaited(_afterSignIn(context)),
+            ),
+        checkout: (context) {
+          final args =
+              RouteArgs.require<CheckoutArgs>(ModalRoute.of(context)?.settings.arguments);
+          if (args == null) return const RouteErrorScreen(route: checkout);
+          return CheckoutScreen(plan: args.plan, coachName: args.coachName);
+        },
+        credits: (_) => const CreditsScreen(),
+        clientPlan: (context) {
+          final args =
+              RouteArgs.require<ClientPlanArgs>(ModalRoute.of(context)?.settings.arguments);
+          return EntryBarHost(
+            entries: [
+              NavEntry('Program week', () => Navigator.of(context).pushNamed(programWeek)),
+            ],
+            child: ClientPlanScreen(
+              sessions: args?.sessions ?? const [],
+              coachName: args?.coachName ?? 'Ahmed Khaled',
+              onOpenSession: (session) => Navigator.of(context)
+                  .pushNamed(workoutDetail, arguments: WorkoutArgs(session.assignmentId)),
+            ),
+          );
+        },
+        workoutHome: (context) => EntryBarHost(
+              entries: [
+                NavEntry('Workout browse',
+                    () => Navigator.of(context).pushNamed(exerciseBrowse)),
+              ],
+              child: WorkoutHomeScreen(
+                controller: HomeController(ServiceLocator.loadHomeOverview),
+                onViewPlan: () => Navigator.of(context).pushNamed(programme),
+              ),
+            ),
+        exerciseBrowse: (context) => ExerciseBrowseScreen(
+              onOpen: (exercise) => Navigator.of(context).pushNamed(
+                exerciseDetail,
+                arguments: ExerciseArgs(
+                  name: exercise.name,
+                  targetMuscle: exercise.targetMuscle,
+                  secondaryMuscles: exercise.secondaryMuscles,
+                  bodyPart: exercise.bodyPart,
+                  equipment: exercise.equipment,
+                  instructions: exercise.instructions,
+                ),
+              ),
+            ),
+        exerciseDetail: (context) {
+          final args =
+              RouteArgs.require<ExerciseArgs>(ModalRoute.of(context)?.settings.arguments);
+          if (args == null) return const RouteErrorScreen(route: exerciseDetail);
+          return EntryBarHost(
+            entries: [
+              NavEntry('Muscle map',
+                  () => Navigator.of(context).pushNamed(muscleMap, arguments: args)),
+            ],
+            child: ExerciseDetailScreen(
+              name: args.name,
+              mediaUrl: args.mediaUrl,
+              bodyPart: args.bodyPart,
+              equipment: args.equipment,
+              instructions: args.instructions,
+              setsReps: args.setsReps,
+              targetMuscle: args.targetMuscle,
+              secondaryMuscles: args.secondaryMuscles,
+            ),
+          );
+        },
+        muscleMap: (context) {
+          final args =
+              RouteArgs.require<ExerciseArgs>(ModalRoute.of(context)?.settings.arguments);
+          if (args == null) return const RouteErrorScreen(route: muscleMap);
+          return MuscleMapScreen(
+            exerciseName: args.name,
+            targetMuscle: args.targetMuscle ?? 'Chest',
+            secondaryMuscles: args.secondaryMuscles,
+          );
+        },
+        exercisePicker: (_) => const ExercisePickerScreen(),
+        pushDay: (context) => EntryBarHost(
+              entries: [
+                NavEntry('Workout plan', () => Navigator.of(context).pushNamed(workoutPlan)),
+              ],
+              child: const PushDayScreen(),
+            ),
+        workoutPlan: (_) => const WorkoutPlanScreen(),
+        screenIndex: (_) => const ScreenIndexScreen(),
         missingSchema: (context) {
           final decision =
               ModalRoute.of(context)?.settings.arguments as SessionDecision?;
