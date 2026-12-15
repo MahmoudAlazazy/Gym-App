@@ -353,21 +353,28 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
                     Icon(_iconFor(exercises[i].targetMuscle),
                         size: 17, color: AppColors.textSecondary),
                     const SizedBox(width: 12),
+                    // The name takes the width it needs; the prescription sits
+                    // under it rather than squeezing it to an ellipsis.
                     Expanded(
-                      child: ScriptText(exercises[i].name,
-                          maxLines: 2,
-                          style: AppTypography.label.copyWith(fontSize: 13, height: 1.2)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ScriptText(exercises[i].name,
+                              maxLines: 2,
+                              style: AppTypography.label.copyWith(fontSize: 13, height: 1.2)),
+                          const SizedBox(height: 3),
+                          // The prescription as the coach wrote it: sets, reps,
+                          // and the load to put on the bar when he set one.
+                          ScriptText(
+                              exercises[i].targetWeightKg == null
+                                  ? l.setsRepsFull(exercises[i].sets, exercises[i].reps)
+                                  : '${l.setsRepsFull(exercises[i].sets, exercises[i].reps)} · '
+                                      '${_weight(exercises[i].targetWeightKg!)} ${l.kgUnit}',
+                              style: AppTypography.caption.copyWith(
+                                  fontSize: 11.5, color: AppColors.textSecondary)),
+                        ],
+                      ),
                     ),
-                    const SizedBox(width: 10),
-                    // The prescription as the coach wrote it: sets, reps, and
-                    // the load to put on the bar when he set one.
-                    ScriptText(
-                        exercises[i].targetWeightKg == null
-                            ? l.setsRepsFull(exercises[i].sets, exercises[i].reps)
-                            : '${l.setsRepsFull(exercises[i].sets, exercises[i].reps)} · '
-                                '${_weight(exercises[i].targetWeightKg!)} ${l.kgUnit}',
-                        style: AppTypography.caption.copyWith(
-                            fontSize: 11.5, color: AppColors.textSecondary)),
                   ],
                 ),
               ),
