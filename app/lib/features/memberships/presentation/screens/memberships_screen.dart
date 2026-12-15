@@ -76,7 +76,7 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
               _infoBanner(context),
               const SizedBox(height: 18),
               if (active != null) ...[
-                Text(AppLocalizations.of(context).chooseTier,
+                Text(AppLocalizations.of(context).plans,
                     style: AppTypography.sectionTitle.copyWith(fontSize: 15)),
                 const SizedBox(height: 12),
                 _tierRow(active),
@@ -220,7 +220,7 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
             color: const Color(0x2E37D67A),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Text(active.status.toUpperCase(),
+          child: Text(_statusText(active).toUpperCase(),
               style: AppTypography.label.copyWith(
                   fontSize: 11, letterSpacing: 0.6, color: AppColors.greenBright)),
         ),
@@ -258,13 +258,68 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
         );
     return Row(
       children: [
-        tile(Icons.event_repeat_rounded, l.plans,
+        tile(Icons.event_repeat_rounded, l.periodLabel,
             active.intervalMonths == 1 ? l.perMonthLong : l.perMonths(active.intervalMonths)),
         const SizedBox(width: 9),
-        tile(Icons.payments_outlined, l.statusLabel, Formatters.egp(active.priceMinor)),
+        tile(Icons.payments_outlined, l.priceLabel, Formatters.egp(active.priceMinor)),
         const SizedBox(width: 9),
-        tile(Icons.verified_outlined, l.nextPaymentLabel, active.status),
+        tile(Icons.verified_outlined, l.statusLabel, _statusText(active)),
       ],
+    );
+  }
+
+  /// The state word in the reader's language. The raw API value is English and
+  /// belongs in the payload, not on a screen an Arabic reader is using.
+  String _statusText(ActiveMembership active) {
+    final l = AppLocalizations.of(context);
+    if (active.isPending) return l.statusPendingLabel;
+    if (active.isExpired) return l.statusExpiredLabel;
+    if (active.isActive) return l.statusActiveLabel;
+    return active.status;
+  }
+
+  /// What "manage" can honestly do today: show the plan he is on and hand him to
+  /// the coach, because the API has no operation that changes a tier.
+  Future<void> _manageSheet() async {
+    final active = _view.active;
+    if (active == null) return;
+    final l = AppLocalizations.of(context);
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(active.planName, style: AppTypography.title.copyWith(fontSize: 18)),
+              const SizedBox(height: 6),
+              _priceLine(
+                priceMinor: active.priceMinor,
+                period: active.intervalMonths == 1
+                    ? l.perMonthShort
+                    : l.perMonthsShort(active.intervalMonths),
+              ),
+              const SizedBox(height: 12),
+              Text(l.manageSheetBody,
+                  style: AppTypography.subtitle.copyWith(fontSize: 12.5, height: 1.4)),
+              const SizedBox(height: 16),
+              PrimaryButton(
+                label: l.talkToCoach,
+                height: 44,
+                onPressed: () {
+                  Navigator.of(sheetContext).pop();
+                  widget.onMessageCoach?.call();
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -278,7 +333,7 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
 
   Widget _manageRow() {
     return GestureDetector(
-      onTap: widget.onManage,
+      onTap: widget.onManage ?? _manageSheet,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),

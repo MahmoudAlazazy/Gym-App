@@ -353,12 +353,16 @@ abstract final class AppRoutes {
         yourPlan: (_) => YourPlanScreen(
               controller: WeekPlanController(ServiceLocator.loadWeekPlan),
             ),
-        memberships: (_) => MembershipsScreen(
+        memberships: (context) => MembershipsScreen(
               controller: MembershipsController(
                 ServiceLocator.loadMembershipOffers,
                 upload: ServiceLocator.uploadMembershipReceipt,
                 submit: ServiceLocator.submitMembershipRequest,
               ),
+              // The only real path to a plan change today: the conversation with
+              // the coach who owns it. The API refuses a second open
+              // subscription, so the button never pretends to switch tiers.
+              onMessageCoach: () => Navigator.of(context).pushNamed(chat),
             ),
         targets: (context) {
           final name = ModalRoute.of(context)?.settings.arguments as String?;

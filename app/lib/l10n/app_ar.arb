@@ -885,5 +885,10 @@
   "resetTitle": "اختر كلمة سر جديدة",
   "newPasswordWord": "كلمة السر الجديدة",
   "resetAction": "احفظها وادخل",
-  "resetDone": "تم تحديث كلمة المرور. بنفتح حسابك الآن."
+  "resetDone": "تم تحديث كلمة المرور. بنفتح حسابك الآن.",
+  "priceLabel": "السعر",
+  "statusActiveLabel": "نشطة",
+  "statusPendingLabel": "بانتظار المراجعة",
+  "statusExpiredLabel": "منتهية",
+  "manageSheetBody": "تغيير الباقة يتم مع مدربك. أرسل له رسالة وسيراجع طلبك."
 }

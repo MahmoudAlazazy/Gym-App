@@ -121,7 +121,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(
-                  height: 264,
+                  height: 232,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
@@ -192,12 +192,12 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                               maxLines: 1,
                               softWrap: false,
                               style: AppTypography.title.copyWith(
-                                  fontSize: 30, letterSpacing: -0.6, height: 1.4)),
+                                  fontSize: 26, letterSpacing: -0.4, height: 1.35)),
                         ),
                       ),
-                      // Arabic ink runs past a 1.0 line box: that is what put the
-                      // tail of the name on top of this line.
-                      const SizedBox(height: 10),
+                      // Arabic ink runs past a 1.0 line box, so the name gets
+                      // real air under it rather than a hairline gap.
+                      const SizedBox(height: 16),
                       Row(
                         children: [
                           Flexible(
@@ -241,7 +241,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                             ),
                         ],
                       ),
-                      const SizedBox(height: 23),
+                      const SizedBox(height: 20),
                       // One card per figure that exists for this coach: years
                       // on the record, active clients, and the sessions he
                       // actually completed per week. A figure with no field

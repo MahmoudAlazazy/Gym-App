@@ -1926,4 +1926,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get resetDone => 'تم تحديث كلمة المرور. بنفتح حسابك الآن.';
+
+  @override
+  String get priceLabel => 'السعر';
+
+  @override
+  String get statusActiveLabel => 'نشطة';
+
+  @override
+  String get statusPendingLabel => 'بانتظار المراجعة';
+
+  @override
+  String get statusExpiredLabel => 'منتهية';
+
+  @override
+  String get manageSheetBody => 'تغيير الباقة يتم مع مدربك. أرسل له رسالة وسيراجع طلبك.';
 }
