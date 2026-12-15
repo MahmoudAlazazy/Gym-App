@@ -45,7 +45,7 @@ class HomeScreen extends StatefulWidget {
   final VoidCallback? onNotifications;
 
   /// Opens today's workout. Null in a golden, where nothing is tapped.
-  final VoidCallback? onOpenToday;
+  final void Function(String assignmentId)? onOpenToday;
 
   /// Opens the conversation with the coach. Null in a golden.
   final VoidCallback? onMessageCoach;
@@ -360,12 +360,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// The week's active energy, or a plain "not tracked" when nothing was
   /// logged: the tile never shows a number the data does not support.
-  String _caloriesLabel() {
-    final l = AppLocalizations.of(context);
-    final kcal = _view.progress.caloriesKcal;
-    return kcal == null ? l.homeNotTracked : l.homeKcalValue(kcal);
-  }
-
   Widget _sectionTitle(String text) {
     return Row(
       children: [
@@ -412,7 +406,9 @@ class _HomeScreenState extends State<HomeScreen> {
             child: ElevatedButton(
               // Start today's session. With no destination the button is off,
               // not a live control that does nothing.
-              onPressed: widget.onOpenToday,
+              onPressed: _view.today == null
+                  ? null
+                  : () => widget.onOpenToday?.call(_view.today!.assignmentId),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.red,
                 elevation: 0,
@@ -432,6 +428,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return SizedBox(
       height: 135,
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
             child: Container(
@@ -463,20 +460,13 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(width: 9),
           Expanded(
-            child: Column(
-              children: [
-                _statCard(
-                  Icons.local_fire_department_rounded,
-                  AppLocalizations.of(context).homeCaloriesBurned,
-                  _caloriesLabel(),
-                ),
-                const SizedBox(height: 12),
-                _statCard(
-                  Icons.calendar_today_rounded,
-                  AppLocalizations.of(context).homeStreak,
-                  AppLocalizations.of(context).homeDaysValue(_view.progress.streakDays),
-                ),
-              ],
+            // The streak is the only figure here with data behind it. The API
+            // records no burned calories, so that card is left out rather than
+            // showing a number nobody logged.
+            child: _statCard(
+              Icons.calendar_today_rounded,
+              AppLocalizations.of(context).homeStreak,
+              AppLocalizations.of(context).homeDaysValue(_view.progress.streakDays),
             ),
           ),
         ],
@@ -485,8 +475,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _statCard(IconData icon, String label, String value) {
-    return Expanded(
-      child: Container(
+    return Container(
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
           color: AppColors.surface,
@@ -499,20 +488,18 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label, style: AppTypography.subtitle.copyWith(fontSize: 10.5), maxLines: 1),
-                const SizedBox(height: 0),
-                Text(value, style: AppTypography.title.copyWith(fontSize: 14.5, letterSpacing: -0.2)),
-              ],
-            ),
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: AppTypography.subtitle.copyWith(fontSize: 10.5), maxLines: 2),
+                  Text(value, style: AppTypography.title.copyWith(fontSize: 14.5, letterSpacing: -0.2)),
+                ],
+              ),
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 
   Widget _tabBar() {

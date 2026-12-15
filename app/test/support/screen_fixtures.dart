@@ -332,7 +332,7 @@ Map<String, Widget Function(BuildContext)> allScreens() => {
             onTab: (_) => _open(c, 'tab'),
             onNotifications: () => _open(c, 'notifications'),
             onMessageCoach: () => _open(c, 'chat'),
-            onOpenToday: () => _open(c, 'session-log'),
+            onOpenToday: (_) => _open(c, 'session-log'),
           ),
       'your-plan': (_) => const YourPlanScreen(),
       'progress': (_) => const ProgressScreen(),

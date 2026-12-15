@@ -3742,6 +3742,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done'**
   String get doneState;
+
+  /// No description provided for @focusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'FOCUS'**
+  String get focusLabel;
+
+  /// No description provided for @setsRepsFull.
+  ///
+  /// In en, this message translates to:
+  /// **'{sets} SETS × {reps} REPS'**
+  String setsRepsFull(int sets, String reps);
+
+  /// No description provided for @workoutFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load this workout right now.'**
+  String get workoutFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

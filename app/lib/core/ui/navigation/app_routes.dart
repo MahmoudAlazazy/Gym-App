@@ -28,6 +28,7 @@ import '../../../features/memberships/domain/entities/membership_plan.dart';
 import '../../../features/memberships/presentation/memberships_controller.dart';
 import '../../../features/memberships/presentation/screens/membership_confirmation_screen.dart';
 import '../../../features/memberships/presentation/screens/memberships_screen.dart';
+import '../../../features/workouts/presentation/screens/workout_detail_screen.dart';
 import '../../../features/notifications/presentation/notifications_controller.dart';
 import '../../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../../features/notifications/presentation/widgets/notification_announcer.dart';
@@ -72,6 +73,7 @@ abstract final class AppRoutes {
   static const String yourPlan = '/plan';
   static const String progress = '/progress';
   static const String chat = '/chat';
+  static const String workoutDetail = '/workout-detail';
   static const String targets = '/coach/client/targets';
   static const String programWeek = '/coach/program';
   static const String workoutBuilder = '/coach/workout';
@@ -106,6 +108,7 @@ abstract final class AppRoutes {
       'onboarding' => onboarding,
       'coaches' => coaches,
       'coach-profile' => coachProfile,
+      'workout-detail' => workoutDetail,
       _ => splash,
     };
   }
@@ -313,7 +316,9 @@ abstract final class AppRoutes {
                     Navigator.of(context).pushNamed(notifications),
                 // The two buttons on home name a destination, so they open it.
                 onMessageCoach: () => Navigator.of(context).pushNamed(chat),
-                onOpenToday: () => Navigator.of(context).pushNamed(sessionLog),
+                // Start opens that session's detail page.
+                onOpenToday: (assignmentId) =>
+                    Navigator.of(context).pushNamed(workoutDetail, arguments: assignmentId),
               ),
             ),
             plan: YourPlanScreen(
@@ -353,6 +358,19 @@ abstract final class AppRoutes {
         yourPlan: (_) => YourPlanScreen(
               controller: WeekPlanController(ServiceLocator.loadWeekPlan),
             ),
+        workoutDetail: (context) {
+          // The argument is the assignment the client tapped, so the page shows
+          // that session's exercises rather than whichever one is newest.
+          final assignmentId = ModalRoute.of(context)?.settings.arguments as String?;
+          final source = ServiceLocator.workoutDetailSource;
+          return WorkoutDetailScreen(
+            assignmentId: assignmentId ?? '',
+            controller: assignmentId == null || source == null
+                ? null
+                : WorkoutDetailController(source, assignmentId),
+            onViewPlan: () => Navigator.of(context).pushNamed(yourPlan),
+          );
+        },
         memberships: (context) => MembershipsScreen(
               controller: MembershipsController(
                 ServiceLocator.loadMembershipOffers,

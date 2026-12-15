@@ -903,5 +903,8 @@
   "nextSessionsLabel": "حصصك القادمة",
   "nothingScheduled": "مدربك لم يجدول شيئًا هذا الأسبوع بعد.",
   "scheduledState": "مجدولة",
-  "doneState": "خلصت"
+  "doneState": "خلصت",
+  "focusLabel": "التركيز",
+  "setsRepsFull": "{sets} مجموعة × {reps} تكرار",
+  "workoutFailed": "مش قادرين نجيب التمرين ده دلوقتي."
 }

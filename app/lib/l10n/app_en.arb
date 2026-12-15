@@ -927,5 +927,9 @@
   "nextSessionsLabel": "Your next sessions",
   "nothingScheduled": "Your coach has not scheduled anything this week yet.",
   "scheduledState": "Scheduled",
-  "doneState": "Done"
+  "doneState": "Done",
+  "focusLabel": "FOCUS",
+  "setsRepsFull": "{sets} SETS × {reps} REPS",
+  "@setsRepsFull": {"placeholders": {"sets": {"type": "int"}, "reps": {"type": "String"}}},
+  "workoutFailed": "We could not load this workout right now."
 }

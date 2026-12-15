@@ -70,7 +70,7 @@ class CoachesScreen extends StatefulWidget {
           name: name,
           role: role,
           rating: rating,
-          reviews: Formatters.compact(reviewsCount),
+          reviews: Formatters.compact(reviewsCount, arabic: l.localeName.startsWith('ar')),
           priceMinor: 49900,
           photoAsset: asset,
           subscribed: subscribed,
@@ -123,7 +123,7 @@ class _CoachesScreenState extends State<CoachesScreen> {
         name: coach.displayName ?? l.coachFallbackName,
         role: coach.specialty ?? coach.headline ?? '',
         rating: coach.rating,
-        reviews: '(${Formatters.compact(coach.reviewsCount)})',
+        reviews: '(${Formatters.compact(coach.reviewsCount, arabic: l.localeName.startsWith('ar'))})',
         priceMinor: coach.priceMinor ?? 0,
         photoAsset: '',
         // The directory is the only readable place for a browsing client: a

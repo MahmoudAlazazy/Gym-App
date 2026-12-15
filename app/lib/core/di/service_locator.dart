@@ -4,6 +4,7 @@ import '../../core/network/api_client.dart';
 import '../../core/network/api_config.dart';
 import '../../core/network/secure_token_store.dart';
 import '../../features/auth/data/datasources/auth_api_data_source.dart';
+import '../../features/workouts/data/datasources/api_workout_detail_source.dart';
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/registration_draft.dart';
@@ -134,6 +135,7 @@ abstract final class ServiceLocator {
     final client = AppConfig.isBackendConfigured ? Supabase.instance.client : null;
     final tokenStore = SecureTokenStore();
     final apiClient = ApiClient(tokenStore: tokenStore);
+    _apiClient = apiClient;
     _catalogueRepository = CatalogueRepositoryImpl(
       ApiConfig.isConfigured
           ? ApiCatalogueDataSource(CachedApiClient(apiClient))
@@ -312,6 +314,14 @@ abstract final class ServiceLocator {
     final repo = _goalProfileRepository;
     return repo == null ? null : SaveGoalAnswers(repo);
   }
+
+  /// One assigned workout with its exercises, for the detail page.
+  static ApiWorkoutDetailSource? get workoutDetailSource {
+    final client = _apiClient;
+    return client == null ? null : ApiWorkoutDetailSource(client);
+  }
+
+  static ApiClient? _apiClient;
 
   static LoadHomeOverview? get loadHomeOverview {
     final repo = _homeRepository;
