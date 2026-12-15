@@ -124,6 +124,20 @@ void main() {
     expect((body['exercises'] as List<dynamic>).first['name'], 'Dips');
   });
 
+  test('a session with no description and no length sends neither field', () async {
+    await ApiSessionsRepository(_client()).saveSession(
+      title: 'Push day',
+      level: 'beginner',
+      exercises: const [SessionExercise(name: 'Dips')],
+    );
+    final body = jsonDecode(_sent.single) as Map<String, dynamic>;
+    // The API reads a missing field as "not given" and refuses a null where it
+    // expects a string or a number. Sending the null made a new session
+    // impossible to save unless both were filled in.
+    expect(body.containsKey('description'), isFalse);
+    expect(body.containsKey('duration_minutes'), isFalse);
+  });
+
   test('upcoming assignments carry the client, the session and the programme', () async {
     final list = await ApiAssignmentsRepository(_client()).loadUpcoming();
     expect(list.first.clientName, 'Mahmoud Live');

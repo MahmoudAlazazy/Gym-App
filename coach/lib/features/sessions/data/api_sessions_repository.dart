@@ -73,11 +73,15 @@ class ApiSessionsRepository implements SessionsRepository {
     int? durationMinutes,
     required List<SessionExercise> exercises,
   }) async {
+    // A field with nothing in it is left out, not sent as null: the API reads a
+    // missing field as "not given", and rejects a null where it expects a
+    // string or a number. Sending the null made a new session impossible to
+    // save unless both were filled in.
     final body = <String, Object?>{
       'title': title,
-      'description': (description == null || description.isEmpty) ? null : description,
+      if (description != null && description.isNotEmpty) 'description': description,
       'level': level,
-      'duration_minutes': durationMinutes,
+      if (durationMinutes != null) 'duration_minutes': durationMinutes,
       'exercises': _exercises(exercises),
     };
     if (id == null) {

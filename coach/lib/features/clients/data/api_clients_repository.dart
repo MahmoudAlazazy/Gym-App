@@ -20,6 +20,26 @@ class ApiClientsRepository implements ClientsRepository {
   double? _num(Object? v) => v is num ? v.toDouble() : (v is String ? double.tryParse(v) : null);
   int? _int(Object? v) => v is num ? v.toInt() : (v is String ? int.tryParse(v) : null);
 
+  /// A field that reads as one line but is stored as a list.
+  ///
+  /// The questionnaire keeps injuries as an array, and the client page shows
+  /// them as one sentence. An empty array is "nothing reported", not an empty
+  /// line, so it comes back as null. Reading the array as a string threw and
+  /// took the whole roster down with it.
+  String? _line(Object? v) {
+    if (v == null) return null;
+    if (v is String) return v.trim().isEmpty ? null : v.trim();
+    if (v is List) {
+      final parts = v
+          .whereType<String>()
+          .map((part) => part.trim())
+          .where((part) => part.isNotEmpty)
+          .toList();
+      return parts.isEmpty ? null : parts.join(', ');
+    }
+    return null;
+  }
+
   DateTime? _date(Object? v) {
     final raw = v as String?;
     if (raw == null || raw.isEmpty) return null;
@@ -67,7 +87,7 @@ class ApiClientsRepository implements ClientsRepository {
               weightKg: _num(row['weight_kg']),
               heightCm: _num(row['height_cm']),
               age: _int(row['age']),
-              injuries: row['injuries'] as String?,
+              injuries: _line(row['injuries']),
               completed: answersAt != null,
             )
           : null,
