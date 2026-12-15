@@ -32,6 +32,8 @@ import 'package:gym_app/features/home/data/repositories/home_repository_impl.dar
 import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
 import 'package:gym_app/features/home/presentation/home_controller.dart';
 import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
+import 'package:gym_app/features/nutrition/data/api_nutrition_repository.dart';
+import 'package:gym_app/features/nutrition/presentation/nutrition_plan_screen.dart';
 import 'package:gym_app/features/workouts/data/datasources/api_workout_detail_source.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_detail_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/session_log_screen.dart';
@@ -246,6 +248,11 @@ void main() {
     // The same screen in Arabic: the switch has to still mirror it.
     await _shoot(tester, 'live-membership-detail-ar', detail(),
         locale: 'ar', physical: wholePage);
+
+    // The nutrition plan the coach sent: meal by meal, with today's ticks.
+    await _shoot(tester, 'live-nutrition-plan',
+        NutritionPlanScreen(repository: ApiNutritionRepository(live.api)),
+        prewarm: () => Future<void>.delayed(const Duration(seconds: 2)));
 
     // Step 5: the dashboard home, and step 6: the workout detail it opens.
     await _shoot(

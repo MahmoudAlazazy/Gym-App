@@ -2247,4 +2247,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profilePhoneInvalid => 'Enter a phone number, or leave it empty.';
+
+  @override
+  String get homeNutritionTitle => 'Your nutrition plan';
+
+  @override
+  String get homeNutritionKcal => 'kcal today';
 }

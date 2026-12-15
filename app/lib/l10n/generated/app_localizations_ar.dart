@@ -2274,4 +2274,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profilePhoneInvalid => 'اكتب رقم موبايل صح، أو سيب الخانة فاضية.';
+
+  @override
+  String get homeNutritionTitle => 'خطة الأكل';
+
+  @override
+  String get homeNutritionKcal => 'سعرة النهاردة';
 }
