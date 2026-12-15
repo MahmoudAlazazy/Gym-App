@@ -493,7 +493,8 @@ const uuid = zod_1.z.string().uuid();
               w.id as workout_id, w.title, w.level, w.duration_minutes,
               (select count(*)::int from api.workout_exercises e where e.workout_id = w.id) as exercise_count
          from api.workout_assignments a join api.workouts w on w.id = a.workout_id
-        where ${where.join(' and ')} order by a.scheduled_for desc limit ${query.limit}`, params);
+        where ${where.join(' and ')} and w.archived_at is null
+        order by a.scheduled_for desc limit ${query.limit}`, params);
         return { items };
     },
 });
@@ -509,7 +510,7 @@ const uuid = zod_1.z.string().uuid();
          from api.workout_assignments a
          join api.workouts w on w.id = a.workout_id
          left join api.users u on u.id = a.coach_id
-        where a.id = $1 and a.client_id = $2`, [params.id, user.id]);
+        where a.id = $1 and a.client_id = $2 and w.archived_at is null`, [params.id, user.id]);
         if (!assignment)
             throw (0, util_1.notFound)('No such workout for you');
         // The session's rows carry the catalogue row behind each one, so the plan
@@ -934,16 +935,151 @@ const uuid = zod_1.z.string().uuid();
             .max(40),
     }),
     handler: async ({ body, user }) => {
-        const coachId = await (0, domain_1.myCoachId)(user.id);
-        const workout = await (0, db_1.one)(`insert into api.workouts (coach_id, title, level, is_template) values ($1,$2,$3,false) returning *`, [coachId ?? user.id, body.title, body.level]);
+        // His own workout: created_by is him and coach_id stays null, whether or not
+        // he has a coach. A plan he built himself is not the coach's, so it never
+        // lands in the coach's lists and only he can change it.
+        const workout = await (0, db_1.one)(`insert into api.workouts (coach_id, created_by, title, level, is_template)
+       values (null,$1,$2,$3,false) returning *`, [user.id, body.title, body.level]);
         for (let i = 0; i < body.exercises.length; i++) {
             const e = body.exercises[i];
             await (0, db_1.q)(`insert into api.workout_exercises (workout_id, catalogue_id, name, sets, reps, rest_seconds, target_muscle, position_index)
          values ($1,$2,$3,$4,$5,$6,$7,$8)`, [workout.id, e.catalogue_id ?? null, e.name, e.sets, e.reps, e.rest_seconds, e.target_muscle ?? null, i]);
         }
         const assignment = await (0, db_1.one)(`insert into api.workout_assignments (workout_id, client_id, coach_id, scheduled_for)
-       values ($1,$2,$3,$4) returning *`, [workout.id, user.id, coachId ?? user.id, body.scheduled_for ?? (0, util_1.today)()]);
+       values ($1,$2,$3,$4) returning *`, [workout.id, user.id, null, body.scheduled_for ?? (0, util_1.today)()]);
         const exercises = await (0, db_1.q)(`select * from api.workout_exercises where workout_id = $1 order by position_index`, [workout.id]);
         return { workout, exercises, assignment };
+    },
+});
+/* ------------------------- his own workouts: edit ------------------------- */
+/** The workout, but only if he made it. A coach's plan is not his to rewrite. */
+async function myOwnWorkout(workoutId, userId) {
+    const workout = await (0, db_1.one)(`select * from api.workouts where id = $1 and created_by = $2 and archived_at is null`, [workoutId, userId]);
+    if (!workout)
+        throw (0, util_1.notFound)('No workout of yours with that id');
+    return workout;
+}
+(0, http_1.route)({
+    method: 'patch',
+    path: '/api/client/workouts/:id',
+    tag: 'Client',
+    summary: 'Rename my own workout or change its level',
+    auth: 'client',
+    params: zod_1.z.object({ id: uuid }),
+    body: zod_1.z.object({
+        title: zod_1.z.string().trim().min(2).max(120).optional(),
+        level: zod_1.z.enum(['beginner', 'intermediate', 'advanced']).optional(),
+    }),
+    handler: async ({ params, body, user }) => {
+        const workout = await myOwnWorkout(params.id, user.id);
+        const row = await (0, db_1.one)(`update api.workouts
+          set title = coalesce($2, title), level = coalesce($3, level), updated_at = now()
+        where id = $1 returning *`, [workout.id, body.title ?? null, body.level ?? null]);
+        return { workout: row };
+    },
+});
+(0, http_1.route)({
+    method: 'patch',
+    path: '/api/client/workouts/:id/exercises/:exerciseId',
+    tag: 'Client',
+    summary: 'Change one exercise on my own workout',
+    auth: 'client',
+    params: zod_1.z.object({ id: uuid, exerciseId: uuid }),
+    body: zod_1.z.object({
+        sets: zod_1.z.coerce.number().int().min(1).max(20).optional(),
+        reps: zod_1.z.string().trim().min(1).max(20).optional(),
+        rest_seconds: zod_1.z.coerce.number().int().min(0).max(600).optional(),
+        target_weight_kg: zod_1.z.coerce.number().min(0).max(1000).nullable().optional(),
+    }),
+    handler: async ({ params, body, user }) => {
+        const workout = await myOwnWorkout(params.id, user.id);
+        const exercise = await (0, db_1.one)(`select * from api.workout_exercises where id = $1 and workout_id = $2`, [params.exerciseId, workout.id]);
+        if (!exercise)
+            throw (0, util_1.notFound)('That exercise is not on this workout');
+        const row = await (0, db_1.one)(`update api.workout_exercises
+          set sets = coalesce($2, sets),
+              reps = coalesce($3, reps),
+              rest_seconds = coalesce($4, rest_seconds),
+              target_weight_kg = case when $6 then $5 else target_weight_kg end
+        where id = $1 returning *`, [
+            exercise.id,
+            body.sets ?? null,
+            body.reps ?? null,
+            body.rest_seconds ?? null,
+            body.target_weight_kg ?? null,
+            body.target_weight_kg !== undefined,
+        ]);
+        return { exercise: row };
+    },
+});
+(0, http_1.route)({
+    method: 'post',
+    path: '/api/client/workouts/:id/exercises',
+    tag: 'Client',
+    summary: 'Add one exercise to my own workout',
+    auth: 'client',
+    params: zod_1.z.object({ id: uuid }),
+    body: zod_1.z.object({
+        catalogue_id: zod_1.z.string().trim().max(40).optional(),
+        name: zod_1.z.string().trim().min(2).max(120),
+        sets: zod_1.z.coerce.number().int().min(1).max(20).default(3),
+        reps: zod_1.z.string().trim().max(20).default('10'),
+        rest_seconds: zod_1.z.coerce.number().int().min(0).max(600).default(60),
+        target_muscle: zod_1.z.string().trim().max(60).optional(),
+        target_weight_kg: zod_1.z.coerce.number().min(0).max(1000).nullable().optional(),
+    }),
+    handler: async ({ params, body, user }) => {
+        const workout = await myOwnWorkout(params.id, user.id);
+        const position = await (0, db_1.one)(`select coalesce(max(position_index) + 1, 0)::int as next from api.workout_exercises where workout_id = $1`, [workout.id]);
+        const row = await (0, db_1.one)(`insert into api.workout_exercises
+         (workout_id, catalogue_id, name, sets, reps, rest_seconds, target_muscle, position_index, target_weight_kg)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning *`, [
+            workout.id,
+            body.catalogue_id ?? null,
+            body.name,
+            body.sets,
+            body.reps,
+            body.rest_seconds,
+            body.target_muscle ?? null,
+            position?.next ?? 0,
+            body.target_weight_kg ?? null,
+        ]);
+        return { exercise: row };
+    },
+});
+(0, http_1.route)({
+    method: 'delete',
+    path: '/api/client/workouts/:id/exercises/:exerciseId',
+    tag: 'Client',
+    summary: 'Take one exercise off my own workout',
+    auth: 'client',
+    params: zod_1.z.object({ id: uuid, exerciseId: uuid }),
+    handler: async ({ params, user }) => {
+        const workout = await myOwnWorkout(params.id, user.id);
+        const exercise = await (0, db_1.one)(`select id from api.workout_exercises where id = $1 and workout_id = $2`, [params.exerciseId, workout.id]);
+        if (!exercise)
+            throw (0, util_1.notFound)('That exercise is not on this workout');
+        // A row he has already logged sets against stays: those logs are his
+        // history, and dropping the row would leave them pointing at nothing.
+        const logged = await (0, db_1.one)(`select count(*)::text as n from api.workout_logs where exercise_id = $1`, [exercise.id]);
+        if (Number(logged?.n ?? 0) > 0) {
+            throw (0, util_1.conflict)('You have already logged sets on that exercise, so it stays in your history.');
+        }
+        await (0, db_1.q)(`delete from api.workout_exercises where id = $1`, [exercise.id]);
+        return { deleted: true };
+    },
+});
+(0, http_1.route)({
+    method: 'delete',
+    path: '/api/client/workouts/:id',
+    tag: 'Client',
+    summary: 'Delete my own workout',
+    description: 'Archives it rather than dropping it: the assignments and the sets he logged behind it stay in his history, and it stops appearing in his plans.',
+    auth: 'client',
+    params: zod_1.z.object({ id: uuid }),
+    handler: async ({ params, user }) => {
+        const workout = await myOwnWorkout(params.id, user.id);
+        await (0, db_1.q)(`update api.workouts set archived_at = now() where id = $1`, [workout.id]);
+        return { archived: true };
     },
 });
