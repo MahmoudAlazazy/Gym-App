@@ -2,6 +2,7 @@
 import '../../../core/network/api_client.dart';
 import '../../../core/network/token_store.dart';
 import '../domain/entities/coach_application.dart';
+import '../../../core/network/mime_type.dart';
 import 'coach_application_repository.dart';
 
 /// The coach's application through the API.
@@ -96,12 +97,18 @@ class ApiCoachApplicationRepository implements CoachApplicationRepository {
       '/api/v1/uploads',
       bytes: bytes,
       filename: 'certificate.$extension',
+      contentType: mimeForExtension(extension),
     );
     final url = data is Map<String, dynamic> ? data['url'] as String? : null;
     if (url == null) throw StateError('the upload returned no URL');
     return url;
   }
 
+  /// Creates the coach account and keeps the session it returns.
+  ///
+  /// The pair has to be stored here, not just checked: the document upload and
+  /// the application that follow ride on that bearer, so an account created
+  /// without it would leave the flow unable to finish what it started.
   @override
   Future<bool> createAccount({required String email, required String password}) async {
     final data = await _api.post(
@@ -110,7 +117,13 @@ class ApiCoachApplicationRepository implements CoachApplicationRepository {
       body: {'email': email.trim(), 'password': password, 'role': 'coach'},
     );
     if (data is! Map<String, dynamic>) return false;
-    final tokens = data['tokens'];
-    return data['access_token'] != null || (tokens is Map<String, dynamic> && tokens['access_token'] != null);
+    final tokens = data['tokens'] is Map<String, dynamic>
+        ? data['tokens'] as Map<String, dynamic>
+        : data;
+    final access = tokens['access_token'];
+    final refresh = tokens['refresh_token'];
+    if (access is! String || refresh is! String) return false;
+    await _tokens.save(accessToken: access, refreshToken: refresh);
+    return true;
   }
 }

@@ -1,6 +1,7 @@
 import '../../../../core/network/api_client.dart';
 import '../../domain/entities/meal_entry.dart';
 import '../../domain/entities/nutrition_target.dart';
+import '../../../../core/network/mime_type.dart';
 import 'meal_remote_data_source.dart';
 
 /// The client's food log through the FIT CLUB API.
@@ -93,7 +94,7 @@ class ApiMealDataSource implements MealRemoteDataSource {
   }
 
   Future<String> _upload(List<int> bytes, String extension) async {
-    final data = await _api.uploadFile('/api/v1/uploads', bytes: bytes, filename: 'meal.$extension');
+    final data = await _api.uploadFile('/api/v1/uploads', bytes: bytes, filename: 'meal.$extension', contentType: mimeForExtension(extension));
     final url = data is Map<String, dynamic> ? data['url'] as String? : null;
     if (url == null) throw StateError('the upload returned no URL');
     return url;

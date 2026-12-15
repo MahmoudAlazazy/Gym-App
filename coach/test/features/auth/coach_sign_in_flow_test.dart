@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:fit_club_coach/core/di/app_scope.dart';
 import 'package:fit_club_coach/core/network/api_client.dart';
 import 'package:fit_club_coach/core/network/token_store.dart';
 import 'package:fit_club_coach/features/auth/data/api_coach_repository.dart';

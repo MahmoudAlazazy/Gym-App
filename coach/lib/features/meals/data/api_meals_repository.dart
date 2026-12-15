@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import '../../../core/network/api_client.dart';
 import '../domain/coach_meal.dart';
+import '../../../core/network/mime_type.dart';
 import 'meals_repository.dart';
 
 /// The coach's meal library and the food catalogue behind it, through the API.
@@ -88,7 +89,7 @@ class ApiMealsRepository implements MealsRepository {
 
   @override
   Future<String> uploadPhoto({required Uint8List bytes, required String extension}) async {
-    final data = await _api.uploadFile('/api/v1/uploads', bytes: bytes, filename: 'meal.$extension');
+    final data = await _api.uploadFile('/api/v1/uploads', bytes: bytes, filename: 'meal.$extension', contentType: mimeForExtension(extension));
     final url = data is Map<String, dynamic> ? data['url'] as String? : null;
     if (url == null) throw StateError('the upload returned no URL');
     return url;

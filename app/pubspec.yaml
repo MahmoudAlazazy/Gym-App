@@ -21,6 +21,7 @@ dependencies:
   # Open Food Facts is a plain HTTPS lookup, so the app needs its own client
   # rather than reaching through the Supabase SDK.
   http: ^1.2.2
+  http_parser: ^4.0.2
   # Pinned exactly, not with a caret. The picking API changed shape between
   # major versions (a static pickFiles returning FilePickerResult here; earlier
   # versions returned List<PlatformFile> and had no withData), and a loose

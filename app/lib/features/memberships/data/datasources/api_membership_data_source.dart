@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import '../../../../core/network/api_client.dart';
 import '../../domain/entities/membership_plan.dart';
+import '../../../../core/network/mime_type.dart';
 import 'membership_remote_data_source.dart';
 
 /// Membership through the FIT CLUB API.
@@ -93,7 +94,7 @@ class ApiMembershipDataSource implements MembershipRemoteDataSource {
 
   @override
   Future<String> uploadReceipt({required Uint8List bytes, required String extension}) async {
-    final data = await _api.uploadFile('/api/v1/uploads', bytes: bytes, filename: 'receipt.$extension');
+    final data = await _api.uploadFile('/api/v1/uploads', bytes: bytes, filename: 'receipt.$extension', contentType: mimeForExtension(extension));
     final url = data is Map<String, dynamic> ? data['url'] as String? : null;
     if (url == null) throw StateError('the upload returned no URL');
     return url;
