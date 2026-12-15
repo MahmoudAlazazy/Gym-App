@@ -21,6 +21,7 @@ class ApiCoachDataSource implements CoachRemoteDataSource {
   Coach _coach(Map<String, dynamic> row) => Coach(
         id: row['id'] as String,
         headline: row['headline'] as String? ?? '',
+        bio: (row['bio'] as String?)?.trim().isEmpty == true ? null : row['bio'] as String?,
         displayName: row['full_name'] as String?,
         specialty: row['specialty'] as String?,
         yearsExperience: _int(row['years_experience']),

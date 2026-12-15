@@ -7,6 +7,7 @@ import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../memberships/domain/entities/membership_plan.dart';
+import '../../../memberships/domain/usecases/load_membership_offers.dart';
 import '../../../memberships/presentation/widgets/membership_card.dart';
 import '../../../memberships/domain/usecases/load_coach_plans.dart';
 import '../../domain/entities/coach.dart';
@@ -35,6 +36,7 @@ class CoachProfileScreen extends StatefulWidget {
       this.photoUrl,
       this.photoAsset,
       this.loadPlans,
+      this.loadOffers,
       this.onContinue});
 
   /// The coach that was tapped. Null in a golden, which uses the reference
@@ -53,6 +55,11 @@ class CoachProfileScreen extends StatefulWidget {
   /// Reads this coach's own tiers. Null in a golden, which keeps the reference
   /// names; a real coach is priced by the API, never by a constant here.
   final LoadCoachPlans? loadPlans;
+
+  /// Reads what he already asked this coach for. A request still pending says so
+  /// on the page, and the button says it was sent instead of inviting a second
+  /// one the API would refuse.
+  final LoadMembershipOffers? loadOffers;
 
   /// Takes the client on to the receipt step for the tier he picked. Null in a
   /// golden, which has no coach to send him to.
@@ -75,6 +82,9 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
   /// that is the one a page opens on, and the card says it is selected.
   int _selected = 0;
 
+  /// True when this coach already has a request from him waiting for review.
+  bool _awaitingReview = false;
+
   /// True once the coach's own tiers came back. Before that, a screen with no
   /// API to ask keeps the reference cards a golden expects.
   bool _plansLoaded = false;
@@ -92,6 +102,16 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
     super.initState();
     final load = widget.loadPlans;
     final coach = widget.coach;
+    final offers = widget.loadOffers;
+    if (offers != null && coach != null) {
+      offers().then((value) {
+        if (!mounted) return;
+        setState(() => _awaitingReview = value.pending?.coachId == coach.id);
+      }).catchError((Object _) {
+        // A read that fails says nothing about his request: leave the page as it
+        // opened rather than claiming there is nothing waiting.
+      });
+    }
     if (load == null || coach == null) return;
     // The coach's own memberships, read once. A failure leaves the section
     // empty and the button off rather than showing a price he never set.
@@ -304,7 +324,12 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                               .copyWith(fontSize: 20, height: 1.25)),
                       const SizedBox(height: 7),
                       Text(
-                        AppLocalizations.of(context).demoCoachBio,
+                        // His own words when he wrote any. A coach who left it
+                        // blank gets the reference sentence, not an invented
+                        // one, and never an empty gap under the heading.
+                        (widget.coach?.bio?.trim().isNotEmpty ?? false)
+                            ? widget.coach!.bio!.trim()
+                            : AppLocalizations.of(context).demoCoachBio,
                         style: AppTypography.bodyText.copyWith(fontSize: 13.5, height: 1.38),
                       ),
                       const SizedBox(height: 18),
@@ -327,14 +352,17 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
               child: SizedBox(
                 height: 52,
                 child: ElevatedButton(
-                  onPressed: _continue,
+                  onPressed: _awaitingReview ? null : _continue,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.redDeep,
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
-                  child: Text(AppLocalizations.of(context).membershipContinue,
+                  child: Text(
+                      _awaitingReview
+                          ? AppLocalizations.of(context).membershipRequestSent
+                          : AppLocalizations.of(context).membershipContinue,
                       style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                 ),
               ),
