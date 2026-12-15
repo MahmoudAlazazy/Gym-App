@@ -20,7 +20,10 @@ function pagesFallback(): import('vite').Plugin {
 }
 
 export default defineConfig({
-  base: '/Gym-App/',
+  // Where the build is served from: the GitHub Pages mirror uses /Gym-App/, the
+  // copy the API serves uses /console/. Assets are fetched from this prefix, so
+  // getting it wrong leaves the page stuck on its loading screen.
+  base: (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.CONSOLE_BASE ?? '/Gym-App/',
   plugins: [react(), tailwindcss(), pagesFallback()],
   build: {
     // Older phones in the field must parse this: es2019 with a Safari 13 floor
