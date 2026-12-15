@@ -1,11 +1,15 @@
 
 
-// Every screen in the app, grouped by feature, each one opening its real
-// route.
+// The client's screens, grouped by feature, each one opening its real route.
 //
 // This is the guarantee that nothing is orphaned: a screen the live flow does
 // not reach yet is still one tap away. It is reached from the profile area and
 // is the only place in the app that lists screens rather than showing them.
+//
+// Only the client's own screens belong here. The sign-in and onboarding
+// screens and the coach's tools are not doors a client walks through, so they
+// are not listed; the screens themselves still exist and still have their
+// routes.
 
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
@@ -21,18 +25,6 @@ class ScreenIndexScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final sections = <(String, List<(String, String)>)>[
-      (l.navSectionStart, [
-        (l.navSplash, AppRoutes.splash),
-        (l.navOnboarding, AppRoutes.onboarding),
-        (l.navAccountType, AppRoutes.auth),
-        (l.navSignIn, AppRoutes.signIn),
-        (l.navRegister, AppRoutes.register),
-        (l.navResetPassword, AppRoutes.resetPassword),
-        (l.navVerifyEmail, AppRoutes.verifyEmail),
-        (l.navJourneyIntro, AppRoutes.journeyIntro),
-        (l.navQuestionnaire, AppRoutes.questionnaire),
-        (l.navRegistrationSuccess, AppRoutes.registrationSuccess),
-      ]),
       (l.navSectionCoaches, [
         (l.navCoaches, AppRoutes.coaches),
         (l.navCoachProfile, AppRoutes.coachProfile),
@@ -56,7 +48,6 @@ class ScreenIndexScreen extends StatelessWidget {
         (l.navYourPlan, AppRoutes.yourPlan),
         (l.navClientPlanScreen, AppRoutes.clientPlan),
         (l.navProgramme, AppRoutes.programme),
-        (l.navProgramWeekScreen, AppRoutes.programWeek),
       ]),
       (l.navSectionYou, [
         (l.navMeals, AppRoutes.mealLog),
@@ -67,11 +58,6 @@ class ScreenIndexScreen extends StatelessWidget {
         (l.navFormCheck, AppRoutes.formCheck),
         (l.navNotifications, AppRoutes.notifications),
         (l.navCreditsScreen, AppRoutes.credits),
-      ]),
-      (l.navSectionTools, [
-        (l.navTargets, AppRoutes.targets),
-        (l.navProgramWeekScreen, AppRoutes.programWeek),
-        (l.navWorkoutBuilder, AppRoutes.workoutBuilder),
       ]),
     ];
 
