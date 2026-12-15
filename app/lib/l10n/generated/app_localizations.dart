@@ -4264,6 +4264,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The chat is not open yet'**
   String get chatRefusedTitle;
+
+  /// No description provided for @workoutGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This workout is not available any more'**
+  String get workoutGone;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

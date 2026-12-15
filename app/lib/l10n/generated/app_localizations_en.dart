@@ -2220,4 +2220,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatRefusedTitle => 'The chat is not open yet';
+
+  @override
+  String get workoutGone => 'This workout is not available any more';
 }

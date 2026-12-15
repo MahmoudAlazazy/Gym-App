@@ -140,11 +140,27 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                     retryLabel: AppLocalizations.of(context).retry,
                     onRetry: controller.busy ? null : controller.load,
                   )
-                : const SizedBox(
-                    width: 26,
-                    height: 26,
-                    child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.red),
-                  ),
+                : controller.busy
+                    // A read that is still running is a spinner. A read that
+                    // finished with nothing is not: it is a client whose coach
+                    // has not sent a programme yet, and a spinner there spins
+                    // for ever on a black page.
+                    ? const SizedBox(
+                        width: 26,
+                        height: 26,
+                        child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.red),
+                      )
+                    : EmptyState(
+                        icon: Icons.event_note_outlined,
+                        title: AppLocalizations.of(context).noProgramYet,
+                        body: AppLocalizations.of(context).nothingScheduled,
+                        action: TextButton(
+                          onPressed: controller.load,
+                          child: Text(AppLocalizations.of(context).retry,
+                              style: AppTypography.label
+                                  .copyWith(fontSize: 13, color: AppColors.red)),
+                        ),
+                      ),
           ),
         ),
       );

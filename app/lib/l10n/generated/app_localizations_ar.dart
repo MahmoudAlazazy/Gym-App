@@ -2247,4 +2247,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chatRefusedTitle => 'الشات مش متاح لسه';
+
+  @override
+  String get workoutGone => 'التمرين ده مش متاح دلوقتي';
 }
