@@ -1955,4 +1955,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get doneState => 'Done';
+
+  @override
+  String get focusLabel => 'FOCUS';
+
+  @override
+  String setsRepsFull(int sets, String reps) {
+    return '$sets SETS × $reps REPS';
+  }
+
+  @override
+  String get workoutFailed => 'We could not load this workout right now.';
 }

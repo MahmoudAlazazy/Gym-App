@@ -25,6 +25,9 @@ import 'package:gym_app/features/home/data/datasources/api_home_data_source.dart
 import 'package:gym_app/features/home/data/repositories/home_repository_impl.dart';
 import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
 import 'package:gym_app/features/home/presentation/home_controller.dart';
+import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
+import 'package:gym_app/features/workouts/data/datasources/api_workout_detail_source.dart';
+import 'package:gym_app/features/workouts/presentation/screens/workout_detail_screen.dart';
 import 'package:gym_app/features/home/presentation/screens/workout_home_screen.dart';
 import 'package:gym_app/features/memberships/presentation/screens/memberships_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
@@ -133,8 +136,16 @@ void main() {
     final live = await loadLive(tester);
     expect(live.plans.length, 3);
 
-    await _shoot(tester, 'live-coach-profile',
-        CoachProfileScreen(coach: live.coach, plans: live.plans, onSubscribe: (_) {}));
+    await _shoot(
+        tester,
+        'live-coach-profile',
+        CoachProfileScreen(
+            coach: live.coach,
+            plans: live.plans,
+            onSubscribe: (_) {},
+            // The capture tool cannot reach the photo host over TLS; the same
+            // photo the list draws stands in, so the hero is not an empty frame.
+            photoAsset: 'assets/images/coach1.jpg'));
 
     await _shoot(tester, 'live-coach-profile-long',
         CoachProfileScreen(coach: live.coach, plans: live.plans, onSubscribe: (_) {}),
@@ -180,6 +191,29 @@ void main() {
     await _shoot(tester, 'live-workout-home-ar',
         WorkoutHomeScreen(controller: home, onViewPlan: () {}, onOpenWorkout: () {}, onMenu: () {}),
         locale: 'ar');
+
+    // Step 5: the dashboard home, and step 6: the workout detail it opens.
+    await _shoot(
+        tester,
+        'live-home-dashboard',
+        HomeScreen(
+            controller: home,
+            showTabBar: true,
+            onOpenToday: (_) {},
+            onMessageCoach: () {}));
+
+    final listData = await tester
+        .runAsync(() => CachedApiClient(live.api).get('/api/v1/client/workouts?limit=3'));
+    String? assignmentId;
+    if (listData is Map && listData['items'] is List && (listData['items'] as List).isNotEmpty) {
+      assignmentId = '${(listData['items'] as List).first['id']}';
+    }
+    if (assignmentId != null && assignmentId.isNotEmpty) {
+      final detail = WorkoutDetailController(ApiWorkoutDetailSource(live.api), assignmentId);
+      await tester.runAsync(detail.load);
+      await _shoot(tester, 'live-workout-detail',
+          WorkoutDetailScreen(assignmentId: assignmentId, controller: detail, onViewPlan: () {}, onMenu: () {}));
+    }
 
     await _shoot(tester, 'live-checkout',
         MembershipConfirmationScreen(plan: live.plans.first, coachName: live.coach.displayName));

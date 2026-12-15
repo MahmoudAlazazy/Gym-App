@@ -48,10 +48,12 @@ abstract final class Formatters {
 
   /// 4200 -> "4.2 ألف". The count is Arabic like the rest of the screen; a
   /// Latin "k" was the only Latin left on the coaches page.
-  static String compact(int value) {
+  /// A count short enough for a card: 4200 is "4.2K" in English and "4.2 ألف"
+  /// in Arabic. The unit belongs to the reader's language, not to the number.
+  static String compact(int value, {bool arabic = true}) {
     if (value >= 1000) {
       final k = value / 1000;
-      return '${k.toStringAsFixed(k >= 10 ? 0 : 1)} ألف';
+      return '${k.toStringAsFixed(k >= 10 ? 0 : 1)}${arabic ? ' ألف' : 'K'}';
     }
     return '$value';
   }

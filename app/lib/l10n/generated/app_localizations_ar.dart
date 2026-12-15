@@ -1982,4 +1982,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get doneState => 'خلصت';
+
+  @override
+  String get focusLabel => 'التركيز';
+
+  @override
+  String setsRepsFull(int sets, String reps) {
+    return '$sets مجموعة × $reps تكرار';
+  }
+
+  @override
+  String get workoutFailed => 'مش قادرين نجيب التمرين ده دلوقتي.';
 }
