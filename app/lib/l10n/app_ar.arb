@@ -898,5 +898,10 @@
   "sessionEmptyBody": "لم يضف مدربك تمارين لهذه الجلسة بعد.",
   "openWorkout": "افتح الجلسة",
   "homeFailed": "مش قادرين نجيب بياناتك دلوقتي.",
-  "availableLabel": "المتاحة"
+  "availableLabel": "المتاحة",
+  "thisWeekLabel": "هذا الأسبوع",
+  "nextSessionsLabel": "حصصك القادمة",
+  "nothingScheduled": "مدربك لم يجدول شيئًا هذا الأسبوع بعد.",
+  "scheduledState": "مجدولة",
+  "doneState": "خلصت"
 }

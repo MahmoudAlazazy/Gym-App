@@ -1940,4 +1940,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get availableLabel => 'AVAILABLE';
+
+  @override
+  String get thisWeekLabel => 'This week';
+
+  @override
+  String get nextSessionsLabel => 'Your next sessions';
+
+  @override
+  String get nothingScheduled => 'Your coach has not scheduled anything this week yet.';
+
+  @override
+  String get scheduledState => 'Scheduled';
+
+  @override
+  String get doneState => 'Done';
 }

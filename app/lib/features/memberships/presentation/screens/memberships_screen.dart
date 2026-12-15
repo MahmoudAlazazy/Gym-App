@@ -82,7 +82,9 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
                     Text(AppLocalizations.of(context).availableLabel,
                         style: AppTypography.label.copyWith(
                             fontSize: 10.5,
-                            letterSpacing: 2.4,
+                            // No tracking on Arabic: it breaks the joining.
+                            letterSpacing:
+                                Localizations.localeOf(context).languageCode == 'ar' ? 0 : 2.4,
                             color: AppColors.textMuted)),
                     const SizedBox(height: 5),
                     Text(AppLocalizations.of(context).membershipsTitle,

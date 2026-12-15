@@ -58,6 +58,7 @@ class ApiHomeDataSource implements HomeDataSource {
                   : const [],
             ),
       weekWorkouts: _weekWorkouts(map['week_workouts']),
+      upcomingSessions: _sessions(map['upcoming_sessions']),
       progress: WeeklyProgress(
         completedDays: jsonInt(week['completed_days']) ?? 0,
         targetDays: jsonInt(week['target_days']),
@@ -80,6 +81,18 @@ class ApiHomeDataSource implements HomeDataSource {
             sets: jsonInt(row['sets']) ?? 0,
             reps: '${row['reps'] ?? ''}',
             targetMuscle: row['target_muscle'] as String?,
+          ),
+    ];
+  }
+
+  List<UpcomingSession> _sessions(Object? rows) {
+    if (rows is! List) return const [];
+    return [
+      for (final row in rows)
+        if (row is Map && row['starts_at'] != null)
+          UpcomingSession(
+            title: '${row['title'] ?? ''}',
+            startsAt: DateTime.tryParse('${row['starts_at']}')?.toLocal() ?? DateTime(1970),
           ),
     ];
   }

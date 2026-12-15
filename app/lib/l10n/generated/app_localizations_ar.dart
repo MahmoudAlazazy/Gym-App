@@ -1967,4 +1967,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get availableLabel => 'المتاحة';
+
+  @override
+  String get thisWeekLabel => 'هذا الأسبوع';
+
+  @override
+  String get nextSessionsLabel => 'حصصك القادمة';
+
+  @override
+  String get nothingScheduled => 'مدربك لم يجدول شيئًا هذا الأسبوع بعد.';
+
+  @override
+  String get scheduledState => 'مجدولة';
+
+  @override
+  String get doneState => 'خلصت';
 }
