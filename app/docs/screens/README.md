@@ -1,13 +1,8 @@
 # Client app: every screen, in flow order
 
-The client app is the Flutter project in `app/`. These are the screens it contains, ordered the way a person walks them: launch, intro, account, the five registration steps, then the five tabs and everything reached from them.
+Only the screens a client walks: launch, intro, account, the five registration steps, then the five tabs and everything reached from them. Coach-side screens are not part of this set.
 
-Two capture sources, both from the code at this commit:
-
-- **Live** (13, 14, 15, 18, 36): rendered against the running API at https://fitclub-api-9nnt.onrender.com with the demo client's real programme, assignment and session.
-- **Fixture**: rendered from the app's own widgets with the fixture data the golden suite uses. Same code, stand-in content.
-
-The demo database is English now: the coach is Ahmed Shawky, the client Seif El Din. The five live captures (13, 14, 15, 18, 36) are re-shot against that data. The fixture captures still carry the older Arabic fixture names; re-shooting those is in progress.
+The demo database is English: the coach is Ahmed Shawky, the client Seif El Din. Every label, button, empty state and nav item is English.
 
 ---
 
@@ -193,103 +188,63 @@ Once the receipt is in and the admin has not answered.
 
 ![Membership waiting for review](30-membership-waiting.png)
 
-### 31 · Form check
-
-Video form check with the coach.
-
-![Form check](31-form-check.png)
-
-### 32 · Client targets
-
-The coach's view of one client's targets.
-
-![Client targets](32-targets.png)
-
-### 33 · Program week
-
-The coach's week view of a programme.
-
-![Program week](33-program-week.png)
-
-### 34 · Workout builder
-
-The coach's workout editor.
-
-![Workout builder](34-workout-builder.png)
-
-### 35 · Assign programme sheet
-
-The sheet the coach assigns a programme from.
-
-![Assign programme sheet](35-assign-sheet.png)
-
 ---
 
-## In the app but not reachable in the flow
+## Client screens that exist but are not reachable in the flow
 
-These screens exist in the tree and nothing routes to them: no tab, no button, no named route. They are kept, not deleted.
+Nothing routes to these: no tab, no button, no named route. They are kept in the code, not deleted.
 
-### 36 · Workout home
+### 31 · Workout home
 
 An older workout home. Nothing routes to it.
 
-![Workout home](36-workout-home.png)
+![Workout home](31-workout-home.png)
 
-### 37 · Client plan
+### 32 · Client plan
 
 An older client plan screen. Nothing routes to it.
 
-![Client plan](37-client-plan.png)
+![Client plan](32-client-plan.png)
 
-### 38 · Push day
+### 33 · Push day
 
 A single-day workout screen. Nothing routes to it.
 
-![Push day](38-push-day.png)
+![Push day](33-push-day.png)
 
-### 39 · Workout plan
+### 34 · Workout plan
 
 An older plan screen. Nothing routes to it.
 
-![Workout plan](39-workout-plan.png)
+![Workout plan](34-workout-plan.png)
 
-### 40 · Journey intro
+### 35 · Journey intro
 
 An onboarding-style intro. Nothing routes to it.
 
-![Journey intro](40-journey-intro.png)
+![Journey intro](35-journey-intro.png)
 
-### 41 · Exercise browse
+### 36 · Exercise browse
 
 The exercise catalogue browser. Nothing routes to it.
 
-![Exercise browse](41-exercise-browse.png)
+![Exercise browse](36-exercise-browse.png)
 
-### 42 · Exercise detail
+### 37 · Exercise detail
 
 One exercise with its sets and history. Nothing routes to it.
 
-![Exercise detail](42-exercise-detail.png)
+![Exercise detail](37-exercise-detail.png)
 
-### 43 · Exercise picker
-
-Picking exercises for a workout. Nothing routes to it.
-
-![Exercise picker](43-exercise-picker.png)
-
-### 44 · Muscle map
+### 38 · Muscle map
 
 Body map for choosing a muscle. Nothing routes to it.
 
-![Muscle map](44-muscle-map.png)
-
-Also present and unreachable: `lib/features/auth/presentation/screens/reset_password_screen.dart`, a reset-password form with no route and no capture yet.
+![Muscle map](38-muscle-map.png)
 
 ---
 
 ## Arabic
-
-The same screens in the app's Arabic mode, right to left. Arabic is a full second language here, not a translation layer: the layout flips and the numerals stay Latin.
 
 ### 01 · onboarding arabic 1
 
@@ -322,10 +277,4 @@ The same screens in the app's Arabic mode, right to left. Arabic is a full secon
 ### 08 · workout home arabic
 
 ![workout home arabic](arabic/08-workout-home-arabic.png)
-
----
-
-## Not captured yet
-
-Two screens have no image here: the verify-email screen (`lib/features/auth/presentation/screens/verify_email_screen.dart`, routed at `/verify-email`) and the reset-password screen above. Both need a capture pass of their own.
 
