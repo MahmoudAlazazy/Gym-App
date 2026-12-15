@@ -350,19 +350,33 @@ async function registerFailedLogin(userId, current) {
     method: 'get',
     path: '/api/auth/me',
     tag: 'Auth',
-    summary: 'The account behind the current token',
+    summary: 'The signed-in account, with role-specific extras',
     auth: 'any',
-    handler: async ({ user }) => ({
-        user: {
-            id: user.id,
-            email: user.email,
-            role: user.role,
-            full_name: user.full_name ?? null,
-            avatar_url: user.avatar_url ?? null,
-            status: user.status,
-            coach_status: user.coach_status ?? null,
-        },
-    }),
+    handler: async ({ user }) => {
+        // The whole account, not a hand-picked subset: the profile screen edits
+        // the phone and the name, and a read that leaves the phone out made a
+        // number on file look like no number at all.
+        const row = await (0, db_1.one)(`select id, email, role, full_name, phone, avatar_url, status, email_verified_at, created_at
+         from api.users where id = $1`, [user.id]);
+        let coach = null;
+        let subscription = null;
+        if (user.role === 'coach') {
+            coach = await (0, db_1.one)(`select * from api.coaches where user_id = $1`, [user.id]);
+        }
+        if (user.role === 'client') {
+            subscription = await (0, db_1.one)(`select s.id, s.status, s.started_at, s.current_period_end, c.user_id as coach_id, u.full_name as coach_name
+           from api.subscriptions s
+           join api.coaches c on c.user_id = s.coach_id
+           join api.users u on u.id = c.user_id
+          where s.client_id = $1 and s.status in ('active','past_due')
+          order by s.created_at desc limit 1`, [user.id]);
+        }
+        return {
+            user: { ...row, coach_status: user.coach_status ?? null },
+            coach,
+            subscription,
+        };
+    },
 });
 (0, http_1.route)({
     method: 'post',
