@@ -4,7 +4,7 @@ The client app is the Flutter project in `app/`. These are the screens it contai
 
 Two capture sources, both from the code at this commit:
 
-- **Live** (14, 15, 18, 36): rendered against the running API at https://fitclub-api-9nnt.onrender.com with the demo client's real programme, assignment and session.
+- **Live** (13, 14, 15, 18, 36): rendered against the running API at https://fitclub-api-9nnt.onrender.com with the demo client's real programme, assignment and session.
 - **Fixture**: rendered from the app's own widgets with the fixture data the golden suite uses. Same code, stand-in content.
 
 ## The flow
@@ -23,7 +23,7 @@ Two capture sources, both from the code at this commit:
 | 10 | `10-place-step.png` Registration step 3: place | Where he trains, which sets the equipment list. |
 | 11 | `11-injuries-step.png` Registration step 4: injuries | Anything the programme must work around. |
 | 12 | `12-registration-success.png` Registration step 5: done | Confirms the account and the programme are ready. |
-| 13 | `13-home.png` Home | First tab after sign-in: coach card, today's workout, weekly ring. |
+| 13 | `13-home.png` Home | First tab after sign-in: coach card, today's workout, weekly ring. Live: the demo client's real coach, assignment and logged days. |
 | 14 | `14-workout-detail.png` Workout detail | Opened from Today's workout on Home; START SESSION lives here. |
 | 15 | `15-active-session.png` Active session | Started from workout detail: per-set logging and the rest timer. |
 | 16 | `16-session-log.png` Session log | The per-exercise log inside the active session. |
