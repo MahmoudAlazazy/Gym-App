@@ -1001,5 +1001,9 @@
   "profileNameRequired": "الاسم ما ينفعش يبقى فاضي.",
   "profilePhoneInvalid": "اكتب رقم موبايل صح، أو سيب الخانة فاضية.",
   "homeNutritionTitle": "خطة الأكل",
-  "homeNutritionKcal": "سعرة النهاردة"
+  "homeNutritionKcal": "سعرة النهاردة",
+  "mineTag": "تمرينتي",
+  "noCoachPlanTitle": "معندكش خطة من المدرب",
+  "noCoachPlanBody": "اعمل خطتك بنفسك: اختار التمارين، حدد المجموعات والتكرارات والوزن، واحفظها وابدأ التمرين.",
+  "buildOwnPlan": "اعمل خطة بنفسك"
 }

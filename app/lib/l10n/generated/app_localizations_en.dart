@@ -2253,4 +2253,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeNutritionKcal => 'kcal today';
+
+  @override
+  String get mineTag => 'Mine';
+
+  @override
+  String get noCoachPlanTitle => 'No plan from your coach';
+
+  @override
+  String get noCoachPlanBody => 'Build your own: pick the exercises, set the sets, the reps and the weight, save it and start training.';
+
+  @override
+  String get buildOwnPlan => 'Build your own plan';
 }

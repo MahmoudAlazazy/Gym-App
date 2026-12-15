@@ -2280,4 +2280,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeNutritionKcal => 'سعرة النهاردة';
+
+  @override
+  String get mineTag => 'تمرينتي';
+
+  @override
+  String get noCoachPlanTitle => 'معندكش خطة من المدرب';
+
+  @override
+  String get noCoachPlanBody => 'اعمل خطتك بنفسك: اختار التمارين، حدد المجموعات والتكرارات والوزن، واحفظها وابدأ التمرين.';
+
+  @override
+  String get buildOwnPlan => 'اعمل خطة بنفسك';
 }

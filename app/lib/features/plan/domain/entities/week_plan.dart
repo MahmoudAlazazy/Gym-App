@@ -23,6 +23,10 @@ class WeekPlan {
     return sessions.where((s) => s.date == target).toList(growable: false);
   }
 
+  /// Nothing at all this week: no coach plan and nothing of his own. The screen
+  /// offers him the builder instead of a blank week.
+  bool get isEmpty => sessions.isEmpty;
+
   /// The first session that is not done yet, which the screen highlights.
   PlanSession? get nextUp {
     for (final session in sessions) {
@@ -42,6 +46,8 @@ class PlanSession {
     this.durationMinutes,
     this.exerciseCount = 0,
     this.done = false,
+    this.assignmentId,
+    this.mine = false,
   });
 
   final DateTime date;
@@ -60,6 +66,13 @@ class PlanSession {
 
   /// True when the assignment for this workout on this day is done.
   final bool done;
+
+  /// The assignment this session opens. Without it the row is a label, not a
+  /// session he can train.
+  final String? assignmentId;
+
+  /// True for a workout he built himself rather than one the coach sent.
+  final bool mine;
 
   bool get isRestDay => workoutId == null;
 

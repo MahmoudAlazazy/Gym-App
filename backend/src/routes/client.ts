@@ -519,7 +519,27 @@ route({
             where p.client_id = $1 and p.is_active order by p.created_at desc limit 1`,
           [user!.id],
         );
-    if (!program) return { program: null, week_index: null, days: [] };
+    // His own workouts for this week, the ones he built himself. They sit on the
+    // same screen as the coach's plan, so they come back with the same shape
+    // and the screen decides how to draw them.
+    const ownDays = await q<any>(
+      `select a.id as assignment_id, to_char(a.scheduled_for, 'YYYY-MM-DD') as scheduled_for,
+              a.status as assignment_status,
+              w.id as workout_id, w.title as workout_title, w.level, w.duration_minutes,
+              (select count(*)::int from api.workout_exercises we where we.workout_id = w.id) as exercise_count
+         from api.workout_assignments a join api.workouts w on w.id = a.workout_id
+        where a.client_id = $1 and w.created_by = $1 and w.archived_at is null
+          and a.scheduled_for >= date_trunc('week', current_date)::date
+          and a.scheduled_for < date_trunc('week', current_date)::date + 7
+        order by a.scheduled_for`,
+      [user!.id],
+    );
+
+    if (!program) {
+      // No coach plan at all: the week is whatever he made himself, and the
+      // screen offers him the builder when that is empty too.
+      return { program: null, week_index: 1, weeks: 1, own: true, days: [], own_days: ownDays };
+    }
 
     const weeks = Number(program.weeks ?? 4) || 4;
     const sentAtRaw = assignment ? assignment.created_at : program.created_at ?? null;
@@ -566,7 +586,9 @@ route({
     return {
       program: { id: program.id, title: program.title, weeks, coach_name: program.coach_name ?? null },
       week_index: weekIndex,
+      own: false,
       days: days.map((day: any) => ({ ...day, exercises: day.workout_id ? byWorkout.get(day.workout_id) ?? [] : [] })),
+      own_days: ownDays,
     };
   },
 });

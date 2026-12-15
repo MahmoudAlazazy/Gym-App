@@ -16,9 +16,16 @@ import '../week_plan_controller.dart';
 /// Every session comes from [WeekPlan]. With no controller the screen runs on
 /// [_demoWeek], which is the reference's own week.
 class YourPlanScreen extends StatefulWidget {
-  const YourPlanScreen({super.key, this.controller});
+  const YourPlanScreen({super.key, this.controller, this.onOpenSession, this.onBuildOwn});
 
   final WeekPlanController? controller;
+
+  /// Opens the session he tapped. Only rows that carry an assignment are
+  /// tappable; a rest day or a label has nothing to open.
+  final void Function(PlanSession session)? onOpenSession;
+
+  /// The way into the builder, offered when the week is empty.
+  final VoidCallback? onBuildOwn;
 
   @override
   State<YourPlanScreen> createState() => _YourPlanScreenState();
@@ -243,10 +250,60 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                 ),
               ),
               const SizedBox(height: 18),
-              ..._sessionList(),
+              if (_view.isEmpty && widget.controller != null && !widget.controller!.isDemo)
+                _buildOwnOffer()
+              else
+                ..._sessionList(),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// Nothing this week: no coach plan and nothing of his own, so the screen
+  /// offers the builder instead of a blank page.
+  Widget _buildOwnOffer() {
+    final l = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 24, 8, 0),
+      child: Column(
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.hairline),
+            ),
+            child: const Icon(Icons.fitness_center_rounded, size: 28, color: AppColors.red),
+          ),
+          const SizedBox(height: 16),
+          Text(l.noCoachPlanTitle,
+              textAlign: TextAlign.center,
+              style: AppTypography.title.copyWith(fontSize: 18)),
+          const SizedBox(height: 8),
+          Text(l.noCoachPlanBody,
+              textAlign: TextAlign.center,
+              style: AppTypography.subtitle
+                  .copyWith(fontSize: 13, height: 1.6, color: AppColors.textSecondary)),
+          const SizedBox(height: 20),
+          SizedBox(
+            height: 52,
+            width: double.infinity,
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.red,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+              onPressed: widget.onBuildOwn,
+              icon: const Icon(Icons.add_rounded, size: 20, color: Colors.white),
+              label: Text(l.buildOwnPlan,
+                  style: AppTypography.title.copyWith(fontSize: 16, color: Colors.white)),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -256,14 +313,18 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
   /// finished card is 65 high in the reference rather than 73, kept as drawn.
   List<Widget> _sessionList() {
     final l = AppLocalizations.of(context);
-    final next = _view.nextUp;
+    // The big card is the coach's next session. His own always sit in the panel
+    // below, where their tag and their tap are, done or not.
+    final next = _view.sessions
+        .where((s) => !s.done && s.workoutId != null && !s.mine)
+        .firstOrNull;
     final done = _view.sessions
-        .where((s) => s.done && s.workoutId != null)
+        .where((s) => s.done && s.workoutId != null && !s.mine)
         .toList(growable: false);
     // Everything still open, in the week's own order, so a rest day sits where
     // it falls in the week rather than being pushed to the end.
     final grouped = _view.sessions
-        .where((s) => !s.done && s != next)
+        .where((s) => s.mine || (!s.done && s != next))
         .toList(growable: false);
 
     return [
@@ -294,15 +355,45 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                 _groupRow(
                   grouped[i].isRestDay
                       ? Icons.local_cafe_rounded
-                      : Icons.accessibility_new_rounded,
+                      : grouped[i].mine
+                          ? Icons.person_rounded
+                          : Icons.accessibility_new_rounded,
                   grouped[i].title ?? grouped[i].label ?? 'Session',
                   _summary(grouped[i], l),
                   done: false,
+                  mine: grouped[i].mine,
+                  onTap: grouped[i].assignmentId == null
+                      ? null
+                      : () => widget.onOpenSession?.call(grouped[i]),
                 ),
               ],
             ],
           ),
         ),
+      // The way in stays under the week, so he can build one even when the
+      // coach already sent a plan.
+      if (widget.onBuildOwn != null) ...[
+        const SizedBox(height: 12),
+        GestureDetector(
+          onTap: widget.onBuildOwn,
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 15),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.red, width: 1.3),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.add_rounded, size: 19, color: AppColors.red),
+                const SizedBox(width: 8),
+                Text(l.buildOwnPlan,
+                    style: AppTypography.label.copyWith(fontSize: 13.5, color: AppColors.red)),
+              ],
+            ),
+          ),
+        ),
+      ],
     ];
   }
 
@@ -395,8 +486,12 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
     );
   }
 
-  Widget _groupRow(IconData icon, String title, String? meta, {required bool done}) {
-    return SizedBox(
+  Widget _groupRow(IconData icon, String title, String? meta,
+      {required bool done, bool mine = false, VoidCallback? onTap}) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: SizedBox(
       height: 56,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -418,6 +513,18 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
               ],
             ),
             const Spacer(),
+            if (mine) ...[
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppColors.red),
+                ),
+                child: Text(AppLocalizations.of(context).mineTag,
+                    style: AppTypography.caption.copyWith(fontSize: 10, color: AppColors.red)),
+              ),
+              const SizedBox(width: 10),
+            ],
             Container(
               width: 24,
               height: 24,
@@ -428,6 +535,7 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

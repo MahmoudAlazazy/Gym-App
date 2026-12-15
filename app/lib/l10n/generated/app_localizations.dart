@@ -4330,6 +4330,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'kcal today'**
   String get homeNutritionKcal;
+
+  /// No description provided for @mineTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get mineTag;
+
+  /// No description provided for @noCoachPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No plan from your coach'**
+  String get noCoachPlanTitle;
+
+  /// No description provided for @noCoachPlanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Build your own: pick the exercises, set the sets, the reps and the weight, save it and start training.'**
+  String get noCoachPlanBody;
+
+  /// No description provided for @buildOwnPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Build your own plan'**
+  String get buildOwnPlan;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
