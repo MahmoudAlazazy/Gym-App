@@ -21,14 +21,14 @@ Map<String, WidgetBuilder> get coachesRoutes => {
   // and not the reference coach.
   coachProfile: (context) {
     final args = ModalRoute.of(context)?.settings.arguments;
-    // His page lists the tiers by name; the tier he taps is the one the
-    // membership detail opens on.
-    void openMemberships(Coach coach, String? planId) => Navigator.of(context).pushNamed(
+    // He picks a tier on the profile; Continue takes him to the receipt step
+    // for that tier, which is where the request is sent.
+    void continueWith(Coach coach, MembershipPlan plan) => Navigator.of(context).pushNamed(
           membershipDetail,
           arguments: MembershipDetailArgs(
             coachId: coach.id,
             coachName: coach.displayName,
-            planId: planId,
+            planId: plan.id,
           ),
         );
     if (args is CoachProfileArgs) {
@@ -37,13 +37,13 @@ Map<String, WidgetBuilder> get coachesRoutes => {
         name: args.name,
         photoAsset: args.photoAsset,
         loadPlans: ServiceLocator.loadCoachPlans,
-        onOpenMemberships: openMemberships,
+        onContinue: continueWith,
       );
     }
     return CoachProfileScreen(
       coach: args is Coach ? args : null,
       loadPlans: ServiceLocator.loadCoachPlans,
-      onOpenMemberships: openMemberships,
+      onContinue: continueWith,
     );
   },
 };

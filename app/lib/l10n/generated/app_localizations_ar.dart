@@ -2232,4 +2232,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get statWeekSuffix => ' / أسبوع';
+
+  @override
+  String get membershipSelected => 'مختارة';
+
+  @override
+  String get membershipViewDetails => 'شوف التفاصيل';
+
+  @override
+  String get membershipSelect => 'اختار';
+
+  @override
+  String get membershipContinue => 'كمّل بالعضوية';
+
+  @override
+  String get chatRefusedTitle => 'الشات مش متاح لسه';
 }
