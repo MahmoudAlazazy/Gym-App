@@ -64,6 +64,7 @@ class ApiCatalogueDataSource implements CatalogueDataSource {
       secondaryMuscles:
           (row['secondary_muscles'] as List?)?.map((e) => '$e').toList(growable: false) ?? const [],
       instructions: (row['instructions'] as List?)?.map((e) => '$e').toList(growable: false) ?? const [],
+      mediaUrl: row['media_path'] as String?,
       category: row['category'] as String?,
     );
   }

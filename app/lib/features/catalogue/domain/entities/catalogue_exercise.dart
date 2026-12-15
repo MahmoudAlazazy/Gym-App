@@ -12,6 +12,7 @@ class CatalogueExercise {
     this.secondaryMuscles = const [],
     this.instructions = const [],
     this.category,
+    this.mediaUrl,
   });
 
   final String id;
@@ -25,6 +26,12 @@ class CatalogueExercise {
   final List<String> secondaryMuscles;
   final List<String> instructions;
   final String? category;
+
+  /// Where the exercise's picture lives, when the catalogue has one. Null
+  /// today: the imported datasets carry no images, and the admin's own GIF
+  /// folder is what fills this. The screen shows nothing rather than a
+  /// broken box.
+  final String? mediaUrl;
 
   /// Every muscle word this exercise names, target first.
   List<String> get muscleWords =>
