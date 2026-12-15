@@ -7,7 +7,7 @@ Two capture sources, both from the code at this commit:
 - **Live** (13, 14, 15, 18, 36): rendered against the running API at https://fitclub-api-9nnt.onrender.com with the demo client's real programme, assignment and session.
 - **Fixture**: rendered from the app's own widgets with the fixture data the golden suite uses. Same code, stand-in content.
 
-The coach in the demo data is the Arabic coach, so his name and specialty stay Arabic even in the English build. Everything the app itself draws - labels, buttons, empty states, nav - is English.
+The demo database is English now: the coach is Ahmed Shawky, the client Seif El Din. The five live captures (13, 14, 15, 18, 36) are re-shot against that data. The fixture captures still carry the older Arabic fixture names; re-shooting those is in progress.
 
 ---
 
