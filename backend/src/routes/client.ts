@@ -877,16 +877,34 @@ route({
     body: z.string().trim().min(1).max(2000),
     attachment_url: z.string().trim().max(500).optional(),
     attachment_type: z.enum(['image', 'video']).optional(),
+    // The same token twice is the same message: a retry after a timeout the
+    // server never saw as a failure answers with the row already written
+    // instead of posting it again.
+    client_token: z.string().trim().min(8).max(80).optional(),
   }),
   handler: async ({ body, user }: Ctx) => {
     const coachId = await myCoachId(user!.id);
     if (!coachId) throw forbidden('You have no active coach yet.', 'no_coach');
-    const row = await one<any>(
-      `insert into api.chat_messages (client_id, coach_id, sender_id, body, attachment_url, attachment_type)
-       values ($1,$2,$3,$4,$5,$6) returning *`,
-      [user!.id, coachId, user!.id, body.body, body.attachment_url ?? null, body.attachment_type ?? null],
-    );
-    return { message: row };
+    const token = body.client_token ?? null;
+    try {
+      const row = await one<any>(
+        `insert into api.chat_messages (client_id, coach_id, sender_id, body, attachment_url, attachment_type, client_token)
+         values ($1,$2,$3,$4,$5,$6,$7) returning *`,
+        [user!.id, coachId, user!.id, body.body, body.attachment_url ?? null, body.attachment_type ?? null, token],
+      );
+      return { message: row, duplicate: false };
+    } catch (err: any) {
+      // 23505 on the (sender, token) index: this exact send already landed.
+      if (err?.code !== '23505' || !token) throw err;
+      const existing = await one<any>(
+        `select * from api.chat_messages where sender_id = $1 and client_token = $2`,
+        [user!.id, token],
+      );
+      // The insert was refused, so a row with this token must exist. If it does
+      // not, say so instead of answering with a message that was never written.
+      if (!existing) throw conflict('The message could not be saved. Try sending it again.', 'chat_send_failed');
+      return { message: existing, duplicate: true };
+    }
   },
 });
 

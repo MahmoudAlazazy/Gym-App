@@ -81,11 +81,16 @@ void main() {
     final controller = HomeController(LoadHomeOverview(_FailingHome()));
     await controller.load();
     await shoot(tester, 'failure-home', HomeScreen(controller: controller));
+    // The shot is of this screen's own entry point, not a shared error widget.
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.byType(YourPlanScreen), findsNothing);
   });
 
   testWidgets('plan failure', (tester) async {
     final controller = WeekPlanController(LoadWeekPlan(_FailingPlan()));
     await controller.load();
     await shoot(tester, 'failure-plan', YourPlanScreen(controller: controller));
+    expect(find.byType(YourPlanScreen), findsOneWidget);
+    expect(find.byType(HomeScreen), findsNothing);
   });
 }
