@@ -36,11 +36,6 @@ import 'package:gym_app/features/nutrition/data/api_nutrition_repository.dart';
 import 'package:gym_app/features/nutrition/presentation/nutrition_plan_screen.dart';
 import 'package:gym_app/features/workouts/data/datasources/api_workout_detail_source.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_detail_screen.dart';
-import 'package:gym_app/features/workouts/presentation/screens/session_log_screen.dart';
-import 'package:gym_app/features/workouts/domain/usecases/workout_usecases.dart';
-import 'package:gym_app/core/result/result.dart';
-import 'package:gym_app/features/workouts/domain/repositories/session_repository.dart';
-import 'package:gym_app/features/workouts/data/datasources/api_session_source.dart';
 import 'package:gym_app/features/plan/data/datasources/api_programme_source.dart';
 import 'package:gym_app/features/plan/presentation/screens/programme_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
@@ -274,62 +269,13 @@ void main() {
       final detail = WorkoutDetailController(ApiWorkoutDetailSource(live.api), assignmentId);
       await tester.runAsync(detail.load);
       await _shoot(tester, 'live-workout-detail',
-          WorkoutDetailScreen(assignmentId: assignmentId, controller: detail, onViewPlan: () {}, onMenu: () {}));
+          WorkoutDetailScreen(assignmentId: assignmentId, controller: detail, onViewPlan: () {}));
     }
 
     // Step 7: VIEW PLAN opens the coach's programme with its days and each
     // day's exercises.
     final programme = ProgrammeController(ApiProgrammeSource(live.api));
     await tester.runAsync(programme.load);
-    // Step 6b: the session itself, with the assignment's real exercises. The
-    // writes are wired to the API, so the screen renders live, not as a demo.
-    const sessionAssignment = '2e0a498a-30d7-455f-90b7-0d2d35e5bd8d';
-    WorkoutDetail? sessionDetail;
-    await tester.runAsync(() async {
-      sessionDetail = await ApiWorkoutDetailSource(live.api).load(sessionAssignment);
-      await ApiSessionSource(live.api).start(sessionAssignment);
-    });
-    final loadedSession = sessionDetail;
-    if (loadedSession != null) {
-      await _shoot(
-          tester,
-          'live-session',
-          before: (tester) async {
-            // One set ticked, so the capture shows the count move and the tick
-            // paint, not only the empty rows.
-            await tester.tap(find.byIcon(Icons.check).first);
-            await tester.pump(const Duration(milliseconds: 300));
-          },
-          SessionLogScreen(
-            workoutTitle: loadedSession.title,
-            assignmentId: sessionAssignment,
-            exercises: [
-              for (final exercise in loadedSession.exercises)
-                LoggedExercise(
-                  name: exercise.name,
-                  workoutExerciseId: exercise.id,
-                  sets: exercise.sets,
-                  reps: exercise.reps,
-                  restSeconds: exercise.restSeconds,
-                ),
-            ],
-            logSet: LogSet(_ToolSessionRepository(ApiSessionSource(live.api))),
-            onFinish: () {},
-          ),
-          settle: false);
-    }
-
-    await _shoot(tester, 'live-session-ticked', SessionLogScreen(
-      workoutTitle: 'Strength & Muscle C',
-      exercises: [
-        LoggedExercise(name: 'Incline Dumbbell Press', sets: 4, reps: '10', targetWeightKg: 40),
-        LoggedExercise(name: 'Seated Cable Row', sets: 3, reps: '12', targetWeightKg: 30),
-      ],
-    ), before: (tester) async {
-      await tester.tap(find.byIcon(Icons.check).first);
-      await tester.pump(const Duration(milliseconds: 300));
-    }, settle: false);
-
     await _shoot(tester, 'live-programme', ProgrammeScreen(controller: programme, onBack: () {}));
     await _shoot(tester, 'live-programme-ar', ProgrammeScreen(controller: programme, onBack: () {}),
         locale: 'ar');
@@ -452,38 +398,3 @@ class _FakeImageResponse extends Stream<List<int>> implements HttpClientResponse
 }
 
 
-/// The session writes for the capture, over the live API.
-class _ToolSessionRepository implements SessionRepository {
-  const _ToolSessionRepository(this._source);
-
-  final ApiSessionSource _source;
-
-  @override
-  Future<Result<List<AssignedSession>>> myAssignments({int limit = 30}) async =>
-      const Success<List<AssignedSession>>([]);
-
-  @override
-  Future<Result<void>> logSet({
-    required String assignmentId,
-    required String workoutExerciseId,
-    required int setNumber,
-    int? reps,
-    double? weightKg,
-    bool skipped = false,
-  }) =>
-      Result.guard(() => _source.logSet(
-            assignmentId: assignmentId,
-            exerciseId: workoutExerciseId,
-            setNumber: setNumber,
-            reps: reps,
-            weightKg: weightKg,
-          ));
-
-  @override
-  Future<Result<void>> setExerciseStatus({
-    required String assignmentId,
-    required String workoutExerciseId,
-    required String status,
-  }) async =>
-      const Success<void>(null);
-}

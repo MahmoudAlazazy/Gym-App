@@ -30,4 +30,16 @@ class ApiSessionSource {
 
   Future<void> complete(String assignmentId) =>
       _api.post('/api/v1/client/workouts/$assignmentId/complete');
+
+  /// Marks one exercise done or skipped inside the assignment. The API keeps
+  /// this per exercise, so a tick on the plan survives closing the app.
+  Future<void> setExerciseStatus({
+    required String assignmentId,
+    required String exerciseId,
+    required String status,
+  }) =>
+      _api.post(
+        '/api/v1/client/workouts/$assignmentId/exercises/$exerciseId/status',
+        body: {'status': status},
+      );
 }

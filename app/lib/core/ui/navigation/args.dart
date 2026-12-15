@@ -57,6 +57,12 @@ class ExerciseArgs {
     this.setsReps,
     this.mediaUrl,
     this.mediaClipUrl,
+    this.assignmentId,
+    this.workoutExerciseId,
+    this.sets = 0,
+    this.reps = '',
+    this.targetWeightKg,
+    this.restSeconds = 90,
   });
 
   final String name;
@@ -66,6 +72,21 @@ class ExerciseArgs {
   final String? equipment;
   final List<String> instructions;
   final String? setsReps;
+
+  /// The assignment this movement belongs to, when the page is opened from a
+  /// plan rather than from the catalogue. With it the page draws the coach's
+  /// sets, writes the ticks and pins the rest timer and Finish.
+  final String? assignmentId;
+
+  /// The `workout_exercises` row the ticks and the set logs are written against.
+  final String? workoutExerciseId;
+
+  /// What the coach prescribed for it. Zero sets means the catalogue, where
+  /// there is nothing to log against.
+  final int sets;
+  final String reps;
+  final double? targetWeightKg;
+  final int restSeconds;
 
   /// The catalogue's still and its three-second clip, as full URLs.
   final String? mediaUrl;

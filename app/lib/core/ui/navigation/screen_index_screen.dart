@@ -35,8 +35,6 @@ class ScreenIndexScreen extends StatelessWidget {
         (l.navHome, AppRoutes.home),
         (l.navWorkoutHome, AppRoutes.workoutHome),
         (l.navWorkoutDetail, AppRoutes.workoutDetail),
-        (l.navActiveSession, AppRoutes.session),
-        (l.navSessionLog, AppRoutes.sessionLog),
         (l.navWorkoutBrowseScreen, AppRoutes.exerciseBrowse),
         (l.navExerciseDetail, AppRoutes.exerciseDetail),
         (l.navMuscleMapScreen, AppRoutes.muscleMap),

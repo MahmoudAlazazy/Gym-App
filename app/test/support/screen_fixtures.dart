@@ -74,7 +74,6 @@ import 'package:gym_app/features/workouts/presentation/screens/exercise_picker_s
 import 'package:gym_app/features/workouts/presentation/screens/muscle_map_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/program_week_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/push_day_screen.dart';
-import 'package:gym_app/features/workouts/presentation/screens/session_log_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_builder_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_plan_screen.dart';
 
@@ -338,7 +337,7 @@ Map<String, Widget Function(BuildContext)> allScreens() => {
             onTab: (_) => _open(c, 'tab'),
             onNotifications: () => _open(c, 'notifications'),
             onMessageCoach: () => _open(c, 'chat'),
-            onOpenToday: (_) => _open(c, 'session-log'),
+            onOpenToday: (_) => _open(c, 'workout-detail'),
           ),
       'your-plan': (_) => const YourPlanScreen(),
       'progress': (_) => const ProgressScreen(),
@@ -387,7 +386,6 @@ Map<String, Widget Function(BuildContext)> allScreens() => {
             onAddExercises: () => _open(c, 'add-exercises'),
             onSave: (_, __) => _open(c, 'saved'),
           ),
-      'session-log': (c) => SessionLogScreen(onFinish: () => _open(c, 'finished')),
       'client-plan': (c) => ClientPlanScreen(
             sessions: const [],
             onOpenSession: (_) => _open(c, 'session'),

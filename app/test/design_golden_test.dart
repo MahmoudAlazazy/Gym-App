@@ -48,7 +48,6 @@ import 'package:gym_app/features/workouts/presentation/screens/exercise_picker_s
 import 'package:gym_app/features/workouts/presentation/screens/muscle_map_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/program_week_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/push_day_screen.dart';
-import 'package:gym_app/features/workouts/presentation/screens/session_log_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_builder_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_plan_screen.dart';
 import 'package:gym_app/features/workouts/presentation/widgets/assign_program_sheet.dart';
@@ -557,18 +556,6 @@ void main() {
             ),
           ),
         ),
-        physical: const Size(672, 1456));
-  });
-
-  testWidgets('session log', (tester) async {
-    await shoot(
-        tester,
-        'session-log',
-        SessionLogScreen(onFinish: () {}, exercises: [
-          LoggedExercise(name: 'barbell bench press', sets: 3, reps: '10', status: LogStatus.done),
-          LoggedExercise(name: 'dumbbell incline press', sets: 2, reps: '10'),
-          LoggedExercise(name: 'cable triceps pushdown', sets: 2, reps: '12', status: LogStatus.skipped),
-        ]),
         physical: const Size(672, 1456));
   });
 

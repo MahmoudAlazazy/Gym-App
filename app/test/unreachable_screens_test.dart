@@ -9,7 +9,6 @@ void main() {
       AppRoutes.targets,
       AppRoutes.programWeek,
       AppRoutes.workoutBuilder,
-      AppRoutes.sessionLog,
       AppRoutes.mealLog,
       AppRoutes.mealCheckIn,
     ]) {

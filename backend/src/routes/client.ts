@@ -618,18 +618,42 @@ route({
   auth: 'client',
   handler: async ({ params, user }: Ctx) => {
     const assignment = await one<any>(
-      `select a.*, w.title, w.level, w.duration_minutes, w.description
-         from api.workout_assignments a join api.workouts w on w.id = a.workout_id
+      `select a.*, w.title, w.level, w.duration_minutes, w.description,
+              u.full_name as coach_name
+         from api.workout_assignments a
+         join api.workouts w on w.id = a.workout_id
+         left join api.users u on u.id = a.coach_id
         where a.id = $1 and a.client_id = $2`,
       [params.id, user!.id],
     );
     if (!assignment) throw notFound('No such workout for you');
+    // The session's rows carry the catalogue row behind each one, so the plan
+    // can draw the movement's own still and its body part instead of a generic
+    // icon. A row the coach typed himself has no catalogue_id and comes back
+    // with nulls, which the screen handles.
     const exercises = await q<any>(
-      `select * from api.workout_exercises where workout_id = $1 order by position_index, created_at`,
+      `select we.*, ec.media_path, ec.media_clip_path, ec.body_part, ec.equipment,
+              ec.name_ar, ec.secondary_muscles, ec.secondary_muscles_ar,
+              ec.instructions, ec.instructions_ar,
+              bp.label_ar as body_part_ar, eq.label_ar as equipment_ar,
+              tg.label_ar as target_muscle_ar
+         from api.workout_exercises we
+         left join api.exercise_catalogue ec on ec.id = we.catalogue_id
+         left join api.exercise_taxonomy bp on bp.kind = 'body_part' and bp.key = ec.body_part
+         left join api.exercise_taxonomy eq on eq.kind = 'equipment' and eq.key = ec.equipment
+         left join api.exercise_taxonomy tg on tg.kind = 'target' and tg.key = ec.target_muscle
+        where we.workout_id = $1
+        order by we.position_index, we.created_at`,
       [assignment.workout_id],
     );
     const logs = await q<any>(`select * from api.workout_logs where assignment_id = $1 order by completed_at`, [assignment.id]);
-    return { assignment, exercises, logs };
+    // What the client has already ticked, so the plan opens with the ticks he
+    // left rather than a blank list.
+    const exerciseStatus = await q<any>(
+      `select workout_exercise_id, status from api.workout_exercise_status where assignment_id = $1`,
+      [assignment.id],
+    );
+    return { assignment, exercises, logs, exercise_status: exerciseStatus };
   },
 });
 

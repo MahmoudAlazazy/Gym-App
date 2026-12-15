@@ -103,8 +103,6 @@ void main() {
       'chat': AppRoutes.chat,
       'profile': AppRoutes.profile,
       'workout detail': AppRoutes.workoutDetail,
-      'active session': AppRoutes.session,
-      'session log': AppRoutes.sessionLog,
       'client plan': AppRoutes.clientPlan,
       'program week': AppRoutes.programWeek,
       'workout home': AppRoutes.workoutHome,
