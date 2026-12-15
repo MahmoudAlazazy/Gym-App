@@ -79,7 +79,10 @@ class AppScope extends InheritedWidget {
   /// the API when a base URL is configured, Supabase when not.
   static CoachRepository _coachRepository(SupabaseClient? client) {
     if (!ApiConfig.isConfigured) return SupabaseCoachRepository(client!);
-    final tokens = SecureTokenStore();
+    // The one store the whole app shares: the API client writes the pair here
+    // and the session flag reads it from the same object, so "am I signed in"
+    // cannot disagree with the tokens that are actually on the device.
+    final tokens = AppScope.tokens;
     return ApiCoachRepository(
       api: ApiClient(tokenStore: tokens, baseUrl: ApiConfig.normalizedBaseUrl),
       tokens: tokens,
@@ -156,6 +159,12 @@ class AppScope extends InheritedWidget {
   /// The one token store every API client shares, so "am I signed in" has a
   /// single answer for the whole app.
   static final SessionAwareTokenStore tokens = SessionAwareTokenStore(SecureTokenStore());
+
+  /// The API client every surface shares. One client, one store: a token saved
+  /// by any screen is the token every other screen sees.
+  static ApiClient? _api;
+
+  static ApiClient get api => _api ??= ApiClient(tokenStore: tokens, baseUrl: ApiConfig.normalizedBaseUrl);
 
   /// Wires the real project when it is configured, the demo backend when it is
   /// not.
