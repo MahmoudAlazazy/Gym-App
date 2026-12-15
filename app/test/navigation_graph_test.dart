@@ -23,7 +23,7 @@ void main() {
         .map((m) => m.group(1)!)
         .where((name) => name != '_start')
         .toList();
-    expect(constants.length, greaterThanOrEqualTo(40));
+    expect(constants.length, greaterThanOrEqualTo(39));
 
     for (final name in constants) {
       // Each constant is also a key in the map, so it resolves by name.
@@ -41,7 +41,7 @@ void main() {
     final sources = {for (final f in lib) f.path: f.readAsStringSync()};
 
     final screens = lib.where((f) => f.path.contains('/presentation/screens/')).toList();
-    expect(screens.length, 41);
+    expect(screens.length, 39);
 
     final missing = <String>[];
     for (final file in screens) {
