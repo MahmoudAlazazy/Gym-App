@@ -100,8 +100,13 @@ Future<void> _shoot(WidgetTester tester, String name, Widget screen,
     home: KeyedSubtree(key: ValueKey('$name-$locale'), child: screen),
   ));
   // Every network image answers with the server's own bytes for the default
-  // artwork, so the frame shows what a device draws.
+  // artwork, so the frame shows what a device draws. The list card paints the
+  // picture as a decoration rather than an image widget, so the default is
+  // decoded by hand here; the cache then serves it to the card.
   await tester.runAsync(() async {
+    final anchor = tester.element(find.byType(MaterialApp));
+    await precacheImage(NetworkImage(CoachDefaults.photoUrl), anchor,
+        onError: (Object _, StackTrace? __) {});
     for (final element in find.byType(Image).evaluate()) {
       await precacheImage((element.widget as Image).image, element,
           onError: (Object _, StackTrace? __) {});
