@@ -726,9 +726,13 @@ route({
     // The screen draws one row per session and a bar for each of the last seven
     // days, so the API answers with those two shapes instead of leaving the app
     // to guess them from a total.
+    // The day goes out as a plain YYYY-MM-DD string, not a date object: the app
+    // reads the first ten characters of it, and a date serialised to JSON picks
+    // up the server's offset, which shifted every row a day back for anyone east
+    // of UTC.
     const sessions = await q<any>(
       `select coalesce(w.title, 'Workout') as title,
-              date_trunc('day', l.completed_at)::date as day,
+              to_char(date_trunc('day', l.completed_at), 'YYYY-MM-DD') as day,
               count(*)::int as sets,
               coalesce(sum(coalesce(l.weight_kg,0) * coalesce(l.reps,0)),0)::float as volume_kg
          from api.workout_logs l
@@ -740,22 +744,32 @@ route({
         limit 20`,
       [user!.id],
     );
+    // Seven rows, Sunday first, for the week that contains today: the chart's
+    // axis is fixed at Sunday through Saturday and the card above it says "this
+    // week", so the values have to be that week and not a rolling seven days,
+    // or every bar sits under the wrong day name. Built in SQL so the days and
+    // the counts share one timezone. The old version keyed the database's day by
+    // String(Date).slice(0, 10), which is "Tue Dec 15" and never matched a date,
+    // so the chart was zeros for every client.
     const weekRows = await q<any>(
-      `select date_trunc('day', completed_at)::date as day, count(*)::int as sets
-         from api.workout_logs
-        where client_id = $1 and completed_at >= date_trunc('day', now()) - interval '6 days'
-        group by 1`,
+      `with days as (
+         select generate_series(
+                  date_trunc('day', now()) - (extract(dow from now())::int) * interval '1 day',
+                  date_trunc('day', now()) - (extract(dow from now())::int) * interval '1 day'
+                    + interval '6 days',
+                  interval '1 day') as day
+       )
+       select to_char(d.day, 'YYYY-MM-DD') as day,
+              count(l.id)::int as sets
+         from days d
+         left join api.workout_logs l
+                on l.client_id = $1
+               and date_trunc('day', l.completed_at) = d.day
+        group by 1
+        order by 1`,
       [user!.id],
     );
-    const byDay = new Map<string, number>();
-    for (const row of weekRows) byDay.set(String(row.day).slice(0, 10), Number(row.sets));
-    const week_sets: number[] = [];
-    for (let i = 6; i >= 0; i--) {
-      const day = new Date();
-      day.setHours(0, 0, 0, 0);
-      day.setDate(day.getDate() - i);
-      week_sets.push(byDay.get(day.toISOString().slice(0, 10)) ?? 0);
-    }
+    const week_sets: number[] = weekRows.map((row) => Number(row.sets ?? 0));
     return { workouts, sets, meals, weight_history: weight, sessions, week_sets };
   },
 });
