@@ -3850,6 +3850,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done'**
   String get doneWord;
+
+  /// No description provided for @navAllScreens.
+  ///
+  /// In en, this message translates to:
+  /// **'All screens'**
+  String get navAllScreens;
+
+  /// No description provided for @navWorkoutHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout home'**
+  String get navWorkoutHome;
+
+  /// No description provided for @navClientPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Client plan'**
+  String get navClientPlan;
+
+  /// No description provided for @navCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits'**
+  String get navCredits;
+
+  /// No description provided for @navContinueToQuestionnaire.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to the questionnaire'**
+  String get navContinueToQuestionnaire;
+
+  /// No description provided for @navFindACoach.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a coach'**
+  String get navFindACoach;
+
+  /// No description provided for @navProgramWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Program week'**
+  String get navProgramWeek;
+
+  /// No description provided for @navWorkoutDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout detail'**
+  String get navWorkoutDetail;
+
+  /// No description provided for @navWorkoutBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout browse'**
+  String get navWorkoutBrowse;
+
+  /// No description provided for @navMuscleMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Muscle map'**
+  String get navMuscleMap;
+
+  /// No description provided for @navWorkoutPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout plan'**
+  String get navWorkoutPlan;
+
+  /// No description provided for @navSectionStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start and account'**
+  String get navSectionStart;
+
+  /// No description provided for @navSectionCoaches.
+  ///
+  /// In en, this message translates to:
+  /// **'Coaches and memberships'**
+  String get navSectionCoaches;
+
+  /// No description provided for @navSectionWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Home and workouts'**
+  String get navSectionWorkouts;
+
+  /// No description provided for @navSectionPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get navSectionPlan;
+
+  /// No description provided for @navSectionYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals, progress and profile'**
+  String get navSectionYou;
+
+  /// No description provided for @navSectionTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach tools'**
+  String get navSectionTools;
+
+  /// No description provided for @navSplash.
+  ///
+  /// In en, this message translates to:
+  /// **'Splash'**
+  String get navSplash;
+
+  /// No description provided for @navOnboarding.
+  ///
+  /// In en, this message translates to:
+  /// **'Onboarding'**
+  String get navOnboarding;
+
+  /// No description provided for @navAccountType.
+  ///
+  /// In en, this message translates to:
+  /// **'Account type'**
+  String get navAccountType;
+
+  /// No description provided for @navSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get navSignIn;
+
+  /// No description provided for @navRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Register'**
+  String get navRegister;
+
+  /// No description provided for @navResetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get navResetPassword;
+
+  /// No description provided for @navVerifyEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify email'**
+  String get navVerifyEmail;
+
+  /// No description provided for @navJourneyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Journey intro'**
+  String get navJourneyIntro;
+
+  /// No description provided for @navQuestionnaire.
+  ///
+  /// In en, this message translates to:
+  /// **'Questionnaire'**
+  String get navQuestionnaire;
+
+  /// No description provided for @navRegistrationSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration success'**
+  String get navRegistrationSuccess;
+
+  /// No description provided for @navCoaches.
+  ///
+  /// In en, this message translates to:
+  /// **'Coaches'**
+  String get navCoaches;
+
+  /// No description provided for @navCoachProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach profile'**
+  String get navCoachProfile;
+
+  /// No description provided for @navMembershipCheckout.
+  ///
+  /// In en, this message translates to:
+  /// **'Membership checkout'**
+  String get navMembershipCheckout;
+
+  /// No description provided for @navCheckoutAlternate.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout (alternate)'**
+  String get navCheckoutAlternate;
+
+  /// No description provided for @navMemberships.
+  ///
+  /// In en, this message translates to:
+  /// **'Memberships'**
+  String get navMemberships;
+
+  /// No description provided for @navWorkoutDetailScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout detail'**
+  String get navWorkoutDetailScreen;
+
+  /// No description provided for @navActiveSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Active session'**
+  String get navActiveSession;
+
+  /// No description provided for @navSessionLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Session log'**
+  String get navSessionLog;
+
+  /// No description provided for @navWorkoutBrowseScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout browse'**
+  String get navWorkoutBrowseScreen;
+
+  /// No description provided for @navExerciseDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise detail'**
+  String get navExerciseDetail;
+
+  /// No description provided for @navMuscleMapScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Muscle map'**
+  String get navMuscleMapScreen;
+
+  /// No description provided for @navExercisePicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise picker'**
+  String get navExercisePicker;
+
+  /// No description provided for @navPushDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Push day'**
+  String get navPushDay;
+
+  /// No description provided for @navWorkoutPlanScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout plan'**
+  String get navWorkoutPlanScreen;
+
+  /// No description provided for @navYourPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan'**
+  String get navYourPlan;
+
+  /// No description provided for @navClientPlanScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Client plan'**
+  String get navClientPlanScreen;
+
+  /// No description provided for @navProgramme.
+  ///
+  /// In en, this message translates to:
+  /// **'Programme'**
+  String get navProgramme;
+
+  /// No description provided for @navProgramWeekScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Program week'**
+  String get navProgramWeekScreen;
+
+  /// No description provided for @navMeals.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals'**
+  String get navMeals;
+
+  /// No description provided for @navMealCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal check-in'**
+  String get navMealCheckIn;
+
+  /// No description provided for @navFormCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Form check'**
+  String get navFormCheck;
+
+  /// No description provided for @navNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get navNotifications;
+
+  /// No description provided for @navCreditsScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits'**
+  String get navCreditsScreen;
+
+  /// No description provided for @navTargets.
+  ///
+  /// In en, this message translates to:
+  /// **'Targets'**
+  String get navTargets;
+
+  /// No description provided for @navWorkoutBuilder.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout builder'**
+  String get navWorkoutBuilder;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
