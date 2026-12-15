@@ -6,6 +6,7 @@ class Coach {
   const Coach({
     required this.id,
     required this.headline,
+    this.bio,
     this.displayName,
     this.specialty,
     this.yearsExperience,
@@ -24,6 +25,10 @@ class Coach {
   /// placeholder rather than inventing one.
   final String? displayName;
   final String? headline;
+
+  /// What he wrote about how he trains people. Null when he left it empty, and
+  /// then the page says so instead of inventing a paragraph.
+  final String? bio;
   final String? specialty;
   final int? yearsExperience;
 

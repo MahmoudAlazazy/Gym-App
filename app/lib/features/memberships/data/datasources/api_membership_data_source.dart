@@ -25,6 +25,7 @@ class ApiMembershipDataSource implements MembershipRemoteDataSource {
   }
 
   ActiveMembership _membership(Map<String, dynamic> row) => ActiveMembership(
+        coachId: row['coach_id'] as String?,
         planName: row['plan_name'] as String? ?? 'Membership',
         priceMinor: _int(row['price_cents']),
         intervalMonths: _int(row['interval_months'], 1),
