@@ -5,7 +5,6 @@ import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
-import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../memberships/domain/entities/membership_plan.dart';
 import '../../../memberships/domain/usecases/load_coach_plans.dart';
@@ -130,13 +129,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                         Image.asset(widget.photoAsset!,
                             fit: BoxFit.cover, alignment: Alignment.topCenter)
                       else if (widget._photo == null)
-                        // No photo at all: his initial, at the size the hero
-                        // is, so the top of the page is never an empty block.
-                        ColoredBox(
-                          color: AppColors.surfaceRaised,
-                          child: Center(
-                              child: UserAvatar(name: widget._name, size: 168)),
-                        )
+                        _heroFallback()
                       else
                         Image.network(
                           widget._photo!,
@@ -199,10 +192,12 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                               maxLines: 1,
                               softWrap: false,
                               style: AppTypography.title.copyWith(
-                                  fontSize: 30, letterSpacing: -0.6, height: 1.0)),
+                                  fontSize: 30, letterSpacing: -0.6, height: 1.4)),
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      // Arabic ink runs past a 1.0 line box: that is what put the
+                      // tail of the name on top of this line.
+                      const SizedBox(height: 10),
                       Row(
                         children: [
                           Flexible(
@@ -463,9 +458,14 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
 
   bool get _canSubscribe => widget.onSubscribe != null && _selectedPlan != null;
 
+  /// No photo, or not yet: a quiet mark on the page's own surface, not a giant
+  /// letter pretending to be a photograph.
   Widget _heroFallback() => ColoredBox(
         color: AppColors.surfaceRaised,
-        child: Center(child: UserAvatar(name: widget._name, size: 168)),
+        child: Center(
+          child: Icon(Icons.person_rounded,
+              size: 56, color: AppColors.textSecondary.withOpacity(0.55)),
+        ),
       );
 
   /// 4.0 -> "4", 2.5 -> "2.5": a whole week reads as a whole number.
@@ -554,16 +554,31 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                 )),
               ),
             Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  ScriptText(title, style: AppTypography.label.copyWith(fontSize: 13.5)),
-                  const SizedBox(height: 2),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(price, style: AppTypography.title.copyWith(fontSize: 22)),
-                  ),
-                ],
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ScriptText(title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.label.copyWith(fontSize: 13.5)),
+                    const SizedBox(height: 2),
+                    // A price that never leaves its card: a fixed box and a
+                    // scale-down, so EGP 2,000 fits where EGP 450 fits.
+                    SizedBox(
+                      width: 92,
+                      height: 26,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(price,
+                            maxLines: 1,
+                            style: AppTypography.title.copyWith(fontSize: 22)),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
