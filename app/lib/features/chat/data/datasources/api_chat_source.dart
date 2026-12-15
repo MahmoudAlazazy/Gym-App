@@ -57,7 +57,12 @@ class ApiChatSource implements ChatSource {
 
   @override
   Future<void> send(String body, {String? clientToken}) async {
-    await _api.post('/api/v1/client/chat', body: {'body': body});
+    // The token is what makes a retry the same message instead of a second one:
+    // the API answers with the row it already wrote when the token repeats.
+    await _api.post('/api/v1/client/chat', body: {
+      'body': body,
+      if (clientToken != null) 'client_token': clientToken,
+    });
   }
 
   @override
@@ -78,6 +83,7 @@ class ApiChatSource implements ChatSource {
       'body': attachment.name,
       'attachment_url': url,
       'attachment_type': kind,
+      if (clientToken != null) 'client_token': clientToken,
     });
   }
 

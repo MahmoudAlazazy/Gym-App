@@ -87,6 +87,23 @@ void main() {
     expect(jsonDecode(posts.single)['body'], 'On my way');
   });
 
+  test('a retried send carries the same token, so the API can refuse the copy', () async {
+    final posts = <String>[];
+    final source = ApiChatSource(ApiClient(
+      tokenStore: InMemoryTokenStore(),
+      httpClient: _server(posts),
+      baseUrl: 'https://api.example.test',
+    ));
+
+    await source.send('On my way', clientToken: 'token-abc-123');
+    await source.send('On my way', clientToken: 'token-abc-123');
+
+    final sent = posts.map((body) => jsonDecode(body) as Map<String, dynamic>).toList();
+    expect(sent, hasLength(2));
+    expect(sent[0]['client_token'], 'token-abc-123');
+    expect(sent[1]['client_token'], 'token-abc-123');
+  });
+
   test('typing says it is not served rather than pretending to be', () async {
     final source = ApiChatSource(ApiClient(
       tokenStore: InMemoryTokenStore(),
