@@ -2010,4 +2010,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get allCoaches => 'كل المدربين';
+
+  @override
+  String get coachesSearchHint => 'ابحث عن مدرب';
+
+  @override
+  String get coachesEmpty => 'لا يوجد مدرب يطابق ذلك.';
 }

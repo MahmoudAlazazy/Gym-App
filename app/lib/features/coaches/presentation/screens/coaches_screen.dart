@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/navigation/app_routes.dart';
@@ -98,7 +100,14 @@ class CoachesScreen extends StatefulWidget {
 }
 
 class _CoachesScreenState extends State<CoachesScreen> {
+  /// Which specialty chip is on. All is index 0.
   int _filter = 0;
+
+  /// The search box is behind the magnifier: closed until he taps it, so the
+  /// list keeps the reference's clean header.
+  bool _searching = false;
+  final TextEditingController _search = TextEditingController();
+  Timer? _debounce;
 
   @override
   void initState() {
@@ -108,15 +117,80 @@ class _CoachesScreenState extends State<CoachesScreen> {
     widget.controller?.load();
   }
 
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _search.dispose();
+    super.dispose();
+  }
+
+  /// Search is a real query over the directory: name, headline and specialty.
+  /// It waits for a pause in typing so a name is one request, not eight.
+  void _onSearchChanged(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 350), () {
+      final controller = widget.controller;
+      if (controller == null) {
+        setState(() {});
+      } else {
+        controller.search(value).then((_) {
+          if (mounted) setState(() {});
+        });
+      }
+    });
+    setState(() {});
+  }
+
+  /// The chips come from the specialties the directory actually has, so no chip
+  /// stands for a category with no coach behind it. They are kept from the
+  /// unfiltered load so a search does not shrink the chip row.
+  List<String> _knownSpecialties = const [];
+
+  List<String> _specialties(List<CoachCardData> loaded) {
+    if (_search.text.trim().isEmpty) _knownSpecialties = _scanSpecialties(loaded);
+    return _knownSpecialties;
+  }
+
+  List<String> _scanSpecialties(List<CoachCardData> loaded) {
+    final seen = <String>[];
+    for (final card in loaded) {
+      final value = card.role.trim();
+      if (value.isEmpty) continue;
+      final key = value.toLowerCase();
+      if (seen.any((s) => s.toLowerCase() == key)) continue;
+      seen.add(value);
+    }
+    return seen;
+  }
+
+  bool _matchesQuery(CoachCardData card, String query) {
+    if (query.trim().isEmpty) return true;
+    final needle = query.trim().toLowerCase();
+    return card.name.toLowerCase().contains(needle) || card.role.toLowerCase().contains(needle);
+  }
+
   /// What the list shows: the loaded directory when there is one, otherwise the
   /// list handed in. A coach with no name yet shows a placeholder rather than an
   /// invented one, and a coach with no artwork shows the empty frame.
-  List<CoachCardData> _cards(AppLocalizations l) {
+  List<CoachCardData> _allCards(AppLocalizations l) {
     final controller = widget.controller;
     if (controller == null || controller.coaches.isEmpty) {
       return widget.coaches ?? CoachesScreen.demoCoaches(l);
     }
     return controller.coaches.map((c) => _card(c, l)).toList();
+  }
+
+  List<CoachCardData> _cards(AppLocalizations l) {
+    final all = _allCards(l);
+    final specialties = _specialties(all);
+    final chosen = _filter > 0 && _filter <= specialties.length ? specialties[_filter - 1] : null;
+    // With no controller the demo list is filtered here; with one, the server
+    // already applied the query and the chip narrows what came back.
+    final query = widget.controller == null ? _search.text : '';
+    return all
+        .where((card) => chosen == null || card.role.toLowerCase() == chosen.toLowerCase())
+        .where((card) => _matchesQuery(card, query))
+        .toList();
   }
 
   CoachCardData _card(Coach coach, AppLocalizations l) => CoachCardData(
@@ -129,19 +203,16 @@ class _CoachesScreenState extends State<CoachesScreen> {
         // The directory is the only readable place for a browsing client: a
         // coach's profile row is not visible until he is subscribed to him.
         photoUrl: coach.coverUrl,
+        subscribed: coach.isSubscribed,
         coach: coach,
       );
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final filters = [
-      l.filterAll,
-      l.filterStrength,
-      l.filterFatLoss,
-      l.filterCalisthenics,
-    ];
     final cards = _cards(l);
+    final filters = [l.filterAll, ..._specialties(_allCards(l))];
+    if (_filter > filters.length - 1) _filter = 0;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -156,10 +227,40 @@ class _CoachesScreenState extends State<CoachesScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(l.coachesTitle, style: AppTypography.screenTitle),
-                  const Icon(Icons.search, size: 23, color: Colors.white),
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => setState(() => _searching = !_searching),
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Icon(_searching ? Icons.close : Icons.search, size: 23, color: Colors.white),
+                    ),
+                  ),
                 ],
               ),
             ),
+            if (_searching) ...[
+              const SizedBox(height: 14),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: TextField(
+                  controller: _search,
+                  autofocus: true,
+                  onChanged: _onSearchChanged,
+                  style: AppTypography.bodyText.copyWith(fontSize: 13.5),
+                  decoration: InputDecoration(
+                    hintText: l.coachesSearchHint,
+                    hintStyle: AppTypography.subtitle.copyWith(fontSize: 13),
+                    filled: true,
+                    fillColor: AppColors.field,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 24),
             SizedBox(
               height: 32,
@@ -177,7 +278,16 @@ class _CoachesScreenState extends State<CoachesScreen> {
             ),
             const SizedBox(height: 18),
             Expanded(
-              child: ListView.separated(
+              child: cards.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(28),
+                        child: Text(l.coachesEmpty,
+                            textAlign: TextAlign.center,
+                            style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
+                      ),
+                    )
+                  : ListView.separated(
                 padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
                 itemCount: cards.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 18),

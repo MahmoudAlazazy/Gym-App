@@ -165,7 +165,7 @@ route({
     page: z.coerce.number().int().min(1).default(1),
     limit: z.coerce.number().int().min(1).max(50).default(20),
   }),
-  handler: async ({ query }: Ctx) => {
+  handler: async ({ query, user }: Ctx) => {
     const { page, limit, offset } = pagination(query);
     const where = [`c.is_listed`, `c.approval_status = 'approved'`, `u.status = 'active'`];
     const params: unknown[] = [];
@@ -189,9 +189,19 @@ route({
     // The head count is counted from the subscriptions that are active now, not
     // read off the coaches row: the stored number is only refreshed when an
     // admin approves or rejects, so a client who cancels would leave it high.
+    // Who he is subscribed to, read from the subscription that is active now,
+    // so the badge is there the day it starts and gone the day it ends. The
+    // client id rides as the last parameter so the count query above keeps the
+    // filter parameters to itself.
+    const itemParams = [...params, user!.id];
+    const me = `$${itemParams.length}`;
+    const subscribed = `exists (select 1 from api.subscriptions s3
+                                  where s3.client_id = ${me} and s3.coach_id = c.user_id
+                                    and s3.status = 'active')`;
     const items = await q<any>(
       `select c.user_id as id, u.full_name, c.headline, c.specialty, c.city, c.years_experience,
               c.rating, c.reviews_count, ac.n as clients_count, c.cover_url, u.avatar_url,
+              ${subscribed} as is_subscribed,
               (select round(nullif(count(*), 0)::numeric / 4, 1)::float8 from api.sessions s
                 where s.coach_id = c.user_id and s.status = 'completed'
                   and s.starts_at >= now() - interval '28 days') as sessions_per_week,
@@ -202,8 +212,8 @@ route({
             where s.coach_id = c.user_id and s.status = 'active'
          ) ac on true
          ${clause}
-        order by c.rating desc, ac.n desc limit ${limit} offset ${offset}`,
-      params,
+        order by ${subscribed} desc, c.rating desc, ac.n desc limit ${limit} offset ${offset}`,
+      itemParams,
     );
     return list(items, Number(total?.count ?? 0), page, limit);
   },

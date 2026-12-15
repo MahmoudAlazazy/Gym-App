@@ -147,6 +147,47 @@ abstract final class AppRoutes {
         },
       );
 
+  /// The client's five-tab shell. The first tab is passed in because it is the
+  /// coaches list before he has a coach and Home after, and both of them are a
+  /// tab inside the bar, never a page on top of it.
+  static Widget _clientShell(
+    BuildContext context, {
+    required Widget first,
+    required String firstLabel,
+    required IconData firstIcon,
+    required NotificationsController bell,
+    VoidCallback? firstOnTap,
+  }) {
+    final l = AppLocalizations.of(context);
+    return RootShell(
+      tabs: clientTabs(
+        l: l,
+        firstTabLabel: firstLabel,
+        firstTabIcon: firstIcon,
+        firstTabOnTap: firstOnTap,
+        home: NotificationAnnouncer(
+          controller: bell,
+          presenter: ServiceLocator.notificationPresenter,
+          child: first,
+        ),
+        plan: YourPlanScreen(controller: WeekPlanController(ServiceLocator.loadWeekPlan)),
+        progress: ProgressScreen(controller: ProgressController(ServiceLocator.loadProgress)),
+        chat: ChatScreen(
+          controller: ChatController(
+            load: ServiceLocator.loadConversation,
+            send: ServiceLocator.sendChatMessage,
+            watch: ServiceLocator.watchConversation,
+            sendAttachment: ServiceLocator.sendChatAttachment,
+            watchTyping: ServiceLocator.watchPeerTyping,
+            setTyping: ServiceLocator.setChatTyping,
+          ),
+          onCheckInMeal: () => Navigator.of(context).pushNamed(mealCheckIn),
+        ),
+        profile: _profileScreen(context),
+      ),
+    );
+  }
+
   static NotificationsController _notificationsController() =>
       NotificationsController(repository: ServiceLocator.notificationsRepository);
 
@@ -171,8 +212,16 @@ abstract final class AppRoutes {
                 save: ServiceLocator.saveFormCheckClip,
               ),
             ),
-        coaches: (_) => CoachesScreen(
-              controller: CoachesController(ServiceLocator.loadCoaches),
+        // The coaches list is the first screen after signing in, so it lives in
+        // the shell with the bar under it like any other first tab.
+        coaches: (context) => _clientShell(
+              context,
+              bell: _notificationsController()..load(),
+              firstLabel: AppLocalizations.of(context).allCoaches,
+              firstIcon: Icons.people_outline_rounded,
+              first: CoachesScreen(
+                controller: CoachesController(ServiceLocator.loadCoaches),
+              ),
             ),
         // The card passes the coach it was built from, so his page shows him
         // and not the reference coach.
@@ -307,61 +356,34 @@ abstract final class AppRoutes {
           final l = AppLocalizations.of(context);
           final bell = _notificationsController()..load();
           final homeController = HomeController(ServiceLocator.loadHomeOverview);
-          // Until he has a coach the first tab is the way to the coaches list,
-          // and it says so; once he subscribes it becomes Home again.
+          // Until he has a coach the first tab is the coaches list itself, and
+          // it says so; once he subscribes the same tab is Home again.
           return AnimatedBuilder(
             animation: homeController,
-            builder: (context, _) => RootShell(tabs: clientTabs(
-            l: l,
-            firstTabLabel: homeController.overview?.coach == null ? l.allCoaches : null,
-            firstTabIcon: homeController.overview?.coach == null ? Icons.people_outline_rounded : null,
-            firstTabOnTap: homeController.overview?.coach == null
-                ? () async {
-                    await Navigator.of(context).pushNamed(coaches);
-                    await homeController.load();
-                  }
-                : null,
-            home: NotificationAnnouncer(
-              controller: bell,
-              presenter: ServiceLocator.notificationPresenter,
-              child: HomeScreen(
-                controller: homeController,
-                notifications: bell,
-                showTabBar: false,
-                onNotifications: () =>
-                    Navigator.of(context).pushNamed(notifications),
-                // The two buttons on home name a destination, so they open it.
-                onMessageCoach: () => Navigator.of(context).pushNamed(chat),
-                // Start opens that session's detail page.
-                onOpenToday: (assignmentId) =>
-                    Navigator.of(context).pushNamed(workoutDetail, arguments: assignmentId),
-                // All Coaches opens the list he subscribes from, and the home
-                // is re-read on the way back so a new coach is on it.
-                onOpenCoaches: () async {
-                  await Navigator.of(context).pushNamed(coaches);
-                  await homeController.load();
-                },
-              ),
-            ),
-            plan: YourPlanScreen(
-              controller: WeekPlanController(ServiceLocator.loadWeekPlan),
-            ),
-            progress: ProgressScreen(
-              controller: ProgressController(ServiceLocator.loadProgress),
-            ),
-            chat: ChatScreen(
-              controller: ChatController(
-                load: ServiceLocator.loadConversation,
-                send: ServiceLocator.sendChatMessage,
-                watch: ServiceLocator.watchConversation,
-                sendAttachment: ServiceLocator.sendChatAttachment,
-                watchTyping: ServiceLocator.watchPeerTyping,
-                setTyping: ServiceLocator.setChatTyping,
-              ),
-              onCheckInMeal: () => Navigator.of(context).pushNamed(mealCheckIn),
-            ),
-            profile: _profileScreen(context),
-          )),
+            builder: (context, _) {
+              final noCoach = homeController.overview?.coach == null;
+              return _clientShell(
+                context,
+                bell: bell,
+                firstLabel: noCoach ? l.allCoaches : l.navHome,
+                firstIcon: noCoach ? Icons.people_outline_rounded : Icons.home_rounded,
+                first: noCoach
+                    ? CoachesScreen(controller: CoachesController(ServiceLocator.loadCoaches))
+                    : HomeScreen(
+                        controller: homeController,
+                        notifications: bell,
+                        showTabBar: false,
+                        onNotifications: () => Navigator.of(context).pushNamed(notifications),
+                        onMessageCoach: () => Navigator.of(context).pushNamed(chat),
+                        onOpenToday: (assignmentId) =>
+                            Navigator.of(context).pushNamed(workoutDetail, arguments: assignmentId),
+                        onOpenCoaches: () async {
+                          await Navigator.of(context).pushNamed(coaches);
+                          await homeController.load();
+                        },
+                      ),
+              );
+            },
           );
         },
         notifications: (_) => NotificationsScreen(controller: _notificationsController()..load()),
