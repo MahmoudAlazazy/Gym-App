@@ -533,7 +533,19 @@ const uuid = zod_1.z.string().uuid();
         // What the client has already ticked, so the plan opens with the ticks he
         // left rather than a blank list.
         const exerciseStatus = await (0, db_1.q)(`select workout_exercise_id, status from api.workout_exercise_status where assignment_id = $1`, [assignment.id]);
-        return { assignment, exercises, logs, exercise_status: exerciseStatus };
+        // What he lifted for the same set of the same exercise last time. The set
+        // rows on the card show it beside the range, so he is not guessing the
+        // weight. Matched on the catalogue row when the coach picked one, and on the
+        // name when he typed the exercise himself, and only from earlier sessions.
+        const previous = await (0, db_1.q)(`select distinct on (we.id, l.set_number)
+              we.id as workout_exercise_id, l.set_number, l.weight_kg, l.reps, l.completed_at
+         from api.workout_exercises we
+         join api.workout_exercises pe
+           on coalesce(pe.catalogue_id, lower(pe.name)) = coalesce(we.catalogue_id, lower(we.name))
+         join api.workout_logs l on l.exercise_id = pe.id and l.client_id = $2
+        where we.workout_id = $1 and l.assignment_id <> $3
+        order by we.id, l.set_number, l.completed_at desc`, [assignment.workout_id, user.id, assignment.id]);
+        return { assignment, exercises, logs, exercise_status: exerciseStatus, previous };
     },
 });
 (0, http_1.route)({
