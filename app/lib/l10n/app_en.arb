@@ -1031,5 +1031,6 @@
   "membershipViewDetails": "View details",
   "membershipSelect": "Select",
   "membershipContinue": "Continue with membership",
-  "chatRefusedTitle": "The chat is not open yet"
+  "chatRefusedTitle": "The chat is not open yet",
+  "workoutGone": "This workout is not available any more"
 }

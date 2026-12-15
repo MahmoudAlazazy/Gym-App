@@ -129,11 +129,25 @@ class _HomeScreenState extends State<HomeScreen> {
                     retryLabel: AppLocalizations.of(context).retry,
                     onRetry: controller.busy ? null : controller.load,
                   )
-                : const SizedBox(
-                    width: 26,
-                    height: 26,
-                    child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.red),
-                  ),
+                : controller.busy
+                    ? const SizedBox(
+                        width: 26,
+                        height: 26,
+                        child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.red),
+                      )
+                    // Finished, and still nothing: an account with no programme
+                    // yet reads that, instead of a spinner that never stops.
+                    : EmptyState(
+                        icon: Icons.event_note_outlined,
+                        title: AppLocalizations.of(context).noProgramYet,
+                        body: AppLocalizations.of(context).nothingScheduled,
+                        action: TextButton(
+                          onPressed: controller.load,
+                          child: Text(AppLocalizations.of(context).retry,
+                              style: AppTypography.label
+                                  .copyWith(fontSize: 13, color: AppColors.red)),
+                        ),
+                      ),
           ),
         ),
       );

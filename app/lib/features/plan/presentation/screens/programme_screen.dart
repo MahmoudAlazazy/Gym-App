@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/state/controller.dart';
+import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
@@ -84,9 +85,31 @@ class _ProgrammeScreenState extends State<ProgrammeScreen> {
           ),
         );
       }
-      return const Scaffold(
+      // A read that finished with nothing is not a read that is still running.
+      // A client whose coach has sent nothing yet gets a sentence and a way to
+      // try again, never a spinner that never stops.
+      if (controller.busy) {
+        return const Scaffold(
+          backgroundColor: AppColors.background,
+          body: Center(child: CircularProgressIndicator(color: AppColors.red)),
+        );
+      }
+      return Scaffold(
         backgroundColor: AppColors.background,
-        body: Center(child: CircularProgressIndicator(color: AppColors.red)),
+        body: SafeArea(
+          child: Center(
+            child: EmptyState(
+              icon: Icons.event_note_outlined,
+              title: AppLocalizations.of(context).noProgramYet,
+              body: AppLocalizations.of(context).nothingScheduled,
+              action: TextButton(
+                onPressed: controller.load,
+                child: Text(AppLocalizations.of(context).retry,
+                    style: AppTypography.label.copyWith(fontSize: 13, color: AppColors.red)),
+              ),
+            ),
+          ),
+        ),
       );
     }
     return Scaffold(

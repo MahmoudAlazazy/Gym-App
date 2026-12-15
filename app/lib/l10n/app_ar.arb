@@ -990,5 +990,6 @@
   "membershipViewDetails": "شوف التفاصيل",
   "membershipSelect": "اختار",
   "membershipContinue": "كمّل بالعضوية",
-  "chatRefusedTitle": "الشات مش متاح لسه"
+  "chatRefusedTitle": "الشات مش متاح لسه",
+  "workoutGone": "التمرين ده مش متاح دلوقتي"
 }
