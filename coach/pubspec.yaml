@@ -21,6 +21,9 @@ dependencies:
   http: ^1.2.0
   http_parser: ^4.0.2
   file_picker: 11.0.3
+  # A form-check clip has to be watched before it can be answered. Same pinned
+  # version the client app records against, so the two read the same files.
+  video_player: 2.9.2
 
 dev_dependencies:
   flutter_test:

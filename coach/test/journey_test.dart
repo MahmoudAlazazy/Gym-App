@@ -233,7 +233,11 @@ void main() {
     await tester.pumpWidget(_app(DemoBackend(instant: true, at: _now)));
     await _signIn(tester);
 
-    // Programs and sessions live behind the library card on the dashboard.
+    // Programs and sessions live behind the library card on the dashboard,
+    // which now sits below the form-check card and can be off the first screen.
+    await tester.scrollUntilVisible(find.text('البرامج والجلسات'), 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('البرامج والجلسات'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('الجلسات'));

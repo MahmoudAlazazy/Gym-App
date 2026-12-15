@@ -9,10 +9,14 @@ import '../../features/clients/data/api_clients_repository.dart';
 import '../../features/clients/data/clients_repository.dart';
 import '../../features/coach_onboarding/data/api_coach_application_repository.dart';
 import '../../features/coach_onboarding/data/coach_application_repository.dart';
+import '../../features/form_checks/data/api_form_checks_repository.dart';
+import '../../features/form_checks/data/form_checks_repository.dart';
 import '../../features/home/data/api_home_source.dart';
 import '../../features/meals/data/api_meals_repository.dart';
 import '../../features/meals/data/barcode_lookup.dart';
 import '../../features/meals/data/meals_repository.dart';
+import '../../features/memberships/data/api_memberships_repository.dart';
+import '../../features/memberships/data/memberships_repository.dart';
 import '../../features/programs/data/api_programs_repository.dart';
 import '../../features/programs/data/programs_repository.dart';
 import '../../features/sessions/data/api_assignments_repository.dart';
@@ -44,6 +48,8 @@ class AppScope extends InheritedWidget {
     required this.meals,
     required this.barcode,
     required this.chat,
+    this.formChecks,
+    this.memberships,
     required this.demo,
     this.home,
     this.clock,
@@ -70,6 +76,14 @@ class AppScope extends InheritedWidget {
   final MealsRepository meals;
   final BarcodeLookup barcode;
   final ChatRepository chat;
+
+  /// The clips clients sent him. Null when the app is on the demo backend: the
+  /// screen says so rather than offering an empty list that looks like none.
+  final FormChecksRepository? formChecks;
+
+  /// His tiers, his clients' memberships and what he earned. Null on the demo
+  /// backend, where there is no money to read.
+  final MembershipsRepository? memberships;
 
   /// True when nothing is connected: reads come from sample rows and no write
   /// reaches a database.
@@ -98,6 +112,24 @@ class AppScope extends InheritedWidget {
   static ApiHomeSource? _homeSource() {
     if (!ApiConfig.isConfigured) return null;
     return ApiHomeSource(ApiClient(
+      tokenStore: tokens,
+      baseUrl: ApiConfig.normalizedBaseUrl,
+    ));
+  }
+
+  /// Form checks have no Supabase twin: the client app sends clips through the
+  /// API, so the coach reads the same rows there.
+  static FormChecksRepository? _formChecksRepository() {
+    if (!ApiConfig.isConfigured) return null;
+    return ApiFormChecksRepository(ApiClient(
+      tokenStore: tokens,
+      baseUrl: ApiConfig.normalizedBaseUrl,
+    ));
+  }
+
+  static MembershipsRepository? _membershipsRepository() {
+    if (!ApiConfig.isConfigured) return null;
+    return ApiMembershipsRepository(ApiClient(
       tokenStore: tokens,
       baseUrl: ApiConfig.normalizedBaseUrl,
     ));
@@ -186,6 +218,8 @@ class AppScope extends InheritedWidget {
       meals: _mealsRepository(client),
       barcode: OpenFoodFactsLookup(),
       chat: _chatRepository(client),
+      formChecks: _formChecksRepository(),
+      memberships: _membershipsRepository(),
       demo: false,
       child: child,
     );

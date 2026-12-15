@@ -8,11 +8,14 @@ import '../../../../core/ui/widgets/app_chip.dart';
 import '../../../../core/ui/widgets/coach_field.dart';
 import '../../../../core/ui/widgets/demo_badge.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
+import '../../../../core/ui/widgets/row_chevron.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/widgets/section_card.dart';
 import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/presentation/session_controller.dart';
+import '../../../memberships/presentation/screens/memberships_screen.dart';
+import '../../../memberships/presentation/screens/plans_screen.dart';
 import '../profile_controller.dart';
 
 /// The coach's own account: how he appears to his clients, and the two things
@@ -207,6 +210,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ],
                       ),
                     ),
+                    const SizedBox(height: 14),
+                    SectionCard(
+                      title: l.membershipsTitle,
+                      child: Column(
+                        children: [
+                          _entry(
+                            context,
+                            icon: Icons.sell_outlined,
+                            label: l.plansTitle,
+                            body: l.plansEntryBody,
+                            open: () => const PlansScreen(),
+                          ),
+                          const SizedBox(height: 10),
+                          _entry(
+                            context,
+                            icon: Icons.credit_card_outlined,
+                            label: l.membershipsHeld,
+                            body: l.membershipsEntryBody,
+                            open: () => const MembershipsScreen(),
+                          ),
+                        ],
+                      ),
+                    ),
                     const SizedBox(height: 20),
                     SizedBox(
                       width: double.infinity,
@@ -233,6 +259,49 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// A row that opens one of the coach's own pages. Same shape as the rows in
+  /// the client app, so the two apps read the same way.
+  Widget _entry(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required String body,
+    required Widget Function() open,
+  }) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => open())),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: const Color(0x1AE6171F),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, size: 17, color: AppColors.red),
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ScriptText(label, style: AppTypography.label.copyWith(fontSize: 13.5)),
+                const SizedBox(height: 2),
+                ScriptText(body,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.caption.copyWith(fontSize: 10.5)),
+              ],
+            ),
+          ),
+          const RowChevron(),
+        ],
       ),
     );
   }
