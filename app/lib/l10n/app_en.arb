@@ -1032,5 +1032,13 @@
   "membershipSelect": "Select",
   "membershipContinue": "Continue with membership",
   "chatRefusedTitle": "The chat is not open yet",
-  "workoutGone": "This workout is not available any more"
+  "workoutGone": "This workout is not available any more",
+  "profileUpdate": "Update",
+  "profileSaving": "Saving...",
+  "profileSaved": "Saved.",
+  "profileSaveFailed": "Could not save. Try again.",
+  "profileSaveNetwork": "No connection. Nothing was saved.",
+  "profileSaveInvalid": "Check the name and the phone, then try again.",
+  "profileNameRequired": "The name cannot be empty.",
+  "profilePhoneInvalid": "Enter a phone number, or leave it empty."
 }

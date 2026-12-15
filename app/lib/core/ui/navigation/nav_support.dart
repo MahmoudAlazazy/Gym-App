@@ -130,6 +130,7 @@ Widget profileScreen(BuildContext context) => ProfileScreen(
           loadCurrentUser: ServiceLocator.loadCurrentUser,
           loadOffers: ServiceLocator.loadMembershipOffers,
           avatarRepository: ServiceLocator.avatarRepository,
+          updateProfile: ServiceLocator.updateProfile,
         ),
         onOpenFormCheck: () => Navigator.of(context).pushNamed(formCheck),
         onSignOut: () async {

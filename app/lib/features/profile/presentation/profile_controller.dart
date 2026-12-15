@@ -1,3 +1,4 @@
+import '../../../core/error/app_exception.dart';
 import '../../../core/services/avatar_picker.dart';
 import '../../../core/state/controller.dart';
 import '../../auth/domain/entities/app_user.dart';
@@ -16,18 +17,24 @@ class ProfileController extends Controller {
     this.loadCurrentUser,
     this.loadOffers,
     this.avatarRepository,
+    this.updateProfile,
     this.picker = const AvatarPicker(),
   });
 
   final LoadCurrentUser? loadCurrentUser;
   final LoadMembershipOffers? loadOffers;
   final AvatarRepository? avatarRepository;
+
+  /// Saves the name and the phone. Null when there is no backend to save to,
+  /// which is also what hides the Update button.
+  final UpdateProfile? updateProfile;
   final AvatarPicker picker;
 
   AppUser? _user;
   MembershipOffers? _offers;
   String? _avatarUrl;
   bool _photoFailed = false;
+  bool _saved = false;
 
   AppUser? get user => _user;
 
@@ -47,6 +54,68 @@ class ProfileController extends Controller {
 
   /// True only when a photo was attempted and failed, so a cancel stays quiet.
   bool get photoFailed => _photoFailed;
+
+  /// True when the account can be saved from here. Without it the screen shows
+  /// the values as text rather than offering an edit that would go nowhere.
+  bool get canSave => updateProfile != null;
+
+  /// True after a save that the server accepted, until the next edit.
+  bool get saved => _saved;
+
+  /// The one sentence a failed save earns: no connection, a session that ended,
+  /// a value the server refused, or something unexpected.
+  String? get saveProblem {
+    final failure = this.failure;
+    if (failure == null) return null;
+    if (failure is AppException) {
+      if (failure.isNetwork || failure.code == 'timeout') return 'network';
+      if (failure.isSessionExpired) return 'session';
+      if (failure.code == 'validation_failed' || failure.code == 'bad_request') return 'invalid';
+      if (failure.code == 'too_many_requests') return 'busy';
+    }
+    return 'failed';
+  }
+
+  /// A name has to be something: an account with a blank name shows as "Your
+  /// profile" everywhere and the club cannot tell who he is.
+  static bool nameIsUsable(String value) {
+    final name = value.trim();
+    return name.isNotEmpty && name.length <= 120;
+  }
+
+  /// The same rule the API applies. Empty is allowed and means "no number".
+  static final RegExp _phonePattern = RegExp(r'^\+?[0-9][0-9\s()-]{6,19}$');
+
+  static bool phoneIsUsable(String value) {
+    final phone = value.trim();
+    return phone.isEmpty || _phonePattern.hasMatch(phone);
+  }
+
+  /// Saves what he changed. The server's answer replaces the account on screen,
+  /// so a value it trimmed or refused is what he sees afterwards.
+  Future<bool> save({required String fullName, required String phone}) async {
+    final useCase = updateProfile;
+    if (useCase == null) return false;
+    _saved = false;
+    var ok = false;
+    await run(() async {
+      final user = await useCase(fullName: fullName.trim(), phone: phone.trim());
+      _user = user;
+      _avatarUrl = user.avatarUrl;
+      ok = true;
+    });
+    _saved = ok;
+    notifyListeners();
+    return ok;
+  }
+
+  /// A new edit clears the saved line, so it never sits under a value that has
+  /// changed since.
+  void clearSaved() {
+    if (!_saved) return;
+    _saved = false;
+    notifyListeners();
+  }
 
   Future<void> load() async {
     final useCase = loadCurrentUser;

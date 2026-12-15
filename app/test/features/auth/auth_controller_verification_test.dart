@@ -10,6 +10,10 @@ const _client = AppUser(id: 'u1', role: UserRole.client, fullName: 'Mahmoud');
 /// A repository that behaves the way the server does: signup leaves the account
 /// pending, the right code finishes it, a wrong one is refused.
 class _FakeAuthRepository implements AuthRepository {
+
+  @override
+  Future<AppUser> updateProfile({String? fullName, String? phone}) =>
+      throw UnimplementedError('no profile save in this test');
   static const String expectedCode = '123456';
   final List<String> resentTo = <String>[];
   final List<String> resetRequestedFor = <String>[];

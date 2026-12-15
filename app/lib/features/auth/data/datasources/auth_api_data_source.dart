@@ -190,6 +190,24 @@ class AuthApiDataSource implements AuthDataSource {
     );
   }
 
+  /// PATCH `/auth/me`. The server answers with the account as it now stands,
+  /// which is what the profile screen paints instead of what was typed.
+  @override
+  Future<AppUser> updateProfile({String? fullName, String? phone}) async {
+    final data = await _api.patch(_mePath, body: {
+      if (fullName != null) 'full_name': fullName,
+      if (phone != null) 'phone': phone,
+    });
+    final user = _userOf(data);
+    if (user == null) {
+      throw const AppException(
+        'Saved, but the reply carried no account.',
+        code: 'no-user',
+      );
+    }
+    return user;
+  }
+
   Map<String, dynamic> _asMap(Object? data) {
     if (data is Map<String, dynamic>) return data;
     if (data is Map) return data.map((key, value) => MapEntry('$key', value));

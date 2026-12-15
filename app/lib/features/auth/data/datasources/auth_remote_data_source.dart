@@ -111,6 +111,28 @@ class AuthRemoteDataSource implements AuthDataSource {
   }
 
   @override
+  Future<AppUser> updateProfile({String? fullName, String? phone}) async {
+    final current = _client.auth.currentUser;
+    if (current == null) {
+      throw const AppException('No session to save into.', code: 'auth');
+    }
+    final patch = <String, dynamic>{
+      if (fullName != null) 'full_name': fullName,
+      // An empty field is "no number on file", which is null, not ''.
+      if (phone != null) 'phone': phone.isEmpty ? null : phone,
+    };
+    final List<Map<String, dynamic>> rows =
+        await _client.from('profiles').update(patch).eq('id', current.id).select(_columns);
+    if (rows.isEmpty) {
+      throw const AppException(
+        'Saved, but the profile row did not come back.',
+        code: 'no-profile',
+      );
+    }
+    return _map(rows.first);
+  }
+
+  @override
   Future<void> signOut() => _client.auth.signOut();
 
   Future<AppUser?> _profileOf(String id) async {

@@ -14,6 +14,10 @@ import 'package:gym_app/features/onboarding/domain/usecases/goal_usecases.dart';
 /// a separate app now, so it has no destination here.
 
 class _Auth implements AuthRepository {
+
+  @override
+  Future<AppUser> updateProfile({String? fullName, String? phone}) =>
+      throw UnimplementedError('no profile save in this test');
   _Auth(this.user);
   final AppUser? user;
 

@@ -2250,4 +2250,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get workoutGone => 'التمرين ده مش متاح دلوقتي';
+
+  @override
+  String get profileUpdate => 'تحديث';
+
+  @override
+  String get profileSaving => 'جاري الحفظ...';
+
+  @override
+  String get profileSaved => 'اتحفظ.';
+
+  @override
+  String get profileSaveFailed => 'مقدرناش نحفظ. جرّب تاني.';
+
+  @override
+  String get profileSaveNetwork => 'مش قادرين نوصل للسيرفر. مفيش حاجة اتحفظت.';
+
+  @override
+  String get profileSaveInvalid => 'اتأكد من الاسم والرقم وجرّب تاني.';
+
+  @override
+  String get profileNameRequired => 'الاسم ما ينفعش يبقى فاضي.';
+
+  @override
+  String get profilePhoneInvalid => 'اكتب رقم موبايل صح، أو سيب الخانة فاضية.';
 }

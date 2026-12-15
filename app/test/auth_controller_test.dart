@@ -9,6 +9,10 @@ import 'package:gym_app/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:gym_app/features/auth/presentation/auth_controller.dart';
 
 class _FakeAuth implements AuthRepository {
+
+  @override
+  Future<AppUser> updateProfile({String? fullName, String? phone}) =>
+      throw UnimplementedError('no profile save in this test');
   _FakeAuth({this.signedIn, this.needsConfirmation = false, this.error});
 
   AppUser? signedIn;

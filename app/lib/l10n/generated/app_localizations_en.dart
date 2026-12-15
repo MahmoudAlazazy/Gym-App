@@ -2223,4 +2223,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workoutGone => 'This workout is not available any more';
+
+  @override
+  String get profileUpdate => 'Update';
+
+  @override
+  String get profileSaving => 'Saving...';
+
+  @override
+  String get profileSaved => 'Saved.';
+
+  @override
+  String get profileSaveFailed => 'Could not save. Try again.';
+
+  @override
+  String get profileSaveNetwork => 'No connection. Nothing was saved.';
+
+  @override
+  String get profileSaveInvalid => 'Check the name and the phone, then try again.';
+
+  @override
+  String get profileNameRequired => 'The name cannot be empty.';
+
+  @override
+  String get profilePhoneInvalid => 'Enter a phone number, or leave it empty.';
 }

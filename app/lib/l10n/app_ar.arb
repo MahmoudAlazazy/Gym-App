@@ -991,5 +991,13 @@
   "membershipSelect": "اختار",
   "membershipContinue": "كمّل بالعضوية",
   "chatRefusedTitle": "الشات مش متاح لسه",
-  "workoutGone": "التمرين ده مش متاح دلوقتي"
+  "workoutGone": "التمرين ده مش متاح دلوقتي",
+  "profileUpdate": "تحديث",
+  "profileSaving": "جاري الحفظ...",
+  "profileSaved": "اتحفظ.",
+  "profileSaveFailed": "مقدرناش نحفظ. جرّب تاني.",
+  "profileSaveNetwork": "مش قادرين نوصل للسيرفر. مفيش حاجة اتحفظت.",
+  "profileSaveInvalid": "اتأكد من الاسم والرقم وجرّب تاني.",
+  "profileNameRequired": "الاسم ما ينفعش يبقى فاضي.",
+  "profilePhoneInvalid": "اكتب رقم موبايل صح، أو سيب الخانة فاضية."
 }
