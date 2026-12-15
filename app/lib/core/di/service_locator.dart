@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/network/api_cache.dart';
 import '../../core/network/api_client.dart';
 import '../../features/plan/data/datasources/api_programme_source.dart';
+import '../../features/workouts/data/datasources/api_own_workout_source.dart';
 import '../../features/workouts/data/datasources/api_session_source.dart';
 import '../../core/network/api_config.dart';
 import '../../core/network/secure_token_store.dart';
@@ -339,6 +340,12 @@ abstract final class ServiceLocator {
   static ApiProgrammeSource? get programmeSource {
     final client = _apiClient;
     return client == null ? null : ApiProgrammeSource(client);
+  }
+
+  /// The writes that make a workout of his own: create, rename, change, delete.
+  static ApiOwnWorkoutSource? get ownWorkoutSource {
+    final client = _apiClient;
+    return client == null ? null : ApiOwnWorkoutSource(client);
   }
 
   /// The writes a client makes during a session: start, log a set, finish.

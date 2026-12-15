@@ -2265,4 +2265,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get buildOwnPlan => 'Build your own plan';
+
+  @override
+  String get setsWord => 'Sets';
+
+  @override
+  String get repsWord => 'Reps';
+
+  @override
+  String get setColumnWord => 'Set';
+
+  @override
+  String get previousColumnWord => 'Previous';
+
+  @override
+  String get rangeColumnWord => 'Range';
+
+  @override
+  String get kgColumnWord => 'KG';
+
+  @override
+  String get addSet => 'Add a set';
+
+  @override
+  String get addExercise => 'Add an exercise';
+
+  @override
+  String get ownPlanNameHint => 'Name your workout';
+
+  @override
+  String get ownPlanEmptyBody => 'Add the first exercise from the catalogue.';
+
+  @override
+  String get saveWord => 'Save';
+
+  @override
+  String get savePlan => 'Save plan';
 }

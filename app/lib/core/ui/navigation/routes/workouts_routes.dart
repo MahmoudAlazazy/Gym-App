@@ -72,6 +72,31 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
         child: const ProgramWeekScreen(),
       ),
   workoutBuilder: (_) => const WorkoutBuilderScreen(),
+  // His own workout, built by him: the card shape he approved, saved through the
+  // API, with the catalogue picker behind the add button.
+  ownPlanBuilder: (context) => OwnPlanBuilderScreen(
+        source: ServiceLocator.ownWorkoutSource,
+        pickExercises: () async {
+          final ids = await Navigator.of(context).push<Set<String>>(
+            MaterialPageRoute(
+              builder: (_) => ExercisePickerScreen(
+                search: ServiceLocator.searchExercises,
+                onDone: (selected) => Navigator.of(context).pop(selected),
+              ),
+            ),
+          );
+          if (ids == null || ids.isEmpty) return null;
+          final repo = ServiceLocator.catalogueRepository;
+          if (repo == null) return null;
+          final rows = <CatalogueExercise>[];
+          for (final id in ids) {
+            final row = await repo.byId(id);
+            if (row != null) rows.add(row);
+          }
+          return rows;
+        },
+        onSaved: (_) => Navigator.of(context).pop(true),
+      ),
   pushDay: (context) => EntryBarHost(
         entries: [
           NavEntry(AppLocalizations.of(context).navWorkoutPlan, () => Navigator.of(context).pushNamed(workoutPlan)),

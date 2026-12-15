@@ -1046,5 +1046,17 @@
   "mineTag": "Mine",
   "noCoachPlanTitle": "No plan from your coach",
   "noCoachPlanBody": "Build your own: pick the exercises, set the sets, the reps and the weight, save it and start training.",
-  "buildOwnPlan": "Build your own plan"
+  "buildOwnPlan": "Build your own plan",
+  "setsWord": "Sets",
+  "repsWord": "Reps",
+  "setColumnWord": "Set",
+  "previousColumnWord": "Previous",
+  "rangeColumnWord": "Range",
+  "kgColumnWord": "KG",
+  "addSet": "Add a set",
+  "addExercise": "Add an exercise",
+  "ownPlanNameHint": "Name your workout",
+  "ownPlanEmptyBody": "Add the first exercise from the catalogue.",
+  "saveWord": "Save",
+  "savePlan": "Save plan"
 }

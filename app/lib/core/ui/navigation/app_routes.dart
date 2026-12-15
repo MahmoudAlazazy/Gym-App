@@ -49,6 +49,7 @@ abstract final class AppRoutes {
   static const String targets = paths.targets;
   static const String programWeek = paths.programWeek;
   static const String workoutBuilder = paths.workoutBuilder;
+  static const String ownPlanBuilder = paths.ownPlanBuilder;
   static const String mealLog = paths.mealLog;
   static const String mealCheckIn = paths.mealCheckIn;
   static const String missingSchema = paths.missingSchema;
