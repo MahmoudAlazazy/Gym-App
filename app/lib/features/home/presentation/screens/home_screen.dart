@@ -12,6 +12,7 @@ import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../notifications/presentation/notifications_controller.dart';
 import '../../../notifications/presentation/widgets/notification_bell.dart';
 import '../../domain/energy_estimate.dart';
+import '../../../nutrition/data/api_nutrition_repository.dart';
 import '../../../nutrition/domain/nutrition_plan.dart';
 import '../../../nutrition/presentation/nutrition_plan_screen.dart';
 import '../../domain/entities/home_overview.dart';
@@ -34,6 +35,7 @@ class HomeScreen extends StatefulWidget {
     this.onOpenToday,
     this.onMessageCoach,
     this.onOpenCoaches,
+    this.nutritionRepository,
   });
 
   final HomeController? controller;
@@ -52,6 +54,10 @@ class HomeScreen extends StatefulWidget {
 
   /// Opens today's workout. Null in a golden, where nothing is tapped.
   final void Function(String assignmentId)? onOpenToday;
+
+  /// The nutrition plan read, so a capture or a test can hand the screen the
+  /// plan without the app's locator. Null means the app's own repository.
+  final ApiNutritionRepository? nutritionRepository;
 
   /// Opens the conversation with the coach. Null in a golden.
   final VoidCallback? onMessageCoach;
@@ -305,7 +311,7 @@ class _HomeScreenState extends State<HomeScreen> {
   /// way in: it says what the day totals and how many meals are ticked, and it
   /// opens the plan meal by meal.
   Widget _nutritionCard(BuildContext context) {
-    final repository = ServiceLocator.nutritionRepository;
+    final repository = widget.nutritionRepository ?? ServiceLocator.nutritionRepository;
     if (repository == null) return const SizedBox.shrink();
     final t = AppLocalizations.of(context);
     final future = _planFuture ??= repository.plan();
