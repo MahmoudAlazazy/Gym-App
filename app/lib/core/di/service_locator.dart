@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/network/api_cache.dart';
 import '../../core/network/api_client.dart';
 import '../../features/plan/data/datasources/api_programme_source.dart';
+import '../../features/workouts/data/datasources/api_session_source.dart';
 import '../../core/network/api_config.dart';
 import '../../core/network/secure_token_store.dart';
 import '../../features/auth/data/datasources/auth_api_data_source.dart';
@@ -110,7 +111,8 @@ abstract final class ServiceLocator {
   static AuthRepository? _authRepository;
   /// Held for one registration journey: the details a person typed before the
   /// questionnaire. Nothing here is on the server until the last step.
-  static final RegistrationDraft registrationDraft = RegistrationDraft();
+  static final RegistrationDraft registrationDraft =
+      RegistrationDraft(store: const RegistrationDraftStore());
 
   static GoalProfileRepository? _goalProfileRepository;
   static HomeRepository? _homeRepository;
@@ -326,6 +328,12 @@ abstract final class ServiceLocator {
   static ApiProgrammeSource? get programmeSource {
     final client = _apiClient;
     return client == null ? null : ApiProgrammeSource(client);
+  }
+
+  /// The writes a client makes during a session: start, log a set, finish.
+  static ApiSessionSource? get sessionSource {
+    final client = _apiClient;
+    return client == null ? null : ApiSessionSource(client);
   }
 
   static ApiClient? _apiClient;

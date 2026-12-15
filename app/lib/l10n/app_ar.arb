@@ -913,5 +913,20 @@
   "restBetweenSets": "راحة {seconds} ث",
   "allCoaches": "كل المدربين",
   "coachesSearchHint": "ابحث عن مدرب",
-  "coachesEmpty": "لا يوجد مدرب يطابق ذلك."
+  "coachesEmpty": "لا يوجد مدرب يطابق ذلك.",
+  "startSession": "ابدأ التمرين",
+  "restLabel": "راحة",
+  "skipRest": "تخطي الراحة",
+  "sessionSavedTitle": "تم حفظ التمرين",
+  "sessionSavedBody": "كل مجموعة سجلتها أصبحت في تقدمك.",
+  "sessionStartFailed": "تعذر بدء هذه الحصة الآن.",
+  "sessionFinishFailed": "تعذر حفظ الحصة. مجموعاتك محفوظة؛ حاول مرة أخرى.",
+  "doneWord": "تم",
+  "todaysMeals": "وجبات اليوم",
+  "mealsKcal": "{n} سعرة",
+  "mealsProtein": "بروتين",
+  "mealsCarbs": "كربوهيدرات",
+  "mealsFat": "دهون",
+  "mealsEmpty": "لا شيء مسجل اليوم. أرسل وجبة لمدربك وستظهر هنا.",
+  "logMeal": "سجل وجبة"
 }

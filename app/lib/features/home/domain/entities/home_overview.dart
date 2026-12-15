@@ -8,6 +8,7 @@ class HomeOverview {
     this.weekWorkouts = const [],
     this.upcomingSessions = const [],
     required this.progress,
+    this.meals,
   });
 
   /// The client's first name, or null when the profile has none yet.
@@ -32,6 +33,29 @@ class HomeOverview {
   final List<UpcomingSession> upcomingSessions;
 
   final WeeklyProgress progress;
+
+  /// What the client logged to eat today. Null when the read has no meals
+  /// section, so the card can be left out rather than shown as zeros.
+  final MealsToday? meals;
+}
+
+/// The day's nutrition, as the API already counts it from the meal entries.
+class MealsToday {
+  const MealsToday({
+    required this.entries,
+    this.kcal,
+    this.proteinG,
+    this.carbG,
+    this.fatG,
+  });
+
+  final int entries;
+  final double? kcal;
+  final double? proteinG;
+  final double? carbG;
+  final double? fatG;
+
+  bool get hasAnything => entries > 0;
 }
 
 class CoachSummary {
