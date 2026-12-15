@@ -6,11 +6,20 @@ import '../theme/app_typography.dart';
 
 /// One root tab: its icon, its label, and the screen it shows.
 class RootTab {
-  const RootTab({required this.icon, required this.label, required this.screen});
+  const RootTab({
+    required this.icon,
+    required this.label,
+    required this.screen,
+    this.onTap,
+  });
 
   final IconData icon;
   final String label;
   final Widget screen;
+
+  /// What tapping the tab does, when it is not "show this tab's screen": the
+  /// first tab is the way out to the coaches list until a coach is chosen.
+  final VoidCallback? onTap;
 }
 
 /// Marks a subtree as living inside a root tab, so a screen can tell that it
@@ -82,7 +91,7 @@ class _RootShellState extends State<RootShell> {
           for (var i = 0; i < widget.tabs.length; i++)
             GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: () => setState(() => _index = i),
+              onTap: widget.tabs[i].onTap ?? () => setState(() => _index = i),
               child: Semantics(
                 button: true,
                 selected: i == _index,
@@ -99,12 +108,15 @@ class _RootShellState extends State<RootShell> {
                         color: i == _index ? AppColors.red : AppColors.textSecondary,
                       ),
                       const SizedBox(height: 4),
+                      // Two lines, never an ellipsis: "All Coaches" is a tab
+                      // label too, and a cut label is not a label.
                       Text(
                         widget.tabs[i].label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
                         style: AppTypography.navLabel.copyWith(
                           fontSize: 10.5,
+                          height: 1.05,
                           color: i == _index ? AppColors.red : AppColors.textSecondary,
                         ),
                       ),
@@ -122,6 +134,9 @@ class _RootShellState extends State<RootShell> {
 /// The client's five tabs.
 List<RootTab> clientTabs({
   required Widget home,
+  String? firstTabLabel,
+  IconData? firstTabIcon,
+  VoidCallback? firstTabOnTap,
   required Widget plan,
   required Widget progress,
   required Widget chat,
@@ -129,7 +144,12 @@ List<RootTab> clientTabs({
   required AppLocalizations l,
 }) =>
     [
-      RootTab(icon: Icons.home_rounded, label: l.navHome, screen: home),
+      RootTab(
+        icon: firstTabIcon ?? Icons.home_rounded,
+        label: firstTabLabel ?? l.navHome,
+        screen: home,
+        onTap: firstTabOnTap,
+      ),
       RootTab(icon: Icons.assignment_outlined, label: l.navPlans, screen: plan),
       RootTab(icon: Icons.bar_chart_rounded, label: l.navProgress, screen: progress),
       RootTab(icon: Icons.chat_bubble_outline_rounded, label: l.navChat, screen: chat),

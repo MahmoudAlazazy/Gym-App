@@ -307,8 +307,20 @@ abstract final class AppRoutes {
           final l = AppLocalizations.of(context);
           final bell = _notificationsController()..load();
           final homeController = HomeController(ServiceLocator.loadHomeOverview);
-          return RootShell(tabs: clientTabs(
+          // Until he has a coach the first tab is the way to the coaches list,
+          // and it says so; once he subscribes it becomes Home again.
+          return AnimatedBuilder(
+            animation: homeController,
+            builder: (context, _) => RootShell(tabs: clientTabs(
             l: l,
+            firstTabLabel: homeController.overview?.coach == null ? l.allCoaches : null,
+            firstTabIcon: homeController.overview?.coach == null ? Icons.people_outline_rounded : null,
+            firstTabOnTap: homeController.overview?.coach == null
+                ? () async {
+                    await Navigator.of(context).pushNamed(coaches);
+                    await homeController.load();
+                  }
+                : null,
             home: NotificationAnnouncer(
               controller: bell,
               presenter: ServiceLocator.notificationPresenter,
@@ -349,7 +361,8 @@ abstract final class AppRoutes {
               onCheckInMeal: () => Navigator.of(context).pushNamed(mealCheckIn),
             ),
             profile: _profileScreen(context),
-          ));
+          )),
+          );
         },
         notifications: (_) => NotificationsScreen(controller: _notificationsController()..load()),
         progress: (_) => ProgressScreen(controller: ProgressController(ServiceLocator.loadProgress)),

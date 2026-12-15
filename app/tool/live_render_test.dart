@@ -13,6 +13,9 @@ import 'package:gym_app/features/auth/data/datasources/auth_api_data_source.dart
 import 'package:gym_app/features/coaches/data/datasources/api_coach_data_source.dart';
 import 'package:gym_app/features/coaches/data/repositories/coach_directory_repository_impl.dart';
 import 'package:gym_app/features/coaches/domain/entities/coach.dart';
+import 'package:gym_app/features/coaches/presentation/coaches_controller.dart';
+import 'package:gym_app/features/coaches/domain/usecases/load_coaches.dart';
+import 'package:gym_app/features/coaches/presentation/screens/coaches_screen.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coach_profile_screen.dart';
 import 'package:gym_app/features/memberships/data/datasources/api_coach_plans_source.dart';
 import 'package:gym_app/features/memberships/domain/entities/membership_plan.dart';
@@ -177,6 +180,12 @@ void main() {
     // the muscles they train, with the week's dots.
     final home = HomeController(LoadHomeOverview(HomeRepositoryImpl(ApiHomeDataSource(CachedApiClient(live.api)))));
     await tester.runAsync(home.load);
+    // What a client lands on the moment he signs in: the coaches list.
+    final coachesController = CoachesController(
+        LoadCoaches(CoachDirectoryRepositoryImpl(ApiCoachDataSource(live.api))));
+    await tester.runAsync(coachesController.load);
+    await _shoot(tester, 'live-coaches', CoachesScreen(controller: coachesController));
+
     await _shoot(tester, 'live-workout-home',
         WorkoutHomeScreen(controller: home, onViewPlan: () {}, onOpenWorkout: () {}, onMenu: () {}));
 

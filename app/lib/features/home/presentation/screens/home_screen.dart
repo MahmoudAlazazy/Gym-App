@@ -414,15 +414,19 @@ class _HomeScreenState extends State<HomeScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              // Two lines, and the meta line stays under the title rather
+              // than beside it: a session name is not squeezed to fit a button.
+              ScriptText(
                 _view.today?.title ?? AppLocalizations.of(context).homeRestDay,
-                style: AppTypography.title.copyWith(fontSize: 13.5, letterSpacing: -0.2),
+                style: AppTypography.title.copyWith(fontSize: 13.5, letterSpacing: 0, height: 1.2),
+                maxLines: 2,
               ),
               const SizedBox(height: 3),
               Text(_todaySummary(), style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
             ],
           ),
           ),
+          const SizedBox(width: 10),
           SizedBox(
             width: 58,
             height: 25,
