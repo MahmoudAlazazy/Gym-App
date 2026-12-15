@@ -208,8 +208,7 @@ class _PlanDayPreviewState extends State<PlanDayPreview> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(_title(row.exercise.name),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                      softWrap: true,
                       style: AppTypography.title.copyWith(
                           fontSize: 16,
                           color: done ? AppColors.textDim : Colors.white,
