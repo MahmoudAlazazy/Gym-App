@@ -619,7 +619,7 @@
   "statYearsUnit": "سنة",
   "plansEmpty": "المدرب لم ينشر باقات للاشتراك بعد. كلّمه، أو اختر مدربًا آخر.",
   "plansFailed": "تعذر تحميل الباقات. تحقق من الاتصال وحاول مرة أخرى.",
-    "membershipsBannerTitle": "عضويتك مع مدربك",
+  "membershipsBannerTitle": "عضويتك مع مدربك",
   "membershipsBannerBody": "المدرب هو من يحدد الباقات والأسعار، والإيصال يُراجع قبل التفعيل.",
   "nextPaymentLabel": "الدفعة القادمة",
   "statusLabel": "الحالة",
@@ -906,5 +906,9 @@
   "doneState": "خلصت",
   "focusLabel": "التركيز",
   "setsRepsFull": "{sets} مجموعة × {reps} تكرار",
-  "workoutFailed": "مش قادرين نجيب التمرين ده دلوقتي."
+  "workoutFailed": "مش قادرين نجيب التمرين ده دلوقتي.",
+  "programmeLabel": "البرنامج",
+  "programmeFailed": "تعذر تحميل برنامجك الآن.",
+  "programmeEmpty": "لم يضع مدربك حصصًا في هذا الأسبوع من البرنامج بعد.",
+  "restBetweenSets": "راحة {seconds} ث"
 }

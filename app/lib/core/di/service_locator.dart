@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/network/api_cache.dart';
 import '../../core/network/api_client.dart';
+import '../../features/plan/data/datasources/api_programme_source.dart';
 import '../../core/network/api_config.dart';
 import '../../core/network/secure_token_store.dart';
 import '../../features/auth/data/datasources/auth_api_data_source.dart';
@@ -319,6 +320,12 @@ abstract final class ServiceLocator {
   static ApiWorkoutDetailSource? get workoutDetailSource {
     final client = _apiClient;
     return client == null ? null : ApiWorkoutDetailSource(client);
+  }
+
+  /// The programme the coach sent, for the programme screen.
+  static ApiProgrammeSource? get programmeSource {
+    final client = _apiClient;
+    return client == null ? null : ApiProgrammeSource(client);
   }
 
   static ApiClient? _apiClient;

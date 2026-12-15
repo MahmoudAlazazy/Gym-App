@@ -1993,4 +1993,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get workoutFailed => 'مش قادرين نجيب التمرين ده دلوقتي.';
+
+  @override
+  String get programmeLabel => 'البرنامج';
+
+  @override
+  String get programmeFailed => 'تعذر تحميل برنامجك الآن.';
+
+  @override
+  String get programmeEmpty => 'لم يضع مدربك حصصًا في هذا الأسبوع من البرنامج بعد.';
+
+  @override
+  String restBetweenSets(int seconds) {
+    return 'راحة $seconds ث';
+  }
 }
