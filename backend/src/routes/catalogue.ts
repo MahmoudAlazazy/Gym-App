@@ -69,7 +69,8 @@ route({
     const items = await q<any>(
       `select c.id, c.source_id, c.name, c.name_ar, c.body_part, c.equipment,
               c.target_muscle, c.secondary_muscles, c.secondary_muscles_ar, c.category,
-              c.description, c.media_path, c.media_clip_path, c.is_hold, c.is_assisted,
+              c.description, c.description_ar, c.instructions, c.instructions_ar,
+              c.media_path, c.media_clip_path, c.muscle_map, c.is_hold, c.is_assisted,
               c.track_by, c.needs_kit, c.is_variant, c.variant_of, c.source, c.source_license,
               bp.label_ar as body_part_ar, eq.label_ar as equipment_ar,
               tg.label_ar as target_muscle_ar
