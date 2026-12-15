@@ -9,7 +9,17 @@
  * on its own, and a 401 clears it so a stale token cannot make a screen look
  * empty when it is really signed out.
  */
-const BASE = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '');
+const CONFIGURED = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '');
+
+/**
+ * Where the API is.
+ *
+ * The build that the API serves lives on the API's own origin under /console/,
+ * so there is nothing to configure: same origin, relative paths. The GitHub
+ * Pages mirror is a different origin and must be told, which is what
+ * VITE_API_URL is for.
+ */
+const BASE = CONFIGURED || (window.location.pathname.startsWith('/console') ? window.location.origin : '');
 const TOKEN_KEY = 'fitclub.admin.token';
 const REFRESH_KEY = 'fitclub.admin.refresh';
 const IDENTITY_KEY = 'fitclub.admin.identity';
