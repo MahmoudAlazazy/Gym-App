@@ -39,7 +39,12 @@ class ApiCatalogueDataSource implements CatalogueDataSource {
   @override
   Future<CatalogueExercise?> byId(String id) async {
     final data = await _api.get('/api/v1/catalogue/exercises/$id', ttl: ttl);
-    final Object? map = data is Map<Object?, Object?> ? (data['item'] ?? data) : data;
+    // The endpoint answers { exercise: {...} }; older shapes used { item: {...} }
+    // or the row itself. Reading only one of them silently returned an empty
+    // exercise, which is what a plan row would have shown.
+    final Object? map = data is Map<Object?, Object?>
+        ? (data['exercise'] ?? data['item'] ?? data)
+        : data;
     if (map is! Map<Object?, Object?>) return null;
     return _map(map.map((key, value) => MapEntry('$key', value)));
   }
