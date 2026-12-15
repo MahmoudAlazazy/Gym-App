@@ -180,21 +180,21 @@ route({
       params.push(query.barcode);
       where.push(`barcode = $${params.length}`);
     }
+    // One parameter holds what he typed; the wildcards are added in SQL so the
+    // same value can rank the results without a second placeholder.
+    let rank = '';
     if (query.q) {
-      params.push(`%${query.q}%`);
-      where.push(`(name ilike $${params.length} or name_ar ilike $${params.length})`);
+      params.push(query.q);
+      const n = `$${params.length}`;
+      where.push(`(name ilike '%' || ${n} || '%' or name_ar ilike '%' || ${n} || '%')`);
+      // A search shows the food that starts with what he typed first, then the
+      // shorter, plainer names: "chicken" opens on chicken, not on a restaurant
+      // platter that happens to sort first alphabetically.
+      rank = `(name ilike ${n} || '%' or name_ar ilike ${n} || '%') desc, length(name), `;
     }
     const clause = where.length ? `where ${where.join(' and ')}` : '';
     const total = await one<{ count: string }>(`select count(*)::text as count from api.foods ${clause}`, params);
-    // A search shows the food that starts with what he typed first, then the
-    // shorter, plainer names: "chicken" should open on chicken, not on a
-    // restaurant platter that happens to sort first alphabetically.
-    let order = 'order by name';
-    if (query.q) {
-      params.push(`${query.q}%`);
-      const prefix = `$${params.length}`;
-      order = `order by (name ilike ${prefix} or name_ar ilike ${prefix}) desc, length(name), name`;
-    }
+    const order = `order by ${rank}name`;
     const items = await q<any>(
       `select id, name, name_ar, barcode, kcal, protein_g, carbs_g, fat_g, fibre_g, sugar_g, source
          from api.foods ${clause} ${order} limit ${limit} offset ${offset}`,
