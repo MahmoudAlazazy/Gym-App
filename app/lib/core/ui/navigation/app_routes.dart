@@ -638,6 +638,7 @@ abstract final class AppRoutes {
                   bodyPart: exercise.bodyPart,
                   equipment: exercise.equipment,
                   instructions: exercise.instructions,
+                  mediaUrl: exercise.mediaUrl,
                 ),
               ),
             ),
