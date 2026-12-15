@@ -910,5 +910,6 @@
   "programmeLabel": "البرنامج",
   "programmeFailed": "تعذر تحميل برنامجك الآن.",
   "programmeEmpty": "لم يضع مدربك حصصًا في هذا الأسبوع من البرنامج بعد.",
-  "restBetweenSets": "راحة {seconds} ث"
+  "restBetweenSets": "راحة {seconds} ث",
+  "allCoaches": "كل المدربين"
 }

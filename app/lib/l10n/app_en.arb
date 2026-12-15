@@ -951,5 +951,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "allCoaches": "All Coaches"
 }

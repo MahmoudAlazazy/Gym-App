@@ -1980,4 +1980,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String restBetweenSets(int seconds) {
     return '${seconds}s rest';
   }
+
+  @override
+  String get allCoaches => 'All Coaches';
 }
