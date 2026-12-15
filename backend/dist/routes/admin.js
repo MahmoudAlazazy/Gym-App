@@ -591,6 +591,10 @@ async function lastActivityFor(ids) {
                 current.set(row.client_id, row);
         }
         const activity = await lastActivityFor([...current.keys()]);
+        // Counted from the rows above, not read off coaches.clients_count: that
+        // column is only refreshed when an admin approves or rejects, so a client
+        // who cancelled would leave this page and the coaches list disagreeing.
+        const activeClients = new Set(subs.filter((row) => row.status === 'active').map((row) => row.client_id)).size;
         return {
             coach: {
                 id: coach.user_id,
@@ -605,7 +609,7 @@ async function lastActivityFor(ids) {
                 years_experience: coach.years_experience,
                 rating: Number(coach.rating ?? 0),
                 reviews_count: coach.reviews_count ?? 0,
-                clients_count: coach.clients_count ?? 0,
+                clients_count: activeClients,
                 is_listed: coach.is_listed,
                 approval_status: coach.approval_status,
                 commission_percent: coach.commission_percent,
@@ -650,7 +654,7 @@ async function lastActivityFor(ids) {
         const user = await (0, db_1.one)(`select id, email, full_name, phone, avatar_url, status, created_at from api.users where id = $1`, [params.id]);
         if (!user)
             throw (0, util_1.notFound)('No such client');
-        const [subscription, payments, goal, activity] = await Promise.all([
+        const [subscription, payments, goal, activity, program, progress, formChecks, money] = await Promise.all([
             (0, db_1.one)(`select s.*, ku.full_name as coach_name, p.name as plan_name, p.price_cents, p.currency, p.interval_months
            from api.subscriptions s
            join api.users ku on ku.id = s.coach_id
@@ -662,6 +666,19 @@ async function lastActivityFor(ids) {
             (0, db_1.one)(`select goal, days_per_week, weight_kg, height_cm, age, activity, created_at
            from api.goal_profiles where client_id = $1 order by created_at desc limit 1`, [params.id]),
             lastActivityFor([params.id]),
+            (0, db_1.one)(`select id, title, weeks, is_active, created_at from api.training_programs
+          where client_id = $1 order by is_active desc, created_at desc limit 1`, [params.id]),
+            (0, db_1.one)(`select count(*)::int as sets,
+                count(distinct assignment_id)::int as sessions,
+                max(completed_at) as last_session_at,
+                coalesce(sum(reps * weight_kg), 0)::float as volume_kg
+           from api.workout_logs where client_id = $1`, [params.id]),
+            (0, db_1.one)(`select count(*)::int as total,
+                count(*) filter (where watched_at is not null)::int as watched,
+                max(created_at) as latest_at
+           from api.form_checks where client_id = $1`, [params.id]),
+            (0, db_1.one)(`select count(*)::int as total, coalesce(sum(amount_cents), 0)::bigint as amount_cents
+           from api.payments where client_id = $1 and status = 'paid'`, [params.id]),
         ]);
         return {
             user,
@@ -669,6 +686,10 @@ async function lastActivityFor(ids) {
             payments,
             goal: goal ?? null,
             last_activity: activity.get(params.id) ?? null,
+            program: program ?? null,
+            progress: progress ?? null,
+            form_checks: formChecks ?? null,
+            money: money ?? null,
         };
     },
 });

@@ -117,11 +117,19 @@ const uuid = zod_1.z.string().uuid();
         }
         const clause = `where ${where.join(' and ')}`;
         const total = await (0, db_1.one)(`select count(*)::text as count from api.coaches c join api.users u on u.id = c.user_id ${clause}`, params);
+        // The head count is counted from the subscriptions that are active now, not
+        // read off the coaches row: the stored number is only refreshed when an
+        // admin approves or rejects, so a client who cancels would leave it high.
         const items = await (0, db_1.q)(`select c.user_id as id, u.full_name, c.headline, c.specialty, c.city, c.years_experience,
-              c.rating, c.reviews_count, c.clients_count, c.cover_url, u.avatar_url,
+              c.rating, c.reviews_count, ac.n as clients_count, c.cover_url, u.avatar_url,
               (select min(price_cents) from api.plans p where p.coach_id = c.user_id and p.is_active) as from_price_cents
-         from api.coaches c join api.users u on u.id = c.user_id ${clause}
-        order by c.rating desc, c.clients_count desc limit ${limit} offset ${offset}`, params);
+         from api.coaches c join api.users u on u.id = c.user_id
+         left join lateral (
+           select count(*)::int as n from api.subscriptions s
+            where s.coach_id = c.user_id and s.status = 'active'
+         ) ac on true
+         ${clause}
+        order by c.rating desc, ac.n desc limit ${limit} offset ${offset}`, params);
         return (0, util_1.list)(items, Number(total?.count ?? 0), page, limit);
     },
 });
@@ -133,7 +141,9 @@ const uuid = zod_1.z.string().uuid();
     auth: 'client',
     handler: async ({ params }) => {
         const row = await (0, db_1.one)(`select c.user_id as id, u.full_name, u.avatar_url, c.headline, c.bio, c.specialty, c.city,
-              c.years_experience, c.rating, c.reviews_count, c.clients_count, c.cover_url
+              c.years_experience, c.rating, c.reviews_count, c.cover_url,
+              (select count(*)::int from api.subscriptions s
+                where s.coach_id = c.user_id and s.status = 'active') as clients_count
          from api.coaches c join api.users u on u.id = c.user_id
         where c.user_id = $1 and c.approval_status = 'approved' and c.is_listed`, [params.id]);
         if (!row)
