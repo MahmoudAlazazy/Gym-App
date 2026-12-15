@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gym_app/core/network/api_cache.dart';
 import 'package:gym_app/core/network/api_client.dart';
 import 'package:gym_app/core/network/token_store.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
@@ -20,6 +21,11 @@ import 'package:gym_app/features/memberships/data/repositories/membership_reposi
 import 'package:gym_app/features/memberships/domain/usecases/load_membership_offers.dart';
 import 'package:gym_app/features/memberships/presentation/memberships_controller.dart';
 import 'package:gym_app/features/memberships/presentation/screens/membership_confirmation_screen.dart';
+import 'package:gym_app/features/home/data/datasources/api_home_data_source.dart';
+import 'package:gym_app/features/home/data/repositories/home_repository_impl.dart';
+import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
+import 'package:gym_app/features/home/presentation/home_controller.dart';
+import 'package:gym_app/features/home/presentation/screens/workout_home_screen.dart';
 import 'package:gym_app/features/memberships/presentation/screens/memberships_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -151,7 +157,15 @@ void main() {
             // The harness cannot reach the photo host over TLS, so the golden
             // uses a photo bundled with the app - the same path the coach
             // profile's reference build takes.
-            photoAsset: 'assets/images/coach1.jpg'));
+            photoAsset: 'assets/images/coach1.jpg',
+            onMenu: () {}));
+
+    // The workout home: the session his coach assigned today, its exercises and
+    // the muscles they train, with the week's dots.
+    final home = HomeController(LoadHomeOverview(HomeRepositoryImpl(ApiHomeDataSource(CachedApiClient(live.api)))));
+    await tester.runAsync(home.load);
+    await _shoot(tester, 'live-workout-home',
+        WorkoutHomeScreen(controller: home, onViewPlan: () {}, onOpenWorkout: () {}, onMenu: () {}));
 
     await _shoot(tester, 'live-checkout',
         MembershipConfirmationScreen(plan: live.plans.first, coachName: live.coach.displayName));

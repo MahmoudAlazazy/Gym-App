@@ -1961,4 +1961,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get openWorkout => 'افتح الجلسة';
+
+  @override
+  String get homeFailed => 'مش قادرين نجيب بياناتك دلوقتي.';
+
+  @override
+  String get availableLabel => 'المتاحة';
 }
