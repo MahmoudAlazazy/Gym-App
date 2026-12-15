@@ -11,6 +11,7 @@
  */
 const BASE = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '');
 const TOKEN_KEY = 'fitclub.admin.token';
+const REFRESH_KEY = 'fitclub.admin.refresh';
 const IDENTITY_KEY = 'fitclub.admin.identity';
 
 /**
@@ -22,6 +23,7 @@ const IDENTITY_KEY = 'fitclub.admin.identity';
  * evaporates before the next screen asks for data.
  */
 let memoryToken: string | null = null;
+let memoryRefresh: string | null = null;
 let memoryIdentity: unknown = null;
 
 /** Fired when the API refuses the token, so the shell can send him to sign in. */
@@ -51,7 +53,69 @@ export function storeIdentity(identity: unknown | null): void {
 /** Forget everything about the session. Used on sign-out and on a refused token. */
 export function clearSession(): void {
   storeToken(null);
+  storeRefreshToken(null);
   storeIdentity(null);
+}
+
+/**
+ * The refresh token: what keeps him signed in past the access token's fifteen
+ * minutes. It lives next to the access token and is only used to get a new pair.
+ */
+export function storedRefreshToken(): string | null {
+  if (memoryRefresh) return memoryRefresh;
+  try {
+    memoryRefresh = window.localStorage.getItem(REFRESH_KEY);
+  } catch {
+    // Storage blocked: this tab keeps its own copy.
+  }
+  return memoryRefresh;
+}
+
+export function storeRefreshToken(token: string | null): void {
+  memoryRefresh = token;
+  try {
+    if (token === null) window.localStorage.removeItem(REFRESH_KEY);
+    else window.localStorage.setItem(REFRESH_KEY, token);
+  } catch {
+    // Storage blocked: the session lasts as long as the access token does.
+  }
+}
+
+/**
+ * One refresh attempt, shared by every caller in flight.
+ *
+ * The API hands back a new pair; the old access token keeps working until it
+ * expires, so a 401 from it is the signal to ask for a new one rather than to
+ * sign him out.
+ */
+let refreshing: Promise<boolean> | null = null;
+
+async function refreshOnce(): Promise<boolean> {
+  if (refreshing) return refreshing;
+  refreshing = (async () => {
+    const refresh = storedRefreshToken();
+    if (!refresh) return false;
+    try {
+      const response = await fetch(`${BASE}/api/v1/auth/refresh`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ refresh_token: refresh }),
+      });
+      if (!response.ok) return false;
+      const body = (await response.json()) as Envelope<{ access_token?: string; refresh_token?: string }>;
+      const access = body.data?.access_token;
+      const nextRefresh = body.data?.refresh_token;
+      if (!access || !nextRefresh) return false;
+      storeToken(access);
+      storeRefreshToken(nextRefresh);
+      return true;
+    } catch {
+      return false;
+    } finally {
+      refreshing = null;
+    }
+  })();
+  return refreshing;
 }
 
 /** True when the console knows where the API is. */
@@ -108,7 +172,18 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   if (init.body !== undefined && !headers.has('content-type')) headers.set('content-type', 'application/json');
   if (token) headers.set('authorization', `Bearer ${token}`);
 
-  const response = await fetch(`${BASE}${path}`, { ...init, headers });
+  let response = await fetch(`${BASE}${path}`, { ...init, headers });
+
+  // An expired access token is not a signed-out admin: ask for a new pair once
+  // and repeat the request before deciding anything.
+  if (response.status === 401 && token && (await refreshOnce())) {
+    const retryHeaders = new Headers(init.headers);
+    if (init.body !== undefined && !retryHeaders.has('content-type')) retryHeaders.set('content-type', 'application/json');
+    const fresh = storedToken();
+    if (fresh) retryHeaders.set('authorization', `Bearer ${fresh}`);
+    response = await fetch(`${BASE}${path}`, { ...init, headers: retryHeaders });
+  }
+
   const text = await response.text();
   const body = text.length > 0 ? (JSON.parse(text) as Envelope<T> & { error?: { code: string; message: string } }) : null;
 
