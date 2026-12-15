@@ -662,5 +662,8 @@
   "earningsGross": "الإجمالي",
   "earningsCommission": "نصيب النادي {rate}",
   "earningsPayments": "المدفوعات",
-  "commonSaving": "جاري الحفظ..."
+  "commonSaving": "جاري الحفظ...",
+  "nutritionPlanTitle": "الخطة الغذائية",
+  "nutritionPlanBlurb": "اعمل وجباته من كتالوج الأكل وابعتله الخطة. هو بيشوفها في تطبيقه وجبة وجبة.",
+  "nutritionPlanOpen": "افتح الخطة الغذائية"
 }

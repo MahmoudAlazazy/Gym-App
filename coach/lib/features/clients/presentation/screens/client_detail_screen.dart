@@ -20,6 +20,7 @@ import '../../domain/coach_client.dart';
 import '../../domain/nutrition_targets.dart';
 import '../answer_labels.dart';
 import '../clients_controller.dart';
+import '../../../nutrition/nutrition_plan_screen.dart';
 import '../widgets/target_sheet.dart';
 
 /// One client: what he answered, what he is running, what is coming, and what
@@ -113,6 +114,8 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
                         _answersCard(l, detail?.client.answers),
                         const SizedBox(height: 12),
                         _targetsCard(context, l, controller),
+                        const SizedBox(height: 14),
+                        _nutritionPlanCard(context, l, client),
                         const SizedBox(height: 12),
                         SectionCard(
                           title: l.injuriesMedical,
@@ -261,6 +264,30 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
               child: ScriptText(l.answersDraft,
                   style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.gold)),
             ),
+        ],
+      ),
+    );
+  }
+
+  /// His nutrition plan: the coach builds it out of the food catalogue and sends
+  /// it, and the client reads the same plan in his own app.
+  Widget _nutritionPlanCard(BuildContext context, AppLocalizations l, CoachClient client) {
+    return SectionCard(
+      title: l.nutritionPlanTitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ScriptText(l.nutritionPlanBlurb,
+              style: AppTypography.subtitle
+                  .copyWith(fontSize: 13, height: 1.5, color: AppColors.textDim)),
+          const SizedBox(height: 12),
+          PrimaryButton(
+            label: l.nutritionPlanOpen,
+            height: 44,
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => NutritionPlanScreen(clientId: client.id, clientName: client.name),
+            )),
+          ),
         ],
       ),
     );
