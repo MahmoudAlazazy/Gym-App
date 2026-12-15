@@ -419,9 +419,8 @@ class _WorkoutHomeScreenState extends State<WorkoutHomeScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           ScriptText(week[i].title ?? '',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.label.copyWith(fontSize: 13)),
+                              maxLines: 2,
+                              style: AppTypography.label.copyWith(fontSize: 13, height: 1.25)),
                           const SizedBox(height: 3),
                           Text(
                               '${_weekday(week[i].date)} · '
@@ -476,10 +475,11 @@ class _WorkoutHomeScreenState extends State<WorkoutHomeScreen> {
                       size: 16, color: AppColors.textSecondary),
                   const SizedBox(width: 9),
                   Expanded(
+                    // Two lines and no ellipsis: a session name is never cut,
+                    // the row grows instead.
                     child: ScriptText(sessions[i].title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.label.copyWith(fontSize: 13)),
+                        maxLines: 2,
+                        style: AppTypography.label.copyWith(fontSize: 13, height: 1.25)),
                   ),
                   const SizedBox(width: 8),
                   Text(
