@@ -10,6 +10,10 @@ class AppException implements Exception {
   bool get isNetwork => code == 'network';
   bool get isAuth => code == 'auth';
 
+  /// The token is gone or expired and the refresh did not bring it back. That is
+  /// not a connection problem, and the screen must not say it is.
+  bool get isSessionExpired => code == 'session_expired';
+
   @override
   String toString() => 'AppException($code): $message';
 }

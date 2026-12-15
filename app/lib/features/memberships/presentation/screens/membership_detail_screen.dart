@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
+import '../../../../core/error/app_exception.dart';
 import '../../../../core/services/document_picker.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -78,6 +79,7 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
   /// Tiers handed in are already an answer; nothing is being read.
   late bool _loaded = widget.plans.isNotEmpty;
   bool _failed = false;
+  Object? _failure;
 
   PickedDocument? _picked;
   String? _error;
@@ -121,12 +123,13 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
         _loaded = true;
         _select(widget.initialPlanId);
       });
-    }).catchError((Object _) {
+    }).catchError((Object error) {
       if (!mounted) return;
       setState(() {
         _plans = const [];
         _loaded = true;
         _failed = true;
+        _failure = error;
       });
     });
   }
@@ -138,6 +141,7 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
     setState(() {
       _failed = false;
       _loaded = false;
+      _failure = null;
     });
     _read(load, coachId);
   }
@@ -311,7 +315,7 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
                   size: 20, color: _failed ? AppColors.red : AppColors.textSecondary),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(_failed ? l.plansFailed : l.plansEmpty,
+                child: Text(_failed ? _failureText(l) : l.plansEmpty,
                     style: AppTypography.bodyText.copyWith(fontSize: 13, height: 1.35)),
               ),
               if (_failed && widget.loadPlans != null && widget.coachId != null)
@@ -350,6 +354,12 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
           ),
         ),
     ];
+  }
+
+  /// An ended session and a read that failed are two different answers.
+  String _failureText(AppLocalizations l) {
+    final error = _failure;
+    return error is AppException && error.isSessionExpired ? l.plansSessionExpired : l.plansFailed;
   }
 
   Widget _receipt(AppLocalizations l) {

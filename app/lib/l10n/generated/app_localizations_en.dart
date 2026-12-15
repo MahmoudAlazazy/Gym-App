@@ -2199,4 +2199,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navMembershipDetail => 'Membership detail';
+
+  @override
+  String get plansSessionExpired => 'Your session ended. Sign in again to see the memberships.';
 }

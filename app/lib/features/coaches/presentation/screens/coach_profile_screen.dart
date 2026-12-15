@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+import '../../../../core/error/app_exception.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
@@ -77,6 +78,10 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
   /// of claiming the coach sells nothing.
   bool _plansFailed = false;
 
+  /// What the read threw, so an ended session is not reported as a connection
+  /// problem: the two need different words from the client.
+  Object? _plansError;
+
   @override
   void initState() {
     super.initState();
@@ -91,12 +96,13 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
         _plans = plans;
         _plansLoaded = true;
       });
-    }).catchError((Object _) {
+    }).catchError((Object error) {
       if (!mounted) return;
       setState(() {
         _plans = const [];
         _plansLoaded = true;
         _plansFailed = true;
+        _plansError = error;
       });
     });
   }
@@ -332,7 +338,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                   size: 20, color: _plansFailed ? AppColors.red : AppColors.textSecondary),
               const SizedBox(width: 12),
               Expanded(
-                child: ScriptText(_plansFailed ? l.plansFailed : l.plansEmpty,
+                child: ScriptText(_plansFailed ? _failureText(l) : l.plansEmpty,
                     style: AppTypography.bodyText.copyWith(fontSize: 13, height: 1.35)),
               ),
               if (_plansFailed && widget.loadPlans != null && widget.coach != null)
@@ -388,6 +394,12 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
     );
   }
 
+  /// An ended session and a read that failed are two different answers.
+  String _failureText(AppLocalizations l) {
+    final error = _plansError;
+    return error is AppException && error.isSessionExpired ? l.plansSessionExpired : l.plansFailed;
+  }
+
   void _reloadPlans() {
     final load = widget.loadPlans;
     final coach = widget.coach;
@@ -395,6 +407,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
     setState(() {
       _plansFailed = false;
       _plansLoaded = false;
+      _plansError = null;
     });
     load(coach.id).then((plans) {
       if (!mounted) return;
@@ -402,12 +415,13 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
         _plans = plans;
         _plansLoaded = true;
       });
-    }).catchError((Object _) {
+    }).catchError((Object error) {
       if (!mounted) return;
       setState(() {
         _plans = const [];
         _plansLoaded = true;
         _plansFailed = true;
+        _plansError = error;
       });
     });
   }
