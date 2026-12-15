@@ -142,7 +142,10 @@ void main() {
       submit: null,
     );
     await tester.runAsync(controller.load);
-    await _shoot(tester, 'live-memberships', MembershipsScreen(controller: controller));
+    await _shoot(
+        tester,
+        'live-memberships',
+        MembershipsScreen(controller: controller, onMessageCoach: () {}));
 
     await _shoot(tester, 'live-checkout',
         MembershipConfirmationScreen(plan: live.plans.first, coachName: live.coach.displayName));

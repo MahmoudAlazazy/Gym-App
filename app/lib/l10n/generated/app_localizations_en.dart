@@ -1899,4 +1899,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetDone => 'Password updated. Opening your account.';
+
+  @override
+  String get priceLabel => 'PRICE';
+
+  @override
+  String get statusActiveLabel => 'Active';
+
+  @override
+  String get statusPendingLabel => 'Pending review';
+
+  @override
+  String get statusExpiredLabel => 'Ended';
+
+  @override
+  String get manageSheetBody => 'A plan change is made with your coach. Send him a message and he will review it.';
 }

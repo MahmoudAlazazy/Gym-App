@@ -899,5 +899,10 @@
   "resetTitle": "Choose a new password",
   "newPasswordWord": "New password",
   "resetAction": "Save and sign in",
-  "resetDone": "Password updated. Opening your account."
+  "resetDone": "Password updated. Opening your account.",
+  "priceLabel": "PRICE",
+  "statusActiveLabel": "Active",
+  "statusPendingLabel": "Pending review",
+  "statusExpiredLabel": "Ended",
+  "manageSheetBody": "A plan change is made with your coach. Send him a message and he will review it."
 }

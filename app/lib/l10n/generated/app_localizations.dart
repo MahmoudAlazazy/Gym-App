@@ -3634,6 +3634,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Password updated. Opening your account.'**
   String get resetDone;
+
+  /// No description provided for @priceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PRICE'**
+  String get priceLabel;
+
+  /// No description provided for @statusActiveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get statusActiveLabel;
+
+  /// No description provided for @statusPendingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending review'**
+  String get statusPendingLabel;
+
+  /// No description provided for @statusExpiredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get statusExpiredLabel;
+
+  /// No description provided for @manageSheetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A plan change is made with your coach. Send him a message and he will review it.'**
+  String get manageSheetBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
