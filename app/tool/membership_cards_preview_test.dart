@@ -16,7 +16,6 @@ import 'package:gym_app/core/utils/formatters.dart';
 
 const _name = 'Ahmed Shawky';
 const _headline = 'Strength & Muscle';
-const _rating = '4.6';
 const _reviews = 17;
 const _years = 8;
 const _clients = 2;
@@ -91,6 +90,11 @@ void main() {
 
   testWidgets('preview: receipt step', (tester) async {
     await _shoot(tester, 'pv-cards-receipt', const _Receipt(), const Size(824, 1500));
+  });
+
+  testWidgets('preview: receipt step, changing the tier', (tester) async {
+    await _shoot(tester, 'pv-cards-switching',
+        const _Receipt(switching: true), const Size(824, 2100));
   });
 
   testWidgets('preview: receipt step, sent', (tester) async {
@@ -328,6 +332,7 @@ class _MembershipCard extends StatelessWidget {
     required this.suffix,
     required this.features,
     required this.selected,
+    this.actionLabel = 'View details',
   });
 
   final String name;
@@ -335,6 +340,10 @@ class _MembershipCard extends StatelessWidget {
   final String suffix;
   final List<String> features;
   final bool selected;
+
+  /// What the link on an unselected card says. On the profile it opens the
+  /// tier's details; on the receipt step a tap picks that tier instead.
+  final String actionLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -386,8 +395,8 @@ class _MembershipCard extends StatelessWidget {
                     ),
                     if (!selected) ...[
                       const SizedBox(height: 8),
-                      Row(children: const [
-                        Text('View details',
+                      Row(children: [
+                        Text(actionLabel,
                             style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w600,
@@ -447,8 +456,12 @@ class _MembershipCard extends StatelessWidget {
 
 // ------------------------------------------------------- the receipt step
 class _Receipt extends StatelessWidget {
-  const _Receipt({this.sent = false});
+  const _Receipt({this.sent = false, this.switching = false});
   final bool sent;
+
+  /// The tier list is open on this step: the client tapped the card to change
+  /// the tier he is buying.
+  final bool switching;
 
   @override
   Widget build(BuildContext context) {
@@ -513,17 +526,33 @@ class _Receipt extends StatelessWidget {
                   const SizedBox(height: 16),
                 ],
                 // What he chose, as the same card the coach profile shows: the
-                // step he is on is the tier he picked, not a summary of it.
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: _MembershipCard(
-                    name: tier.$1,
-                    price: _price(tier.$2),
-                    suffix: _suffix(tier.$3),
-                    features: tier.$4,
-                    selected: true,
+                // step he is on is the tier he picked, not a summary of it. A tap
+                // on it opens the other two, and picking one changes what this
+                // step is buying.
+                if (switching)
+                  for (var i = 0; i < _tiers.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(0, 8, 0, 12),
+                      child: _MembershipCard(
+                        name: _tiers[i].$1,
+                        price: _price(_tiers[i].$2),
+                        suffix: _suffix(_tiers[i].$3),
+                        features: _tiers[i].$4,
+                        selected: i == _selected,
+                        actionLabel: 'Select',
+                      ),
+                    )
+                else
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: _MembershipCard(
+                      name: tier.$1,
+                      price: _price(tier.$2),
+                      suffix: _suffix(tier.$3),
+                      features: tier.$4,
+                      selected: true,
+                    ),
                   ),
-                ),
                 const SizedBox(height: 18),
                 Text('Transfer receipt', style: AppTypography.title.copyWith(fontSize: 15)),
                 const SizedBox(height: 10),

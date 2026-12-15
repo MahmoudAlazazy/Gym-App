@@ -985,5 +985,10 @@
   "membershipRequestSentBody": "الطلب اتبعت. المدرب هيراجع التحويل ويبدأ الخطة.",
   "navMembershipDetail": "تفاصيل العضوية",
   "plansSessionExpired": "جلستك انتهت. سجّل الدخول تاني عشان تشوف الباقات.",
-  "statWeekSuffix": " / أسبوع"
+  "statWeekSuffix": " / أسبوع",
+  "membershipSelected": "مختارة",
+  "membershipViewDetails": "شوف التفاصيل",
+  "membershipSelect": "اختار",
+  "membershipContinue": "كمّل بالعضوية",
+  "chatRefusedTitle": "الشات مش متاح لسه"
 }

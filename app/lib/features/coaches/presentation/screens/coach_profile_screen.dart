@@ -7,6 +7,7 @@ import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../memberships/domain/entities/membership_plan.dart';
+import '../../../memberships/presentation/widgets/membership_card.dart';
 import '../../../memberships/domain/usecases/load_coach_plans.dart';
 import '../../domain/entities/coach.dart';
 
@@ -34,7 +35,7 @@ class CoachProfileScreen extends StatefulWidget {
       this.photoUrl,
       this.photoAsset,
       this.loadPlans,
-      this.onOpenMemberships});
+      this.onContinue});
 
   /// The coach that was tapped. Null in a golden, which uses the reference
   /// content, and null if the route was opened without one.
@@ -53,9 +54,9 @@ class CoachProfileScreen extends StatefulWidget {
   /// names; a real coach is priced by the API, never by a constant here.
   final LoadCoachPlans? loadPlans;
 
-  /// Opens the membership detail for one of his tiers, or for the section when
-  /// no tier was named. Null in a golden, which has no coach to open.
-  final void Function(Coach coach, String? planId)? onOpenMemberships;
+  /// Takes the client on to the receipt step for the tier he picked. Null in a
+  /// golden, which has no coach to send him to.
+  final void Function(Coach coach, MembershipPlan plan)? onContinue;
 
   String? get _photo => coach?.coverUrl ?? photoUrl;
 
@@ -69,6 +70,10 @@ class CoachProfileScreen extends StatefulWidget {
 
 class _CoachProfileScreenState extends State<CoachProfileScreen> {
   List<MembershipPlan> _plans = const [];
+
+  /// The tier he is on. The longest interval is the coach's own best value, so
+  /// that is the one a page opens on, and the card says it is selected.
+  int _selected = 0;
 
   /// True once the coach's own tiers came back. Before that, a screen with no
   /// API to ask keeps the reference cards a golden expects.
@@ -95,6 +100,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
       setState(() {
         _plans = plans;
         _plansLoaded = true;
+        _selected = _bestValue(plans);
       });
     }).catchError((Object error) {
       if (!mounted) return;
@@ -115,7 +121,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
         children: [
           SingleChildScrollView(
             padding: EdgeInsets.only(
-                bottom: 24 + MediaQuery.of(context).padding.bottom),
+                bottom: 132 + MediaQuery.of(context).padding.bottom),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -306,13 +312,33 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                           style: AppTypography.sectionTitle
                               .copyWith(fontSize: 20, height: 1.25)),
                       const SizedBox(height: 10),
-                      ..._membershipRows(context),
+                      ..._membershipCards(context),
                     ],
                   ),
                 ),
               ],
             ),
           ),
+          if (_chosenPlan != null)
+            Positioned(
+              left: 17,
+              right: 17,
+              bottom: 7 + MediaQuery.of(context).padding.bottom,
+              child: SizedBox(
+                height: 52,
+                child: ElevatedButton(
+                  onPressed: _continue,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.redDeep,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  child: Text(AppLocalizations.of(context).membershipContinue,
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -322,17 +348,36 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
   /// same as a real coach's section.
   List<Widget> _referenceRows(BuildContext context) {
     final l = AppLocalizations.of(context);
+    MembershipPlan reference(String name, int price, int months, List<String> features) =>
+        MembershipPlan(
+          id: 'reference-$name',
+          coachId: 'reference',
+          name: name,
+          priceMinor: price,
+          intervalMonths: months,
+          features: features,
+        );
+    final cards = [
+      reference(l.planMonthly, 49900, 1, const ['4 sessions', 'Weekly follow-up']),
+      reference(l.planThreeMonths, 129900, 3,
+          const ['12 sessions', 'Weekly follow-up', 'Nutrition plan']),
+    ];
     return [
-      _membershipRow(l.planMonthly),
-      const SizedBox(height: 10),
-      _membershipRow(l.planThreeMonths),
+      for (var i = 0; i < cards.length; i++)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: MembershipCard(
+            plan: cards[i],
+            period: _period(cards[i]),
+            selected: i == 0,
+          ),
+        ),
     ];
   }
 
-  /// His tiers, by name, one row each. A real coach gets a sentence when he has
-  /// nothing for sale or the read failed: "no memberships" and "the read failed"
-  /// are different answers and both have to be readable.
-  List<Widget> _membershipRows(BuildContext context) {
+  /// His tiers, one card each: the name, the price with the period it covers,
+  /// and what that tier includes. Tapping a card picks it.
+  List<Widget> _membershipCards(BuildContext context) {
     final l = AppLocalizations.of(context);
     final plans = _plans;
     if (plans.isEmpty) {
@@ -366,46 +411,48 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
         ),
       ];
     }
-    final coach = widget.coach;
-    final open = widget.onOpenMemberships;
     return [
-      for (var i = 0; i < plans.length; i++) ...[
-        if (i > 0) const SizedBox(height: 10),
-        _membershipRow(
-          plans[i].name,
-          key: ValueKey('membership-${plans[i].id}'),
-          onTap: coach != null && open != null ? () => open(coach, plans[i].id) : null,
+      for (var i = 0; i < plans.length; i++)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: MembershipCard(
+            key: ValueKey('membership-${plans[i].id}'),
+            plan: plans[i],
+            period: _period(plans[i]),
+            selected: i == _selected,
+            onTap: () => setState(() => _selected = i),
+          ),
         ),
-      ],
     ];
   }
 
-  /// One tier name with a chevron. No price, no count, no description.
-  Widget _membershipRow(String name, {Key? key, VoidCallback? onTap}) {
-    return GestureDetector(
-      key: key,
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(16, 15, 14, 15),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.hairline),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: ScriptText(name,
-                  maxLines: 2,
-                  style: AppTypography.title.copyWith(fontSize: 14.5)),
-            ),
-            const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textDim),
-          ],
-        ),
-      ),
-    );
+  /// The period a price buys, in the client's own language.
+  String _period(MembershipPlan plan) {
+    final l = AppLocalizations.of(context);
+    return plan.isMonthly ? l.periodMonthly : l.periodMonths(plan.intervalMonths);
+  }
+
+  /// The tier with the longest interval: the coach's own best value.
+  int _bestValue(List<MembershipPlan> plans) {
+    var best = 0;
+    for (var i = 1; i < plans.length; i++) {
+      if (plans[i].intervalMonths > plans[best].intervalMonths) best = i;
+    }
+    return best;
+  }
+
+  MembershipPlan? get _chosenPlan {
+    final plans = _plans;
+    if (plans.isEmpty || _selected >= plans.length) return null;
+    return plans[_selected];
+  }
+
+  void _continue() {
+    final coach = widget.coach;
+    final plan = _chosenPlan;
+    final open = widget.onContinue;
+    if (coach == null || plan == null || open == null) return;
+    open(coach, plan);
   }
 
   /// An ended session and a read that failed are two different answers.
@@ -428,6 +475,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
       setState(() {
         _plans = plans;
         _plansLoaded = true;
+        _selected = _bestValue(plans);
       });
     }).catchError((Object error) {
       if (!mounted) return;

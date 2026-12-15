@@ -1026,5 +1026,10 @@
   "membershipRequestSentBody": "Request sent. Your coach checks the transfer and starts the plan.",
   "navMembershipDetail": "Membership detail",
   "plansSessionExpired": "Your session ended. Sign in again to see the memberships.",
-  "statWeekSuffix": " / Week"
+  "statWeekSuffix": " / Week",
+  "membershipSelected": "Selected",
+  "membershipViewDetails": "View details",
+  "membershipSelect": "Select",
+  "membershipContinue": "Continue with membership",
+  "chatRefusedTitle": "The chat is not open yet"
 }

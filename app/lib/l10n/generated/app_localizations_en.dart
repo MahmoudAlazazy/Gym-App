@@ -2205,4 +2205,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statWeekSuffix => ' / Week';
+
+  @override
+  String get membershipSelected => 'Selected';
+
+  @override
+  String get membershipViewDetails => 'View details';
+
+  @override
+  String get membershipSelect => 'Select';
+
+  @override
+  String get membershipContinue => 'Continue with membership';
+
+  @override
+  String get chatRefusedTitle => 'The chat is not open yet';
 }

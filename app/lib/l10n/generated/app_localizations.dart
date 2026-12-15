@@ -4234,6 +4234,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **' / Week'**
   String get statWeekSuffix;
+
+  /// No description provided for @membershipSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get membershipSelected;
+
+  /// No description provided for @membershipViewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View details'**
+  String get membershipViewDetails;
+
+  /// No description provided for @membershipSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get membershipSelect;
+
+  /// No description provided for @membershipContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with membership'**
+  String get membershipContinue;
+
+  /// No description provided for @chatRefusedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The chat is not open yet'**
+  String get chatRefusedTitle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

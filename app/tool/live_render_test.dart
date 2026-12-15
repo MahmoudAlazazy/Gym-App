@@ -193,7 +193,7 @@ void main() {
         CoachProfileScreen(
             coach: live.coach,
             loadPlans: LoadCoachPlans(_Plans(live.plans)),
-            onOpenMemberships: (_, __) {},
+            onContinue: (_, __) {},
             // The capture tool cannot reach the photo host over TLS; the same
             // photo the list draws stands in, so the hero is not an empty frame.
             photoAsset: 'assets/images/coach1.jpg'));

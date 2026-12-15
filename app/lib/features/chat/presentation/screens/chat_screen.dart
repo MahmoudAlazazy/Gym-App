@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gym_app/core/error/app_exception.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../core/ui/theme/app_colors.dart';
@@ -64,6 +65,11 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   List<ChatMessage> get _messages => widget.controller?.messages ?? _demoMessages;
+
+  /// True when the read never reached the server. Anything else came back with
+  /// an answer, and the answer is what the client needs to read.
+  bool _failureIsNetwork(Object failure) =>
+      failure is AppException && (failure.isNetwork || failure.code == 'timeout');
 
   Future<void> _send() async {
     final body = _text.text.trim();
@@ -195,10 +201,17 @@ class _ChatScreenState extends State<ChatScreen> {
               child: controller?.failure != null
                   ? Center(
                       child: LoadErrorState(
-                        title: l.loadErrorTitle,
-                        message: l.loadErrorBody,
+                        // The server's own answer when it gave one: a refused
+                        // chat is not a dead connection, and saying so sends him
+                        // to his Wi-Fi for a problem that is not there.
+                        title: _failureIsNetwork(controller!.failure!)
+                            ? l.loadErrorTitle
+                            : l.chatRefusedTitle,
+                        message: _failureIsNetwork(controller!.failure!)
+                            ? l.loadErrorBody
+                            : '${controller.failure! is AppException ? (controller.failure! as AppException).message : controller.failure}',
                         retryLabel: l.retry,
-                        onRetry: controller!.busy ? null : controller.load,
+                        onRetry: controller.busy ? null : controller.load,
                       ),
                     )
                   : _messages.isEmpty
@@ -300,6 +313,10 @@ class _ChatScreenState extends State<ChatScreen> {
                       ),
                       child: TextField(
                         controller: _text,
+                        // A thread that never loaded has nowhere to send to, so
+                        // the field is off until it does instead of taking the
+                        // words and failing quietly.
+                        enabled: controller?.failure == null,
                         style: AppTypography.label.copyWith(fontSize: 14),
                         onChanged: (_) => controller?.notifyTyping(),
                         decoration: InputDecoration(
@@ -317,7 +334,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     height: 46,
                     width: 84,
                     child: ElevatedButton(
-                      onPressed: _sending ? null : _send,
+                      onPressed: _sending || controller?.failure != null ? null : _send,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.red,
                         disabledBackgroundColor: AppColors.surfaceRaised,
