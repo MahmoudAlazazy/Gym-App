@@ -2,7 +2,7 @@
 
 Only the screens a client walks: launch, intro, account, the five registration steps, then the five tabs and everything reached from them. Coach-side screens are not part of this set.
 
-The demo database is English: the coach is Ahmed Shawky, the client Seif El Din. Every label, button, empty state and nav item is English.
+Everything here is English. The demo database is English (the coach is Ahmed Shawky, the client is Seif El Din), the fixture data the golden suite renders is English, and every label, button, empty state and nav item is English.
 
 ---
 
