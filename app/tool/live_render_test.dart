@@ -294,6 +294,12 @@ void main() {
       await _shoot(
           tester,
           'live-session',
+          before: (tester) async {
+            // One set ticked, so the capture shows the count move and the tick
+            // paint, not only the empty rows.
+            await tester.tap(find.byIcon(Icons.check).first);
+            await tester.pump(const Duration(milliseconds: 300));
+          },
           SessionLogScreen(
             workoutTitle: loadedSession.title,
             assignmentId: sessionAssignment,
@@ -312,6 +318,17 @@ void main() {
           ),
           settle: false);
     }
+
+    await _shoot(tester, 'live-session-ticked', SessionLogScreen(
+      workoutTitle: 'Strength & Muscle C',
+      exercises: [
+        LoggedExercise(name: 'Incline Dumbbell Press', sets: 4, reps: '10', targetWeightKg: 40),
+        LoggedExercise(name: 'Seated Cable Row', sets: 3, reps: '12', targetWeightKg: 30),
+      ],
+    ), before: (tester) async {
+      await tester.tap(find.byIcon(Icons.check).first);
+      await tester.pump(const Duration(milliseconds: 300));
+    }, settle: false);
 
     await _shoot(tester, 'live-programme', ProgrammeScreen(controller: programme, onBack: () {}));
     await _shoot(tester, 'live-programme-ar', ProgrammeScreen(controller: programme, onBack: () {}),

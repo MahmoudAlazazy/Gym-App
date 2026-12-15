@@ -352,6 +352,27 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
                           '${AppLocalizations.of(context).kgUnit}',
                   style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
               const SizedBox(width: 8),
+              // How many of the prescribed sets are ticked: 2 / 4, green once the
+              // exercise is complete. A skipped exercise shows none.
+              if (!skipped)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: e.doneSets == e.sets
+                        ? const Color(0x242ECC71)
+                        : AppColors.surfaceInset,
+                    borderRadius: BorderRadius.circular(7),
+                    border: Border.all(
+                        color: e.doneSets == e.sets ? AppColors.greenBright : AppColors.hairline),
+                  ),
+                  child: Text('${e.doneSets} / ${e.sets}',
+                      style: AppTypography.label.copyWith(
+                          fontSize: 10.5,
+                          color: e.doneSets == e.sets
+                              ? AppColors.greenBright
+                              : AppColors.textSecondary)),
+                ),
+              const SizedBox(width: 8),
               GestureDetector(
                 onTap: () {
                   setState(() {
@@ -424,10 +445,13 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
                     onTap: () {
                       setState(() {
                         entry.done = !entry.done;
-                        if (entry.done && e.status != LogStatus.done) {
+                        // The exercise counts as done only when every set the
+                        // coach prescribed is ticked: one set in is not a
+                        // finished exercise, and the client should see how far
+                        // he still has to go.
+                        if (e.doneSets == e.sets) {
                           e.status = LogStatus.done;
-                        }
-                        if (!entry.done && e.doneSets == 0) {
+                        } else if (e.status == LogStatus.done) {
                           e.status = LogStatus.pending;
                         }
                       });
