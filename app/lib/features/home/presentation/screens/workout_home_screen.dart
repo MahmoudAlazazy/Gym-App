@@ -3,7 +3,6 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
-import '../../../../core/utils/formatters.dart';
 import '../../domain/entities/home_overview.dart';
 import '../home_controller.dart';
 
@@ -101,18 +100,7 @@ class _WorkoutHomeScreenState extends State<WorkoutHomeScreen> {
               _hero(today),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _todayCard(today),
-                    const SizedBox(height: 14),
-                    _weekCard(),
-                    if ((_overview?.upcomingSessions ?? const []).isNotEmpty) ...[
-                      const SizedBox(height: 14),
-                      _sessionsCard(_overview!.upcomingSessions),
-                    ],
-                  ],
-                ),
+                child: _todayCard(today),
               ),
             ],
           ),
@@ -369,144 +357,6 @@ class _WorkoutHomeScreenState extends State<WorkoutHomeScreen> {
   /// way, none when it is Arabic, because tracking breaks Arabic joining.
   double _tracking(BuildContext context, double latin) =>
       Localizations.localeOf(context).languageCode == 'ar' ? 0 : latin;
-
-  String _weekday(DateTime date) {
-    const ar = ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
-    const en = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-    final names = Localizations.localeOf(context).languageCode == 'ar' ? ar : en;
-    return names[date.weekday - 1];
-  }
-
-  /// This week as the coach scheduled it. When he scheduled nothing, the card
-  /// says so instead of leaving the page half empty.
-  Widget _weekCard() {
-    final l = AppLocalizations.of(context);
-    final week = _overview?.weekWorkouts ?? const <WeekWorkout>[];
-    final arabic = Localizations.localeOf(context).languageCode == 'ar';
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.hairline),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l.thisWeekLabel,
-              style: AppTypography.sectionTitle.copyWith(fontSize: 14, letterSpacing: 0)),
-          const SizedBox(height: 8),
-          if (week.isEmpty)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(l.nothingScheduled,
-                  style: AppTypography.subtitle.copyWith(fontSize: 12.5, height: 1.4)),
-            )
-          else
-            for (var i = 0; i < week.length; i++)
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 9),
-                decoration: BoxDecoration(
-                  border: i == 0
-                      ? null
-                      : const Border(top: BorderSide(color: AppColors.hairline)),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ScriptText(week[i].title ?? '',
-                              maxLines: 2,
-                              style: AppTypography.label.copyWith(fontSize: 13, height: 1.25)),
-                          const SizedBox(height: 3),
-                          Text(
-                              '${_weekday(week[i].date)} · '
-                              '${Formatters.dateShort(week[i].date, arabic: arabic)}',
-                              style: AppTypography.caption
-                                  .copyWith(fontSize: 11.5, color: AppColors.textMuted)),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(week[i].status == 'done' ? l.doneState : l.scheduledState,
-                        style: AppTypography.caption.copyWith(
-                            fontSize: 11.5,
-                            color: week[i].status == 'done'
-                                ? AppColors.green
-                                : AppColors.textSecondary)),
-                  ],
-                ),
-              ),
-        ],
-      ),
-    );
-  }
-
-  /// The coaching sessions he has booked, in the order they come.
-  Widget _sessionsCard(List<UpcomingSession> sessions) {
-    final l = AppLocalizations.of(context);
-    final arabic = Localizations.localeOf(context).languageCode == 'ar';
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.hairline),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l.nextSessionsLabel,
-              style: AppTypography.sectionTitle.copyWith(fontSize: 14, letterSpacing: 0)),
-          const SizedBox(height: 8),
-          for (var i = 0; i < sessions.length; i++)
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 9),
-              decoration: BoxDecoration(
-                border: i == 0 ? null : const Border(top: BorderSide(color: AppColors.hairline)),
-              ),
-              // The date sits under the name instead of beside it. A session
-              // name can be Arabic in an English screen, and two scripts sharing
-              // one line have to fight for the width: the name loses its last
-              // letters on a narrow phone. Stacked, the name owns the row.
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 2),
-                    child: Icon(Icons.event_available_rounded,
-                        size: 16, color: AppColors.textSecondary),
-                  ),
-                  const SizedBox(width: 9),
-                  Expanded(
-                    // Two lines and no ellipsis: a session name is never cut,
-                    // the row grows instead.
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ScriptText(sessions[i].title,
-                            maxLines: 2,
-                            style: AppTypography.label.copyWith(fontSize: 13, height: 1.25)),
-                        const SizedBox(height: 3),
-                        Text(
-                            '${_weekday(sessions[i].startsAt)} · '
-                            '${Formatters.dateShort(sessions[i].startsAt, arabic: arabic)}',
-                            style: AppTypography.caption
-                                .copyWith(fontSize: 11.5, color: AppColors.textMuted)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
 
   /// The row's icon follows the muscle the exercise names, so a session reads at
   /// a glance. An unknown muscle still gets the neutral weight icon.
