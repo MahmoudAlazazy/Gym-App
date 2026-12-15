@@ -1,5 +1,5 @@
 import type { Role } from '../lib/database.types';
-import { api, clearSession, storeIdentity, storeToken, storedIdentity, storedToken } from '../lib/api';
+import { api, clearSession, storeIdentity, storeRefreshToken, storeToken, storedIdentity, storedToken } from '../lib/api';
 
 export interface Identity {
   userId: string;
@@ -11,6 +11,7 @@ export interface Identity {
 
 interface LoginResponse {
   access_token: string;
+  refresh_token: string;
   user: { id: string; email: string | null; role: Role; full_name: string | null };
 }
 
@@ -27,6 +28,9 @@ interface MeResponse {
 export async function signIn(email: string, password: string): Promise<void> {
   const session = await api.post<LoginResponse>('/api/v1/auth/login', { email: email.trim(), password });
   storeToken(session.access_token);
+  // The refresh token is what keeps him signed in past the access token's
+  // fifteen minutes: without it every reload after that asks for the password.
+  storeRefreshToken(session.refresh_token);
   storeIdentity({
     userId: session.user.id,
     email: session.user.email,
