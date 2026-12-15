@@ -23,6 +23,7 @@ require("./routes/uploads");
 require("./routes/notifications");
 require("./routes/client");
 require("./routes/coach");
+require("./routes/nutrition");
 require("./routes/admin");
 function createApp() {
     const app = (0, express_1.default)();
