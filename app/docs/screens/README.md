@@ -7,78 +7,323 @@ Two capture sources, both from the code at this commit:
 - **Live** (13, 14, 15, 18, 36): rendered against the running API at https://fitclub-api-9nnt.onrender.com with the demo client's real programme, assignment and session.
 - **Fixture**: rendered from the app's own widgets with the fixture data the golden suite uses. Same code, stand-in content.
 
+The coach in the demo data is the Arabic coach, so his name and specialty stay Arabic even in the English build. Everything the app itself draws - labels, buttons, empty states, nav - is English.
+
+---
+
 ## The flow
 
-| # | Screen | What it is and how it is reached |
-| --- | --- | --- |
-| 01 | `01-splash.png` Splash | The launch screen: the Fit Club mark while the session is restored. |
-| 02 | `02-onboarding-1.png` Onboarding slide 1 | First of the three intro slides shown once, before account creation. |
-| 03 | `03-onboarding-2.png` Onboarding slide 2 | Second intro slide. |
-| 04 | `04-onboarding-3.png` Onboarding slide 3 | Last intro slide; its button leads to the account screens. |
-| 05 | `05-account-type.png` Account type | Choose client or coach before signing up or signing in. |
-| 06 | `06-sign-in.png` Sign in | Email and password for an existing account. |
-| 07 | `07-register.png` Register | Email, password and name for a new client account. |
-| 08 | `08-goal-step.png` Registration step 1: goal | First questionnaire step, reached right after registering. |
-| 09 | `09-days-step.png` Registration step 2: training days | How many days a week he trains. |
-| 10 | `10-place-step.png` Registration step 3: place | Where he trains, which sets the equipment list. |
-| 11 | `11-injuries-step.png` Registration step 4: injuries | Anything the programme must work around. |
-| 12 | `12-registration-success.png` Registration step 5: done | Confirms the account and the programme are ready. |
-| 13 | `13-home.png` Home | First tab after sign-in: coach card, today's workout, weekly ring. Live: the demo client's real coach, assignment and logged days. |
-| 14 | `14-workout-detail.png` Workout detail | Opened from Today's workout on Home; START SESSION lives here. |
-| 15 | `15-active-session.png` Active session | Started from workout detail: per-set logging and the rest timer. |
-| 16 | `16-session-log.png` Session log | The per-exercise log inside the active session. |
-| 17 | `17-plan.png` Plan tab | The Plans tab: the coach's programme for the week. |
-| 18 | `18-programme.png` Programme | The full programme screen, opened from the plan. |
-| 19 | `19-progress.png` Progress | Third tab: logged sessions, streak and weekly volume. |
-| 20 | `20-meal-log.png` Meals | The day's meals and macros. |
-| 21 | `21-meal-check-in.png` Meal check-in | A meal sent to the coach with a photo. |
-| 22 | `22-chat.png` Chat | Fourth tab: the conversation with the coach. |
-| 23 | `23-profile.png` Profile | Fifth tab: photo, name, targets and settings. |
-| 24 | `24-notifications.png` Notifications | Opened from the bell on Home: coach decisions and reminders. |
-| 25 | `25-coaches.png` Coaches | All Coaches from the home card: search, chips, subscribed badge. |
-| 26 | `26-coach-profile.png` Coach profile | Opened from a coach card: plans, reviews, subscribe. |
-| 27 | `27-memberships.png` Memberships | From the profile: the current membership and the plans on offer. |
-| 28 | `28-membership-checkout.png` Membership checkout | Chosen plan, transfer receipt upload, submit. |
-| 29 | `29-membership-confirmation.png` Membership confirmation | After submitting: what was sent and what happens next. |
-| 30 | `30-membership-waiting.png` Membership waiting for review | Once the receipt is in and the admin has not answered. |
-| 31 | `31-form-check.png` Form check | Video form check with the coach. |
-| 32 | `32-targets.png` Client targets | The coach's view of one client's targets. |
-| 33 | `33-program-week.png` Program week | The coach's week view of a programme. |
-| 34 | `34-workout-builder.png` Workout builder | The coach's workout editor. |
-| 35 | `35-assign-sheet.png` Assign programme sheet | The sheet the coach assigns a programme from. |
+### 01 · Splash
+
+The launch screen: the Fit Club mark while the session is restored.
+
+![Splash](01-splash.png)
+
+### 02 · Onboarding slide 1
+
+First of the three intro slides shown once, before account creation.
+
+![Onboarding slide 1](02-onboarding-1.png)
+
+### 03 · Onboarding slide 2
+
+Second intro slide.
+
+![Onboarding slide 2](03-onboarding-2.png)
+
+### 04 · Onboarding slide 3
+
+Last intro slide; its button leads to the account screens.
+
+![Onboarding slide 3](04-onboarding-3.png)
+
+### 05 · Account type
+
+Choose client or coach before signing up or signing in.
+
+![Account type](05-account-type.png)
+
+### 06 · Sign in
+
+Email and password for an existing account.
+
+![Sign in](06-sign-in.png)
+
+### 07 · Register
+
+Email, password and name for a new client account.
+
+![Register](07-register.png)
+
+### 08 · Registration step 1: goal
+
+First questionnaire step, reached right after registering.
+
+![Registration step 1: goal](08-goal-step.png)
+
+### 09 · Registration step 2: training days
+
+How many days a week he trains.
+
+![Registration step 2: training days](09-days-step.png)
+
+### 10 · Registration step 3: place
+
+Where he trains, which sets the equipment list.
+
+![Registration step 3: place](10-place-step.png)
+
+### 11 · Registration step 4: injuries
+
+Anything the programme must work around.
+
+![Registration step 4: injuries](11-injuries-step.png)
+
+### 12 · Registration step 5: done
+
+Confirms the account and the programme are ready.
+
+![Registration step 5: done](12-registration-success.png)
+
+### 13 · Home
+
+First tab after sign-in: coach card, today's workout, weekly ring.
+
+![Home](13-home.png)
+
+### 14 · Workout detail
+
+Opened from Today's workout on Home; START SESSION lives here.
+
+![Workout detail](14-workout-detail.png)
+
+### 15 · Active session
+
+Started from workout detail: per-set logging and the rest timer.
+
+![Active session](15-active-session.png)
+
+### 16 · Session log
+
+The per-exercise log inside the active session.
+
+![Session log](16-session-log.png)
+
+### 17 · Plan tab
+
+The Plans tab: the coach's programme for the week.
+
+![Plan tab](17-plan.png)
+
+### 18 · Programme
+
+The full programme screen, opened from the plan.
+
+![Programme](18-programme.png)
+
+### 19 · Progress
+
+Third tab: logged sessions, streak and weekly volume.
+
+![Progress](19-progress.png)
+
+### 20 · Meals
+
+The day's meals and macros.
+
+![Meals](20-meal-log.png)
+
+### 21 · Meal check-in
+
+A meal sent to the coach with a photo.
+
+![Meal check-in](21-meal-check-in.png)
+
+### 22 · Chat
+
+Fourth tab: the conversation with the coach.
+
+![Chat](22-chat.png)
+
+### 23 · Profile
+
+Fifth tab: photo, name, targets and settings.
+
+![Profile](23-profile.png)
+
+### 24 · Notifications
+
+Opened from the bell on Home: coach decisions and reminders.
+
+![Notifications](24-notifications.png)
+
+### 25 · Coaches
+
+All Coaches from the home card: search, chips, subscribed badge.
+
+![Coaches](25-coaches.png)
+
+### 26 · Coach profile
+
+Opened from a coach card: plans, reviews, subscribe.
+
+![Coach profile](26-coach-profile.png)
+
+### 27 · Memberships
+
+From the profile: the current membership and the plans on offer.
+
+![Memberships](27-memberships.png)
+
+### 28 · Membership checkout
+
+Chosen plan, transfer receipt upload, submit.
+
+![Membership checkout](28-membership-checkout.png)
+
+### 29 · Membership confirmation
+
+After submitting: what was sent and what happens next.
+
+![Membership confirmation](29-membership-confirmation.png)
+
+### 30 · Membership waiting for review
+
+Once the receipt is in and the admin has not answered.
+
+![Membership waiting for review](30-membership-waiting.png)
+
+### 31 · Form check
+
+Video form check with the coach.
+
+![Form check](31-form-check.png)
+
+### 32 · Client targets
+
+The coach's view of one client's targets.
+
+![Client targets](32-targets.png)
+
+### 33 · Program week
+
+The coach's week view of a programme.
+
+![Program week](33-program-week.png)
+
+### 34 · Workout builder
+
+The coach's workout editor.
+
+![Workout builder](34-workout-builder.png)
+
+### 35 · Assign programme sheet
+
+The sheet the coach assigns a programme from.
+
+![Assign programme sheet](35-assign-sheet.png)
+
+---
 
 ## In the app but not reachable in the flow
 
-These screens exist in the tree and nothing routes to them: no tab, no button, no named route. They are kept, not deleted, and stay as they are until the admin decides.
+These screens exist in the tree and nothing routes to them: no tab, no button, no named route. They are kept, not deleted.
 
-| # | Screen | What it is |
-| --- | --- | --- |
-| 36 | `36-workout-home.png` Workout home | An older workout home. Nothing routes to it. |
-| 37 | `37-client-plan.png` Client plan | An older client plan screen. Nothing routes to it. |
-| 38 | `38-push-day.png` Push day | A single-day workout screen. Nothing routes to it. |
-| 39 | `39-workout-plan.png` Workout plan | An older plan screen. Nothing routes to it. |
-| 40 | `40-journey-intro.png` Journey intro | An onboarding-style intro. Nothing routes to it. |
-| 41 | `41-exercise-browse.png` Exercise browse | The exercise catalogue browser. Nothing routes to it. |
-| 42 | `42-exercise-detail.png` Exercise detail | One exercise with its sets and history. Nothing routes to it. |
-| 43 | `43-exercise-picker.png` Exercise picker | Picking exercises for a workout. Nothing routes to it. |
-| 44 | `44-muscle-map.png` Muscle map | Body map for choosing a muscle. Nothing routes to it. |
+### 36 · Workout home
+
+An older workout home. Nothing routes to it.
+
+![Workout home](36-workout-home.png)
+
+### 37 · Client plan
+
+An older client plan screen. Nothing routes to it.
+
+![Client plan](37-client-plan.png)
+
+### 38 · Push day
+
+A single-day workout screen. Nothing routes to it.
+
+![Push day](38-push-day.png)
+
+### 39 · Workout plan
+
+An older plan screen. Nothing routes to it.
+
+![Workout plan](39-workout-plan.png)
+
+### 40 · Journey intro
+
+An onboarding-style intro. Nothing routes to it.
+
+![Journey intro](40-journey-intro.png)
+
+### 41 · Exercise browse
+
+The exercise catalogue browser. Nothing routes to it.
+
+![Exercise browse](41-exercise-browse.png)
+
+### 42 · Exercise detail
+
+One exercise with its sets and history. Nothing routes to it.
+
+![Exercise detail](42-exercise-detail.png)
+
+### 43 · Exercise picker
+
+Picking exercises for a workout. Nothing routes to it.
+
+![Exercise picker](43-exercise-picker.png)
+
+### 44 · Muscle map
+
+Body map for choosing a muscle. Nothing routes to it.
+
+![Muscle map](44-muscle-map.png)
 
 Also present and unreachable: `lib/features/auth/presentation/screens/reset_password_screen.dart`, a reset-password form with no route and no capture yet.
+
+---
 
 ## Arabic
 
 The same screens in the app's Arabic mode, right to left. Arabic is a full second language here, not a translation layer: the layout flips and the numerals stay Latin.
 
-| File | Screen |
-| --- | --- |
-| `arabic/01-onboarding-arabic-1.png` | onboarding arabic 1 |
-| `arabic/02-onboarding-arabic-2.png` | onboarding arabic 2 |
-| `arabic/03-onboarding-arabic-3.png` | onboarding arabic 3 |
-| `arabic/04-exercise-browse-arabic.png` | exercise browse arabic |
-| `arabic/05-exercise-detail-arabic.png` | exercise detail arabic |
-| `arabic/06-programme-arabic.png` | programme arabic |
-| `arabic/07-memberships-arabic.png` | memberships arabic |
-| `arabic/08-workout-home-arabic.png` | workout home arabic |
+### 01 · onboarding arabic 1
+
+![onboarding arabic 1](arabic/01-onboarding-arabic-1.png)
+
+### 02 · onboarding arabic 2
+
+![onboarding arabic 2](arabic/02-onboarding-arabic-2.png)
+
+### 03 · onboarding arabic 3
+
+![onboarding arabic 3](arabic/03-onboarding-arabic-3.png)
+
+### 04 · exercise browse arabic
+
+![exercise browse arabic](arabic/04-exercise-browse-arabic.png)
+
+### 05 · exercise detail arabic
+
+![exercise detail arabic](arabic/05-exercise-detail-arabic.png)
+
+### 06 · programme arabic
+
+![programme arabic](arabic/06-programme-arabic.png)
+
+### 07 · memberships arabic
+
+![memberships arabic](arabic/07-memberships-arabic.png)
+
+### 08 · workout home arabic
+
+![workout home arabic](arabic/08-workout-home-arabic.png)
+
+---
 
 ## Not captured yet
 
