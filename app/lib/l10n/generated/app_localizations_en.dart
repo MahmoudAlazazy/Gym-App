@@ -1966,4 +1966,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workoutFailed => 'We could not load this workout right now.';
+
+  @override
+  String get programmeLabel => 'PROGRAMME';
+
+  @override
+  String get programmeFailed => 'We could not load your programme right now.';
+
+  @override
+  String get programmeEmpty => 'Your coach has not put sessions in this week of the programme yet.';
+
+  @override
+  String restBetweenSets(int seconds) {
+    return '${seconds}s rest';
+  }
 }

@@ -28,6 +28,8 @@ import 'package:gym_app/features/home/presentation/home_controller.dart';
 import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
 import 'package:gym_app/features/workouts/data/datasources/api_workout_detail_source.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_detail_screen.dart';
+import 'package:gym_app/features/plan/data/datasources/api_programme_source.dart';
+import 'package:gym_app/features/plan/presentation/screens/programme_screen.dart';
 import 'package:gym_app/features/home/presentation/screens/workout_home_screen.dart';
 import 'package:gym_app/features/memberships/presentation/screens/memberships_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
@@ -214,6 +216,14 @@ void main() {
       await _shoot(tester, 'live-workout-detail',
           WorkoutDetailScreen(assignmentId: assignmentId, controller: detail, onViewPlan: () {}, onMenu: () {}));
     }
+
+    // Step 7: VIEW PLAN opens the coach's programme with its days and each
+    // day's exercises.
+    final programme = ProgrammeController(ApiProgrammeSource(live.api));
+    await tester.runAsync(programme.load);
+    await _shoot(tester, 'live-programme', ProgrammeScreen(controller: programme, onBack: () {}));
+    await _shoot(tester, 'live-programme-ar', ProgrammeScreen(controller: programme, onBack: () {}),
+        locale: 'ar');
 
     await _shoot(tester, 'live-checkout',
         MembershipConfirmationScreen(plan: live.plans.first, coachName: live.coach.displayName));

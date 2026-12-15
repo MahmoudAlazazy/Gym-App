@@ -930,6 +930,26 @@
   "doneState": "Done",
   "focusLabel": "FOCUS",
   "setsRepsFull": "{sets} SETS × {reps} REPS",
-  "@setsRepsFull": {"placeholders": {"sets": {"type": "int"}, "reps": {"type": "String"}}},
-  "workoutFailed": "We could not load this workout right now."
+  "@setsRepsFull": {
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "reps": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutFailed": "We could not load this workout right now.",
+  "programmeLabel": "PROGRAMME",
+  "programmeFailed": "We could not load your programme right now.",
+  "programmeEmpty": "Your coach has not put sessions in this week of the programme yet.",
+  "restBetweenSets": "{seconds}s rest",
+  "@restBetweenSets": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  }
 }

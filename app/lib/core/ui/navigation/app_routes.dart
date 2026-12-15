@@ -37,6 +37,7 @@ import '../../../features/onboarding/presentation/goal_profile_controller.dart';
 import '../../../features/onboarding/presentation/questionnaire_flow.dart';
 import '../../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../../features/onboarding/presentation/screens/splash_screen.dart';
+import '../../../features/plan/presentation/screens/programme_screen.dart';
 import '../../../features/plan/presentation/screens/your_plan_screen.dart';
 import '../../../features/plan/presentation/week_plan_controller.dart';
 import '../../../features/profile/presentation/profile_controller.dart';
@@ -74,6 +75,7 @@ abstract final class AppRoutes {
   static const String progress = '/progress';
   static const String chat = '/chat';
   static const String workoutDetail = '/workout-detail';
+  static const String programme = '/programme';
   static const String targets = '/coach/client/targets';
   static const String programWeek = '/coach/program';
   static const String workoutBuilder = '/coach/workout';
@@ -109,6 +111,7 @@ abstract final class AppRoutes {
       'coaches' => coaches,
       'coach-profile' => coachProfile,
       'workout-detail' => workoutDetail,
+      'programme' => programme,
       _ => splash,
     };
   }
@@ -355,6 +358,9 @@ abstract final class AppRoutes {
                 setTyping: ServiceLocator.setChatTyping,
               ),
             ),
+        programme: (context) => ProgrammeScreen(
+              controller: ProgrammeController(ServiceLocator.programmeSource),
+            ),
         yourPlan: (_) => YourPlanScreen(
               controller: WeekPlanController(ServiceLocator.loadWeekPlan),
             ),
@@ -368,7 +374,7 @@ abstract final class AppRoutes {
             controller: assignmentId == null || source == null
                 ? null
                 : WorkoutDetailController(source, assignmentId),
-            onViewPlan: () => Navigator.of(context).pushNamed(yourPlan),
+            onViewPlan: () => Navigator.of(context).pushNamed(programme),
           );
         },
         memberships: (context) => MembershipsScreen(

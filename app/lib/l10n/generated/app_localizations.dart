@@ -3760,6 +3760,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We could not load this workout right now.'**
   String get workoutFailed;
+
+  /// No description provided for @programmeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PROGRAMME'**
+  String get programmeLabel;
+
+  /// No description provided for @programmeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load your programme right now.'**
+  String get programmeFailed;
+
+  /// No description provided for @programmeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach has not put sessions in this week of the programme yet.'**
+  String get programmeEmpty;
+
+  /// No description provided for @restBetweenSets.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s rest'**
+  String restBetweenSets(int seconds);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
