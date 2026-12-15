@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_app/core/services/document_picker.dart';
 import 'package:gym_app/core/ui/theme/app_colors.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
+import 'package:gym_app/core/ui/navigation/hosts/entry_bar_host.dart';
+import 'package:gym_app/core/ui/navigation/screen_index_screen.dart';
 import 'package:gym_app/core/ui/theme/app_typography.dart';
 import 'package:gym_app/features/auth/presentation/screens/auth_screen.dart';
 import 'package:gym_app/features/auth/presentation/screens/register_screen.dart';
@@ -383,6 +385,35 @@ void main() {
     final bell = _demoNotifications();
     await bell.load();
     await shoot(tester, 'home', HomeScreen(notifications: bell),
+        physical: const Size(672, 1456));
+  });
+
+  testWidgets('screen index', (tester) async {
+    await shoot(tester, 'nav-screen-index', const ScreenIndexScreen(),
+        physical: const Size(672, 1456));
+  });
+
+  testWidgets('home with the entry bar', (tester) async {
+    final bell = _demoNotifications();
+    await bell.load();
+    await shoot(
+        tester,
+        'nav-home-bar',
+        EntryBarHost(
+          entries: [NavEntry('Workout home', () {})],
+          child: HomeScreen(notifications: bell),
+        ),
+        physical: const Size(672, 1456));
+  });
+
+  testWidgets('plan with the entry bar', (tester) async {
+    await shoot(
+        tester,
+        'nav-plan-bar',
+        EntryBarHost(
+          entries: [NavEntry('Client plan', () {})],
+          child: const YourPlanScreen(),
+        ),
         physical: const Size(672, 1456));
   });
 
