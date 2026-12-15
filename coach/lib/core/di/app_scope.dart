@@ -46,6 +46,7 @@ class AppScope extends InheritedWidget {
     required this.chat,
     required this.demo,
     this.home,
+    this.clock,
     required super.child,
   });
 
@@ -54,6 +55,11 @@ class AppScope extends InheritedWidget {
   /// The dashboard read when the API answers for it; null means the
   /// repositories answer, so a number never comes from two places.
   final ApiHomeSource? home;
+
+  /// What "today" means for a screen that counts the day. Null is the wall
+  /// clock; the demo scope passes the sample data's own clock, so a dashboard
+  /// built around one fixed day does not empty itself the next morning.
+  final DateTime Function()? clock;
 
   /// The coach's application to teach: what registration writes.
   final CoachApplicationRepository application;
@@ -198,6 +204,9 @@ class AppScope extends InheritedWidget {
       barcode: backend,
       chat: backend,
       demo: true,
+      // The sample rows are built around one fixed day, so the screens that
+      // count "today" are given that same day.
+      clock: () => backend!.clock,
       child: child,
     );
   }
