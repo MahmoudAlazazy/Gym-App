@@ -157,15 +157,7 @@ class _ExerciseSetsPreviewState extends State<ExerciseSetsPreview> {
                         style:
                             AppTypography.sectionTitle.copyWith(fontSize: 14)),
                     const SizedBox(height: 10),
-                    SizedBox(
-                      height: 180,
-                      child: MuscleMapBody(
-                        side: 'front',
-                        primary: slugs,
-                        secondary: const {},
-                        height: 180,
-                      ),
-                    ),
+                    _muscleViews(context, l, slugs),
                   ],
                   const SizedBox(height: 20),
                   Text(l.howToDoIt,
@@ -196,6 +188,53 @@ class _ExerciseSetsPreviewState extends State<ExerciseSetsPreview> {
             _bottomBar(l),
           ],
         ),
+      ),
+    );
+  }
+
+  /// Front, and the back too whenever the exercise works anything on it: the
+  /// same rule the shipped page follows, so the back figure comes back as soon
+  /// as the back has a muscle lit.
+  Widget _muscleViews(BuildContext context, AppLocalizations l, Set<String> slugs) {
+    final secondary = muscleSlugs(widget.exercise.secondaryMuscles);
+    final needsBack = {...slugs, ...secondary}.any(isBackMuscle);
+    final views = <Widget>[
+      _muscleView('front', l.front, slugs, secondary),
+      if (needsBack) _muscleView('back', l.back, slugs, secondary),
+    ];
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < views.length; i++) ...[
+          if (i > 0) const SizedBox(width: 10),
+          Expanded(child: views[i]),
+        ],
+      ],
+    );
+  }
+
+  Widget _muscleView(String side, String label, Set<String> primary, Set<String> secondary) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.hairline),
+      ),
+      child: Column(
+        children: [
+          SizedBox(
+            height: 190,
+            child: MuscleMapBody(
+              side: side,
+              primary: primary,
+              secondary: secondary,
+              height: 190,
+            ),
+          ),
+          const SizedBox(height: 4),
+          ScriptText(label, style: AppTypography.caption.copyWith(color: AppColors.textDim)),
+        ],
       ),
     );
   }
