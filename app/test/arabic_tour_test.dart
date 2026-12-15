@@ -41,6 +41,7 @@ import 'package:gym_app/features/profile/presentation/profile_controller.dart';
 import 'package:gym_app/features/profile/presentation/screens/profile_screen.dart';
 import 'package:gym_app/features/progress/presentation/screens/progress_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+import 'support/images.dart';
 
 Future<void> _loadFonts() async {
   Future<void> load(String family, List<String> assets) async {
@@ -94,11 +95,7 @@ Future<void> _shoot(WidgetTester tester, String name, Widget screen) async {
   await tester.pump();
   // Decode every image on the screen before the capture: a golden taken before
   // the bytes land shows a black hole where the photo is.
-  await tester.runAsync(() async {
-    for (final element in find.byType(Image).evaluate()) {
-      await precacheImage((element.widget as Image).image, element);
-    }
-  });
+    await decodeImages(tester);
   await tester.pump(const Duration(milliseconds: 50));
   await tester.pump(const Duration(milliseconds: 250));
   await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/tour-$name.png'));

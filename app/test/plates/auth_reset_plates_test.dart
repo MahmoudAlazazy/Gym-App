@@ -14,6 +14,7 @@ import 'package:gym_app/features/auth/presentation/screens/reset_password_screen
 import 'package:gym_app/features/auth/presentation/screens/sign_in_screen.dart';
 import 'package:gym_app/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+import '../support/images.dart';
 
 /// Plates for the forgot and reset password screens, shot the way the coach app
 /// plates are shot: a real phone size (390 x 844 logical at 3x) with the insets a
@@ -166,12 +167,7 @@ void main() {
         home: screen,
       ),
     );
-    await tester.runAsync(() async {
-      for (final element in find.byType(Image).evaluate()) {
-        final widget = element.widget as Image;
-        await precacheImage(widget.image, element);
-      }
-    });
+    await decodeImages(tester);
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
   }

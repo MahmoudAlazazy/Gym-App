@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gym_app/core/ui/widgets/forward_arrow.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
+import '../../../../core/constants/coach_defaults.dart';
 import '../../../../core/i18n/locale_controller.dart';
 import '../../../../core/i18n/locale_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
@@ -378,7 +379,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
         padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
         child: Row(
           children: [
-            UserAvatar(name: coachName, size: 34),
+            UserAvatar(
+              name: coachName,
+              // A coach with no photo of his own shows the default artwork; with
+              // no coach at all the row keeps the initial-only circle.
+              photoUrl: coachName == null ? null : CoachDefaults.photoUrl,
+              size: 34,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: ScriptText(
