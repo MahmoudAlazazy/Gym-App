@@ -34,7 +34,19 @@ export interface ClientDetail {
     periodEnd: string | null;
   } | null;
   payments: ClientPayment[];
-  goal: { goal: string; experience: string | null; daysPerWeek: number | null; completedAt: string | null } | null;
+  goal: {
+    goal: string;
+    experience: string | null;
+    daysPerWeek: number | null;
+    completedAt: string | null;
+    weightKg: number | null;
+    heightCm: number | null;
+    age: number | null;
+  } | null;
+  program: { id: string; title: string; weeks: number; active: boolean; createdAt: string } | null;
+  progress: { sets: number; sessions: number; volumeKg: number; lastSessionAt: string | null } | null;
+  formChecks: { total: number; watched: number; latestAt: string | null } | null;
+  money: { paidCents: number; paidCount: number } | null;
   lastSeenAvailable: boolean;
 }
 
@@ -60,8 +72,20 @@ interface ApiClientDetail {
     current_period_end: string | null;
   } | null;
   payments: { id: string; amount_cents: string | number; currency: string | null; status: string; created_at: string }[];
-  goal: { goal: string | null; days_per_week: number | null; created_at: string } | null;
+  goal: {
+    goal: string | null;
+    days_per_week: number | null;
+    weight_kg: string | number | null;
+    height_cm: string | number | null;
+    age: number | null;
+    activity: string | null;
+    created_at: string;
+  } | null;
   last_activity: Activity | null;
+  program: { id: string; title: string; weeks: number; is_active: boolean; created_at: string } | null;
+  progress: { sets: number; sessions: number; volume_kg: string | number; last_session_at: string | null } | null;
+  form_checks: { total: number; watched: number; latest_at: string | null } | null;
+  money: { total: number; amount_cents: string | number } | null;
 }
 
 /** One client, with his subscription, his money and his answers, from the API. */
@@ -108,11 +132,35 @@ export async function clientDetail(clientId: string): Promise<ClientDetail | nul
     goal: data.goal
       ? {
           goal: data.goal.goal ?? '',
-          experience: null,
+          experience: data.goal.activity,
           daysPerWeek: data.goal.days_per_week,
           completedAt: data.goal.created_at,
+          weightKg: data.goal.weight_kg === null ? null : Number(data.goal.weight_kg),
+          heightCm: data.goal.height_cm === null ? null : Number(data.goal.height_cm),
+          age: data.goal.age,
         }
       : null,
+    program: data.program
+      ? {
+          id: data.program.id,
+          title: data.program.title,
+          weeks: data.program.weeks,
+          active: data.program.is_active,
+          createdAt: data.program.created_at,
+        }
+      : null,
+    progress: data.progress
+      ? {
+          sets: data.progress.sets,
+          sessions: data.progress.sessions,
+          volumeKg: Number(data.progress.volume_kg),
+          lastSessionAt: data.progress.last_session_at,
+        }
+      : null,
+    formChecks: data.form_checks
+      ? { total: data.form_checks.total, watched: data.form_checks.watched, latestAt: data.form_checks.latest_at }
+      : null,
+    money: data.money ? { paidCents: Number(data.money.amount_cents), paidCount: data.money.total } : null,
     lastSeenAvailable: false,
   };
 }
