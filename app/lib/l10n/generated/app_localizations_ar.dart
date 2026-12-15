@@ -15,7 +15,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navPlans => 'خططي';
 
   @override
-  String get navProgress => 'تقدمي';
+  String get navProgress => 'التقدم';
 
   @override
   String get navChat => 'المحادثة';
@@ -33,7 +33,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navExercises => 'التمارين';
 
   @override
-  String get navProfile => 'حسابي';
+  String get navProfile => 'الملف الشخصي';
 
   @override
   String get commonCancel => 'إلغاء';
@@ -2040,4 +2040,160 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get doneWord => 'تم';
+
+  @override
+  String get navAllScreens => 'كل الشاشات';
+
+  @override
+  String get navWorkoutHome => 'رئيسية التمرين';
+
+  @override
+  String get navClientPlan => 'خطة العميل';
+
+  @override
+  String get navCredits => 'الحقوق والمصادر';
+
+  @override
+  String get navContinueToQuestionnaire => 'متابعة إلى الاستبيان';
+
+  @override
+  String get navFindACoach => 'اختر مدربًا';
+
+  @override
+  String get navProgramWeek => 'أسبوع البرنامج';
+
+  @override
+  String get navWorkoutDetail => 'تفاصيل التمرين';
+
+  @override
+  String get navWorkoutBrowse => 'مكتبة التمارين';
+
+  @override
+  String get navMuscleMap => 'خريطة العضلات';
+
+  @override
+  String get navWorkoutPlan => 'خطة التمرين';
+
+  @override
+  String get navSectionStart => 'البداية والحساب';
+
+  @override
+  String get navSectionCoaches => 'المدربون والعضويات';
+
+  @override
+  String get navSectionWorkouts => 'الرئيسية والتمارين';
+
+  @override
+  String get navSectionPlan => 'الخطة';
+
+  @override
+  String get navSectionYou => 'الوجبات والتقدم والملف';
+
+  @override
+  String get navSectionTools => 'أدوات المدرب';
+
+  @override
+  String get navSplash => 'شاشة البداية';
+
+  @override
+  String get navOnboarding => 'التعريف بالتطبيق';
+
+  @override
+  String get navAccountType => 'نوع الحساب';
+
+  @override
+  String get navSignIn => 'تسجيل الدخول';
+
+  @override
+  String get navRegister => 'إنشاء حساب';
+
+  @override
+  String get navResetPassword => 'استعادة كلمة المرور';
+
+  @override
+  String get navVerifyEmail => 'تأكيد البريد';
+
+  @override
+  String get navJourneyIntro => 'مقدمة الرحلة';
+
+  @override
+  String get navQuestionnaire => 'الاستبيان';
+
+  @override
+  String get navRegistrationSuccess => 'اكتمال التسجيل';
+
+  @override
+  String get navCoaches => 'المدربون';
+
+  @override
+  String get navCoachProfile => 'صفحة المدرب';
+
+  @override
+  String get navMembershipCheckout => 'إتمام الاشتراك';
+
+  @override
+  String get navCheckoutAlternate => 'الدفع (بديل)';
+
+  @override
+  String get navMemberships => 'العضويات';
+
+  @override
+  String get navWorkoutDetailScreen => 'تفاصيل التمرين';
+
+  @override
+  String get navActiveSession => 'الحصة الجارية';
+
+  @override
+  String get navSessionLog => 'سجل الحصة';
+
+  @override
+  String get navWorkoutBrowseScreen => 'مكتبة التمارين';
+
+  @override
+  String get navExerciseDetail => 'تفاصيل التمرين المفرد';
+
+  @override
+  String get navMuscleMapScreen => 'خريطة العضلات';
+
+  @override
+  String get navExercisePicker => 'اختيار التمارين';
+
+  @override
+  String get navPushDay => 'يوم الدفع';
+
+  @override
+  String get navWorkoutPlanScreen => 'خطة التمرين';
+
+  @override
+  String get navYourPlan => 'خطتك';
+
+  @override
+  String get navClientPlanScreen => 'خطة العميل';
+
+  @override
+  String get navProgramme => 'البرنامج';
+
+  @override
+  String get navProgramWeekScreen => 'أسبوع البرنامج';
+
+  @override
+  String get navMeals => 'الوجبات';
+
+  @override
+  String get navMealCheckIn => 'تسجيل وجبة';
+
+  @override
+  String get navFormCheck => 'تصحيح الأداء';
+
+  @override
+  String get navNotifications => 'الإشعارات';
+
+  @override
+  String get navCreditsScreen => 'الحقوق والمصادر';
+
+  @override
+  String get navTargets => 'الأهداف';
+
+  @override
+  String get navWorkoutBuilder => 'منشئ التمرين';
 }

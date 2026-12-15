@@ -10,7 +10,6 @@ import 'package:gym_app/core/ui/navigation/route_error_screen.dart';
 /// These tests hold that promise.
 void main() {
   final routeFile = File('lib/core/ui/navigation/app_routes.dart').readAsStringSync();
-  final indexFile = File('lib/core/ui/navigation/screen_index_screen.dart').readAsStringSync();
 
   test('every route constant has a builder in the table', () {
     final constants = RegExp(r"static const String (\w+) = '([^']+)'")

@@ -217,7 +217,7 @@ abstract final class AppRoutes {
         plan: EntryBarHost(
           entries: [
             NavEntry(
-                'Client plan',
+                AppLocalizations.of(context).navClientPlan,
                 () => Navigator.of(context).pushNamed(clientPlan,
                     arguments: const ClientPlanArgs(sessions: []))),
           ],
@@ -237,8 +237,8 @@ abstract final class AppRoutes {
         ),
         profile: EntryBarHost(
           entries: [
-            NavEntry('Credits', () => Navigator.of(context).pushNamed(credits)),
-            NavEntry('All screens', () => Navigator.of(context).pushNamed(screenIndex)),
+            NavEntry(AppLocalizations.of(context).navCredits, () => Navigator.of(context).pushNamed(credits)),
+            NavEntry(AppLocalizations.of(context).navAllScreens, () => Navigator.of(context).pushNamed(screenIndex)),
           ],
           child: _profileScreen(context),
         ),
@@ -429,7 +429,7 @@ abstract final class AppRoutes {
                     ? CoachesScreen(controller: CoachesController(ServiceLocator.loadCoaches))
                     : EntryBarHost(
                         entries: [
-                          NavEntry('Workout home',
+                          NavEntry(AppLocalizations.of(context).navWorkoutHome,
                               () => Navigator.of(context).pushNamed(workoutHome)),
                         ],
                         child: HomeScreen(
@@ -526,7 +526,7 @@ abstract final class AppRoutes {
         },
         programWeek: (context) => EntryBarHost(
               entries: [
-                NavEntry('Workout detail',
+                NavEntry(AppLocalizations.of(context).navWorkoutDetail,
                     () => Navigator.of(context).pushNamed(workoutDetail)),
               ],
               child: const ProgramWeekScreen(),
@@ -569,14 +569,14 @@ abstract final class AppRoutes {
         },
         journeyIntro: (context) => EntryBarHost(
               entries: [
-                NavEntry('Continue to the questionnaire',
+                NavEntry(AppLocalizations.of(context).navContinueToQuestionnaire,
                     () => Navigator.of(context).pushReplacementNamed(questionnaire)),
               ],
               child: const JourneyIntroScreen(),
             ),
         registrationSuccess: (context) => EntryBarHost(
               entries: [
-                NavEntry('Find a coach',
+                NavEntry(AppLocalizations.of(context).navFindACoach,
                     () => Navigator.of(context).pushNamedAndRemoveUntil(coaches, (_) => false)),
               ],
               child: const RegistrationSuccessScreen(),
@@ -602,7 +602,7 @@ abstract final class AppRoutes {
               RouteArgs.require<ClientPlanArgs>(ModalRoute.of(context)?.settings.arguments);
           return EntryBarHost(
             entries: [
-              NavEntry('Program week', () => Navigator.of(context).pushNamed(programWeek)),
+              NavEntry(AppLocalizations.of(context).navProgramWeek, () => Navigator.of(context).pushNamed(programWeek)),
             ],
             child: ClientPlanScreen(
               sessions: args?.sessions ?? const [],
@@ -614,7 +614,7 @@ abstract final class AppRoutes {
         },
         workoutHome: (context) => EntryBarHost(
               entries: [
-                NavEntry('Workout browse',
+                NavEntry(AppLocalizations.of(context).navWorkoutBrowse,
                     () => Navigator.of(context).pushNamed(exerciseBrowse)),
               ],
               child: WorkoutHomeScreen(
@@ -641,7 +641,7 @@ abstract final class AppRoutes {
           if (args == null) return const RouteErrorScreen(route: exerciseDetail);
           return EntryBarHost(
             entries: [
-              NavEntry('Muscle map',
+              NavEntry(AppLocalizations.of(context).navMuscleMap,
                   () => Navigator.of(context).pushNamed(muscleMap, arguments: args)),
             ],
             child: ExerciseDetailScreen(
@@ -669,7 +669,7 @@ abstract final class AppRoutes {
         exercisePicker: (_) => const ExercisePickerScreen(),
         pushDay: (context) => EntryBarHost(
               entries: [
-                NavEntry('Workout plan', () => Navigator.of(context).pushNamed(workoutPlan)),
+                NavEntry(AppLocalizations.of(context).navWorkoutPlan, () => Navigator.of(context).pushNamed(workoutPlan)),
               ],
               child: const PushDayScreen(),
             ),

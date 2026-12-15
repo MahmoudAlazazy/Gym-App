@@ -2013,4 +2013,160 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get doneWord => 'Done';
+
+  @override
+  String get navAllScreens => 'All screens';
+
+  @override
+  String get navWorkoutHome => 'Workout home';
+
+  @override
+  String get navClientPlan => 'Client plan';
+
+  @override
+  String get navCredits => 'Credits';
+
+  @override
+  String get navContinueToQuestionnaire => 'Continue to the questionnaire';
+
+  @override
+  String get navFindACoach => 'Find a coach';
+
+  @override
+  String get navProgramWeek => 'Program week';
+
+  @override
+  String get navWorkoutDetail => 'Workout detail';
+
+  @override
+  String get navWorkoutBrowse => 'Workout browse';
+
+  @override
+  String get navMuscleMap => 'Muscle map';
+
+  @override
+  String get navWorkoutPlan => 'Workout plan';
+
+  @override
+  String get navSectionStart => 'Start and account';
+
+  @override
+  String get navSectionCoaches => 'Coaches and memberships';
+
+  @override
+  String get navSectionWorkouts => 'Home and workouts';
+
+  @override
+  String get navSectionPlan => 'Plan';
+
+  @override
+  String get navSectionYou => 'Meals, progress and profile';
+
+  @override
+  String get navSectionTools => 'Coach tools';
+
+  @override
+  String get navSplash => 'Splash';
+
+  @override
+  String get navOnboarding => 'Onboarding';
+
+  @override
+  String get navAccountType => 'Account type';
+
+  @override
+  String get navSignIn => 'Sign in';
+
+  @override
+  String get navRegister => 'Register';
+
+  @override
+  String get navResetPassword => 'Reset password';
+
+  @override
+  String get navVerifyEmail => 'Verify email';
+
+  @override
+  String get navJourneyIntro => 'Journey intro';
+
+  @override
+  String get navQuestionnaire => 'Questionnaire';
+
+  @override
+  String get navRegistrationSuccess => 'Registration success';
+
+  @override
+  String get navCoaches => 'Coaches';
+
+  @override
+  String get navCoachProfile => 'Coach profile';
+
+  @override
+  String get navMembershipCheckout => 'Membership checkout';
+
+  @override
+  String get navCheckoutAlternate => 'Checkout (alternate)';
+
+  @override
+  String get navMemberships => 'Memberships';
+
+  @override
+  String get navWorkoutDetailScreen => 'Workout detail';
+
+  @override
+  String get navActiveSession => 'Active session';
+
+  @override
+  String get navSessionLog => 'Session log';
+
+  @override
+  String get navWorkoutBrowseScreen => 'Workout browse';
+
+  @override
+  String get navExerciseDetail => 'Exercise detail';
+
+  @override
+  String get navMuscleMapScreen => 'Muscle map';
+
+  @override
+  String get navExercisePicker => 'Exercise picker';
+
+  @override
+  String get navPushDay => 'Push day';
+
+  @override
+  String get navWorkoutPlanScreen => 'Workout plan';
+
+  @override
+  String get navYourPlan => 'Your plan';
+
+  @override
+  String get navClientPlanScreen => 'Client plan';
+
+  @override
+  String get navProgramme => 'Programme';
+
+  @override
+  String get navProgramWeekScreen => 'Program week';
+
+  @override
+  String get navMeals => 'Meals';
+
+  @override
+  String get navMealCheckIn => 'Meal check-in';
+
+  @override
+  String get navFormCheck => 'Form check';
+
+  @override
+  String get navNotifications => 'Notifications';
+
+  @override
+  String get navCreditsScreen => 'Credits';
+
+  @override
+  String get navTargets => 'Targets';
+
+  @override
+  String get navWorkoutBuilder => 'Workout builder';
 }
