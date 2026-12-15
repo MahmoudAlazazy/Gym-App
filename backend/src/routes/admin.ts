@@ -683,6 +683,13 @@ route({
     }
     const activity = await lastActivityFor([...current.keys()]);
 
+    // Counted from the rows above, not read off coaches.clients_count: that
+    // column is only refreshed when an admin approves or rejects, so a client
+    // who cancelled would leave this page and the coaches list disagreeing.
+    const activeClients = new Set(
+      subs.filter((row) => row.status === 'active').map((row) => row.client_id),
+    ).size;
+
     return {
       coach: {
         id: coach.user_id,
@@ -697,7 +704,7 @@ route({
         years_experience: coach.years_experience,
         rating: Number(coach.rating ?? 0),
         reviews_count: coach.reviews_count ?? 0,
-        clients_count: coach.clients_count ?? 0,
+        clients_count: activeClients,
         is_listed: coach.is_listed,
         approval_status: coach.approval_status,
         commission_percent: coach.commission_percent,
