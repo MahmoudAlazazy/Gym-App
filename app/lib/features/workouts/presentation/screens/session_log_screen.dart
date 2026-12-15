@@ -372,7 +372,9 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
                               ? AppColors.greenBright
                               : AppColors.textSecondary)),
                 ),
-              const SizedBox(width: 8),
+              // Skip sits at the right edge, in line with the tick column below
+              // it, so the row reads: what to do, how far along, and the way out.
+              const Spacer(),
               GestureDetector(
                 onTap: () {
                   setState(() {
