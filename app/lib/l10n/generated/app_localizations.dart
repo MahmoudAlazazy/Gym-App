@@ -3664,6 +3664,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A plan change is made with your coach. Send him a message and he will review it.'**
   String get manageSheetBody;
+
+  /// No description provided for @workoutPlanLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'WORKOUT PLAN'**
+  String get workoutPlanLabel;
+
+  /// No description provided for @todaysWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'TODAY\'S WORKOUT'**
+  String get todaysWorkout;
+
+  /// No description provided for @setsReps.
+  ///
+  /// In en, this message translates to:
+  /// **'{sets} × {reps}'**
+  String setsReps(int sets, String reps);
+
+  /// No description provided for @restDayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No workout is scheduled for today. Your coach will schedule your next session.'**
+  String get restDayBody;
+
+  /// No description provided for @sessionEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach has not added exercises to this session yet.'**
+  String get sessionEmptyBody;
+
+  /// No description provided for @openWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Open session'**
+  String get openWorkout;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

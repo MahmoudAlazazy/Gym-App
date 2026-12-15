@@ -33,6 +33,29 @@ route({
         order by a.created_at desc limit 1`,
       [user!.id],
     );
+    // The session itself, not a count of it: the home screen lists the
+    // exercises and names the muscles they train. Both come from the workout the
+    // coach assigned, so nothing on that screen is typed in the app.
+    const todayExercises = todayWorkout
+      ? await q<any>(
+          `select id, name, sets, reps, target_muscle
+             from api.workout_exercises where workout_id = $1
+            order by position_index, created_at`,
+          [todayWorkout.workout_id],
+        )
+      : [];
+    const focus = [...new Set(todayExercises.map((e) => e.target_muscle).filter(Boolean))];
+    // The dots under the hero count the sessions of this week and point at
+    // today's, so they are the week's real assignments rather than decoration.
+    const weekWorkouts = await q<any>(
+      `select a.id, a.scheduled_for, a.status, w.title
+         from api.workout_assignments a join api.workouts w on w.id = a.workout_id
+        where a.client_id = $1
+          and a.scheduled_for >= date_trunc('week', current_date)::date
+          and a.scheduled_for < (date_trunc('week', current_date) + interval '7 days')::date
+        order by a.scheduled_for`,
+      [user!.id],
+    );
     const mealsToday = await one<any>(
       `select coalesce(sum(energy_kcal),0)::float as kcal, coalesce(sum(protein_g),0)::float as protein_g,
               coalesce(sum(carb_g),0)::float as carb_g, coalesce(sum(fat_g),0)::float as fat_g, count(*)::int as entries
@@ -109,7 +132,10 @@ route({
       logged_sets: loggedSets,
       subscription,
       has_coach: !!coachId,
-      today_workout: todayWorkout,
+      today_workout: todayWorkout
+        ? { ...todayWorkout, exercises: todayExercises, focus }
+        : null,
+      week_workouts: weekWorkouts,
       meals_today: mealsToday,
       nutrition_target: target,
       unread_messages: Number(unread?.count ?? 0),
@@ -269,7 +295,7 @@ route({
     const items = await q<any>(
       `select s.id, s.status, s.started_at, s.current_period_end, s.canceled_at, s.receipt_url, s.created_at,
               p.name as plan_name, p.price_cents, p.currency, p.interval_months,
-              u.full_name as coach_name, s.coach_id
+              u.full_name as coach_name, u.avatar_url as coach_avatar_url, s.coach_id
          from api.subscriptions s join api.plans p on p.id = s.plan_id join api.users u on u.id = s.coach_id
         where s.client_id = $1 order by s.created_at desc`,
       [user!.id],

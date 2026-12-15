@@ -5,6 +5,7 @@ class HomeOverview {
     this.avatarUrl,
     this.coach,
     this.today,
+    this.weekWorkouts = const [],
     required this.progress,
   });
 
@@ -20,6 +21,10 @@ class HomeOverview {
 
   /// Today's session, or null on a rest day.
   final TodayWorkout? today;
+
+  /// This week's assignments, in date order. Empty when the coach scheduled
+  /// nothing, and then the dots are left out.
+  final List<WeekWorkout> weekWorkouts;
 
   final WeeklyProgress progress;
 }
@@ -43,6 +48,8 @@ class TodayWorkout {
     this.level,
     this.durationMinutes,
     this.exerciseCount = 0,
+    this.exercises = const [],
+    this.focus = const [],
   });
 
   final String assignmentId;
@@ -51,6 +58,39 @@ class TodayWorkout {
   final String? level;
   final int? durationMinutes;
   final int exerciseCount;
+
+  /// The session the coach built, in his order. Empty when he has not filled it
+  /// yet, which the screen says rather than padding out.
+  final List<WorkoutExercise> exercises;
+
+  /// The muscles this session trains, taken from its exercises. Empty when the
+  /// exercises carry none, and then the line is left out.
+  final List<String> focus;
+}
+
+/// One row of the session: what to do, how many sets, how many reps.
+class WorkoutExercise {
+  const WorkoutExercise({
+    required this.name,
+    required this.sets,
+    required this.reps,
+    this.targetMuscle,
+  });
+
+  final String name;
+  final int sets;
+  final String reps;
+  final String? targetMuscle;
+}
+
+/// One assignment in the current week: enough for the dots under the hero to
+/// count the week and point at today.
+class WeekWorkout {
+  const WeekWorkout({required this.date, required this.status, this.title});
+
+  final DateTime date;
+  final String status;
+  final String? title;
 }
 
 /// The week so far.

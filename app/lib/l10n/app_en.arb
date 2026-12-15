@@ -904,5 +904,12 @@
   "statusActiveLabel": "Active",
   "statusPendingLabel": "Pending review",
   "statusExpiredLabel": "Ended",
-  "manageSheetBody": "A plan change is made with your coach. Send him a message and he will review it."
+  "manageSheetBody": "A plan change is made with your coach. Send him a message and he will review it.",
+  "workoutPlanLabel": "WORKOUT PLAN",
+  "todaysWorkout": "TODAY'S WORKOUT",
+  "setsReps": "{sets} × {reps}",
+  "@setsReps": {"placeholders": {"sets": {"type": "int"}, "reps": {"type": "String"}}},
+  "restDayBody": "No workout is scheduled for today. Your coach will schedule your next session.",
+  "sessionEmptyBody": "Your coach has not added exercises to this session yet.",
+  "openWorkout": "Open session"
 }

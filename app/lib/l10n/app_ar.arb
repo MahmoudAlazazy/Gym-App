@@ -890,5 +890,11 @@
   "statusActiveLabel": "نشطة",
   "statusPendingLabel": "بانتظار المراجعة",
   "statusExpiredLabel": "منتهية",
-  "manageSheetBody": "تغيير الباقة يتم مع مدربك. أرسل له رسالة وسيراجع طلبك."
+  "manageSheetBody": "تغيير الباقة يتم مع مدربك. أرسل له رسالة وسيراجع طلبك.",
+  "workoutPlanLabel": "خطة التمرين",
+  "todaysWorkout": "تمرين اليوم",
+  "setsReps": "{sets} × {reps}",
+  "restDayBody": "لا يوجد تمرين مجدول اليوم. مدربك سيجدول جلستك القادمة.",
+  "sessionEmptyBody": "لم يضف مدربك تمارين لهذه الجلسة بعد.",
+  "openWorkout": "افتح الجلسة"
 }

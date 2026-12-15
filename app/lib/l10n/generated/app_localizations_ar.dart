@@ -1941,4 +1941,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get manageSheetBody => 'تغيير الباقة يتم مع مدربك. أرسل له رسالة وسيراجع طلبك.';
+
+  @override
+  String get workoutPlanLabel => 'خطة التمرين';
+
+  @override
+  String get todaysWorkout => 'تمرين اليوم';
+
+  @override
+  String setsReps(int sets, String reps) {
+    return '$sets × $reps';
+  }
+
+  @override
+  String get restDayBody => 'لا يوجد تمرين مجدول اليوم. مدربك سيجدول جلستك القادمة.';
+
+  @override
+  String get sessionEmptyBody => 'لم يضف مدربك تمارين لهذه الجلسة بعد.';
+
+  @override
+  String get openWorkout => 'افتح الجلسة';
 }

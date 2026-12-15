@@ -70,6 +70,7 @@ class MembershipOffers {
     this.active,
     this.pending,
     this.coachName,
+    this.coachAvatarUrl,
   });
 
   final List<MembershipPlan> plans;
@@ -81,6 +82,9 @@ class MembershipOffers {
   /// must not treat it as one, and the screen says so.
   final ActiveMembership? pending;
   final String? coachName;
+
+  /// His photo, when the account has one. Null falls back to the placeholder.
+  final String? coachAvatarUrl;
 
   bool get hasCoach => coachName != null;
   bool get hasMembership => active != null;
