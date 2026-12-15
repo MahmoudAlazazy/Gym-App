@@ -122,6 +122,17 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _stats(BuildContext context, AppLocalizations l, HomeController? controller) {
+    // A read that failed is not an empty account: four zeros would tell him he
+    // has no clients and no sessions when the app simply did not reach the
+    // server. Say which one it is, and offer the one action that can fix it.
+    if (controller?.hasFailed ?? false) {
+      return LoadErrorState(
+        title: l.loadErrorTitle,
+        message: l.loadErrorBody,
+        retryLabel: l.retry,
+        onRetry: controller!.busy ? null : controller.load,
+      );
+    }
     Widget tile(String value, String label, IconData icon, bool accent) => Expanded(
           child: StatTile(value: value, label: label, icon: icon, accent: accent),
         );
