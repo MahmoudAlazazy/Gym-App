@@ -125,6 +125,9 @@ class _RootShellState extends State<RootShell> {
           controller: home,
           session: widget.session,
           demo: scope.demo,
+          // The chat shortcut on the dashboard is a door to the chat tab. Without
+          // this it was a button that looked live and did nothing.
+          onOpenChat: () => _select(3),
         ),
       ),
       RootTab(
