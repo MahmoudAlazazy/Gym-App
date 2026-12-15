@@ -260,6 +260,7 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
                 child: ScriptText(meal.name,
                     style: AppTypography.title.copyWith(fontSize: 16), maxLines: 1),
               ),
+              const SizedBox(width: 10),
               Text('${meal.kcal.round()} ${copy.kcal}',
                   style: AppTypography.caption.copyWith(color: AppColors.textSecondary)),
             ],

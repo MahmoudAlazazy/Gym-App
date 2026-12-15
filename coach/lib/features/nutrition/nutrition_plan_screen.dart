@@ -31,6 +31,7 @@ class NutritionCopy {
   String get addFood => ar ? 'أضف أكلة' : 'Add a food';
   String get searchFood => ar ? 'ابحث في كتالوج الأكل' : 'Search the food catalogue';
   String get grams => ar ? 'الكمية بالجرام' : 'Amount in grams';
+  String get gramShort => ar ? 'جم' : 'g';
   String get send => ar ? 'ابعت الخطة للعميل' : 'Send the plan';
   String get resend => ar ? 'ابعت التعديل' : 'Send the update';
   String get saving => ar ? 'بيتحفظ...' : 'Saving...';
@@ -437,7 +438,8 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
                               overflow: TextOverflow.ellipsis),
                           const SizedBox(height: 2),
                           Text(
-                            '${item.amountG.round()} g · ${round1(item.kcal ?? 0)} ${copy.kcal}',
+                            '${item.amountG.round()} ${copy.gramShort} · '
+                            '${round1(item.kcal ?? 0)} ${copy.kcal}',
                             style: AppTypography.caption.copyWith(color: AppColors.textDim),
                           ),
                         ],
