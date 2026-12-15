@@ -1,8 +1,9 @@
 // PREVIEW ONLY — nothing in lib/ changes.
 //
-// The exercise page as he described it: the video on top, and directly under it
-// the coach's prescribed sets, each with its reps, its weight, a tick and a
-// skip. Below that the page carries on as it ships: muscle map, then the steps.
+// The exercise page with the coach's card under the video, drawn exactly like
+// the session screen's own card: the exercise name as the card title, the
+// prescription with the progress chip and Skip, then one row per set with its
+// kg field and the square check that turns green.
 //
 //   flutter test tool/exercise_sets_preview_test.dart --update-goldens
 import 'dart:io';
@@ -16,8 +17,10 @@ import 'package:gym_app/core/network/token_store.dart';
 import 'package:gym_app/core/ui/theme/app_colors.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/core/ui/theme/app_typography.dart';
+import 'package:gym_app/core/ui/widgets/script_text.dart';
 import 'package:gym_app/features/catalogue/data/datasources/api_catalogue_data_source.dart';
 import 'package:gym_app/features/catalogue/domain/entities/catalogue_exercise.dart';
+import 'package:gym_app/features/workouts/presentation/widgets/exercise_title.dart';
 import 'package:gym_app/features/workouts/presentation/widgets/muscle_map_body.dart';
 import 'package:gym_app/features/workouts/presentation/widgets/muscle_slug_mapper.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
@@ -46,14 +49,21 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
     final loader = FontLoader('MaterialIcons')
       ..addFont(Future.value(ByteData.view(bytes.buffer)));
     await loader.load();
   }
+}
+
+class _SetState {
+  _SetState(this.number, this.weightKg);
+  final int number;
+  final double weightKg;
+  bool done = false;
 }
 
 /// The proposed page. Preview only: it draws the design, the app keeps its own
@@ -77,205 +87,317 @@ class ExerciseSetsPreview extends StatefulWidget {
 }
 
 class _ExerciseSetsPreviewState extends State<ExerciseSetsPreview> {
-  final Map<int, String> _state = {};
+  late final List<_SetState> _rows = [
+    for (var i = 1; i <= widget.sets; i++) _SetState(i, widget.weightKg),
+  ];
+  bool _skipped = false;
+
+  int get _doneSets => _rows.where((r) => r.done).length;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final e = widget.exercise;
     final slugs = muscleSlugs(e.muscleWords);
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    final steps = e.instructionsFor(arabic: arabic);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        child: Column(
           children: [
-            // The video area: the still is the frame the clip starts on.
-            AspectRatio(
-              aspectRatio: 4 / 3,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (e.mediaUrl != null)
-                      Image.network(e.mediaUrl!, fit: BoxFit.cover)
-                    else
-                      const ColoredBox(color: AppColors.surface),
-                    Positioned(
-                      left: 12,
-                      bottom: 12,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                        decoration: BoxDecoration(
-                          color: const Color(0xCC000000),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.close_fullscreen, size: 13, color: Colors.white),
-                            const SizedBox(width: 6),
-                            Text(l.minimize,
-                                style: AppTypography.label
-                                    .copyWith(fontSize: 11, color: Colors.white)),
-                          ],
-                        ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                children: [
+                  // The video area: the still is the frame the clip starts on.
+                  AspectRatio(
+                    aspectRatio: 4 / 3,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          if (e.mediaUrl != null)
+                            Image.network(e.mediaUrl!, fit: BoxFit.cover)
+                          else
+                            const ColoredBox(color: AppColors.surface),
+                          Positioned(
+                            left: 12,
+                            bottom: 12,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 7),
+                              decoration: BoxDecoration(
+                                color: const Color(0xCC000000),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.close_fullscreen,
+                                      size: 13, color: Colors.white),
+                                  const SizedBox(width: 6),
+                                  Text(l.minimize,
+                                      style: AppTypography.label.copyWith(
+                                          fontSize: 11, color: Colors.white)),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  _card(context, l, e),
+                  if (slugs.isNotEmpty) ...[
+                    const SizedBox(height: 20),
+                    Text(l.musclesWorked,
+                        style:
+                            AppTypography.sectionTitle.copyWith(fontSize: 14)),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: 180,
+                      child: MuscleMapBody(
+                        side: 'front',
+                        primary: slugs,
+                        secondary: const {},
+                        height: 180,
                       ),
                     ),
                   ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-            Text(e.displayName(arabic: true),
-                style: AppTypography.title.copyWith(fontSize: 19, letterSpacing: -0.3)),
-            const SizedBox(height: 10),
-
-            // The coach's prescription, directly under the video: one row per
-            // set with its reps, its weight, a tick and a skip.
-            Container(
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.hairline),
-              ),
-              child: Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${widget.sets} مجموعات · ${widget.reps} تكرار · ${_weight(widget.weightKg)} كجم',
-                            style: AppTypography.sectionTitle.copyWith(fontSize: 13.5),
+                  const SizedBox(height: 20),
+                  Text(l.howToDoIt,
+                      style: AppTypography.sectionTitle.copyWith(fontSize: 14)),
+                  const SizedBox(height: 10),
+                  for (var i = 0; i < steps.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('${i + 1}  ',
+                              style: AppTypography.title.copyWith(
+                                  fontSize: 13, color: AppColors.red)),
+                          Expanded(
+                            child: Text(steps[i],
+                                style: AppTypography.bodyText
+                                    .copyWith(fontSize: 13.5, height: 1.5)),
                           ),
-                        ),
-                        Text(l.restBetweenSets(90),
-                            style: AppTypography.caption
-                                .copyWith(fontSize: 11, color: AppColors.textMuted)),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  const Divider(height: 1, thickness: 1, color: AppColors.hairline),
-                  for (var i = 1; i <= widget.sets; i++) _setRow(context, i),
                 ],
               ),
             ),
-
-            if (slugs.isNotEmpty) ...[
-              const SizedBox(height: 20),
-              Text(l.musclesWorked, style: AppTypography.sectionTitle.copyWith(fontSize: 14)),
-              const SizedBox(height: 10),
-              SizedBox(
-                height: 180,
-                child: MuscleMapBody(
-                  side: 'front',
-                  primary: slugs,
-                  secondary: const {},
-                  height: 180,
-                ),
-              ),
-            ],
-            const SizedBox(height: 20),
-            Text(l.howToDoIt, style: AppTypography.sectionTitle.copyWith(fontSize: 14)),
-            const SizedBox(height: 10),
-            for (var i = 0; i < e.instructionsFor(arabic: true).length; i++)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('${i + 1}  ',
-                        style: AppTypography.title.copyWith(fontSize: 13, color: AppColors.red)),
-                    Expanded(
-                      child: Text(e.instructionsFor(arabic: true)[i],
-                          style: AppTypography.bodyText.copyWith(fontSize: 13.5, height: 1.5)),
-                    ),
-                  ],
-                ),
-              ),
+            // The rest timer and the way out, pinned under the page as the
+            // session screen has them.
+            _bottomBar(l),
           ],
         ),
       ),
     );
   }
 
-  /// 40, not 40.0: a whole weight reads as a whole number.
-  String _weight(double kg) =>
-      kg == kg.roundToDouble() ? kg.toStringAsFixed(0) : kg.toStringAsFixed(1);
+  Widget _bottomBar(AppLocalizations l) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+      decoration: const BoxDecoration(
+        color: AppColors.background,
+        border: Border(top: BorderSide(color: AppColors.hairline)),
+      ),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.hairline),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.timer_outlined,
+                    size: 18, color: AppColors.red),
+                const SizedBox(width: 10),
+                Text(l.restLabel,
+                    style: AppTypography.title.copyWith(fontSize: 14)),
+                const SizedBox(width: 6),
+                Text('1:00', style: AppTypography.title.copyWith(fontSize: 14)),
+                const Spacer(),
+                Text(l.skipRest,
+                    style: AppTypography.label
+                        .copyWith(fontSize: 12, color: AppColors.red)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 52,
+            width: double.infinity,
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.red,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14)),
+              ),
+              onPressed: () {},
+              child: Text(l.finishWorkout,
+                  style: AppTypography.title
+                      .copyWith(fontSize: 16, color: Colors.white)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-  /// One set, drawn in the same anatomy as an exercise row on the plan day:
-  /// a square on the leading edge, the bold line, the grey line under it, the
-  /// circle, and the same round red button on the trailing edge.
-  Widget _setRow(BuildContext context, int number) {
-    final state = _state[number];
-    final done = state == 'done';
-    final skipped = state == 'skip';
+  /// The session screen's card, unchanged in anatomy: the name, the
+  /// prescription with the progress chip and Skip, then a row per set with its
+  /// kg field and the square check.
+  Widget _card(BuildContext context, AppLocalizations l, CatalogueExercise e) {
+    final done = _doneSets == widget.sets;
+    final weight = widget.weightKg == widget.weightKg.roundToDouble()
+        ? widget.weightKg.round().toString()
+        : widget.weightKg.toString();
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: done ? const Color(0x332ECC71) : AppColors.hairline,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ScriptText(displayExerciseName(e.name),
+              maxLines: 2,
+              style: AppTypography.label.copyWith(
+                  fontSize: 14,
+                  color: _skipped ? AppColors.textDim : Colors.white,
+                  decoration: _skipped ? TextDecoration.lineThrough : null)),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Text('${widget.sets} x ${widget.reps} · $weight ${l.kgUnit}',
+                  style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
+              const SizedBox(width: 8),
+              if (!_skipped)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  decoration: BoxDecoration(
+                    color:
+                        done ? const Color(0x242ECC71) : AppColors.surfaceInset,
+                    borderRadius: BorderRadius.circular(7),
+                    border: Border.all(
+                        color:
+                            done ? AppColors.greenBright : AppColors.hairline),
+                  ),
+                  child: Text('$_doneSets / ${widget.sets}',
+                      style: AppTypography.label.copyWith(
+                          fontSize: 10.5,
+                          color: done
+                              ? AppColors.greenBright
+                              : AppColors.textSecondary)),
+                ),
+              const Spacer(),
+              GestureDetector(
+                onTap: () => setState(() => _skipped = !_skipped),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: _skipped
+                        ? const Color(0x1F9C9C9E)
+                        : AppColors.surfaceInset,
+                    borderRadius: BorderRadius.circular(7),
+                    border: Border.all(
+                        color: _skipped
+                            ? AppColors.textSecondary
+                            : AppColors.hairline),
+                  ),
+                  child: Text(l.skip,
+                      style: AppTypography.label.copyWith(
+                          fontSize: 10.5,
+                          color: _skipped
+                              ? AppColors.textSecondary
+                              : AppColors.textDim)),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          for (final row in _rows) _setRow(context, l, row),
+        ],
+      ),
+    );
+  }
+
+  Widget _setRow(BuildContext context, AppLocalizations l, _SetState row) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      padding: const EdgeInsets.only(bottom: 6),
       child: Row(
         children: [
-          // The square where a plan row carries the exercise still: the set's
-          // number, so the row keeps the same silhouette.
-          Container(
-            width: 54,
-            height: 54,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.surfaceAlt,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: done ? AppColors.red : AppColors.hairline),
-            ),
-            child: Text('$number',
-                style: AppTypography.title.copyWith(
-                    fontSize: 18, color: skipped ? AppColors.textDim : Colors.white)),
+          SizedBox(
+            width: 44,
+            child: Text(l.setNumber(row.number),
+                style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
           ),
-          const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('المجموعة $number',
-                    style: AppTypography.title.copyWith(
-                        fontSize: 16,
-                        color: skipped ? AppColors.textDim : Colors.white,
-                        decoration: skipped ? TextDecoration.lineThrough : null)),
-                const SizedBox(height: 4),
-                Text(
-                  '${widget.reps} تكرار · ${_weight(widget.weightKg)} كجم',
-                  style: AppTypography.caption.copyWith(
-                      fontSize: 11.5,
-                      letterSpacing: 0.6,
-                      color: AppColors.textMuted),
-                ),
-              ],
+            child: Container(
+              height: 34,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceInset,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AppColors.hairline),
+              ),
+              child: Row(
+                children: [
+                  Text(l.kgUnit,
+                      style: AppTypography.subtitle.copyWith(fontSize: 10.5)),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: TextFormField(
+                      initialValue: row.weightKg.toStringAsFixed(1),
+                      onChanged: (_) {},
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      style: AppTypography.label.copyWith(fontSize: 13),
+                      decoration: InputDecoration(
+                        isDense: true,
+                        border: InputBorder.none,
+                        hintText: l.weightHint,
+                        hintStyle:
+                            AppTypography.subtitle.copyWith(fontSize: 11.5),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(width: 8),
           GestureDetector(
-            onTap: () => setState(() => _state[number] = done ? '' : 'done'),
-            child: Icon(
-              done ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
-              size: 24,
-              color: done ? AppColors.red : AppColors.textDim,
-            ),
-          ),
-          const SizedBox(width: 10),
-          // The same round red button the plan row carries; here it skips the
-          // set instead of opening the demo.
-          GestureDetector(
-            onTap: () => setState(() => _state[number] = skipped ? '' : 'skip'),
+            onTap: () => setState(() => row.done = !row.done),
             child: Container(
-              width: 42,
-              height: 42,
+              width: 34,
+              height: 34,
               decoration: BoxDecoration(
-                color: skipped ? AppColors.surfaceRaised : AppColors.red,
-                shape: BoxShape.circle,
+                color:
+                    row.done ? const Color(0x242ECC71) : AppColors.surfaceInset,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                    color:
+                        row.done ? AppColors.greenBright : AppColors.hairline),
               ),
-              child: Icon(Icons.skip_next_rounded,
-                  size: 24, color: skipped ? AppColors.textDim : Colors.white),
+              child: Icon(Icons.check,
+                  size: 16,
+                  color: row.done ? AppColors.greenBright : AppColors.textDim),
             ),
           ),
         ],
@@ -291,17 +413,20 @@ void main() {
     await _loadFonts();
   });
 
-  testWidgets('the exercise page with the coach sets under the video', (tester) async {
+  testWidgets('the exercise page with the coach card under the video',
+      (tester) async {
     final tokens = InMemoryTokenStore();
     final api = ApiClient(tokenStore: tokens, baseUrl: 'http://localhost:8099');
     late CatalogueExercise exercise;
     await tester.runAsync(() async {
       await tokens.save(
-          accessToken: File('/tmp/progress_token.txt').readAsStringSync().trim(),
+          accessToken:
+              File('/tmp/progress_token.txt').readAsStringSync().trim(),
           refreshToken: 'unused');
       final source = ApiCatalogueDataSource(CachedApiClient(api));
       final found = await source.browse(query: 'bench press', limit: 50);
-      final hit = found.firstWhere((e) => e.name.toLowerCase() == 'barbell bench press',
+      final hit = found.firstWhere(
+          (e) => e.name.toLowerCase() == 'barbell bench press',
           orElse: () => found.first);
       exercise = await source.byId(hit.id) ?? hit;
     });
@@ -312,7 +437,7 @@ void main() {
     final page = MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: AppTheme.dark,
-      locale: const Locale('ar'),
+      locale: const Locale('en'),
       supportedLocales: const [Locale('en'), Locale('ar')],
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: ExerciseSetsPreview(
