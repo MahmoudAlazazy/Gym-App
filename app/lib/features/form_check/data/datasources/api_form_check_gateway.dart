@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/session/session_holder.dart';
 import '../../domain/entities/form_check_clip.dart';
+import '../../../../core/network/mime_type.dart';
 import 'form_check_gateway.dart';
 
 /// Form-check clips through the FIT CLUB API.
@@ -45,7 +46,7 @@ class ApiFormCheckGateway implements FormCheckGateway {
     required Uint8List bytes,
     required String extension,
   }) async {
-    final data = await _api.uploadFile('/api/v1/uploads', bytes: bytes, filename: 'clip.$extension');
+    final data = await _api.uploadFile('/api/v1/uploads', bytes: bytes, filename: 'clip.$extension', contentType: mimeForExtension(extension));
     final url = data is Map<String, dynamic> ? data['url'] as String? : null;
     if (url == null) throw StateError('the upload returned no URL');
     _uploaded[path] = url;

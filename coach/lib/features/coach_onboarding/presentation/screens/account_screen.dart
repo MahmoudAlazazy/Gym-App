@@ -8,12 +8,14 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../widgets/coach_fields.dart';
 
-/// The account the application belongs to. A coach arrives here with nothing:
-/// the coach app is where he registers, so it is where the account is made.
+/// The account the application will belong to. A coach arrives here with
+/// nothing: the coach app is where he registers, so it is where he types the
+/// address and password. They are kept, not sent - the account is created on the
+/// last step of the application, once the whole form is filled in.
 class AccountScreen extends StatefulWidget {
-  const AccountScreen({super.key, required this.onCreate, this.onSignIn});
+  const AccountScreen({super.key, required this.onContinue, this.onSignIn});
 
-  final void Function(String email, String password) onCreate;
+  final void Function(String email, String password) onContinue;
   final VoidCallback? onSignIn;
 
   @override
@@ -100,7 +102,7 @@ class _AccountScreenState extends State<AccountScreen> {
                       const SizedBox(height: 22),
                       PrimaryButton(
                         label: l.continueLabel,
-                        onPressed: !_ready ? null : () => widget.onCreate(_email.text.trim(), _password.text),
+                        onPressed: !_ready ? null : () => widget.onContinue(_email.text.trim(), _password.text),
                       ),
                       const SizedBox(height: 10),
                       TextButton(

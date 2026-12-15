@@ -19,6 +19,7 @@ dependencies:
   # The barcode lookup talks to Open Food Facts over HTTPS; nothing else in the
   # app leaves Supabase.
   http: ^1.2.0
+  http_parser: ^4.0.2
   file_picker: 11.0.3
 
 dev_dependencies:

@@ -301,7 +301,7 @@ void main() {
   testWidgets('18 account en', (tester) async {
     final backend = SeededBackend();
     await shoot(tester, 'coach-18-account',
-        AccountScreen(onCreate: (_, __) {}), backend, locale: const Locale('en'));
+        AccountScreen(onContinue: (_, __) {}), backend, locale: const Locale('en'));
   });
 
   for (final step in [0, 1, 2]) {

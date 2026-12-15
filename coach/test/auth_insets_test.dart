@@ -82,7 +82,7 @@ void main() {
   });
 
   testWidgets('the account screen keeps its fields clear', (tester) async {
-    await _pump(tester, AccountScreen(onCreate: (_, __) {}));
+    await _pump(tester, AccountScreen(onContinue: (_, __) {}));
     _expectClearOfSystemBars(tester);
   });
 

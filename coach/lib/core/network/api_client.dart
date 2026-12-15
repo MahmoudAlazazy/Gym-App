@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 
 import '../error/app_exception.dart';
 import 'api_config.dart';
@@ -200,14 +201,20 @@ class ApiClient {
   /// the same one every call uses, and the error envelope is unwrapped the same
   /// way, so a caller never sees a status code.
   Future<Object?> uploadFile(String path,
-      {required List<int> bytes, required String filename}) async {
+      {required List<int> bytes, required String filename, String? contentType}) async {
     final token = await _tokens.readAccessToken();
     final request = http.MultipartRequest('POST', _uri(path));
     request.headers['Accept'] = 'application/json';
     if (token != null && token.isNotEmpty) {
       request.headers['Authorization'] = 'Bearer $token';
     }
-    request.files.add(http.MultipartFile.fromBytes('file', bytes, filename: filename));
+    request.files.add(http.MultipartFile.fromBytes(
+      'file',
+      bytes,
+      filename: filename,
+      // The API rejects a file that arrives as application/octet-stream.
+      contentType: contentType == null ? null : MediaType.parse(contentType),
+    ));
 
     http.StreamedResponse streamed;
     try {
