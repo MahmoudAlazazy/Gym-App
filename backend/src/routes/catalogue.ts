@@ -60,15 +60,25 @@ route({
       params.push(query.target_muscle);
       where.push(`target_muscle = $${params.length}`);
     }
-    const clause = `where ${where.join(' and ')}`;
-    const total = await one<{ count: string }>(`select count(*)::text as count from api.exercise_catalogue ${clause}`, params);
+
+    const total = await one<{ count: string }>(
+      `select count(*)::text as count from api.exercise_catalogue c
+        where ${where.map((w) => w.replace(/\b(name|target_muscle|body_part|equipment)\b/g, 'c.$1')).join(' and ')}`,
+      params,
+    );
     const items = await q<any>(
-      `select id, source_id, name, name_ar, body_part, equipment, target_muscle,
-              secondary_muscles, secondary_muscles_ar, category, description,
-              media_path, media_clip_path, is_hold, is_assisted, track_by, needs_kit,
-              is_variant, variant_of, source, source_license
-         from api.exercise_catalogue ${clause}
-        order by coalesce(name_ar, name) asc
+      `select c.id, c.source_id, c.name, c.name_ar, c.body_part, c.equipment,
+              c.target_muscle, c.secondary_muscles, c.secondary_muscles_ar, c.category,
+              c.description, c.media_path, c.media_clip_path, c.is_hold, c.is_assisted,
+              c.track_by, c.needs_kit, c.is_variant, c.variant_of, c.source, c.source_license,
+              bp.label_ar as body_part_ar, eq.label_ar as equipment_ar,
+              tg.label_ar as target_muscle_ar
+         from api.exercise_catalogue c
+         left join api.exercise_taxonomy bp on bp.kind = 'body_part' and bp.key = c.body_part
+         left join api.exercise_taxonomy eq on eq.kind = 'equipment' and eq.key = c.equipment
+         left join api.exercise_taxonomy tg on tg.kind = 'target' and tg.key = c.target_muscle
+        where ${where.map((w) => w.replace(/\b(name|target_muscle|body_part|equipment)\b/g, 'c.$1')).join(' and ')}
+        order by coalesce(c.name_ar, c.name) asc
         limit ${limit} offset ${offset}`,
       params,
     );
@@ -159,11 +169,14 @@ route({
       params.push(`%${query.q}%`);
       where.push(`(name ilike $${params.length} or name_ar ilike $${params.length})`);
     }
-    const clause = `where ${where.join(' and ')}`;
-    const total = await one<{ count: string }>(`select count(*)::text as count from api.meals ${clause}`, params);
+
+    const total = await one<{ count: string }>(
+      `select count(*)::text as count from api.meals where ${where.join(' and ')}`,
+      params,
+    );
     const items = await q<any>(
       `select id, coach_id, name, name_ar, kcal, protein_g, carbs_g, fat_g, photo_url, category
-         from api.meals ${clause} order by name asc limit ${limit} offset ${offset}`,
+         from api.meals where ${where.join(' and ')} order by name asc limit ${limit} offset ${offset}`,
       params,
     );
     return list(items, Number(total?.count ?? 0), page, limit);
