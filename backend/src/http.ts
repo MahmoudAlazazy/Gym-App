@@ -32,6 +32,8 @@ export interface RouteSpec {
   handler: (ctx: Ctx) => Promise<any>;
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export const routes: RouteSpec[] = [];
 
 /** Every route is versioned: /api/client/... is served at /api/v1/client/... */
@@ -101,6 +103,12 @@ export function registerRoutes(app: Express): void {
       const body = spec.body ? parseStrict<any>(spec.body, req.body) : req.body;
       const query = spec.query ? parseStrict<any>(spec.query, req.query) : req.query;
       const params = spec.params ? parseStrict<any>(spec.params, req.params) : req.params;
+      // A path id that is not a uuid cannot name a row. Saying so is a miss, not
+      // a server fault, and it keeps a non-uuid out of Postgres, where the cast
+      // error surfaced as a 500.
+      if (!spec.params && params && typeof params.id === 'string' && !UUID.test(params.id)) {
+        throw new ApiError(404, 'not_found', `No resource with id "${params.id}".`);
+      }
       const result = await spec.handler({ req, res, user, body, query, params });
       if (res.headersSent) return;
       if (result && typeof result === 'object' && '__status' in result && '__body' in result) {

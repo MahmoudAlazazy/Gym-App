@@ -13,6 +13,7 @@ const env_1 = require("./env");
 const util_1 = require("./util");
 const auth_1 = require("./auth");
 exports.TAG_ORDER = ['Auth', 'Catalogue', 'Uploads', 'Notifications', 'Client', 'Coach', 'Super Admin'];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 exports.routes = [];
 /** Every route is versioned: /api/client/... is served at /api/v1/client/... */
 exports.API_VERSION = 'v1';
@@ -66,6 +67,12 @@ function registerRoutes(app) {
                 const body = spec.body ? parseStrict(spec.body, req.body) : req.body;
                 const query = spec.query ? parseStrict(spec.query, req.query) : req.query;
                 const params = spec.params ? parseStrict(spec.params, req.params) : req.params;
+                // A path id that is not a uuid cannot name a row. Saying so is a miss, not
+                // a server fault, and it keeps a non-uuid out of Postgres, where the cast
+                // error surfaced as a 500.
+                if (!spec.params && params && typeof params.id === 'string' && !UUID.test(params.id)) {
+                    throw new util_1.ApiError(404, 'not_found', `No resource with id "${params.id}".`);
+                }
                 const result = await spec.handler({ req, res, user, body, query, params });
                 if (res.headersSent)
                     return;

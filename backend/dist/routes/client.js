@@ -25,6 +25,23 @@ const uuid = zod_1.z.string().uuid();
          from api.workout_assignments a join api.workouts w on w.id = a.workout_id
         where a.client_id = $1 and a.scheduled_for = current_date
         order by a.created_at desc limit 1`, [user.id]);
+        // The session itself, not a count of it: the home screen lists the
+        // exercises and names the muscles they train. Both come from the workout the
+        // coach assigned, so nothing on that screen is typed in the app.
+        const todayExercises = todayWorkout
+            ? await (0, db_1.q)(`select id, name, sets, reps, target_muscle
+             from api.workout_exercises where workout_id = $1
+            order by position_index, created_at`, [todayWorkout.workout_id])
+            : [];
+        const focus = [...new Set(todayExercises.map((e) => e.target_muscle).filter(Boolean))];
+        // The dots under the hero count the sessions of this week and point at
+        // today's, so they are the week's real assignments rather than decoration.
+        const weekWorkouts = await (0, db_1.q)(`select a.id, a.scheduled_for, a.status, w.title
+         from api.workout_assignments a join api.workouts w on w.id = a.workout_id
+        where a.client_id = $1
+          and a.scheduled_for >= date_trunc('week', current_date)::date
+          and a.scheduled_for < (date_trunc('week', current_date) + interval '7 days')::date
+        order by a.scheduled_for`, [user.id]);
         const mealsToday = await (0, db_1.one)(`select coalesce(sum(energy_kcal),0)::float as kcal, coalesce(sum(protein_g),0)::float as protein_g,
               coalesce(sum(carb_g),0)::float as carb_g, coalesce(sum(fat_g),0)::float as fat_g, count(*)::int as entries
          from api.meal_entries where client_id = $1 and eaten_on = current_date`, [user.id]);
@@ -49,10 +66,15 @@ const uuid = zod_1.z.string().uuid();
           where client_id = $1 and completed_at >= current_date - interval '30 days'
        ), this_week as (
          select count(*)::int as n from days where day >= date_trunc('week', current_date)::date
+       ), anchor as (
+         -- A streak is not broken by a day that has not finished yet: count
+         -- back from today when today is logged, otherwise from yesterday.
+         select case when exists (select 1 from days where day = current_date)
+                     then current_date else current_date - 1 end as day
        ), streak as (
          select count(*)::int as n
-           from (select day, row_number() over (order by day desc) as rn from days) s
-          where s.day = current_date - (s.rn - 1)::int
+           from (select day, row_number() over (order by day desc) as rn from days) s, anchor
+          where s.day = anchor.day - (s.rn - 1)::int
        )
        select (select n from this_week) as completed_days,
               (select n from streak) as streak_days,
@@ -76,7 +98,10 @@ const uuid = zod_1.z.string().uuid();
             logged_sets: loggedSets,
             subscription,
             has_coach: !!coachId,
-            today_workout: todayWorkout,
+            today_workout: todayWorkout
+                ? { ...todayWorkout, exercises: todayExercises, focus }
+                : null,
+            week_workouts: weekWorkouts,
             meals_today: mealsToday,
             nutrition_target: target,
             unread_messages: Number(unread?.count ?? 0),
@@ -99,7 +124,7 @@ const uuid = zod_1.z.string().uuid();
         page: zod_1.z.coerce.number().int().min(1).default(1),
         limit: zod_1.z.coerce.number().int().min(1).max(50).default(20),
     }),
-    handler: async ({ query }) => {
+    handler: async ({ query, user }) => {
         const { page, limit, offset } = (0, util_1.pagination)(query);
         const where = [`c.is_listed`, `c.approval_status = 'approved'`, `u.status = 'active'`];
         const params = [];
@@ -120,8 +145,18 @@ const uuid = zod_1.z.string().uuid();
         // The head count is counted from the subscriptions that are active now, not
         // read off the coaches row: the stored number is only refreshed when an
         // admin approves or rejects, so a client who cancels would leave it high.
+        // Who he is subscribed to, read from the subscription that is active now,
+        // so the badge is there the day it starts and gone the day it ends. The
+        // client id rides as the last parameter so the count query above keeps the
+        // filter parameters to itself.
+        const itemParams = [...params, user.id];
+        const me = `$${itemParams.length}`;
+        const subscribed = `exists (select 1 from api.subscriptions s3
+                                  where s3.client_id = ${me} and s3.coach_id = c.user_id
+                                    and s3.status = 'active')`;
         const items = await (0, db_1.q)(`select c.user_id as id, u.full_name, c.headline, c.specialty, c.city, c.years_experience,
               c.rating, c.reviews_count, ac.n as clients_count, c.cover_url, u.avatar_url,
+              ${subscribed} as is_subscribed,
               (select round(nullif(count(*), 0)::numeric / 4, 1)::float8 from api.sessions s
                 where s.coach_id = c.user_id and s.status = 'completed'
                   and s.starts_at >= now() - interval '28 days') as sessions_per_week,
@@ -132,7 +167,7 @@ const uuid = zod_1.z.string().uuid();
             where s.coach_id = c.user_id and s.status = 'active'
          ) ac on true
          ${clause}
-        order by c.rating desc, ac.n desc limit ${limit} offset ${offset}`, params);
+        order by ${subscribed} desc, c.rating desc, ac.n desc limit ${limit} offset ${offset}`, itemParams);
         return (0, util_1.list)(items, Number(total?.count ?? 0), page, limit);
     },
 });
@@ -210,7 +245,7 @@ const uuid = zod_1.z.string().uuid();
     handler: async ({ user }) => {
         const items = await (0, db_1.q)(`select s.id, s.status, s.started_at, s.current_period_end, s.canceled_at, s.receipt_url, s.created_at,
               p.name as plan_name, p.price_cents, p.currency, p.interval_months,
-              u.full_name as coach_name, s.coach_id
+              u.full_name as coach_name, u.avatar_url as coach_avatar_url, s.coach_id
          from api.subscriptions s join api.plans p on p.id = s.plan_id join api.users u on u.id = s.coach_id
         where s.client_id = $1 order by s.created_at desc`, [user.id]);
         return { items };
@@ -404,10 +439,26 @@ const uuid = zod_1.z.string().uuid();
                and a.scheduled_for < date_trunc('week', current_date)::date + 7
         where d.program_id = $2 and d.week_index = $3
         order by d.day_of_week`, [user.id, program.id, weekIndex]);
+        // Each day carries the exercises the coach put in that day's session, in
+        // the order they are performed, so the plan screen can open a day and read
+        // it without a second round trip per day.
+        const workoutIds = [...new Set(days.map((d) => d.workout_id).filter((id) => Boolean(id)))];
+        const exerciseRows = workoutIds.length
+            ? await (0, db_1.q)(`select id, workout_id, name, sets, reps, rest_seconds, target_muscle, position_index
+             from api.workout_exercises
+            where workout_id = any($1::uuid[])
+            order by position_index, created_at`, [workoutIds])
+            : [];
+        const byWorkout = new Map();
+        for (const exercise of exerciseRows) {
+            const list = byWorkout.get(exercise.workout_id) ?? [];
+            list.push(exercise);
+            byWorkout.set(exercise.workout_id, list);
+        }
         return {
             program: { id: program.id, title: program.title, weeks, coach_name: program.coach_name ?? null },
             week_index: weekIndex,
-            days,
+            days: days.map((day) => ({ ...day, exercises: day.workout_id ? byWorkout.get(day.workout_id) ?? [] : [] })),
         };
     },
 });

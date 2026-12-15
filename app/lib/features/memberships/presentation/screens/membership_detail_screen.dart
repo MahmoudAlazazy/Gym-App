@@ -468,25 +468,36 @@ class _TierCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // The name owns the space the price leaves, and the pill sits right
+            // after it: a name never gets squeezed to one letter per line.
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Flexible(
-                  child: Text(plan.name,
-                      maxLines: 2,
-                      style: AppTypography.title.copyWith(fontSize: 14.5)),
-                ),
-                if (bestValue) ...[
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                    decoration: BoxDecoration(
-                        color: AppColors.red, borderRadius: BorderRadius.circular(20)),
-                    child: Text(l.bestValue,
-                        style: const TextStyle(
-                            fontSize: 9, fontWeight: FontWeight.w700, color: Colors.white)),
+                Expanded(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: Text(plan.name,
+                            maxLines: 2,
+                            style: AppTypography.title.copyWith(fontSize: 14.5)),
+                      ),
+                      if (bestValue) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                          decoration: BoxDecoration(
+                              color: AppColors.red, borderRadius: BorderRadius.circular(20)),
+                          child: Text(l.bestValue,
+                              style: const TextStyle(
+                                  fontSize: 9, fontWeight: FontWeight.w700, color: Colors.white)),
+                        ),
+                      ],
+                    ],
                   ),
-                ],
-                const Spacer(),
+                ),
+                const SizedBox(width: 10),
                 Text(plan.priceText,
                     style: AppTypography.title.copyWith(fontSize: 16)),
               ],

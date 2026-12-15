@@ -85,9 +85,8 @@ flowchart TD
   VerifyEmail --> RegSuccess
   RegSuccess --> Coaches
   Coaches --> CoachProfile["Coach Profile"]
-  CoachProfile --> Checkout["Membership Checkout"]
-  Checkout --> Confirmation["Membership Confirmation"]
-  Confirmation --> Shell
+  CoachProfile --> MembershipDetail["Membership Detail"]
+  MembershipDetail --> Shell
   subgraph ROOT["Root Shell - 5 Persistent Tabs"]
     Shell --> Home
     Shell --> Plan
@@ -108,7 +107,6 @@ flowchart TD
   Browse -.->|host| Picker["Exercise Picker"]
   Browse -.->|host| PushDay["Push Day"]
   PushDay -.->|host| WorkoutPlan["Workout Plan"]
-  Profile --> Memberships
   Profile --> FormCheck["Form Check"]
   Profile -.->|host| Credits
   Profile -.->|host| Index["Screen Index"]
@@ -135,11 +133,9 @@ flowchart TD
 | Questionnaire | `/questionnaire`; Goal, Days, Place, Injuries are its four steps |
 | Registration Success | `/registration-success`; its bar continues to the coaches |
 | Coaches | gate `clientStart`; `/coaches`; home's All Coaches |
-| Coach Profile | `/coach-profile` with `CoachProfileArgs`; the coaches card |
-| Membership Checkout | `/memberships/checkout` with `CheckoutArgs`; `CoachProfileScreen.onSubscribe` |
-| Membership Confirmation | the same route: it is the live checkout |
-| Checkout (alternate) | `/checkout` with `CheckoutArgs`, from the index |
-| Memberships | `/memberships`; `ProfileScreen.onOpenMemberships` |
+| Coach Profile | `/coach-profile` with `CoachProfileArgs`; the coaches card. Its Memberships section lists his tiers by name only |
+| Membership Detail | `/memberships/detail` with `MembershipDetailArgs` (coach, and the tier whose row was tapped); a row in the profile's Memberships section. Choosing a tier, the receipt and the waiting state all live here |
+| Checkout (alternate) | `/checkout` with `CheckoutArgs`, from the index. Kept, and not in the memberships flow |
 | Home | shell first tab; `/home`; entry bar to Workout Home |
 | Workout Home | `/workout-home`, from the Home entry bar and the index; its bar opens Workout Browse |
 | Workout Detail | `/workout-detail` with `WorkoutArgs`; today's workout on Home; a client plan row |
@@ -150,7 +146,7 @@ flowchart TD
 | Programme | `/programme`; VIEW PLAN on workout detail |
 | Program Week | `/coach/program`, from Client Plan and the Coach tools section; its bar opens Workout Detail |
 | Progress | Progress tab `/progress` |
-| Chat | Chat tab `/chat`; home's Message; memberships' message the coach |
+| Chat | Chat tab `/chat`; home's Message |
 | Profile | Profile tab `/profile`; entry bar to Credits and the index |
 | Form Check | `/form-check`; `ProfileScreen.onOpenFormCheck` |
 | Notifications | `/notifications`; the bell on Home |
@@ -178,7 +174,7 @@ flowchart TD
 
 ## How the table is organised now
 
-- `navigation/route_paths.dart`: the 42 paths as plain constants.
+- `navigation/route_paths.dart`: the 41 paths as plain constants.
 - `navigation/nav_support.dart`: the builders the table shares - the five-tab shell, the profile screen, the auth and notification controllers, the gate decision after sign-in - plus a re-export of the screens a module needs.
 - `navigation/routes/`: twelve modules, one per feature (auth, onboarding, coaches, memberships, home, workouts, plan, meals, profile, tabs, tools, support). Each owns its feature's builders and constructs its own controllers in small factories.
 - `navigation/app_routes.dart`: 126 lines. The public constants, the composition of the twelve modules, the start route and the single `onGenerateRoute`.
@@ -187,6 +183,7 @@ The navigation test reads the modules as well as the table, so a route that goes
 
 ## Still open
 
-1. **Two new surfaces carry English-only labels**: the entry bar chips and the index rows. The app's own screens are unaffected; these two are new and should go through l10n in the same pass as the next string change.
+1. **The client's own pending request has no page of its own.** The membership detail shows the waiting state right after a send, but a client who comes back later cannot open it: the offers payload names the coach and the receipt, not his id, so nothing can route to that coach's detail. The pending row needs the coach id in the API, then the profile can carry one row back to it.
+2. **The coach profile's About text is a fixed demo sentence** (`demoCoachBio`), not the coach's own `bio` field, which the API already returns.
 3. **The Home, Plan and Profile tabs now show a slim entry bar** above the screen, which is the visible consequence of adding edges around screens that expose no callback. The plan tab golden was regenerated to match; the test files are untouched.
 4. **Coach-era tools** (Targets, Program Week, Workout Builder) stay in the build under the Coach tools section, as approved.
