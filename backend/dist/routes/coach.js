@@ -1116,8 +1116,19 @@ const uuid = zod_1.z.string().uuid();
     auth: 'coach-approved',
     body: zod_1.z.object({ reply: zod_1.z.string().trim().min(1).max(2000) }),
     handler: async ({ params, body, user }) => {
-        const row = await (0, db_1.one)(`update api.form_checks set reply = $3, replied_at = now(), status = 'reviewed'
-        where id = $1 and coach_id = $2 returning *`, [params.id, user.id, body.reply]);
+        // The client app tells him the coach answers in the chat, so the answer is
+        // written where he will read it: on the clip and in the thread. One
+        // transaction, so a saved answer always has the message beside it.
+        const row = await (0, db_1.tx)(async (c) => {
+            const updated = await c.query(`update api.form_checks set reply = $3, replied_at = now(), status = 'reviewed'
+          where id = $1 and coach_id = $2 returning *`, [params.id, user.id, body.reply]);
+            const check = updated.rows[0];
+            if (!check)
+                return null;
+            await c.query(`insert into api.chat_messages (client_id, coach_id, sender_id, body)
+         values ($1,$2,$3,$4)`, [check.client_id, user.id, user.id, body.reply]);
+            return check;
+        });
         if (!row)
             throw (0, util_1.notFound)('No such form check');
         return { form_check: row };

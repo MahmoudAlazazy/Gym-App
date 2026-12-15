@@ -1285,11 +1285,24 @@ route({
   auth: 'coach-approved',
   body: z.object({ reply: z.string().trim().min(1).max(2000) }),
   handler: async ({ params, body, user }: Ctx) => {
-    const row = await one<any>(
-      `update api.form_checks set reply = $3, replied_at = now(), status = 'reviewed'
-        where id = $1 and coach_id = $2 returning *`,
-      [params.id, user!.id, body.reply],
-    );
+    // The client app tells him the coach answers in the chat, so the answer is
+    // written where he will read it: on the clip and in the thread. One
+    // transaction, so a saved answer always has the message beside it.
+    const row = await tx(async (c) => {
+      const updated = await c.query(
+        `update api.form_checks set reply = $3, replied_at = now(), status = 'reviewed'
+          where id = $1 and coach_id = $2 returning *`,
+        [params.id, user!.id, body.reply],
+      );
+      const check = updated.rows[0];
+      if (!check) return null;
+      await c.query(
+        `insert into api.chat_messages (client_id, coach_id, sender_id, body)
+         values ($1,$2,$3,$4)`,
+        [check.client_id, user!.id, user!.id, body.reply],
+      );
+      return check;
+    });
     if (!row) throw notFound('No such form check');
     return { form_check: row };
   },
