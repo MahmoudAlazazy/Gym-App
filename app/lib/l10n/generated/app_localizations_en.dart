@@ -2202,4 +2202,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plansSessionExpired => 'Your session ended. Sign in again to see the memberships.';
+
+  @override
+  String get statWeekSuffix => ' / Week';
 }

@@ -4228,6 +4228,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your session ended. Sign in again to see the memberships.'**
   String get plansSessionExpired;
+
+  /// No description provided for @statWeekSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **' / Week'**
+  String get statWeekSuffix;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
