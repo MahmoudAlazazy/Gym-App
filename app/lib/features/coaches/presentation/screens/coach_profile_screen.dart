@@ -76,6 +76,10 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
 
   late List<MembershipPlan> _plans = widget.plans;
 
+  /// True once the coach's own tiers came back. Before that, a screen with no
+  /// API to ask keeps the reference cards a golden expects.
+  bool _plansLoaded = false;
+
   @override
   void initState() {
     super.initState();
@@ -88,11 +92,15 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
       if (!mounted) return;
       setState(() {
         _plans = plans;
+        _plansLoaded = true;
         if (_plan >= plans.length) _plan = 0;
       });
     }).catchError((Object _) {
       if (!mounted) return;
-      setState(() => _plans = const []);
+      setState(() {
+        _plans = const [];
+        _plansLoaded = true;
+      });
     });
   }
 
@@ -305,8 +313,9 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
   List<Widget> _planRows(BuildContext context) {
     final plans = _plans;
     if (plans.isEmpty) {
-      // No coach to price is a golden; a coach with no plan is simply no cards.
-      return widget.coach == null ? _referenceCards(context) : const <Widget>[];
+      // Nothing was asked for (a golden) keeps the reference cards; a coach the
+      // API says sells nothing gets no cards and no live button.
+      return _plansLoaded ? const <Widget>[] : _referenceCards(context);
     }
     final rows = <Widget>[];
     for (var i = 0; i < plans.length; i += 2) {
