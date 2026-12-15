@@ -75,7 +75,7 @@ Future<void> _loadFonts() async {
 }
 
 Future<void> _shoot(WidgetTester tester, String name, Widget screen,
-    {String? tap, String? tapKey, double scroll = 0, String locale = 'en'}) async {
+    {String? tap, String? tapKey, double scroll = 0, String locale = 'en', bool settle = true}) async {
   tester.view.physicalSize = const Size(672, 1456);
   tester.view.devicePixelRatio = 2.0;
   addTearDown(tester.view.reset);
@@ -96,7 +96,13 @@ Future<void> _shoot(WidgetTester tester, String name, Widget screen,
           .catchError((Object _) {});
     }
   });
-  await tester.pumpAndSettle();
+  // A screen with a live loading animation never settles; give it a fixed
+  // pump instead of waiting for quiet that will not come.
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump(const Duration(milliseconds: 400));
+  }
   if (scroll > 0) {
     await tester.drag(find.byType(SingleChildScrollView).first, Offset(0, -scroll));
     await tester.pumpAndSettle();
@@ -180,12 +186,6 @@ void main() {
     // the muscles they train, with the week's dots.
     final home = HomeController(LoadHomeOverview(HomeRepositoryImpl(ApiHomeDataSource(CachedApiClient(live.api)))));
     await tester.runAsync(home.load);
-    // What a client lands on the moment he signs in: the coaches list.
-    final coachesController = CoachesController(
-        LoadCoaches(CoachDirectoryRepositoryImpl(ApiCoachDataSource(live.api))));
-    await tester.runAsync(coachesController.load);
-    await _shoot(tester, 'live-coaches', CoachesScreen(controller: coachesController));
-
     await _shoot(tester, 'live-workout-home',
         WorkoutHomeScreen(controller: home, onViewPlan: () {}, onOpenWorkout: () {}, onMenu: () {}));
 
@@ -236,6 +236,12 @@ void main() {
 
     await _shoot(tester, 'live-checkout',
         MembershipConfirmationScreen(plan: live.plans.first, coachName: live.coach.displayName));
+
+    // What a client lands on the moment he signs in: the coaches list.
+    final coachesController = CoachesController(
+        LoadCoaches(CoachDirectoryRepositoryImpl(ApiCoachDataSource(live.api))));
+    await tester.runAsync(coachesController.load);
+    await _shoot(tester, 'live-coaches', CoachesScreen(controller: coachesController), settle: false);
 
     // The live HTTP client keeps a keep-alive timer alive after the last call.
     // Advance fake time past it so the harness does not report a pending timer

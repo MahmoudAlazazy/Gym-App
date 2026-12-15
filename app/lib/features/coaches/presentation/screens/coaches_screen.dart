@@ -245,7 +245,10 @@ class _CoachCard extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-      height: 168,
+      // The card grows with what is on it: a three-line specialty pushes the
+      // rating, the price and the button down instead of landing on top of
+      // them. 168 is the floor the one-line cards keep.
+      constraints: const BoxConstraints(minHeight: 168),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
@@ -254,7 +257,10 @@ class _CoachCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          Row(
+          // IntrinsicHeight lets the photo column match the height the text
+          // needs, which is what stretch needs when the height is not fixed.
+          IntrinsicHeight(
+            child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SizedBox(width: 131, child: _photo(coach)),
@@ -262,6 +268,7 @@ class _CoachCard extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(17, 24, 10, 16),
                   child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       ScriptText(coach.name, style: AppTypography.title.copyWith(fontSize: 19, letterSpacing: -0.3)),
@@ -295,7 +302,7 @@ class _CoachCard extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const Spacer(),
+                      const SizedBox(height: 14),
                       Row(
                         children: [
                           Expanded(
@@ -333,6 +340,7 @@ class _CoachCard extends StatelessWidget {
                 ),
               ),
             ],
+            ),
           ),
           if (coach.subscribed)
             Positioned(
