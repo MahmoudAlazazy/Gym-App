@@ -15,7 +15,12 @@ import 'package:gym_app/features/coaches/domain/entities/coach.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coach_profile_screen.dart';
 import 'package:gym_app/features/memberships/data/datasources/api_coach_plans_source.dart';
 import 'package:gym_app/features/memberships/domain/entities/membership_plan.dart';
+import 'package:gym_app/features/memberships/data/datasources/api_membership_data_source.dart';
+import 'package:gym_app/features/memberships/data/repositories/membership_repository_impl.dart';
+import 'package:gym_app/features/memberships/domain/usecases/load_membership_offers.dart';
+import 'package:gym_app/features/memberships/presentation/memberships_controller.dart';
 import 'package:gym_app/features/memberships/presentation/screens/membership_confirmation_screen.dart';
+import 'package:gym_app/features/memberships/presentation/screens/memberships_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 const _base = 'https://fitclub-api-9nnt.onrender.com';
@@ -128,6 +133,16 @@ void main() {
     await _shoot(tester, 'live-coach-profile-long',
         CoachProfileScreen(coach: live.coach, plans: live.plans, onSubscribe: (_) {}),
         tapKey: 'plan-${live.plans.last.id}');
+
+    // The memberships screen for a client who already pays: his coach's tiers,
+    // the one he is on outlined, next payment and status from the subscription.
+    final controller = MembershipsController(
+      LoadMembershipOffers(MembershipRepositoryImpl(ApiMembershipDataSource(live.api))),
+      upload: null,
+      submit: null,
+    );
+    await tester.runAsync(controller.load);
+    await _shoot(tester, 'live-memberships', MembershipsScreen(controller: controller));
 
     await _shoot(tester, 'live-checkout',
         MembershipConfirmationScreen(plan: live.plans.first, coachName: live.coach.displayName));

@@ -1365,6 +1365,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plansFailed => 'The memberships could not be loaded. Check your connection and try again.';
 
   @override
+  String get membershipsBannerTitle => 'Your membership is with your coach';
+
+  @override
+  String get membershipsBannerBody => 'He sets the tiers and the prices. A transfer receipt is reviewed before it counts.';
+
+  @override
+  String get nextPaymentLabel => 'Next payment';
+
+  @override
+  String get statusLabel => 'Status';
+
+  @override
+  String get manageMembership => 'Manage membership';
+
+  @override
+  String get talkToCoach => 'Message your coach';
+
+  @override
   String get statYearsCaption => 'years';
 
   @override
