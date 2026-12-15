@@ -1,0 +1,48 @@
+/// Every route path in the app, as plain constants.
+///
+/// One place, so a path is spelled once. A route module imports this file and
+/// uses the names directly; AppRoutes re-exports them with a prefix so the
+/// public names did not change.
+
+const String splash = '/';
+const String onboarding = '/onboarding';
+const String formCheck = '/form-check';
+const String notifications = '/notifications';
+const String coaches = '/coaches';
+const String coachProfile = '/coach-profile';
+const String register = '/register';
+const String signIn = '/sign-in';
+const String auth = '/auth';
+const String questionnaire = '/questionnaire';
+const String home = '/home';
+const String memberships = '/memberships';
+const String membershipCheckout = '/memberships/checkout';
+const String profile = '/profile';
+const String yourPlan = '/plan';
+const String progress = '/progress';
+const String chat = '/chat';
+const String workoutDetail = '/workout-detail';
+const String programme = '/programme';
+const String session = '/session';
+const String targets = '/coach/client/targets';
+const String programWeek = '/coach/program';
+const String workoutBuilder = '/coach/workout';
+const String sessionLog = '/session-log';
+const String mealLog = '/meals';
+const String mealCheckIn = '/meals/check-in';
+const String missingSchema = '/setup';
+const String journeyIntro = '/journey-intro';
+const String registrationSuccess = '/registration-success';
+const String verifyEmail = '/verify-email';
+const String resetPassword = '/reset-password';
+const String checkout = '/checkout';
+const String credits = '/credits';
+const String clientPlan = '/plan/client';
+const String workoutHome = '/workout-home';
+const String exerciseBrowse = '/exercises';
+const String exerciseDetail = '/exercises/detail';
+const String exercisePicker = '/exercises/picker';
+const String muscleMap = '/exercises/muscle-map';
+const String pushDay = '/workouts/push-day';
+const String workoutPlan = '/workouts/plan';
+const String screenIndex = '/screens';

@@ -1,17 +1,18 @@
-/// Typed route arguments.
-///
-/// Every route that needs data takes one of these instead of a raw map or a
-/// bare string, and [RouteArgs.require] is the only place a cast happens: a
-/// route that is opened without its argument lands on the route error screen
-/// instead of throwing inside a widget's build.
-library;
+// Typed route arguments.
+//
+// Every route that needs data takes one of these instead of a raw map or a
+// bare string, and [RouteArgs.require] is the only place a cast happens: a
+// route that is opened without its argument lands on the route error screen
+// instead of throwing inside a widget's build.
+
+
+// The assignment the client tapped: the workout detail and the session both
+// need it, and neither can open without it.
 
 import '../../../features/meals/domain/entities/meal_entry.dart';
 import '../../../features/memberships/domain/entities/membership_plan.dart';
 import '../../../features/workouts/domain/repositories/session_repository.dart';
 
-/// The assignment the client tapped: the workout detail and the session both
-/// need it, and neither can open without it.
 class WorkoutArgs {
   const WorkoutArgs(this.assignmentId);
 

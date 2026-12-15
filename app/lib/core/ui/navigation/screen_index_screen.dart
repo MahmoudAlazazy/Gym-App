@@ -1,3 +1,12 @@
+
+
+// Every screen in the app, grouped by feature, each one opening its real
+// route.
+//
+// This is the guarantee that nothing is orphaned: a screen the live flow does
+// not reach yet is still one tap away. It is reached from the profile area and
+// is the only place in the app that lists screens rather than showing them.
+
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -5,12 +14,6 @@ import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import 'app_routes.dart';
 
-/// Every screen in the app, grouped by feature, each one opening its real
-/// route.
-///
-/// This is the guarantee that nothing is orphaned: a screen the live flow does
-/// not reach yet is still one tap away. It is reached from the profile area and
-/// is the only place in the app that lists screens rather than showing them.
 class ScreenIndexScreen extends StatelessWidget {
   const ScreenIndexScreen({super.key});
 
