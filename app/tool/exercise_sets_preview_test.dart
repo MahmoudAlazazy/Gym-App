@@ -206,50 +206,77 @@ class _ExerciseSetsPreviewState extends State<ExerciseSetsPreview> {
   String _weight(double kg) =>
       kg == kg.roundToDouble() ? kg.toStringAsFixed(0) : kg.toStringAsFixed(1);
 
+  /// One set, drawn in the same anatomy as an exercise row on the plan day:
+  /// a square on the leading edge, the bold line, the grey line under it, the
+  /// circle, and the same round red button on the trailing edge.
   Widget _setRow(BuildContext context, int number) {
-    final l = AppLocalizations.of(context);
     final state = _state[number];
     final done = state == 'done';
     final skipped = state == 'skip';
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       child: Row(
         children: [
-          // The tick sits at the right edge, in line with the tick column on the
-          // session screen, with Skip beside it and the set's numbers to the
-          // left, so the two screens read the same way.
+          // The square where a plan row carries the exercise still: the set's
+          // number, so the row keeps the same silhouette.
+          Container(
+            width: 54,
+            height: 54,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceAlt,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: done ? AppColors.red : AppColors.hairline),
+            ),
+            child: Text('$number',
+                style: AppTypography.title.copyWith(
+                    fontSize: 18, color: skipped ? AppColors.textDim : Colors.white)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('المجموعة $number',
+                    style: AppTypography.title.copyWith(
+                        fontSize: 16,
+                        color: skipped ? AppColors.textDim : Colors.white,
+                        decoration: skipped ? TextDecoration.lineThrough : null)),
+                const SizedBox(height: 4),
+                Text(
+                  '${widget.reps} تكرار · ${_weight(widget.weightKg)} كجم',
+                  style: AppTypography.caption.copyWith(
+                      fontSize: 11.5,
+                      letterSpacing: 0.6,
+                      color: AppColors.textMuted),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
           GestureDetector(
             onTap: () => setState(() => _state[number] = done ? '' : 'done'),
             child: Icon(
               done ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
-              size: 26,
+              size: 24,
               color: done ? AppColors.red : AppColors.textDim,
             ),
           ),
-          TextButton(
-            onPressed: () => setState(() => _state[number] = skipped ? '' : 'skip'),
-            child: Text(l.skip,
-                style: AppTypography.label.copyWith(
-                    fontSize: 11.5,
-                    color: skipped ? Colors.white : AppColors.textMuted)),
-          ),
-          Expanded(
-            child: Text(
-              '${widget.reps} تكرار · ${_weight(widget.weightKg)} كجم',
-              textAlign: TextAlign.end,
-              style: AppTypography.caption.copyWith(
-                fontSize: 12,
-                color: skipped ? AppColors.textDim : AppColors.textSecondary,
-                decoration: skipped ? TextDecoration.lineThrough : null,
+          const SizedBox(width: 10),
+          // The same round red button the plan row carries; here it skips the
+          // set instead of opening the demo.
+          GestureDetector(
+            onTap: () => setState(() => _state[number] = skipped ? '' : 'skip'),
+            child: Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: skipped ? AppColors.surfaceRaised : AppColors.red,
+                shape: BoxShape.circle,
               ),
+              child: Icon(Icons.skip_next_rounded,
+                  size: 24, color: skipped ? AppColors.textDim : Colors.white),
             ),
-          ),
-          SizedBox(
-            width: 26,
-            child: Text('$number',
-                textAlign: TextAlign.end,
-                style: AppTypography.title.copyWith(
-                    fontSize: 14, color: skipped ? AppColors.textDim : Colors.white)),
           ),
         ],
       ),
