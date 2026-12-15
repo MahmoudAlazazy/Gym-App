@@ -66,6 +66,7 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
             equipment: exercise.equipment,
             instructions: exercise.instructions,
             mediaUrl: exercise.mediaUrl,
+            mediaClipUrl: exercise.mediaClipUrl,
           ),
         ),
       ),
@@ -81,6 +82,7 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
       child: ExerciseDetailScreen(
         name: args.name,
         mediaUrl: args.mediaUrl,
+        mediaClipUrl: args.mediaClipUrl,
         bodyPart: args.bodyPart,
         equipment: args.equipment,
         instructions: args.instructions,

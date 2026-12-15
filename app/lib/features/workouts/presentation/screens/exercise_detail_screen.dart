@@ -5,6 +5,7 @@ import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../widgets/muscle_map_body.dart';
 import '../widgets/muscle_slug_mapper.dart';
+import '../widgets/exercise_clip_player.dart';
 
 /// Exercise detail — the shape the client pointed at: a large media area with
 /// tap to play and a minimize control, the name underneath, then how to do it.
@@ -17,6 +18,7 @@ class ExerciseDetailScreen extends StatelessWidget {
     super.key,
     required this.name,
     this.mediaUrl,
+    this.mediaClipUrl,
     this.bodyPart,
     this.equipment,
     this.instructions = const [],
@@ -29,6 +31,10 @@ class ExerciseDetailScreen extends StatelessWidget {
 
   /// Signed URL of the coach's still or clip. Null until a coach uploads one.
   final String? mediaUrl;
+
+  /// The catalogue's three-second clip of the movement, served by our API.
+  /// When it is there the media area plays it instead of showing a still.
+  final String? mediaClipUrl;
   final String? bodyPart;
   final String? equipment;
   final List<String> instructions;
@@ -40,6 +46,7 @@ class ExerciseDetailScreen extends StatelessWidget {
   final List<String> secondaryMuscles;
 
   bool get _hasMedia => mediaUrl != null && mediaUrl!.isNotEmpty;
+  bool get _hasClip => mediaClipUrl != null && mediaClipUrl!.isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -166,7 +173,12 @@ class ExerciseDetailScreen extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (_hasMedia)
+            if (_hasClip)
+              ExerciseClipPlayer(
+                url: mediaClipUrl!,
+                posterUrl: _hasMedia ? mediaUrl : null,
+              )
+            else if (_hasMedia)
               Image.network(mediaUrl!, fit: BoxFit.cover)
             else
               ColoredBox(
@@ -188,7 +200,7 @@ class ExerciseDetailScreen extends StatelessWidget {
                   ),
                 ),
               ),
-            if (_hasMedia)
+            if (_hasMedia && !_hasClip)
               const Center(
                 child: Icon(Icons.play_circle_fill, size: 58, color: Color(0xE6FFFFFF)),
               ),

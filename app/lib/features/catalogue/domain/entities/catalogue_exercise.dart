@@ -8,30 +8,76 @@ class CatalogueExercise {
     required this.name,
     required this.bodyPart,
     required this.equipment,
+    this.nameAr,
     this.targetMuscle,
     this.secondaryMuscles = const [],
+    this.secondaryMusclesAr = const [],
     this.instructions = const [],
+    this.instructionsAr = const [],
+    this.description,
+    this.descriptionAr,
     this.category,
     this.mediaUrl,
+    this.mediaClipUrl,
+    this.muscleMap,
+    this.isVariant = false,
   });
 
   final String id;
 
-  /// The raw catalogue name, lowercase ("barbell bench press"). Search runs on
-  /// this; the UI title-cases it at the edge.
+  /// The catalogue's English name ("barbell bench press"). Search runs on this
+  /// and on [nameAr]; the UI shows whichever language the reader is in.
   final String name;
+
+  /// The same name in Arabic, from the catalogue's own translation.
+  final String? nameAr;
+
   final String bodyPart;
   final String equipment;
   final String? targetMuscle;
   final List<String> secondaryMuscles;
+
+  /// The secondary muscles in Arabic, when the catalogue translates them.
+  final List<String> secondaryMusclesAr;
+
   final List<String> instructions;
+  final List<String> instructionsAr;
+  final String? description;
+  final String? descriptionAr;
   final String? category;
 
-  /// Where the exercise's picture lives, when the catalogue has one. Null
-  /// today: the imported datasets carry no images, and the admin's own GIF
-  /// folder is what fills this. The screen shows nothing rather than a
-  /// broken box.
+  /// The still, as a full URL served by our API.
   final String? mediaUrl;
+
+  /// The three-second clip of the movement, as a full URL served by our API.
+  final String? mediaClipUrl;
+
+  /// Per-muscle weights from the catalogue ("chest": 1, "triceps": 0.4), when
+  /// the exercise carries them.
+  final Map<String, double>? muscleMap;
+
+  /// True for the alternate demo of the same movement, which the catalogue
+  /// keeps as its own entry with its own media.
+  final bool isVariant;
+
+  /// The name to show a reader of [arabic].
+  String displayName({required bool arabic}) {
+    final ar = nameAr?.trim();
+    if (arabic && ar != null && ar.isNotEmpty) return ar;
+    return name;
+  }
+
+  /// The instructions to show a reader of [arabic].
+  List<String> instructionsFor({required bool arabic}) {
+    if (arabic && instructionsAr.isNotEmpty) return instructionsAr;
+    return instructions;
+  }
+
+  /// The secondary muscles to show a reader of [arabic].
+  List<String> secondaryMusclesFor({required bool arabic}) {
+    if (arabic && secondaryMusclesAr.length == secondaryMuscles.length) return secondaryMusclesAr;
+    return secondaryMuscles;
+  }
 
   /// Every muscle word this exercise names, target first.
   List<String> get muscleWords =>

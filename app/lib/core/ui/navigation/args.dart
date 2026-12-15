@@ -56,6 +56,7 @@ class ExerciseArgs {
     this.instructions = const [],
     this.setsReps,
     this.mediaUrl,
+    this.mediaClipUrl,
   });
 
   final String name;
@@ -65,7 +66,10 @@ class ExerciseArgs {
   final String? equipment;
   final List<String> instructions;
   final String? setsReps;
+
+  /// The catalogue's still and its three-second clip, as full URLs.
   final String? mediaUrl;
+  final String? mediaClipUrl;
 }
 
 /// A client's plan: the sessions the coach assigned.

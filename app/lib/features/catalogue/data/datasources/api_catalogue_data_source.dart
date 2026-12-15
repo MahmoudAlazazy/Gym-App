@@ -1,4 +1,5 @@
 import '../../../../core/network/api_cache.dart';
+import '../../../../core/network/api_config.dart';
 import '../../domain/entities/catalogue_exercise.dart';
 import 'catalogue_data_source.dart';
 
@@ -54,17 +55,48 @@ class ApiCatalogueDataSource implements CatalogueDataSource {
     return const <Map<String, dynamic>>[];
   }
 
+  /// A media path from the API is a path on our own host, so it is turned into
+  /// a full URL here: the screens hand it straight to Image.network and the
+  /// video player, which need something they can fetch.
+  String? _url(Object? raw) {
+    final path = raw is String ? raw.trim() : '';
+    if (path.isEmpty) return null;
+    if (path.startsWith('http://') || path.startsWith('https://')) return path;
+    final base = ApiConfig.normalizedBaseUrl;
+    return path.startsWith('/') ? '$base$path' : '$base/$path';
+  }
+
+  List<String> _strings(Object? raw) =>
+      (raw as List?)?.map((e) => '$e').where((e) => e.isNotEmpty).toList(growable: false) ?? const [];
+
+  Map<String, double>? _muscleMap(Object? raw) {
+    if (raw is! Map) return null;
+    final out = <String, double>{};
+    raw.forEach((key, value) {
+      final n = value is num ? value.toDouble() : double.tryParse('$value');
+      if (n != null) out['$key'] = n;
+    });
+    return out.isEmpty ? null : out;
+  }
+
   CatalogueExercise _map(Map<String, dynamic> row) {
     return CatalogueExercise(
       id: '${row['id']}',
       name: (row['name'] as String?) ?? '',
+      nameAr: row['name_ar'] as String?,
       bodyPart: (row['body_part'] as String?) ?? '',
       equipment: (row['equipment'] as String?) ?? '',
       targetMuscle: row['target_muscle'] as String?,
-      secondaryMuscles:
-          (row['secondary_muscles'] as List?)?.map((e) => '$e').toList(growable: false) ?? const [],
-      instructions: (row['instructions'] as List?)?.map((e) => '$e').toList(growable: false) ?? const [],
-      mediaUrl: row['media_path'] as String?,
+      secondaryMuscles: _strings(row['secondary_muscles']),
+      secondaryMusclesAr: _strings(row['secondary_muscles_ar']),
+      instructions: _strings(row['instructions']),
+      instructionsAr: _strings(row['instructions_ar']),
+      description: row['description'] as String?,
+      descriptionAr: row['description_ar'] as String?,
+      mediaUrl: _url(row['media_path']),
+      mediaClipUrl: _url(row['media_clip_path']),
+      muscleMap: _muscleMap(row['muscle_map']),
+      isVariant: row['is_variant'] == true,
       category: row['category'] as String?,
     );
   }
