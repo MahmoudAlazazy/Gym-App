@@ -18,6 +18,7 @@ import './routes/uploads';
 import './routes/notifications';
 import './routes/client';
 import './routes/coach';
+import './routes/nutrition';
 import './routes/admin';
 
 export function createApp() {
