@@ -2007,4 +2007,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String restBetweenSets(int seconds) {
     return 'راحة $seconds ث';
   }
+
+  @override
+  String get allCoaches => 'كل المدربين';
 }

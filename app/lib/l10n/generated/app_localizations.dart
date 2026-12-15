@@ -3784,6 +3784,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{seconds}s rest'**
   String restBetweenSets(int seconds);
+
+  /// No description provided for @allCoaches.
+  ///
+  /// In en, this message translates to:
+  /// **'All Coaches'**
+  String get allCoaches;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -28,6 +28,7 @@ class HomeScreen extends StatefulWidget {
     this.showTabBar = true,
     this.onOpenToday,
     this.onMessageCoach,
+    this.onOpenCoaches,
   });
 
   final HomeController? controller;
@@ -49,6 +50,10 @@ class HomeScreen extends StatefulWidget {
 
   /// Opens the conversation with the coach. Null in a golden.
   final VoidCallback? onMessageCoach;
+
+  /// The way out to the full list of coaches, and the way a client without a
+  /// coach finds one.
+  final VoidCallback? onOpenCoaches;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -299,7 +304,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           Positioned(
             right: 16,
-            top: 70,
+            top: 58,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -326,6 +331,24 @@ class _HomeScreenState extends State<HomeScreen> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
                     child: Text(AppLocalizations.of(context).messageWord, style: AppTypography.label.copyWith(fontSize: 11.5, fontWeight: FontWeight.w700)),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                GestureDetector(
+                  onTap: widget.onOpenCoaches,
+                  behavior: HitTestBehavior.opaque,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+                    child: Text(
+                      AppLocalizations.of(context).allCoaches,
+                      style: AppTypography.label.copyWith(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.red,
+                        decoration: TextDecoration.underline,
+                        decorationColor: AppColors.red,
+                      ),
+                    ),
                   ),
                 ),
               ],

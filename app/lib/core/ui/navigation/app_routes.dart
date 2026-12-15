@@ -306,13 +306,14 @@ abstract final class AppRoutes {
         home: (context) {
           final l = AppLocalizations.of(context);
           final bell = _notificationsController()..load();
+          final homeController = HomeController(ServiceLocator.loadHomeOverview);
           return RootShell(tabs: clientTabs(
             l: l,
             home: NotificationAnnouncer(
               controller: bell,
               presenter: ServiceLocator.notificationPresenter,
               child: HomeScreen(
-                controller: HomeController(ServiceLocator.loadHomeOverview),
+                controller: homeController,
                 notifications: bell,
                 showTabBar: false,
                 onNotifications: () =>
@@ -322,6 +323,12 @@ abstract final class AppRoutes {
                 // Start opens that session's detail page.
                 onOpenToday: (assignmentId) =>
                     Navigator.of(context).pushNamed(workoutDetail, arguments: assignmentId),
+                // All Coaches opens the list he subscribes from, and the home
+                // is re-read on the way back so a new coach is on it.
+                onOpenCoaches: () async {
+                  await Navigator.of(context).pushNamed(coaches);
+                  await homeController.load();
+                },
               ),
             ),
             plan: YourPlanScreen(
