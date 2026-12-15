@@ -528,10 +528,30 @@ route({
       [user!.id, program.id, weekIndex],
     );
 
+    // Each day carries the exercises the coach put in that day's session, in
+    // the order they are performed, so the plan screen can open a day and read
+    // it without a second round trip per day.
+    const workoutIds = [...new Set(days.map((d: any) => d.workout_id).filter((id: any): id is string => Boolean(id)))];
+    const exerciseRows = workoutIds.length
+      ? await q<any>(
+          `select id, workout_id, name, sets, reps, rest_seconds, target_muscle, position_index
+             from api.workout_exercises
+            where workout_id = any($1::uuid[])
+            order by position_index, created_at`,
+          [workoutIds],
+        )
+      : [];
+    const byWorkout = new Map<string, any[]>();
+    for (const exercise of exerciseRows) {
+      const list = byWorkout.get(exercise.workout_id) ?? [];
+      list.push(exercise);
+      byWorkout.set(exercise.workout_id, list);
+    }
+
     return {
       program: { id: program.id, title: program.title, weeks, coach_name: program.coach_name ?? null },
       week_index: weekIndex,
-      days,
+      days: days.map((day: any) => ({ ...day, exercises: day.workout_id ? byWorkout.get(day.workout_id) ?? [] : [] })),
     };
   },
 });
