@@ -2229,4 +2229,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get plansSessionExpired => 'جلستك انتهت. سجّل الدخول تاني عشان تشوف الباقات.';
+
+  @override
+  String get statWeekSuffix => ' / أسبوع';
 }

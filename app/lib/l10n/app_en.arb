@@ -1025,5 +1025,6 @@
   "membershipRequestSent": "Request sent",
   "membershipRequestSentBody": "Request sent. Your coach checks the transfer and starts the plan.",
   "navMembershipDetail": "Membership detail",
-  "plansSessionExpired": "Your session ended. Sign in again to see the memberships."
+  "plansSessionExpired": "Your session ended. Sign in again to see the memberships.",
+  "statWeekSuffix": " / Week"
 }

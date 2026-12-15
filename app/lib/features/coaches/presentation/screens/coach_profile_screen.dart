@@ -269,11 +269,25 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                           if (widget.coach?.sessionsPerWeek != null) ...[
                             const SizedBox(width: 10),
                             Expanded(
+                              // One value, not a number with a stray slash over
+                              // a caption: "4 / week" reads as one figure, the
+                              // way the other two tiles read as one.
                               child: _statTile(
-                                  icon: Icons.fitness_center_rounded,
-                                  value: ScriptText.isolateRuns(
-                                      _perWeek(widget.coach!.sessionsPerWeek!)),
-                                  caption: AppLocalizations.of(context).statSessionsWeekCaption),
+                                icon: Icons.fitness_center_rounded,
+                                value: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                                  textBaseline: TextBaseline.alphabetic,
+                                  children: [
+                                    Text(
+                                        ScriptText.isolateRuns(
+                                            _perWeek(widget.coach!.sessionsPerWeek!)),
+                                        style: AppTypography.stat),
+                                    Text(AppLocalizations.of(context).statWeekSuffix,
+                                        style: AppTypography.subtitle.copyWith(fontSize: 12)),
+                                  ],
+                                ),
+                              ),
                             ),
                           ],
                         ],
