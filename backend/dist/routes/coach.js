@@ -453,10 +453,14 @@ const uuid = zod_1.z.string().uuid();
     auth: 'coach-approved',
     body: zod_1.z.object({
         title: zod_1.z.string().trim().min(2).max(120),
-        description: zod_1.z.string().trim().max(1000).optional(),
+        // Nullable as well as optional: a client that sends the field with nothing
+        // in it means the same thing as one that leaves it out. PATCH already read
+        // it that way, and this is what made a session without a description
+        // impossible to create.
+        description: zod_1.z.string().trim().max(1000).nullable().optional(),
         level: zod_1.z.enum(['beginner', 'intermediate', 'advanced']).default('intermediate'),
-        duration_minutes: zod_1.z.coerce.number().int().min(5).max(300).optional(),
-        cover_url: zod_1.z.string().trim().max(500).optional(),
+        duration_minutes: zod_1.z.coerce.number().int().min(5).max(300).nullable().optional(),
+        cover_url: zod_1.z.string().trim().max(500).nullable().optional(),
         exercises: zod_1.z
             .array(zod_1.z.object({
             catalogue_id: zod_1.z.string().trim().max(40).optional(),
