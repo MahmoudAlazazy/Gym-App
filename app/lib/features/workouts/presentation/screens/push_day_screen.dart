@@ -11,7 +11,7 @@ import '../../../../core/ui/widgets/screen_header.dart';
 class PushDayScreen extends StatelessWidget {
   const PushDayScreen({super.key});
 
-  static const List<String> _muscles = ['صدر', 'أكتاف', 'ترايسبس'];
+  static const List<String> _muscles = ['Chest', 'Shoulders', 'Triceps'];
 
   /// Name, sets, reps, demo clip. The sets line is built by the localisation so
   /// it reads "4 جولات × 10 تكرار" instead of the bidi-mangled "x 10 4".
@@ -45,7 +45,7 @@ class PushDayScreen extends StatelessWidget {
                             Text(AppLocalizations.of(context).pushDayTitle,
                                 style: AppTypography.screenTitle.copyWith(fontSize: 30, height: 0.95)),
                             const SizedBox(height: 5),
-                            Text(AppLocalizations.of(context).coachLine('أحمد خالد'),
+                            Text(AppLocalizations.of(context).coachLine('Ahmed Khaled'),
                                 style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
                           ],
                         ),

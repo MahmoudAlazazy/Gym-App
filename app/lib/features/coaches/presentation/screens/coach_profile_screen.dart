@@ -20,7 +20,7 @@ class CoachProfileArgs {
   final String? photoAsset;
 }
 
-/// Reference: "أحمد خالد" coach profile. Full bleed hero, name, rating,
+/// Reference: "Ahmed Khaled" coach profile. Full bleed hero, name, rating,
 /// three stat tiles, About, two plan cards, red Subscribe button.
 class CoachProfileScreen extends StatefulWidget {
   const CoachProfileScreen(
@@ -62,7 +62,7 @@ class CoachProfileScreen extends StatefulWidget {
 
   String? get _photo => coach?.coverUrl ?? photoUrl;
 
-  String get _name => coach?.displayName ?? name ?? 'أحمد خالد';
+  String get _name => coach?.displayName ?? name ?? 'Ahmed Khaled';
 
   String? get _headline => coach?.headline ?? coach?.specialty;
 

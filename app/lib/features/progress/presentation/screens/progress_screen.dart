@@ -98,7 +98,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             child:
                 _stat(l.setsCountLabel(_view.totalSets), '${_view.totalSets}')),
         const SizedBox(width: 10),
-        Expanded(child: _stat(l.progressVolume, _volume(_view.totalVolumeKg))),
+        Expanded(child: _stat(l.progressVolume, _volume(_view.totalVolumeKg, arabic: Localizations.localeOf(context).languageCode == 'ar'))),
       ],
     );
   }
@@ -211,7 +211,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                           style: AppTypography.title.copyWith(fontSize: 15)),
                       const SizedBox(height: 3),
                       ScriptText(
-                        '${l.setsOnly(session.sets)} · ${_volume(session.volumeKg)}',
+                        '${l.setsOnly(session.sets)} · ${_volume(session.volumeKg, arabic: Localizations.localeOf(context).languageCode == 'ar')}',
                         style: AppTypography.caption.copyWith(fontSize: 11.5),
                       ),
                     ],
@@ -264,8 +264,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
 /// Tonnes once the number gets long, so the stat never truncates mid-number.
 /// The unit is Arabic: a Latin "t" inside an Arabic line is the one thing the
 /// audit is there to catch, and it slipped through here.
-String _volume(double kg) =>
-    kg >= 1000 ? '${(kg / 1000).toStringAsFixed(1)} طن' : '${kg.round()} كجم';
+String _volume(double kg, {required bool arabic}) => kg >= 1000
+    ? '${(kg / 1000).toStringAsFixed(1)} ${arabic ? 'طن' : 't'}'
+    : '${kg.round()} ${arabic ? 'كجم' : 'kg'}';
 
 
 

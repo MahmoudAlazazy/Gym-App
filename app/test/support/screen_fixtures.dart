@@ -100,7 +100,7 @@ class _Directory implements CoachDirectoryRepository {
         Coach(
           id: 'coach-1',
           headline: 'Strength and conditioning',
-          displayName: 'أحمد خالد',
+          displayName: 'Ahmed Khaled',
           specialty: 'Strength',
           yearsExperience: 8,
           rating: 4.9,
@@ -110,7 +110,7 @@ class _Directory implements CoachDirectoryRepository {
         Coach(
           id: 'coach-2',
           headline: 'Fat loss',
-          displayName: 'سارة علي',
+          displayName: 'Sara Ali',
           specialty: 'Fat Loss',
           yearsExperience: 5,
           rating: 4.7,
@@ -135,13 +135,13 @@ class _Memberships implements MembershipRepository {
           MembershipPlan(
               id: 'p2', coachId: 'coach-1', name: 'Pro', priceMinor: 129900, intervalMonths: 3),
         ],
-        coachName: 'أحمد خالد',
+        coachName: 'Ahmed Khaled',
         active: ActiveMembership(
           planName: 'Pro',
           priceMinor: 129900,
           intervalMonths: 3,
           status: 'active',
-          coachName: 'أحمد خالد',
+          coachName: 'Ahmed Khaled',
         ),
       );
 
@@ -153,11 +153,11 @@ class _Home implements HomeRepository {
   @override
   Future<HomeOverview> load({required DateTime today}) async => const HomeOverview(
         firstName: 'Mahmoud',
-        coach: CoachSummary(id: 'coach-1', name: 'أحمد خالد', headline: 'مدرب قوة'),
+        coach: CoachSummary(id: 'coach-1', name: 'Ahmed Khaled', headline: 'Strength Coach'),
         today: TodayWorkout(
           assignmentId: 'a1',
           workoutId: 'w1',
-          title: 'يوم دفع',
+          title: 'Push Day',
           durationMinutes: 45,
           exerciseCount: 4,
         ),
@@ -173,7 +173,7 @@ class _Notifications implements NotificationsGateway {
           'id': '1',
           'kind': 'announcement',
           'title': null,
-          'body': 'الجيم هيتقفل يوم الخميس.',
+          'body': 'The gym closes on Thursday.',
           'application_id': null,
           'subscription_id': null,
           'read_at': null,
@@ -349,7 +349,7 @@ Map<String, Widget Function(BuildContext)> allScreens() => {
           controller: NotificationsController(repository: NotificationsRepositoryImpl(_Notifications()))),
       'coaches': (_) => CoachesScreen(controller: CoachesController(LoadCoaches(_Directory()))),
       'coach-profile': (c) => CoachProfileScreen(
-            name: 'أحمد خالد',
+            name: 'Ahmed Khaled',
             photoAsset: 'assets/images/coach1.jpg',
             onSubscribe: (_) => _open(c, 'memberships'),
           ),
@@ -372,7 +372,7 @@ Map<String, Widget Function(BuildContext)> allScreens() => {
       'exercise-detail': (_) => const ExerciseDetailScreen(name: 'Bench Press'),
       'exercise-picker': (c) => ExercisePickerScreen(onDone: (_) => _open(c, 'picked')),
       'muscle-map': (_) =>
-          const MuscleMapScreen(exerciseName: 'Bench Press', targetMuscle: 'صدر'),
+          const MuscleMapScreen(exerciseName: 'Bench Press', targetMuscle: 'Chest'),
       'program-week': (c) => ProgramWeekScreen(
             onAssign: () => _open(c, 'assign'),
             onAssignRequested: (_) => _open(c, 'assign-requested'),

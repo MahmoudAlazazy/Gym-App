@@ -132,18 +132,51 @@ The client and coach screens are rendered from the apps' own widget trees by the
 
 ### Client app
 
-| | | |
+Only the screens a client walks, in order, from the splash to the last one they reach. English, with the demo coach Ahmed Shawky and the demo client Seif El Din.
+
+| 01 · Splash | 02 · Onboarding slide 1 | 03 · Onboarding slide 2 |
 | --- | --- | --- |
-| Splash | Onboarding | Sign in |
-| ![Splash](docs/screenshots/client/01-splash.png) | ![Onboarding](docs/screenshots/client/02-onboarding.png) | ![Sign in](docs/screenshots/client/03-sign-in.png) |
-| Create an account | The questionnaire | Home |
-| ![Register](docs/screenshots/client/04-register.png) | ![Questionnaire](docs/screenshots/client/05-questionnaire.png) | ![Home](docs/screenshots/client/06-home.png) |
-| Your plan | Coach directory | Memberships |
-| ![Your plan](docs/screenshots/client/07-your-plan.png) | ![Coaches](docs/screenshots/client/08-coaches.png) | ![Memberships](docs/screenshots/client/09-memberships.png) |
-| Progress | Form check | Chat with the coach |
-| ![Progress](docs/screenshots/client/10-progress.png) | ![Form check](docs/screenshots/client/11-form-check.png) | ![Chat](docs/screenshots/client/12-chat.png) |
-| Notifications | Profile | |
-| ![Notifications](docs/screenshots/client/13-notifications.png) | ![Profile](docs/screenshots/client/14-profile.png) | |
+| ![Splash](app/docs/screens/01-splash.png) | ![Onboarding slide 1](app/docs/screens/02-onboarding-1.png) | ![Onboarding slide 2](app/docs/screens/03-onboarding-2.png) |
+
+| 04 · Onboarding slide 3 | 05 · Account type | 06 · Sign in |
+| --- | --- | --- |
+| ![Onboarding slide 3](app/docs/screens/04-onboarding-3.png) | ![Account type](app/docs/screens/05-account-type.png) | ![Sign in](app/docs/screens/06-sign-in.png) |
+
+| 07 · Register | 08 · Registration step 1: goal | 09 · Registration step 2: training days |
+| --- | --- | --- |
+| ![Register](app/docs/screens/07-register.png) | ![Registration step 1: goal](app/docs/screens/08-goal-step.png) | ![Registration step 2: training days](app/docs/screens/09-days-step.png) |
+
+| 10 · Registration step 3: place | 11 · Registration step 4: injuries | 12 · Registration step 5: done |
+| --- | --- | --- |
+| ![Registration step 3: place](app/docs/screens/10-place-step.png) | ![Registration step 4: injuries](app/docs/screens/11-injuries-step.png) | ![Registration step 5: done](app/docs/screens/12-registration-success.png) |
+
+| 13 · Home | 14 · Workout detail | 15 · Active session |
+| --- | --- | --- |
+| ![Home](app/docs/screens/13-home.png) | ![Workout detail](app/docs/screens/14-workout-detail.png) | ![Active session](app/docs/screens/15-active-session.png) |
+
+| 16 · Session log | 17 · Plan tab | 18 · Programme |
+| --- | --- | --- |
+| ![Session log](app/docs/screens/16-session-log.png) | ![Plan tab](app/docs/screens/17-plan.png) | ![Programme](app/docs/screens/18-programme.png) |
+
+| 19 · Progress | 20 · Meals | 21 · Meal check-in |
+| --- | --- | --- |
+| ![Progress](app/docs/screens/19-progress.png) | ![Meals](app/docs/screens/20-meal-log.png) | ![Meal check-in](app/docs/screens/21-meal-check-in.png) |
+
+| 22 · Chat | 23 · Profile | 24 · Notifications |
+| --- | --- | --- |
+| ![Chat](app/docs/screens/22-chat.png) | ![Profile](app/docs/screens/23-profile.png) | ![Notifications](app/docs/screens/24-notifications.png) |
+
+| 25 · Coaches | 26 · Coach profile | 27 · Memberships |
+| --- | --- | --- |
+| ![Coaches](app/docs/screens/25-coaches.png) | ![Coach profile](app/docs/screens/26-coach-profile.png) | ![Memberships](app/docs/screens/27-memberships.png) |
+
+| 28 · Membership checkout | 29 · Membership confirmation | 30 · Membership waiting for review |
+| --- | --- | --- |
+| ![Membership checkout](app/docs/screens/28-membership-checkout.png) | ![Membership confirmation](app/docs/screens/29-membership-confirmation.png) | ![Membership waiting for review](app/docs/screens/30-membership-waiting.png) |
+
+The full list, one line per screen saying what it is and how it is reached, is in [app/docs/screens/README.md](app/docs/screens/README.md).
+
+Client screens that exist but nothing routes to are kept in the code and captured there too, at the end of that page.
 
 ### Coach app
 
