@@ -5,7 +5,7 @@ import '../../../../core/i18n/locale_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
-import '../../../workouts/presentation/widgets/exercise_title.dart';import '../../domain/entities/catalogue_exercise.dart';
+import '../../domain/entities/catalogue_exercise.dart';
 import '../../domain/usecases/browse_catalogue.dart';
 import '../exercise_terms.dart';
 
@@ -245,6 +245,7 @@ class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
   }
 
   Widget _row(CatalogueExercise e) {
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
     return GestureDetector(
       onTap: () => widget.onOpen?.call(e),
       child: Container(
@@ -262,9 +263,7 @@ class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ScriptText(
-                      e.displayName(
-                          arabic: Localizations.localeOf(context).languageCode == 'ar'),
+                  ScriptText(e.displayName(arabic: arabic),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.title.copyWith(fontSize: 15)),
@@ -273,9 +272,10 @@ class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
                     spacing: 6,
                     runSpacing: 4,
                     children: [
-                      if (e.targetMuscle != null) _tag(e.targetMuscle!),
-                      _tag(e.equipment),
-                      _tag(e.bodyPart),
+                      if (e.targetMuscleFor(arabic: arabic) != null)
+                        _tag(e.targetMuscleFor(arabic: arabic)!),
+                      _tag(e.equipmentFor(arabic: arabic)),
+                      _tag(e.bodyPartFor(arabic: arabic)),
                     ],
                   ),
                 ],

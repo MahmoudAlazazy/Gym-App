@@ -6,6 +6,7 @@
 
 import '../nav_support.dart';
 import '../route_paths.dart';
+import '../../../../features/catalogue/domain/entities/catalogue_exercise.dart';
 
 Map<String, WidgetBuilder> get workoutsRoutes => {
   workoutDetail: (context) {
@@ -56,19 +57,22 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
   workoutPlan: (_) => const WorkoutPlanScreen(),
   exerciseBrowse: (context) => ExerciseBrowseScreen(
         browse: ServiceLocator.browseCatalogue,
-        onOpen: (exercise) => Navigator.of(context).pushNamed(
-          exerciseDetail,
-          arguments: ExerciseArgs(
-            name: exercise.name,
-            targetMuscle: exercise.targetMuscle,
-            secondaryMuscles: exercise.secondaryMuscles,
-            bodyPart: exercise.bodyPart,
-            equipment: exercise.equipment,
-            instructions: exercise.instructions,
-            mediaUrl: exercise.mediaUrl,
-            mediaClipUrl: exercise.mediaClipUrl,
-          ),
-        ),
+        onOpen: (Object? exercise) {
+          if (exercise is! CatalogueExercise) return;
+          Navigator.of(context).pushNamed(
+            exerciseDetail,
+            arguments: ExerciseArgs(
+              name: exercise.name,
+              targetMuscle: exercise.targetMuscle,
+              secondaryMuscles: exercise.secondaryMuscles,
+              bodyPart: exercise.bodyPart,
+              equipment: exercise.equipment,
+              instructions: exercise.instructions,
+              mediaUrl: exercise.mediaUrl,
+              mediaClipUrl: exercise.mediaClipUrl,
+            ),
+          );
+        },
       ),
   exerciseDetail: (context) {
     final args =

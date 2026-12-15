@@ -9,6 +9,9 @@ class CatalogueExercise {
     required this.bodyPart,
     required this.equipment,
     this.nameAr,
+    this.bodyPartAr,
+    this.equipmentAr,
+    this.targetMuscleAr,
     this.targetMuscle,
     this.secondaryMuscles = const [],
     this.secondaryMusclesAr = const [],
@@ -31,6 +34,12 @@ class CatalogueExercise {
 
   /// The same name in Arabic, from the catalogue's own translation.
   final String? nameAr;
+
+  /// The Arabic words for the body part, the equipment and the target muscle,
+  /// from the catalogue's own taxonomy.
+  final String? bodyPartAr;
+  final String? equipmentAr;
+  final String? targetMuscleAr;
 
   final String bodyPart;
   final String equipment;
@@ -71,6 +80,21 @@ class CatalogueExercise {
   List<String> instructionsFor({required bool arabic}) {
     if (arabic && instructionsAr.isNotEmpty) return instructionsAr;
     return instructions;
+  }
+
+  /// The body part to show a reader of [arabic].
+  String bodyPartFor({required bool arabic}) =>
+      (arabic ? bodyPartAr?.trim() : null)?.isNotEmpty == true ? bodyPartAr! : bodyPart;
+
+  /// The equipment to show a reader of [arabic].
+  String equipmentFor({required bool arabic}) =>
+      (arabic ? equipmentAr?.trim() : null)?.isNotEmpty == true ? equipmentAr! : equipment;
+
+  /// The target muscle to show a reader of [arabic].
+  String? targetMuscleFor({required bool arabic}) {
+    final ar = targetMuscleAr?.trim();
+    if (arabic && ar != null && ar.isNotEmpty) return ar;
+    return targetMuscle;
   }
 
   /// The secondary muscles to show a reader of [arabic].
