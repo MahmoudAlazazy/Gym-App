@@ -469,24 +469,37 @@ class _WorkoutHomeScreenState extends State<WorkoutHomeScreen> {
               decoration: BoxDecoration(
                 border: i == 0 ? null : const Border(top: BorderSide(color: AppColors.hairline)),
               ),
+              // The date sits under the name instead of beside it. A session
+              // name can be Arabic in an English screen, and two scripts sharing
+              // one line have to fight for the width: the name loses its last
+              // letters on a narrow phone. Stacked, the name owns the row.
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.event_available_rounded,
-                      size: 16, color: AppColors.textSecondary),
+                  const Padding(
+                    padding: EdgeInsets.only(top: 2),
+                    child: Icon(Icons.event_available_rounded,
+                        size: 16, color: AppColors.textSecondary),
+                  ),
                   const SizedBox(width: 9),
                   Expanded(
                     // Two lines and no ellipsis: a session name is never cut,
                     // the row grows instead.
-                    child: ScriptText(sessions[i].title,
-                        maxLines: 2,
-                        style: AppTypography.label.copyWith(fontSize: 13, height: 1.25)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ScriptText(sessions[i].title,
+                            maxLines: 2,
+                            style: AppTypography.label.copyWith(fontSize: 13, height: 1.25)),
+                        const SizedBox(height: 3),
+                        Text(
+                            '${_weekday(sessions[i].startsAt)} · '
+                            '${Formatters.dateShort(sessions[i].startsAt, arabic: arabic)}',
+                            style: AppTypography.caption
+                                .copyWith(fontSize: 11.5, color: AppColors.textMuted)),
+                      ],
+                    ),
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                      '${_weekday(sessions[i].startsAt)} · '
-                      '${Formatters.dateShort(sessions[i].startsAt, arabic: arabic)}',
-                      style: AppTypography.caption
-                          .copyWith(fontSize: 11.5, color: AppColors.textMuted)),
                 ],
               ),
             ),

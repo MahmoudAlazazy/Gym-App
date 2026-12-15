@@ -1371,16 +1371,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get membershipsBannerBody => 'He sets the tiers and the prices. A transfer receipt is reviewed before it counts.';
 
   @override
-  String get nextPaymentLabel => 'Next payment';
+  String get nextPaymentLabel => 'NEXT PAYMENT';
 
   @override
-  String get statusLabel => 'Status';
+  String get statusLabel => 'STATUS';
 
   @override
-  String get manageMembership => 'Manage membership';
+  String get manageMembership => 'MANAGE MEMBERSHIP';
 
   @override
-  String get talkToCoach => 'Message your coach';
+  String get talkToCoach => 'MESSAGE YOUR COACH';
 
   @override
   String get statYearsCaption => 'years';
@@ -1392,7 +1392,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statClientsUnit => 'clients';
 
   @override
-  String get bestValue => 'Best Value';
+  String get bestValue => 'BEST VALUE';
 
   @override
   String get demoCoachBio => 'Build muscle, burn fat and reach your fitness goals with personalized plans and expert guidance.';

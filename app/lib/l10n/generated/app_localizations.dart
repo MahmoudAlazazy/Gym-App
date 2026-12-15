@@ -2630,25 +2630,25 @@ abstract class AppLocalizations {
   /// No description provided for @nextPaymentLabel.
   ///
   /// In en, this message translates to:
-  /// **'Next payment'**
+  /// **'NEXT PAYMENT'**
   String get nextPaymentLabel;
 
   /// No description provided for @statusLabel.
   ///
   /// In en, this message translates to:
-  /// **'Status'**
+  /// **'STATUS'**
   String get statusLabel;
 
   /// No description provided for @manageMembership.
   ///
   /// In en, this message translates to:
-  /// **'Manage membership'**
+  /// **'MANAGE MEMBERSHIP'**
   String get manageMembership;
 
   /// No description provided for @talkToCoach.
   ///
   /// In en, this message translates to:
-  /// **'Message your coach'**
+  /// **'MESSAGE YOUR COACH'**
   String get talkToCoach;
 
   /// No description provided for @statYearsCaption.
@@ -2672,7 +2672,7 @@ abstract class AppLocalizations {
   /// No description provided for @bestValue.
   ///
   /// In en, this message translates to:
-  /// **'Best Value'**
+  /// **'BEST VALUE'**
   String get bestValue;
 
   /// No description provided for @demoCoachBio.

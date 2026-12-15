@@ -633,16 +633,16 @@
   "statYearsUnit": "yrs",
   "plansEmpty": "This coach has not put a membership up for sale yet. Ask him, or pick another coach.",
   "plansFailed": "The memberships could not be loaded. Check your connection and try again.",
-    "membershipsBannerTitle": "Your membership is with your coach",
+  "membershipsBannerTitle": "Your membership is with your coach",
   "membershipsBannerBody": "He sets the tiers and the prices. A transfer receipt is reviewed before it counts.",
-  "nextPaymentLabel": "Next payment",
-  "statusLabel": "Status",
-  "manageMembership": "Manage membership",
-  "talkToCoach": "Message your coach",
+  "nextPaymentLabel": "NEXT PAYMENT",
+  "statusLabel": "STATUS",
+  "manageMembership": "MANAGE MEMBERSHIP",
+  "talkToCoach": "MESSAGE YOUR COACH",
   "statYearsCaption": "years",
   "statSessionsWeekCaption": "sessions/week",
   "statClientsUnit": "clients",
-  "bestValue": "Best Value",
+  "bestValue": "BEST VALUE",
   "demoCoachBio": "Build muscle, burn fat and reach your fitness goals with personalized plans and expert guidance.",
   "pricePerMonth": "{price} / month",
   "@pricePerMonth": {
@@ -908,7 +908,16 @@
   "workoutPlanLabel": "WORKOUT PLAN",
   "todaysWorkout": "TODAY'S WORKOUT",
   "setsReps": "{sets} × {reps}",
-  "@setsReps": {"placeholders": {"sets": {"type": "int"}, "reps": {"type": "String"}}},
+  "@setsReps": {
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "reps": {
+        "type": "String"
+      }
+    }
+  },
   "restDayBody": "No workout is scheduled for today. Your coach will schedule your next session.",
   "sessionEmptyBody": "Your coach has not added exercises to this session yet.",
   "openWorkout": "Open session",
