@@ -93,9 +93,9 @@ void main() {
     expect(decision.destination, SessionDestination.clientQuestionnaire);
   });
 
-  test('a client who answered opens home', () async {
+  test('a client who answered opens the coach directory', () async {
     final decision = await _gate(user: _client).decide();
-    expect(decision.destination, SessionDestination.clientHome);
+    expect(decision.destination, SessionDestination.clientStart);
   });
 
   test('with no backend at all the app starts the walkthrough', () async {
