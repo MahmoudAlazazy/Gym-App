@@ -20,13 +20,22 @@ const GOAL_LABELS: Record<string, string> = {
   get lose_weight() {
     return t('خسارة وزن');
   },
+  get lose_fat() {
+    return t('خسارة وزن');
+  },
   get build_muscle() {
     return t('بناء عضل');
   },
   get get_in_shape() {
     return t('شد الجسم');
   },
+  get recomp() {
+    return t('شد الجسم');
+  },
   get general_fitness() {
+    return t('لياقة عامة');
+  },
+  get maintain() {
     return t('لياقة عامة');
   },
 };
@@ -44,11 +53,15 @@ const EXPERIENCE_LABELS: Record<string, string> = {
 };
 
 /**
- * One client: who he is, who he is under, what he has paid, and when he was last
- * in the app.
+ * One client, as the admin needs to see him: who he is, whether the account is
+ * in good standing, what he pays for, who coaches him, what he trains, what he
+ * has actually done, and the two things an admin ever changes about him.
  *
- * A coach reaches his own clients and nobody else's, and that is the database's
- * answer, not this screen's: a client id that is not his returns no profile.
+ * The order is deliberate. Identity and standing first, because that is the
+ * question that brings anyone here. Then the money, because a subscription
+ * problem is the second. Then the work: program, progress, form checks, history.
+ * The actions sit in the header next to the status they change, not at the
+ * bottom of the page where an admin has to hunt for them.
  */
 export default function ClientDetailPage() {
   const { clientId = '' } = useParams();
@@ -69,7 +82,7 @@ export default function ClientDetailPage() {
     return (
       <div className="space-y-4">
         <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-24 w-full rounded-card" />
+        <Skeleton className="h-32 w-full rounded-card" />
         <Skeleton className="h-64 w-full rounded-card" />
       </div>
     );
@@ -97,85 +110,126 @@ export default function ClientDetailPage() {
     );
   }
 
-  const { client, subscription, payments, goal, lastSeenAvailable } = detail.data;
+  const { client, subscription, payments, goal, program, progress, formChecks, money, lastSeenAvailable } = detail.data;
+  const suspended = client.status === 'suspended';
+  const lastActivity = client.lastSeenAt ?? client.activity?.at ?? null;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <Link to="/clients" className="text-[12px] text-fg-dim hover:text-fg">
-          {' '}{t('← العملاء')}{' '}</Link>
-        <ScreenHeader
-          eyebrow={t('عميل')}
-          title={client.name ?? t('بدون اسم')}
-          avatar={<Avatar name={client.name ?? '?'} src={client.avatarUrl} size={64} />}
-          subtitle={
-            subscription
-              ? tt`${subscription.planName ?? t('خطة من غير اسم')} مع ${subscription.coachName ?? t('مدرب من غير اسم')}`
-              : t('لا يوجد اشتراك على هذا العميل، فلا مدرب مرتبط به.')
-          }
-          actions={
-            <div className="flex items-center gap-2">
-              {client.status === 'suspended' ? <Badge tone="red">{t('الحساب موقوف')}</Badge> : null}
-              {subscription ? (
-                <Badge tone={SUBSCRIPTION_STATUS_TONE[subscription.status]}>{SUBSCRIPTION_STATUS_LABELS[subscription.status]}</Badge>
-              ) : (
-                <Badge tone="neutral">{t('بدون مدرب')}</Badge>
-              )}
-              <Button
-                variant={client.status === 'suspended' ? 'primary' : 'secondary'}
-                disabled={suspension.isPending}
-                onClick={() => suspension.mutate(client.status !== 'suspended')}
-              >
-                {client.status === 'suspended' ? t('رجّع الحساب') : t('وقف الحساب')}
-              </Button>
-            </div>
-          }
-        />
-      </div>
+    <div className="space-y-5">
+      <Link to="/clients" className="text-[12px] text-fg-dim hover:text-fg">
+        {' '}{t('← العملاء')}{' '}
+      </Link>
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
-        <Card>
-          <CardHeader label={t('بيانات العميل')} />
-          <DetailSections>
-            <DetailSection label={t('التواصل')}>
-              <DetailRow label={t('الموبايل')}>
+      {/* Identity and standing: the reason anyone opens this page. */}
+      <Card className="relative overflow-hidden px-6 py-6">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-red/60 to-transparent" />
+        <div className="flex flex-wrap items-start justify-between gap-5">
+          <div className="flex items-center gap-4">
+            <Avatar name={client.name ?? '?'} src={client.avatarUrl} size={72} />
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-2xl font-extrabold tracking-tight text-fg">{client.name ?? t('بدون اسم')}</h1>
+                <Badge tone={suspended ? 'red' : 'green'}>{suspended ? t('موقوف') : t('نشط')}</Badge>
+                {subscription ? (
+                  <Badge tone={SUBSCRIPTION_STATUS_TONE[subscription.status]}>{SUBSCRIPTION_STATUS_LABELS[subscription.status]}</Badge>
+                ) : (
+                  <Badge tone="neutral">{t('بدون اشتراك')}</Badge>
+                )}
+              </div>
+              <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-fg-secondary">
                 {client.phone ? (
-                  <span dir="ltr" className="num inline-block">
+                  <span dir="ltr" className="num">
                     {client.phone}
                   </span>
                 ) : (
-                  <DetailMissing>{t('لا يوجد رقم على الحساب')}</DetailMissing>
+                  <span className="text-fg-dim">{t('لا يوجد رقم على الحساب')}</span>
                 )}
-              </DetailRow>
-              <DetailRow label={t('انضم')}>{formatDay(client.joinedAt)}</DetailRow>
-            </DetailSection>
-            <DetailSection label={lastSeenAvailable ? t('آخر نشاط') : t('آخر نشاط في التطبيق')}>
-              <DetailRow label={t('آخر حركة')}>
-                {client.lastSeenAt ? (
-                  <span title={formatTimestamp(client.lastSeenAt)}>{t('فتح التطبيق')}{' '}{relativeDay(client.lastSeenAt)}</span>
-                ) : client.activity ? (
-                  <span title={formatTimestamp(client.activity.at)}>
-                    {activityLabel(client.activity)} · {relativeDay(client.activity.at)}
-                  </span>
+                <span className="text-fg-dim">·</span>
+                <span>
+                  {t('انضم')} {formatDay(client.joinedAt)}
+                </span>
+                <span className="text-fg-dim">·</span>
+                <span>
+                  {t('آخر نشاط')} {lastActivity ? relativeDay(lastActivity) : t('لا يوجد نشاط مسجّل')}
+                </span>
+              </p>
+              <p className="mt-2 text-[12.5px] text-fg-secondary">
+                {subscription ? (
+                  <>
+                    {t('مع')}{' '}
+                    <Link to={`/coaches/${subscription.coachId}`} className="text-fg hover:text-red">
+                      {subscription.coachName ?? t('مدرب من غير اسم')}
+                    </Link>
+                    {' · '}
+                    {subscription.planName ?? t('خطة من غير اسم')}
+                  </>
                 ) : (
-                  <DetailMissing>{t('لا يوجد نشاط مسجّل')}</DetailMissing>
+                  t('لا يوجد مدرب مرتبط بالعميل ده.')
                 )}
-              </DetailRow>
-              {!lastSeenAvailable ? (
-                <DetailRow label={t('ملاحظة')}>
-                  <span className="text-[12px] leading-relaxed text-fg-dim">
-                    {' '}{t('السجل ده مبني على التي أُنشئ في قاعدة البيانات (تمرين، صورة أكل، فيديو، رسالة). خانة «فتح التطبيق» بتبدأ تشتغل بعد ملف')}{' '}<span dir="ltr">25-last-seen.sql</span> {' '}{t('والتطبيقات تكتب فيها.')}{' '}</span>
-                </DetailRow>
-              ) : null}
-            </DetailSection>
-          </DetailSections>
-        </Card>
+              </p>
+            </div>
+          </div>
 
+          {/* The actions that change him, next to the status they change. */}
+          <div className="flex items-center gap-2">
+            {subscription ? (
+              <Link to={`/coaches/${subscription.coachId}`}>
+                <Button variant="secondary">{t('ملف المدرب')}</Button>
+              </Link>
+            ) : null}
+            <Button
+              variant={suspended ? 'primary' : 'secondary'}
+              disabled={suspension.isPending}
+              onClick={() => suspension.mutate(!suspended)}
+            >
+              {suspended ? t('رجّع الحساب') : t('وقف الحساب')}
+            </Button>
+          </div>
+        </div>
+
+        {/* Four figures that answer the rest in one line. */}
+        <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Figure
+            label={t('إجمالي المدفوع')}
+            value={money ? formatCents(money.paidCents, subscription?.currency ?? 'EGP') : '—'}
+            hint={money ? tt`${money.paidCount} دفعة مكتملة` : t('لا يوجد دفعات')}
+          />
+          <Figure
+            label={t('الاشتراك')}
+            value={subscription ? periodLabel(subscription.periodEnd) : '—'}
+            hint={
+              subscription && subscription.priceCents !== null
+                ? formatCents(subscription.priceCents, subscription.currency)
+                : t('لا يوجد اشتراك')
+            }
+          />
+          <Figure
+            label={t('البرنامج')}
+            value={program ? program.title : '—'}
+            hint={program ? tt`${program.weeks} أسبوع · ${program.active ? t('شغّال') : t('متوقف')}` : t('لا يوجد برنامج')}
+          />
+          <Figure
+            label={t('التمرين')}
+            value={progress ? tt`${progress.sessions} جلسة` : '—'}
+            hint={progress?.lastSessionAt ? tt`آخر جلسة ${relativeDay(progress.lastSessionAt)}` : t('لا يوجد تسجيل')}
+          />
+        </div>
+      </Card>
+
+      <div className="grid gap-4 lg:grid-cols-[1.15fr_1fr]">
+        {/* The money: what he is on, what he has paid. */}
         <Card>
-          <CardHeader label={t('الاشتراك')} />
+          <CardHeader
+            label={t('الاشتراك والمدفوعات')}
+            action={
+              <span className="num text-[11px] text-fg-dim">
+                {payments.length} {t('دفعة')}
+              </span>
+            }
+          />
           {subscription ? (
             <DetailSections>
-              <DetailSection label={t('التفاصيل')}>
+              <DetailSection label={t('الاشتراك الحالي')}>
                 <DetailRow label={t('المدرب')}>
                   <Link to={`/coaches/${subscription.coachId}`} className="text-fg hover:text-red">
                     {subscription.coachName ?? t('مدرب من غير اسم')}
@@ -183,70 +237,144 @@ export default function ClientDetailPage() {
                 </DetailRow>
                 <DetailRow label={t('الخطة')}>{subscription.planName ?? <DetailMissing>{t('الخطة غير موجودة')}</DetailMissing>}</DetailRow>
                 <DetailRow label={t('القيمة')} mono>
-                  {subscription.priceCents === null ? <DetailMissing>{t('لا يوجد سعر')}</DetailMissing> : formatCents(subscription.priceCents, subscription.currency)}
-                </DetailRow>
-                <DetailRow label={t('الحالة')}>
-                  <Badge tone={SUBSCRIPTION_STATUS_TONE[subscription.status]}>{SUBSCRIPTION_STATUS_LABELS[subscription.status]}</Badge>
+                  {subscription.priceCents === null ? (
+                    <DetailMissing>{t('لا يوجد سعر')}</DetailMissing>
+                  ) : (
+                    formatCents(subscription.priceCents, subscription.currency)
+                  )}
                 </DetailRow>
                 <DetailRow label={t('بدأ')}>
                   {subscription.startedAt ? formatDay(subscription.startedAt) : <DetailMissing>{t('لم يبدأ')}</DetailMissing>}
                 </DetailRow>
                 <DetailRow label={t('الفترة')}>{periodLabel(subscription.periodEnd)}</DetailRow>
               </DetailSection>
-              {goal ? (
-                <DetailSection label={t('الهدف')}>
-                  <DetailRow label={t('الهدف')}>{GOAL_LABELS[goal.goal] ?? goal.goal}</DetailRow>
-                  <DetailRow label={t('المستوى')}>
-                    {goal.experience ? EXPERIENCE_LABELS[goal.experience] ?? goal.experience : <DetailMissing>{t('غير محدد')}</DetailMissing>}
-                  </DetailRow>
-                  <DetailRow label={t('أيام الأسبوع')}>
-                    {goal.daysPerWeek === null ? <DetailMissing>{t('غير محدد')}</DetailMissing> : tt`${goal.daysPerWeek} أيام`}
-                  </DetailRow>
-                  <DetailRow label={t('الاستبيان')}>
-                    {goal.completedAt ? tt`اكتمل ${formatDay(goal.completedAt)}` : <DetailMissing>{t('لم يكتمل')}</DetailMissing>}
-                  </DetailRow>
-                </DetailSection>
-              ) : null}
             </DetailSections>
           ) : (
-            <div className="px-5 py-6">
+            <div className="px-5 py-5">
               <p className="text-[13px] leading-relaxed text-fg-secondary">
-                {' '}{t('هذا العميل غير مشترك مع أي مدرب. لا خطة ولا مدفوعات، وهذا ليس خطأ في الشاشة: لا يوجد صف اشتراك في قاعدة البيانات.')}{' '}</p>
+                {' '}
+                {t('هذا العميل غير مشترك مع أي مدرب. لا خطة ولا مدفوعات، وهذا ليس خطأ في الشاشة: لا يوجد صف اشتراك في قاعدة البيانات.')}{' '}
+              </p>
             </div>
           )}
-        </Card>
-      </div>
-
-      <Card>
-        <CardHeader label={t('المدفوعات')} action={<span className="num text-[11px] text-fg-dim">{payments.length} {' '}{t('دفعة')}</span>} />
-        <div className="px-5 pb-5 pt-3">
-          {payments.length === 0 ? (
-            <p className="rounded-inner border border-hairline px-4 py-6 text-center text-[12.5px] text-fg-dim">
-              {' '}{t('لا يوجد دفعات مسجّلة على العميل ده.')}{' '}</p>
-          ) : (
-            <div className="table-frame">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>{t('التاريخ')}</th>
-                    <th>{t('القيمة')}</th>
-                    <th>{t('الحالة')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {payments.map((payment) => (
-                    <tr key={payment.id}>
-                      <td className="whitespace-nowrap text-fg-secondary">{formatTimestamp(payment.createdAt)}</td>
-                      <td className="num whitespace-nowrap text-fg">{formatCents(payment.amountCents, payment.currency)}</td>
-                      <td className="text-fg-secondary">{payment.status}</td>
+          <div className="px-5 pb-5 pt-2">
+            {payments.length === 0 ? (
+              <p className="rounded-inner border border-hairline px-4 py-6 text-center text-[12.5px] text-fg-dim">
+                {' '}
+                {t('لا يوجد دفعات مسجّلة على العميل ده.')}{' '}
+              </p>
+            ) : (
+              <div className="table-frame">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>{t('التاريخ')}</th>
+                      <th>{t('القيمة')}</th>
+                      <th>{t('الحالة')}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+                  </thead>
+                  <tbody>
+                    {payments.map((payment) => (
+                      <tr key={payment.id}>
+                        <td className="whitespace-nowrap text-fg-secondary">{formatTimestamp(payment.createdAt)}</td>
+                        <td className="num whitespace-nowrap text-fg">{formatCents(payment.amountCents, payment.currency)}</td>
+                        <td className="text-fg-secondary">{payment.status}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </Card>
+
+        {/* The work: his answers, his measurements, what he has logged. */}
+        <div className="space-y-4">
+          <Card>
+            <CardHeader label={t('الهدف والقياسات')} />
+            <DetailSections>
+              <DetailSection label={t('الاستبيان')}>
+                <DetailRow label={t('الهدف')}>
+                  {goal ? GOAL_LABELS[goal.goal] ?? goal.goal : <DetailMissing>{t('لم يجب على الاستبيان')}</DetailMissing>}
+                </DetailRow>
+                <DetailRow label={t('المستوى')}>
+                  {goal?.experience ? EXPERIENCE_LABELS[goal.experience] ?? goal.experience : <DetailMissing>{t('غير محدد')}</DetailMissing>}
+                </DetailRow>
+                <DetailRow label={t('أيام الأسبوع')}>
+                  {goal?.daysPerWeek == null ? <DetailMissing>{t('غير محدد')}</DetailMissing> : tt`${goal.daysPerWeek} أيام`}
+                </DetailRow>
+              </DetailSection>
+              <DetailSection label={t('القياسات')}>
+                <DetailRow label={t('الوزن')}>
+                  {goal?.weightKg == null ? <DetailMissing>{t('غير مسجّل')}</DetailMissing> : tt`${goal.weightKg} كجم`}
+                </DetailRow>
+                <DetailRow label={t('الطول')}>
+                  {goal?.heightCm == null ? <DetailMissing>{t('غير مسجّل')}</DetailMissing> : tt`${goal.heightCm} سم`}
+                </DetailRow>
+                <DetailRow label={t('السن')}>{goal?.age == null ? <DetailMissing>{t('غير مسجّل')}</DetailMissing> : tt`${goal.age}`}</DetailRow>
+              </DetailSection>
+            </DetailSections>
+          </Card>
+
+          <Card>
+            <CardHeader label={t('النشاط والمراجعة')} />
+            <DetailSections>
+              <DetailSection label={t('التمرين')}>
+                <DetailRow label={t('البرنامج')}>
+                  {program ? program.title : <DetailMissing>{t('لا يوجد برنامج مسند')}</DetailMissing>}
+                </DetailRow>
+                <DetailRow label={t('الجلسات')}>
+                  {progress ? tt`${progress.sessions} جلسة · ${progress.sets} سِت` : <DetailMissing>{t('لا يوجد تسجيل')}</DetailMissing>}
+                </DetailRow>
+                <DetailRow label={t('الحجم')} mono>
+                  {progress ? tt`${Math.round(progress.volumeKg)} كجم` : <DetailMissing>—</DetailMissing>}
+                </DetailRow>
+              </DetailSection>
+              <DetailSection label={t('فحوصات الأداء')}>
+                <DetailRow label={t('مُرسلة')}>{formChecks ? tt`${formChecks.total}` : <DetailMissing>0</DetailMissing>}</DetailRow>
+                <DetailRow label={t('شاهدها المدرب')}>{formChecks ? tt`${formChecks.watched}` : <DetailMissing>0</DetailMissing>}</DetailRow>
+                <DetailRow label={t('آخر واحد')}>
+                  {formChecks?.latestAt ? relativeDay(formChecks.latestAt) : <DetailMissing>{t('لا يوجد')}</DetailMissing>}
+                </DetailRow>
+              </DetailSection>
+              <DetailSection label={t('آخر نشاط')}>
+                <DetailRow label={t('آخر حركة')}>
+                  {client.activity ? (
+                    <span title={formatTimestamp(client.activity.at)}>
+                      {activityLabel(client.activity)} · {relativeDay(client.activity.at)}
+                    </span>
+                  ) : (
+                    <DetailMissing>{t('لا يوجد نشاط مسجّل')}</DetailMissing>
+                  )}
+                </DetailRow>
+                {!lastSeenAvailable ? (
+                  <DetailRow label={t('ملاحظة')}>
+                    <span className="text-[12px] leading-relaxed text-fg-dim">
+                      {' '}
+                      {t('السجل ده مبني على التي أُنشئ في قاعدة البيانات (تمرين، صورة أكل، فيديو، رسالة).')}{' '}
+                    </span>
+                  </DetailRow>
+                ) : null}
+              </DetailSection>
+            </DetailSections>
+          </Card>
         </div>
-      </Card>
+      </div>
+    </div>
+  );
+}
+
+/** One figure inside the header band: label, value, and the line under it. */
+function Figure({ label, value, hint }: { label: string; value: string; hint: string }) {
+  return (
+    <div className="rounded-inner border border-hairline bg-surface/40 px-4 py-3">
+      <p className="label text-fg-dim">{label}</p>
+      <p className="mt-1.5 truncate text-[15px] font-bold text-fg" title={value}>
+        {value}
+      </p>
+      <p className="mt-0.5 truncate text-[11px] text-fg-dim" title={hint}>
+        {hint}
+      </p>
     </div>
   );
 }

@@ -746,7 +746,7 @@ route({
     );
     if (!user) throw notFound('No such client');
 
-    const [subscription, payments, goal, activity] = await Promise.all([
+    const [subscription, payments, goal, activity, program, progress, formChecks, money] = await Promise.all([
       one<any>(
         `select s.*, ku.full_name as coach_name, p.name as plan_name, p.price_cents, p.currency, p.interval_months
            from api.subscriptions s
@@ -767,6 +767,31 @@ route({
         [params.id],
       ),
       lastActivityFor([params.id]),
+      one<any>(
+        `select id, title, weeks, is_active, created_at from api.training_programs
+          where client_id = $1 order by is_active desc, created_at desc limit 1`,
+        [params.id],
+      ),
+      one<any>(
+        `select count(*)::int as sets,
+                count(distinct assignment_id)::int as sessions,
+                max(completed_at) as last_session_at,
+                coalesce(sum(reps * weight_kg), 0)::float as volume_kg
+           from api.workout_logs where client_id = $1`,
+        [params.id],
+      ),
+      one<any>(
+        `select count(*)::int as total,
+                count(*) filter (where watched_at is not null)::int as watched,
+                max(created_at) as latest_at
+           from api.form_checks where client_id = $1`,
+        [params.id],
+      ),
+      one<any>(
+        `select count(*)::int as total, coalesce(sum(amount_cents), 0)::bigint as amount_cents
+           from api.payments where client_id = $1 and status = 'paid'`,
+        [params.id],
+      ),
     ]);
 
     return {
@@ -775,6 +800,10 @@ route({
       payments,
       goal: goal ?? null,
       last_activity: activity.get(params.id) ?? null,
+      program: program ?? null,
+      progress: progress ?? null,
+      form_checks: formChecks ?? null,
+      money: money ?? null,
     };
   },
 });
