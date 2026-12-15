@@ -406,9 +406,11 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
-            child: Image.asset('assets/images/thumb_push.jpg', width: 62, height: 57, fit: BoxFit.cover),
+            child: Image.asset('assets/images/thumb_push.jpg', width: 56, height: 57, fit: BoxFit.cover),
           ),
-          const SizedBox(width: 18),
+          // A few pixels less on the photo and the gap: the session name fits
+          // on one line at this width, and two lines stay there for longer ones.
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
