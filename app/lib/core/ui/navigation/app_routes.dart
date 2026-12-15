@@ -61,11 +61,11 @@ import '../../../features/home/presentation/screens/workout_home_screen.dart';
 import '../../../features/onboarding/presentation/screens/journey_screens.dart';
 import '../../../features/plan/presentation/screens/client_plan_screen.dart';
 import '../../../features/workouts/presentation/screens/exercise_detail_screen.dart';
-import '../../../features/workouts/presentation/screens/exercise_picker_screen.dart';
 import '../../../features/workouts/presentation/screens/muscle_map_screen.dart';
 import '../../../features/workouts/presentation/screens/push_day_screen.dart';
 import '../../../features/workouts/presentation/screens/workout_plan_screen.dart';
 import 'args.dart';
+import 'hosts/catalogue_picker_host.dart';
 import 'hosts/entry_bar_host.dart';
 import 'hosts/meal_log_host.dart';
 import 'route_error_screen.dart';
@@ -628,6 +628,7 @@ abstract final class AppRoutes {
               ),
             ),
         exerciseBrowse: (context) => ExerciseBrowseScreen(
+              browse: ServiceLocator.browseCatalogue,
               onOpen: (exercise) => Navigator.of(context).pushNamed(
                 exerciseDetail,
                 arguments: ExerciseArgs(
@@ -671,7 +672,9 @@ abstract final class AppRoutes {
             secondaryMuscles: args.secondaryMuscles,
           );
         },
-        exercisePicker: (_) => const ExercisePickerScreen(),
+        exercisePicker: (_) => CataloguePickerHost(
+              browse: ServiceLocator.browseCatalogue,
+            ),
         pushDay: (context) => EntryBarHost(
               entries: [
                 NavEntry(AppLocalizations.of(context).navWorkoutPlan, () => Navigator.of(context).pushNamed(workoutPlan)),
