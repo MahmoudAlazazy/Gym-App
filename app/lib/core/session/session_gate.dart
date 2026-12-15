@@ -17,8 +17,10 @@ enum SessionDestination {
   /// Signed in as a client who has not answered the questionnaire yet.
   clientQuestionnaire,
 
-  /// Signed in as a client with a plan: the home screen.
-  clientHome,
+  /// Signed in as a client with answers on file: the coach directory. He picks
+  /// a coach, sees that coach's memberships, subscribes, and only then reaches
+  /// his own area.
+  clientStart,
 
   /// The database is missing a file that has not been run. The screen names it
   /// instead of showing an empty state that looks like "no data".
@@ -87,7 +89,7 @@ class SessionGate {
       }
     }
 
-    return const SessionDecision(SessionDestination.clientHome);
+    return const SessionDecision(SessionDestination.clientStart);
   }
 
   /// Postgres answers 42P01 for a table that is not there, and PostgREST says

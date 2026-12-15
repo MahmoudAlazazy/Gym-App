@@ -82,7 +82,7 @@ abstract final class AppRoutes {
   static String routeFor(SessionDecision decision) => switch (decision.destination) {
         SessionDestination.onboarding => onboarding,
         SessionDestination.clientQuestionnaire => questionnaire,
-        SessionDestination.clientHome => home,
+        SessionDestination.clientStart => coaches,
         SessionDestination.missingSchema => missingSchema,
       };
 
@@ -113,8 +113,10 @@ abstract final class AppRoutes {
   static Future<void> _afterSignIn(BuildContext context) async {
     final decision = await ServiceLocator.sessionGate.decide();
     if (!context.mounted) return;
+    // Nothing signed-out stays in the stack: back from the coach list closes the
+    // app, it does not return to the sign-in form.
     await Navigator.of(context)
-        .pushReplacementNamed(routeFor(decision), arguments: decision);
+        .pushNamedAndRemoveUntil(routeFor(decision), (_) => false, arguments: decision);
   }
 
   /// The bell and the list share one controller per screen, built from the
@@ -195,7 +197,9 @@ abstract final class AppRoutes {
         },
         signIn: (context) => SignInScreen(
               controller: _authController(),
-              onSignedIn: () => unawaited(Navigator.of(context).pushReplacementNamed(home)),
+              // The gate decides, so signing in here lands where a reopened app
+              // would: the coach list for a client with answers on file.
+              onSignedIn: () => unawaited(_afterSignIn(context)),
               // A new person picks client or coach first, then lands on the
               // register form with that choice; the fork is not lost.
               onRegister: () => unawaited(
@@ -245,7 +249,7 @@ abstract final class AppRoutes {
                         controller: auth,
                         onVerified: () => unawaited(() async {
                           await registration.submit(goals.answers);
-                          unawaited(navigator.pushReplacementNamed(home));
+                          unawaited(navigator.pushNamedAndRemoveUntil(coaches, (_) => false));
                         }()),
                       ),
                     ),
@@ -259,7 +263,7 @@ abstract final class AppRoutes {
               }
             },
             onEditCredentials: () => unawaited(navigator.pushReplacementNamed(register)),
-            onDone: () => unawaited(navigator.pushReplacementNamed(home)),
+            onDone: () => unawaited(navigator.pushNamedAndRemoveUntil(coaches, (_) => false)),
           );
         },
         profile: _profileScreen,
