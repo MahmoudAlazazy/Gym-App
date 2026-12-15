@@ -82,8 +82,10 @@ Future<void> _loadFonts() async {
 
 Future<void> _shoot(WidgetTester tester, String name, Widget screen,
     {String? tap, String? tapKey, double scroll = 0, String locale = 'en', bool settle = true,
-    Future<void> Function()? prewarm}) async {
-  tester.view.physicalSize = const Size(672, 1456);
+    Size physical = const Size(672, 1456),
+    Future<void> Function()? prewarm,
+    Future<void> Function(WidgetTester)? before}) async {
+  tester.view.physicalSize = physical;
   tester.view.devicePixelRatio = 2.0;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(MaterialApp(
@@ -92,7 +94,10 @@ Future<void> _shoot(WidgetTester tester, String name, Widget screen,
     locale: Locale(locale),
     supportedLocales: const [Locale('en'), Locale('ar')],
     localizationsDelegates: AppLocalizations.localizationsDelegates,
-    home: screen,
+    // A fresh subtree per shot: pumping another screen of the same type at the
+    // same position would keep the previous shot's State, and a state it already
+    // left behind is not the state this shot is meant to show.
+    home: KeyedSubtree(key: ValueKey('$name-$locale'), child: screen),
   ));
   // The hero photo comes off the network; give it a moment, never hang on it.
   await tester.runAsync(() async {
@@ -118,6 +123,9 @@ Future<void> _shoot(WidgetTester tester, String name, Widget screen,
   if (scroll > 0) {
     await tester.drag(find.byType(SingleChildScrollView).first, Offset(0, -scroll));
     await tester.pumpAndSettle();
+  }
+  if (before != null) {
+    await before(tester);
   }
   if (tapKey != null) {
     await tester.tap(find.byKey(ValueKey(tapKey)));
@@ -211,11 +219,24 @@ void main() {
           onSaved: () async {},
         );
 
-    await _shoot(tester, 'live-membership-detail', detail());
+    // Each state of the screen, tapped from the top: the receipt, then the send.
+    Future<void> Function(WidgetTester) pickAndMaybeSend(bool send) => (t) async {
+          await t.tap(find.text('Upload the receipt picture'));
+          await t.pumpAndSettle();
+          if (!send) return;
+          await t.tap(find.text('Send request'));
+          await t.pumpAndSettle();
+        };
+
+    // The whole page in one frame: a phone-height viewport would cut the
+    // receipt and the button off, and a tap on a row the list has not built yet
+    // lands on nothing.
+    const wholePage = Size(672, 2600);
+    await _shoot(tester, 'live-membership-detail', detail(), physical: wholePage);
     await _shoot(tester, 'live-membership-detail-receipt', detail(),
-        tap: 'Upload the receipt picture');
+        physical: wholePage, before: pickAndMaybeSend(false));
     await _shoot(tester, 'live-membership-detail-sent', detail(),
-        tap: 'Upload the receipt picture');
+        physical: wholePage, before: pickAndMaybeSend(true));
 
     // The workout home: the session his coach assigned today, its exercises and
     // the muscles they train, with the week's dots.
@@ -223,7 +244,8 @@ void main() {
     await tester.runAsync(home.load);
 
     // The same screen in Arabic: the switch has to still mirror it.
-    await _shoot(tester, 'live-membership-detail-ar', detail(), locale: 'ar');
+    await _shoot(tester, 'live-membership-detail-ar', detail(),
+        locale: 'ar', physical: wholePage);
 
     // Step 5: the dashboard home, and step 6: the workout detail it opens.
     await _shoot(
@@ -294,7 +316,8 @@ void main() {
     // The live HTTP client keeps a keep-alive timer alive after the last call.
     // Advance fake time past it so the harness does not report a pending timer
     // after the tree is disposed.
-    await tester.pump(const Duration(seconds: 5));
+    // Past the API client's own 20s timeout, so no timer outlives the tree.
+    await tester.pump(const Duration(seconds: 25));
 
     // The framework checks painting debug variables when the body ends, so it
     // is reset here rather than in a tearDown.

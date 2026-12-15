@@ -112,12 +112,22 @@ class _CoachesScreenState extends State<CoachesScreen> {
   void initState() {
     super.initState();
     // With a backend this is the real directory; the design goldens pass no
-    // controller and keep the demo list.
-    widget.controller?.load();
+    // controller and keep the demo list. The read finishes after this frame, so
+    // the screen listens: without that, the list it drew while the request was
+    // in flight stayed on screen for good, and the demo coaches with it.
+    final controller = widget.controller;
+    if (controller == null) return;
+    controller.addListener(_onDirectoryChanged);
+    controller.load();
+  }
+
+  void _onDirectoryChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    widget.controller?.removeListener(_onDirectoryChanged);
     _debounce?.cancel();
     _search.dispose();
     super.dispose();
@@ -178,7 +188,10 @@ class _CoachesScreenState extends State<CoachesScreen> {
   /// invented one, and a coach with no artwork shows the empty frame.
   List<CoachCardData> _allCards(AppLocalizations l) {
     final controller = widget.controller;
-    if (controller == null || controller.coaches.isEmpty) {
+    // The demo cards carry ids this API has never heard of, so they are only
+    // ever a design-review list: a live build that showed them would send a fake
+    // coach id to the server the moment one was tapped.
+    if (controller == null) {
       return widget.coaches ?? CoachesScreen.demoCoaches(l);
     }
     return controller.coaches.map((c) => _card(c, l)).toList();
@@ -287,9 +300,15 @@ class _CoachesScreenState extends State<CoachesScreen> {
                   ? Center(
                       child: Padding(
                         padding: const EdgeInsets.all(28),
-                        child: Text(l.coachesEmpty,
-                            textAlign: TextAlign.center,
-                            style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
+                        child: widget.controller?.busy == true
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                    strokeWidth: 2, color: AppColors.red))
+                            : Text(l.coachesEmpty,
+                                textAlign: TextAlign.center,
+                                style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
                       ),
                     )
                   : ListView.separated(
