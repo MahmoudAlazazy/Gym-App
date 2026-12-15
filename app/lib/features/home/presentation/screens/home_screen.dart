@@ -4,12 +4,16 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/constants/coach_defaults.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/di/service_locator.dart';
+import '../../../../core/ui/widgets/forward_arrow.dart';
 import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../notifications/presentation/notifications_controller.dart';
 import '../../../notifications/presentation/widgets/notification_bell.dart';
 import '../../domain/energy_estimate.dart';
+import '../../../nutrition/domain/nutrition_plan.dart';
+import '../../../nutrition/presentation/nutrition_plan_screen.dart';
 import '../../domain/entities/home_overview.dart';
 import '../home_controller.dart';
 
@@ -90,6 +94,9 @@ HomeOverview _demoOverview(BuildContext context) {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  /// One read per visit: the plan is the coach's, and it does not change while
+  /// the client is looking at the dashboard.
+  Future<NutritionPlan?>? _planFuture;
   @override
   void initState() {
     super.initState();
@@ -181,6 +188,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   _sectionTitle(AppLocalizations.of(context).homeTodayWorkout),
                   const SizedBox(height: 12),
                   _workoutRow(context),
+                  const SizedBox(height: 22),
+                  _nutritionCard(context),
                   const SizedBox(height: 26),
                   _sectionTitle(AppLocalizations.of(context).homeWeeklyProgress),
                   const SizedBox(height: 14),
@@ -280,6 +289,60 @@ class _HomeScreenState extends State<HomeScreen> {
         color: AppColors.surfaceRaised,
         child: Center(child: UserAvatar(name: _view.coach?.name, size: 92)),
       );
+
+  /// Today's nutrition plan, as the coach sent it. The card is the client's
+  /// way in: it says what the day totals and how many meals are ticked, and it
+  /// opens the plan meal by meal.
+  Widget _nutritionCard(BuildContext context) {
+    final repository = ServiceLocator.nutritionRepository;
+    if (repository == null) return const SizedBox.shrink();
+    final t = AppLocalizations.of(context);
+    final future = _planFuture ??= repository.plan();
+    return FutureBuilder<NutritionPlan?>(
+      future: future,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) return const SizedBox.shrink();
+        final plan = snapshot.data;
+        if (plan == null) return const SizedBox.shrink();
+        final eaten = plan.eatenCount;
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => NutritionPlanScreen(repository: repository),
+            ),
+          ),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.hairline),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(t.homeNutritionTitle,
+                          style: AppTypography.title.copyWith(fontSize: 16)),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${plan.kcal.round()} ${t.homeNutritionKcal} · $eaten/${plan.meals.length}',
+                        style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+                const ForwardArrow(),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   Widget _coachCard(BuildContext context) {
     return Container(

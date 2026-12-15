@@ -4318,6 +4318,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a phone number, or leave it empty.'**
   String get profilePhoneInvalid;
+
+  /// No description provided for @homeNutritionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your nutrition plan'**
+  String get homeNutritionTitle;
+
+  /// No description provided for @homeNutritionKcal.
+  ///
+  /// In en, this message translates to:
+  /// **'kcal today'**
+  String get homeNutritionKcal;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

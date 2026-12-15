@@ -1040,5 +1040,7 @@
   "profileSaveNetwork": "No connection. Nothing was saved.",
   "profileSaveInvalid": "Check the name and the phone, then try again.",
   "profileNameRequired": "The name cannot be empty.",
-  "profilePhoneInvalid": "Enter a phone number, or leave it empty."
+  "profilePhoneInvalid": "Enter a phone number, or leave it empty.",
+  "homeNutritionTitle": "Your nutrition plan",
+  "homeNutritionKcal": "kcal today"
 }
