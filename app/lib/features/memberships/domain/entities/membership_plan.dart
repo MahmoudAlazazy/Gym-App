@@ -1,3 +1,5 @@
+import '../../../../core/utils/formatters.dart';
+
 /// A membership a coach sells, and the one the client holds.
 ///
 /// Prices are EGP in minor units in the database and only formatted at the edge,
@@ -29,6 +31,9 @@ class MembershipPlan {
   final List<String> features;
 
   bool get isMonthly => intervalMonths == 1;
+
+  /// "EGP 499", the way the rest of the app shows a price.
+  String get priceText => Formatters.egp(priceMinor);
 }
 
 /// The client's active membership, or null when he has none.

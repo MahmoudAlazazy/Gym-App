@@ -44,17 +44,20 @@ import '../../features/meals/data/datasources/meal_remote_data_source.dart';
 import '../../features/meals/data/repositories/meal_repository_impl.dart';
 import '../../features/meals/domain/repositories/meal_repository.dart';
 import '../../features/meals/domain/usecases/meal_usecases.dart';
+import '../../features/memberships/data/datasources/api_coach_plans_source.dart';
 import '../../features/memberships/data/datasources/api_membership_data_source.dart';
 import '../../features/memberships/data/datasources/membership_remote_data_source.dart';
 import '../../features/memberships/data/repositories/membership_repository_impl.dart';
+import '../../features/memberships/domain/repositories/coach_plans_source.dart';
 import '../../features/memberships/domain/repositories/membership_repository.dart';
+import '../../features/memberships/domain/usecases/load_coach_plans.dart';
 import '../../features/memberships/domain/usecases/load_membership_offers.dart';
-import '../../features/onboarding/data/datasources/api_goal_profile_data_source.dart';
 import '../../features/notifications/data/datasources/api_notifications_gateway.dart';
 import '../../features/notifications/data/datasources/local_notification_gateway.dart';
 import '../../features/notifications/data/datasources/notifications_supabase_gateway.dart';
 import '../../features/notifications/data/repositories/notification_presenter_impl.dart';
 import '../../features/notifications/data/repositories/notifications_repository_impl.dart';
+import '../../features/onboarding/data/datasources/api_goal_profile_data_source.dart';
 import '../../features/notifications/domain/repositories/notification_presenter.dart';
 import '../../features/notifications/domain/repositories/notifications_repository.dart';
 import '../../features/onboarding/data/datasources/goal_profile_remote_data_source.dart';
@@ -112,6 +115,7 @@ abstract final class ServiceLocator {
   static WeekPlanRepository? _weekPlanRepository;
   static AttributionRepository? _attributionRepository;
   static MembershipRepository? _membershipRepository;
+  static CoachPlansSource? _coachPlansSource;
   static ProgressRepository? _progressRepository;
   static ChatRepository? _chatRepository;
   static FormCheckRepository? _formCheckRepository;
@@ -177,6 +181,9 @@ abstract final class ServiceLocator {
     _membershipRepository = MembershipRepositoryImpl(
       ApiConfig.isConfigured ? ApiMembershipDataSource(apiClient) : MembershipRemoteDataSource(client!),
     );
+    // One coach's tiers, asked for by the coach the client opened. The API is the
+    // only place a price list exists, so this has no Supabase twin.
+    _coachPlansSource = ApiConfig.isConfigured ? ApiCoachPlansSource(apiClient) : null;
     _progressRepository = ProgressRepositoryImpl(
       ApiConfig.isConfigured ? ApiProgressDataSource(apiClient) : ProgressRemoteDataSource(client!),
     );
@@ -400,6 +407,13 @@ abstract final class ServiceLocator {
   static LoadMembershipOffers? get loadMembershipOffers {
     final repo = _membershipRepository;
     return repo == null ? null : LoadMembershipOffers(repo);
+  }
+
+  /// What one coach sells. Null in a build with no API: the profile then says so
+  /// instead of showing a price nobody set.
+  static LoadCoachPlans? get loadCoachPlans {
+    final source = _coachPlansSource;
+    return source == null ? null : LoadCoachPlans(source);
   }
 
   static SubmitMembershipRequest? get submitMembershipRequest {

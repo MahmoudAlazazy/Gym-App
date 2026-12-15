@@ -7,6 +7,8 @@ import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../memberships/domain/entities/membership_plan.dart';
+import '../../../memberships/domain/usecases/load_coach_plans.dart';
 import '../../domain/entities/coach.dart';
 
 /// What the coaches list hands the profile route: the coach, the name the card
@@ -23,7 +25,14 @@ class CoachProfileArgs {
 /// three stat tiles, About, two plan cards, red Subscribe button.
 class CoachProfileScreen extends StatefulWidget {
   const CoachProfileScreen(
-      {super.key, this.coach, this.name, this.photoUrl, this.photoAsset, this.onSubscribe});
+      {super.key,
+      this.coach,
+      this.name,
+      this.photoUrl,
+      this.photoAsset,
+      this.plans = const [],
+      this.loadPlans,
+      this.onSubscribe});
 
   /// The coach that was tapped. Null in a golden, which uses the reference
   /// content, and null if the route was opened without one.
@@ -38,10 +47,19 @@ class CoachProfileScreen extends StatefulWidget {
   /// Bundled artwork, used by the demo directory, which has no uploaded photos.
   final String? photoAsset;
 
-  /// Opens the membership screen for this coach. Null in a golden, and null
-  /// when the coach has no plan to buy: then the button is off, not live and
-  /// empty.
-  final VoidCallback? onSubscribe;
+  /// What this coach sells, in his own order and at his own prices. Empty in a
+  /// golden, which keeps the reference cards, and empty for a coach with no
+  /// active plan.
+  final List<MembershipPlan> plans;
+
+  /// Reads this coach's own tiers. Null in a golden, which keeps the reference
+  /// cards; a real coach is priced by the API, never by a constant here.
+  final LoadCoachPlans? loadPlans;
+
+  /// Subscribes the client to this coach on the plan he picked. Null in a
+  /// golden, and null when the coach has no plan to buy: then the button is
+  /// off, not live and empty.
+  final void Function(MembershipPlan plan)? onSubscribe;
 
   String? get _photo => coach?.coverUrl ?? photoUrl;
 
@@ -55,6 +73,28 @@ class CoachProfileScreen extends StatefulWidget {
 
 class _CoachProfileScreenState extends State<CoachProfileScreen> {
   int _plan = 0;
+
+  late List<MembershipPlan> _plans = widget.plans;
+
+  @override
+  void initState() {
+    super.initState();
+    final load = widget.loadPlans;
+    final coach = widget.coach;
+    if (load == null || coach == null) return;
+    // The coach's own memberships, read once. A failure leaves the section
+    // empty and the button off rather than showing a price he never set.
+    load(coach.id).then((plans) {
+      if (!mounted) return;
+      setState(() {
+        _plans = plans;
+        if (_plan >= plans.length) _plan = 0;
+      });
+    }).catchError((Object _) {
+      if (!mounted) return;
+      setState(() => _plans = const []);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -211,23 +251,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                       // The badge rides above the right card, so the heading
                       // keeps clear of it.
                       const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                              child: _planCard(index: 0,
-                                  title: AppLocalizations.of(context).planMonthly,
-                                  price: 'EGP 499')),
-                          const SizedBox(width: 11),
-                          Expanded(
-                            child: _planCard(
-                              index: 1,
-                              title: AppLocalizations.of(context).planThreeMonths,
-                              price: 'EGP 1,299',
-                              badge: AppLocalizations.of(context).bestValue,
-                            ),
-                          ),
-                        ],
-                      ),
+                      ..._planRows(context),
                     ],
                   ),
                 ),
@@ -240,16 +264,80 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
             // Clear of the home indicator on a gesture-nav phone.
             bottom: 7 + MediaQuery.of(context).padding.bottom,
             child: PrimaryButton(
+              // The price on the button is the picked plan's own price, never a
+              // price the coach did not set.
               label: AppLocalizations.of(context)
-                  .demoSubscribePrice('EGP 499'),
+                  // A picked plan carries its own price. With nothing to buy the
+                  // button is off and keeps the reference wording.
+                  .demoSubscribePrice(_selectedPlan?.priceText ?? 'EGP 499'),
               height: 43,
-              onPressed: widget.onSubscribe,
+              onPressed: _canSubscribe ? () => widget.onSubscribe!(_selectedPlan!) : null,
             ),
           ),
         ],
       ),
     );
   }
+
+  /// The reference cards, for a build with no coach to price.
+  List<Widget> _referenceCards(BuildContext context) => [
+        Row(
+          children: [
+            Expanded(
+                child: _planCard(
+                    index: 0,
+                    title: AppLocalizations.of(context).planMonthly,
+                    price: 'EGP 499')),
+            const SizedBox(width: 11),
+            Expanded(
+              child: _planCard(
+                index: 1,
+                title: AppLocalizations.of(context).planThreeMonths,
+                price: 'EGP 1,299',
+                badge: AppLocalizations.of(context).bestValue,
+              ),
+            ),
+          ],
+        ),
+      ];
+
+  /// His plans, two to a row, each with its own name and price.
+  List<Widget> _planRows(BuildContext context) {
+    final plans = _plans;
+    if (plans.isEmpty) {
+      // No coach to price is a golden; a coach with no plan is simply no cards.
+      return widget.coach == null ? _referenceCards(context) : const <Widget>[];
+    }
+    final rows = <Widget>[];
+    for (var i = 0; i < plans.length; i += 2) {
+      final pair = plans.skip(i).take(2).toList();
+      rows.add(Row(
+        children: [
+          for (var j = 0; j < pair.length; j++) ...[
+            if (j > 0) const SizedBox(width: 11),
+            Expanded(
+              child: _planCard(
+                index: i + j,
+                title: pair[j].name,
+                price: pair[j].priceText,
+              ),
+            ),
+          ],
+          if (pair.length == 1) const Spacer(),
+        ],
+      ));
+      if (i + 2 < plans.length) rows.add(const SizedBox(height: 11));
+    }
+    return rows;
+  }
+
+  MembershipPlan? get _selectedPlan {
+    final plans = _plans;
+    if (plans.isEmpty || _plan >= plans.length) return null;
+    return plans[_plan];
+  }
+
+  bool get _canSubscribe => widget.onSubscribe != null && _selectedPlan != null;
 
   Widget _statTile({required IconData icon, required Object value}) {
     return Container(

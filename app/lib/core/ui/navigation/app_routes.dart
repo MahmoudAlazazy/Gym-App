@@ -24,7 +24,9 @@ import '../../../features/home/presentation/screens/home_screen.dart';
 import '../../../features/meals/domain/entities/meal_entry.dart';
 import '../../../features/meals/presentation/screens/meal_check_in_screen.dart';
 import '../../../features/meals/presentation/screens/meal_log_screen.dart';
+import '../../../features/memberships/domain/entities/membership_plan.dart';
 import '../../../features/memberships/presentation/memberships_controller.dart';
+import '../../../features/memberships/presentation/screens/membership_confirmation_screen.dart';
 import '../../../features/memberships/presentation/screens/memberships_screen.dart';
 import '../../../features/notifications/presentation/notifications_controller.dart';
 import '../../../features/notifications/presentation/screens/notifications_screen.dart';
@@ -65,6 +67,7 @@ abstract final class AppRoutes {
   static const String questionnaire = '/questionnaire';
   static const String home = '/home';
   static const String memberships = '/memberships';
+  static const String membershipCheckout = '/memberships/checkout';
   static const String profile = '/profile';
   static const String yourPlan = '/plan';
   static const String progress = '/progress';
@@ -169,17 +172,39 @@ abstract final class AppRoutes {
         // and not the reference coach.
         coachProfile: (context) {
           final args = ModalRoute.of(context)?.settings.arguments;
+          // The profile prices this coach, and the plan he picks is what the
+          // checkout subscribes him to.
+          void subscribe(MembershipPlan plan) => Navigator.of(context)
+              .pushNamed(membershipCheckout, arguments: plan);
           if (args is CoachProfileArgs) {
             return CoachProfileScreen(
               coach: args.coach,
               name: args.name,
               photoAsset: args.photoAsset,
-              onSubscribe: () => Navigator.of(context).pushNamed(memberships),
+              loadPlans: ServiceLocator.loadCoachPlans,
+              onSubscribe: subscribe,
             );
           }
           return CoachProfileScreen(
             coach: args is Coach ? args : null,
-            onSubscribe: () => Navigator.of(context).pushNamed(memberships),
+            loadPlans: ServiceLocator.loadCoachPlans,
+            onSubscribe: subscribe,
+          );
+        },
+        membershipCheckout: (context) {
+          final plan = ModalRoute.of(context)?.settings.arguments as MembershipPlan?;
+          final controller = MembershipsController(
+            ServiceLocator.loadMembershipOffers,
+            upload: ServiceLocator.uploadMembershipReceipt,
+            submit: ServiceLocator.submitMembershipRequest,
+          );
+          return MembershipConfirmationScreen(
+            plan: plan!,
+            coachName: null,
+            demo: controller.isDemo,
+            onUploadReceipt: controller.isDemo ? null : controller.uploadReceipt,
+            onSubmit: controller.isDemo ? null : (path) => controller.submitReceipt(plan, path),
+            onSaved: controller.isDemo ? null : ServiceLocator.notificationPresenter.ensurePermission,
           );
         },
         // This app makes clients: a coach registers in the coach app, so there
