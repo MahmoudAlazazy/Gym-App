@@ -329,21 +329,21 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // The name gets the whole width and wraps instead of being cut to dots:
+          // a session line has to say which exercise it is, and the numbers are
+          // the second line's job.
+          ScriptText(displayExerciseName(e.name),
+              maxLines: 2,
+              style: AppTypography.label.copyWith(
+                  fontSize: 14,
+                  color: skipped ? AppColors.textDim : Colors.white,
+                  decoration: skipped ? TextDecoration.lineThrough : null)),
+          const SizedBox(height: 4),
           Row(
             children: [
-              Expanded(
-                child: ScriptText(displayExerciseName(e.name),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.label.copyWith(
-                        fontSize: 14,
-                        color: skipped ? AppColors.textDim : Colors.white,
-                        decoration: skipped ? TextDecoration.lineThrough : null)),
-              ),
-              const SizedBox(width: 8),
-              // Sets and reps, and the load the coach prescribed beside them: the
-              // client reads "4 x 10 · 40 kg" before he touches the field, which
-              // already holds that 40 for each set.
+              // Sets, reps and the load the coach prescribed: the client reads
+              // "4 x 10 · 40 kg" before he touches the field, which already holds
+              // that 40 for each set.
               Text(
                   e.targetWeightKg == null
                       ? '${e.sets} x ${e.reps}'
