@@ -574,6 +574,9 @@ route({
           sets: z.coerce.number().int().min(1).max(20).default(3),
           reps: z.string().trim().max(20).default('10'),
           rest_seconds: z.coerce.number().int().min(0).max(600).default(60),
+          // The load the coach prescribes, in kg. Null means he did not set one,
+          // which reads as bodyweight or "go by feel".
+          target_weight_kg: z.coerce.number().min(0).max(1000).nullable().optional(),
           target_muscle: z.string().trim().max(60).optional(),
           video_url: z.string().trim().max(500).optional(),
           notes: z.string().trim().max(500).optional(),
@@ -593,9 +596,9 @@ route({
       const e = body.exercises[i];
       exercises.push(
         await one<any>(
-          `insert into api.workout_exercises (workout_id, catalogue_id, name, sets, reps, rest_seconds, target_muscle, video_url, notes, position_index)
-           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning *`,
-          [workout!.id, e.catalogue_id ?? null, e.name, e.sets, e.reps, e.rest_seconds, e.target_muscle ?? null, e.video_url ?? null, e.notes ?? null, i],
+          `insert into api.workout_exercises (workout_id, catalogue_id, name, sets, reps, rest_seconds, target_muscle, video_url, notes, position_index, target_weight_kg)
+           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning *`,
+          [workout!.id, e.catalogue_id ?? null, e.name, e.sets, e.reps, e.rest_seconds, e.target_muscle ?? null, e.video_url ?? null, e.notes ?? null, i, e.target_weight_kg ?? null],
         ),
       );
     }
@@ -672,10 +675,10 @@ route({
       const list = body.exercises as Array<Record<string, any>>;
       await q(
         `with cleared as (delete from api.workout_exercises where workout_id = $1)
-         insert into api.workout_exercises (workout_id, catalogue_id, name, sets, reps, rest_seconds, target_muscle, video_url, notes, position_index)
-         select $1, grid.catalogue_id, grid.name, grid.sets, grid.reps, grid.rest_seconds, grid.target_muscle, grid.video_url, grid.notes, grid.position_index
-           from unnest($2::text[], $3::text[], $4::int[], $5::text[], $6::int[], $7::text[], $8::text[], $9::text[], $10::int[])
-             as grid(catalogue_id, name, sets, reps, rest_seconds, target_muscle, video_url, notes, position_index)`,
+         insert into api.workout_exercises (workout_id, catalogue_id, name, sets, reps, rest_seconds, target_muscle, video_url, notes, position_index, target_weight_kg)
+         select $1, grid.catalogue_id, grid.name, grid.sets, grid.reps, grid.rest_seconds, grid.target_muscle, grid.video_url, grid.notes, grid.position_index, grid.target_weight_kg
+           from unnest($2::text[], $3::text[], $4::int[], $5::text[], $6::int[], $7::text[], $8::text[], $9::text[], $10::int[], $11::numeric[])
+             as grid(catalogue_id, name, sets, reps, rest_seconds, target_muscle, video_url, notes, position_index, target_weight_kg)`,
         [
           params.id,
           list.map((e) => e.catalogue_id ?? null),
@@ -687,6 +690,7 @@ route({
           list.map((e) => e.video_url ?? null),
           list.map((e) => e.notes ?? null),
           list.map((_, index) => index),
+          list.map((e) => e.target_weight_kg ?? null),
         ],
       );
       exercises = await q<any>(`select * from api.workout_exercises where workout_id = $1 order by position_index`, [params.id]);
@@ -720,6 +724,7 @@ route({
     sets: z.coerce.number().int().min(1).max(20).default(3),
     reps: z.string().trim().max(20).default('10'),
     rest_seconds: z.coerce.number().int().min(0).max(600).default(60),
+    target_weight_kg: z.coerce.number().min(0).max(1000).nullable().optional(),
     target_muscle: z.string().trim().max(60).optional(),
     video_url: z.string().trim().max(500).optional(),
     notes: z.string().trim().max(500).optional(),
@@ -731,9 +736,9 @@ route({
       [params.id],
     );
     const row = await one<any>(
-      `insert into api.workout_exercises (workout_id, catalogue_id, name, sets, reps, rest_seconds, target_muscle, video_url, notes, position_index)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning *`,
-      [params.id, body.catalogue_id ?? null, body.name, body.sets, body.reps, body.rest_seconds, body.target_muscle ?? null, body.video_url ?? null, body.notes ?? null, pos?.next ?? 0],
+      `insert into api.workout_exercises (workout_id, catalogue_id, name, sets, reps, rest_seconds, target_muscle, video_url, notes, position_index, target_weight_kg)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning *`,
+      [params.id, body.catalogue_id ?? null, body.name, body.sets, body.reps, body.rest_seconds, body.target_muscle ?? null, body.video_url ?? null, body.notes ?? null, pos?.next ?? 0, body.target_weight_kg ?? null],
     );
     return { exercise: row };
   },
