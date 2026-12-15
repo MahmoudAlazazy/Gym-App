@@ -161,6 +161,9 @@ route({
     const items = await q<any>(
       `select c.user_id as id, u.full_name, c.headline, c.specialty, c.city, c.years_experience,
               c.rating, c.reviews_count, ac.n as clients_count, c.cover_url, u.avatar_url,
+              (select round(nullif(count(*), 0)::numeric / 4, 1)::float8 from api.sessions s
+                where s.coach_id = c.user_id and s.status = 'completed'
+                  and s.starts_at >= now() - interval '28 days') as sessions_per_week,
               (select min(price_cents) from api.plans p where p.coach_id = c.user_id and p.is_active) as from_price_cents
          from api.coaches c join api.users u on u.id = c.user_id
          left join lateral (
