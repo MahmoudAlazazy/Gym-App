@@ -2615,6 +2615,42 @@ abstract class AppLocalizations {
   /// **'The memberships could not be loaded. Check your connection and try again.'**
   String get plansFailed;
 
+  /// No description provided for @membershipsBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your membership is with your coach'**
+  String get membershipsBannerTitle;
+
+  /// No description provided for @membershipsBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'He sets the tiers and the prices. A transfer receipt is reviewed before it counts.'**
+  String get membershipsBannerBody;
+
+  /// No description provided for @nextPaymentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Next payment'**
+  String get nextPaymentLabel;
+
+  /// No description provided for @statusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get statusLabel;
+
+  /// No description provided for @manageMembership.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage membership'**
+  String get manageMembership;
+
+  /// No description provided for @talkToCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'Message your coach'**
+  String get talkToCoach;
+
   /// No description provided for @statYearsCaption.
   ///
   /// In en, this message translates to:

@@ -3,6 +3,7 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/primary_button.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/utils/formatters.dart';
@@ -14,9 +15,16 @@ import 'membership_confirmation_screen.dart';
 /// Profile. Checkout is not connected yet, so choosing a tier says so plainly
 /// instead of pretending a payment happened.
 class MembershipsScreen extends StatefulWidget {
-  const MembershipsScreen({super.key, this.controller});
+  const MembershipsScreen({super.key, this.controller, this.onMessageCoach, this.onManage});
 
   final MembershipsController? controller;
+
+  /// The honest primary action: the conversation with the coach who owns the
+  /// plan. Null in a golden.
+  final VoidCallback? onMessageCoach;
+
+  /// Opens the coach behind this membership. Null in a golden.
+  final VoidCallback? onManage;
 
   @override
   State<MembershipsScreen> createState() => _MembershipsScreenState();
@@ -64,24 +72,41 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
                 Text(AppLocalizations.of(context).withCoach(_view.coachName!),
                     style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
               ],
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
+              _infoBanner(context),
+              const SizedBox(height: 18),
               if (active != null) ...[
-                _activeCard(active),
+                Text(AppLocalizations.of(context).chooseTier,
+                    style: AppTypography.sectionTitle.copyWith(fontSize: 15)),
+                const SizedBox(height: 12),
+                _tierRow(active),
+                const SizedBox(height: 16),
+                _paymentRow(active),
+                const SizedBox(height: 14),
+                _factTiles(active),
+                const SizedBox(height: 16),
+                _primaryAction(),
+                const SizedBox(height: 10),
+                _manageRow(),
                 const SizedBox(height: 18),
               ],
               if (_view.pending != null) ...[
                 _pendingCard(_view.pending!),
                 const SizedBox(height: 18),
               ],
-              if (_view.plans.isEmpty)
-                _emptyState()
-              else ...[
-                Text(AppLocalizations.of(context).chooseTier,
-                    style: AppTypography.sectionTitle.copyWith(fontSize: 15)),
-                const SizedBox(height: 12),
-                for (final plan in _view.plans) ...[
-                  _planCard(plan, current: active?.planName == plan.name),
+              // A member already has his tiers and his next payment above; the
+              // chooser is for someone who has not subscribed yet.
+              if (active == null) ...[
+                if (_view.plans.isEmpty)
+                  _emptyState()
+                else ...[
+                  Text(AppLocalizations.of(context).chooseTier,
+                      style: AppTypography.sectionTitle.copyWith(fontSize: 15)),
                   const SizedBox(height: 12),
+                  for (final plan in _view.plans) ...[
+                    _planCard(plan, current: false),
+                    const SizedBox(height: 12),
+                  ],
                 ],
               ],
             ],
@@ -91,43 +116,188 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
     );
   }
 
-  Widget _activeCard(ActiveMembership active) {
+  Widget _infoBanner(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x33E6171F)),
-        gradient: const LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: [Color(0xFF7A1216), Color(0xFF3A0C0E), Color(0xFF141414)],
-          stops: [0, 0.55, 1],
+        color: const Color(0x2EE6171F),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0x55E6171F)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.info_outline_rounded, size: 20, color: AppColors.red),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l.membershipsBannerTitle,
+                    style: AppTypography.label.copyWith(fontSize: 13, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 3),
+                Text(l.membershipsBannerBody,
+                    style: AppTypography.caption.copyWith(fontSize: 11.5, height: 1.35)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tierRow(ActiveMembership active) {
+    final plans = _view.plans;
+    if (plans.isEmpty) return _emptyState();
+    final shown = plans.take(3).toList();
+    return Row(
+      children: [
+        for (var i = 0; i < shown.length; i++) ...[
+          if (i > 0) const SizedBox(width: 9),
+          Expanded(child: _tierCard(shown[i], current: active.planName == shown[i].name)),
+        ],
+      ],
+    );
+  }
+
+  Widget _tierCard(MembershipPlan plan, {required bool current}) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: current ? AppColors.red : AppColors.hairlineStrong,
+          width: current ? 1.5 : 1,
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(AppLocalizations.of(context).currentMembership,
-              style: AppTypography.label.copyWith(
-                  fontSize: 10.5, letterSpacing: 1.2, color: AppColors.textMuted)),
-          const SizedBox(height: 8),
-          ScriptText(active.planName,
-              style: AppTypography.title.copyWith(fontSize: 19, letterSpacing: -0.3)),
-          const SizedBox(height: 4),
-          _priceLine(
-            priceMinor: active.priceMinor,
-            period: active.intervalMonths == 1
-                ? AppLocalizations.of(context).perMonthLong
-                : AppLocalizations.of(context).perMonths(active.intervalMonths),
-            light: true,
+          ScriptText(plan.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.label.copyWith(fontSize: 12.5)),
+          const SizedBox(height: 6),
+          SizedBox(
+            height: 24,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(Formatters.egp(plan.priceMinor),
+                  maxLines: 1, style: AppTypography.title.copyWith(fontSize: 19)),
+            ),
           ),
-          if (active.renewsOn != null) ...[
-            const SizedBox(height: 6),
-            Text(AppLocalizations.of(context).renewsOn(Formatters.dateShort(active.renewsOn!, arabic: Localizations.localeOf(context).languageCode == 'ar')),
-                style: AppTypography.caption.copyWith(fontSize: 11.5)),
-          ],
         ],
+      ),
+    );
+  }
+
+  Widget _paymentRow(ActiveMembership active) {
+    final l = AppLocalizations.of(context);
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l.nextPaymentLabel,
+                  style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.textMuted)),
+              const SizedBox(height: 3),
+              Text(
+                  active.renewsOn == null
+                      ? '\u2014'
+                      : Formatters.dateShort(active.renewsOn!, arabic: arabic),
+                  style: AppTypography.label.copyWith(fontSize: 14)),
+            ],
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: const Color(0x2E37D67A),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(active.status.toUpperCase(),
+              style: AppTypography.label.copyWith(
+                  fontSize: 11, letterSpacing: 0.6, color: AppColors.greenBright)),
+        ),
+      ],
+    );
+  }
+
+  Widget _factTiles(ActiveMembership active) {
+    final l = AppLocalizations.of(context);
+    Widget tile(IconData icon, String title, String line) => Expanded(
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.hairline),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icon, size: 17, color: AppColors.textSecondary),
+                const SizedBox(height: 6),
+                ScriptText(title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.label.copyWith(fontSize: 12)),
+                const SizedBox(height: 2),
+                ScriptText(line,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.caption.copyWith(fontSize: 11)),
+              ],
+            ),
+          ),
+        );
+    return Row(
+      children: [
+        tile(Icons.event_repeat_rounded, l.plans,
+            active.intervalMonths == 1 ? l.perMonthLong : l.perMonths(active.intervalMonths)),
+        const SizedBox(width: 9),
+        tile(Icons.payments_outlined, l.statusLabel, Formatters.egp(active.priceMinor)),
+        const SizedBox(width: 9),
+        tile(Icons.verified_outlined, l.nextPaymentLabel, active.status),
+      ],
+    );
+  }
+
+  Widget _primaryAction() {
+    return PrimaryButton(
+      label: AppLocalizations.of(context).talkToCoach,
+      height: 46,
+      onPressed: widget.onMessageCoach,
+    );
+  }
+
+  Widget _manageRow() {
+    return GestureDetector(
+      onTap: widget.onManage,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.hairline),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.tune_rounded, size: 18, color: AppColors.textSecondary),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(AppLocalizations.of(context).manageMembership,
+                  style: AppTypography.label.copyWith(fontSize: 13)),
+            ),
+            const Icon(Icons.chevron_left_rounded, size: 18, color: AppColors.textMuted),
+          ],
+        ),
       ),
     );
   }

@@ -1392,6 +1392,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get plansFailed => 'تعذر تحميل الباقات. تحقق من الاتصال وحاول مرة أخرى.';
 
   @override
+  String get membershipsBannerTitle => 'عضويتك مع مدربك';
+
+  @override
+  String get membershipsBannerBody => 'المدرب هو من يحدد الباقات والأسعار، والإيصال يُراجع قبل التفعيل.';
+
+  @override
+  String get nextPaymentLabel => 'الدفعة القادمة';
+
+  @override
+  String get statusLabel => 'الحالة';
+
+  @override
+  String get manageMembership => 'إدارة العضوية';
+
+  @override
+  String get talkToCoach => 'كلّم مدربك';
+
+  @override
   String get statYearsCaption => 'سنوات';
 
   @override
