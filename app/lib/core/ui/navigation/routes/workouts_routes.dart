@@ -11,8 +11,10 @@ import '../../../../features/catalogue/domain/entities/catalogue_exercise.dart';
 Map<String, WidgetBuilder> get workoutsRoutes => {
   workoutDetail: (context) {
     // The argument is the assignment the client tapped, so the page shows
-    // that session's exercises rather than whichever one is newest.
-    final assignmentId = ModalRoute.of(context)?.settings.arguments as String?;
+    // that session's exercises rather than whichever one is newest. Home passes
+    // the id bare; the plan list passes it wrapped, and both have to open.
+    final arguments = ModalRoute.of(context)?.settings.arguments;
+    final assignmentId = arguments is WorkoutArgs ? arguments.assignmentId : arguments as String?;
     final source = ServiceLocator.workoutDetailSource;
     final detailController = assignmentId == null || source == null
         ? null
@@ -24,15 +26,26 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
       // The play button on a row opens that movement's own page with what the
       // coach prescribed, so the sets he ticks there are the same rows.
       onOpenExercise: (exercise) async {
+        final arabic = Localizations.localeOf(context).languageCode == 'ar';
         await Navigator.of(context).pushNamed(
           exerciseDetail,
           arguments: ExerciseArgs(
-            name: exercise.name,
+            // What he reads follows his language; the muscle map is fed the
+            // catalogue's own English muscle words, which is what it knows.
+            name: arabic && (exercise.nameAr?.trim().isNotEmpty ?? false)
+                ? exercise.nameAr!.trim()
+                : exercise.name,
             targetMuscle: exercise.targetMuscle,
             secondaryMuscles: exercise.secondaryMuscles,
-            bodyPart: exercise.bodyPart,
-            equipment: exercise.equipment,
-            instructions: exercise.instructions,
+            bodyPart: arabic && (exercise.bodyPartAr?.trim().isNotEmpty ?? false)
+                ? exercise.bodyPartAr!.trim()
+                : exercise.bodyPart,
+            equipment: arabic && (exercise.equipmentAr?.trim().isNotEmpty ?? false)
+                ? exercise.equipmentAr!.trim()
+                : exercise.equipment,
+            instructions: arabic && exercise.instructionsAr.isNotEmpty
+                ? exercise.instructionsAr
+                : exercise.instructions,
             mediaUrl: exercise.mediaUrl,
             mediaClipUrl: exercise.mediaClipUrl,
             assignmentId: assignmentId,
