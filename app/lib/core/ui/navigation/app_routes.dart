@@ -23,7 +23,6 @@ import '../../../features/home/presentation/home_controller.dart';
 import '../../../features/home/presentation/screens/home_screen.dart';
 import '../../../features/meals/domain/entities/meal_entry.dart';
 import '../../../features/meals/presentation/screens/meal_check_in_screen.dart';
-import '../../../features/meals/presentation/screens/meal_log_screen.dart';
 import '../../../features/memberships/domain/entities/membership_plan.dart';
 import '../../../features/memberships/presentation/memberships_controller.dart';
 import '../../../features/memberships/presentation/screens/membership_confirmation_screen.dart';
@@ -68,6 +67,7 @@ import '../../../features/workouts/presentation/screens/push_day_screen.dart';
 import '../../../features/workouts/presentation/screens/workout_plan_screen.dart';
 import 'args.dart';
 import 'hosts/entry_bar_host.dart';
+import 'hosts/meal_log_host.dart';
 import 'route_error_screen.dart';
 import 'screen_index_screen.dart';
 
@@ -535,8 +535,13 @@ abstract final class AppRoutes {
         sessionLog: (_) => const SessionLogScreen(),
         // With onAddEntry the log is live: the add button opens the check-in
         // for the slot it was tapped on.
-        mealLog: (context) => MealLogScreen(
+        mealLog: (context) => MealLogHost(
+              load: ServiceLocator.loadMealDay,
               onAddEntry: (slot) => Navigator.of(context).pushNamed(
+                mealCheckIn,
+                arguments: slot,
+              ),
+              onAddPhoto: (slot) => Navigator.of(context).pushNamed(
                 mealCheckIn,
                 arguments: slot,
               ),
