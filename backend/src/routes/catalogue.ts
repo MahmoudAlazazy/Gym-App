@@ -186,9 +186,18 @@ route({
     }
     const clause = where.length ? `where ${where.join(' and ')}` : '';
     const total = await one<{ count: string }>(`select count(*)::text as count from api.foods ${clause}`, params);
+    // A search shows the food that starts with what he typed first, then the
+    // shorter, plainer names: "chicken" should open on chicken, not on a
+    // restaurant platter that happens to sort first alphabetically.
+    let order = 'order by name';
+    if (query.q) {
+      params.push(`${query.q}%`);
+      const prefix = `$${params.length}`;
+      order = `order by (name ilike ${prefix} or name_ar ilike ${prefix}) desc, length(name), name`;
+    }
     const items = await q<any>(
       `select id, name, name_ar, barcode, kcal, protein_g, carbs_g, fat_g, fibre_g, sugar_g, source
-         from api.foods ${clause} order by name limit ${limit} offset ${offset}`,
+         from api.foods ${clause} ${order} limit ${limit} offset ${offset}`,
       params,
     );
     return list(items, Number(total?.count ?? 0), page, limit);

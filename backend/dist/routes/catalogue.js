@@ -182,7 +182,7 @@ const listQuery = zod_1.z.object({
         }
         const clause = where.length ? `where ${where.join(' and ')}` : '';
         const total = await (0, db_1.one)(`select count(*)::text as count from api.foods ${clause}`, params);
-        const items = await (0, db_1.q)(`select id, name, name_ar, barcode, kcal, protein_g, carbs_g, fat_g, source
+        const items = await (0, db_1.q)(`select id, name, name_ar, barcode, kcal, protein_g, carbs_g, fat_g, fibre_g, sugar_g, source
          from api.foods ${clause} order by name limit ${limit} offset ${offset}`, params);
         return (0, util_2.list)(items, Number(total?.count ?? 0), page, limit);
     },

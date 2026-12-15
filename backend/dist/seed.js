@@ -27,8 +27,9 @@ async function main() {
         await db_1.pool.query(`insert into api._seeds (name) values ($1)`, [file]);
         console.log(`[seed] ${file} done in ${Math.round((Date.now() - started) / 1000)}s`);
     }
-    const count = await db_1.pool.query(`select count(*)::int as n from api.exercise_catalogue`);
-    console.log(`[seed] exercise catalogue rows: ${count.rows[0].n}`);
+    const count = await db_1.pool.query(`select (select count(*)::int from api.exercise_catalogue) as exercises,
+            (select count(*)::int from api.foods) as foods`);
+    console.log(`[seed] exercise catalogue rows: ${count.rows[0].exercises}, food catalogue rows: ${count.rows[0].foods}`);
 }
 main()
     .then(() => process.exit(0))
