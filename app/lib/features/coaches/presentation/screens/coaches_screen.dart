@@ -353,17 +353,28 @@ class _CoachCard extends StatelessWidget {
 
   /// The coach's own photo from the directory when it has one, and the default
   /// coach artwork when it does not: a real coach never renders as an empty
-  /// rectangle. Only a default that fails to load leaves the plain frame.
+  /// rectangle.
+  ///
+  /// The network picture is painted as a background rather than laid out as an
+  /// image widget, so the card keeps the height its text needs instead of
+  /// growing to the photo's own proportions. A picture that fails to load leaves
+  /// the plain frame behind it, never initials.
   Widget _photo(CoachCardData coach) {
     if (coach.photoAsset.isNotEmpty) {
       return Image.asset(coach.photoAsset, fit: BoxFit.cover);
     }
-    return Image.network(
-      CoachDefaults.photoOrDefault(coach.photoUrl),
-      fit: BoxFit.cover,
-      // No letters where the photo goes: a frame whose artwork failed to load
-      // stays a frame, so the card never shows initials instead of a face.
-      errorBuilder: (_, __, ___) => const ColoredBox(color: AppColors.surfaceAlt),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surfaceAlt,
+        image: DecorationImage(
+          image: NetworkImage(CoachDefaults.photoOrDefault(coach.photoUrl)),
+          fit: BoxFit.cover,
+          // The artwork is a tall portrait; this keeps his face in the frame
+          // rather than the top of his head.
+          alignment: const Alignment(0, -0.35),
+          onError: (_, __) {},
+        ),
+      ),
     );
   }
 
