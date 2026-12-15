@@ -311,11 +311,11 @@ Map<String, Widget Function(BuildContext)> allScreens() => {
       'splash': (_) => const SplashScreen(),
       'onboarding': (c) => OnboardingScreen(onSkip: () => _open(c, 'skip')),
       'auth': (c) => AuthScreen(
-            onSignedUp: () => _open(c, 'signed-up'),
+            onSignedUp: (_, __, ___) => _open(c, 'signed-up'),
             onSignedIn: () => _open(c, 'signed-in'),
           ),
       'register': (c) => RegisterScreen(
-            onSignedUp: () => _open(c, 'signed-up'),
+            onContinue: (_, __, ___) => _open(c, 'signed-up'),
             onGoToSignIn: () => _open(c, 'sign-in'),
           ),
       'sign-in': (c) => SignInScreen(

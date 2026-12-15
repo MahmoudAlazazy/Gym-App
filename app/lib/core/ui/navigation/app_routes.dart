@@ -5,9 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../features/auth/presentation/auth_controller.dart';
+import '../../../features/auth/presentation/registration_controller.dart';
 import '../../../features/auth/presentation/screens/auth_screen.dart';
 import '../../../features/auth/presentation/screens/register_screen.dart';
 import '../../../features/auth/presentation/screens/sign_in_screen.dart';
+import '../../../features/auth/presentation/screens/verify_email_screen.dart';
+import '../../../features/auth/presentation/signup_reason.dart';
 import '../../../features/chat/presentation/chat_controller.dart';
 import '../../../features/chat/presentation/screens/chat_screen.dart';
 import '../../../features/coaches/domain/entities/coach.dart';
@@ -179,12 +182,17 @@ abstract final class AppRoutes {
         },
         // This app makes clients: a coach registers in the coach app, so there
         // is no fork to ask about and no coach destination to send him to.
-        auth: (context) => AuthScreen(
-              controller: _authController(),
-              onSignedUp: () => unawaited(
-                  Navigator.of(context).pushReplacementNamed(questionnaire)),
-              onSignedIn: () => unawaited(_afterSignIn(context)),
-            ),
+        auth: (context) {
+          final draft = ServiceLocator.registrationDraft;
+          return AuthScreen(
+            controller: _authController(),
+            onSignedUp: (fullName, email, password) {
+              draft.keep(fullName: fullName, email: email, password: password);
+              unawaited(Navigator.of(context).pushReplacementNamed(questionnaire));
+            },
+            onSignedIn: () => unawaited(_afterSignIn(context)),
+          );
+        },
         signIn: (context) => SignInScreen(
               controller: _authController(),
               onSignedIn: () => unawaited(Navigator.of(context).pushReplacementNamed(home)),
@@ -193,21 +201,67 @@ abstract final class AppRoutes {
               onRegister: () => unawaited(
                   Navigator.of(context).pushReplacementNamed(register)),
             ),
-        register: (context) => RegisterScreen(
-              controller: _authController(),
-              onSignedUp: () => unawaited(
-                  Navigator.of(context).pushReplacementNamed(questionnaire)),
-              onGoToSignIn: () => unawaited(
-                  Navigator.of(context).pushReplacementNamed(signIn)),
-            ),
-        questionnaire: (context) => QuestionnaireFlow(
-              controller: GoalProfileController(
-                load: ServiceLocator.loadGoalProfile,
-                save: ServiceLocator.saveGoalAnswers,
-              ),
-              onDone: () => unawaited(
-                  Navigator.of(context).pushReplacementNamed(home)),
-            ),
+        // The form creates nothing. What he typed waits in the draft while the
+        // questionnaire runs, and the account is made on the last step.
+        register: (context) {
+          final draft = ServiceLocator.registrationDraft;
+          return RegisterScreen(
+            controller: _authController(),
+            initialName: draft.fullName.isEmpty ? null : draft.fullName,
+            initialEmail: draft.email.isEmpty ? null : draft.email,
+            onContinue: (fullName, email, password) {
+              draft.keep(fullName: fullName, email: email, password: password);
+              unawaited(Navigator.of(context).pushReplacementNamed(questionnaire));
+            },
+            onGoToSignIn: () => unawaited(
+                Navigator.of(context).pushReplacementNamed(signIn)),
+          );
+        },
+        questionnaire: (context) {
+          final t = AppLocalizations.of(context);
+          final navigator = Navigator.of(context);
+          final draft = ServiceLocator.registrationDraft;
+          final goals = GoalProfileController(initial: draft.answers);
+          final auth = _authController();
+          final registration = RegistrationController(
+            auth: auth,
+            draft: draft,
+            saveAnswers: ServiceLocator.saveGoalAnswers,
+          );
+          return QuestionnaireFlow(
+            controller: goals,
+            onFinish: () async {
+              final result = await registration.submit(goals.answers);
+              switch (result) {
+                case RegistrationResult.created:
+                  return null;
+                case RegistrationResult.needsConfirmation:
+                  // The server wants the address confirmed: the account is not
+                  // usable until the code is in, so the answers wait in the
+                  // draft and go up right after verification.
+                  await navigator.push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => VerifyEmailScreen(
+                        controller: auth,
+                        onVerified: () => unawaited(() async {
+                          await registration.submit(goals.answers);
+                          unawaited(navigator.pushReplacementNamed(home));
+                        }()),
+                      ),
+                    ),
+                  );
+                  return t.confirmYourEmail;
+                case RegistrationResult.failed:
+                  // Once the account exists the only thing left is the answer
+                  // save, and pressing again retries just that.
+                  if (auth.user != null) return t.accountCreatedAnswersPending;
+                  return signUpReason(registration.failureReason, t);
+              }
+            },
+            onEditCredentials: () => unawaited(navigator.pushReplacementNamed(register)),
+            onDone: () => unawaited(navigator.pushReplacementNamed(home)),
+          );
+        },
         profile: _profileScreen,
         // The announcer wraps home so the live feed runs while he is anywhere
         // on the main screen: the badge moves and the phone gets a line, not

@@ -24,8 +24,9 @@ class AuthScreen extends StatefulWidget {
 
   final AuthController? controller;
 
-  /// Called after a successful sign-up. This app only makes clients.
-  final VoidCallback? onSignedUp;
+  /// Called with a valid registration form: the details are held by the caller
+  /// and the journey continues to the questionnaire. Nothing is created yet.
+  final void Function(String fullName, String email, String password)? onSignedUp;
 
   /// Called after a successful sign-in. The caller decides the destination from
   /// the session, not from the tap.
@@ -67,7 +68,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 )
               : RegisterScreen(
                   controller: widget.controller,
-                  onSignedUp: () => widget.onSignedUp?.call(),
+                  onContinue: widget.onSignedUp,
                   onGoToSignIn: () => setState(() => _signIn = true),
                 ),
         ),

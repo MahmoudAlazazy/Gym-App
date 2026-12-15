@@ -5,9 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_app/core/error/app_exception.dart';
 import 'package:gym_app/core/services/document_picker.dart';
 import 'package:gym_app/features/auth/domain/entities/app_user.dart';
+import 'package:gym_app/features/auth/domain/registration_draft.dart';
 import 'package:gym_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:gym_app/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:gym_app/features/auth/presentation/auth_controller.dart';
+import 'package:gym_app/features/auth/presentation/registration_controller.dart';
 import 'package:gym_app/features/auth/presentation/screens/register_screen.dart';
 import 'package:gym_app/features/memberships/domain/entities/membership_plan.dart';
 import 'package:gym_app/features/memberships/domain/repositories/membership_repository.dart';
@@ -195,26 +197,39 @@ void main() {
   testWidgets('sign up, answer four steps, send the receipt, then the coach sees him', (tester) async {
     final backend = _Backend();
 
-    // 1. Sign up.
-    var signedUp = false;
+    // 1. Fill the form. Nothing is created yet: the details are held.
+    final draft = RegistrationDraft();
     await tester.pumpWidget(_app(RegisterScreen(
       controller: AuthController(signUp: SignUp(_AuthAdapter(backend))),
-      onSignedUp: () => signedUp = true,
+      onContinue: (fullName, email, password) =>
+          draft.keep(fullName: fullName, email: email, password: password),
     )));
     await tester.enterText(find.byType(TextField).at(0), 'Mahmoud');
     await tester.enterText(find.byType(TextField).at(1), 'mahmoud@example.com');
     await tester.enterText(find.byType(TextField).at(2), 'secret123');
     await tester.enterText(find.byType(TextField).at(3), 'secret123');
     await _tap(tester, 'Next');
-    expect(signedUp, isTrue);
+    expect(draft.hasCredentials, isTrue);
+    expect(backend.calls.where((c) => c == 'signUp'), isEmpty,
+        reason: 'an unfinished registration creates nobody');
 
     // 2. Answer the questionnaire, all four steps.
     var finished = false;
-    final goals = GoalProfileController(
-      load: LoadGoalProfile(_GoalsAdapter(backend)),
-      save: SaveGoalAnswers(_GoalsAdapter(backend)),
+    final goals = GoalProfileController(initial: draft.answers);
+    final auth = AuthController(signUp: SignUp(_AuthAdapter(backend)));
+    final registration = RegistrationController(
+      auth: auth,
+      draft: draft,
+      saveAnswers: SaveGoalAnswers(_GoalsAdapter(backend)),
     );
-    await tester.pumpWidget(_app(QuestionnaireFlow(controller: goals, onDone: () => finished = true)));
+    await tester.pumpWidget(_app(QuestionnaireFlow(
+      controller: goals,
+      onFinish: () async {
+        final result = await registration.submit(goals.answers);
+        return result == RegistrationResult.created ? null : 'failed';
+      },
+      onDone: () => finished = true,
+    )));
 
     await tester.enterText(find.byType(TextField).at(0), '78.5');
     await tester.enterText(find.byType(TextField).at(1), '175');
@@ -231,6 +246,8 @@ void main() {
     await _tap(tester, 'Finish');
 
     expect(finished, isTrue);
+    expect(backend.calls.where((c) => c == 'signUp').length, 1,
+        reason: 'one finished registration, one account');
     expect(backend.answers?.weightKg, 78.5);
     expect(backend.answers?.daysPerWeek, 4);
     expect(backend.answers?.environment, TrainingEnvironment.gym);

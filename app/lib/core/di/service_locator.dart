@@ -6,6 +6,7 @@ import '../../core/network/secure_token_store.dart';
 import '../../features/auth/data/datasources/auth_api_data_source.dart';
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
+import '../../features/auth/domain/registration_draft.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/usecases/auth_usecases.dart';
 import '../../features/catalogue/data/datasources/api_catalogue_data_source.dart';
@@ -14,7 +15,6 @@ import '../../features/catalogue/data/repositories/catalogue_repository_impl.dar
 import '../../features/catalogue/domain/repositories/catalogue_repository.dart';
 import '../../features/catalogue/domain/usecases/browse_catalogue.dart';
 import '../../features/chat/data/datasources/api_chat_source.dart';
-import '../../features/onboarding/data/datasources/api_goal_profile_data_source.dart';
 import '../../features/chat/data/datasources/chat_remote_data_source.dart';
 import '../../features/chat/data/repositories/chat_repository_impl.dart';
 import '../../features/chat/domain/repositories/chat_repository.dart';
@@ -49,6 +49,7 @@ import '../../features/memberships/data/datasources/membership_remote_data_sourc
 import '../../features/memberships/data/repositories/membership_repository_impl.dart';
 import '../../features/memberships/domain/repositories/membership_repository.dart';
 import '../../features/memberships/domain/usecases/load_membership_offers.dart';
+import '../../features/onboarding/data/datasources/api_goal_profile_data_source.dart';
 import '../../features/notifications/data/datasources/api_notifications_gateway.dart';
 import '../../features/notifications/data/datasources/local_notification_gateway.dart';
 import '../../features/notifications/data/datasources/notifications_supabase_gateway.dart';
@@ -102,6 +103,10 @@ abstract final class ServiceLocator {
   static SessionRepository? _sessionRepository;
   static CoachDirectoryRepository? _coachDirectoryRepository;
   static AuthRepository? _authRepository;
+  /// Held for one registration journey: the details a person typed before the
+  /// questionnaire. Nothing here is on the server until the last step.
+  static final RegistrationDraft registrationDraft = RegistrationDraft();
+
   static GoalProfileRepository? _goalProfileRepository;
   static HomeRepository? _homeRepository;
   static WeekPlanRepository? _weekPlanRepository;
