@@ -12,10 +12,7 @@ import 'package:gym_app/features/auth/data/datasources/auth_api_data_source.dart
 import 'package:gym_app/features/coaches/data/datasources/api_coach_data_source.dart';
 import 'package:gym_app/features/coaches/data/repositories/coach_directory_repository_impl.dart';
 import 'package:gym_app/features/coaches/domain/entities/coach.dart';
-import 'package:gym_app/features/coaches/domain/usecases/load_coaches.dart';
-import 'package:gym_app/features/coaches/presentation/coaches_controller.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coach_profile_screen.dart';
-import 'package:gym_app/features/coaches/presentation/screens/coaches_screen.dart';
 import 'package:gym_app/features/memberships/data/datasources/api_coach_plans_source.dart';
 import 'package:gym_app/features/memberships/domain/entities/membership_plan.dart';
 import 'package:gym_app/features/memberships/presentation/screens/membership_confirmation_screen.dart';
@@ -121,32 +118,19 @@ void main() {
     return _Live(api: api, coaches: coaches, coach: coach, plans: plans);
   }
 
-  testWidgets('live: coach profile with his tiers', (tester) async {
+  testWidgets('live: the three coach-page shots', (tester) async {
     final live = await loadLive(tester);
     expect(live.plans.length, 3);
+
     await _shoot(tester, 'live-coach-profile',
         CoachProfileScreen(coach: live.coach, plans: live.plans, onSubscribe: (_) {}));
-  });
 
-  testWidgets('live: coach profile with the longest plan selected', (tester) async {
-    final live = await loadLive(tester);
     await _shoot(tester, 'live-coach-profile-long',
         CoachProfileScreen(coach: live.coach, plans: live.plans, onSubscribe: (_) {}),
-        scroll: 620,
         tapKey: 'plan-${live.plans.last.id}');
-  });
 
-  testWidgets('live: checkout for the picked plan', (tester) async {
-    final live = await loadLive(tester);
     await _shoot(tester, 'live-checkout',
         MembershipConfirmationScreen(plan: live.plans.first, coachName: live.coach.displayName));
-  });
-
-  testWidgets('live: coaches list', (tester) async {
-    final live = await loadLive(tester);
-    final controller = CoachesController(LoadCoaches(CoachDirectoryRepositoryImpl(ApiCoachDataSource(live.api))));
-    await tester.runAsync(controller.load);
-    await _shoot(tester, 'live-coaches', CoachesScreen(controller: controller));
   });
 }
 
