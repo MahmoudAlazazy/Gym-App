@@ -512,31 +512,16 @@ class _Receipt extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                 ],
-                // What he chose, so the receipt step says what it is paying for.
-                Container(
-                  padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.hairline),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.calendar_month_rounded,
-                          size: 18, color: AppColors.red),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(tier.$1,
-                            style: AppTypography.title.copyWith(fontSize: 14.5)),
-                      ),
-                      Text(_price(tier.$2),
-                          style: AppTypography.title
-                              .copyWith(fontSize: 15.5, color: AppColors.red)),
-                      const SizedBox(width: 4),
-                      Text(_suffix(tier.$3),
-                          style: AppTypography.subtitle
-                              .copyWith(fontSize: 10.5, color: AppColors.textDim)),
-                    ],
+                // What he chose, as the same card the coach profile shows: the
+                // step he is on is the tier he picked, not a summary of it.
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: _MembershipCard(
+                    name: tier.$1,
+                    price: _price(tier.$2),
+                    suffix: _suffix(tier.$3),
+                    features: tier.$4,
+                    selected: true,
                   ),
                 ),
                 const SizedBox(height: 18),
