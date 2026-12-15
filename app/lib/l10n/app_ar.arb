@@ -105,7 +105,7 @@
   "underReview": "طلبك تحت المراجعة. تقدر تستخدم التطبيق دلوقتي، لكن مش هتقدر تستقبل عملاء غير بعد الموافقة.",
   "goToDashboard": "روح للوحة التحكم",
   "pendingBadge": "الطلب تحت المراجعة",
-  "skip": "تخطي",
+  "skip": "تجاهل",
   "alreadyHaveAccount": "عندك حساب بالفعل؟",
   "login": "تسجيل الدخول",
   "coachHeroLine1": "ابقى",
@@ -318,7 +318,7 @@
       }
     }
   },
-  "setsCount": "{done}/{total} سيت",
+  "setsCount": "{done}/{total} مجموعة",
   "@setsCount": {
     "placeholders": {
       "done": {
@@ -329,9 +329,9 @@
       }
     }
   },
-  "setSaveFailed": "مقدرناش نحفظ السيت",
+  "setSaveFailed": "مقدرناش نحفظ المجموعة",
   "saveThatFailed": "مقدرناش نحفظ ده:",
-  "setNumber": "سيت {number}",
+  "setNumber": "مجموعة {number}",
   "@setNumber": {
     "placeholders": {
       "number": {
@@ -486,7 +486,7 @@
   "progressTitle": "التقدّم",
   "progressFailed": "مقدرناش نقرا سجلك.",
   "progressSessions": "تمرينات",
-  "progressSets": "سيتات",
+  "progressSets": "مجموعات",
   "exercisesCountLabel": "{n, plural, one{تمرين} two{تمرينين} few{تمارين} many{تمرين} other{تمرين}}",
   "@exercisesCountLabel": {
     "placeholders": {
@@ -495,7 +495,7 @@
       }
     }
   },
-  "setsCountLabel": "{n, plural, one{سيت} two{سيتين} few{سيتات} many{سيت} other{سيت}}",
+  "setsCountLabel": "{n, plural, one{مجموعة} two{مجموعتين} few{مجموعات} many{مجموعة} other{مجموعة}}",
   "@setsCountLabel": {
     "placeholders": {
       "n": {
@@ -506,7 +506,7 @@
   "progressVolume": "الحجم",
   "progressThisWeek": "الأسبوع ده",
   "progressRecent": "آخر التمرينات",
-  "progressEmpty": "مفيش حاجة متسجلة لسه. السيتات هتظهر هنا أول ما تخلّص واحد.",
+  "progressEmpty": "مفيش حاجة متسجلة لسه. المجموعات هتظهر هنا أول ما تخلّص واحدة.",
   "weekdaySun": "حد",
   "weekdayMon": "اتنين",
   "weekdayTue": "تلات",
@@ -520,7 +520,7 @@
   "chatSend": "ابعت",
   "chatFailed": "مقدرناش نبعت.",
   "chatLoadFailed": "مقدرناش نقرا المحادثة.",
-  "setsOnly": "{count, plural, one{سيت} two{سيتين} few{{count} سيتات} many{{count} سيت} other{{count} سيت}}",
+  "setsOnly": "{count, plural, one{مجموعة} two{مجموعتين} few{{count} مجموعات} many{{count} مجموعة} other{{count} مجموعة}}",
   "@setsOnly": {
     "placeholders": {
       "count": {
@@ -916,7 +916,7 @@
   "coachesEmpty": "لا يوجد مدرب يطابق ذلك.",
   "startSession": "ابدأ التمرين",
   "restLabel": "راحة",
-  "skipRest": "تخطي الراحة",
+  "skipRest": "تجاهل الراحة",
   "sessionSavedTitle": "تم حفظ التمرين",
   "sessionSavedBody": "كل مجموعة سجلتها أصبحت في تقدمك.",
   "sessionStartFailed": "تعذر بدء هذه الحصة الآن.",
