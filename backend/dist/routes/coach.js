@@ -394,6 +394,15 @@ const uuid = zod_1.z.string().uuid();
         name: zod_1.z.string().trim().min(2).max(120).optional(),
         description: zod_1.z.string().trim().max(1000).optional(),
         price_cents: zod_1.z.coerce.number().int().min(0).max(100_000_000).optional(),
+        // A tier's length and its session count were set once at creation and could
+        // never be corrected, which left a coach with a wrong "3 months" on his own
+        // price list and no way to fix it.
+        interval_months: zod_1.z.coerce
+            .number()
+            .int()
+            .refine((v) => [1, 3, 6, 12].includes(v), 'Use 1, 3, 6 or 12')
+            .optional(),
+        sessions_per_month: zod_1.z.coerce.number().int().min(0).max(60).nullable().optional(),
         is_active: zod_1.z.boolean().optional(),
         features: zod_1.z.array(zod_1.z.string().trim().max(120)).max(12).optional(),
     }),
@@ -402,8 +411,21 @@ const uuid = zod_1.z.string().uuid();
         const row = await (0, db_1.one)(`update api.plans set
          name = coalesce($3, name), description = coalesce($4, description),
          price_cents = coalesce($5, price_cents), is_active = coalesce($6, is_active),
-         features = coalesce($7, features), updated_at = now()
-       where id = $1 and coach_id = $2 returning *`, [params.id, user.id, body.name ?? null, body.description ?? null, body.price_cents ?? null, body.is_active ?? null, body.features ?? null]);
+         features = coalesce($7, features), updated_at = now(),
+         interval_months = coalesce($8, interval_months),
+         sessions_per_month = case when $9::boolean then $10::int else sessions_per_month end
+       where id = $1 and coach_id = $2 returning *`, [
+            params.id,
+            user.id,
+            body.name ?? null,
+            body.description ?? null,
+            body.price_cents ?? null,
+            body.is_active ?? null,
+            body.features ?? null,
+            body.interval_months ?? null,
+            body.sessions_per_month !== undefined,
+            body.sessions_per_month ?? null,
+        ]);
         return { plan: row };
     },
 });
