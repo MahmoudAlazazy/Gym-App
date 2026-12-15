@@ -536,10 +536,14 @@ route({
   auth: 'coach-approved',
   body: z.object({
     title: z.string().trim().min(2).max(120),
-    description: z.string().trim().max(1000).optional(),
+    // Nullable as well as optional: a client that sends the field with nothing
+    // in it means the same thing as one that leaves it out. PATCH already read
+    // it that way, and this is what made a session without a description
+    // impossible to create.
+    description: z.string().trim().max(1000).nullable().optional(),
     level: z.enum(['beginner', 'intermediate', 'advanced']).default('intermediate'),
-    duration_minutes: z.coerce.number().int().min(5).max(300).optional(),
-    cover_url: z.string().trim().max(500).optional(),
+    duration_minutes: z.coerce.number().int().min(5).max(300).nullable().optional(),
+    cover_url: z.string().trim().max(500).nullable().optional(),
     exercises: z
       .array(
         z.object({
