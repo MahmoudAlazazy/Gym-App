@@ -290,7 +290,6 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
   }
 
   Widget _tierCard(MembershipPlan plan, {required bool current}) {
-    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
       decoration: BoxDecoration(
@@ -322,13 +321,11 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
           // the monthly tier, "/3 months" for the quarterly one, and never a
           // monthly figure invented for a plan that is not monthly.
           Text(
-            // The plan's own period in words under its price. The reference's
-            // "/MONTH" is an English convention; in Arabic the period word is
-            // what reads, and a slash before an Arabic word only fights the
-            // line's direction. Isolated so "3 شهور" keeps its order.
-            ScriptText.isolateRuns(plan.isMonthly
-                ? l.perMonthShort
-                : l.perMonthsShort(plan.intervalMonths)),
+            // The plan's own period under its price: the reference's "/MONTH"
+            // shape in English, and in Arabic the period word, because a slash
+            // before an Arabic word fights the line's direction. Isolated so
+            // "3 شهور" keeps its order.
+            _periodCaption(plan),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppTypography.caption.copyWith(fontSize: 10.5, color: AppColors.textMuted),
@@ -336,6 +333,20 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
         ],
       ),
     );
+  }
+
+  String _periodCaption(MembershipPlan plan) {
+    final l = AppLocalizations.of(context);
+    final period =
+        plan.isMonthly ? l.perMonthShort : l.perMonthsShort(plan.intervalMonths);
+    if (Localizations.localeOf(context).languageCode == 'ar') {
+      return ScriptText.isolateRuns(period);
+    }
+    // Some period labels already carry their own slash ("/mo"); prefixing
+    // another would print "/ / MO".
+    final word = period.trim();
+    final clean = word.startsWith('/') ? word.substring(1).trim() : word;
+    return '/${clean.toUpperCase()}';
   }
 
   Widget _paymentRow(ActiveMembership active) {

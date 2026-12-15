@@ -67,14 +67,14 @@ Future<void> _loadFonts() async {
 }
 
 Future<void> _shoot(WidgetTester tester, String name, Widget screen,
-    {String? tap, String? tapKey, double scroll = 0}) async {
+    {String? tap, String? tapKey, double scroll = 0, String locale = 'en'}) async {
   tester.view.physicalSize = const Size(672, 1456);
   tester.view.devicePixelRatio = 2.0;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: AppTheme.dark,
-    locale: const Locale('ar'),
+    locale: Locale(locale),
     supportedLocales: const [Locale('en'), Locale('ar')],
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     home: screen,
@@ -166,6 +166,20 @@ void main() {
     await tester.runAsync(home.load);
     await _shoot(tester, 'live-workout-home',
         WorkoutHomeScreen(controller: home, onViewPlan: () {}, onOpenWorkout: () {}, onMenu: () {}));
+
+    // The same two screens in Arabic: the switch has to still mirror them.
+    await _shoot(
+        tester,
+        'live-memberships-ar',
+        MembershipsScreen(
+            controller: controller,
+            onMessageCoach: () {},
+            photoAsset: 'assets/images/coach1.jpg',
+            onMenu: () {}),
+        locale: 'ar');
+    await _shoot(tester, 'live-workout-home-ar',
+        WorkoutHomeScreen(controller: home, onViewPlan: () {}, onOpenWorkout: () {}, onMenu: () {}),
+        locale: 'ar');
 
     await _shoot(tester, 'live-checkout',
         MembershipConfirmationScreen(plan: live.plans.first, coachName: live.coach.displayName));
