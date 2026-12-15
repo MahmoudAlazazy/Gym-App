@@ -1,3 +1,12 @@
+
+
+// The meals screen with the day it is showing loaded from the API.
+//
+// The screen itself takes the day, its entries and the target as arguments and
+// knows nothing about where they come from, which is what lets this host feed
+// it without the screen file changing. No loader means demo mode: the screen
+// shows its own empty day, exactly as before.
+
 import 'package:flutter/material.dart';
 
 import '../../../../features/meals/domain/entities/meal_entry.dart';
@@ -5,12 +14,6 @@ import '../../../../features/meals/domain/entities/nutrition_target.dart';
 import '../../../../features/meals/domain/usecases/meal_usecases.dart';
 import '../../../../features/meals/presentation/screens/meal_log_screen.dart';
 
-/// The meals screen with the day it is showing loaded from the API.
-///
-/// The screen itself takes the day, its entries and the target as arguments and
-/// knows nothing about where they come from, which is what lets this host feed
-/// it without the screen file changing. No loader means demo mode: the screen
-/// shows its own empty day, exactly as before.
 class MealLogHost extends StatefulWidget {
   const MealLogHost({
     super.key,

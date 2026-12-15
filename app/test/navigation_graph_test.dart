@@ -9,10 +9,16 @@ import 'package:gym_app/core/ui/navigation/route_error_screen.dart';
 /// resolves, and a route opened without its data says so instead of crashing.
 /// These tests hold that promise.
 void main() {
-  final routeFile = File('lib/core/ui/navigation/app_routes.dart').readAsStringSync();
+  final routeFile = [
+    File('lib/core/ui/navigation/app_routes.dart').readAsStringSync(),
+    File('lib/core/ui/navigation/route_paths.dart').readAsStringSync(),
+    for (final f
+        in Directory('lib/core/ui/navigation/routes').listSync().whereType<File>())
+      f.readAsStringSync(),
+  ].join('\n');
 
   test('every route constant has a builder in the table', () {
-    final constants = RegExp(r"static const String (\w+) = '([^']+)'")
+    final constants = RegExp(r"const String (\w+) = '([^']+)'")
         .allMatches(routeFile)
         .map((m) => m.group(1)!)
         .where((name) => name != '_start')

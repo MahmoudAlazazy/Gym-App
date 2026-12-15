@@ -1,14 +1,17 @@
+
+
+// Shown when a route is opened without the argument it needs, or with one of
+// the wrong type.
+//
+// It exists so a bad deep link or a stale bookmark lands on a screen that says
+// what happened and offers a way back, instead of throwing inside a widget's
+// build and taking the whole app down.
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 
-/// Shown when a route is opened without the argument it needs, or with one of
-/// the wrong type.
-///
-/// It exists so a bad deep link or a stale bookmark lands on a screen that says
-/// what happened and offers a way back, instead of throwing inside a widget's
-/// build and taking the whole app down.
 class RouteErrorScreen extends StatelessWidget {
   const RouteErrorScreen({super.key, required this.route, this.detail});
 

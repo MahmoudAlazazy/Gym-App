@@ -1,9 +1,12 @@
+
+
+// One entry the host adds around a screen it may not edit.
+
 import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
 import '../../theme/app_typography.dart';
 
-/// One entry the host adds around a screen it may not edit.
 class NavEntry {
   const NavEntry(this.label, this.onTap, {this.icon});
 

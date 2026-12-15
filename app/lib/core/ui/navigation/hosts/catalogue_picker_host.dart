@@ -1,16 +1,19 @@
+
+
+// The exercise picker with the catalogue behind it.
+//
+// The picker takes a list of exercises and an optional live search. The
+// catalogue's search use case is a different type, so this host asks the
+// catalogue for the first page and hands the picker the rows: the picker then
+// filters them itself, which is the mode it already supports. No browse source
+// means the empty demo list, exactly as before.
+
 import 'package:flutter/material.dart';
 
 import '../../../../features/catalogue/domain/entities/catalogue_exercise.dart';
 import '../../../../features/catalogue/domain/usecases/browse_catalogue.dart';
 import '../../../../features/workouts/presentation/screens/exercise_picker_screen.dart';
 
-/// The exercise picker with the catalogue behind it.
-///
-/// The picker takes a list of exercises and an optional live search. The
-/// catalogue's search use case is a different type, so this host asks the
-/// catalogue for the first page and hands the picker the rows: the picker then
-/// filters them itself, which is the mode it already supports. No browse source
-/// means the empty demo list, exactly as before.
 class CataloguePickerHost extends StatefulWidget {
   const CataloguePickerHost({super.key, required this.browse, this.onDone});
 

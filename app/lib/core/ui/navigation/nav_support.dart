@@ -1,0 +1,215 @@
+
+
+
+// The builders the route table shares: the shell, the controllers, the gate
+// decisions, and a re-export of every screen a route module needs.
+//
+// A route module imports this one file and gets the screens, the entities and
+// the helpers together, so a module carries no import list of its own.
+
+
+
+
+// The route each session decision opens on. One place, so the gate and the
+// table cannot drift apart.
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:gym_app/l10n/generated/app_localizations.dart';
+
+import '../../../features/auth/presentation/auth_controller.dart';
+import '../../../features/chat/presentation/chat_controller.dart';
+import '../../../features/chat/presentation/screens/chat_screen.dart';
+import '../../../features/notifications/presentation/notifications_controller.dart';
+import '../../../features/notifications/presentation/widgets/notification_announcer.dart';
+import '../../../features/plan/presentation/screens/your_plan_screen.dart';
+import '../../../features/plan/presentation/week_plan_controller.dart';
+import '../../../features/profile/presentation/profile_controller.dart';
+import '../../../features/profile/presentation/screens/profile_screen.dart';
+import '../../../features/progress/presentation/progress_controller.dart';
+import '../../../features/progress/presentation/screens/progress_screen.dart';
+import '../../di/service_locator.dart';
+import '../../session/session_gate.dart';
+import 'args.dart';
+import 'hosts/entry_bar_host.dart';
+import 'root_shell.dart';
+import 'route_paths.dart';
+
+export 'dart:async';
+
+export 'package:flutter/foundation.dart';
+export 'package:flutter/material.dart';
+export 'package:gym_app/l10n/generated/app_localizations.dart';
+
+export '../../../features/auth/presentation/auth_controller.dart';
+export '../../../features/auth/presentation/registration_controller.dart';
+export '../../../features/auth/presentation/screens/auth_screen.dart';
+export '../../../features/auth/presentation/screens/register_screen.dart';
+export '../../../features/auth/presentation/screens/reset_password_screen.dart';
+export '../../../features/auth/presentation/screens/sign_in_screen.dart';
+export '../../../features/auth/presentation/screens/verify_email_screen.dart';
+export '../../../features/auth/presentation/signup_reason.dart';
+export '../../../features/catalogue/presentation/screens/exercise_browse_screen.dart';
+export '../../../features/chat/presentation/chat_controller.dart';
+export '../../../features/chat/presentation/screens/chat_screen.dart';
+export '../../../features/checkout/presentation/screens/checkout_screen.dart';
+export '../../../features/coaches/domain/entities/coach.dart';
+export '../../../features/coaches/presentation/coaches_controller.dart';
+export '../../../features/coaches/presentation/screens/coach_profile_screen.dart';
+export '../../../features/coaches/presentation/screens/coaches_screen.dart';
+export '../../../features/credits/presentation/screens/credits_screen.dart';
+export '../../../features/form_check/presentation/form_check_send_controller.dart';
+export '../../../features/form_check/presentation/screens/form_check_screen.dart';
+export '../../../features/home/presentation/home_controller.dart';
+export '../../../features/home/presentation/screens/home_screen.dart';
+export '../../../features/home/presentation/screens/workout_home_screen.dart';
+export '../../../features/meals/domain/entities/meal_entry.dart';
+export '../../../features/meals/presentation/screens/meal_check_in_screen.dart';
+export '../../../features/memberships/domain/entities/membership_plan.dart';
+export '../../../features/memberships/presentation/memberships_controller.dart';
+export '../../../features/memberships/presentation/screens/membership_confirmation_screen.dart';
+export '../../../features/memberships/presentation/screens/memberships_screen.dart';
+export '../../../features/notifications/presentation/notifications_controller.dart';
+export '../../../features/notifications/presentation/screens/notifications_screen.dart';
+export '../../../features/notifications/presentation/widgets/notification_announcer.dart';
+export '../../../features/onboarding/domain/entities/goal_profile.dart';
+export '../../../features/onboarding/presentation/goal_profile_controller.dart';
+export '../../../features/onboarding/presentation/questionnaire_flow.dart';
+export '../../../features/onboarding/presentation/screens/journey_screens.dart';
+export '../../../features/onboarding/presentation/screens/onboarding_screen.dart';
+export '../../../features/onboarding/presentation/screens/splash_screen.dart';
+export '../../../features/plan/presentation/screens/client_plan_screen.dart';
+export '../../../features/plan/presentation/screens/programme_screen.dart';
+export '../../../features/plan/presentation/screens/your_plan_screen.dart';
+export '../../../features/plan/presentation/week_plan_controller.dart';
+export '../../../features/profile/presentation/profile_controller.dart';
+export '../../../features/profile/presentation/screens/profile_screen.dart';
+export '../../../features/progress/presentation/progress_controller.dart';
+export '../../../features/progress/presentation/screens/progress_screen.dart';
+export '../../../features/targets/domain/target_calculator.dart';
+export '../../../features/targets/presentation/screens/targets_screen.dart';
+export '../../../features/workouts/presentation/screens/active_session_screen.dart';
+export '../../../features/workouts/presentation/screens/exercise_detail_screen.dart';
+export '../../../features/workouts/presentation/screens/muscle_map_screen.dart';
+export '../../../features/workouts/presentation/screens/program_week_screen.dart';
+export '../../../features/workouts/presentation/screens/push_day_screen.dart';
+export '../../../features/workouts/presentation/screens/session_log_screen.dart';
+export '../../../features/workouts/presentation/screens/workout_builder_screen.dart';
+export '../../../features/workouts/presentation/screens/workout_detail_screen.dart';
+export '../../../features/workouts/presentation/screens/workout_plan_screen.dart';
+export '../../di/service_locator.dart';
+export '../../session/session_gate.dart';
+export '../navigation/session_screens.dart';
+export 'args.dart';
+export 'hosts/catalogue_picker_host.dart';
+export 'hosts/entry_bar_host.dart';
+export 'hosts/meal_log_host.dart';
+export 'root_shell.dart';
+export 'route_error_screen.dart';
+export 'screen_index_screen.dart';
+
+String routeForDecision(SessionDecision decision) => switch (decision.destination) {
+      SessionDestination.onboarding => onboarding,
+      SessionDestination.clientQuestionnaire => questionnaire,
+      SessionDestination.clientStart => coaches,
+      SessionDestination.missingSchema => missingSchema,
+    };
+
+Future<void> afterSignIn(BuildContext context) async {
+    final decision = await ServiceLocator.sessionGate.decide();
+    if (!context.mounted) return;
+    // Nothing signed-out stays in the stack: back from the coach list closes the
+    // app, it does not return to the sign-in form.
+    await Navigator.of(context)
+        .pushNamedAndRemoveUntil(routeForDecision(decision), (_) => false, arguments: decision);
+  }
+
+  /// The bell and the list share one controller per screen, built from the
+  /// locator, so the badge and the rows cannot disagree.
+Widget profileScreen(BuildContext context) => ProfileScreen(
+        controller: ProfileController(
+          loadCurrentUser: ServiceLocator.loadCurrentUser,
+          loadOffers: ServiceLocator.loadMembershipOffers,
+          avatarRepository: ServiceLocator.avatarRepository,
+        ),
+        onOpenMemberships: () => Navigator.of(context).pushNamed(memberships),
+        onOpenFormCheck: () => Navigator.of(context).pushNamed(formCheck),
+        onSignOut: () async {
+          await AuthController(signOut: ServiceLocator.signOut).signOut();
+          if (context.mounted) {
+            unawaited(Navigator.of(context)
+                .pushNamedAndRemoveUntil(onboarding, (_) => false));
+          }
+        },
+      );
+
+  /// The client's five-tab shell. The first tab is passed in because it is the
+  /// coaches list before he has a coach and Home after, and both of them are a
+  /// tab inside the bar, never a page on top of it.
+Widget clientShell(
+    BuildContext context, {
+    required Widget first,
+    required String firstLabel,
+    required IconData firstIcon,
+    required NotificationsController bell,
+    VoidCallback? firstOnTap,
+  }) {
+    final l = AppLocalizations.of(context);
+    return RootShell(
+      tabs: clientTabs(
+        l: l,
+        firstTabLabel: firstLabel,
+        firstTabIcon: firstIcon,
+        firstTabOnTap: firstOnTap,
+        home: NotificationAnnouncer(
+          controller: bell,
+          presenter: ServiceLocator.notificationPresenter,
+          child: first,
+        ),
+        plan: EntryBarHost(
+          entries: [
+            NavEntry(
+                AppLocalizations.of(context).navClientPlan,
+                () => Navigator.of(context).pushNamed(clientPlan,
+                    arguments: const ClientPlanArgs(sessions: []))),
+          ],
+          child: YourPlanScreen(controller: WeekPlanController(ServiceLocator.loadWeekPlan)),
+        ),
+        progress: ProgressScreen(controller: ProgressController(ServiceLocator.loadProgress)),
+        chat: ChatScreen(
+          controller: ChatController(
+            load: ServiceLocator.loadConversation,
+            send: ServiceLocator.sendChatMessage,
+            watch: ServiceLocator.watchConversation,
+            sendAttachment: ServiceLocator.sendChatAttachment,
+            watchTyping: ServiceLocator.watchPeerTyping,
+            setTyping: ServiceLocator.setChatTyping,
+          ),
+          onCheckInMeal: () => Navigator.of(context).pushNamed(mealCheckIn),
+        ),
+        profile: EntryBarHost(
+          entries: [
+            NavEntry(AppLocalizations.of(context).navCredits, () => Navigator.of(context).pushNamed(credits)),
+            NavEntry(AppLocalizations.of(context).navAllScreens, () => Navigator.of(context).pushNamed(screenIndex)),
+          ],
+          child: profileScreen(context),
+        ),
+      ),
+    );
+  }
+
+NotificationsController notificationsController() =>
+      NotificationsController(repository: ServiceLocator.notificationsRepository);
+
+  /// One controller for the auth routes, built from the locator.
+AuthController authController() => AuthController(
+        loadCurrentUser: ServiceLocator.loadCurrentUser,
+        signIn: ServiceLocator.signIn,
+        signUp: ServiceLocator.signUp,
+        signOut: ServiceLocator.signOut,
+        verifyEmail: ServiceLocator.verifyEmail,
+        resendVerification: ServiceLocator.resendVerification,
+        forgotPassword: ServiceLocator.forgotPassword,
+        resetPassword: ServiceLocator.resetPassword,
+      );
