@@ -27,8 +27,7 @@ import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
 import 'package:gym_app/features/memberships/domain/entities/membership_plan.dart';
 import 'package:gym_app/features/memberships/domain/repositories/membership_repository.dart';
 import 'package:gym_app/features/memberships/domain/usecases/load_membership_offers.dart';
-import 'package:gym_app/features/memberships/presentation/memberships_controller.dart';
-import 'package:gym_app/features/memberships/presentation/screens/memberships_screen.dart';
+import 'package:gym_app/features/memberships/presentation/screens/membership_detail_screen.dart';
 import 'package:gym_app/features/notifications/data/datasources/notifications_gateway.dart';
 import 'package:gym_app/features/notifications/data/repositories/notifications_repository_impl.dart';
 import 'package:gym_app/features/notifications/presentation/notifications_controller.dart';
@@ -295,9 +294,14 @@ void main() {
     await _shoot(tester, 'client-profile', ProfileScreen(controller: controller));
   });
   testWidgets('memberships', (tester) async {
-    final controller = MembershipsController(LoadMembershipOffers(_Memberships()));
-    await controller.load();
-    await _shoot(tester, 'client-memberships', MembershipsScreen(controller: controller));
+    final offers = await _Memberships().load();
+    await _shoot(
+        tester,
+        'client-memberships',
+        MembershipDetailScreen(
+          coachName: offers.coachName,
+          plans: offers.plans,
+        ));
   });
   testWidgets('form check', (t) => _shoot(t, 'client-form-check', const FormCheckScreen()));
   testWidgets('notifications', (tester) async {

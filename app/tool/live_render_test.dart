@@ -8,6 +8,7 @@ import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_app/core/network/api_cache.dart';
+import 'package:gym_app/core/services/document_picker.dart';
 import 'package:gym_app/core/network/api_client.dart';
 import 'package:gym_app/core/network/token_store.dart';
 import 'package:gym_app/core/ui/navigation/root_shell.dart';
@@ -22,11 +23,10 @@ import 'package:gym_app/features/coaches/presentation/screens/coaches_screen.dar
 import 'package:gym_app/features/coaches/presentation/screens/coach_profile_screen.dart';
 import 'package:gym_app/features/memberships/data/datasources/api_coach_plans_source.dart';
 import 'package:gym_app/features/memberships/domain/entities/membership_plan.dart';
-import 'package:gym_app/features/memberships/data/datasources/api_membership_data_source.dart';
-import 'package:gym_app/features/memberships/data/repositories/membership_repository_impl.dart';
-import 'package:gym_app/features/memberships/domain/usecases/load_membership_offers.dart';
-import 'package:gym_app/features/memberships/presentation/memberships_controller.dart';
-import 'package:gym_app/features/memberships/presentation/screens/membership_confirmation_screen.dart';
+import 'package:gym_app/features/memberships/domain/repositories/coach_plans_source.dart';
+import 'package:gym_app/features/memberships/domain/usecases/load_coach_plans.dart';
+import 'package:gym_app/features/memberships/presentation/screens/membership_detail_screen.dart';
+import 'package:gym_app/features/checkout/presentation/screens/checkout_screen.dart';
 import 'package:gym_app/features/home/data/datasources/api_home_data_source.dart';
 import 'package:gym_app/features/home/data/repositories/home_repository_impl.dart';
 import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
@@ -41,7 +41,6 @@ import 'package:gym_app/features/workouts/domain/repositories/session_repository
 import 'package:gym_app/features/workouts/data/datasources/api_session_source.dart';
 import 'package:gym_app/features/plan/data/datasources/api_programme_source.dart';
 import 'package:gym_app/features/plan/presentation/screens/programme_screen.dart';
-import 'package:gym_app/features/memberships/presentation/screens/memberships_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 const _base = 'https://fitclub-api-9nnt.onrender.com';
@@ -178,56 +177,53 @@ void main() {
     await _shoot(tester, 'live-coaches-search', _CoachesInShell(coachesController),
         tapKey: 'coaches-search-toggle', settle: false);
 
+    // The coach page: his real tiers, by name only, each one a row that opens
+    // the membership detail.
     await _shoot(
         tester,
         'live-coach-profile',
         CoachProfileScreen(
             coach: live.coach,
-            plans: live.plans,
-            onSubscribe: (_) {},
+            loadPlans: LoadCoachPlans(_Plans(live.plans)),
+            onOpenMemberships: (_, __) {},
             // The capture tool cannot reach the photo host over TLS; the same
             // photo the list draws stands in, so the hero is not an empty frame.
             photoAsset: 'assets/images/coach1.jpg'));
 
-    await _shoot(tester, 'live-coach-profile-long',
-        CoachProfileScreen(coach: live.coach, plans: live.plans, onSubscribe: (_) {}),
-        tapKey: 'plan-${live.plans.last.id}');
+    // The membership detail, on the tier the client tapped. The receipt comes
+    // from the bundled photo: the picker needs a platform channel the harness
+    // does not have.
+    MembershipDetailScreen detail() =>
+        MembershipDetailScreen(
+          coachId: live.coach.id,
+          coachName: live.coach.displayName,
+          loadPlans: LoadCoachPlans(_Plans(live.plans)),
+          initialPlanId: live.plans.length > 1 ? live.plans[1].id : live.plans.first.id,
+          onPickDocument: () async => PickedDocument(
+            name: 'instapay-receipt.jpg',
+            extension: 'jpg',
+            bytes: File('assets/images/coach1.jpg').readAsBytesSync(),
+          ),
+          // Nothing is written to the live account: the harness only draws the
+          // states the real screen has.
+          onUploadReceipt: (_) async => 'harness/receipt.jpg',
+          onSubmit: (_, __) async {},
+          onSaved: () async {},
+        );
 
-    // The memberships screen for a client who already pays: his coach's tiers,
-    // the one he is on outlined, next payment and status from the subscription.
-    final controller = MembershipsController(
-      LoadMembershipOffers(MembershipRepositoryImpl(ApiMembershipDataSource(live.api))),
-      upload: null,
-      submit: null,
-    );
-    await tester.runAsync(controller.load);
-    await _shoot(
-        tester,
-        'live-memberships',
-        MembershipsScreen(
-            controller: controller,
-            onMessageCoach: () {},
-            // The harness cannot reach the photo host over TLS, so the golden
-            // uses a photo bundled with the app - the same path the coach
-            // profile's reference build takes.
-            photoAsset: 'assets/images/coach1.jpg',
-            onMenu: () {}));
+    await _shoot(tester, 'live-membership-detail', detail());
+    await _shoot(tester, 'live-membership-detail-receipt', detail(),
+        tap: 'Upload the receipt picture');
+    await _shoot(tester, 'live-membership-detail-sent', detail(),
+        tap: 'Upload the receipt picture');
 
     // The workout home: the session his coach assigned today, its exercises and
     // the muscles they train, with the week's dots.
     final home = HomeController(LoadHomeOverview(HomeRepositoryImpl(ApiHomeDataSource(CachedApiClient(live.api)))));
     await tester.runAsync(home.load);
 
-    // The same two screens in Arabic: the switch has to still mirror them.
-    await _shoot(
-        tester,
-        'live-memberships-ar',
-        MembershipsScreen(
-            controller: controller,
-            onMessageCoach: () {},
-            photoAsset: 'assets/images/coach1.jpg',
-            onMenu: () {}),
-        locale: 'ar');
+    // The same screen in Arabic: the switch has to still mirror it.
+    await _shoot(tester, 'live-membership-detail-ar', detail(), locale: 'ar');
 
     // Step 5: the dashboard home, and step 6: the workout detail it opens.
     await _shoot(
@@ -293,7 +289,7 @@ void main() {
         locale: 'ar');
 
     await _shoot(tester, 'live-checkout',
-        MembershipConfirmationScreen(plan: live.plans.first, coachName: live.coach.displayName));
+        CheckoutScreen(plan: live.plans.first, coachName: live.coach.displayName));
 
     // The live HTTP client keeps a keep-alive timer alive after the last call.
     // Advance fake time past it so the harness does not report a pending timer
@@ -304,6 +300,17 @@ void main() {
     // is reset here rather than in a tearDown.
     debugNetworkImageHttpClientProvider = null;
   });
+}
+
+/// The tiers this capture already read from the API, handed back as a finished
+/// future so a screen's initState read resolves inside the test's own clock.
+class _Plans implements CoachPlansSource {
+  const _Plans(this.plans);
+
+  final List<MembershipPlan> plans;
+
+  @override
+  Future<List<MembershipPlan>> plansFor(String coachId) async => plans;
 }
 
 class _Live {

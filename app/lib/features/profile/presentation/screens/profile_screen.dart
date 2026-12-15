@@ -24,7 +24,6 @@ class ProfileScreen extends StatefulWidget {
     super.key,
     this.controller,
     this.userName,
-    this.onOpenMemberships,
     this.onOpenFormCheck,
     this.onSignOut,
   });
@@ -35,7 +34,6 @@ class ProfileScreen extends StatefulWidget {
 
   /// Used only when there is no controller.
   final String? userName;
-  final VoidCallback? onOpenMemberships;
   final VoidCallback? onOpenFormCheck;
   final Future<void> Function()? onSignOut;
 
@@ -146,9 +144,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 20),
               _section(t.profileMore, [
                 _link(t.formCheckTitle, Icons.videocam_outlined, widget.onOpenFormCheck),
-                _divider(),
-                _link(t.membershipsTitle, Icons.card_membership_outlined,
-                    widget.onOpenMemberships),
               ]),
               const SizedBox(height: 30),
               Container(height: 1, color: AppColors.hairline),
@@ -354,7 +349,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       );
 
-  Widget _divider() => Container(height: 1, color: AppColors.hairline);
 
   Widget _languageChip(
     BuildContext context,

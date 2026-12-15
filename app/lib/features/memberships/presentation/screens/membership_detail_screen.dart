@@ -1,0 +1,518 @@
+import 'package:flutter/material.dart';
+import 'package:gym_app/l10n/generated/app_localizations.dart';
+
+import '../../../../core/services/document_picker.dart';
+import '../../../../core/ui/theme/app_colors.dart';
+import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/demo_badge.dart';
+import '../../../../core/ui/widgets/receipt_picker.dart';
+import '../../../../core/ui/widgets/screen_header.dart';
+import '../../domain/entities/membership_plan.dart';
+import '../../domain/usecases/load_coach_plans.dart';
+
+/// One coach's memberships: pick a tier, attach the transfer receipt, send it.
+///
+/// This screen never says "you are a member". After a send it says the request
+/// went to the coach and that he checks the transfer, because that is all that
+/// happened: the row is pending until a human approves it.
+///
+/// The tiers carry their own detail, read from the API for this coach. A plan
+/// with no features shows none: nothing here is invented to fill a card.
+class MembershipDetailScreen extends StatefulWidget {
+  const MembershipDetailScreen({
+    super.key,
+    this.coachId,
+    this.coachName,
+    this.plans = const [],
+    this.loadPlans,
+    this.initialPlanId,
+    this.onPickDocument,
+    this.onUploadReceipt,
+    this.onSubmit,
+    this.onSaved,
+    this.demo = false,
+  });
+
+  /// The coach who sells these tiers. Null in a golden, which passes [plans].
+  final String? coachId;
+
+  /// His full name, as the profile shows it.
+  final String? coachName;
+
+  /// Tiers already in hand, so a golden or a test needs no network.
+  final List<MembershipPlan> plans;
+
+  /// Reads this coach's tiers. Null in a golden.
+  final LoadCoachPlans? loadPlans;
+
+  /// The tier whose row was tapped on the profile, picked when it is here.
+  final String? initialPlanId;
+
+  /// Picks the receipt. Null means the screen's own document picker is used.
+  final Future<PickedDocument?> Function()? onPickDocument;
+
+  /// Stores the receipt and returns its path. Null in demo mode.
+  final Future<String> Function(PickedDocument picked)? onUploadReceipt;
+
+  /// Creates the pending subscription for the chosen tier. Null in demo mode.
+  final Future<void> Function(MembershipPlan plan, String receiptPath)? onSubmit;
+
+  /// Runs once the request is really in, never in demo mode. It is where the
+  /// notification permission is asked: the app now has something to tell him
+  /// about, which is the only moment the ask has a reason behind it.
+  final Future<void> Function()? onSaved;
+
+  /// Demo mode picks and previews but writes nothing, and the screen says so.
+  final bool demo;
+
+  @override
+  State<MembershipDetailScreen> createState() => _MembershipDetailScreenState();
+}
+
+class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
+  final _picker = const DocumentPicker();
+
+  late List<MembershipPlan> _plans = widget.plans;
+  int _selected = 0;
+
+  /// Tiers handed in are already an answer; nothing is being read.
+  late bool _loaded = widget.plans.isNotEmpty;
+  bool _failed = false;
+
+  PickedDocument? _picked;
+  String? _error;
+  bool _busy = false;
+  bool _sent = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _select(widget.initialPlanId);
+    final load = widget.loadPlans;
+    final coachId = widget.coachId;
+    if (load == null || coachId == null) return;
+    _read(load, coachId);
+  }
+
+  /// Picks the tier the client tapped, and the best-value tier when he came
+  /// from the section heading rather than from one row.
+  void _select(String? planId) {
+    final plans = _plans;
+    if (plans.isEmpty) return;
+    if (planId != null) {
+      final index = plans.indexWhere((p) => p.id == planId);
+      if (index >= 0) {
+        _selected = index;
+        return;
+      }
+    }
+    var longest = 0;
+    for (var i = 1; i < plans.length; i++) {
+      if (plans[i].intervalMonths > plans[longest].intervalMonths) longest = i;
+    }
+    _selected = longest;
+  }
+
+  void _read(LoadCoachPlans load, String coachId) {
+    load(coachId).then((plans) {
+      if (!mounted) return;
+      setState(() {
+        _plans = plans;
+        _loaded = true;
+        _select(widget.initialPlanId);
+      });
+    }).catchError((Object _) {
+      if (!mounted) return;
+      setState(() {
+        _plans = const [];
+        _loaded = true;
+        _failed = true;
+      });
+    });
+  }
+
+  void _retry() {
+    final load = widget.loadPlans;
+    final coachId = widget.coachId;
+    if (load == null || coachId == null) return;
+    setState(() {
+      _failed = false;
+      _loaded = false;
+    });
+    _read(load, coachId);
+  }
+
+  MembershipPlan? get _plan {
+    final plans = _plans;
+    if (plans.isEmpty || _selected >= plans.length) return null;
+    return plans[_selected];
+  }
+
+  Future<void> _pick() async {
+    setState(() => _error = null);
+    try {
+      final picked = widget.onPickDocument == null
+          ? await _picker.pick()
+          : await widget.onPickDocument!();
+      if (picked == null) return;
+      setState(() => _picked = picked);
+    } catch (e) {
+      setState(() => _error = e.toString());
+    }
+  }
+
+  Future<void> _submit() async {
+    final plan = _plan;
+    final picked = _picked;
+    if (plan == null) return;
+    if (picked == null) {
+      setState(() => _error = AppLocalizations.of(context).receiptRequired);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      if (!widget.demo) {
+        final upload = widget.onUploadReceipt;
+        final submit = widget.onSubmit;
+        if (upload == null || submit == null) {
+          throw StateError('this screen was built without a way to save');
+        }
+        // The receipt goes up first: a pending row that points at nothing
+        // would put an empty receipt in front of the coach.
+        final path = await upload(picked);
+        await submit(plan, path);
+      }
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _sent = true;
+      });
+      await widget.onSaved?.call();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = '${AppLocalizations.of(context).submitFailed} $e';
+      });
+    }
+  }
+
+  String _period(MembershipPlan plan) {
+    final l = AppLocalizations.of(context);
+    return plan.isMonthly ? l.periodMonthly : l.periodMonths(plan.intervalMonths);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            _header(l),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+                children: [
+                  if (widget.coachName != null)
+                    Text(l.withCoach(widget.coachName!),
+                        style: AppTypography.subtitle
+                            .copyWith(fontSize: 12.5, color: AppColors.textDim)),
+                  if (widget.coachName != null) const SizedBox(height: 16),
+                  if (_sent) ...[_sentBanner(l), const SizedBox(height: 18)],
+                  Text(l.membershipChooseTier,
+                      style: AppTypography.title.copyWith(fontSize: 15)),
+                  const SizedBox(height: 10),
+                  ..._tiers(l),
+                  const SizedBox(height: 8),
+                  Text(l.membershipTransferReceipt,
+                      style: AppTypography.title.copyWith(fontSize: 15)),
+                  const SizedBox(height: 10),
+                  _receipt(l),
+                  const SizedBox(height: 22),
+                  _sendButton(l),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The title sits below the status bar with room above it, and the page
+  /// starts under a hairline instead of under the title.
+  Widget _header(AppLocalizations l) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(8, 34, 8, 10),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.hairline)),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 44,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: BackChevron(onTap: () => Navigator.of(context).maybePop()),
+            ),
+          ),
+          Expanded(
+            child: Text(l.membershipDetailTitle,
+                textAlign: TextAlign.center,
+                style: AppTypography.title.copyWith(fontSize: 17)),
+          ),
+          SizedBox(
+            width: 44,
+            child: widget.demo
+                ? Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: DemoBadge(text: l.demoBadge),
+                  )
+                : null,
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _tiers(AppLocalizations l) {
+    if (!_loaded) {
+      return const [
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: 26),
+          child: Center(
+            child: SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.red),
+            ),
+          ),
+        ),
+      ];
+    }
+    if (_plans.isEmpty) {
+      return [
+        Container(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.hairline),
+          ),
+          child: Row(
+            children: [
+              Icon(_failed ? Icons.cloud_off_rounded : Icons.sell_outlined,
+                  size: 20, color: _failed ? AppColors.red : AppColors.textSecondary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(_failed ? l.plansFailed : l.plansEmpty,
+                    style: AppTypography.bodyText.copyWith(fontSize: 13, height: 1.35)),
+              ),
+              if (_failed && widget.loadPlans != null && widget.coachId != null)
+                GestureDetector(
+                  onTap: _retry,
+                  child: Text(l.retry,
+                      style: AppTypography.label.copyWith(fontSize: 12.5, color: AppColors.red)),
+                ),
+            ],
+          ),
+        ),
+      ];
+    }
+    // The longest interval is the coach's own best-value tier, and it is the one
+    // the card marks. Nothing is marked when there is only one tier to buy.
+    var longest = 0;
+    for (var i = 1; i < _plans.length; i++) {
+      if (_plans[i].intervalMonths > _plans[longest].intervalMonths) longest = i;
+    }
+    return [
+      for (var i = 0; i < _plans.length; i++)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: _TierCard(
+            key: ValueKey('tier-${_plans[i].id}'),
+            plan: _plans[i],
+            period: _period(_plans[i]),
+            selected: i == _selected,
+            bestValue: _plans.length > 1 && i == longest,
+            // After the request is sent the tiers are a record of what he asked
+            // for, not a choice he can still change on this screen, and a coach
+            // with a single tier has nothing to choose between.
+            onTap: _sent || _busy || _plans.length < 2
+                ? null
+                : () => setState(() => _selected = i),
+          ),
+        ),
+    ];
+  }
+
+  Widget _receipt(AppLocalizations l) {
+    return ReceiptPicker(
+      onTap: _sent || _busy ? () {} : _pick,
+      pickLabel: l.uploadReceiptLabel,
+      hint: l.membershipReceiptHint,
+      actionLabel: _sent ? null : l.membershipChooseFile,
+      busyLabel: l.readingReceipt,
+      attachedLabel: l.receiptAttached,
+      readyLabel: _sent ? l.membershipUploaded : l.receiptReadyToSend,
+      changeLabel: _sent ? null : l.changeReceipt,
+      thumbnail: _picked != null && _picked!.extension != 'pdf' ? _picked!.bytes : null,
+      fileName: _picked?.name,
+      picked: _picked != null,
+      busy: _busy,
+      error: _error,
+    );
+  }
+
+  Widget _sendButton(AppLocalizations l) {
+    final label = _sent
+        ? l.membershipRequestSent
+        : _busy
+            ? l.sendingRequest
+            : l.membershipSendRequest;
+    return SizedBox(
+      height: 50,
+      width: double.infinity,
+      child: ElevatedButton(
+        onPressed: _sent || _busy ? null : _submit,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.red,
+          disabledBackgroundColor:
+              _sent ? AppColors.surfaceInset : AppColors.surfaceRaised,
+          foregroundColor: Colors.white,
+          disabledForegroundColor: AppColors.textDim,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+        child: Text(label,
+            style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
+      ),
+    );
+  }
+
+  Widget _sentBanner(AppLocalizations l) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.gold),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.hourglass_top_rounded, size: 20, color: AppColors.gold),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l.membershipRequestSentBody,
+                    style: AppTypography.subtitle
+                        .copyWith(fontSize: 12.5, height: 1.45, color: AppColors.textSecondary)),
+                if (widget.demo) ...[
+                  const SizedBox(height: 8),
+                  Text(l.demoReceiptNote,
+                      style: AppTypography.caption
+                          .copyWith(fontSize: 11.5, color: AppColors.gold)),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One tier, with everything the API returns for it: name, duration, price and
+/// the plan's own inclusions. A plan with no features shows no feature lines.
+class _TierCard extends StatelessWidget {
+  const _TierCard({
+    super.key,
+    required this.plan,
+    required this.period,
+    required this.selected,
+    required this.bestValue,
+    this.onTap,
+  });
+
+  final MembershipPlan plan;
+  final String period;
+  final bool selected;
+  final bool bestValue;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+              color: selected ? AppColors.red : AppColors.hairline,
+              width: selected ? 1.5 : 1),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Flexible(
+                  child: Text(plan.name,
+                      maxLines: 2,
+                      style: AppTypography.title.copyWith(fontSize: 14.5)),
+                ),
+                if (bestValue) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                    decoration: BoxDecoration(
+                        color: AppColors.red, borderRadius: BorderRadius.circular(20)),
+                    child: Text(l.bestValue,
+                        style: const TextStyle(
+                            fontSize: 9, fontWeight: FontWeight.w700, color: Colors.white)),
+                  ),
+                ],
+                const Spacer(),
+                Text(plan.priceText,
+                    style: AppTypography.title.copyWith(fontSize: 16)),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Text(period,
+                style: AppTypography.subtitle.copyWith(fontSize: 11.5, color: AppColors.textDim)),
+            for (final feature in plan.features)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.check_rounded, size: 14, color: AppColors.green),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(feature,
+                          style: AppTypography.subtitle
+                              .copyWith(fontSize: 11.5, color: AppColors.textSecondary)),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

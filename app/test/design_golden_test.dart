@@ -24,8 +24,7 @@ import 'package:gym_app/features/meals/domain/entities/nutrition_target.dart';
 import 'package:gym_app/features/meals/presentation/screens/meal_check_in_screen.dart';
 import 'package:gym_app/features/meals/presentation/screens/meal_log_screen.dart';
 import 'package:gym_app/features/memberships/domain/entities/membership_plan.dart';
-import 'package:gym_app/features/memberships/presentation/screens/membership_confirmation_screen.dart';
-import 'package:gym_app/features/memberships/presentation/screens/memberships_screen.dart';
+import 'package:gym_app/features/memberships/presentation/screens/membership_detail_screen.dart';
 import 'package:gym_app/features/notifications/data/datasources/notifications_gateway.dart';
 import 'package:gym_app/features/notifications/data/repositories/notifications_repository_impl.dart';
 import 'package:gym_app/features/notifications/presentation/notifications_controller.dart';
@@ -328,6 +327,16 @@ void main() {
     );
   }
 
+  const basicPlan = MembershipPlan(
+    id: 'demo-basic',
+    coachId: 'demo-coach',
+    name: 'Basic',
+    priceMinor: 45000,
+    intervalMonths: 1,
+    sessionsPerMonth: 4,
+    features: ['4 sessions', 'Weekly follow-up'],
+  );
+
   const demoPlan = MembershipPlan(
     id: 'demo-pro',
     coachId: 'demo-coach',
@@ -574,13 +583,13 @@ void main() {
 
 
 
-  testWidgets('membership confirmation, receipt picked', (tester) async {
+  testWidgets('membership detail, receipt picked', (tester) async {
     await shoot(
         tester,
-        'membership-confirmation',
-        MembershipConfirmationScreen(
-          plan: demoPlan,
+        'membership-detail',
+        MembershipDetailScreen(
           coachName: 'Ahmed Khaled',
+          plans: const [demoPlan, basicPlan],
           demo: true,
           onPickDocument: () async => PickedDocument(
             name: 'instapay-receipt.jpg',
@@ -592,13 +601,13 @@ void main() {
         taps: const ['Upload the receipt picture']);
   });
 
-  testWidgets('membership confirmation, waiting for review', (tester) async {
+  testWidgets('membership detail, sent', (tester) async {
     await shoot(
         tester,
-        'membership-waiting',
-        MembershipConfirmationScreen(
-          plan: demoPlan,
+        'membership-detail-sent',
+        MembershipDetailScreen(
           coachName: 'Ahmed Khaled',
+          plans: const [demoPlan, basicPlan],
           demo: true,
           onPickDocument: () async => PickedDocument(
             name: 'instapay-receipt.jpg',
@@ -607,7 +616,7 @@ void main() {
           ),
         ),
         physical: const Size(672, 1456),
-        taps: const ['Upload the receipt picture', 'Send for review']);
+        taps: const ['Upload the receipt picture', 'Send request']);
   });
 
   testWidgets('progress', (tester) async {
@@ -657,8 +666,15 @@ void main() {
     await shoot(tester, 'form-check', const FormCheckScreen(), physical: const Size(672, 1456));
   });
 
-  testWidgets('memberships', (tester) async {
-    await shoot(tester, 'memberships', const MembershipsScreen(),
+  testWidgets('membership detail, the coach tiers', (tester) async {
+    await shoot(
+        tester,
+        'membership-detail-tiers',
+        const MembershipDetailScreen(
+          coachName: 'Ahmed Khaled',
+          plans: [demoPlan, basicPlan],
+          demo: true,
+        ),
         physical: const Size(672, 1456));
   });
 

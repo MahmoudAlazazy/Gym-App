@@ -41,7 +41,7 @@ void main() {
     final sources = {for (final f in lib) f.path: f.readAsStringSync()};
 
     final screens = lib.where((f) => f.path.contains('/presentation/screens/')).toList();
-    expect(screens.length, 42);
+    expect(screens.length, 41);
 
     final missing = <String>[];
     for (final file in screens) {
@@ -96,7 +96,7 @@ void main() {
       'registration success': AppRoutes.registrationSuccess,
       'coaches': AppRoutes.coaches,
       'coach profile': AppRoutes.coachProfile,
-      'membership checkout': AppRoutes.membershipCheckout,
+      'membership detail': AppRoutes.membershipDetail,
       'home': AppRoutes.home,
       'plan': AppRoutes.yourPlan,
       'progress': AppRoutes.progress,
@@ -114,7 +114,6 @@ void main() {
       'exercise picker': AppRoutes.exercisePicker,
       'push day': AppRoutes.pushDay,
       'workout plan': AppRoutes.workoutPlan,
-      'memberships': AppRoutes.memberships,
       'form check': AppRoutes.formCheck,
       'credits': AppRoutes.credits,
       'screen index': AppRoutes.screenIndex,

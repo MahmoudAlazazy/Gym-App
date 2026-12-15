@@ -126,6 +126,9 @@ const _alreadyCurrent = <String, Map<String, String>>{
   'place': {
     'في الجيم': 'the gym is the default: _selected = 0',
   },
+  'membership-detail': {
+    'Pro': 'the best-value tier is the default: _selected is the longest interval',
+  },
   'your-plan': {
     '14': 'the second day chip is the default: _day = 1, and the week starts on '
         'Sunday now, so index 1 is Monday the 14th',

@@ -4162,6 +4162,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Workout builder'**
   String get navWorkoutBuilder;
+
+  /// No description provided for @membershipDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Memberships'**
+  String get membershipDetailTitle;
+
+  /// No description provided for @membershipChooseTier.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a tier'**
+  String get membershipChooseTier;
+
+  /// No description provided for @membershipTransferReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer receipt'**
+  String get membershipTransferReceipt;
+
+  /// No description provided for @membershipReceiptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo or a PDF of the transfer'**
+  String get membershipReceiptHint;
+
+  /// No description provided for @membershipChooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get membershipChooseFile;
+
+  /// No description provided for @membershipUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded'**
+  String get membershipUploaded;
+
+  /// No description provided for @membershipSendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get membershipSendRequest;
+
+  /// No description provided for @membershipRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get membershipRequestSent;
+
+  /// No description provided for @membershipRequestSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. Your coach checks the transfer and starts the plan.'**
+  String get membershipRequestSentBody;
+
+  /// No description provided for @navMembershipDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Membership detail'**
+  String get navMembershipDetail;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

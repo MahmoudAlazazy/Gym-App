@@ -27,6 +27,17 @@ class CheckoutArgs {
   final String? coachName;
 }
 
+/// The coach whose memberships were opened, and the tier whose row was tapped.
+/// The tier is optional: the section heading opens the same screen with nothing
+/// picked.
+class MembershipDetailArgs {
+  const MembershipDetailArgs({required this.coachId, this.coachName, this.planId});
+
+  final String coachId;
+  final String? coachName;
+  final String? planId;
+}
+
 /// Which meal slot the check-in was opened for.
 class MealCheckInArgs {
   const MealCheckInArgs(this.slot);

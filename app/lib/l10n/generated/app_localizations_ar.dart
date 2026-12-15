@@ -2196,4 +2196,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get navWorkoutBuilder => 'منشئ التمرين';
+
+  @override
+  String get membershipDetailTitle => 'العضويات';
+
+  @override
+  String get membershipChooseTier => 'اختار الباقة';
+
+  @override
+  String get membershipTransferReceipt => 'إيصال التحويل';
+
+  @override
+  String get membershipReceiptHint => 'صورة أو PDF للتحويل';
+
+  @override
+  String get membershipChooseFile => 'اختار';
+
+  @override
+  String get membershipUploaded => 'اترفع';
+
+  @override
+  String get membershipSendRequest => 'ابعت الطلب';
+
+  @override
+  String get membershipRequestSent => 'الطلب اتبعت';
+
+  @override
+  String get membershipRequestSentBody => 'الطلب اتبعت. المدرب هيراجع التحويل ويبدأ الخطة.';
+
+  @override
+  String get navMembershipDetail => 'تفاصيل العضوية';
 }

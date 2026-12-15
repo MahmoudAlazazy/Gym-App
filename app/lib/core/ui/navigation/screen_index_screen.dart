@@ -36,9 +36,8 @@ class ScreenIndexScreen extends StatelessWidget {
       (l.navSectionCoaches, [
         (l.navCoaches, AppRoutes.coaches),
         (l.navCoachProfile, AppRoutes.coachProfile),
-        (l.navMembershipCheckout, AppRoutes.membershipCheckout),
+        (l.navMembershipDetail, AppRoutes.membershipDetail),
         (l.navCheckoutAlternate, AppRoutes.checkout),
-        (l.navMemberships, AppRoutes.memberships),
       ]),
       (l.navSectionWorkouts, [
         (l.navHome, AppRoutes.home),

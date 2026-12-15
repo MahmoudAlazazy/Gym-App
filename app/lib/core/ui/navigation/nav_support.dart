@@ -67,9 +67,7 @@ export '../../../features/home/presentation/screens/workout_home_screen.dart';
 export '../../../features/meals/domain/entities/meal_entry.dart';
 export '../../../features/meals/presentation/screens/meal_check_in_screen.dart';
 export '../../../features/memberships/domain/entities/membership_plan.dart';
-export '../../../features/memberships/presentation/memberships_controller.dart';
-export '../../../features/memberships/presentation/screens/membership_confirmation_screen.dart';
-export '../../../features/memberships/presentation/screens/memberships_screen.dart';
+export '../../../features/memberships/presentation/screens/membership_detail_screen.dart';
 export '../../../features/notifications/presentation/notifications_controller.dart';
 export '../../../features/notifications/presentation/screens/notifications_screen.dart';
 export '../../../features/notifications/presentation/widgets/notification_announcer.dart';
@@ -133,7 +131,6 @@ Widget profileScreen(BuildContext context) => ProfileScreen(
           loadOffers: ServiceLocator.loadMembershipOffers,
           avatarRepository: ServiceLocator.avatarRepository,
         ),
-        onOpenMemberships: () => Navigator.of(context).pushNamed(memberships),
         onOpenFormCheck: () => Navigator.of(context).pushNamed(formCheck),
         onSignOut: () async {
           await AuthController(signOut: ServiceLocator.signOut).signOut();
