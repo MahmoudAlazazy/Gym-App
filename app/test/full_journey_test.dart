@@ -119,6 +119,10 @@ class _Backend {
 }
 
 class _AuthAdapter implements AuthRepository {
+
+  @override
+  Future<AppUser> updateProfile({String? fullName, String? phone}) =>
+      throw UnimplementedError('no profile save in this test');
   _AuthAdapter(this.backend);
   final _Backend backend;
   @override

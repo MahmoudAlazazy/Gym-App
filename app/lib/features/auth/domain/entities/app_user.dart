@@ -32,6 +32,16 @@ class AppUser {
   final String? phone;
   final String? avatarUrl;
 
+  /// A copy with the fields a save can change. The server's answer is the
+  /// source of truth, so this is only for carrying it forward.
+  AppUser copyWith({String? fullName, String? phone, String? avatarUrl}) => AppUser(
+        id: id,
+        role: role,
+        fullName: fullName ?? this.fullName,
+        phone: phone ?? this.phone,
+        avatarUrl: avatarUrl ?? this.avatarUrl,
+      );
+
   bool get isCoach => role == UserRole.coach;
 
   /// The first word of the name, for the home greeting. Null when the profile

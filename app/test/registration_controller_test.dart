@@ -13,6 +13,10 @@ import 'package:gym_app/features/onboarding/domain/usecases/goal_usecases.dart';
 /// Registration creates the account at the end, once, and never twice.
 
 class _Auth implements AuthRepository {
+
+  @override
+  Future<AppUser> updateProfile({String? fullName, String? phone}) =>
+      throw UnimplementedError('no profile save in this test');
   _Auth({this.failWith, this.needsConfirmation = false});
 
   final AppException? failWith;

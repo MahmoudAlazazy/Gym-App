@@ -13,6 +13,10 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 /// whether the app moves.
 
 class _Auth implements AuthRepository {
+
+  @override
+  Future<AppUser> updateProfile({String? fullName, String? phone}) =>
+      throw UnimplementedError('no profile save in this test');
   int signUps = 0;
 
   @override

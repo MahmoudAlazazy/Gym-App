@@ -6,6 +6,7 @@ import '../../../../core/i18n/locale_controller.dart';
 import '../../../../core/i18n/locale_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/primary_button.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../core/utils/formatters.dart';
@@ -42,11 +43,55 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  /// What he has typed. The saved values live in the controller; these two hold
+  /// the edit, so a rebuild from a save never throws away a draft.
+  final TextEditingController _name = TextEditingController();
+  final TextEditingController _phone = TextEditingController();
+
+  /// Which field he is in, so the line under it turns red and he can see where
+  /// the typing goes.
+  final FocusNode _nameFocus = FocusNode();
+  final FocusNode _phoneFocus = FocusNode();
+
+  /// The account arrives after the first frame, so the fields are filled once
+  /// when it lands and never again: after that the text in them is his.
+  bool _seeded = false;
+
   @override
   void initState() {
     super.initState();
     final controller = widget.controller;
-    if (controller != null && !controller.isDemo) controller.load();
+    if (controller == null) return;
+    _seed(controller);
+    controller.addListener(_onControllerChanged);
+    _nameFocus.addListener(_onFocusChanged);
+    _phoneFocus.addListener(_onFocusChanged);
+    if (!controller.isDemo) controller.load();
+  }
+
+  @override
+  void dispose() {
+    widget.controller?.removeListener(_onControllerChanged);
+    _nameFocus.dispose();
+    _phoneFocus.dispose();
+    _name.dispose();
+    _phone.dispose();
+    super.dispose();
+  }
+
+  void _onFocusChanged() => setState(() {});
+
+  void _seed(ProfileController controller) {
+    if (_seeded || controller.user == null) return;
+    _seeded = true;
+    _name.text = controller.name ?? '';
+    _phone.text = controller.phone ?? '';
+  }
+
+  void _onControllerChanged() {
+    final controller = widget.controller;
+    if (controller == null) return;
+    _seed(controller);
   }
 
   @override
@@ -86,10 +131,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         .copyWith(fontSize: 11.5, color: AppColors.red)),
               ],
               const SizedBox(height: 24),
-              _section(t.accountDetails, [
-                _detail(t.profileName, name),
-                _detail(t.profilePhone, controller?.phone),
-              ]),
+              _section(t.accountDetails, _accountRows(t, controller, name)),
+              if (_problem(t) != null) ...[
+                const SizedBox(height: 8),
+                _note(_problem(t)!, AppColors.red),
+              ],
               const SizedBox(height: 20),
               _section(t.profileYourCoach, [
                   _coachRow(t, controller?.coachName),
@@ -145,6 +191,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _section(t.profileMore, [
                 _link(t.formCheckTitle, Icons.videocam_outlined, widget.onOpenFormCheck),
               ]),
+              if (controller != null && controller.canSave) ...[
+                const SizedBox(height: 26),
+                PrimaryButton(
+                  label: controller.busy ? t.profileSaving : t.profileUpdate,
+                  onPressed: _canSubmit(t) ? _save : null,
+                  icon: controller.busy
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2, color: Colors.white),
+                        )
+                      : null,
+                ),
+                if (_status(t) != null) ...[
+                  const SizedBox(height: 10),
+                  _status(t)!,
+                ],
+              ],
               const SizedBox(height: 30),
               Container(height: 1, color: AppColors.hairline),
               const SizedBox(height: 6),
@@ -349,6 +414,157 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       );
 
+
+  /// The two rows of ACCOUNT DETAILS: fields he can change when there is a
+  /// server to save them to, and plain values when there is not.
+  List<Widget> _accountRows(
+      AppLocalizations t, ProfileController? controller, String? name) {
+    if (controller == null || !controller.canSave) {
+      return [
+        _detail(t.profileName, name),
+        _detail(t.profilePhone, controller?.phone),
+      ];
+    }
+    return [
+      _field(
+        label: t.profileName,
+        controller: _name,
+        focus: _nameFocus,
+        hint: t.profileNoName,
+        maxLength: 120,
+        textInputAction: TextInputAction.next,
+      ),
+      _field(
+        label: t.profilePhone,
+        controller: _phone,
+        focus: _phoneFocus,
+        hint: '—',
+        keyboard: TextInputType.phone,
+        maxLength: 32,
+      ),
+      // The last field's line would otherwise sit on the card's own border.
+      const SizedBox(height: 6),
+    ];
+  }
+
+  /// A label with the value as a field in the same place the value sits when it
+  /// is read-only: same face, same size, same end edge. Only a hairline under it
+  /// says it can be typed in.
+  Widget _field({
+    required String label,
+    required TextEditingController controller,
+    required FocusNode focus,
+    required String hint,
+    int? maxLength,
+    TextInputType? keyboard,
+    TextInputAction textInputAction = TextInputAction.done,
+  }) =>
+      Container(
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: focus.hasFocus ? AppColors.red : AppColors.hairline,
+            ),
+          ),
+        ),
+        padding: const EdgeInsets.fromLTRB(14, 2, 14, 2),
+        child: Row(
+          children: [
+            Text(label,
+                style: AppTypography.caption
+                    .copyWith(fontSize: 12, color: AppColors.textDim)),
+            const SizedBox(width: 14),
+            Expanded(
+              child: TextField(
+                controller: controller,
+                focusNode: focus,
+                textAlign: _endAlign(context),
+                keyboardType: keyboard,
+                textInputAction: textInputAction,
+                style: AppTypography.label.copyWith(fontSize: 13, color: Colors.white),
+                cursorColor: AppColors.red,
+                cursorWidth: 1.5,
+                maxLength: maxLength,
+                // The counter is not part of this design and the limit is a
+                // guard, not something he has to watch.
+                buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
+                decoration: InputDecoration(
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                  hintText: hint,
+                  hintStyle: AppTypography.label
+                      .copyWith(fontSize: 13, color: AppColors.textMuted),
+                  border: InputBorder.none,
+                ),
+                onChanged: (_) {
+                  widget.controller?.clearSaved();
+                  setState(() {});
+                },
+                onSubmitted: (_) {
+                  if (_canSubmit(AppLocalizations.of(context))) _save();
+                },
+              ),
+            ),
+          ],
+        ),
+      );
+
+  /// The first thing wrong with the draft, or null. Both rules are the API's
+  /// own, so the button never offers a save the server would refuse.
+  String? _problem(AppLocalizations t) {
+    final controller = widget.controller;
+    if (controller == null || !controller.canSave) return null;
+    if (!ProfileController.nameIsUsable(_name.text)) return t.profileNameRequired;
+    if (!ProfileController.phoneIsUsable(_phone.text)) return t.profilePhoneInvalid;
+    return null;
+  }
+
+  bool _hasEdits(ProfileController controller) {
+    final name = (controller.name ?? '').trim();
+    final phone = (controller.phone ?? '').trim();
+    return _name.text.trim() != name || _phone.text.trim() != phone;
+  }
+
+  /// The Update button is live only when there is something to save: an edit
+  /// that passes both rules, with nothing already in flight.
+  bool _canSubmit(AppLocalizations t) {
+    final controller = widget.controller;
+    if (controller == null || controller.busy) return false;
+    if (_problem(t) != null) return false;
+    return _hasEdits(controller);
+  }
+
+  Future<void> _save() async {
+    final controller = widget.controller;
+    if (controller == null) return;
+    FocusScope.of(context).unfocus();
+    await controller.save(fullName: _name.text, phone: _phone.text);
+    if (!mounted) return;
+    // What the server kept is what the fields show, even when it differs from
+    // what was typed.
+    if (controller.saved) {
+      _name.text = controller.name ?? '';
+      _phone.text = controller.phone ?? '';
+    }
+  }
+
+  /// One line under the button: what happened, or nothing.
+  Widget? _status(AppLocalizations t) {
+    final controller = widget.controller;
+    if (controller == null || controller.busy) return null;
+    if (controller.saved) return _note(t.profileSaved, AppColors.greenBright);
+    return switch (controller.saveProblem) {
+      'network' => _note(t.profileSaveNetwork, AppColors.red),
+      'invalid' => _note(t.profileSaveInvalid, AppColors.red),
+      'failed' || 'session' || 'busy' => _note(t.profileSaveFailed, AppColors.red),
+      _ => null,
+    };
+  }
+
+  Widget _note(String text, Color color) => ScriptText(
+        text,
+        style: AppTypography.caption.copyWith(fontSize: 12, color: color),
+      );
 
   Widget _languageChip(
     BuildContext context,

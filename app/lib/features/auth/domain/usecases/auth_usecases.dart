@@ -38,6 +38,16 @@ class SignUp {
       );
 }
 
+/// Save the parts of his own account he can change.
+class UpdateProfile {
+  const UpdateProfile(this._repository);
+
+  final AuthRepository _repository;
+
+  Future<AppUser> call({String? fullName, String? phone}) =>
+      _repository.updateProfile(fullName: fullName, phone: phone);
+}
+
 class SignOut {
   const SignOut(this._repository);
 

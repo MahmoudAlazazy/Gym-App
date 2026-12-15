@@ -30,5 +30,9 @@ abstract interface class AuthRepository {
     required String newPassword,
   });
 
+  /// Saves the parts of the account the person owns. A null argument leaves
+  /// that field as it was; an empty phone clears the number on file.
+  Future<AppUser> updateProfile({String? fullName, String? phone});
+
   Future<void> signOut();
 }

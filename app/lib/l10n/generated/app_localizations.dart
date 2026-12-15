@@ -4270,6 +4270,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This workout is not available any more'**
   String get workoutGone;
+
+  /// No description provided for @profileUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get profileUpdate;
+
+  /// No description provided for @profileSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get profileSaving;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get profileSaved;
+
+  /// No description provided for @profileSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Try again.'**
+  String get profileSaveFailed;
+
+  /// No description provided for @profileSaveNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Nothing was saved.'**
+  String get profileSaveNetwork;
+
+  /// No description provided for @profileSaveInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the name and the phone, then try again.'**
+  String get profileSaveInvalid;
+
+  /// No description provided for @profileNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'The name cannot be empty.'**
+  String get profileNameRequired;
+
+  /// No description provided for @profilePhoneInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a phone number, or leave it empty.'**
+  String get profilePhoneInvalid;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

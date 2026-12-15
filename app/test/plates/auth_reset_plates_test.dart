@@ -31,6 +31,10 @@ const _client = AppUser(id: 'u1', role: UserRole.client, fullName: 'Mahmoud');
 /// Behaves the way the server does: it mails a code, the right code sets the
 /// password, a wrong or expired one is refused with the server's own sentence.
 class _Server implements AuthRepository {
+
+  @override
+  Future<AppUser> updateProfile({String? fullName, String? phone}) =>
+      throw UnimplementedError('no profile save in this test');
   _Server({this.mailFails = false});
 
   final bool mailFails;

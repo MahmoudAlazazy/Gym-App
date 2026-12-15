@@ -283,6 +283,11 @@ abstract final class ServiceLocator {
     return repo == null ? null : SignUp(repo);
   }
 
+  static UpdateProfile? get updateProfile {
+    final repo = _authRepository;
+    return repo == null ? null : UpdateProfile(repo);
+  }
+
   static SignOut? get signOut {
     final repo = _authRepository;
     return repo == null ? null : SignOut(repo);
