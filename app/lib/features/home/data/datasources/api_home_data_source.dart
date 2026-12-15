@@ -68,17 +68,6 @@ class ApiHomeDataSource implements HomeDataSource {
           sets: map['logged_sets'],
         ),
       ),
-      // The day's nutrition the API already counts from the meal entries. It is
-      // passed through, never estimated here.
-      meals: map['meals_today'] is Map
-          ? MealsToday(
-              entries: jsonInt((map['meals_today'] as Map)['entries']) ?? 0,
-              kcal: jsonDouble((map['meals_today'] as Map)['kcal']),
-              proteinG: jsonDouble((map['meals_today'] as Map)['protein_g']),
-              carbG: jsonDouble((map['meals_today'] as Map)['carb_g']),
-              fatG: jsonDouble((map['meals_today'] as Map)['fat_g']),
-            )
-          : null,
     );
   }
 

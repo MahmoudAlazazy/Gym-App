@@ -41,7 +41,6 @@ import 'package:gym_app/features/workouts/domain/repositories/session_repository
 import 'package:gym_app/features/workouts/data/datasources/api_session_source.dart';
 import 'package:gym_app/features/plan/data/datasources/api_programme_source.dart';
 import 'package:gym_app/features/plan/presentation/screens/programme_screen.dart';
-import 'package:gym_app/features/home/presentation/screens/workout_home_screen.dart';
 import 'package:gym_app/features/memberships/presentation/screens/memberships_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -218,8 +217,6 @@ void main() {
     // the muscles they train, with the week's dots.
     final home = HomeController(LoadHomeOverview(HomeRepositoryImpl(ApiHomeDataSource(CachedApiClient(live.api)))));
     await tester.runAsync(home.load);
-    await _shoot(tester, 'live-workout-home',
-        WorkoutHomeScreen(controller: home, onViewPlan: () {}, onOpenWorkout: () {}, onMenu: () {}));
 
     // The same two screens in Arabic: the switch has to still mirror them.
     await _shoot(
@@ -230,9 +227,6 @@ void main() {
             onMessageCoach: () {},
             photoAsset: 'assets/images/coach1.jpg',
             onMenu: () {}),
-        locale: 'ar');
-    await _shoot(tester, 'live-workout-home-ar',
-        WorkoutHomeScreen(controller: home, onViewPlan: () {}, onOpenWorkout: () {}, onMenu: () {}),
         locale: 'ar');
 
     // Step 5: the dashboard home, and step 6: the workout detail it opens.
