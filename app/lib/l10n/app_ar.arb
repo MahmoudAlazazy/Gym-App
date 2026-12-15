@@ -462,6 +462,8 @@
   "signUpRateLimited": "بعتنالك رسايل تأكيد كتير في وقت قصير. استنى ساعة وجرّب تاني.",
   "signUpEmailRejected": "السيرفر رفض البريد ده. جرّب بريد تاني.",
   "signUpNoConnection": "مش قادرين نوصل بالسيرفر. اتأكد من النت وجرّب تاني.",
+  "changeTheEmail": "غيّر الإيميل",
+  "accountCreatedAnswersPending": "الحساب اتعمل، بس الإجابات ماحصلتش. دوس تاني تكمل.",
   "noReviewsYet": "مفيش تقييمات لسه",
   "creatingAccount": "بيتعمل...",
   "nextWord": "التالي",

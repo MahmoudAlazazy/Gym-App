@@ -1,33 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
-import '../../../../core/error/app_exception.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../onboarding/presentation/widgets/questionnaire_scaffold.dart';
 import '../auth_controller.dart';
-import 'verify_email_screen.dart';
 
-/// "Create Your Account" - the client's own reference, step 1 of his five.
+/// "Create Your Account" - step 1 of five.
 ///
-/// The fields are real now: a submit goes through [AuthController.signUp], and
-/// the screen says exactly what came back. Three outcomes, three messages:
-/// signed in, needs to confirm the address, or failed with the server's reason.
-/// A failed sign-up leaves nobody looking signed in.
+/// This screen creates nothing. It checks the form, hands the name, address and
+/// password to the caller, and the account is created at the end of the
+/// questionnaire, once the person has finished every step. An attempt that stops
+/// here leaves no user on the server: a registration that was never finished is
+/// not a registration.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({
     super.key,
     this.controller,
-    this.onSignedUp,
+    this.onContinue,
     this.onGoToSignIn,
     this.initialEmail,
+    this.initialName,
   });
 
   final AuthController? controller;
 
-  /// Called once a session exists, so the journey can continue to the
-  /// questionnaire. Not called when confirmation is still needed.
-  final VoidCallback? onSignedUp;
+  /// Called with a valid form: the caller keeps the details and moves on to the
+  /// questionnaire. Nothing has been sent anywhere yet.
+  final void Function(String fullName, String email, String password)? onContinue;
 
   /// The way back for someone who already has an account.
   final VoidCallback? onGoToSignIn;
@@ -35,12 +35,16 @@ class RegisterScreen extends StatefulWidget {
   /// Carried over from the account type screen, so he does not type it twice.
   final String? initialEmail;
 
+  /// Filled back in when he comes back to change an address the server refused.
+  final String? initialName;
+
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
-  final _name = TextEditingController();
+  late final TextEditingController _name =
+      TextEditingController(text: widget.initialName ?? '');
   late final TextEditingController _email =
       TextEditingController(text: widget.initialEmail ?? '');
   final _password = TextEditingController();
@@ -49,7 +53,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _showPassword = false;
   String? _problem;
   String? _notice;
-  bool _sending = false;
 
   @override
   void dispose() {
@@ -87,72 +90,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     final controller = widget.controller;
     if (controller == null || !controller.canSignUp) {
-      // No backend in this build: nothing is created, and the screen says so
-      // instead of blaming the account. Without this the missing use case comes
-      // back as a plain false and reads as a failed sign-up.
+      // No backend in this build: nothing can be created at the end either, and
+      // the screen says so instead of letting the flow finish into nothing.
       setState(() => _notice = t.signUpNoBackend);
       return;
     }
 
-    setState(() => _sending = true);
-    final ok = await controller.signUp(
-      email: email,
-      password: _password.text,
-      fullName: _name.text.trim(),
-    );
-    if (!mounted) return;
-    setState(() => _sending = false);
-
-    if (controller.needsConfirmation) {
-      // The account does not exist yet: the server emailed a code and the
-      // person has to type it on the next screen.
-      setState(() => _notice = t.confirmYourEmail);
-      if (!mounted) return;
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => VerifyEmailScreen(
-            controller: controller,
-            onVerified: widget.onSignedUp,
-          ),
-        ),
-      );
-      return;
-    }
-    if (!ok || controller.user == null) {
-      setState(() => _problem = _reason(controller.failure, t));
-      return;
-    }
-    widget.onSignedUp?.call();
-  }
-
-  /// The server's own words when there are any: "already registered" and
-  /// "password too short" are different problems and deserve different answers.
-  String _reason(Object? failure, AppLocalizations t) {
-    if (failure is AppException) {
-      final message = failure.message.toLowerCase();
-      if (message.contains('already') || message.contains('exists')) {
-        return t.emailAlreadyUsed;
-      }
-      if (message.contains('rate limit') || message.contains('too many')) {
-        return t.signUpRateLimited;
-      }
-      if (message.contains('invalid') && message.contains('email')) {
-        return t.signUpEmailRejected;
-      }
-      if (message.contains('password')) return t.passwordRejected;
-      if (message.contains('socket') ||
-          message.contains('connection') ||
-          message.contains('network') ||
-          message.contains('timed out')) {
-        return t.signUpNoConnection;
-      }
-      // Anything else is the server talking to us in its own words. Better a
-      // true sentence in English than a generic one that says nothing.
-      return failure.message;
-    }
-    if (failure != null) return failure.toString();
-    // No failure object and no session: the screen still has to say what to do.
-    return t.signUpNoConnection;
+    widget.onContinue?.call(_name.text.trim(), email, _password.text);
   }
 
   /// A real toggle, not decoration: it flips both password fields.
@@ -174,8 +118,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       step: 1,
       title: t.createYourAccount,
       subtitle: t.joinCommunity,
-      actionLabel: _sending ? t.creatingAccount : t.nextWord,
-      onAction: _sending ? null : _submit,
+      actionLabel: t.nextWord,
+      onAction: _submit,
       showArrow: false,
       footer: Column(
         children: [

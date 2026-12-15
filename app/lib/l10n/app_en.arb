@@ -476,6 +476,8 @@
   "signUpRateLimited": "Too many confirmation emails in a short time. Wait an hour and try again.",
   "signUpEmailRejected": "The server rejected that email address. Try another one.",
   "signUpNoConnection": "We could not reach the server. Check the connection and try again.",
+  "changeTheEmail": "Change the email",
+  "accountCreatedAnswersPending": "Your account is created, but the answers did not save. Press again to finish.",
   "noReviewsYet": "No reviews yet",
   "creatingAccount": "Creating...",
   "nextWord": "Next",
