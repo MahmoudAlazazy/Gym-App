@@ -79,6 +79,7 @@ class ApiMembershipDataSource implements MembershipRemoteDataSource {
           ),
       ],
       coachName: coachName,
+      coachAvatarUrl: (activeRow ?? pendingRow)?['coach_avatar_url'] as String?,
       active: active,
       pending: pending,
     );

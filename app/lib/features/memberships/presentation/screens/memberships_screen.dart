@@ -15,7 +15,15 @@ import 'membership_confirmation_screen.dart';
 /// Profile. Checkout is not connected yet, so choosing a tier says so plainly
 /// instead of pretending a payment happened.
 class MembershipsScreen extends StatefulWidget {
-  const MembershipsScreen({super.key, this.controller, this.onMessageCoach, this.onManage});
+  const MembershipsScreen(
+      {super.key,
+      this.controller,
+      this.onMessageCoach,
+      this.onManage,
+      this.photoAsset});
+
+  /// A coach photo bundled with the app, for a build with no backend (a golden).
+  final String? photoAsset;
 
   final MembershipsController? controller;
 
@@ -55,63 +63,154 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(12, 34, 12, 20),
+          padding: EdgeInsets.zero,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _header(active),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 18, 12, 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (active != null) ...[
+                      Text(AppLocalizations.of(context).plans,
+                          style: AppTypography.sectionTitle.copyWith(fontSize: 15)),
+                      const SizedBox(height: 12),
+                      _tierRow(active),
+                      const SizedBox(height: 16),
+                      _paymentRow(active),
+                      const SizedBox(height: 14),
+                      _factTiles(active),
+                      const SizedBox(height: 16),
+                      _primaryAction(),
+                      const SizedBox(height: 10),
+                      _manageRow(),
+                      const SizedBox(height: 18),
+                    ],
+                    if (_view.pending != null) ...[
+                      _pendingCard(_view.pending!),
+                      const SizedBox(height: 18),
+                    ],
+                    // A member already has his tiers and his next payment above;
+                    // the chooser is for someone who has not subscribed yet.
+                    if (active == null) ...[
+                      if (_view.plans.isEmpty)
+                        _emptyState()
+                      else ...[
+                        Text(AppLocalizations.of(context).chooseTier,
+                            style: AppTypography.sectionTitle.copyWith(fontSize: 15)),
+                        const SizedBox(height: 12),
+                        for (final plan in _view.plans) ...[
+                          _planCard(plan, current: false),
+                          const SizedBox(height: 12),
+                        ],
+                      ],
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The coach's photo across the top with the notice hanging over its lower
+  /// part, which is the reference's shape. The title keeps the app bar row it
+  /// already had, so the notice never sits on the words.
+  Widget _header(ActiveMembership? active) {
+    final l = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 10, 16, 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
                   BackChevron(onTap: () => Navigator.of(context).maybePop()),
-                  const SizedBox(width: 8),
-                  Text(AppLocalizations.of(context).membershipsTitle,
-                      style: AppTypography.screenTitle.copyWith(fontSize: 26, height: 0.95)),
+                  const SizedBox(width: 6),
+                  Text(l.membershipsTitle,
+                      style: AppTypography.screenTitle.copyWith(fontSize: 26, height: 1)),
                 ],
               ),
               if (_view.coachName != null) ...[
-                const SizedBox(height: 6),
-                Text(AppLocalizations.of(context).withCoach(_view.coachName!),
-                    style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
-              ],
-              const SizedBox(height: 18),
-              _infoBanner(context),
-              const SizedBox(height: 18),
-              if (active != null) ...[
-                Text(AppLocalizations.of(context).plans,
-                    style: AppTypography.sectionTitle.copyWith(fontSize: 15)),
-                const SizedBox(height: 12),
-                _tierRow(active),
-                const SizedBox(height: 16),
-                _paymentRow(active),
-                const SizedBox(height: 14),
-                _factTiles(active),
-                const SizedBox(height: 16),
-                _primaryAction(),
-                const SizedBox(height: 10),
-                _manageRow(),
-                const SizedBox(height: 18),
-              ],
-              if (_view.pending != null) ...[
-                _pendingCard(_view.pending!),
-                const SizedBox(height: 18),
-              ],
-              // A member already has his tiers and his next payment above; the
-              // chooser is for someone who has not subscribed yet.
-              if (active == null) ...[
-                if (_view.plans.isEmpty)
-                  _emptyState()
-                else ...[
-                  Text(AppLocalizations.of(context).chooseTier,
-                      style: AppTypography.sectionTitle.copyWith(fontSize: 15)),
-                  const SizedBox(height: 12),
-                  for (final plan in _view.plans) ...[
-                    _planCard(plan, current: false),
-                    const SizedBox(height: 12),
-                  ],
-                ],
+                const SizedBox(height: 4),
+                Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: Text(l.withCoach(_view.coachName!),
+                      style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
+                ),
               ],
             ],
           ),
         ),
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            SizedBox(
+              height: 176,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  _headerPhoto(),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x66000000), Color(0x00000000), Color(0xCC050505)],
+                        stops: [0, 0.4, 1],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Positioned(left: 12, right: 12, bottom: -34, child: _infoBanner(context)),
+          ],
+        ),
+        const SizedBox(height: 42),
+      ],
+    );
+  }
+
+  Widget _headerPhoto() {
+    final asset = widget.photoAsset;
+    if (asset != null) {
+      return Image.asset(asset, fit: BoxFit.cover, alignment: Alignment.topCenter);
+    }
+    final url = _view.coachAvatarUrl;
+    if (url != null && url.isNotEmpty) {
+      return Image.network(
+        url,
+        fit: BoxFit.cover,
+        alignment: Alignment.topCenter,
+        // Until the photo is decoded, and if it never loads, the header keeps a
+        // quiet placeholder rather than a black rectangle.
+        frameBuilder: (context, child, frame, wasSync) =>
+            (wasSync || frame != null) ? child : _headerPlaceholder(),
+        errorBuilder: (_, __, ___) => _headerPlaceholder(),
+      );
+    }
+    return _headerPlaceholder();
+  }
+
+  Widget _headerPlaceholder() {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF1C1C1C), Color(0xFF0A0A0A)],
+        ),
+      ),
+      child: const Center(
+        child: Icon(Icons.person_rounded, size: 62, color: AppColors.textMuted),
       ),
     );
   }
@@ -163,6 +262,7 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
   }
 
   Widget _tierCard(MembershipPlan plan, {required bool current}) {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
       decoration: BoxDecoration(
@@ -188,6 +288,22 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
               child: Text(Formatters.egp(plan.priceMinor),
                   maxLines: 1, style: AppTypography.title.copyWith(fontSize: 19)),
             ),
+          ),
+          const SizedBox(height: 2),
+          // The plan's own period, small and quiet under its price: "/month" for
+          // the monthly tier, "/3 months" for the quarterly one, and never a
+          // monthly figure invented for a plan that is not monthly.
+          Text(
+            // The plan's own period in words under its price. The reference's
+            // "/MONTH" is an English convention; in Arabic the period word is
+            // what reads, and a slash before an Arabic word only fights the
+            // line's direction. Isolated so "3 شهور" keeps its order.
+            ScriptText.isolateRuns(plan.isMonthly
+                ? l.perMonthShort
+                : l.perMonthsShort(plan.intervalMonths)),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.caption.copyWith(fontSize: 10.5, color: AppColors.textMuted),
           ),
         ],
       ),
@@ -328,6 +444,9 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
       label: AppLocalizations.of(context).talkToCoach,
       height: 46,
       onPressed: widget.onMessageCoach,
+      // The reference's arrow. It is a directional icon, so it points the way
+      // the reader reads: right in English, left in Arabic.
+      icon: const Icon(Icons.arrow_forward_rounded, size: 18, color: Colors.white),
     );
   }
 

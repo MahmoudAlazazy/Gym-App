@@ -145,7 +145,13 @@ void main() {
     await _shoot(
         tester,
         'live-memberships',
-        MembershipsScreen(controller: controller, onMessageCoach: () {}));
+        MembershipsScreen(
+            controller: controller,
+            onMessageCoach: () {},
+            // The harness cannot reach the photo host over TLS, so the golden
+            // uses a photo bundled with the app - the same path the coach
+            // profile's reference build takes.
+            photoAsset: 'assets/images/coach1.jpg'));
 
     await _shoot(tester, 'live-checkout',
         MembershipConfirmationScreen(plan: live.plans.first, coachName: live.coach.displayName));

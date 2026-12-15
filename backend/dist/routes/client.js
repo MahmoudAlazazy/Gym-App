@@ -122,6 +122,9 @@ const uuid = zod_1.z.string().uuid();
         // admin approves or rejects, so a client who cancels would leave it high.
         const items = await (0, db_1.q)(`select c.user_id as id, u.full_name, c.headline, c.specialty, c.city, c.years_experience,
               c.rating, c.reviews_count, ac.n as clients_count, c.cover_url, u.avatar_url,
+              (select round(nullif(count(*), 0)::numeric / 4, 1)::float8 from api.sessions s
+                where s.coach_id = c.user_id and s.status = 'completed'
+                  and s.starts_at >= now() - interval '28 days') as sessions_per_week,
               (select min(price_cents) from api.plans p where p.coach_id = c.user_id and p.is_active) as from_price_cents
          from api.coaches c join api.users u on u.id = c.user_id
          left join lateral (
@@ -143,7 +146,13 @@ const uuid = zod_1.z.string().uuid();
         const row = await (0, db_1.one)(`select c.user_id as id, u.full_name, u.avatar_url, c.headline, c.bio, c.specialty, c.city,
               c.years_experience, c.rating, c.reviews_count, c.cover_url,
               (select count(*)::int from api.subscriptions s
-                where s.coach_id = c.user_id and s.status = 'active') as clients_count
+                where s.coach_id = c.user_id and s.status = 'active') as clients_count,
+              -- What he actually runs: sessions he completed in the last four
+              -- weeks, per week. Null when he has never completed one, so the
+              -- screen can leave the card out instead of printing a zero.
+              (select round(nullif(count(*), 0)::numeric / 4, 1)::float8 from api.sessions s
+                where s.coach_id = c.user_id and s.status = 'completed'
+                  and s.starts_at >= now() - interval '28 days') as sessions_per_week
          from api.coaches c join api.users u on u.id = c.user_id
         where c.user_id = $1 and c.approval_status = 'approved' and c.is_listed`, [params.id]);
         if (!row)
@@ -717,14 +726,32 @@ const uuid = zod_1.z.string().uuid();
         body: zod_1.z.string().trim().min(1).max(2000),
         attachment_url: zod_1.z.string().trim().max(500).optional(),
         attachment_type: zod_1.z.enum(['image', 'video']).optional(),
+        // The same token twice is the same message: a retry after a timeout the
+        // server never saw as a failure answers with the row already written
+        // instead of posting it again.
+        client_token: zod_1.z.string().trim().min(8).max(80).optional(),
     }),
     handler: async ({ body, user }) => {
         const coachId = await (0, domain_1.myCoachId)(user.id);
         if (!coachId)
             throw (0, util_1.forbidden)('You have no active coach yet.', 'no_coach');
-        const row = await (0, db_1.one)(`insert into api.chat_messages (client_id, coach_id, sender_id, body, attachment_url, attachment_type)
-       values ($1,$2,$3,$4,$5,$6) returning *`, [user.id, coachId, user.id, body.body, body.attachment_url ?? null, body.attachment_type ?? null]);
-        return { message: row };
+        const token = body.client_token ?? null;
+        try {
+            const row = await (0, db_1.one)(`insert into api.chat_messages (client_id, coach_id, sender_id, body, attachment_url, attachment_type, client_token)
+         values ($1,$2,$3,$4,$5,$6,$7) returning *`, [user.id, coachId, user.id, body.body, body.attachment_url ?? null, body.attachment_type ?? null, token]);
+            return { message: row, duplicate: false };
+        }
+        catch (err) {
+            // 23505 on the (sender, token) index: this exact send already landed.
+            if (err?.code !== '23505' || !token)
+                throw err;
+            const existing = await (0, db_1.one)(`select * from api.chat_messages where sender_id = $1 and client_token = $2`, [user.id, token]);
+            // The insert was refused, so a row with this token must exist. If it does
+            // not, say so instead of answering with a message that was never written.
+            if (!existing)
+                throw (0, util_1.conflict)('The message could not be saved. Try sending it again.', 'chat_send_failed');
+            return { message: existing, duplicate: true };
+        }
     },
 });
 /* ------------------------------ form checks ------------------------------ */

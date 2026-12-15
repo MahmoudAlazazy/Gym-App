@@ -52,7 +52,12 @@ class ApiHomeDataSource implements HomeDataSource {
               level: workout['level'] as String?,
               durationMinutes: jsonInt(workout['duration_minutes']),
               exerciseCount: jsonInt(workout['exercise_count']) ?? 0,
+              exercises: _exercises(workout['exercises']),
+              focus: (workout['focus'] is List)
+                  ? (workout['focus'] as List).map((e) => '$e').toList()
+                  : const [],
             ),
+      weekWorkouts: _weekWorkouts(map['week_workouts']),
       progress: WeeklyProgress(
         completedDays: jsonInt(week['completed_days']) ?? 0,
         targetDays: jsonInt(week['target_days']),
@@ -63,6 +68,33 @@ class ApiHomeDataSource implements HomeDataSource {
         ),
       ),
     );
+  }
+
+  List<WorkoutExercise> _exercises(Object? rows) {
+    if (rows is! List) return const [];
+    return [
+      for (final row in rows)
+        if (row is Map)
+          WorkoutExercise(
+            name: '${row['name'] ?? ''}',
+            sets: jsonInt(row['sets']) ?? 0,
+            reps: '${row['reps'] ?? ''}',
+            targetMuscle: row['target_muscle'] as String?,
+          ),
+    ];
+  }
+
+  List<WeekWorkout> _weekWorkouts(Object? rows) {
+    if (rows is! List) return const [];
+    return [
+      for (final row in rows)
+        if (row is Map && row['scheduled_for'] != null)
+          WeekWorkout(
+            date: DateTime.tryParse('${row['scheduled_for']}') ?? DateTime(1970),
+            status: '${row['status'] ?? ''}',
+            title: row['title'] as String?,
+          ),
+    ];
   }
 
   /// The same estimate the Supabase path made: group the week's sets by the

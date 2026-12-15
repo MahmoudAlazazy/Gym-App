@@ -1914,4 +1914,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manageSheetBody => 'A plan change is made with your coach. Send him a message and he will review it.';
+
+  @override
+  String get workoutPlanLabel => 'WORKOUT PLAN';
+
+  @override
+  String get todaysWorkout => 'TODAY\'S WORKOUT';
+
+  @override
+  String setsReps(int sets, String reps) {
+    return '$sets × $reps';
+  }
+
+  @override
+  String get restDayBody => 'No workout is scheduled for today. Your coach will schedule your next session.';
+
+  @override
+  String get sessionEmptyBody => 'Your coach has not added exercises to this session yet.';
+
+  @override
+  String get openWorkout => 'Open session';
 }
