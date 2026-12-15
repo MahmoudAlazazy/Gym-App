@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:fit_club_coach/core/demo/demo_backend.dart';
 import 'package:fit_club_coach/core/di/app_scope.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
