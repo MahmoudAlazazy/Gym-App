@@ -5,6 +5,7 @@ class SessionExercise {
     this.sets = 3,
     this.reps = '10',
     this.restSeconds = 60,
+    this.targetWeightKg,
     this.targetMuscle,
     this.notes,
   });
@@ -13,15 +14,20 @@ class SessionExercise {
   final int sets;
   final String reps;
   final int restSeconds;
+
+  /// The load the coach prescribes, in kg. Null means he did not set one, which
+  /// the client reads as bodyweight or "go by feel".
+  final double? targetWeightKg;
   final String? targetMuscle;
   final String? notes;
 
-  SessionExercise copyWith({int? sets, String? reps, int? restSeconds}) {
+  SessionExercise copyWith({int? sets, String? reps, int? restSeconds, double? targetWeightKg}) {
     return SessionExercise(
       name: name,
       sets: sets ?? this.sets,
       reps: reps ?? this.reps,
       restSeconds: restSeconds ?? this.restSeconds,
+      targetWeightKg: targetWeightKg ?? this.targetWeightKg,
       targetMuscle: targetMuscle,
       notes: notes,
     );

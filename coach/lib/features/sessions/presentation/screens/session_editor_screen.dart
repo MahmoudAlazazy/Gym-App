@@ -272,8 +272,14 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
                     style: AppTypography.label.copyWith(fontSize: 13.5)),
                 const SizedBox(height: 2),
                 ScriptText(
-                  '${exercise.sets} × ${exercise.reps} · '
-                  '${l.restSecondsShort(exercise.restSeconds)}',
+                  // The line the client will read: sets, reps, the weight on the
+                  // bar, then the rest.
+                  exercise.targetWeightKg == null
+                      ? '${exercise.sets} × ${exercise.reps} · '
+                          '${l.restSecondsShort(exercise.restSeconds)}'
+                      : '${exercise.sets} × ${exercise.reps} · '
+                          '${_weightLabel(exercise.targetWeightKg!)} · '
+                          '${l.restSecondsShort(exercise.restSeconds)}',
                   style: AppTypography.caption.copyWith(fontSize: 10.5),
                 ),
               ],
@@ -296,12 +302,21 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
     );
   }
 
+  /// 40 rather than 40.0, and 42.5 kept as it is: the coach writes kilos the way
+  /// the gym does.
+  static String _weightLabel(double kg) =>
+      kg == kg.roundToDouble() ? '${kg.round()} $_kg' : '${kg.toStringAsFixed(1)} $_kg';
+
+  static const String _kg = 'كجم';
+
   Future<void> _addExercise({SessionExercise? existing, int? index}) async {
     final l = AppLocalizations.of(context);
     final name = TextEditingController(text: existing?.name ?? '');
     final sets = TextEditingController(text: '${existing?.sets ?? 3}');
     final reps = TextEditingController(text: existing?.reps ?? '10');
     final rest = TextEditingController(text: '${existing?.restSeconds ?? 60}');
+    final weight = TextEditingController(
+        text: existing?.targetWeightKg == null ? '' : _weightLabel(existing!.targetWeightKg!));
 
     final result = await showModalBottomSheet<SessionExercise>(
       context: context,
@@ -353,6 +368,14 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 12),
+                CoachField(
+                  key: const ValueKey<String>('exercise-weight'),
+                  label: l.exerciseWeightKg,
+                  controller: weight,
+                  hint: '40',
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                ),
                 const SizedBox(height: 18),
                 PrimaryButton(
                   key: const ValueKey<String>('exercise-save'),
@@ -365,6 +388,7 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
                       sets: int.tryParse(sets.text.trim()) ?? 3,
                       reps: reps.text.trim().isEmpty ? '10' : reps.text.trim(),
                       restSeconds: int.tryParse(rest.text.trim()) ?? 60,
+                      targetWeightKg: double.tryParse(weight.text.trim().replaceAll(',', '.')),
                       targetMuscle: existing?.targetMuscle,
                       notes: existing?.notes,
                     ));
@@ -386,6 +410,7 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
     sets.dispose();
     reps.dispose();
     rest.dispose();
+    weight.dispose();
     if (result == null || !mounted) return;
     setState(() {
       if (index == null) {

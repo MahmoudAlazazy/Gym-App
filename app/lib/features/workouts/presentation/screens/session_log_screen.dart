@@ -21,6 +21,7 @@ class LoggedExercise {
     this.weightKg,
     this.status = LogStatus.pending,
     this.restSeconds = 60,
+    this.targetWeightKg,
   });
 
   final String name;
@@ -32,20 +33,25 @@ class LoggedExercise {
 
   /// The rest the coach set between sets, counted down after each tick.
   final int restSeconds;
+
+  /// What the coach prescribed for the bar, shown beside every set so the client
+  /// is not guessing. Each set starts with it in the field; what he types is his
+  /// own number and that is what gets logged.
+  final double? targetWeightKg;
   double? weightKg;
   LogStatus status;
 
   /// One entry per set the coach prescribed. A set counts as done when it has
   /// a weight and is ticked; that is what gets written to workout_logs.
   late final List<SetEntry> entries = [
-    for (var i = 0; i < sets; i++) SetEntry(setNumber: i + 1),
+    for (var i = 0; i < sets; i++) SetEntry(setNumber: i + 1, weightKg: targetWeightKg),
   ];
 
   int get doneSets => entries.where((e) => e.done).length;
 }
 
 class SetEntry {
-  SetEntry({required this.setNumber});
+  SetEntry({required this.setNumber, this.weightKg});
 
   final int setNumber;
   double? weightKg;
@@ -335,7 +341,15 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
                         decoration: skipped ? TextDecoration.lineThrough : null)),
               ),
               const SizedBox(width: 8),
-              Text('${e.sets} x ${e.reps}',
+              // Sets and reps, and the load the coach prescribed beside them: the
+              // client reads "4 x 10 · 40 kg" before he touches the field, which
+              // already holds that 40 for each set.
+              Text(
+                  e.targetWeightKg == null
+                      ? '${e.sets} x ${e.reps}'
+                      : '${e.sets} x ${e.reps} · '
+                          '${e.targetWeightKg == e.targetWeightKg!.roundToDouble() ? e.targetWeightKg!.round() : e.targetWeightKg} '
+                          '${AppLocalizations.of(context).kgUnit}',
                   style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
               const SizedBox(width: 8),
               GestureDetector(

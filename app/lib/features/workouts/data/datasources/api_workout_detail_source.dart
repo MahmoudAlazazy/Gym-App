@@ -30,6 +30,7 @@ class DetailExercise {
     required this.reps,
     this.targetMuscle,
     this.restSeconds = 60,
+    this.targetWeightKg,
   });
 
   /// Row id in workout_exercises, which is what a logged set points at.
@@ -41,6 +42,9 @@ class DetailExercise {
 
   /// The rest the coach set between sets of this exercise.
   final int restSeconds;
+
+  /// The load the coach prescribed, in kg. Null when he did not set one.
+  final double? targetWeightKg;
 }
 
 /// Reads one assignment from the API: `GET /api/client/workouts/:id`.
@@ -69,6 +73,9 @@ class ApiWorkoutDetailSource {
             reps: '${row['reps'] ?? ''}',
             targetMuscle: row['target_muscle'] as String?,
             restSeconds: _int(row['rest_seconds'], 60),
+            targetWeightKg: row['target_weight_kg'] == null
+                ? null
+                : double.tryParse('${row['target_weight_kg']}'),
           ),
     ];
     final focus = <String>[];
