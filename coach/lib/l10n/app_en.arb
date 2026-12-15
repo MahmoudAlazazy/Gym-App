@@ -662,5 +662,8 @@
   "earningsGross": "Gross",
   "earningsCommission": "Club share {rate}",
   "earningsPayments": "Payments",
-  "commonSaving": "Saving..."
+  "commonSaving": "Saving...",
+  "nutritionPlanTitle": "Nutrition plan",
+  "nutritionPlanBlurb": "Build his meals out of the food catalogue and send the plan. He reads it in his own app, meal by meal.",
+  "nutritionPlanOpen": "Open the nutrition plan"
 }
