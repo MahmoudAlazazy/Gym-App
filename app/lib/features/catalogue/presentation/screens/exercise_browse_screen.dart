@@ -5,8 +5,7 @@ import '../../../../core/i18n/locale_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
-import '../../../workouts/presentation/widgets/exercise_title.dart';
-import '../../domain/entities/catalogue_exercise.dart';
+import '../../../workouts/presentation/widgets/exercise_title.dart';import '../../domain/entities/catalogue_exercise.dart';
 import '../../domain/usecases/browse_catalogue.dart';
 import '../exercise_terms.dart';
 
@@ -257,12 +256,16 @@ class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
         ),
         child: Row(
           children: [
+            _still(context, e),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ScriptText(displayExerciseName(e.name),
-                      maxLines: 1,
+                  ScriptText(
+                      e.displayName(
+                          arabic: Localizations.localeOf(context).languageCode == 'ar'),
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.title.copyWith(fontSize: 15)),
                   const SizedBox(height: 5),
@@ -281,6 +284,29 @@ class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
             const DrillChevron( size: 18, color: AppColors.textDim),
           ],
         ),
+      ),
+    );
+  }
+
+  /// The catalogue's own still for the exercise, at row size. A row whose
+  /// picture cannot load keeps its frame and its words rather than collapsing
+  /// or showing a broken box.
+  Widget _still(BuildContext context, CatalogueExercise e) {
+    final url = e.mediaUrl;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        width: 52,
+        height: 52,
+        color: AppColors.surfaceAlt,
+        child: url == null
+            ? const Icon(Icons.fitness_center_rounded, size: 20, color: AppColors.textDim)
+            : Image.network(
+                url,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const Icon(Icons.fitness_center_rounded,
+                    size: 20, color: AppColors.textDim),
+              ),
       ),
     );
   }
