@@ -2292,4 +2292,40 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get buildOwnPlan => 'اعمل خطة بنفسك';
+
+  @override
+  String get setsWord => 'مجموعات';
+
+  @override
+  String get repsWord => 'تكرارات';
+
+  @override
+  String get setColumnWord => 'المجموعة';
+
+  @override
+  String get previousColumnWord => 'السابق';
+
+  @override
+  String get rangeColumnWord => 'مدى';
+
+  @override
+  String get kgColumnWord => 'كغ';
+
+  @override
+  String get addSet => 'إضافة مجموعة';
+
+  @override
+  String get addExercise => 'إضافة تمرينة';
+
+  @override
+  String get ownPlanNameHint => 'سمّي خطتك';
+
+  @override
+  String get ownPlanEmptyBody => 'ضيف أول تمرين من الكتالوج.';
+
+  @override
+  String get saveWord => 'حفظ';
+
+  @override
+  String get savePlan => 'احفظ الخطة';
 }

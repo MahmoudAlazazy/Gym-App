@@ -4354,6 +4354,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Build your own plan'**
   String get buildOwnPlan;
+
+  /// No description provided for @setsWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets'**
+  String get setsWord;
+
+  /// No description provided for @repsWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Reps'**
+  String get repsWord;
+
+  /// No description provided for @setColumnWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Set'**
+  String get setColumnWord;
+
+  /// No description provided for @previousColumnWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get previousColumnWord;
+
+  /// No description provided for @rangeColumnWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Range'**
+  String get rangeColumnWord;
+
+  /// No description provided for @kgColumnWord.
+  ///
+  /// In en, this message translates to:
+  /// **'KG'**
+  String get kgColumnWord;
+
+  /// No description provided for @addSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a set'**
+  String get addSet;
+
+  /// No description provided for @addExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an exercise'**
+  String get addExercise;
+
+  /// No description provided for @ownPlanNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name your workout'**
+  String get ownPlanNameHint;
+
+  /// No description provided for @ownPlanEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the first exercise from the catalogue.'**
+  String get ownPlanEmptyBody;
+
+  /// No description provided for @saveWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveWord;
+
+  /// No description provided for @savePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Save plan'**
+  String get savePlan;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

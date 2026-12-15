@@ -1005,5 +1005,17 @@
   "mineTag": "تمرينتي",
   "noCoachPlanTitle": "معندكش خطة من المدرب",
   "noCoachPlanBody": "اعمل خطتك بنفسك: اختار التمارين، حدد المجموعات والتكرارات والوزن، واحفظها وابدأ التمرين.",
-  "buildOwnPlan": "اعمل خطة بنفسك"
+  "buildOwnPlan": "اعمل خطة بنفسك",
+  "setsWord": "مجموعات",
+  "repsWord": "تكرارات",
+  "setColumnWord": "المجموعة",
+  "previousColumnWord": "السابق",
+  "rangeColumnWord": "مدى",
+  "kgColumnWord": "كغ",
+  "addSet": "إضافة مجموعة",
+  "addExercise": "إضافة تمرينة",
+  "ownPlanNameHint": "سمّي خطتك",
+  "ownPlanEmptyBody": "ضيف أول تمرين من الكتالوج.",
+  "saveWord": "حفظ",
+  "savePlan": "احفظ الخطة"
 }

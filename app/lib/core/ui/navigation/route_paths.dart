@@ -25,6 +25,7 @@ const String programme = '/programme';
 const String targets = '/coach/client/targets';
 const String programWeek = '/coach/program';
 const String workoutBuilder = '/coach/workout';
+const String ownPlanBuilder = '/workouts/own';
 const String mealLog = '/meals';
 const String mealCheckIn = '/meals/check-in';
 const String missingSchema = '/setup';

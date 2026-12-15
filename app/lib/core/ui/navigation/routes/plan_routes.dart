@@ -16,7 +16,7 @@ Map<String, WidgetBuilder> get planRoutes => {
           Navigator.of(context).pushNamed(workoutDetail, arguments: WorkoutArgs(id));
         },
         // No plan from a coach, and nothing of his own: the way into the builder.
-        onBuildOwn: () => Navigator.of(context).pushNamed(workoutBuilder),
+        onBuildOwn: () => Navigator.of(context).pushNamed(ownPlanBuilder),
       ),
   programme: (context) => ProgrammeScreen(
         controller: ProgrammeController(ServiceLocator.programmeSource),
