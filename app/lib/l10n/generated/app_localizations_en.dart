@@ -2195,7 +2195,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get membershipRequestSent => 'Request sent';
 
   @override
-  String get membershipRequestSentBody => 'Request sent. Your coach checks the transfer and starts the plan.';
+  String get membershipRequestSentBody => 'Request sent. The club checks the transfer and starts the plan.';
 
   @override
   String get navMembershipDetail => 'Membership detail';

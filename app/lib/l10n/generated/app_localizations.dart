@@ -4214,7 +4214,7 @@ abstract class AppLocalizations {
   /// No description provided for @membershipRequestSentBody.
   ///
   /// In en, this message translates to:
-  /// **'Request sent. Your coach checks the transfer and starts the plan.'**
+  /// **'Request sent. The club checks the transfer and starts the plan.'**
   String get membershipRequestSentBody;
 
   /// No description provided for @navMembershipDetail.
