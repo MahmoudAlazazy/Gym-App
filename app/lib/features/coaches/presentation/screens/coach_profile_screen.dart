@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
-import '../../../../core/ui/widgets/primary_button.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/utils/formatters.dart';
@@ -21,7 +20,11 @@ class CoachProfileArgs {
 }
 
 /// Reference: "Ahmed Khaled" coach profile. Full bleed hero, name, rating,
-/// three stat tiles, About, two plan cards, red Subscribe button.
+/// three stat tiles, About, and the memberships he sells.
+///
+/// The section lists his tiers by name only. The prices and what each tier
+/// includes belong to the membership detail screen, which is one tap away, so
+/// nothing here quotes a price or a count.
 class CoachProfileScreen extends StatefulWidget {
   const CoachProfileScreen(
       {super.key,
@@ -29,9 +32,8 @@ class CoachProfileScreen extends StatefulWidget {
       this.name,
       this.photoUrl,
       this.photoAsset,
-      this.plans = const [],
       this.loadPlans,
-      this.onSubscribe});
+      this.onOpenMemberships});
 
   /// The coach that was tapped. Null in a golden, which uses the reference
   /// content, and null if the route was opened without one.
@@ -46,19 +48,13 @@ class CoachProfileScreen extends StatefulWidget {
   /// Bundled artwork, used by the demo directory, which has no uploaded photos.
   final String? photoAsset;
 
-  /// What this coach sells, in his own order and at his own prices. Empty in a
-  /// golden, which keeps the reference cards, and empty for a coach with no
-  /// active plan.
-  final List<MembershipPlan> plans;
-
   /// Reads this coach's own tiers. Null in a golden, which keeps the reference
-  /// cards; a real coach is priced by the API, never by a constant here.
+  /// names; a real coach is priced by the API, never by a constant here.
   final LoadCoachPlans? loadPlans;
 
-  /// Subscribes the client to this coach on the plan he picked. Null in a
-  /// golden, and null when the coach has no plan to buy: then the button is
-  /// off, not live and empty.
-  final void Function(MembershipPlan plan)? onSubscribe;
+  /// Opens the membership detail for one of his tiers, or for the section when
+  /// no tier was named. Null in a golden, which has no coach to open.
+  final void Function(Coach coach, String? planId)? onOpenMemberships;
 
   String? get _photo => coach?.coverUrl ?? photoUrl;
 
@@ -71,9 +67,7 @@ class CoachProfileScreen extends StatefulWidget {
 }
 
 class _CoachProfileScreenState extends State<CoachProfileScreen> {
-  int _plan = 0;
-
-  late List<MembershipPlan> _plans = widget.plans;
+  List<MembershipPlan> _plans = const [];
 
   /// True once the coach's own tiers came back. Before that, a screen with no
   /// API to ask keeps the reference cards a golden expects.
@@ -96,7 +90,6 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
       setState(() {
         _plans = plans;
         _plansLoaded = true;
-        if (_plan >= plans.length) _plan = 0;
       });
     }).catchError((Object _) {
       if (!mounted) return;
@@ -116,7 +109,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
         children: [
           SingleChildScrollView(
             padding: EdgeInsets.only(
-                bottom: 132 + MediaQuery.of(context).padding.bottom),
+                bottom: 24 + MediaQuery.of(context).padding.bottom),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -289,33 +282,15 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                         style: AppTypography.bodyText.copyWith(fontSize: 13.5, height: 1.38),
                       ),
                       const SizedBox(height: 18),
-                      Text(AppLocalizations.of(context).plans,
+                      Text(AppLocalizations.of(context).membershipDetailTitle,
                           style: AppTypography.sectionTitle
                               .copyWith(fontSize: 20, height: 1.25)),
-                      // The badge rides above the right card, so the heading
-                      // keeps clear of it.
-                      const SizedBox(height: 16),
-                      ..._planRows(context),
+                      const SizedBox(height: 10),
+                      ..._membershipRows(context),
                     ],
                   ),
                 ),
               ],
-            ),
-          ),
-          Positioned(
-            left: 17,
-            right: 17,
-            // Clear of the home indicator on a gesture-nav phone.
-            bottom: 7 + MediaQuery.of(context).padding.bottom,
-            child: PrimaryButton(
-              // The price on the button is the picked plan's own price, never a
-              // price the coach did not set.
-              label: AppLocalizations.of(context)
-                  // A picked plan carries its own price. With nothing to buy the
-                  // button is off and keeps the reference wording.
-                  .demoSubscribePrice(_selectedPlan?.priceText ?? 'EGP 499'),
-              height: 43,
-              onPressed: _canSubscribe ? () => widget.onSubscribe!(_selectedPlan!) : null,
             ),
           ),
         ],
@@ -323,44 +298,32 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
     );
   }
 
-  /// The reference cards, for a build with no coach to price.
-  List<Widget> _referenceCards(BuildContext context) => [
-        Row(
-          children: [
-            Expanded(
-                child: _planCard(
-                    index: 0,
-                    title: AppLocalizations.of(context).planMonthly,
-                    price: 'EGP 499')),
-            const SizedBox(width: 11),
-            Expanded(
-              child: _planCard(
-                index: 1,
-                title: AppLocalizations.of(context).planThreeMonths,
-                price: 'EGP 1,299',
-                badge: AppLocalizations.of(context).bestValue,
-              ),
-            ),
-          ],
-        ),
-      ];
+  /// The reference names, for a build with no coach to price. Names only, the
+  /// same as a real coach's section.
+  List<Widget> _referenceRows(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return [
+      _membershipRow(l.planMonthly),
+      const SizedBox(height: 10),
+      _membershipRow(l.planThreeMonths),
+    ];
+  }
 
-  /// His plans, two to a row, each with its own name and price.
-  List<Widget> _planRows(BuildContext context) {
+  /// His tiers, by name, one row each. A real coach gets a sentence when he has
+  /// nothing for sale or the read failed: "no memberships" and "the read failed"
+  /// are different answers and both have to be readable.
+  List<Widget> _membershipRows(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final plans = _plans;
     if (plans.isEmpty) {
-      // Nothing was asked for (a golden) keeps the reference cards. A real coach
-      // gets a sentence, never a blank space: "no memberships" and "the read
-      // failed" are different answers and both have to be readable.
-      if (!_plansLoaded) return _referenceCards(context);
-      final l = AppLocalizations.of(context);
+      if (!_plansLoaded) return _referenceRows(context);
       return [
         Container(
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AppColors.hairline),
           ),
           child: Row(
@@ -383,47 +346,46 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
         ),
       ];
     }
-    // One row of cards that always fits: three or fewer share the width, more
-    // than three scroll sideways. Nothing wraps under the button and the badge
-    // always has room above its card.
-    final longest = plans.map((p) => p.intervalMonths).reduce((a, b) => a > b ? a : b);
-    Widget cardFor(int index) => _planCard(
-          index: index,
-          key: ValueKey('plan-${plans[index].id}'),
-          title: plans[index].name,
-          price: plans[index].priceText,
-          badge: plans.length > 1 && plans[index].intervalMonths == longest
-              ? AppLocalizations.of(context).bestValue
-              : null,
-        );
-
-    if (plans.length <= 3) {
-      return [
-        const SizedBox(height: 12), // room for the badge above the cards
-        Row(
-          children: [
-            for (var i = 0; i < plans.length; i++) ...[
-              if (i > 0) const SizedBox(width: 9),
-              Expanded(child: cardFor(i)),
-            ],
-          ],
-        ),
-      ];
-    }
+    final coach = widget.coach;
+    final open = widget.onOpenMemberships;
     return [
-      const SizedBox(height: 12),
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
+      for (var i = 0; i < plans.length; i++) ...[
+        if (i > 0) const SizedBox(height: 10),
+        _membershipRow(
+          plans[i].name,
+          key: ValueKey('membership-${plans[i].id}'),
+          onTap: coach != null && open != null ? () => open(coach, plans[i].id) : null,
+        ),
+      ],
+    ];
+  }
+
+  /// One tier name with a chevron. No price, no count, no description.
+  Widget _membershipRow(String name, {Key? key, VoidCallback? onTap}) {
+    return GestureDetector(
+      key: key,
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(16, 15, 14, 15),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.hairline),
+        ),
         child: Row(
           children: [
-            for (var i = 0; i < plans.length; i++) ...[
-              if (i > 0) const SizedBox(width: 9),
-              SizedBox(width: 150, child: cardFor(i)),
-            ],
+            Expanded(
+              child: ScriptText(name,
+                  maxLines: 2,
+                  style: AppTypography.title.copyWith(fontSize: 14.5)),
+            ),
+            const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textDim),
           ],
         ),
       ),
-    ];
+    );
   }
 
   void _reloadPlans() {
@@ -449,14 +411,6 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
       });
     });
   }
-
-  MembershipPlan? get _selectedPlan {
-    final plans = _plans;
-    if (plans.isEmpty || _plan >= plans.length) return null;
-    return plans[_plan];
-  }
-
-  bool get _canSubscribe => widget.onSubscribe != null && _selectedPlan != null;
 
   /// No photo, or not yet: a quiet mark on the page's own surface, not a giant
   /// letter pretending to be a photograph.
@@ -511,79 +465,4 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
     );
   }
 
-  Widget _planCard({
-    required int index,
-    required String title,
-    required String price,
-    String? badge,
-    Key? key,
-  }) {
-    final bool selected = _plan == index;
-    return GestureDetector(
-      key: key,
-      onTap: () => setState(() => _plan = index),
-      child: Container(
-        height: 94,
-        decoration: BoxDecoration(
-          color: selected ? const Color(0xFF150E0F) : const Color(0xFF131313),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: selected ? AppColors.red : AppColors.hairlineStrong,
-            width: selected ? 1.5 : 1,
-          ),
-        ),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            if (badge != null)
-              Positioned(
-                top: -11,
-                left: 0,
-                right: 0,
-                child: Center(
-                    child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: AppColors.red,
-                    borderRadius: BorderRadius.circular(7),
-                  ),
-                  child: Text(
-                    badge,
-                    style: AppTypography.label.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600),
-                  ),
-                )),
-              ),
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ScriptText(title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.label.copyWith(fontSize: 13.5)),
-                    const SizedBox(height: 2),
-                    // A price that never leaves its card: a fixed box and a
-                    // scale-down, so EGP 2,000 fits where EGP 450 fits.
-                    SizedBox(
-                      width: 92,
-                      height: 26,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(price,
-                            maxLines: 1,
-                            style: AppTypography.title.copyWith(fontSize: 22)),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

@@ -1,86 +1,127 @@
 import 'dart:typed_data';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_app/core/services/document_picker.dart';
 import 'package:gym_app/features/memberships/domain/entities/membership_plan.dart';
-import 'package:gym_app/features/memberships/domain/repositories/membership_repository.dart';
-import 'package:gym_app/features/memberships/domain/usecases/load_membership_offers.dart';
-import 'package:gym_app/features/memberships/presentation/memberships_controller.dart';
+import 'package:gym_app/features/memberships/presentation/screens/membership_detail_screen.dart';
+import 'package:gym_app/core/ui/theme/app_theme.dart';
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 
-/// The receipt goes up before the row is written, and a failed upload never
-/// leaves a pending subscription behind. That order is the whole point: a row
-/// that points at nothing would put an empty receipt in front of the reviewer.
-class _FakeRepository implements MembershipRepository {
-  _FakeRepository({this.uploadFails = false});
-
-  final bool uploadFails;
-  final List<String> calls = [];
-  int loadCount = 0;
-
-  @override
-  Future<MembershipOffers> load() async {
-    loadCount++;
-    return const MembershipOffers(plans: []);
-  }
-
-  @override
-  Future<String> uploadReceipt({required Uint8List bytes, required String extension}) async {
-    calls.add('upload:$extension');
-    if (uploadFails) throw StateError('storage said no');
-    return 'client-id/receipt.$extension';
-  }
-
-  @override
-  Future<void> submit({required MembershipPlan plan, required String receiptPath}) async {
-    calls.add('submit:$receiptPath');
-  }
-}
-
-const _plan = MembershipPlan(
-  id: 'plan-1',
-  coachId: 'coach-1',
-  name: 'Pro',
-  priceMinor: 129900,
-  intervalMonths: 3,
-);
-
-final _picked = PickedDocument(
-  name: 'receipt.jpg',
-  extension: 'jpg',
-  bytes: Uint8List.fromList(const [0x89, 0x50, 0x4E, 0x47]),
-);
-
+/// The receipt goes up before the pending row is written, and a failed upload
+/// never leaves a pending subscription behind. That order is the whole point: a
+/// row that points at nothing would put an empty receipt in front of the coach.
 void main() {
-  test('upload happens before the pending row, and the screen reloads', () async {
-    final repo = _FakeRepository();
-    final controller = MembershipsController(
-      LoadMembershipOffers(repo),
-      upload: UploadMembershipReceipt(repo),
-      submit: SubmitMembershipRequest(repo),
+  const plan = MembershipPlan(
+    id: 'plan-1',
+    coachId: 'coach-1',
+    name: 'Pro',
+    priceMinor: 129900,
+    intervalMonths: 3,
+    features: ['12 sessions'],
+  );
+
+  final picked = PickedDocument(
+    name: 'receipt.jpg',
+    extension: 'jpg',
+    // A real 1x1 PNG: the receipt preview decodes the bytes it is given.
+    bytes: Uint8List.fromList(const [
+      0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A,0x00,0x00,0x00,0x0D,0x49,0x48,0x44,0x52,
+      0x00,0x00,0x00,0x01,0x00,0x00,0x00,0x01,0x08,0x06,0x00,0x00,0x00,0x1F,0x15,0xC4,
+      0x89,0x00,0x00,0x00,0x0A,0x49,0x44,0x41,0x54,0x78,0x9C,0x63,0x00,0x01,0x00,0x00,
+      0x05,0x00,0x01,0x0D,0x0A,0x2D,0xB4,0x00,0x00,0x00,0x00,0x49,0x45,0x4E,0x44,0xAE,
+      0x42,0x60,0x82,
+    ]),
+  );
+
+  Future<void> shoot(
+    WidgetTester tester, {
+    required List<String> calls,
+    required Future<String> Function(PickedDocument) upload,
+    required Future<void> Function(MembershipPlan, String) submit,
+  }) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.dark,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: const [Locale('en'), Locale('ar')],
+      home: MembershipDetailScreen(
+        coachName: 'Ahmed Shawky',
+        plans: const [plan],
+        onPickDocument: () async => picked,
+        onUploadReceipt: upload,
+        onSubmit: submit,
+      ),
+    ));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the receipt goes up before the pending row is written', (tester) async {
+    final calls = <String>[];
+    await shoot(
+      tester,
+      calls: calls,
+      upload: (p) async {
+        calls.add('upload:${p.extension}');
+        return 'client-1/receipt.${p.extension}';
+      },
+      submit: (chosen, path) async {
+        calls.add('submit:${chosen.id}:$path');
+      },
     );
 
-    final path = await controller.uploadReceipt(_picked);
-    await controller.submitReceipt(_plan, path);
+    await tester.tap(find.text('Upload the receipt picture'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Send request'));
+    await tester.pumpAndSettle();
 
-    expect(repo.calls, ['upload:jpg', 'submit:client-id/receipt.jpg']);
-    expect(repo.loadCount, 1, reason: 'the pending card comes from a re-read');
+    expect(calls, ['upload:jpg', 'submit:plan-1:client-1/receipt.jpg']);
+    expect(find.text('Request sent'), findsOneWidget,
+        reason: 'the screen says what happened, and no more than that');
   });
 
-  test('a failed upload writes nothing', () async {
-    final repo = _FakeRepository(uploadFails: true);
-    final controller = MembershipsController(
-      LoadMembershipOffers(repo),
-      upload: UploadMembershipReceipt(repo),
-      submit: SubmitMembershipRequest(repo),
+  testWidgets('a failed upload writes nothing and says so', (tester) async {
+    final calls = <String>[];
+    await shoot(
+      tester,
+      calls: calls,
+      upload: (p) async {
+        calls.add('upload:${p.extension}');
+        throw StateError('storage said no');
+      },
+      submit: (chosen, path) async {
+        calls.add('submit:${chosen.id}:$path');
+      },
     );
 
-    await expectLater(controller.uploadReceipt(_picked), throwsA(isA<StateError>()));
-    expect(repo.calls, ['upload:jpg']);
+    await tester.tap(find.text('Upload the receipt picture'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Send request'));
+    await tester.pumpAndSettle();
+
+    expect(calls, ['upload:jpg'], reason: 'no pending row without a stored receipt');
+    expect(find.text('Request sent'), findsNothing);
+    expect(find.textContaining('Could not send the request.'), findsOneWidget);
   });
 
-  test('without a backend the controller is demo and refuses to pretend', () async {
-    final controller = MembershipsController(null);
-    expect(controller.isDemo, isTrue);
-    await expectLater(controller.uploadReceipt(_picked), throwsA(isA<StateError>()));
+  testWidgets('a request without a receipt is refused before anything is sent',
+      (tester) async {
+    final calls = <String>[];
+    await shoot(
+      tester,
+      calls: calls,
+      upload: (p) async {
+        calls.add('upload:${p.extension}');
+        return 'client-1/receipt.${p.extension}';
+      },
+      submit: (chosen, path) async {
+        calls.add('submit:${chosen.id}:$path');
+      },
+    );
+
+    await tester.tap(find.text('Send request'));
+    await tester.pumpAndSettle();
+
+    expect(calls, isEmpty);
+    expect(find.text('Pick the receipt picture first.'), findsOneWidget);
   });
 }

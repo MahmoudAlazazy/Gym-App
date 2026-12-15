@@ -47,9 +47,7 @@ import 'package:gym_app/features/meals/presentation/screens/meal_log_screen.dart
 import 'package:gym_app/features/memberships/domain/entities/membership_plan.dart';
 import 'package:gym_app/features/memberships/domain/repositories/membership_repository.dart';
 import 'package:gym_app/features/memberships/domain/usecases/load_membership_offers.dart';
-import 'package:gym_app/features/memberships/presentation/memberships_controller.dart';
-import 'package:gym_app/features/memberships/presentation/screens/membership_confirmation_screen.dart';
-import 'package:gym_app/features/memberships/presentation/screens/memberships_screen.dart';
+import 'package:gym_app/features/memberships/presentation/screens/membership_detail_screen.dart';
 import 'package:gym_app/features/notifications/data/datasources/notifications_gateway.dart';
 import 'package:gym_app/features/notifications/data/repositories/notifications_repository_impl.dart';
 import 'package:gym_app/features/notifications/presentation/notifications_controller.dart';
@@ -225,6 +223,14 @@ ProfileController _profile() => ProfileController(
       avatarRepository: _Avatars(),
     );
 
+const _planMonthly = MembershipPlan(
+  id: 'plan-monthly',
+  coachId: 'coach-1',
+  name: 'Monthly',
+  priceMinor: 45000,
+  intervalMonths: 1,
+);
+
 const _plan = MembershipPlan(
     id: 'p2', coachId: 'coach-1', name: 'Pro', priceMinor: 129900, intervalMonths: 3);
 
@@ -339,7 +345,6 @@ Map<String, Widget Function(BuildContext)> allScreens() => {
       'chat': (c) => ChatScreen(onCheckInMeal: () => _open(c, 'meal-check-in')),
       'profile': (c) => ProfileScreen(
             controller: _profile(),
-            onOpenMemberships: () => _open(c, 'memberships'),
             onOpenFormCheck: () => _open(c, 'form-check'),
             onSignOut: () async {
               _open(c, 'signed-out');
@@ -351,18 +356,17 @@ Map<String, Widget Function(BuildContext)> allScreens() => {
       'coach-profile': (c) => CoachProfileScreen(
             name: 'Ahmed Khaled',
             photoAsset: 'assets/images/coach1.jpg',
-            onSubscribe: (_) => _open(c, 'memberships'),
+            onOpenMemberships: (_, __) => _open(c, 'membership-detail'),
           ),
-      'memberships': (_) =>
-          MembershipsScreen(controller: MembershipsController(LoadMembershipOffers(_Memberships()))),
-      'membership-confirmation': (c) => MembershipConfirmationScreen(
-            plan: _plan,
+      'membership-detail': (c) => MembershipDetailScreen(
+            coachName: 'Ahmed Khaled',
+            plans: const [_plan, _planMonthly],
             onPickDocument: () async {
               _open(c, 'pick-document');
               return null;
             },
             onUploadReceipt: (_) async => 'user/receipt.jpg',
-            onSubmit: (_) async => _open(c, 'submitted'),
+            onSubmit: (_, __) async => _open(c, 'submitted'),
             onSaved: () async {},
           ),
       'checkout': (_) => const CheckoutScreen(plan: _plan),

@@ -20,7 +20,9 @@ class ReceiptPicker extends StatelessWidget {
     required this.busyLabel,
     required this.attachedLabel,
     required this.readyLabel,
-    required this.changeLabel,
+    this.changeLabel,
+    this.hint,
+    this.actionLabel,
     this.thumbnail,
     this.fileName,
     this.picked = false,
@@ -41,7 +43,16 @@ class ReceiptPicker extends StatelessWidget {
 
   /// The line under a picked receipt.
   final String readyLabel;
-  final String changeLabel;
+
+  /// Replaces the picked receipt. Null hides it, for a receipt that is already
+  /// sent and can no longer be swapped on this screen.
+  final String? changeLabel;
+
+  /// A second line under the empty slot, saying what kind of file is expected.
+  final String? hint;
+
+  /// The trailing word on the empty slot, so the row reads as something to do.
+  final String? actionLabel;
 
   /// The picked image's own bytes, or null for a PDF or nothing picked yet.
   final Uint8List? thumbnail;
@@ -58,7 +69,7 @@ class ReceiptPicker extends StatelessWidget {
         GestureDetector(
           onTap: onTap,
           child: Container(
-            height: thumbnail == null ? 58 : 148,
+            height: thumbnail == null ? (hint == null ? 58 : 70) : 148,
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
               color: AppColors.surfaceSunken,
@@ -106,12 +117,22 @@ class ReceiptPicker extends StatelessWidget {
                         Text(readyLabel,
                             style: AppTypography.caption
                                 .copyWith(fontSize: 11.5, color: AppColors.green)),
+                      ] else if (hint != null) ...[
+                        const SizedBox(height: 3),
+                        Text(hint!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.caption.copyWith(fontSize: 11.5)),
                       ],
                     ],
                   ),
                 ),
-                if (picked)
-                  Text(changeLabel,
+                if (picked && changeLabel != null)
+                  Text(changeLabel!,
+                      style: AppTypography.label
+                          .copyWith(fontSize: 12, color: AppColors.red))
+                else if (!picked && actionLabel != null)
+                  Text(actionLabel!,
                       style: AppTypography.label
                           .copyWith(fontSize: 12, color: AppColors.red)),
               ],

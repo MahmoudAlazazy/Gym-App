@@ -195,7 +195,6 @@ void main() {
             home: ProfileScreen(
               controller: controller,
               onOpenFormCheck: () {},
-              onOpenMemberships: () {},
               onSignOut: () async {},
             ),
           ));

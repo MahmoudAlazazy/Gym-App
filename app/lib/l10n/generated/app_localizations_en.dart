@@ -2169,4 +2169,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navWorkoutBuilder => 'Workout builder';
+
+  @override
+  String get membershipDetailTitle => 'Memberships';
+
+  @override
+  String get membershipChooseTier => 'Choose a tier';
+
+  @override
+  String get membershipTransferReceipt => 'Transfer receipt';
+
+  @override
+  String get membershipReceiptHint => 'A photo or a PDF of the transfer';
+
+  @override
+  String get membershipChooseFile => 'Choose';
+
+  @override
+  String get membershipUploaded => 'Uploaded';
+
+  @override
+  String get membershipSendRequest => 'Send request';
+
+  @override
+  String get membershipRequestSent => 'Request sent';
+
+  @override
+  String get membershipRequestSentBody => 'Request sent. Your coach checks the transfer and starts the plan.';
+
+  @override
+  String get navMembershipDetail => 'Membership detail';
 }

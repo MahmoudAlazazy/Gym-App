@@ -13,7 +13,7 @@ import 'package:gym_app/features/auth/presentation/registration_controller.dart'
 import 'package:gym_app/features/auth/presentation/screens/register_screen.dart';
 import 'package:gym_app/features/memberships/domain/entities/membership_plan.dart';
 import 'package:gym_app/features/memberships/domain/repositories/membership_repository.dart';
-import 'package:gym_app/features/memberships/presentation/screens/membership_confirmation_screen.dart';
+import 'package:gym_app/features/memberships/presentation/screens/membership_detail_screen.dart';
 import 'package:gym_app/features/onboarding/domain/entities/goal_profile.dart';
 import 'package:gym_app/features/onboarding/domain/repositories/goal_profile_repository.dart';
 import 'package:gym_app/features/onboarding/domain/usecases/goal_usecases.dart';
@@ -255,11 +255,10 @@ void main() {
 
     // 3. Pick a tier and send the receipt.
     final offers = await _MembershipAdapter(backend).load();
-    final plan = offers.plans.single;
     var sent = false;
-    await tester.pumpWidget(_app(MembershipConfirmationScreen(
-      plan: plan,
+    await tester.pumpWidget(_app(MembershipDetailScreen(
       coachName: offers.coachName,
+      plans: offers.plans,
       onPickDocument: () async => PickedDocument(
         name: 'receipt.jpg',
         extension: 'jpg',
@@ -267,19 +266,19 @@ void main() {
       ),
       onUploadReceipt: (picked) =>
           backend.uploadReceipt(bytes: picked.bytes, extension: picked.extension),
-      onSubmit: (path) async {
-        await backend.submit(plan: plan, receiptPath: path);
+      onSubmit: (chosen, path) async {
+        await backend.submit(plan: chosen, receiptPath: path);
         sent = true;
       },
     )));
 
     await _tap(tester, 'Upload the receipt picture');
-    await _tap(tester, 'Send for review');
+    await _tap(tester, 'Send request');
 
     expect(sent, isTrue);
     expect(backend.subscriptionStatus, 'pending');
     expect(backend.receiptPath, 'client-1/receipt.jpg');
-    expect(find.text('WAITING FOR REVIEW'), findsOneWidget);
+    expect(find.text('Request sent'), findsOneWidget);
 
     // 4. The subscription is pending until the admin approves it in the
     // console. What the coach sees after that is the coach app's business, not

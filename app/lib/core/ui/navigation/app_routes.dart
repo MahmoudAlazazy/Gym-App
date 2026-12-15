@@ -39,8 +39,7 @@ abstract final class AppRoutes {
   static const String auth = paths.auth;
   static const String questionnaire = paths.questionnaire;
   static const String home = paths.home;
-  static const String memberships = paths.memberships;
-  static const String membershipCheckout = paths.membershipCheckout;
+  static const String membershipDetail = paths.membershipDetail;
   static const String profile = paths.profile;
   static const String yourPlan = paths.yourPlan;
   static const String progress = paths.progress;
