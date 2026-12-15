@@ -73,6 +73,10 @@ route({
   tag: 'Catalogue',
   summary: 'One exercise with its instructions',
   auth: 'any',
+  // A catalogue id is the dataset's own ('0001'), not a uuid. Declaring it here
+  // is what tells the router not to hold it to the uuid rule that keeps a bad
+  // id out of Postgres on the tables that do use uuids.
+  params: z.object({ id: z.string().trim().min(1).max(64) }),
   handler: async ({ params }: Ctx) => {
     const row = await one<any>(`select * from api.exercise_catalogue where id = $1`, [params.id]);
     if (!row) throw notFound('No exercise with that id');
