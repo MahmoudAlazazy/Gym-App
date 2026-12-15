@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
@@ -18,6 +20,7 @@ class LoggedExercise {
     required this.reps,
     this.weightKg,
     this.status = LogStatus.pending,
+    this.restSeconds = 60,
   });
 
   final String name;
@@ -26,6 +29,9 @@ class LoggedExercise {
   final String? workoutExerciseId;
   final int sets;
   final String reps;
+
+  /// The rest the coach set between sets, counted down after each tick.
+  final int restSeconds;
   double? weightKg;
   LogStatus status;
 
@@ -53,7 +59,7 @@ class SessionLogScreen extends StatefulWidget {
   const SessionLogScreen({
     super.key,
     this.workoutTitle,
-    this.coachName = 'أحمد خالد',
+    this.coachName,
     this.exercises = const [],
     this.onFinish,
     this.logSet,
@@ -63,7 +69,9 @@ class SessionLogScreen extends StatefulWidget {
 
   /// Null means the demo title, in the app's language.
   final String? workoutTitle;
-  final String coachName;
+  /// Null when the session does not know the coach's name: the line is then
+  /// left out rather than naming a coach who is not his.
+  final String? coachName;
   final List<LoggedExercise> exercises;
   final VoidCallback? onFinish;
 
@@ -78,6 +86,49 @@ class SessionLogScreen extends StatefulWidget {
 
 class _SessionLogScreenState extends State<SessionLogScreen> {
   late final List<LoggedExercise> _items = [...widget.exercises];
+
+  /// The rest that is running, if any: which exercise it belongs to and how
+  /// many seconds are left. Ticking a set starts it from that exercise's own
+  /// rest, so the client rests as long as his coach prescribed.
+  Timer? _rest;
+  int _restLeft = 0;
+  String? _restFor;
+
+  void _startRest(LoggedExercise e) {
+    _rest?.cancel();
+    if (e.restSeconds <= 0) return;
+    setState(() {
+      _restFor = e.name;
+      _restLeft = e.restSeconds;
+    });
+    _rest = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      setState(() {
+        _restLeft -= 1;
+        if (_restLeft <= 0) {
+          timer.cancel();
+          _restFor = null;
+        }
+      });
+    });
+  }
+
+  void _stopRest() {
+    _rest?.cancel();
+    setState(() {
+      _restFor = null;
+      _restLeft = 0;
+    });
+  }
+
+  @override
+  void dispose() {
+    _rest?.cancel();
+    super.dispose();
+  }
 
   int get _doneSets => _items.fold(0, (sum, e) => sum + e.doneSets);
   int get _totalSets => _items.fold(0, (sum, e) => sum + e.entries.length);
@@ -103,13 +154,17 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // Two lines: an Arabic session name is not cut to make
+                        // room for the set counter.
                         Text(widget.workoutTitle ?? AppLocalizations.of(context).demoPushDay,
-                            style: AppTypography.title.copyWith(fontSize: 18)),
+                            maxLines: 2,
+                            style: AppTypography.title.copyWith(fontSize: 18, height: 1.2)),
                         const SizedBox(height: 2),
-                        Text(AppLocalizations.of(context).setByCoach(widget.coachName),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
+                        if (widget.coachName != null)
+                          Text(AppLocalizations.of(context).setByCoach(widget.coachName!),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
                         if (widget.logSet == null) ...[
                           const SizedBox(height: 4),
                           const DemoBadge(),
@@ -142,6 +197,39 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
                       itemBuilder: (context, i) => _card(i),
                     ),
             ),
+            if (_restFor != null)
+              Container(
+                margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.hairline),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.timer_outlined, size: 18, color: AppColors.red),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        '${AppLocalizations.of(context).restLabel}  '
+                        '${_restLeft ~/ 60}:${(_restLeft % 60).toString().padLeft(2, '0')}',
+                        style: AppTypography.title.copyWith(fontSize: 15, letterSpacing: 0),
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: _stopRest,
+                      behavior: HitTestBehavior.opaque,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                        child: Text(AppLocalizations.of(context).skipRest,
+                            style: AppTypography.label.copyWith(
+                                fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.red)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: SizedBox(
@@ -330,7 +418,12 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
                         }
                       });
                       _writeSet(e, entry);
-                      if (entry.done) _writeStatus(e);
+                      if (entry.done) {
+                        _writeStatus(e);
+                        // The rest starts the moment a set is ticked, for as
+                        // long as the coach set it on that exercise.
+                        _startRest(e);
+                      }
                     },
                     child: Container(
                       width: 34,

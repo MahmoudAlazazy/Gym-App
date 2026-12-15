@@ -2016,4 +2016,51 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get coachesEmpty => 'لا يوجد مدرب يطابق ذلك.';
+
+  @override
+  String get startSession => 'ابدأ التمرين';
+
+  @override
+  String get restLabel => 'راحة';
+
+  @override
+  String get skipRest => 'تخطي الراحة';
+
+  @override
+  String get sessionSavedTitle => 'تم حفظ التمرين';
+
+  @override
+  String get sessionSavedBody => 'كل مجموعة سجلتها أصبحت في تقدمك.';
+
+  @override
+  String get sessionStartFailed => 'تعذر بدء هذه الحصة الآن.';
+
+  @override
+  String get sessionFinishFailed => 'تعذر حفظ الحصة. مجموعاتك محفوظة؛ حاول مرة أخرى.';
+
+  @override
+  String get doneWord => 'تم';
+
+  @override
+  String get todaysMeals => 'وجبات اليوم';
+
+  @override
+  String mealsKcal(Object n) {
+    return '$n سعرة';
+  }
+
+  @override
+  String get mealsProtein => 'بروتين';
+
+  @override
+  String get mealsCarbs => 'كربوهيدرات';
+
+  @override
+  String get mealsFat => 'دهون';
+
+  @override
+  String get mealsEmpty => 'لا شيء مسجل اليوم. أرسل وجبة لمدربك وستظهر هنا.';
+
+  @override
+  String get logMeal => 'سجل وجبة';
 }

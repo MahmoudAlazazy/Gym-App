@@ -29,6 +29,7 @@ import '../../../features/memberships/presentation/memberships_controller.dart';
 import '../../../features/memberships/presentation/screens/membership_confirmation_screen.dart';
 import '../../../features/memberships/presentation/screens/memberships_screen.dart';
 import '../../../features/workouts/presentation/screens/workout_detail_screen.dart';
+import '../../../features/workouts/presentation/screens/active_session_screen.dart';
 import '../../../features/notifications/presentation/notifications_controller.dart';
 import '../../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../../features/notifications/presentation/widgets/notification_announcer.dart';
@@ -76,6 +77,7 @@ abstract final class AppRoutes {
   static const String chat = '/chat';
   static const String workoutDetail = '/workout-detail';
   static const String programme = '/programme';
+  static const String session = '/session';
   static const String targets = '/coach/client/targets';
   static const String programWeek = '/coach/program';
   static const String workoutBuilder = '/coach/workout';
@@ -112,6 +114,7 @@ abstract final class AppRoutes {
       'coach-profile' => coachProfile,
       'workout-detail' => workoutDetail,
       'programme' => programme,
+      'session' => session,
       _ => splash,
     };
   }
@@ -265,7 +268,7 @@ abstract final class AppRoutes {
         // This app makes clients: a coach registers in the coach app, so there
         // is no fork to ask about and no coach destination to send him to.
         auth: (context) {
-          final draft = ServiceLocator.registrationDraft;
+          final draft = ServiceLocator.registrationDraft..restore();
           return AuthScreen(
             controller: _authController(),
             onSignedUp: (fullName, email, password) {
@@ -288,7 +291,7 @@ abstract final class AppRoutes {
         // The form creates nothing. What he typed waits in the draft while the
         // questionnaire runs, and the account is made on the last step.
         register: (context) {
-          final draft = ServiceLocator.registrationDraft;
+          final draft = ServiceLocator.registrationDraft..restore();
           return RegisterScreen(
             controller: _authController(),
             initialName: draft.fullName.isEmpty ? null : draft.fullName,
@@ -304,7 +307,7 @@ abstract final class AppRoutes {
         questionnaire: (context) {
           final t = AppLocalizations.of(context);
           final navigator = Navigator.of(context);
-          final draft = ServiceLocator.registrationDraft;
+          final draft = ServiceLocator.registrationDraft..restore();
           final goals = GoalProfileController(initial: draft.answers);
           final auth = _authController();
           final registration = RegistrationController(
@@ -375,10 +378,20 @@ abstract final class AppRoutes {
                         showTabBar: false,
                         onNotifications: () => Navigator.of(context).pushNamed(notifications),
                         onMessageCoach: () => Navigator.of(context).pushNamed(chat),
-                        onOpenToday: (assignmentId) =>
-                            Navigator.of(context).pushNamed(workoutDetail, arguments: assignmentId),
+                        onOpenToday: (assignmentId) async {
+                          await Navigator.of(context)
+                              .pushNamed(workoutDetail, arguments: assignmentId);
+                          // A finished session changes the ring and the streak.
+                          await homeController.load();
+                        },
                         onOpenCoaches: () async {
                           await Navigator.of(context).pushNamed(coaches);
+                          await homeController.load();
+                        },
+                        // The meals card opens the day's log, which is where a
+                        // meal is added.
+                        onOpenMeals: () async {
+                          await Navigator.of(context).pushNamed(mealLog);
                           await homeController.load();
                         },
                       ),
@@ -406,6 +419,14 @@ abstract final class AppRoutes {
         yourPlan: (_) => YourPlanScreen(
               controller: WeekPlanController(ServiceLocator.loadWeekPlan),
             ),
+        session: (context) {
+          final assignmentId = ModalRoute.of(context)?.settings.arguments as String?;
+          return ActiveSessionScreen(
+            assignmentId: assignmentId ?? '',
+            detailSource: ServiceLocator.workoutDetailSource,
+            sessionSource: ServiceLocator.sessionSource,
+          );
+        },
         workoutDetail: (context) {
           // The argument is the assignment the client tapped, so the page shows
           // that session's exercises rather than whichever one is newest.
@@ -417,6 +438,13 @@ abstract final class AppRoutes {
                 ? null
                 : WorkoutDetailController(source, assignmentId),
             onViewPlan: () => Navigator.of(context).pushNamed(programme),
+            onStart: () async {
+              final finished = await Navigator.of(context)
+                  .pushNamed(session, arguments: assignmentId);
+              // A finished session has nothing left to look at on the plan, so
+              // the client lands back on home with his progress refreshed.
+              if (finished == true && context.mounted) Navigator.of(context).pop(true);
+            },
           );
         },
         memberships: (context) => MembershipsScreen(

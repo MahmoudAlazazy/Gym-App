@@ -24,16 +24,23 @@ class WorkoutDetail {
 
 class DetailExercise {
   const DetailExercise({
+    required this.id,
     required this.name,
     required this.sets,
     required this.reps,
     this.targetMuscle,
+    this.restSeconds = 60,
   });
 
+  /// Row id in workout_exercises, which is what a logged set points at.
+  final String id;
   final String name;
   final int sets;
   final String reps;
   final String? targetMuscle;
+
+  /// The rest the coach set between sets of this exercise.
+  final int restSeconds;
 }
 
 /// Reads one assignment from the API: `GET /api/client/workouts/:id`.
@@ -56,10 +63,12 @@ class ApiWorkoutDetailSource {
       for (final row in rows)
         if (row is Map)
           DetailExercise(
+            id: '${row['id'] ?? ''}',
             name: '${row['name'] ?? ''}',
             sets: _int(row['sets']),
             reps: '${row['reps'] ?? ''}',
             targetMuscle: row['target_muscle'] as String?,
+            restSeconds: _int(row['rest_seconds'], 60),
           ),
     ];
     final focus = <String>[];

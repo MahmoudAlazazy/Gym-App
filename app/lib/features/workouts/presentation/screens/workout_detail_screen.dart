@@ -21,6 +21,7 @@ class WorkoutDetailScreen extends StatefulWidget {
     required this.assignmentId,
     this.controller,
     this.onViewPlan,
+    this.onStart,
     this.onMenu,
     this.photoAsset,
     this.dayIndex = 0,
@@ -30,6 +31,10 @@ class WorkoutDetailScreen extends StatefulWidget {
   final String assignmentId;
   final WorkoutDetailController? controller;
   final VoidCallback? onViewPlan;
+
+  /// Begins the session: the writes go through the API, and the client lands on
+  /// the sets themselves.
+  final VoidCallback? onStart;
   final VoidCallback? onMenu;
 
   /// A photo bundled with the app, for a build with no network (a golden).
@@ -120,8 +125,27 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
           children: [
             _hero(detail),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: _exercisesCard(detail),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+              child: SizedBox(
+                height: 50,
+                width: double.infinity,
+                child: ElevatedButton(
+                  // Nothing to start when the page has no session behind it.
+                  onPressed: widget.onStart,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.red,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  child: Text(l.startSession,
+                      style: AppTypography.label
+                          .copyWith(fontSize: 14.5, fontWeight: FontWeight.w700, letterSpacing: 0.6)),
+                ),
+              ),
             ),
           ],
         ),

@@ -1989,4 +1989,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachesEmpty => 'No coach matches that.';
+
+  @override
+  String get startSession => 'START SESSION';
+
+  @override
+  String get restLabel => 'Rest';
+
+  @override
+  String get skipRest => 'Skip rest';
+
+  @override
+  String get sessionSavedTitle => 'Session saved';
+
+  @override
+  String get sessionSavedBody => 'Every set you ticked is in your progress.';
+
+  @override
+  String get sessionStartFailed => 'We could not start this session right now.';
+
+  @override
+  String get sessionFinishFailed => 'We could not save the session. Your sets are safe; try again.';
+
+  @override
+  String get doneWord => 'Done';
+
+  @override
+  String get todaysMeals => 'Today\'s meals';
+
+  @override
+  String mealsKcal(Object n) {
+    return '$n kcal';
+  }
+
+  @override
+  String get mealsProtein => 'Protein';
+
+  @override
+  String get mealsCarbs => 'Carbs';
+
+  @override
+  String get mealsFat => 'Fat';
+
+  @override
+  String get mealsEmpty => 'Nothing logged today. Send a meal to your coach and it lands here.';
+
+  @override
+  String get logMeal => 'Log a meal';
 }

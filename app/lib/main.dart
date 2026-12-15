@@ -30,6 +30,10 @@ Future<void> main() async {
   // The muscle map reads its vendored path data before the first frame.
   await MuscleMapBody.preload();
 
+  // A sign-up that was interrupted comes back where it stopped, before the
+  // first screen asks the draft anything.
+  await ServiceLocator.registrationDraft.restore();
+
   // The API is where the app lives, and its address has a default, so the app is
   // wired on a plain `flutter run` with no file to create. The Supabase client
   // is only for the few screens that still read the old project.

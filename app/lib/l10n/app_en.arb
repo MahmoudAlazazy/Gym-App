@@ -954,5 +954,20 @@
   },
   "allCoaches": "All Coaches",
   "coachesSearchHint": "Search coaches",
-  "coachesEmpty": "No coach matches that."
+  "coachesEmpty": "No coach matches that.",
+  "startSession": "START SESSION",
+  "restLabel": "Rest",
+  "skipRest": "Skip rest",
+  "sessionSavedTitle": "Session saved",
+  "sessionSavedBody": "Every set you ticked is in your progress.",
+  "sessionStartFailed": "We could not start this session right now.",
+  "sessionFinishFailed": "We could not save the session. Your sets are safe; try again.",
+  "doneWord": "Done",
+  "todaysMeals": "Today's meals",
+  "mealsKcal": "{n} kcal",
+  "mealsProtein": "Protein",
+  "mealsCarbs": "Carbs",
+  "mealsFat": "Fat",
+  "mealsEmpty": "Nothing logged today. Send a meal to your coach and it lands here.",
+  "logMeal": "Log a meal"
 }
