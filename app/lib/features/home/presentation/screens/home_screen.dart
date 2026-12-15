@@ -71,25 +71,26 @@ class HomeScreen extends StatefulWidget {
 HomeOverview _demoOverview(BuildContext context) {
   final l = AppLocalizations.of(context);
   return HomeOverview(
-  firstName: 'Mahmoud',
-  coach: CoachSummary(id: 'demo-coach', name: 'Ahmed Khaled', headline: l.demoCoachHeadline),
-  today: TodayWorkout(
-    assignmentId: 'demo-assignment',
-    workoutId: 'demo-push',
-    title: l.demoPushDay,
-    durationMinutes: 45,
-    exerciseCount: 4,
-  ),
-  progress: WeeklyProgress(
-    completedDays: 4,
-    targetDays: 5,
-    streakDays: 12,
-    caloriesKcal: estimateKcal(
-      bodyKg: 78,
-      window: const Duration(minutes: 45),
-      sets: List<SetEffort>.filled(4, const SetEffort(met: 5)),
+    firstName: 'Mahmoud',
+    coach: CoachSummary(
+        id: 'demo-coach', name: 'Ahmed Khaled', headline: l.demoCoachHeadline),
+    today: TodayWorkout(
+      assignmentId: 'demo-assignment',
+      workoutId: 'demo-push',
+      title: l.demoPushDay,
+      durationMinutes: 45,
+      exerciseCount: 4,
     ),
-  ),
+    progress: WeeklyProgress(
+      completedDays: 4,
+      targetDays: 5,
+      streakDays: 12,
+      caloriesKcal: estimateKcal(
+        bodyKg: 78,
+        window: const Duration(minutes: 45),
+        sets: List<SetEffort>.filled(4, const SetEffort(met: 5)),
+      ),
+    ),
   );
 }
 
@@ -106,7 +107,8 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  HomeOverview get _view => widget.controller?.overview ?? _demoOverview(context);
+  HomeOverview get _view =>
+      widget.controller?.overview ?? _demoOverview(context);
 
   @override
   Widget build(BuildContext context) {
@@ -124,7 +126,9 @@ class _HomeScreenState extends State<HomeScreen> {
     // workout and a calorie figure that are nobody's, and the client cannot tell
     // them from his own.
     final controller = widget.controller;
-    if (controller != null && !controller.isDemo && controller.overview == null) {
+    if (controller != null &&
+        !controller.isDemo &&
+        controller.overview == null) {
       final failed = controller.failure != null;
       return Scaffold(
         backgroundColor: AppColors.background,
@@ -141,7 +145,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     ? const SizedBox(
                         width: 26,
                         height: 26,
-                        child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.red),
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2.5, color: AppColors.red),
                       )
                     // Finished, and still nothing: an account with no programme
                     // yet reads that, instead of a spinner that never stops.
@@ -152,8 +157,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         action: TextButton(
                           onPressed: controller.load,
                           child: Text(AppLocalizations.of(context).retry,
-                              style: AppTypography.label
-                                  .copyWith(fontSize: 13, color: AppColors.red)),
+                              style: AppTypography.label.copyWith(
+                                  fontSize: 13, color: AppColors.red)),
                         ),
                       ),
           ),
@@ -168,11 +173,8 @@ class _HomeScreenState extends State<HomeScreen> {
             child: SingleChildScrollView(
               // The status bar plus the design's own gap, with a floor so a
               // render with no inset still shows the breathing room he drew.
-              padding: EdgeInsets.fromLTRB(
-                  12,
-                  math.max(44, MediaQuery.of(context).padding.top + 8),
-                  12,
-                  16),
+              padding: EdgeInsets.fromLTRB(12,
+                  math.max(44, MediaQuery.of(context).padding.top + 8), 12, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -180,7 +182,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   // screen shows an empty week and no workout, which reads as
                   // "you have nothing today" when the app never reached the
                   // server.
-                  if (widget.controller?.failure != null) _failureBanner(context),
+                  if (widget.controller?.failure != null)
+                    _failureBanner(context),
                   _header(),
                   const SizedBox(height: 26),
                   _coachCard(context),
@@ -188,10 +191,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   _sectionTitle(AppLocalizations.of(context).homeTodayWorkout),
                   const SizedBox(height: 12),
                   _workoutRow(context),
-                  const SizedBox(height: 22),
                   _nutritionCard(context),
                   const SizedBox(height: 26),
-                  _sectionTitle(AppLocalizations.of(context).homeWeeklyProgress),
+                  _sectionTitle(
+                      AppLocalizations.of(context).homeWeeklyProgress),
                   const SizedBox(height: 14),
                   _progressRow(),
                 ],
@@ -224,18 +227,23 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(t.loadErrorTitle,
-                    style: AppTypography.caption.copyWith(fontSize: 12.5, color: AppColors.textPrimary)),
+                    style: AppTypography.caption.copyWith(
+                        fontSize: 12.5, color: AppColors.textPrimary)),
                 const SizedBox(height: 2),
                 Text(t.loadErrorBody,
-                    style: AppTypography.caption.copyWith(fontSize: 11.5, color: AppColors.textDim)),
+                    style: AppTypography.caption
+                        .copyWith(fontSize: 11.5, color: AppColors.textDim)),
               ],
             ),
           ),
           const SizedBox(width: 8),
           GestureDetector(
-            onTap: widget.controller?.busy ?? false ? null : () => widget.controller?.load(),
+            onTap: widget.controller?.busy ?? false
+                ? null
+                : () => widget.controller?.load(),
             child: Text(t.retry,
-                style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.gold)),
+                style: AppTypography.caption
+                    .copyWith(fontSize: 12, color: AppColors.gold)),
           ),
         ],
       ),
@@ -252,16 +260,19 @@ class _HomeScreenState extends State<HomeScreen> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(AppLocalizations.of(context).welcomeBack, style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
+            Text(AppLocalizations.of(context).welcomeBack,
+                style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
             const SizedBox(height: 1),
             Text(
               _view.firstName ?? 'there',
-              style: AppTypography.title.copyWith(fontSize: 16, letterSpacing: -0.2),
+              style: AppTypography.title
+                  .copyWith(fontSize: 16, letterSpacing: -0.2),
             ),
           ],
         ),
         const Spacer(),
-        NotificationBell(controller: widget.notifications, onTap: widget.onNotifications),
+        NotificationBell(
+            controller: widget.notifications, onTap: widget.onNotifications),
       ],
     );
   }
@@ -298,49 +309,56 @@ class _HomeScreenState extends State<HomeScreen> {
     if (repository == null) return const SizedBox.shrink();
     final t = AppLocalizations.of(context);
     final future = _planFuture ??= repository.plan();
-    return FutureBuilder<NutritionPlan?>(
-      future: future,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) return const SizedBox.shrink();
-        final plan = snapshot.data;
-        if (plan == null) return const SizedBox.shrink();
-        final eaten = plan.eatenCount;
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => NutritionPlanScreen(repository: repository),
+    // The gap belongs to the card, not to the page: with no plan there is
+    // nothing to space out, and the dashboard keeps the layout it had.
+    return Padding(
+      padding: const EdgeInsets.only(top: 22),
+      child: FutureBuilder<NutritionPlan?>(
+        future: future,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done)
+            return const SizedBox.shrink();
+          final plan = snapshot.data;
+          if (plan == null) return const SizedBox.shrink();
+          final eaten = plan.eatenCount;
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => NutritionPlanScreen(repository: repository),
+              ),
             ),
-          ),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.hairline),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(t.homeNutritionTitle,
-                          style: AppTypography.title.copyWith(fontSize: 16)),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${plan.kcal.round()} ${t.homeNutritionKcal} · $eaten/${plan.meals.length}',
-                        style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
-                      ),
-                    ],
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.hairline),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(t.homeNutritionTitle,
+                            style: AppTypography.title.copyWith(fontSize: 16)),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${plan.kcal.round()} ${t.homeNutritionKcal} · $eaten/${plan.meals.length}',
+                          style: AppTypography.caption
+                              .copyWith(color: AppColors.textSecondary),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const ForwardArrow(),
-              ],
+                  const ForwardArrow(),
+                ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -387,12 +405,15 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  _view.coach?.name ?? AppLocalizations.of(context).homeNoCoachYet,
-                  style: AppTypography.title.copyWith(fontSize: 18, letterSpacing: -0.3),
+                  _view.coach?.name ??
+                      AppLocalizations.of(context).homeNoCoachYet,
+                  style: AppTypography.title
+                      .copyWith(fontSize: 18, letterSpacing: -0.3),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  _view.coach?.headline ?? AppLocalizations.of(context).homeFindCoach,
+                  _view.coach?.headline ??
+                      AppLocalizations.of(context).homeFindCoach,
                   style: AppTypography.subtitle.copyWith(fontSize: 12),
                 ),
                 const SizedBox(height: 16),
@@ -406,9 +427,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.red,
                       elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10)),
                     ),
-                    child: Text(AppLocalizations.of(context).messageWord, style: AppTypography.label.copyWith(fontSize: 11.5, fontWeight: FontWeight.w700)),
+                    child: Text(AppLocalizations.of(context).messageWord,
+                        style: AppTypography.label.copyWith(
+                            fontSize: 11.5, fontWeight: FontWeight.w700)),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -416,7 +440,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   onTap: widget.onOpenCoaches,
                   behavior: HitTestBehavior.opaque,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+                    padding:
+                        const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
                     child: Text(
                       AppLocalizations.of(context).allCoaches,
                       style: AppTypography.label.copyWith(
@@ -464,13 +489,14 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _sectionTitle(String text) {
     return Row(
       children: [
-        ScriptText(text, style: AppTypography.title.copyWith(fontSize: 16, letterSpacing: -0.2)),
+        ScriptText(text,
+            style: AppTypography.title
+                .copyWith(fontSize: 16, letterSpacing: -0.2)),
         const SizedBox(width: 14),
         const Expanded(child: Divider(color: AppColors.hairline, height: 1)),
       ],
     );
   }
-
 
   Widget _workoutRow(BuildContext context) {
     return Container(
@@ -485,27 +511,31 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
-            child: Image.asset('assets/images/thumb_push.jpg', width: 56, height: 57, fit: BoxFit.cover),
+            child: Image.asset('assets/images/thumb_push.jpg',
+                width: 56, height: 57, fit: BoxFit.cover),
           ),
           // A few pixels less on the photo and the gap: the session name fits
           // on one line at this width, and two lines stay there for longer ones.
           const SizedBox(width: 12),
           Expanded(
             child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Two lines, and the meta line stays under the title rather
-              // than beside it: a session name is not squeezed to fit a button.
-              ScriptText(
-                _view.today?.title ?? AppLocalizations.of(context).homeRestDay,
-                style: AppTypography.title.copyWith(fontSize: 13.5, letterSpacing: 0, height: 1.2),
-                maxLines: 2,
-              ),
-              const SizedBox(height: 3),
-              Text(_todaySummary(), style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
-            ],
-          ),
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Two lines, and the meta line stays under the title rather
+                // than beside it: a session name is not squeezed to fit a button.
+                ScriptText(
+                  _view.today?.title ??
+                      AppLocalizations.of(context).homeRestDay,
+                  style: AppTypography.title
+                      .copyWith(fontSize: 13.5, letterSpacing: 0, height: 1.2),
+                  maxLines: 2,
+                ),
+                const SizedBox(height: 3),
+                Text(_todaySummary(),
+                    style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
+              ],
+            ),
           ),
           const SizedBox(width: 10),
           SizedBox(
@@ -521,9 +551,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 backgroundColor: AppColors.red,
                 elevation: 0,
                 padding: EdgeInsets.zero,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8)),
               ),
-              child: Text(AppLocalizations.of(context).startWord, style: AppTypography.label.copyWith(fontSize: 13, fontWeight: FontWeight.w700)),
+              child: Text(AppLocalizations.of(context).startWord,
+                  style: AppTypography.label
+                      .copyWith(fontSize: 13, fontWeight: FontWeight.w700)),
             ),
           ),
           const SizedBox(width: 6),
@@ -554,11 +587,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       CustomPaint(
                         size: const Size(104, 104),
-                        painter: _DonutPainter(progress: _view.progress.fraction ?? 0),
+                        painter: _DonutPainter(
+                            progress: _view.progress.fraction ?? 0),
                       ),
                       Text(
                         _percentLabel(),
-                        style: AppTypography.title.copyWith(fontSize: 22, letterSpacing: -0.5),
+                        style: AppTypography.title
+                            .copyWith(fontSize: 22, letterSpacing: -0.5),
                       ),
                     ],
                   ),
@@ -574,7 +609,8 @@ class _HomeScreenState extends State<HomeScreen> {
             child: _statCard(
               Icons.calendar_today_rounded,
               AppLocalizations.of(context).homeStreak,
-              AppLocalizations.of(context).homeDaysValue(_view.progress.streakDays),
+              AppLocalizations.of(context)
+                  .homeDaysValue(_view.progress.streakDays),
             ),
           ),
         ],
@@ -584,30 +620,34 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _statCard(IconData icon, String label, String value) {
     return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.hairline),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: 22, color: AppColors.red),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label, style: AppTypography.subtitle.copyWith(fontSize: 10.5), maxLines: 2),
-                  Text(value, style: AppTypography.title.copyWith(fontSize: 14.5, letterSpacing: -0.2)),
-                ],
-              ),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.hairline),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 22, color: AppColors.red),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label,
+                    style: AppTypography.subtitle.copyWith(fontSize: 10.5),
+                    maxLines: 2),
+                Text(value,
+                    style: AppTypography.title
+                        .copyWith(fontSize: 14.5, letterSpacing: -0.2)),
+              ],
             ),
-          ],
-        ),
-      );
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _tabBar() {
@@ -636,7 +676,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(items[i].$1, size: 24, color: i == 0 ? AppColors.red : AppColors.textSecondary),
+                  Icon(items[i].$1,
+                      size: 24,
+                      color: i == 0 ? AppColors.red : AppColors.textSecondary),
                   const SizedBox(height: 4),
                   Text(
                     items[i].$2,
@@ -684,5 +726,6 @@ class _DonutPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DonutPainter oldDelegate) => oldDelegate.progress != progress;
+  bool shouldRepaint(_DonutPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
