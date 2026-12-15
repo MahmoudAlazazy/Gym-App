@@ -227,6 +227,11 @@ void main() {
 
     await _shoot(tester, 'live-checkout',
         MembershipConfirmationScreen(plan: live.plans.first, coachName: live.coach.displayName));
+
+    // The live HTTP client keeps a keep-alive timer alive after the last call.
+    // Advance fake time past it so the harness does not report a pending timer
+    // after the tree is disposed.
+    await tester.pump(const Duration(seconds: 5));
   });
 }
 

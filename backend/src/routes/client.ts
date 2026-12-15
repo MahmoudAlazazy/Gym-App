@@ -100,10 +100,15 @@ route({
           where client_id = $1 and completed_at >= current_date - interval '30 days'
        ), this_week as (
          select count(*)::int as n from days where day >= date_trunc('week', current_date)::date
+       ), anchor as (
+         -- A streak is not broken by a day that has not finished yet: count
+         -- back from today when today is logged, otherwise from yesterday.
+         select case when exists (select 1 from days where day = current_date)
+                     then current_date else current_date - 1 end as day
        ), streak as (
          select count(*)::int as n
-           from (select day, row_number() over (order by day desc) as rn from days) s
-          where s.day = current_date - (s.rn - 1)::int
+           from (select day, row_number() over (order by day desc) as rn from days) s, anchor
+          where s.day = anchor.day - (s.rn - 1)::int
        )
        select (select n from this_week) as completed_days,
               (select n from streak) as streak_days,
