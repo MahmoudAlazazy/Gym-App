@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { one, q } from '../db';
+import { one, q, tx } from '../db';
 import { ApiError, badRequest, conflict, forbidden, idempotent, list, notFound, pagination, requestKey, today } from '../util';
 import { Ctx, route } from '../http';
 import { assertCoachOwnsClient, clientOfCoach, commission, coachPlanOwned, recordPayment, workoutOwned } from '../domain';
@@ -959,19 +959,27 @@ route({
       );
       if (Number(owned?.count ?? 0) !== workoutIds.length) throw badRequest('One of those sessions is not yours');
     }
-    await q(
-      `with cleared as (delete from api.program_days where program_id = $1)
-       insert into api.program_days (program_id, week_index, day_of_week, workout_id, label)
-       select $1, grid.week_index, grid.day_of_week, grid.workout_id, grid.label
-         from unnest($2::int[], $3::int[], $4::uuid[], $5::text[]) as grid(week_index, day_of_week, workout_id, label)`,
-      [
-        params.id,
-        body.days.map((d: any) => d.week_index),
-        body.days.map((d: any) => d.day_of_week),
-        body.days.map((d: any) => d.workout_id ?? null),
-        body.days.map((d: any) => (d.label?.trim() ? d.label.trim() : null)),
-      ],
-    );
+    // Two statements in one transaction, not one statement with a data-modifying
+    // CTE: every sub-statement of a single query sees the same snapshot, so the
+    // INSERT could not see the rows the DELETE had just removed and hit the
+    // unique index on (program, week, day). That failed every save of a grid
+    // that kept a day where it already was.
+    await tx(async (c) => {
+      await c.query(`delete from api.program_days where program_id = $1`, [params.id]);
+      if (body.days.length === 0) return;
+      await c.query(
+        `insert into api.program_days (program_id, week_index, day_of_week, workout_id, label)
+         select $1, grid.week_index, grid.day_of_week, grid.workout_id, grid.label
+           from unnest($2::int[], $3::int[], $4::uuid[], $5::text[]) as grid(week_index, day_of_week, workout_id, label)`,
+        [
+          params.id,
+          body.days.map((d: any) => d.week_index),
+          body.days.map((d: any) => d.day_of_week),
+          body.days.map((d: any) => d.workout_id ?? null),
+          body.days.map((d: any) => (d.label?.trim() ? d.label.trim() : null)),
+        ],
+      );
+    });
     const days = await q<any>(
       `select d.week_index, d.day_of_week, d.workout_id, d.label, w.title as workout_title
          from api.program_days d left join api.workouts w on w.id = d.workout_id
