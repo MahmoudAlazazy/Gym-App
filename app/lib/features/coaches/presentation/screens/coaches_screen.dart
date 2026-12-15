@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+import '../../../../core/constants/coach_defaults.dart';
 import '../../../../core/ui/navigation/app_routes.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -350,24 +351,20 @@ class _CoachCard extends StatelessWidget {
   final CoachCardData coach;
   final VoidCallback? onTap;
 
-  /// The bundled artwork in the demo list, the coach's own photo from the
-  /// directory when it has one, and his initial otherwise. A real coach never
-  /// renders as an empty rectangle.
+  /// The coach's own photo from the directory when it has one, and the default
+  /// coach artwork when it does not: a real coach never renders as an empty
+  /// rectangle. Only a default that fails to load leaves the plain frame.
   Widget _photo(CoachCardData coach) {
     if (coach.photoAsset.isNotEmpty) {
       return Image.asset(coach.photoAsset, fit: BoxFit.cover);
     }
-    final url = coach.photoUrl;
-    if (url != null && url.isNotEmpty) {
-      return Image.network(
-        url,
-        fit: BoxFit.cover,
-        // No letters where the photo goes: a frame with no portrait stays a
-        // frame, so the card never shows initials instead of a face.
-        errorBuilder: (_, __, ___) => const ColoredBox(color: AppColors.surfaceAlt),
-      );
-    }
-    return const ColoredBox(color: AppColors.surfaceAlt);
+    return Image.network(
+      CoachDefaults.photoOrDefault(coach.photoUrl),
+      fit: BoxFit.cover,
+      // No letters where the photo goes: a frame whose artwork failed to load
+      // stays a frame, so the card never shows initials instead of a face.
+      errorBuilder: (_, __, ___) => const ColoredBox(color: AppColors.surfaceAlt),
+    );
   }
 
   @override

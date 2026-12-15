@@ -55,6 +55,7 @@ import 'package:gym_app/features/workouts/presentation/widgets/assign_program_sh
 import 'package:gym_app/features/workouts/presentation/widgets/exercise_title.dart';
 import 'package:gym_app/features/workouts/presentation/widgets/muscle_map_body.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+import 'support/images.dart';
 
 /// Design regression tests.
 ///
@@ -296,12 +297,7 @@ void main() {
     );
     // Decode the bundled images before the frame is captured, otherwise
     // Image.asset widgets come out blank in a widget test.
-    await tester.runAsync(() async {
-      for (final element in find.byType(Image).evaluate()) {
-        final widget = element.widget as Image;
-        await precacheImage(widget.image, element);
-      }
-    });
+    await decodeImages(tester);
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
 
@@ -312,12 +308,7 @@ void main() {
       await tester.pumpAndSettle();
       // Whatever the tap brought in may hold an image of its own (the receipt
       // preview), so decode again before the frame is captured.
-      await tester.runAsync(() async {
-        for (final element in find.byType(Image).evaluate()) {
-          final widget = element.widget as Image;
-          await precacheImage(widget.image, element);
-        }
-      });
+    await decodeImages(tester);
       await tester.pumpAndSettle();
     }
 

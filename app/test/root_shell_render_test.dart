@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_app/core/ui/navigation/app_routes.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+import 'support/images.dart';
 
 Future<void> _loadFonts() async {
   Future<void> load(String family, List<String> assets) async {
@@ -57,19 +58,11 @@ void main() {
       routes: AppRoutes.map,
     ));
     await tester.pump();
-    await tester.runAsync(() async {
-      for (final element in find.byType(Image).evaluate()) {
-        await precacheImage((element.widget as Image).image, element);
-      }
-    });
+    await decodeImages(tester);
     await tester.pump(const Duration(milliseconds: 60));
     await tester.tap(find.text('Plans').last);
     await tester.pump();
-    await tester.runAsync(() async {
-      for (final element in find.byType(Image).evaluate()) {
-        await precacheImage((element.widget as Image).image, element);
-      }
-    });
+    await decodeImages(tester);
     await tester.pump(const Duration(milliseconds: 60));
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('goldens/root-shell-plans.png'));

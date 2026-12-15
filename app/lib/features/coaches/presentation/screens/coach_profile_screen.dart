@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+import '../../../../core/constants/coach_defaults.dart';
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -153,13 +154,19 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                       if (widget.photoAsset != null)
                         Image.asset(widget.photoAsset!,
                             fit: BoxFit.cover, alignment: Alignment.topCenter)
-                      else if (widget._photo == null)
-                        _heroFallback()
                       else
                         Image.network(
-                          widget._photo!,
+                          // The coach's own photo, or the default coach artwork
+                          // when he has not uploaded one.
+                          CoachDefaults.photoOrDefault(widget._photo),
                           fit: BoxFit.cover,
-                          alignment: Alignment.topCenter,
+                          // The default artwork is a tall portrait with his face
+                          // a third of the way down: pinned to the top edge this
+                          // wide hero would show only the top of his head, so it
+                          // is pulled up to where the face is instead.
+                          alignment: CoachDefaults.isDefault(widget._photo)
+                              ? const Alignment(0, -0.55)
+                              : Alignment.topCenter,
                           // Until the photo is decoded, and if it never loads,
                           // the hero shows his initial: a deliberate fallback,
                           // never a black rectangle.

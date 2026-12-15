@@ -10,6 +10,7 @@ import 'package:gym_app/features/auth/presentation/screens/auth_screen.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coach_profile_screen.dart';
 import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+import 'support/images.dart';
 
 const double _top = 47; // iPhone 14 class status bar
 const double _bottom = 34; // home indicator
@@ -119,12 +120,7 @@ void main() {
       home: screen,
     ));
 
-    await tester.runAsync(() async {
-      for (final element in find.byType(Image).evaluate()) {
-        final widget = element.widget as Image;
-        await precacheImage(widget.image, element);
-      }
-    });
+    await decodeImages(tester);
     await tester.pump(const Duration(milliseconds: 300));
     if (tapSignIn) {
       await tester.tap(find.text('Sign in').last);

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+import '../../../../core/constants/coach_defaults.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/load_states.dart';
@@ -256,23 +257,23 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// The coach's own photo when he has one, his initial when he does not. The
-  /// bundled artwork stays for the demo build, where there is no coach at all.
+  /// The coach's own photo when he has one, the default coach artwork when he
+  /// has not, and his initial when even that fails to load. The bundled artwork
+  /// stays for the demo build, where there is no coach at all.
   Widget _coachPhoto() {
-    final url = _view.coach?.avatarUrl;
-    if (url != null && url.isNotEmpty) {
-      return Image.network(
-        url,
-        fit: BoxFit.cover,
-        alignment: Alignment.centerLeft,
-        errorBuilder: (_, __, ___) => _coachInitials(),
-      );
-    }
     if (widget.controller == null) {
       return Image.asset('assets/images/home_coach.jpg',
           fit: BoxFit.cover, alignment: Alignment.centerLeft);
     }
-    return _coachInitials();
+    // No coach means no portrait: the card says he has none instead of showing
+    // a stranger's face.
+    if (_view.coach == null) return _coachInitials();
+    return Image.network(
+      CoachDefaults.photoOrDefault(_view.coach?.avatarUrl),
+      fit: BoxFit.cover,
+      alignment: Alignment.centerLeft,
+      errorBuilder: (_, __, ___) => _coachInitials(),
+    );
   }
 
   Widget _coachInitials() => ColoredBox(
