@@ -147,6 +147,12 @@ void main() {
     final live = await loadLive(tester);
     expect(live.plans.length, 3);
 
+    // What a client lands on the moment he signs in: the coaches list.
+    final coachesController = CoachesController(
+        LoadCoaches(CoachDirectoryRepositoryImpl(ApiCoachDataSource(live.api))));
+    await tester.runAsync(coachesController.load);
+    await _shoot(tester, 'live-coaches', CoachesScreen(controller: coachesController), settle: false);
+
     await _shoot(
         tester,
         'live-coach-profile',
@@ -236,12 +242,6 @@ void main() {
 
     await _shoot(tester, 'live-checkout',
         MembershipConfirmationScreen(plan: live.plans.first, coachName: live.coach.displayName));
-
-    // What a client lands on the moment he signs in: the coaches list.
-    final coachesController = CoachesController(
-        LoadCoaches(CoachDirectoryRepositoryImpl(ApiCoachDataSource(live.api))));
-    await tester.runAsync(coachesController.load);
-    await _shoot(tester, 'live-coaches', CoachesScreen(controller: coachesController), settle: false);
 
     // The live HTTP client keeps a keep-alive timer alive after the last call.
     // Advance fake time past it so the harness does not report a pending timer
