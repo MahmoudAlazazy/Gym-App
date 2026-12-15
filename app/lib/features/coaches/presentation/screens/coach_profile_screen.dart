@@ -188,7 +188,20 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ScriptText(widget._name, style: AppTypography.title.copyWith(fontSize: 30, letterSpacing: -0.6, height: 1.0)),
+                      // One line, shrinking to fit: a long name must not push
+                      // the rating and the cards down the page.
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: ScriptText(widget._name,
+                              maxLines: 1,
+                              softWrap: false,
+                              style: AppTypography.title.copyWith(
+                                  fontSize: 30, letterSpacing: -0.6, height: 1.0)),
+                        ),
+                      ),
                       const SizedBox(height: 4),
                       Row(
                         children: [
@@ -375,34 +388,47 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
         ),
       ];
     }
-    final rows = <Widget>[];
-    for (var i = 0; i < plans.length; i += 2) {
-      final pair = plans.skip(i).take(2).toList();
-      // The longest plan he sells carries the badge, the way the reference has
-      // it: it is his best value, not a label the app invents per tier.
-      final longest = plans.map((p) => p.intervalMonths).reduce((a, b) => a > b ? a : b);
-      rows.add(Row(
-        children: [
-          for (var j = 0; j < pair.length; j++) ...[
-            if (j > 0) const SizedBox(width: 11),
-            Expanded(
-              child: _planCard(
-                index: i + j,
-                key: ValueKey('plan-${pair[j].id}'),
-                title: pair[j].name,
-                price: pair[j].priceText,
-                badge: plans.length > 1 && pair[j].intervalMonths == longest
-                    ? AppLocalizations.of(context).bestValue
-                    : null,
-              ),
-            ),
+    // One row of cards that always fits: three or fewer share the width, more
+    // than three scroll sideways. Nothing wraps under the button and the badge
+    // always has room above its card.
+    final longest = plans.map((p) => p.intervalMonths).reduce((a, b) => a > b ? a : b);
+    Widget cardFor(int index) => _planCard(
+          index: index,
+          key: ValueKey('plan-${plans[index].id}'),
+          title: plans[index].name,
+          price: plans[index].priceText,
+          badge: plans.length > 1 && plans[index].intervalMonths == longest
+              ? AppLocalizations.of(context).bestValue
+              : null,
+        );
+
+    if (plans.length <= 3) {
+      return [
+        const SizedBox(height: 12), // room for the badge above the cards
+        Row(
+          children: [
+            for (var i = 0; i < plans.length; i++) ...[
+              if (i > 0) const SizedBox(width: 9),
+              Expanded(child: cardFor(i)),
+            ],
           ],
-          if (pair.length == 1) const Spacer(),
-        ],
-      ));
-      if (i + 2 < plans.length) rows.add(const SizedBox(height: 11));
+        ),
+      ];
     }
-    return rows;
+    return [
+      const SizedBox(height: 12),
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (var i = 0; i < plans.length; i++) ...[
+              if (i > 0) const SizedBox(width: 9),
+              SizedBox(width: 150, child: cardFor(i)),
+            ],
+          ],
+        ),
+      ),
+    ];
   }
 
   void _reloadPlans() {

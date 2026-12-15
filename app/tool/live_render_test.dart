@@ -115,7 +115,8 @@ void main() {
       await AuthApiDataSource(api, tokens).signIn(email: _clientEmail, password: _password);
       coaches = await CoachDirectoryRepositoryImpl(ApiCoachDataSource(api)).listed(limit: 50);
     });
-    final coach = coaches.firstWhere((c) => (c.displayName ?? '').contains('(DEMO)'));
+    final coach = coaches.firstWhere((c) => (c.displayName ?? '') == 'أحمد شوقي',
+        orElse: () => coaches.first);
     plans = (await tester.runAsync(() => ApiCoachPlansSource(api).plansFor(coach.id))) ?? const [];
     return _Live(api: api, coaches: coaches, coach: coach, plans: plans);
   }

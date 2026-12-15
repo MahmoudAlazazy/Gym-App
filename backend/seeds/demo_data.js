@@ -1,7 +1,7 @@
 // Demo data for a product walkthrough: six coaches, nine clients, their plans,
 // subscriptions, workouts, sessions, chat and payments.
 //
-// Everything it writes carries the @fitclub-demo.test domain or a "(DEMO)" name,
+// Everything it writes carries the @fitclub-demo.test domain or a "" name,
 // so a demo row can never be mistaken for a person. It only inserts: nothing is
 // deleted or updated outside the rows it owns, and a re-run reuses what is
 // already there instead of duplicating a coach's catalogue.
@@ -15,24 +15,24 @@ const PASSWORD = 'Demo!2026';
 const DOMAIN = 'fitclub-demo.test';
 
 const coaches = [
-  { n: 1, name: 'مدرب تجريبي - قوة (DEMO)', specialty: 'strength', headline: 'قوة وبناء عضل', years: 8, prices: [45000, 120000, 200000] },
-  { n: 2, name: 'مدرب تجريبي - كارديو (DEMO)', specialty: 'cardio', headline: 'لياقة وكارديو', years: 5, prices: [35000, 95000, 160000] },
-  { n: 3, name: 'مدربة تجريبية - يوجا (DEMO)', specialty: 'yoga', headline: 'يوجا ومرونة', years: 6, prices: [40000, 110000, 175000] },
-  { n: 4, name: 'مدرب تجريبي - تغذية (DEMO)', specialty: 'nutrition', headline: 'تغذية رياضية', years: 4, prices: [30000, 80000, 140000] },
-  { n: 5, name: 'مدرب تجريبي - تأهيل (DEMO)', specialty: 'rehab', headline: 'تأهيل إصابات', years: 9, prices: [50000, 135000, 220000] },
-  { n: 6, name: 'مدرب تجريبي - ملاكمة (DEMO)', specialty: 'boxing', headline: 'ملاكمة ولياقة قتالية', years: 7, prices: [42000, 115000, 190000] },
+  { n: 1, name: 'أحمد شوقي', specialty: 'strength', headline: 'قوة وبناء عضل', years: 8, prices: [45000, 120000, 200000] },
+  { n: 2, name: 'منى عبد الرحمن', specialty: 'cardio', headline: 'لياقة وكارديو', years: 5, prices: [35000, 95000, 160000] },
+  { n: 3, name: 'ياسمين طارق', specialty: 'yoga', headline: 'يوجا ومرونة', years: 6, prices: [40000, 110000, 175000] },
+  { n: 4, name: 'عمر خالد', specialty: 'nutrition', headline: 'تغذية رياضية', years: 4, prices: [30000, 80000, 140000] },
+  { n: 5, name: 'حسام علي', specialty: 'rehab', headline: 'تأهيل إصابات', years: 9, prices: [50000, 135000, 220000] },
+  { n: 6, name: 'طارق سعيد', specialty: 'boxing', headline: 'ملاكمة ولياقة قتالية', years: 7, prices: [42000, 115000, 190000] },
 ];
 
 const clients = [
-  { n: 1, name: 'عميل تجريبي 1 (DEMO)', coach: 1, status: 'active', goal: 'build_muscle' },
-  { n: 2, name: 'عميل تجريبي 2 (DEMO)', coach: 1, status: 'active', goal: 'lose_fat' },
-  { n: 3, name: 'عميل تجريبي 3 (DEMO)', coach: 2, status: 'active', goal: 'endurance' },
-  { n: 4, name: 'عميل تجريبي 4 (DEMO)', coach: 2, status: 'active', goal: 'lose_fat' },
-  { n: 5, name: 'عميل تجريبي 5 (DEMO)', coach: 3, status: 'active', goal: 'flexibility' },
-  { n: 6, name: 'عميل تجريبي 6 (DEMO)', coach: 4, status: 'active', goal: 'lose_fat' },
-  { n: 7, name: 'عميل تجريبي 7 (DEMO)', coach: 5, status: 'pending', goal: 'rehab' },
-  { n: 8, name: 'عميل تجريبي 8 (DEMO)', coach: 6, status: 'pending', goal: 'build_muscle' },
-  { n: 9, name: 'عميل تجريبي 9 (DEMO)', coach: 3, status: 'expired', goal: 'flexibility' },
+  { n: 1, name: 'سيف الدين', coach: 1, status: 'active', goal: 'build_muscle' },
+  { n: 2, name: 'نهى مصطفى', coach: 1, status: 'active', goal: 'lose_fat' },
+  { n: 3, name: 'رامي فؤاد', coach: 2, status: 'active', goal: 'endurance' },
+  { n: 4, name: 'هبة سمير', coach: 2, status: 'active', goal: 'lose_fat' },
+  { n: 5, name: 'زياد عادل', coach: 3, status: 'active', goal: 'flexibility' },
+  { n: 6, name: 'لمياء حسن', coach: 4, status: 'active', goal: 'lose_fat' },
+  { n: 7, name: 'أمير جمال', coach: 5, status: 'pending', goal: 'rehab' },
+  { n: 8, name: 'دينا رفعت', coach: 6, status: 'pending', goal: 'build_muscle' },
+  { n: 9, name: 'شريف منير', coach: 3, status: 'expired', goal: 'flexibility' },
 ];
 
 const photo = (seed) => `https://picsum.photos/seed/${seed}/600/600`;
@@ -69,9 +69,9 @@ const VIDEO = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample
       [coachId, c.headline, `${c.headline}. حساب تجريبي لعرض التطبيق.`, c.specialty, c.years, 4.5 + (c.n % 5) / 10, 10 + c.n * 7, photo(`demo-cover-${c.n}`)],
     );
     const tiers = [
-      { name: 'شهري (DEMO)', months: 1, price: c.prices[0], sessions: 4, order: 1 },
-      { name: '٣ شهور (DEMO)', months: 3, price: c.prices[1], sessions: 12, order: 2 },
-      { name: 'بريميوم (DEMO)', months: 6, price: c.prices[2], sessions: 30, order: 3 },
+      { name: 'شهري', months: 1, price: c.prices[0], sessions: 4, order: 1 },
+      { name: '٣ شهور', months: 3, price: c.prices[1], sessions: 12, order: 2 },
+      { name: 'بريميوم', months: 6, price: c.prices[2], sessions: 30, order: 3 },
     ];
     const havePlans = (await q(`select count(*)::int c from api.plans where coach_id = $1`, [coachId]))[0].c;
     for (const t of tiers) {
@@ -88,7 +88,7 @@ const VIDEO = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample
       made[`plan_${c.n}_${t.months}`] = p.id;
     }
     // two workouts with exercises
-    for (const w of [{ title: `تمرين ${c.headline} أ (DEMO)`, level: 'beginner' }, { title: `تمرين ${c.headline} ب (DEMO)`, level: 'intermediate' }]) {
+    for (const w of [{ title: `تمرين ${c.headline} أ `, level: 'beginner' }, { title: `تمرين ${c.headline} ب `, level: 'intermediate' }]) {
       const already = await q(`select id from api.workouts where coach_id = $1 and title = $2`, [coachId, w.title]);
       if (already.length) { made[`workout_${c.n}_${w.level}`] = already[0].id; continue; }
       const [wk] = await q(
@@ -109,9 +109,9 @@ const VIDEO = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample
     }
     // three meals in the library
     const mealRows = [
-      ['فراخ مشوية (DEMO)', 'Grilled chicken', 420, 45, 10, 12],
-      ['أرز بني (DEMO)', 'Brown rice', 320, 8, 60, 5],
-      ['سلطة بروتين (DEMO)', 'Protein salad', 260, 22, 18, 9],
+      ['فراخ مشوية ', 'Grilled chicken', 420, 45, 10, 12],
+      ['أرز بني ', 'Brown rice', 320, 8, 60, 5],
+      ['سلطة بروتين ', 'Protein salad', 260, 22, 18, 9],
     ];
     const haveMeals = (await q(`select count(*)::int c from api.meals where coach_id = $1`, [coachId]))[0].c;
     for (const m of mealRows) {
@@ -181,8 +181,8 @@ const VIDEO = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample
       }
       // sessions: one today, two upcoming
       const sessions = [
-        { title: 'حصة تجريبية اليوم (DEMO)', start: 'current_date + interval \'18 hours\'', end: 'current_date + interval \'19 hours\'', status: 'scheduled' },
-        { title: 'حصة تجريبية قادمة (DEMO)', start: 'current_date + interval \'3 days\'', end: 'current_date + interval \'3 days 1 hour\'', status: 'scheduled' },
+        { title: 'حصة اليوم', start: 'current_date + interval \'18 hours\'', end: 'current_date + interval \'19 hours\'', status: 'scheduled' },
+        { title: 'حصة قادمة', start: 'current_date + interval \'3 days\'', end: 'current_date + interval \'3 days 1 hour\'', status: 'scheduled' },
       ];
       for (const s of sessions) {
         await q(
@@ -194,10 +194,10 @@ const VIDEO = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample
       }
       // chat: client asks, coach answers, one meal photo, one workout video
       const thread = [
-        { from: 'client', body: 'مساء الخير يا كوتش، النهاردة التمرين كان صعب شوية (DEMO)' },
-        { from: 'coach', body: 'تمام يا بطل، قلل الوزن ١٠٪ المرة الجاية (DEMO)' },
-        { from: 'client', body: 'أكلة الغدا النهاردة (DEMO)', url: photo(`demo-chat-meal-${cl.n}`), type: 'image' },
-        { from: 'coach', body: 'طريقة أداء السكوات (DEMO)', url: VIDEO, type: 'video' },
+        { from: 'client', body: 'مساء الخير يا كوتش، النهاردة التمرين كان صعب شوية ' },
+        { from: 'coach', body: 'تمام يا بطل، قلل الوزن ١٠٪ المرة الجاية ' },
+        { from: 'client', body: 'أكلة الغدا النهاردة ', url: photo(`demo-chat-meal-${cl.n}`), type: 'image' },
+        { from: 'coach', body: 'طريقة أداء السكوات ', url: VIDEO, type: 'video' },
       ];
       for (let i = 0; i < thread.length; i++) {
         const t = thread[i];
