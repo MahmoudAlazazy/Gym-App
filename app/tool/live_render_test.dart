@@ -1,0 +1,158 @@
+// Renders of the real screens against the live API, signed in as the seeded
+// demo client. Not a golden baseline: a capture tool, run on demand.
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gym_app/core/network/api_client.dart';
+import 'package:gym_app/core/network/token_store.dart';
+import 'package:gym_app/core/ui/theme/app_theme.dart';
+import 'package:gym_app/features/auth/data/datasources/auth_api_data_source.dart';
+import 'package:gym_app/features/coaches/data/datasources/api_coach_data_source.dart';
+import 'package:gym_app/features/coaches/data/repositories/coach_directory_repository_impl.dart';
+import 'package:gym_app/features/coaches/domain/entities/coach.dart';
+import 'package:gym_app/features/coaches/domain/usecases/load_coaches.dart';
+import 'package:gym_app/features/coaches/presentation/coaches_controller.dart';
+import 'package:gym_app/features/coaches/presentation/screens/coach_profile_screen.dart';
+import 'package:gym_app/features/coaches/presentation/screens/coaches_screen.dart';
+import 'package:gym_app/features/memberships/data/datasources/api_coach_plans_source.dart';
+import 'package:gym_app/features/memberships/domain/entities/membership_plan.dart';
+import 'package:gym_app/features/memberships/presentation/screens/membership_confirmation_screen.dart';
+import 'package:gym_app/l10n/generated/app_localizations.dart';
+
+const _base = 'https://fitclub-api-9nnt.onrender.com';
+const _clientEmail = 'demo.client1@fitclub-demo.test';
+const _password = 'Demo!2026';
+
+Future<void> _loadFonts() async {
+  Future<void> load(String family, List<String> assets) async {
+    final loader = FontLoader(family);
+    for (final asset in assets) {
+      loader.addFont(rootBundle.load(asset));
+    }
+    await loader.load();
+  }
+
+  await load('Inter', [
+    'assets/fonts/Inter-400.ttf',
+    'assets/fonts/Inter-500.ttf',
+    'assets/fonts/Inter-600.ttf',
+    'assets/fonts/Inter-700.ttf',
+  ]);
+  await load('Cairo', [
+    'assets/fonts/Cairo-400.ttf',
+    'assets/fonts/Cairo-600.ttf',
+    'assets/fonts/Cairo-700.ttf',
+  ]);
+  await load('BarlowCondensed', [
+    'assets/fonts/BarlowCondensed-700.ttf',
+    'assets/fonts/BarlowCondensed-800.ttf',
+  ]);
+  final iconFile = File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  if (iconFile.existsSync()) {
+    final bytes = await iconFile.readAsBytes();
+    final loader = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.view(bytes.buffer)));
+    await loader.load();
+  }
+}
+
+Future<void> _shoot(WidgetTester tester, String name, Widget screen,
+    {String? tap, String? tapKey, double scroll = 0}) async {
+  tester.view.physicalSize = const Size(672, 1456);
+  tester.view.devicePixelRatio = 2.0;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: AppTheme.dark,
+    locale: const Locale('ar'),
+    supportedLocales: const [Locale('en'), Locale('ar')],
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    home: screen,
+  ));
+  // The hero photo comes off the network; give it a moment, never hang on it.
+  await tester.runAsync(() async {
+    for (final element in find.byType(Image).evaluate()) {
+      final widget = element.widget as Image;
+      await precacheImage(widget.image, element)
+          .timeout(const Duration(seconds: 20), onTimeout: () {})
+          .catchError((Object _) {});
+    }
+  });
+  await tester.pumpAndSettle();
+  if (scroll > 0) {
+    await tester.drag(find.byType(SingleChildScrollView).first, Offset(0, -scroll));
+    await tester.pumpAndSettle();
+  }
+  if (tapKey != null) {
+    await tester.tap(find.byKey(ValueKey(tapKey)));
+    await tester.pumpAndSettle();
+  }
+  if (tap != null) {
+    await tester.tap(find.text(tap).first);
+    await tester.pumpAndSettle();
+  }
+  await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
+}
+
+void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    // The test binding fakes every HttpClient so no test reaches the network.
+    // This file is a capture tool against the live API, so it puts the real one
+    // back; nothing else in the suite is affected.
+    HttpOverrides.global = null;
+    await _loadFonts();
+  });
+
+  Future<_Live> loadLive(WidgetTester tester) async {
+    final tokens = InMemoryTokenStore();
+    final api = ApiClient(tokenStore: tokens, baseUrl: _base);
+    late List<Coach> coaches;
+    List<MembershipPlan> plans = const [];
+    await tester.runAsync(() async {
+      await AuthApiDataSource(api, tokens).signIn(email: _clientEmail, password: _password);
+      coaches = await CoachDirectoryRepositoryImpl(ApiCoachDataSource(api)).listed(limit: 50);
+    });
+    final coach = coaches.firstWhere((c) => (c.displayName ?? '').contains('(DEMO)'));
+    plans = (await tester.runAsync(() => ApiCoachPlansSource(api).plansFor(coach.id))) ?? const [];
+    return _Live(api: api, coaches: coaches, coach: coach, plans: plans);
+  }
+
+  testWidgets('live: coach profile with his tiers', (tester) async {
+    final live = await loadLive(tester);
+    expect(live.plans.length, 3);
+    await _shoot(tester, 'live-coach-profile',
+        CoachProfileScreen(coach: live.coach, plans: live.plans, onSubscribe: (_) {}));
+  });
+
+  testWidgets('live: coach profile with the longest plan selected', (tester) async {
+    final live = await loadLive(tester);
+    await _shoot(tester, 'live-coach-profile-long',
+        CoachProfileScreen(coach: live.coach, plans: live.plans, onSubscribe: (_) {}),
+        scroll: 620,
+        tapKey: 'plan-${live.plans.last.id}');
+  });
+
+  testWidgets('live: checkout for the picked plan', (tester) async {
+    final live = await loadLive(tester);
+    await _shoot(tester, 'live-checkout',
+        MembershipConfirmationScreen(plan: live.plans.first, coachName: live.coach.displayName));
+  });
+
+  testWidgets('live: coaches list', (tester) async {
+    final live = await loadLive(tester);
+    final controller = CoachesController(LoadCoaches(CoachDirectoryRepositoryImpl(ApiCoachDataSource(live.api))));
+    await tester.runAsync(controller.load);
+    await _shoot(tester, 'live-coaches', CoachesScreen(controller: controller));
+  });
+}
+
+class _Live {
+  _Live({required this.api, required this.coaches, required this.coach, required this.plans});
+  final ApiClient api;
+  final List<Coach> coaches;
+  final Coach coach;
+  final List<MembershipPlan> plans;
+}

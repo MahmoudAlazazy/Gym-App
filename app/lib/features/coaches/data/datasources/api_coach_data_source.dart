@@ -27,6 +27,7 @@ class ApiCoachDataSource implements CoachRemoteDataSource {
         rating: _num(row['rating'], 5),
         reviewsCount: _int(row['reviews_count']) ?? 0,
         clientsCount: _int(row['clients_count']) ?? 0,
+        sessionsPerWeek: (row['sessions_per_week'] as num?)?.toDouble(),
         coverUrl: (row['cover_url'] ?? row['avatar_url']) as String?,
         priceMinor: _int(row['from_price_cents'] ?? row['price_cents']),
       );
