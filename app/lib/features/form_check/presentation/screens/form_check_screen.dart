@@ -87,9 +87,11 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
     } on AppPickerException catch (e) {
       if (!mounted) return;
       setState(() {
-        _message = e.code == VideoPicker.cameraDenied
-            ? AppLocalizations.of(context).formCheckCameraDenied
-            : e.code;
+        _message = switch (e.code) {
+          VideoPicker.cameraDenied => AppLocalizations.of(context).formCheckCameraDenied,
+          VideoPicker.tooBig => AppLocalizations.of(context).formCheckTooBig,
+          _ => e.code,
+        };
         _messageIsError = true;
       });
     }

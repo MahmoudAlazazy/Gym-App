@@ -9,9 +9,15 @@ import { fileCsp } from '../security';
 import { sniffMatches } from '../files';
 import { clientIp, rateLimit } from '../ratelimit';
 
+/// A phone video is not a receipt. The cap the request may carry is the video
+/// one, and the handler holds images and documents to the smaller figure after
+/// it has the file, so a 12 MB JPEG is still refused.
+const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
+const MAX_OTHER_BYTES = 8 * 1024 * 1024;
+
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 8 * 1024 * 1024 },
+  limits: { fileSize: MAX_VIDEO_BYTES },
 });
 
 /**
@@ -47,7 +53,7 @@ route({
   tag: 'Uploads',
   summary: 'Upload a file (multipart field "file") and get a URL back',
   description:
-    'Files up to 8 MB, stored in Postgres so they survive a host restart. Use the returned `url` anywhere the API asks for a receipt, meal photo, avatar or form-check clip.',
+    'Files up to 8 MB, and videos up to 25 MB, stored in Postgres so they survive a host restart. Use the returned `url` anywhere the API asks for a receipt, meal photo, avatar or form-check clip.',
   auth: 'any',
   responses: { '400': 'Unsupported file type', '413': 'File too large' },
   handler: async ({ req, res, user }: Ctx) => {
@@ -58,6 +64,15 @@ route({
     if (!file) throw badRequest('Send the file in a multipart field named "file"');
     if (!ALLOWED.includes(file.mimetype)) {
       throw badRequest(`Unsupported file type ${file.mimetype}. Allowed: ${ALLOWED.join(', ')}`);
+    }
+    const isVideo = file.mimetype === 'video/mp4' || file.mimetype === 'video/quicktime';
+    const cap = isVideo ? MAX_VIDEO_BYTES : MAX_OTHER_BYTES;
+    if (file.size > cap) {
+      throw new ApiError(
+        413,
+        'file_too_large',
+        `That file is ${(file.size / 1024 / 1024).toFixed(1)} MB. The limit is ${cap / 1024 / 1024} MB for ${isVideo ? 'a video' : 'this file'}.`,
+      );
     }
     // The declared type is the caller's word; the bytes have to agree with it.
     if (!sniffMatches(file.mimetype, file.buffer)) {
