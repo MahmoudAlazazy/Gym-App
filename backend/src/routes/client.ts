@@ -1136,6 +1136,10 @@ route({
           reps: z.string().trim().max(20).default('10'),
           rest_seconds: z.coerce.number().int().min(0).max(600).default(60),
           target_muscle: z.string().trim().max(60).optional(),
+          // The load he puts on the bar. The coach's builder has had it all
+          // along; the client's own builder needs it too, or the set rows have
+          // nothing to start from.
+          target_weight_kg: z.coerce.number().min(0).max(1000).nullable().optional(),
         }),
       )
       .min(1)
@@ -1153,9 +1157,9 @@ route({
     for (let i = 0; i < body.exercises.length; i++) {
       const e = body.exercises[i];
       await q(
-        `insert into api.workout_exercises (workout_id, catalogue_id, name, sets, reps, rest_seconds, target_muscle, position_index)
-         values ($1,$2,$3,$4,$5,$6,$7,$8)`,
-        [workout!.id, e.catalogue_id ?? null, e.name, e.sets, e.reps, e.rest_seconds, e.target_muscle ?? null, i],
+        `insert into api.workout_exercises (workout_id, catalogue_id, name, sets, reps, rest_seconds, target_muscle, position_index, target_weight_kg)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+        [workout!.id, e.catalogue_id ?? null, e.name, e.sets, e.reps, e.rest_seconds, e.target_muscle ?? null, i, e.target_weight_kg ?? null],
       );
     }
     const assignment = await one<any>(

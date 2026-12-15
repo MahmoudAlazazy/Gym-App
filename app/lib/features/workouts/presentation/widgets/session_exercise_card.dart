@@ -134,12 +134,17 @@ class SessionExerciseCard extends StatelessWidget {
                     border: Border.all(
                         color: e.doneSets == e.sets ? AppColors.greenBright : AppColors.hairline),
                   ),
-                  child: Text('${e.doneSets} / ${e.sets}',
+                  // The chip is two numbers and a slash: an RTL paragraph would
+                  // reorder it to "4 / 0", so it is laid out left to right.
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Text('${e.doneSets} / ${e.sets}',
                       style: AppTypography.label.copyWith(
                           fontSize: 10.5,
                           color: e.doneSets == e.sets
                               ? AppColors.greenBright
                               : AppColors.textSecondary)),
+                  ),
                 ),
               // Skip sits at the right edge, in line with the tick column below
               // it, so the row reads: what to do, how far along, and the way out.
