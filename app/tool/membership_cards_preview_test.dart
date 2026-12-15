@@ -515,7 +515,7 @@ class _Receipt extends StatelessWidget {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Request sent. Your coach checks the transfer and starts the plan.',
+                            'Request sent. The club checks the transfer and starts the plan.',
                             style: AppTypography.subtitle.copyWith(
                                 fontSize: 12.5, height: 1.45, color: AppColors.textSecondary),
                           ),

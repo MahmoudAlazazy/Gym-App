@@ -2222,7 +2222,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get membershipRequestSent => 'الطلب اتبعت';
 
   @override
-  String get membershipRequestSentBody => 'الطلب اتبعت. المدرب هيراجع التحويل ويبدأ الخطة.';
+  String get membershipRequestSentBody => 'الطلب اتبعت. النادي بيراجع التحويل ويبدأ الخطة.';
 
   @override
   String get navMembershipDetail => 'تفاصيل العضوية';

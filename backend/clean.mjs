@@ -1,0 +1,13 @@
+import pg from 'pg'; import fs from 'fs';
+const env=Object.fromEntries(fs.readFileSync('.env','utf8').split('\n').filter(l=>l.includes('=')&&!l.trim().startsWith('#')).map(l=>{const i=l.indexOf('=');return [l.slice(0,i).trim(), l.slice(i+1).trim().replace(/^["']|["']$/g,'')];}));
+const url=new URL(env.DATABASE_URL); url.searchParams.set('sslmode','no-verify');
+const c=new pg.Client({connectionString:url.toString()}); await c.connect();
+const del = async (label, sql, params=[]) => { const r = await c.query(sql, params); console.log(label, r.rowCount); };
+await del('audit user removed', `delete from api.users where email like 'audit.receipt%@fitclub-demo.test'`);
+await del('audit chat message', `delete from api.chat_messages where body = 'audit ping'`);
+await del('audit form check', `delete from api.form_checks where exercise = 'bench press' and note is null and client_id = '59eba319-3825-438f-82b7-eecec99af56b'`);
+await del('audit meal', `delete from api.meal_entries where name like 'audit%'`);
+await del('audit target suggestion', `delete from api.nutrition_targets where client_id = '59eba319-3825-438f-82b7-eecec99af56b' and approved_at is null`);
+const left = await c.query(`select count(*)::int n from api.subscriptions where receipt_url is not null and status='pending'`);
+console.log('pending receipts left:', JSON.stringify(left.rows));
+await c.end();
