@@ -1,8 +1,10 @@
 // Renders of the real screens against the live API, signed in as the seeded
 // demo client. Not a golden baseline: a capture tool, run on demand.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_app/core/network/api_cache.dart';
@@ -120,6 +122,7 @@ Future<void> _shoot(WidgetTester tester, String name, Widget screen,
 }
 
 void main() {
+
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     // The test binding fakes every HttpClient so no test reaches the network.
@@ -145,6 +148,12 @@ void main() {
   }
 
   testWidgets('live: the three coach-page shots', (tester) async {
+    // Every network image answers with a bundled photo, so the captures show
+    // the cards as a device draws them. Reset afterwards, or the framework
+    // complains that a painting debug variable was left changed.
+    final photo = File('assets/images/coach1.jpg').readAsBytesSync();
+    debugNetworkImageHttpClientProvider = () => _FakeImageHttpClient(photo);
+
     final live = await loadLive(tester);
     expect(live.plans.length, 3);
 
@@ -155,6 +164,9 @@ void main() {
     // In the shell, because the coaches list is the first tab after signing in
     // and the bar has to be under it.
     await _shoot(tester, 'live-coaches', _CoachesInShell(coachesController), settle: false);
+    // The magnifier opens the search field over the list.
+    await _shoot(tester, 'live-coaches-search', _CoachesInShell(coachesController),
+        tapKey: 'coaches-search-toggle', settle: false);
 
     await _shoot(
         tester,
@@ -250,6 +262,10 @@ void main() {
     // Advance fake time past it so the harness does not report a pending timer
     // after the tree is disposed.
     await tester.pump(const Duration(seconds: 5));
+
+    // The framework checks painting debug variables when the body ends, so it
+    // is reset here rather than in a tearDown.
+    debugNetworkImageHttpClientProvider = null;
   });
 }
 
@@ -285,4 +301,61 @@ class _CoachesInShell extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// Makes every network image paint in a widget test. The test binding blocks
+/// real HTTP, so without this a card's photo is an empty box; with it, every
+/// image URL answers with a bundled photo and the cards paint like a device.
+class _FakeImageHttpClient implements HttpClient {
+  _FakeImageHttpClient(this.bytes);
+
+  final List<int> bytes;
+
+  @override
+  Future<HttpClientRequest> getUrl(Uri url) async => _FakeImageRequest(bytes);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+class _FakeImageRequest implements HttpClientRequest {
+  _FakeImageRequest(this.bytes);
+
+  final List<int> bytes;
+
+  @override
+  Future<HttpClientResponse> close() async => _FakeImageResponse(bytes);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+class _FakeImageResponse extends Stream<List<int>> implements HttpClientResponse {
+  _FakeImageResponse(this.bytes);
+
+  final List<int> bytes;
+
+  @override
+  int get statusCode => 200;
+
+  @override
+  int get contentLength => bytes.length;
+
+  @override
+  HttpClientResponseCompressionState get compressionState =>
+      HttpClientResponseCompressionState.notCompressed;
+
+  @override
+  StreamSubscription<List<int>> listen(
+    void Function(List<int> event)? onData, {
+    Function? onError,
+    void Function()? onDone,
+    bool? cancelOnError,
+  }) =>
+      Stream<List<int>>.fromIterable([bytes])
+          .listen(onData, onError: onError, onDone: onDone, cancelOnError: cancelOnError);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
 }

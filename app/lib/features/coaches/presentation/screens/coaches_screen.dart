@@ -7,7 +7,6 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/app_chip.dart';
 import '../../../../core/ui/widgets/script_text.dart';
-import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../domain/entities/coach.dart';
 import '../coaches_controller.dart';
@@ -233,6 +232,7 @@ class _CoachesScreenState extends State<CoachesScreen> {
                 children: [
                   Text(l.coachesTitle, style: AppTypography.screenTitle),
                   GestureDetector(
+                    key: const ValueKey('coaches-search-toggle'),
                     behavior: HitTestBehavior.opaque,
                     onTap: () => setState(() => _searching = !_searching),
                     child: Padding(
@@ -343,16 +343,13 @@ class _CoachCard extends StatelessWidget {
       return Image.network(
         url,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => _initials(coach.name),
+        // No letters where the photo goes: a frame with no portrait stays a
+        // frame, so the card never shows initials instead of a face.
+        errorBuilder: (_, __, ___) => const ColoredBox(color: AppColors.surfaceAlt),
       );
     }
-    return _initials(coach.name);
+    return const ColoredBox(color: AppColors.surfaceAlt);
   }
-
-  Widget _initials(String? name) => ColoredBox(
-        color: AppColors.surfaceAlt,
-        child: Center(child: UserAvatar(name: name, size: 78)),
-      );
 
   @override
   Widget build(BuildContext context) {
