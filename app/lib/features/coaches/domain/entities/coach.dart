@@ -12,6 +12,7 @@ class Coach {
     this.rating = 5.0,
     this.reviewsCount = 0,
     this.clientsCount = 0,
+    this.sessionsPerWeek,
     this.coverUrl,
     this.priceMinor,
   });
@@ -24,6 +25,10 @@ class Coach {
   final String? headline;
   final String? specialty;
   final int? yearsExperience;
+
+  /// Sessions he completed per week over the last four weeks. Null when he has
+  /// completed none, and then the card is left out rather than shown as a zero.
+  final double? sessionsPerWeek;
   final double rating;
   final int reviewsCount;
   final int clientsCount;

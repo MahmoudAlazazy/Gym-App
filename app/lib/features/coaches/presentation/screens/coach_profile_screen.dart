@@ -80,6 +80,10 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
   /// API to ask keeps the reference cards a golden expects.
   bool _plansLoaded = false;
 
+  /// True when the read itself failed, so the section can offer a retry instead
+  /// of claiming the coach sells nothing.
+  bool _plansFailed = false;
+
   @override
   void initState() {
     super.initState();
@@ -100,6 +104,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
       setState(() {
         _plans = const [];
         _plansLoaded = true;
+        _plansFailed = true;
       });
     });
   }
@@ -112,7 +117,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
         children: [
           SingleChildScrollView(
             padding: EdgeInsets.only(
-                bottom: 92 + MediaQuery.of(context).padding.bottom),
+                bottom: 132 + MediaQuery.of(context).padding.bottom),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -137,13 +142,14 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                           widget._photo!,
                           fit: BoxFit.cover,
                           alignment: Alignment.topCenter,
-                          // A photo that will not load shows his initial rather
-                          // than an empty frame.
-                          errorBuilder: (_, __, ___) => ColoredBox(
-                            color: AppColors.surfaceRaised,
-                            child: Center(
-                                child: UserAvatar(name: widget._name, size: 168)),
-                          ),
+                          // Until the photo is decoded, and if it never loads,
+                          // the hero shows his initial: a deliberate fallback,
+                          // never a black rectangle.
+                          frameBuilder: (context, child, frame, wasSync) {
+                            if (wasSync || frame != null) return child;
+                            return _heroFallback();
+                          },
+                          errorBuilder: (_, __, ___) => _heroFallback(),
                         ),
                       const DecoratedBox(
                         decoration: BoxDecoration(
@@ -209,6 +215,16 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                             ScriptText(
                                 '(${Formatters.compact(widget.coach!.reviewsCount)})',
                                 style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
+                            // The count rides the same line as the rating, as
+                            // the reference has it, and again in the card below.
+                            if (widget.coach!.clientsCount > 0) ...[
+                              ScriptText(' · ',
+                                  style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
+                              ScriptText(
+                                  '${Formatters.count(widget.coach!.clientsCount)} '
+                                  '${AppLocalizations.of(context).statClientsUnit}',
+                                  style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
+                            ],
                           ] else
                             Flexible(
                               child: ScriptText(
@@ -218,29 +234,41 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                         ],
                       ),
                       const SizedBox(height: 23),
-                      // Two tiles, each half the row. The coach record has no
-                      // honest count of programs or exercises, so there is no
-                      // third tile rather than one with an invented number.
+                      // One card per figure that exists for this coach: years
+                      // on the record, active clients, and the sessions he
+                      // actually completed per week. A figure with no field
+                      // behind it gets no card, not a plausible number.
                       Row(
                         children: [
-                          Expanded(
-                            child: _statTile(
-                                icon: Icons.calendar_today_outlined,
-                                value: ScriptText.isolateRuns(
-                                    AppLocalizations.of(context).profileYearsValue(
-                                        widget.coach?.yearsExperience ?? 5))),
-                          ),
-                          const SizedBox(width: 10),
-                          // No count on the record means no tile: a made-up
-                          // 4,200 next to a real name is a lie with a font.
+                          if (widget.coach?.yearsExperience != null)
+                            Expanded(
+                              child: _statTile(
+                                  icon: Icons.calendar_today_outlined,
+                                  value: ScriptText.isolateRuns(
+                                      Formatters.count(widget.coach!.yearsExperience!)),
+                                  caption: AppLocalizations.of(context).statYearsCaption),
+                            ),
+                          if (widget.coach?.yearsExperience != null &&
+                              widget.coach!.clientsCount > 0)
+                            const SizedBox(width: 10),
                           if ((widget.coach?.clientsCount ?? 0) > 0)
                             Expanded(
                               child: _statTile(
                                   icon: Icons.people_alt_outlined,
                                   value: ScriptText.isolateRuns(
-                                      '${Formatters.count(widget.coach!.clientsCount)} '
-                                      '${AppLocalizations.of(context).statClientsUnit}')),
+                                      Formatters.count(widget.coach!.clientsCount)),
+                                  caption: AppLocalizations.of(context).statClientsUnit),
                             ),
+                          if (widget.coach?.sessionsPerWeek != null) ...[
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: _statTile(
+                                  icon: Icons.fitness_center_rounded,
+                                  value: ScriptText.isolateRuns(
+                                      _perWeek(widget.coach!.sessionsPerWeek!)),
+                                  caption: AppLocalizations.of(context).statSessionsWeekCaption),
+                            ),
+                          ],
                         ],
                       ),
                       const SizedBox(height: 14),
@@ -313,13 +341,46 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
   List<Widget> _planRows(BuildContext context) {
     final plans = _plans;
     if (plans.isEmpty) {
-      // Nothing was asked for (a golden) keeps the reference cards; a coach the
-      // API says sells nothing gets no cards and no live button.
-      return _plansLoaded ? const <Widget>[] : _referenceCards(context);
+      // Nothing was asked for (a golden) keeps the reference cards. A real coach
+      // gets a sentence, never a blank space: "no memberships" and "the read
+      // failed" are different answers and both have to be readable.
+      if (!_plansLoaded) return _referenceCards(context);
+      final l = AppLocalizations.of(context);
+      return [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.hairline),
+          ),
+          child: Row(
+            children: [
+              Icon(_plansFailed ? Icons.cloud_off_rounded : Icons.sell_outlined,
+                  size: 20, color: _plansFailed ? AppColors.red : AppColors.textSecondary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ScriptText(_plansFailed ? l.plansFailed : l.plansEmpty,
+                    style: AppTypography.bodyText.copyWith(fontSize: 13, height: 1.35)),
+              ),
+              if (_plansFailed && widget.loadPlans != null && widget.coach != null)
+                GestureDetector(
+                  onTap: _reloadPlans,
+                  child: ScriptText(l.retry,
+                      style: AppTypography.label.copyWith(fontSize: 12.5, color: AppColors.red)),
+                ),
+            ],
+          ),
+        ),
+      ];
     }
     final rows = <Widget>[];
     for (var i = 0; i < plans.length; i += 2) {
       final pair = plans.skip(i).take(2).toList();
+      // The longest plan he sells carries the badge, the way the reference has
+      // it: it is his best value, not a label the app invents per tier.
+      final longest = plans.map((p) => p.intervalMonths).reduce((a, b) => a > b ? a : b);
       rows.add(Row(
         children: [
           for (var j = 0; j < pair.length; j++) ...[
@@ -327,8 +388,12 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
             Expanded(
               child: _planCard(
                 index: i + j,
+                key: ValueKey('plan-${pair[j].id}'),
                 title: pair[j].name,
                 price: pair[j].priceText,
+                badge: plans.length > 1 && pair[j].intervalMonths == longest
+                    ? AppLocalizations.of(context).bestValue
+                    : null,
               ),
             ),
           ],
@@ -340,6 +405,30 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
     return rows;
   }
 
+  void _reloadPlans() {
+    final load = widget.loadPlans;
+    final coach = widget.coach;
+    if (load == null || coach == null) return;
+    setState(() {
+      _plansFailed = false;
+      _plansLoaded = false;
+    });
+    load(coach.id).then((plans) {
+      if (!mounted) return;
+      setState(() {
+        _plans = plans;
+        _plansLoaded = true;
+      });
+    }).catchError((Object _) {
+      if (!mounted) return;
+      setState(() {
+        _plans = const [];
+        _plansLoaded = true;
+        _plansFailed = true;
+      });
+    });
+  }
+
   MembershipPlan? get _selectedPlan {
     final plans = _plans;
     if (plans.isEmpty || _plan >= plans.length) return null;
@@ -348,7 +437,16 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
 
   bool get _canSubscribe => widget.onSubscribe != null && _selectedPlan != null;
 
-  Widget _statTile({required IconData icon, required Object value}) {
+  Widget _heroFallback() => ColoredBox(
+        color: AppColors.surfaceRaised,
+        child: Center(child: UserAvatar(name: widget._name, size: 168)),
+      );
+
+  /// 4.0 -> "4", 2.5 -> "2.5": a whole week reads as a whole number.
+  String _perWeek(double value) =>
+      value == value.roundToDouble() ? value.toStringAsFixed(0) : value.toStringAsFixed(1);
+
+  Widget _statTile({required IconData icon, required Object value, String? caption}) {
     return Container(
       height: 81,
       decoration: BoxDecoration(
@@ -371,6 +469,17 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                   : Text('$value', style: AppTypography.stat),
             ),
           ),
+          if (caption != null) ...[
+            const SizedBox(height: 2),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: ScriptText(caption,
+                    style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -381,9 +490,11 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
     required String title,
     required String price,
     String? badge,
+    Key? key,
   }) {
     final bool selected = _plan == index;
     return GestureDetector(
+      key: key,
       onTap: () => setState(() => _plan = index),
       child: Container(
         height: 94,
