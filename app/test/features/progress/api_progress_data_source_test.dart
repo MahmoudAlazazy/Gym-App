@@ -18,8 +18,8 @@ ApiProgressDataSource _source() => ApiProgressDataSource(ApiClient(
                 'workouts': {'done': 3, 'skipped': 0, 'total': 4},
                 'sets': {'sets': 42, 'reps': 340, 'volume_kg': 5200.5},
                 'meals': {'entries': 12, 'avg_kcal': 1800},
-                'weight_history': [],
-                'sessions': [
+                'weight_history': <Map<String, Object?>>[],
+                'sessions': <Map<String, Object?>>[
                   {'title': 'Push day', 'day': '2026-12-14T00:00:00.000Z', 'sets': 12, 'volume_kg': 2400.0},
                   {'title': 'Pull day', 'day': '2026-12-12T00:00:00.000Z', 'sets': 10, 'volume_kg': 1800.5},
                 ],

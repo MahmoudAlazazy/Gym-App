@@ -55,7 +55,6 @@ coach/test/failures/
 #   flutter gen-l10n    writes lib/l10n/generated/ (the arb files are the source)
 #
 # Run both after a fresh clone; the apps will not analyze until gen-l10n has run.
-app/lib/l10n/generated/
 coach/lib/l10n/generated/
 app/pubspec.lock
 coach/pubspec.lock
