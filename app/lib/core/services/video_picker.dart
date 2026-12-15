@@ -29,6 +29,9 @@ class VideoPicker {
   /// setting to change instead of showing a platform error code.
   static const String cameraDenied = 'camera_denied';
 
+  /// The clip is over the size the API will take.
+  static const String tooBig = 'clip_too_big';
+
   Future<PickedClip?> record() => _pick(ImageSource.camera);
 
   Future<PickedClip?> browse() => _pick(ImageSource.gallery);
@@ -44,6 +47,12 @@ class VideoPicker {
       rethrow;
     }
     if (file == null) return null; // cancelled, which is not a failure
+    // The length is read from the file itself before it is loaded: a three
+    // minute clip read into memory first is how a phone runs out of it.
+    final size = await file.length();
+    if (size > DocumentPicker.maxVideoBytes) {
+      throw const AppPickerException(VideoPicker.tooBig);
+    }
     final bytes = await file.readAsBytes();
     final name = file.name.isEmpty ? 'clip.mp4' : file.name;
     final extension = name.contains('.') ? name.split('.').last.toLowerCase() : 'mp4';

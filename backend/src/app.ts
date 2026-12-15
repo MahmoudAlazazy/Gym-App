@@ -157,6 +157,19 @@ export function createApp() {
       });
       return;
     }
+    // multer refuses an oversized part before any route sees it. That is the
+    // client's file being too big, not a fault on our side, and it has to say
+    // so: this used to fall through to a 500.
+    if (err?.code === 'LIMIT_FILE_SIZE') {
+      res.status(413).json({
+        error: {
+          code: 'file_too_large',
+          message: 'That file is larger than the upload limit.',
+        },
+        meta: { request_id: (_req as any).requestId ?? null },
+      });
+      return;
+    }
     if (err?.type === 'entity.too.large') {
       res.status(413).json({ error: { code: 'payload_too_large', message: 'Body too large' }, meta: { request_id: (_req as any).requestId ?? null } });
       return;
