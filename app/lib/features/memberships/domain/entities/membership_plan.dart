@@ -40,6 +40,7 @@ class MembershipPlan {
 class ActiveMembership {
   const ActiveMembership({
     required this.planName,
+    this.coachId,
     required this.priceMinor,
     required this.intervalMonths,
     required this.status,
@@ -48,6 +49,9 @@ class ActiveMembership {
     this.receiptPath,
   });
 
+  /// The coach it is with, so a pending request can be found again when he
+  /// reopens the app and lands on that coach's page.
+  final String? coachId;
   final String planName;
   final int priceMinor;
   final int intervalMonths;

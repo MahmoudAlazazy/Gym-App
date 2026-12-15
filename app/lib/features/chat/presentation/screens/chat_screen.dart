@@ -71,6 +71,10 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _failureIsNetwork(Object failure) =>
       failure is AppException && (failure.isNetwork || failure.code == 'timeout');
 
+  /// What the server actually said, when it said anything.
+  String _refusalText(Object? failure) =>
+      failure is AppException ? failure.message : '$failure';
+
   Future<void> _send() async {
     final body = _text.text.trim();
     if (body.isEmpty || _sending) return;
@@ -207,9 +211,9 @@ class _ChatScreenState extends State<ChatScreen> {
                         title: _failureIsNetwork(controller!.failure!)
                             ? l.loadErrorTitle
                             : l.chatRefusedTitle,
-                        message: _failureIsNetwork(controller!.failure!)
+                        message: _failureIsNetwork(controller.failure!)
                             ? l.loadErrorBody
-                            : '${controller.failure! is AppException ? (controller.failure! as AppException).message : controller.failure}',
+                            : _refusalText(controller.failure),
                         retryLabel: l.retry,
                         onRetry: controller.busy ? null : controller.load,
                       ),

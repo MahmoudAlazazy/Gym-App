@@ -154,7 +154,7 @@ const uuid = zod_1.z.string().uuid();
         const subscribed = `exists (select 1 from api.subscriptions s3
                                   where s3.client_id = ${me} and s3.coach_id = c.user_id
                                     and s3.status = 'active')`;
-        const items = await (0, db_1.q)(`select c.user_id as id, u.full_name, c.headline, c.specialty, c.city, c.years_experience,
+        const items = await (0, db_1.q)(`select c.user_id as id, u.full_name, c.headline, c.bio, c.specialty, c.city, c.years_experience,
               c.rating, c.reviews_count, ac.n as clients_count, c.cover_url, u.avatar_url,
               ${subscribed} as is_subscribed,
               (select round(nullif(count(*), 0)::numeric / 4, 1)::float8 from api.sessions s

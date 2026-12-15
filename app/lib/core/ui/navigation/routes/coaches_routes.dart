@@ -37,12 +37,14 @@ Map<String, WidgetBuilder> get coachesRoutes => {
         name: args.name,
         photoAsset: args.photoAsset,
         loadPlans: ServiceLocator.loadCoachPlans,
+        loadOffers: ServiceLocator.loadMembershipOffers,
         onContinue: continueWith,
       );
     }
     return CoachProfileScreen(
       coach: args is Coach ? args : null,
       loadPlans: ServiceLocator.loadCoachPlans,
+      loadOffers: ServiceLocator.loadMembershipOffers,
       onContinue: continueWith,
     );
   },

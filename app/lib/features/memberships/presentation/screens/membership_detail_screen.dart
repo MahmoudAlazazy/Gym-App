@@ -10,6 +10,7 @@ import '../../../../core/ui/widgets/receipt_picker.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../domain/entities/membership_plan.dart';
 import '../../domain/usecases/load_coach_plans.dart';
+import '../../domain/usecases/load_membership_offers.dart';
 
 /// One coach's memberships: pick a tier, attach the transfer receipt, send it.
 ///
@@ -26,6 +27,7 @@ class MembershipDetailScreen extends StatefulWidget {
     this.coachName,
     this.plans = const [],
     this.loadPlans,
+    this.loadOffers,
     this.initialPlanId,
     this.onPickDocument,
     this.onUploadReceipt,
@@ -45,6 +47,11 @@ class MembershipDetailScreen extends StatefulWidget {
 
   /// Reads this coach's tiers. Null in a golden.
   final LoadCoachPlans? loadPlans;
+
+  /// Reads what he already asked for. A request that is still pending puts this
+  /// screen back in its sent state when he returns, instead of offering him the
+  /// same tiers as if he had never sent anything.
+  final LoadMembershipOffers? loadOffers;
 
   /// The tier whose row was tapped on the profile, picked when it is here.
   final String? initialPlanId;
@@ -90,8 +97,9 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
   void initState() {
     super.initState();
     _select(widget.initialPlanId);
-    final load = widget.loadPlans;
     final coachId = widget.coachId;
+    _readPending(coachId);
+    final load = widget.loadPlans;
     if (load == null || coachId == null) return;
     _read(load, coachId);
   }
@@ -113,6 +121,20 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
       if (plans[i].intervalMonths > plans[longest].intervalMonths) longest = i;
     }
     _selected = longest;
+  }
+
+  void _readPending(String? coachId) {
+    final load = widget.loadOffers;
+    if (load == null || coachId == null) return;
+    load().then((offers) {
+      if (!mounted) return;
+      final pending = offers.pending;
+      if (pending == null || pending.coachId != coachId) return;
+      setState(() => _sent = true);
+    }).catchError((Object _) {
+      // A read that fails says nothing about his request: the screen keeps the
+      // state it opened in rather than claiming the request is gone.
+    });
   }
 
   void _read(LoadCoachPlans load, String coachId) {
@@ -373,8 +395,8 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
       readyLabel: _sent ? l.membershipUploaded : l.receiptReadyToSend,
       changeLabel: _sent ? null : l.changeReceipt,
       thumbnail: _picked != null && _picked!.extension != 'pdf' ? _picked!.bytes : null,
-      fileName: _picked?.name,
-      picked: _picked != null,
+      fileName: _picked?.name ?? (_sent ? l.membershipUploaded : null),
+      picked: _picked != null || _sent,
       busy: _busy,
       error: _error,
     );
