@@ -121,6 +121,11 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // A read that failed is not a quiet day: without this the
+                  // screen shows an empty week and no workout, which reads as
+                  // "you have nothing today" when the app never reached the
+                  // server.
+                  if (widget.controller?.failure != null) _failureBanner(context),
                   _header(),
                   const SizedBox(height: 26),
                   _coachCard(context),
@@ -137,6 +142,44 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           if (widget.showTabBar) _tabBar(),
+        ],
+      ),
+    );
+  }
+
+  /// What went wrong, and the one thing that can fix it.
+  Widget _failureBanner(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.red.withOpacity(0.5)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.cloud_off_rounded, size: 18, color: AppColors.red),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(t.loadErrorTitle,
+                    style: AppTypography.caption.copyWith(fontSize: 12.5, color: AppColors.textPrimary)),
+                const SizedBox(height: 2),
+                Text(t.loadErrorBody,
+                    style: AppTypography.caption.copyWith(fontSize: 11.5, color: AppColors.textDim)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: widget.controller?.busy ?? false ? null : () => widget.controller?.load(),
+            child: Text(t.retry,
+                style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.gold)),
+          ),
         ],
       ),
     );
