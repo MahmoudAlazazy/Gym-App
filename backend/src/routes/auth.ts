@@ -54,9 +54,20 @@ const resetBody = z
     message: 'Send either token, or email + code',
   });
 
+// A phone the club could actually dial: digits with an optional leading +,
+// and the separators people type. An empty string is allowed because it is how
+// the app clears a number the client no longer wants on file.
+const phoneSchema = z
+  .string()
+  .trim()
+  .max(32)
+  .refine((value) => value === '' || /^\+?[0-9][0-9\s()-]{6,19}$/.test(value), {
+    message: 'Enter a phone number, or leave it empty.',
+  });
+
 const updateMeBody = z.object({
-  full_name: z.string().trim().min(1).max(120).optional(),
-  phone: z.string().trim().max(32).optional(),
+  full_name: z.string().trim().min(1, 'The name cannot be empty').max(120).optional(),
+  phone: phoneSchema.optional(),
   avatar_url: z.string().trim().max(500).optional(),
 });
 
@@ -648,14 +659,17 @@ route({
   auth: 'any',
   body: updateMeBody,
   handler: async ({ body, user }: Ctx) => {
+    // A field that was not sent keeps what it had; a phone sent as an empty
+    // string is cleared rather than stored as a blank, so "no number" has one
+    // representation and the app can tell the difference from "not touched".
     const row = await one<any>(
       `update api.users set
          full_name = coalesce($2, full_name),
-         phone = coalesce($3, phone),
+         phone = case when $3::text is null then phone else nullif($3::text, '') end,
          avatar_url = coalesce($4, avatar_url),
          updated_at = now()
        where id = $1
-       returning id, email, role, full_name, phone, avatar_url`,
+       returning id, email, role, full_name, phone, avatar_url, status, email_verified_at`,
       [user!.id, body.full_name ?? null, body.phone ?? null, body.avatar_url ?? null],
     );
     return { user: row };
