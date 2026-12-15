@@ -100,35 +100,26 @@ class BuilderCardPreview extends StatelessWidget {
                     _exerciseCard(card),
                     const SizedBox(height: 14),
                   ],
-                  Container(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.red, width: 1.4),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.add_rounded, size: 20, color: AppColors.red),
-                        const SizedBox(width: 8),
-                        Text(t('إضافة تمرينة', 'Add an exercise'),
-                            style: AppTypography.label.copyWith(fontSize: 14, color: AppColors.red)),
-                      ],
-                    ),
-                  ),
                 ],
               ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
-              child: Row(
-                children: [
-                  Expanded(child: _outlined(Icons.block_rounded, t('تجاهل', 'Skip'), AppColors.red)),
-                  const SizedBox(width: 10),
-                  Expanded(
-                      child: _outlined(Icons.tune_rounded, t('إعدادات التمرين', 'Exercise settings'),
-                          AppColors.textSecondary)),
-                ],
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 15),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.red, width: 1.4),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.add_rounded, size: 20, color: AppColors.red),
+                    const SizedBox(width: 8),
+                    Text(t('إضافة تمرينة', 'Add an exercise'),
+                        style: AppTypography.label.copyWith(fontSize: 14, color: AppColors.red)),
+                  ],
+                ),
               ),
             ),
           ],
@@ -209,12 +200,8 @@ class BuilderCardPreview extends StatelessWidget {
                     ScriptText(name,
                         textAlign: arabic ? TextAlign.right : TextAlign.left,
                         style: AppTypography.title.copyWith(fontSize: 16, height: 1.2)),
-                    const SizedBox(height: 3),
-                    ScriptText(
-                        t('${card.sets} مجموعات × ${card.repHigh}-${card.repLow} تكرارات',
-                            '${card.sets} sets × ${card.repLow}-${card.repHigh} reps'),
-                        style: AppTypography.caption
-                            .copyWith(fontSize: 11.5, color: AppColors.textSecondary)),
+                    const SizedBox(height: 6),
+                    _prescription(card),
                   ],
                 ),
               ),
@@ -241,6 +228,37 @@ class BuilderCardPreview extends StatelessWidget {
       ),
     );
   }
+
+  /// How many sets and how many reps, spelled out rather than implied: a label
+  /// in small dim type and the number beside it, twice.
+  Widget _prescription(_Card card) {
+    return Row(
+      mainAxisAlignment: arabic ? MainAxisAlignment.end : MainAxisAlignment.start,
+      children: [
+        _fact(t('مجموعات', 'Sets'), '${card.sets}'),
+        const SizedBox(width: 8),
+        _fact(t('تكرارات', 'Reps'),
+            arabic ? '${card.repHigh}–${card.repLow}' : '${card.repLow}–${card.repHigh}'),
+      ],
+    );
+  }
+
+  Widget _fact(String label, String value) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceAlt,
+          borderRadius: BorderRadius.circular(9),
+          border: Border.all(color: AppColors.hairline),
+        ),
+        child: Row(
+          children: [
+            Text(label,
+                style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.textDim)),
+            const SizedBox(width: 6),
+            Text(value, style: AppTypography.title.copyWith(fontSize: 15)),
+          ],
+        ),
+      );
 
   Widget _restRow(_Card card) {
     return Container(
@@ -324,7 +342,7 @@ class BuilderCardPreview extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 6),
-          const SizedBox(width: 34),
+          const SizedBox(width: 40),
         ],
       ),
     );
@@ -366,7 +384,7 @@ class BuilderCardPreview extends StatelessWidget {
             flex: 3,
             child: _box(card.kg ?? '', alignEnd: true, trailing: Icons.unfold_more_rounded),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 5),
           _check(),
         ],
       ),
@@ -375,8 +393,8 @@ class BuilderCardPreview extends StatelessWidget {
 
   Widget _box(String value, {bool alignEnd = false, IconData? trailing}) {
     return Container(
-      height: 38,
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      height: 48,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
         color: AppColors.surfaceAlt,
         borderRadius: BorderRadius.circular(10),
@@ -390,7 +408,7 @@ class BuilderCardPreview extends StatelessWidget {
             if (trailing != null && !alignEnd) Icon(trailing, size: 11, color: AppColors.textDim),
             Text(value,
                 style: AppTypography.title.copyWith(
-                    fontSize: 14, color: value.isEmpty ? AppColors.textDim : Colors.white)),
+                    fontSize: 18, color: value.isEmpty ? AppColors.textDim : Colors.white)),
             if (trailing != null && alignEnd) Icon(trailing, size: 12, color: AppColors.textDim),
           ],
         ),
@@ -399,14 +417,14 @@ class BuilderCardPreview extends StatelessWidget {
   }
 
   Widget _check() => Container(
-        width: 34,
-        height: 38,
+        width: 40,
+        height: 48,
         decoration: BoxDecoration(
           color: AppColors.surfaceAlt,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: AppColors.hairline),
         ),
-        child: const Icon(Icons.check_rounded, size: 17, color: AppColors.textDim),
+        child: const Icon(Icons.check_rounded, size: 19, color: AppColors.textDim),
       );
 
   Widget _outlined(IconData icon, String label, Color color) => Container(
