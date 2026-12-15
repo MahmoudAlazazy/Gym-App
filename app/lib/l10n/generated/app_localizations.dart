@@ -4222,6 +4222,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Membership detail'**
   String get navMembershipDetail;
+
+  /// No description provided for @plansSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session ended. Sign in again to see the memberships.'**
+  String get plansSessionExpired;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -2226,4 +2226,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get navMembershipDetail => 'تفاصيل العضوية';
+
+  @override
+  String get plansSessionExpired => 'جلستك انتهت. سجّل الدخول تاني عشان تشوف الباقات.';
 }

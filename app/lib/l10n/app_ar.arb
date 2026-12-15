@@ -983,5 +983,6 @@
   "membershipSendRequest": "ابعت الطلب",
   "membershipRequestSent": "الطلب اتبعت",
   "membershipRequestSentBody": "الطلب اتبعت. المدرب هيراجع التحويل ويبدأ الخطة.",
-  "navMembershipDetail": "تفاصيل العضوية"
+  "navMembershipDetail": "تفاصيل العضوية",
+  "plansSessionExpired": "جلستك انتهت. سجّل الدخول تاني عشان تشوف الباقات."
 }

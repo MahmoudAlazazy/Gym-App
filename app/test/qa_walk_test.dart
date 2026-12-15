@@ -126,6 +126,9 @@ const _alreadyCurrent = <String, Map<String, String>>{
   'place': {
     'في الجيم': 'the gym is the default: _selected = 0',
   },
+  'coaches': {
+    'الكل': 'the All chip is the default filter: _filter = 0',
+  },
   'membership-detail': {
     'Pro': 'the best-value tier is the default: _selected is the longest interval',
   },
