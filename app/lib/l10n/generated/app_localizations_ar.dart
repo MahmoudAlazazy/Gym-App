@@ -286,7 +286,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pendingBadge => 'الطلب تحت المراجعة';
 
   @override
-  String get skip => 'تخطي';
+  String get skip => 'تجاهل';
 
   @override
   String get alreadyHaveAccount => 'عندك حساب بالفعل؟';
@@ -717,18 +717,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String setsCount(int done, int total) {
-    return '$done/$total سيت';
+    return '$done/$total مجموعة';
   }
 
   @override
-  String get setSaveFailed => 'مقدرناش نحفظ السيت';
+  String get setSaveFailed => 'مقدرناش نحفظ المجموعة';
 
   @override
   String get saveThatFailed => 'مقدرناش نحفظ ده:';
 
   @override
   String setNumber(int number) {
-    return 'سيت $number';
+    return 'مجموعة $number';
   }
 
   @override
@@ -1099,7 +1099,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get progressSessions => 'تمرينات';
 
   @override
-  String get progressSets => 'سيتات';
+  String get progressSets => 'مجموعات';
 
   @override
   String exercisesCountLabel(int n) {
@@ -1120,11 +1120,11 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: 'سيت',
-      many: 'سيت',
-      few: 'سيتات',
-      two: 'سيتين',
-      one: 'سيت',
+      other: 'مجموعة',
+      many: 'مجموعة',
+      few: 'مجموعات',
+      two: 'مجموعتين',
+      one: 'مجموعة',
     );
     return '$_temp0';
   }
@@ -1139,7 +1139,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get progressRecent => 'آخر التمرينات';
 
   @override
-  String get progressEmpty => 'مفيش حاجة متسجلة لسه. السيتات هتظهر هنا أول ما تخلّص واحد.';
+  String get progressEmpty => 'مفيش حاجة متسجلة لسه. المجموعات هتظهر هنا أول ما تخلّص واحدة.';
 
   @override
   String get weekdaySun => 'حد';
@@ -1185,11 +1185,11 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count سيت',
-      many: '$count سيت',
-      few: '$count سيتات',
-      two: 'سيتين',
-      one: 'سيت',
+      other: '$count مجموعة',
+      many: '$count مجموعة',
+      few: '$count مجموعات',
+      two: 'مجموعتين',
+      one: 'مجموعة',
     );
     return '$_temp0';
   }
@@ -2024,7 +2024,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get restLabel => 'راحة';
 
   @override
-  String get skipRest => 'تخطي الراحة';
+  String get skipRest => 'تجاهل الراحة';
 
   @override
   String get sessionSavedTitle => 'تم حفظ التمرين';

@@ -193,8 +193,10 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                           style: AppTypography.screenTitle.copyWith(fontSize: 28, height: 0.95)),
                       const SizedBox(height: 6),
                       Text(
-                        _view.coachName == null
-                            ? 'No coach yet'
+                        // The line under the title follows the screen's own
+                        // language, with no English left in it.
+                        _view.coachName == null || _view.coachName!.trim().isEmpty
+                            ? AppLocalizations.of(context).homeNoCoachYet
                             : AppLocalizations.of(context)
                                 .planCoachLine(_view.coachName ?? ''),
                         style: AppTypography.subtitle.copyWith(fontSize: 12.5),
