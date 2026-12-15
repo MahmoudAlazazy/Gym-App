@@ -1042,5 +1042,9 @@
   "profileNameRequired": "The name cannot be empty.",
   "profilePhoneInvalid": "Enter a phone number, or leave it empty.",
   "homeNutritionTitle": "Your nutrition plan",
-  "homeNutritionKcal": "kcal today"
+  "homeNutritionKcal": "kcal today",
+  "mineTag": "Mine",
+  "noCoachPlanTitle": "No plan from your coach",
+  "noCoachPlanBody": "Build your own: pick the exercises, set the sets, the reps and the weight, save it and start training.",
+  "buildOwnPlan": "Build your own plan"
 }

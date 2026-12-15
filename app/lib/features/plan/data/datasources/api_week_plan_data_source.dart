@@ -22,11 +22,15 @@ class ApiWeekPlanDataSource implements WeekPlanDataSource {
     final data = await _api.get('/api/v1/client/program', ttl: ttl);
     final map = data is Map ? data.map((key, value) => MapEntry('$key', value)) : const <String, dynamic>{};
     final program = _map(map['program']);
-    if (program.isEmpty) return null;
+    // No programme is not "no plan": he may have built his own, and the week
+    // still has to open with them.
+    final ownDays = map['own_days'];
 
     final weeks = jsonInt(program['weeks']) ?? 4;
     final weekIndex = jsonInt(map['week_index']) ?? 1;
     final days = map['days'];
+    final hasProgram = program.isNotEmpty;
+    if (!hasProgram && (ownDays is! List || ownDays.isEmpty)) return null;
     final monday = DateTime(today.year, today.month, today.day)
         .subtract(Duration(days: today.weekday - 1));
 
@@ -50,11 +54,35 @@ class ApiWeekPlanDataSource implements WeekPlanDataSource {
       }
     }
 
+    // The ones he built himself, from their own list: they carry the assignment
+    // they open and the day they fall on.
+    if (ownDays is List) {
+      for (final entry in ownDays) {
+        if (entry is! Map) continue;
+        final row = entry.map((key, value) => MapEntry('$key', value));
+        final raw = row['scheduled_for'];
+        final date = raw is String && raw.length >= 10 ? DateTime.tryParse(raw.substring(0, 10)) : null;
+        if (date == null) continue;
+        sessions.add(PlanSession(
+          date: DateTime(date.year, date.month, date.day),
+          dayOfWeek: date.weekday,
+          workoutId: row['workout_id'] as String?,
+          title: row['workout_title'] as String?,
+          durationMinutes: jsonInt(row['duration_minutes']),
+          exerciseCount: jsonInt(row['exercise_count']) ?? 0,
+          done: (row['assignment_status'] as String?) == 'done',
+          assignmentId: row['assignment_id'] as String?,
+          mine: true,
+        ));
+      }
+      sessions.sort((a, b) => a.date.compareTo(b.date));
+    }
+
     return WeekPlan(
       weekIndex: weekIndex,
       weeks: weeks,
-      coachName: program['coach_name'] as String?,
-      programTitle: program['title'] as String?,
+      coachName: hasProgram ? program['coach_name'] as String? : null,
+      programTitle: hasProgram ? program['title'] as String? : null,
       sessions: sessions,
     );
   }
