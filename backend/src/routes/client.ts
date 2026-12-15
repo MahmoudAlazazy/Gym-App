@@ -186,7 +186,13 @@ route({
       `select c.user_id as id, u.full_name, u.avatar_url, c.headline, c.bio, c.specialty, c.city,
               c.years_experience, c.rating, c.reviews_count, c.cover_url,
               (select count(*)::int from api.subscriptions s
-                where s.coach_id = c.user_id and s.status = 'active') as clients_count
+                where s.coach_id = c.user_id and s.status = 'active') as clients_count,
+              -- What he actually runs: sessions he completed in the last four
+              -- weeks, per week. Null when he has never completed one, so the
+              -- screen can leave the card out instead of printing a zero.
+              (select round(nullif(count(*), 0)::numeric / 4, 1)::float8 from api.sessions s
+                where s.coach_id = c.user_id and s.status = 'completed'
+                  and s.starts_at >= now() - interval '28 days') as sessions_per_week
          from api.coaches c join api.users u on u.id = c.user_id
         where c.user_id = $1 and c.approval_status = 'approved' and c.is_listed`,
       [params.id],
