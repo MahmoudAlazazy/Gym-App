@@ -351,7 +351,7 @@ Map<String, Widget Function(BuildContext)> allScreens() => {
       'coach-profile': (c) => CoachProfileScreen(
             name: 'أحمد خالد',
             photoAsset: 'assets/images/coach1.jpg',
-            onSubscribe: () => _open(c, 'memberships'),
+            onSubscribe: (_) => _open(c, 'memberships'),
           ),
       'memberships': (_) =>
           MembershipsScreen(controller: MembershipsController(LoadMembershipOffers(_Memberships()))),
