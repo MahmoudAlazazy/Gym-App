@@ -29,7 +29,6 @@ class HomeScreen extends StatefulWidget {
     this.onOpenToday,
     this.onMessageCoach,
     this.onOpenCoaches,
-    this.onOpenMeals,
   });
 
   final HomeController? controller;
@@ -55,9 +54,6 @@ class HomeScreen extends StatefulWidget {
   /// The way out to the full list of coaches, and the way a client without a
   /// coach finds one.
   final VoidCallback? onOpenCoaches;
-
-  /// Opens the day's meals. The card shows what the API already counted.
-  final VoidCallback? onOpenMeals;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -170,10 +166,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   _sectionTitle(AppLocalizations.of(context).homeTodayWorkout),
                   const SizedBox(height: 12),
                   _workoutRow(context),
-                  const SizedBox(height: 26),
-                  _sectionTitle(AppLocalizations.of(context).todaysMeals),
-                  const SizedBox(height: 12),
-                  _mealsCard(context),
                   const SizedBox(height: 26),
                   _sectionTitle(AppLocalizations.of(context).homeWeeklyProgress),
                   const SizedBox(height: 14),
@@ -401,60 +393,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// What he logged to eat today: the calories and the three macros the API
-  /// already sums from the meal entries. With nothing logged it says so and
-  /// offers the way to log one, rather than a row of zeros.
-  Widget _mealsCard(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final meals = _view.meals;
-    return GestureDetector(
-      onTap: widget.onOpenMeals,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(14, 13, 14, 14),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.hairline),
-        ),
-        child: meals == null || !meals.hasAnything
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l.mealsEmpty,
-                      style: AppTypography.subtitle.copyWith(fontSize: 12, height: 1.4)),
-                  const SizedBox(height: 8),
-                  Text(l.logMeal,
-                      style: AppTypography.label.copyWith(
-                          fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.red)),
-                ],
-              )
-            : Row(
-                children: [
-                  Text(l.mealsKcal('${(meals.kcal ?? 0).round()}'),
-                      style: AppTypography.title.copyWith(fontSize: 19, letterSpacing: -0.3)),
-                  const Spacer(),
-                  _macro(l.mealsProtein, meals.proteinG),
-                  const SizedBox(width: 14),
-                  _macro(l.mealsCarbs, meals.carbG),
-                  const SizedBox(width: 14),
-                  _macro(l.mealsFat, meals.fatG),
-                ],
-              ),
-      ),
-    );
-  }
-
-  Widget _macro(String label, double? grams) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: AppTypography.subtitle.copyWith(fontSize: 10.5)),
-          const SizedBox(height: 1),
-          Text('${(grams ?? 0).round()} g',
-              style: AppTypography.label.copyWith(fontSize: 12.5, fontWeight: FontWeight.w700)),
-        ],
-      );
 
   Widget _workoutRow(BuildContext context) {
     return Container(

@@ -2013,27 +2013,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get doneWord => 'Done';
-
-  @override
-  String get todaysMeals => 'Today\'s meals';
-
-  @override
-  String mealsKcal(Object n) {
-    return '$n kcal';
-  }
-
-  @override
-  String get mealsProtein => 'Protein';
-
-  @override
-  String get mealsCarbs => 'Carbs';
-
-  @override
-  String get mealsFat => 'Fat';
-
-  @override
-  String get mealsEmpty => 'Nothing logged today. Send a meal to your coach and it lands here.';
-
-  @override
-  String get logMeal => 'Log a meal';
 }

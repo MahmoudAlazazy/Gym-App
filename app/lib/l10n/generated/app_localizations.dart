@@ -3850,48 +3850,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done'**
   String get doneWord;
-
-  /// No description provided for @todaysMeals.
-  ///
-  /// In en, this message translates to:
-  /// **'Today\'s meals'**
-  String get todaysMeals;
-
-  /// No description provided for @mealsKcal.
-  ///
-  /// In en, this message translates to:
-  /// **'{n} kcal'**
-  String mealsKcal(Object n);
-
-  /// No description provided for @mealsProtein.
-  ///
-  /// In en, this message translates to:
-  /// **'Protein'**
-  String get mealsProtein;
-
-  /// No description provided for @mealsCarbs.
-  ///
-  /// In en, this message translates to:
-  /// **'Carbs'**
-  String get mealsCarbs;
-
-  /// No description provided for @mealsFat.
-  ///
-  /// In en, this message translates to:
-  /// **'Fat'**
-  String get mealsFat;
-
-  /// No description provided for @mealsEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing logged today. Send a meal to your coach and it lands here.'**
-  String get mealsEmpty;
-
-  /// No description provided for @logMeal.
-  ///
-  /// In en, this message translates to:
-  /// **'Log a meal'**
-  String get logMeal;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

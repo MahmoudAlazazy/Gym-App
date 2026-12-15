@@ -388,12 +388,6 @@ abstract final class AppRoutes {
                           await Navigator.of(context).pushNamed(coaches);
                           await homeController.load();
                         },
-                        // The meals card opens the day's log, which is where a
-                        // meal is added.
-                        onOpenMeals: () async {
-                          await Navigator.of(context).pushNamed(mealLog);
-                          await homeController.load();
-                        },
                       ),
               );
             },

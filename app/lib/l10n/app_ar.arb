@@ -921,12 +921,5 @@
   "sessionSavedBody": "كل مجموعة سجلتها أصبحت في تقدمك.",
   "sessionStartFailed": "تعذر بدء هذه الحصة الآن.",
   "sessionFinishFailed": "تعذر حفظ الحصة. مجموعاتك محفوظة؛ حاول مرة أخرى.",
-  "doneWord": "تم",
-  "todaysMeals": "وجبات اليوم",
-  "mealsKcal": "{n} سعرة",
-  "mealsProtein": "بروتين",
-  "mealsCarbs": "كربوهيدرات",
-  "mealsFat": "دهون",
-  "mealsEmpty": "لا شيء مسجل اليوم. أرسل وجبة لمدربك وستظهر هنا.",
-  "logMeal": "سجل وجبة"
+  "doneWord": "تم"
 }

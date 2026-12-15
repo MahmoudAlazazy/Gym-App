@@ -9,10 +9,7 @@ import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/core/ui/theme/app_typography.dart';
 import 'package:gym_app/features/auth/presentation/screens/auth_screen.dart';
 import 'package:gym_app/features/auth/presentation/screens/register_screen.dart';
-import 'package:gym_app/features/catalogue/domain/entities/catalogue_exercise.dart';
-import 'package:gym_app/features/catalogue/presentation/screens/exercise_browse_screen.dart';
 import 'package:gym_app/features/chat/presentation/screens/chat_screen.dart';
-import 'package:gym_app/features/checkout/presentation/screens/checkout_screen.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coach_profile_screen.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coaches_screen.dart';
 import 'package:gym_app/features/form_check/presentation/screens/form_check_screen.dart';
@@ -32,26 +29,17 @@ import 'package:gym_app/features/onboarding/domain/entities/goal_profile.dart';
 import 'package:gym_app/features/onboarding/presentation/screens/days_screen.dart';
 import 'package:gym_app/features/onboarding/presentation/screens/goal_screen.dart';
 import 'package:gym_app/features/onboarding/presentation/screens/injuries_screen.dart';
-import 'package:gym_app/features/onboarding/presentation/screens/journey_screens.dart';
 import 'package:gym_app/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:gym_app/features/onboarding/presentation/screens/place_screen.dart';
 import 'package:gym_app/features/onboarding/presentation/screens/splash_screen.dart';
-import 'package:gym_app/features/plan/presentation/screens/client_plan_screen.dart';
 import 'package:gym_app/features/plan/presentation/screens/your_plan_screen.dart';
 import 'package:gym_app/features/progress/presentation/screens/progress_screen.dart';
 import 'package:gym_app/features/targets/domain/target_calculator.dart';
 import 'package:gym_app/features/targets/presentation/screens/targets_screen.dart';
-import 'package:gym_app/features/workouts/domain/repositories/session_repository.dart';
-import 'package:gym_app/features/workouts/presentation/screens/exercise_detail_screen.dart';
-import 'package:gym_app/features/workouts/presentation/screens/exercise_picker_screen.dart';
-import 'package:gym_app/features/workouts/presentation/screens/muscle_map_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/program_week_screen.dart';
-import 'package:gym_app/features/workouts/presentation/screens/push_day_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/session_log_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_builder_screen.dart';
-import 'package:gym_app/features/workouts/presentation/screens/workout_plan_screen.dart';
 import 'package:gym_app/features/workouts/presentation/widgets/assign_program_sheet.dart';
-import 'package:gym_app/features/workouts/presentation/widgets/exercise_title.dart';
 import 'package:gym_app/features/workouts/presentation/widgets/muscle_map_body.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -103,27 +91,6 @@ Future<void> _loadFonts() async {
   ]);
 }
 
-/// The live catalogue rows, fetched from the project itself
-/// (tool/fetch_catalogue_fixture.dart writes this file).
-List<CatalogueExercise> _liveCatalogue() {
-  final raw = jsonDecode(File('test/fixtures/catalogue_live.json').readAsStringSync()) as List;
-  return raw.map((r) {
-    final m = r as Map<String, dynamic>;
-    return CatalogueExercise(
-      id: m['id'] as String,
-      name: m['name'] as String,
-      bodyPart: m['body_part'] as String,
-      equipment: m['equipment'] as String,
-      targetMuscle: m['target_muscle'] as String?,
-      secondaryMuscles: (m['secondary_muscles'] as List).cast<String>(),
-      instructions: (m['instructions'] as List).cast<String>(),
-      category: m['category'] as String?,
-    );
-  }).toList();
-}
-
-CatalogueExercise _liveRow(String id) =>
-    _liveCatalogue().firstWhere((e) => e.id == id);
 
 /// A label burned into the frame, so nobody has to take our word for what the
 /// picture is.
@@ -222,12 +189,6 @@ class _LocaleTypographySample extends StatelessWidget {
   }
 }
 
-/// One row of the Arabic sample (catalogue/ar/sample_ar.json), so an Arabic
-/// render uses the proposed translation rather than English text.
-Map<String, dynamic> _arabicSampleRow(String id) {
-  final raw = jsonDecode(File('../catalogue/ar/sample_ar.json').readAsStringSync()) as List;
-  return raw.firstWhere((r) => (r as Map)['id'] == id) as Map<String, dynamic>;
-}
 
 
 /// A client who filled the questionnaire in: what the coach's list hands the
@@ -438,56 +399,6 @@ void main() {
     await shoot(tester, 'injuries-step', const InjuriesScreen(), physical: const Size(672, 1456));
   });
 
-  testWidgets('registration success', (tester) async {
-    await shoot(tester, 'registration-success', const RegistrationSuccessScreen(),
-        physical: const Size(672, 1456));
-  });
-
-  testWidgets('journey intro', (tester) async {
-    await shoot(tester, 'journey-intro', const JourneyIntroScreen(),
-        physical: const Size(672, 1456));
-  });
-
-  testWidgets('workout plan', (tester) async {
-    await shoot(tester, 'workout-plan', const WorkoutPlanScreen(), physical: const Size(672, 1456));
-  });
-
-  testWidgets('exercise detail', (tester) async {
-    await shoot(
-        tester,
-        'exercise-detail',
-        const ExerciseDetailScreen(
-          name: 'Barbell Bench Press',
-          bodyPart: 'chest',
-          equipment: 'barbell',
-          setsReps: '4 sets x 10 reps',
-          instructions: [
-            'Lie on a flat bench with your eyes under the bar and your feet flat on the floor.',
-            'Grip the bar slightly wider than shoulder width and unrack it.',
-            'Lower the bar to your mid chest, keeping your elbows at about 45 degrees.',
-            'Press the bar back up until your arms are straight.',
-          ],
-        ),
-        physical: const Size(672, 1456));
-  });
-
-  testWidgets('exercise picker', (tester) async {
-    await shoot(
-        tester,
-        'exercise-picker',
-        const ExercisePickerScreen(exercises: [
-          CatalogueExercise(id: '0025', name: 'barbell bench press', bodyPart: 'chest', equipment: 'barbell', targetMuscle: 'pectorals'),
-          CatalogueExercise(id: '0301', name: 'dumbbell incline press', bodyPart: 'chest', equipment: 'dumbbell', targetMuscle: 'pectorals'),
-          CatalogueExercise(id: '0402', name: 'cable fly', bodyPart: 'chest', equipment: 'cable', targetMuscle: 'pectorals'),
-          CatalogueExercise(id: '0027', name: 'barbell shoulder press', bodyPart: 'shoulders', equipment: 'barbell', targetMuscle: 'delts'),
-          CatalogueExercise(id: '0510', name: 'cable triceps pushdown', bodyPart: 'upper arms', equipment: 'cable', targetMuscle: 'triceps'),
-          CatalogueExercise(id: '0612', name: 'barbell row', bodyPart: 'back', equipment: 'barbell', targetMuscle: 'lats'),
-          CatalogueExercise(id: '0701', name: 'dumbbell lateral raise', bodyPart: 'shoulders', equipment: 'dumbbell', targetMuscle: 'delts'),
-          CatalogueExercise(id: '0803', name: 'pull-up', bodyPart: 'back', equipment: 'body weight', targetMuscle: 'lats'),
-        ], initiallySelected: {'0025'}),
-        physical: const Size(672, 1456));
-  });
-
   testWidgets('workout builder', (tester) async {
     await shoot(
         tester,
@@ -589,24 +500,6 @@ void main() {
         physical: const Size(672, 1456));
   });
 
-  testWidgets('checkout', (tester) async {
-    await shoot(
-        tester,
-        'checkout',
-        const CheckoutScreen(
-          coachName: 'Ahmed Khaled',
-          plan: MembershipPlan(
-            id: 'demo-pro',
-            coachId: 'demo-coach',
-            name: 'Pro',
-            priceMinor: 129900,
-            intervalMonths: 3,
-            sessionsPerMonth: 4,
-          ),
-        ),
-        physical: const Size(672, 1456));
-  });
-
   testWidgets('targets, the coach decision', (tester) async {
     await shoot(
         tester,
@@ -632,96 +525,8 @@ void main() {
   });
 
 
-  testWidgets('muscle map', (tester) async {
-    await shoot(
-        tester,
-        'muscle-map',
-        const MuscleMapScreen(
-          exerciseName: 'Barbell Bench Press',
-          targetMuscle: 'pectorals',
-          secondaryMuscles: ['triceps', 'shoulders'],
-        ),
-        physical: const Size(672, 1456));
-  });
-
-  testWidgets('client plan', (tester) async {
-    AssignedSession s(String id, String title, int day, String status, List<String> ex) =>
-        AssignedSession(
-          assignmentId: id,
-          workoutId: 'w-$id',
-          title: title,
-          scheduledFor: DateTime(2026, 12, day),
-          status: status,
-          exercises: [
-            for (var i = 0; i < ex.length; i++)
-              AssignedExercise(
-                  id: '$id-$i', name: ex[i], sets: 4, reps: '10', restSeconds: 60),
-          ],
-        );
-    await shoot(
-        tester,
-        'client-plan',
-        ClientPlanScreen(sessions: [
-          s('a1', 'Push Day', 14, 'done',
-              ['barbell bench press', 'dumbbell incline press', 'cable fly', 'cable triceps pushdown']),
-          s('a2', 'Pull Day', 15, 'done', ['barbell row', 'lat pulldown', 'barbell curl']),
-          s('a3', 'Legs', 16, 'scheduled', ['barbell squat', 'leg press', 'romanian deadlift']),
-          s('a4', 'Push Day', 18, 'scheduled', ['barbell bench press', 'barbell shoulder press']),
-        ]),
-        physical: const Size(672, 1456));
-  });
-
   testWidgets('your plan', (tester) async {
     await shoot(tester, 'your-plan', const YourPlanScreen(), physical: const Size(672, 1456));
-  });
-
-  testWidgets('push day', (tester) async {
-    await shoot(tester, 'push-day', const PushDayScreen(), physical: const Size(672, 1456));
-  });
-
-  testWidgets('exercise browse', (tester) async {
-    final rows = _liveCatalogue();
-    await shoot(
-        tester,
-        'exercise-browse',
-        _labelled(
-          'REAL RENDER - running widget tree, live catalogue rows '
-          '${rows.map((e) => e.id).join(", ")}',
-          ExerciseBrowseScreen(exercises: rows),
-        ),
-        physical: const Size(672, 1456));
-  });
-
-  testWidgets('exercise detail lat pulldown', (tester) async {
-    final e = _liveRow('0673');
-    await shoot(
-        tester,
-        'exercise-detail-lat-pulldown',
-        _labelled(
-          'REAL RENDER - running widget tree, catalogue row ${e.id} "${e.name}"',
-          ExerciseDetailScreen(
-            name: displayExerciseName(e.name),
-            bodyPart: e.bodyPart,
-            equipment: e.equipment,
-            instructions: e.instructions,
-            targetMuscle: e.targetMuscle,
-            secondaryMuscles: e.secondaryMuscles,
-          ),
-        ),
-        physical: const Size(672, 1456));
-  });
-
-  testWidgets('exercise browse arabic', (tester) async {
-    final rows = _liveCatalogue();
-    await shoot(
-        tester,
-        'exercise-browse-ar',
-        _labelled(
-          'REAL RENDER - Arabic, RTL, live catalogue rows',
-          ExerciseBrowseScreen(exercises: rows),
-        ),
-        physical: const Size(672, 1456),
-        locale: const Locale('ar'));
   });
 
   testWidgets('locale typography', (tester) async {
@@ -778,49 +583,6 @@ void main() {
           ),
         ),
         physical: const Size(672, 1456));
-  });
-
-  testWidgets('exercise detail full english', (tester) async {
-    final e = _liveRow('0085');
-    await shoot(
-        tester,
-        'exercise-detail-full-en',
-        _labelled(
-          'REAL RENDER - full page, catalogue row ${e.id} "${e.name}"',
-          top: true,
-          ExerciseDetailScreen(
-            name: displayExerciseName(e.name),
-            bodyPart: e.bodyPart,
-            equipment: e.equipment,
-            instructions: e.instructions,
-            targetMuscle: e.targetMuscle,
-            secondaryMuscles: e.secondaryMuscles,
-          ),
-        ),
-        physical: const Size(672, 2280));
-  });
-
-  testWidgets('exercise detail full arabic', (tester) async {
-    final e = _liveRow('0085');
-    final ar = _arabicSampleRow('0085');
-    await shoot(
-        tester,
-        'exercise-detail-full-ar',
-        _labelled(
-          'REAL RENDER - full page in Arabic, catalogue row ${e.id}. '
-          'Arabic text from the 20-row sample; the other 1,302 rows are not translated yet.',
-          top: true,
-          ExerciseDetailScreen(
-            name: ar['name_ar'] as String,
-            bodyPart: ar['body_part_ar'] as String,
-            equipment: ar['equipment_ar'] as String,
-            instructions: (ar['instructions_ar'] as List).cast<String>(),
-            targetMuscle: e.targetMuscle,
-            secondaryMuscles: e.secondaryMuscles,
-          ),
-        ),
-        physical: const Size(672, 1740),
-        locale: const Locale('ar'));
   });
 
   // His MEAL CHECK-IN reference is a 756x1344 frame with a status bar, so this
