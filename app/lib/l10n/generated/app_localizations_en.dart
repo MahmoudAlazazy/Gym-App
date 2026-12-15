@@ -1983,4 +1983,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allCoaches => 'All Coaches';
+
+  @override
+  String get coachesSearchHint => 'Search coaches';
+
+  @override
+  String get coachesEmpty => 'No coach matches that.';
 }

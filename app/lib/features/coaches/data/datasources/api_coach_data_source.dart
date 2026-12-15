@@ -30,6 +30,7 @@ class ApiCoachDataSource implements CoachRemoteDataSource {
         sessionsPerWeek: (row['sessions_per_week'] as num?)?.toDouble(),
         coverUrl: (row['cover_url'] ?? row['avatar_url']) as String?,
         priceMinor: _int(row['from_price_cents'] ?? row['price_cents']),
+        isSubscribed: row['is_subscribed'] == true,
       );
 
   @override

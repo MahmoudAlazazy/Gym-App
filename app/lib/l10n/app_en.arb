@@ -952,5 +952,7 @@
       }
     }
   },
-  "allCoaches": "All Coaches"
+  "allCoaches": "All Coaches",
+  "coachesSearchHint": "Search coaches",
+  "coachesEmpty": "No coach matches that."
 }

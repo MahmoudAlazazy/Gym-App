@@ -15,6 +15,7 @@ class Coach {
     this.sessionsPerWeek,
     this.coverUrl,
     this.priceMinor,
+    this.isSubscribed = false,
   });
 
   final String id;
@@ -37,4 +38,8 @@ class Coach {
   /// The cheapest active plan for this coach, in piastres. Null when he has no
   /// plan yet, which the card shows as "no plan yet" rather than EGP 0.
   final int? priceMinor;
+
+  /// True while this client's subscription to this coach is active. The list
+  /// reads it from the live subscription, so the badge clears when it ends.
+  final bool isSubscribed;
 }

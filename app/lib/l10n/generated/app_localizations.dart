@@ -3790,6 +3790,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All Coaches'**
   String get allCoaches;
+
+  /// No description provided for @coachesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search coaches'**
+  String get coachesSearchHint;
+
+  /// No description provided for @coachesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No coach matches that.'**
+  String get coachesEmpty;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
