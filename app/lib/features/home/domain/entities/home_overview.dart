@@ -6,6 +6,7 @@ class HomeOverview {
     this.coach,
     this.today,
     this.weekWorkouts = const [],
+    this.upcomingSessions = const [],
     required this.progress,
   });
 
@@ -25,6 +26,10 @@ class HomeOverview {
   /// This week's assignments, in date order. Empty when the coach scheduled
   /// nothing, and then the dots are left out.
   final List<WeekWorkout> weekWorkouts;
+
+  /// The coaching sessions he has coming: real bookings, not a reminder the app
+  /// invented.
+  final List<UpcomingSession> upcomingSessions;
 
   final WeeklyProgress progress;
 }
@@ -125,4 +130,12 @@ class WeeklyProgress {
     final value = completedDays / target;
     return value > 1 ? 1 : value;
   }
+}
+
+/// One booked coaching session: when it starts and what it is called.
+class UpcomingSession {
+  const UpcomingSession({required this.title, required this.startsAt});
+
+  final String title;
+  final DateTime startsAt;
 }

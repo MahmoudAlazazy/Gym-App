@@ -3,6 +3,7 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../domain/entities/home_overview.dart';
 import '../home_controller.dart';
 
@@ -100,7 +101,18 @@ class _WorkoutHomeScreenState extends State<WorkoutHomeScreen> {
               _hero(today),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
-                child: _todayCard(today),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _todayCard(today),
+                    const SizedBox(height: 14),
+                    _weekCard(),
+                    if ((_overview?.upcomingSessions ?? const []).isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      _sessionsCard(_overview!.upcomingSessions),
+                    ],
+                  ],
+                ),
               ),
             ],
           ),
@@ -114,11 +126,24 @@ class _WorkoutHomeScreenState extends State<WorkoutHomeScreen> {
     final week = _overview?.weekWorkouts ?? const <WeekWorkout>[];
     return SizedBox(
       height: 336,
+      width: double.infinity,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset('assets/images/hero_workout_plan.jpg',
-              fit: BoxFit.cover, alignment: Alignment.topCenter),
+          // Positioned.fill, so the photo covers the full width at any aspect
+          // ratio instead of sitting inset in the middle of the band.
+          Positioned.fill(
+            // Scaled a little past the frame and clipped: the photo's own right
+            // edge is a bright wall that reads as a seam against the page, and
+            // the extra 16% pushes it outside the frame instead of showing it.
+            child: ClipRect(
+              child: Transform.scale(
+                scale: 1.16,
+                child: Image.asset('assets/images/hero_workout_plan.jpg',
+                    fit: BoxFit.cover, alignment: Alignment.topCenter),
+              ),
+            ),
+          ),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -129,27 +154,28 @@ class _WorkoutHomeScreenState extends State<WorkoutHomeScreen> {
               ),
             ),
           ),
+          // The mark on one side and the menu on the other, placed rather than
+          // laid out in a Row: a Row reverses with the text direction and puts
+          // the mark where the reference has the menu.
           Positioned(
-            top: 10,
+            top: 12,
             left: 16,
+            child: Text('FIT CLUB',
+                style: AppTypography.label.copyWith(
+                    fontSize: 13,
+                    letterSpacing: 3,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white)),
+          ),
+          Positioned(
+            top: 8,
             right: 12,
-            child: Row(
-              children: [
-                Text('FIT CLUB',
-                    style: AppTypography.label.copyWith(
-                        fontSize: 13,
-                        letterSpacing: 3,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white)),
-                const Spacer(),
-                GestureDetector(
-                  onTap: widget.onMenu,
-                  child: const Padding(
-                    padding: EdgeInsets.all(4),
-                    child: Icon(Icons.menu_rounded, size: 24, color: Colors.white),
-                  ),
-                ),
-              ],
+            child: GestureDetector(
+              onTap: widget.onMenu,
+              child: const Padding(
+                padding: EdgeInsets.all(4),
+                child: Icon(Icons.menu_rounded, size: 24, color: Colors.white),
+              ),
             ),
           ),
           Positioned(
@@ -161,7 +187,11 @@ class _WorkoutHomeScreenState extends State<WorkoutHomeScreen> {
               children: [
                 Text(l.workoutPlanLabel,
                     style: AppTypography.label.copyWith(
-                        fontSize: 10.5, letterSpacing: 2.4, color: AppColors.textSecondary)),
+                        fontSize: 10.5,
+                        // Letter spacing pulls Arabic letters apart and breaks
+                        // their joining, so it is for the Latin label only.
+                        letterSpacing: _tracking(context, 2.4),
+                        color: AppColors.textSecondary)),
                 const SizedBox(height: 8),
                 ScriptText(today?.title ?? l.restDay,
                     maxLines: 2,
@@ -179,7 +209,7 @@ class _WorkoutHomeScreenState extends State<WorkoutHomeScreen> {
                   children: [
                     _accentButton(l.viewPlan, widget.onViewPlan),
                     const Spacer(),
-                    if (week.length > 1) _dots(week),
+                    if (week.isNotEmpty) _dots(week),
                   ],
                 ),
               ],
@@ -215,7 +245,6 @@ class _WorkoutHomeScreenState extends State<WorkoutHomeScreen> {
   /// One dot per session this week, the one for today filled. It is the week the
   /// coach actually scheduled, not a fixed count of five.
   Widget _dots(List<WeekWorkout> week) {
-    final today = _overview;
     final now = DateTime.now();
     var current = -1;
     for (var i = 0; i < week.length; i++) {
@@ -225,7 +254,18 @@ class _WorkoutHomeScreenState extends State<WorkoutHomeScreen> {
         break;
       }
     }
-    if (current < 0 && today?.today != null) current = 0;
+    // On a rest day the dot belongs to the next session the coach scheduled,
+    // which is the next thing this screen is about.
+    if (current < 0) {
+      for (var i = 0; i < week.length; i++) {
+        final d = week[i].date;
+        if (!d.isBefore(DateTime(now.year, now.month, now.day))) {
+          current = i;
+          break;
+        }
+      }
+    }
+    if (current < 0 && week.isNotEmpty) current = week.length - 1;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -320,6 +360,136 @@ class _WorkoutHomeScreenState extends State<WorkoutHomeScreen> {
                   ),
                 ),
               ),
+        ],
+      ),
+    );
+  }
+
+  /// Letter spacing for a label: the Latin tracking when the text runs that
+  /// way, none when it is Arabic, because tracking breaks Arabic joining.
+  double _tracking(BuildContext context, double latin) =>
+      Localizations.localeOf(context).languageCode == 'ar' ? 0 : latin;
+
+  String _weekday(DateTime date) {
+    const ar = ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
+    const en = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    final names = Localizations.localeOf(context).languageCode == 'ar' ? ar : en;
+    return names[date.weekday - 1];
+  }
+
+  /// This week as the coach scheduled it. When he scheduled nothing, the card
+  /// says so instead of leaving the page half empty.
+  Widget _weekCard() {
+    final l = AppLocalizations.of(context);
+    final week = _overview?.weekWorkouts ?? const <WeekWorkout>[];
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.hairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l.thisWeekLabel,
+              style: AppTypography.sectionTitle.copyWith(fontSize: 14, letterSpacing: 0)),
+          const SizedBox(height: 8),
+          if (week.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(l.nothingScheduled,
+                  style: AppTypography.subtitle.copyWith(fontSize: 12.5, height: 1.4)),
+            )
+          else
+            for (var i = 0; i < week.length; i++)
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 9),
+                decoration: BoxDecoration(
+                  border: i == 0
+                      ? null
+                      : const Border(top: BorderSide(color: AppColors.hairline)),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ScriptText(week[i].title ?? '',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.label.copyWith(fontSize: 13)),
+                          const SizedBox(height: 3),
+                          Text(
+                              '${_weekday(week[i].date)} · '
+                              '${Formatters.dateShort(week[i].date, arabic: arabic)}',
+                              style: AppTypography.caption
+                                  .copyWith(fontSize: 11.5, color: AppColors.textMuted)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(week[i].status == 'done' ? l.doneState : l.scheduledState,
+                        style: AppTypography.caption.copyWith(
+                            fontSize: 11.5,
+                            color: week[i].status == 'done'
+                                ? AppColors.green
+                                : AppColors.textSecondary)),
+                  ],
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+
+  /// The coaching sessions he has booked, in the order they come.
+  Widget _sessionsCard(List<UpcomingSession> sessions) {
+    final l = AppLocalizations.of(context);
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.hairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l.nextSessionsLabel,
+              style: AppTypography.sectionTitle.copyWith(fontSize: 14, letterSpacing: 0)),
+          const SizedBox(height: 8),
+          for (var i = 0; i < sessions.length; i++)
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 9),
+              decoration: BoxDecoration(
+                border: i == 0 ? null : const Border(top: BorderSide(color: AppColors.hairline)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.event_available_rounded,
+                      size: 16, color: AppColors.textSecondary),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: ScriptText(sessions[i].title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.label.copyWith(fontSize: 13)),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                      '${_weekday(sessions[i].startsAt)} · '
+                      '${Formatters.dateShort(sessions[i].startsAt, arabic: arabic)}',
+                      style: AppTypography.caption
+                          .copyWith(fontSize: 11.5, color: AppColors.textMuted)),
+                ],
+              ),
+            ),
         ],
       ),
     );

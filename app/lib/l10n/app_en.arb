@@ -913,5 +913,10 @@
   "sessionEmptyBody": "Your coach has not added exercises to this session yet.",
   "openWorkout": "Open session",
   "homeFailed": "We could not load your data right now.",
-  "availableLabel": "AVAILABLE"
+  "availableLabel": "AVAILABLE",
+  "thisWeekLabel": "This week",
+  "nextSessionsLabel": "Your next sessions",
+  "nothingScheduled": "Your coach has not scheduled anything this week yet.",
+  "scheduledState": "Scheduled",
+  "doneState": "Done"
 }

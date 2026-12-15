@@ -3712,6 +3712,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AVAILABLE'**
   String get availableLabel;
+
+  /// No description provided for @thisWeekLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get thisWeekLabel;
+
+  /// No description provided for @nextSessionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next sessions'**
+  String get nextSessionsLabel;
+
+  /// No description provided for @nothingScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach has not scheduled anything this week yet.'**
+  String get nothingScheduled;
+
+  /// No description provided for @scheduledState.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get scheduledState;
+
+  /// No description provided for @doneState.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get doneState;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
