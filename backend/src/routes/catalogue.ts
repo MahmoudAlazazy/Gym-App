@@ -187,7 +187,7 @@ route({
     const clause = where.length ? `where ${where.join(' and ')}` : '';
     const total = await one<{ count: string }>(`select count(*)::text as count from api.foods ${clause}`, params);
     const items = await q<any>(
-      `select id, name, name_ar, barcode, kcal, protein_g, carbs_g, fat_g, source
+      `select id, name, name_ar, barcode, kcal, protein_g, carbs_g, fat_g, fibre_g, sugar_g, source
          from api.foods ${clause} order by name limit ${limit} offset ${offset}`,
       params,
     );
