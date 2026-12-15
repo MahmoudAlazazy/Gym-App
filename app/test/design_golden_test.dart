@@ -193,7 +193,7 @@ class _LocaleTypographySample extends StatelessWidget {
               const SizedBox(height: 10),
               Text(
                   arabic
-                      ? 'تمارين هذا الأسبوع جاهزة. ابدأ بالضغط على الصدر ثم الكتف.'
+                      ? 'تمارين هذا الأسبوع جاهزة. ابدأ بالضغط على الChest ثم الكتف.'
                       : 'This week is ready. Start with chest, then shoulders.',
                   textAlign: rtl ? TextAlign.right : TextAlign.left,
                   style: AppTypography.title.copyWith(fontSize: 16)),
@@ -862,7 +862,7 @@ class _DemoNotificationsGateway implements NotificationsGateway {
           'id': 'n4',
           'kind': 'announcement',
           'title': null,
-          'body': 'الباب هيتقفل الساعة 10 بالليل من يوم الخميس، فالتمرين بدري.',
+          'body': 'The doors lock at 10pm on Thursday, so train early.',
           'application_id': null,
           'subscription_id': null,
           'read_at': null,
