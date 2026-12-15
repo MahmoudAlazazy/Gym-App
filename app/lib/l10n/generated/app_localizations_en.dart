@@ -1934,4 +1934,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openWorkout => 'Open session';
+
+  @override
+  String get homeFailed => 'We could not load your data right now.';
+
+  @override
+  String get availableLabel => 'AVAILABLE';
 }

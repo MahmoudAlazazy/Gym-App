@@ -20,7 +20,11 @@ class MembershipsScreen extends StatefulWidget {
       this.controller,
       this.onMessageCoach,
       this.onManage,
-      this.photoAsset});
+      this.photoAsset,
+      this.onMenu});
+
+  /// The menu button over the photo. Null in a golden, where nothing is tapped.
+  final VoidCallback? onMenu;
 
   /// A coach photo bundled with the app, for a build with no backend (a golden).
   final String? photoAsset;
@@ -61,28 +65,48 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
     final active = _view.active;
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.zero,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _header(active),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 18, 12, 20),
+      body: SingleChildScrollView(
+        padding: EdgeInsets.zero,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _header(active),
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 6, 12, 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // The reference's small muted label over the big heading.
+                    Text(AppLocalizations.of(context).availableLabel,
+                        style: AppTypography.label.copyWith(
+                            fontSize: 10.5,
+                            letterSpacing: 2.4,
+                            color: AppColors.textMuted)),
+                    const SizedBox(height: 5),
+                    Text(AppLocalizations.of(context).membershipsTitle,
+                        style: AppTypography.screenTitle.copyWith(fontSize: 26, height: 1)),
+                    if (_view.coachName != null) ...[
+                      const SizedBox(height: 5),
+                      Text(AppLocalizations.of(context).withCoach(_view.coachName!),
+                          style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
+                    ],
+                    const SizedBox(height: 12),
                     if (active != null) ...[
                       Text(AppLocalizations.of(context).plans,
                           style: AppTypography.sectionTitle.copyWith(fontSize: 15)),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 10),
                       _tierRow(active),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 10),
                       _paymentRow(active),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 10),
+                      const Divider(height: 1, thickness: 0.6, color: AppColors.hairline),
+                      const SizedBox(height: 10),
                       _factTiles(active),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 10),
+                      const Divider(height: 1, thickness: 0.6, color: AppColors.hairline),
+                      const SizedBox(height: 10),
                       _primaryAction(),
                       const SizedBox(height: 10),
                       _manageRow(),
@@ -110,50 +134,25 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
                   ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  /// The coach's photo across the top with the notice hanging over its lower
-  /// part, which is the reference's shape. The title keeps the app bar row it
-  /// already had, so the notice never sits on the words.
+  /// The coach's photo across the very top of the screen, edge to edge, with the
+  /// app mark and the back chevron on one side and the menu on the other, and the
+  /// notice hanging over its foot - the reference's shape.
   Widget _header(ActiveMembership? active) {
-    final l = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 10, 16, 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  BackChevron(onTap: () => Navigator.of(context).maybePop()),
-                  const SizedBox(width: 6),
-                  Text(l.membershipsTitle,
-                      style: AppTypography.screenTitle.copyWith(fontSize: 26, height: 1)),
-                ],
-              ),
-              if (_view.coachName != null) ...[
-                const SizedBox(height: 4),
-                Padding(
-                  padding: const EdgeInsets.only(right: 4),
-                  child: Text(l.withCoach(_view.coachName!),
-                      style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
-                ),
-              ],
-            ],
-          ),
-        ),
         Stack(
           clipBehavior: Clip.none,
           children: [
             SizedBox(
-              height: 176,
+              height: 172,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -163,8 +162,35 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(0x66000000), Color(0x00000000), Color(0xCC050505)],
-                        stops: [0, 0.4, 1],
+                        colors: [Color(0x99050505), Color(0x33050505), Color(0xD9050505)],
+                        stops: [0, 0.42, 1],
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: MediaQuery.of(context).padding.top + 6,
+                    left: 2,
+                    child: Row(
+                      children: [
+                        BackChevron(onTap: () => Navigator.of(context).maybePop()),
+                        const SizedBox(width: 6),
+                        Text('FIT CLUB',
+                            style: AppTypography.label.copyWith(
+                                fontSize: 12.5,
+                                letterSpacing: 3,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white)),
+                      ],
+                    ),
+                  ),
+                  Positioned(
+                    top: MediaQuery.of(context).padding.top + 4,
+                    right: 12,
+                    child: GestureDetector(
+                      onTap: widget.onMenu,
+                      child: const Padding(
+                        padding: EdgeInsets.all(4),
+                        child: Icon(Icons.menu_rounded, size: 24, color: Colors.white),
                       ),
                     ),
                   ),
@@ -174,7 +200,7 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
             Positioned(left: 12, right: 12, bottom: -34, child: _infoBanner(context)),
           ],
         ),
-        const SizedBox(height: 42),
+        const SizedBox(height: 30),
       ],
     );
   }
@@ -313,33 +339,33 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
   Widget _paymentRow(ActiveMembership active) {
     final l = AppLocalizations.of(context);
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    final stateColour = active.isPending
+        ? AppColors.gold
+        : active.isExpired
+            ? AppColors.red
+            : AppColors.green;
+    Widget cell(String label, String value, {Color? valueColour}) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label,
+                style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.textMuted)),
+            const SizedBox(height: 4),
+            Text(value,
+                style: AppTypography.label
+                    .copyWith(fontSize: 14, color: valueColour ?? Colors.white)),
+          ],
+        );
     return Row(
       children: [
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l.nextPaymentLabel,
-                  style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.textMuted)),
-              const SizedBox(height: 3),
-              Text(
-                  active.renewsOn == null
-                      ? '\u2014'
-                      : Formatters.dateShort(active.renewsOn!, arabic: arabic),
-                  style: AppTypography.label.copyWith(fontSize: 14)),
-            ],
+          child: cell(
+            l.nextPaymentLabel,
+            active.renewsOn == null
+                ? '\u2014'
+                : Formatters.dateShort(active.renewsOn!, arabic: arabic),
           ),
         ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
-            color: const Color(0x2E37D67A),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Text(_statusText(active).toUpperCase(),
-              style: AppTypography.label.copyWith(
-                  fontSize: 11, letterSpacing: 0.6, color: AppColors.greenBright)),
-        ),
+        Expanded(child: cell(l.statusLabel, _statusText(active), valueColour: stateColour)),
       ],
     );
   }

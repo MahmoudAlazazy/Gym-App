@@ -3700,6 +3700,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open session'**
   String get openWorkout;
+
+  /// No description provided for @homeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load your data right now.'**
+  String get homeFailed;
+
+  /// No description provided for @availableLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'AVAILABLE'**
+  String get availableLabel;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

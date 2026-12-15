@@ -896,5 +896,7 @@
   "setsReps": "{sets} × {reps}",
   "restDayBody": "لا يوجد تمرين مجدول اليوم. مدربك سيجدول جلستك القادمة.",
   "sessionEmptyBody": "لم يضف مدربك تمارين لهذه الجلسة بعد.",
-  "openWorkout": "افتح الجلسة"
+  "openWorkout": "افتح الجلسة",
+  "homeFailed": "مش قادرين نجيب بياناتك دلوقتي.",
+  "availableLabel": "المتاحة"
 }

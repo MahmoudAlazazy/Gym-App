@@ -911,5 +911,7 @@
   "@setsReps": {"placeholders": {"sets": {"type": "int"}, "reps": {"type": "String"}}},
   "restDayBody": "No workout is scheduled for today. Your coach will schedule your next session.",
   "sessionEmptyBody": "Your coach has not added exercises to this session yet.",
-  "openWorkout": "Open session"
+  "openWorkout": "Open session",
+  "homeFailed": "We could not load your data right now.",
+  "availableLabel": "AVAILABLE"
 }
