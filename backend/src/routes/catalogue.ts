@@ -31,16 +31,22 @@ route({
   method: 'get',
   path: '/api/catalogue/exercises',
   tag: 'Catalogue',
-  summary: 'Search the exercise catalogue (1322 exercises)',
+  summary: 'Search the exercise catalogue',
   auth: 'any',
   query: listQuery,
   handler: async ({ query }: Ctx) => {
     const { page, limit, offset } = pagination(query);
-    const where: string[] = [];
+    // Only the catalogue the apps show. The set that came before it keeps its
+    // rows and its ids, and old workouts still resolve against it by id, but it
+    // is not searchable.
+    const where: string[] = ['is_visible'];
     const params: unknown[] = [];
     if (query.q) {
       params.push(`%${query.q}%`);
-      where.push(`(name ilike $${params.length} or target_muscle ilike $${params.length})`);
+      where.push(
+        `(name ilike $${params.length} or name_ar ilike $${params.length}` +
+          ` or target_muscle ilike $${params.length})`,
+      );
     }
     if (query.body_part) {
       params.push(query.body_part);
@@ -54,12 +60,15 @@ route({
       params.push(query.target_muscle);
       where.push(`target_muscle = $${params.length}`);
     }
-    const clause = where.length ? `where ${where.join(' and ')}` : '';
+    const clause = `where ${where.join(' and ')}`;
     const total = await one<{ count: string }>(`select count(*)::text as count from api.exercise_catalogue ${clause}`, params);
     const items = await q<any>(
-      `select id, name, body_part, equipment, target_muscle, secondary_muscles, category, difficulty, media_path, is_hold, is_assisted, track_by, needs_kit, source, source_license
+      `select id, source_id, name, name_ar, body_part, equipment, target_muscle,
+              secondary_muscles, secondary_muscles_ar, category, description,
+              media_path, media_clip_path, is_hold, is_assisted, track_by, needs_kit,
+              is_variant, variant_of, source, source_license
          from api.exercise_catalogue ${clause}
-        order by name asc
+        order by coalesce(name_ar, name) asc
         limit ${limit} offset ${offset}`,
       params,
     );
@@ -78,6 +87,9 @@ route({
   // id out of Postgres on the tables that do use uuids.
   params: z.object({ id: z.string().trim().min(1).max(64) }),
   handler: async ({ params }: Ctx) => {
+    // Not filtered by is_visible: a workout saved before the new catalogue
+    // still points at the exercise it was built with, and that page has to
+    // open. The library is the surface that only shows the current set.
     const row = await one<any>(`select * from api.exercise_catalogue where id = $1`, [params.id]);
     if (!row) throw notFound('No exercise with that id');
     return { exercise: row };
@@ -91,9 +103,26 @@ route({
   summary: 'Filter values for the catalogue screens',
   auth: 'any',
   handler: async () => {
-    const bodyParts = await q<any>(`select body_part as value, count(*)::int as count from api.exercise_catalogue group by 1 order by 2 desc`);
-    const equipment = await q<any>(`select equipment as value, count(*)::int as count from api.exercise_catalogue group by 1 order by 2 desc`);
-    const muscles = await q<any>(`select target_muscle as value, count(*)::int as count from api.exercise_catalogue group by 1 order by 2 desc`);
+    // Only the visible set, with the Arabic label the filters read out. The
+    // labels come from the catalogue's own taxonomy, not from a copy here.
+    const bodyParts = await q<any>(
+      `select c.body_part as value, t.label_ar, count(*)::int as count
+         from api.exercise_catalogue c
+         left join api.exercise_taxonomy t on t.kind = 'body_part' and t.key = c.body_part
+        where c.is_visible group by 1, 2 order by 3 desc`,
+    );
+    const equipment = await q<any>(
+      `select c.equipment as value, t.label_ar, count(*)::int as count
+         from api.exercise_catalogue c
+         left join api.exercise_taxonomy t on t.kind = 'equipment' and t.key = c.equipment
+        where c.is_visible group by 1, 2 order by 3 desc`,
+    );
+    const muscles = await q<any>(
+      `select c.target_muscle as value, t.label_ar, count(*)::int as count
+         from api.exercise_catalogue c
+         left join api.exercise_taxonomy t on t.kind = 'target' and t.key = c.target_muscle
+        where c.is_visible group by 1, 2 order by 3 desc`,
+    );
     return { body_parts: bodyParts, equipment, target_muscles: muscles };
   },
 });
