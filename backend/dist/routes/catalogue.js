@@ -32,16 +32,20 @@ const listQuery = zod_1.z.object({
     method: 'get',
     path: '/api/catalogue/exercises',
     tag: 'Catalogue',
-    summary: 'Search the exercise catalogue (1322 exercises)',
+    summary: 'Search the exercise catalogue',
     auth: 'any',
     query: listQuery,
     handler: async ({ query }) => {
         const { page, limit, offset } = (0, util_2.pagination)(query);
-        const where = [];
+        // Only the catalogue the apps show. The set that came before it keeps its
+        // rows and its ids, and old workouts still resolve against it by id, but it
+        // is not searchable.
+        const where = ['is_visible'];
         const params = [];
         if (query.q) {
             params.push(`%${query.q}%`);
-            where.push(`(name ilike $${params.length} or target_muscle ilike $${params.length})`);
+            where.push(`(name ilike $${params.length} or name_ar ilike $${params.length}` +
+                ` or target_muscle ilike $${params.length})`);
         }
         if (query.body_part) {
             params.push(query.body_part);
@@ -55,11 +59,21 @@ const listQuery = zod_1.z.object({
             params.push(query.target_muscle);
             where.push(`target_muscle = $${params.length}`);
         }
-        const clause = where.length ? `where ${where.join(' and ')}` : '';
-        const total = await (0, db_1.one)(`select count(*)::text as count from api.exercise_catalogue ${clause}`, params);
-        const items = await (0, db_1.q)(`select id, name, body_part, equipment, target_muscle, secondary_muscles, category, difficulty, media_path, is_hold, is_assisted, track_by, needs_kit, source, source_license
-         from api.exercise_catalogue ${clause}
-        order by name asc
+        const total = await (0, db_1.one)(`select count(*)::text as count from api.exercise_catalogue c
+        where ${where.map((w) => w.replace(/\b(name|target_muscle|body_part|equipment)\b/g, 'c.$1')).join(' and ')}`, params);
+        const items = await (0, db_1.q)(`select c.id, c.source_id, c.name, c.name_ar, c.body_part, c.equipment,
+              c.target_muscle, c.secondary_muscles, c.secondary_muscles_ar, c.category,
+              c.description, c.description_ar, c.instructions, c.instructions_ar,
+              c.media_path, c.media_clip_path, c.muscle_map, c.is_hold, c.is_assisted,
+              c.track_by, c.needs_kit, c.is_variant, c.variant_of, c.source, c.source_license,
+              bp.label_ar as body_part_ar, eq.label_ar as equipment_ar,
+              tg.label_ar as target_muscle_ar
+         from api.exercise_catalogue c
+         left join api.exercise_taxonomy bp on bp.kind = 'body_part' and bp.key = c.body_part
+         left join api.exercise_taxonomy eq on eq.kind = 'equipment' and eq.key = c.equipment
+         left join api.exercise_taxonomy tg on tg.kind = 'target' and tg.key = c.target_muscle
+        where ${where.map((w) => w.replace(/\b(name|target_muscle|body_part|equipment)\b/g, 'c.$1')).join(' and ')}
+        order by coalesce(c.name_ar, c.name) asc
         limit ${limit} offset ${offset}`, params);
         return (0, util_2.list)(items, Number(total?.count ?? 0), page, limit);
     },
@@ -75,6 +89,9 @@ const listQuery = zod_1.z.object({
     // id out of Postgres on the tables that do use uuids.
     params: zod_1.z.object({ id: zod_1.z.string().trim().min(1).max(64) }),
     handler: async ({ params }) => {
+        // Not filtered by is_visible: a workout saved before the new catalogue
+        // still points at the exercise it was built with, and that page has to
+        // open. The library is the surface that only shows the current set.
         const row = await (0, db_1.one)(`select * from api.exercise_catalogue where id = $1`, [params.id]);
         if (!row)
             throw (0, util_1.notFound)('No exercise with that id');
@@ -88,9 +105,20 @@ const listQuery = zod_1.z.object({
     summary: 'Filter values for the catalogue screens',
     auth: 'any',
     handler: async () => {
-        const bodyParts = await (0, db_1.q)(`select body_part as value, count(*)::int as count from api.exercise_catalogue group by 1 order by 2 desc`);
-        const equipment = await (0, db_1.q)(`select equipment as value, count(*)::int as count from api.exercise_catalogue group by 1 order by 2 desc`);
-        const muscles = await (0, db_1.q)(`select target_muscle as value, count(*)::int as count from api.exercise_catalogue group by 1 order by 2 desc`);
+        // Only the visible set, with the Arabic label the filters read out. The
+        // labels come from the catalogue's own taxonomy, not from a copy here.
+        const bodyParts = await (0, db_1.q)(`select c.body_part as value, t.label_ar, count(*)::int as count
+         from api.exercise_catalogue c
+         left join api.exercise_taxonomy t on t.kind = 'body_part' and t.key = c.body_part
+        where c.is_visible group by 1, 2 order by 3 desc`);
+        const equipment = await (0, db_1.q)(`select c.equipment as value, t.label_ar, count(*)::int as count
+         from api.exercise_catalogue c
+         left join api.exercise_taxonomy t on t.kind = 'equipment' and t.key = c.equipment
+        where c.is_visible group by 1, 2 order by 3 desc`);
+        const muscles = await (0, db_1.q)(`select c.target_muscle as value, t.label_ar, count(*)::int as count
+         from api.exercise_catalogue c
+         left join api.exercise_taxonomy t on t.kind = 'target' and t.key = c.target_muscle
+        where c.is_visible group by 1, 2 order by 3 desc`);
         return { body_parts: bodyParts, equipment, target_muscles: muscles };
     },
 });
@@ -129,10 +157,9 @@ const listQuery = zod_1.z.object({
             params.push(`%${query.q}%`);
             where.push(`(name ilike $${params.length} or name_ar ilike $${params.length})`);
         }
-        const clause = `where ${where.join(' and ')}`;
-        const total = await (0, db_1.one)(`select count(*)::text as count from api.meals ${clause}`, params);
+        const total = await (0, db_1.one)(`select count(*)::text as count from api.meals where ${where.join(' and ')}`, params);
         const items = await (0, db_1.q)(`select id, coach_id, name, name_ar, kcal, protein_g, carbs_g, fat_g, photo_url, category
-         from api.meals ${clause} order by name asc limit ${limit} offset ${offset}`, params);
+         from api.meals where ${where.join(' and ')} order by name asc limit ${limit} offset ${offset}`, params);
         return (0, util_2.list)(items, Number(total?.count ?? 0), page, limit);
     },
 });

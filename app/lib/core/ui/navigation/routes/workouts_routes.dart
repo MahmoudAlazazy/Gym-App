@@ -14,30 +14,41 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
     // that session's exercises rather than whichever one is newest.
     final assignmentId = ModalRoute.of(context)?.settings.arguments as String?;
     final source = ServiceLocator.workoutDetailSource;
+    final detailController = assignmentId == null || source == null
+        ? null
+        : WorkoutDetailController(source, assignmentId);
     return WorkoutDetailScreen(
       assignmentId: assignmentId ?? '',
-      controller: assignmentId == null || source == null
-          ? null
-          : WorkoutDetailController(source, assignmentId),
+      controller: detailController,
       onViewPlan: () => Navigator.of(context).pushNamed(programme),
-      onStart: () async {
-        final finished = await Navigator.of(context)
-            .pushNamed(session, arguments: assignmentId);
-        // A finished session has nothing left to look at on the plan, so
-        // the client lands back on home with his progress refreshed.
-        if (finished == true && context.mounted) Navigator.of(context).pop(true);
+      // The play button on a row opens that movement's own page with what the
+      // coach prescribed, so the sets he ticks there are the same rows.
+      onOpenExercise: (exercise) async {
+        await Navigator.of(context).pushNamed(
+          exerciseDetail,
+          arguments: ExerciseArgs(
+            name: exercise.name,
+            targetMuscle: exercise.targetMuscle,
+            secondaryMuscles: exercise.secondaryMuscles,
+            bodyPart: exercise.bodyPart,
+            equipment: exercise.equipment,
+            instructions: exercise.instructions,
+            mediaUrl: exercise.mediaUrl,
+            mediaClipUrl: exercise.mediaClipUrl,
+            assignmentId: assignmentId,
+            workoutExerciseId: exercise.id,
+            sets: exercise.sets,
+            reps: exercise.reps,
+            targetWeightKg: exercise.targetWeightKg,
+            restSeconds: exercise.restSeconds,
+          ),
+        );
+        // Coming back from a movement, the ticks and the finished session are
+        // whatever the writes made them.
+        await detailController?.load();
       },
     );
   },
-  session: (context) {
-    final assignmentId = ModalRoute.of(context)?.settings.arguments as String?;
-    return ActiveSessionScreen(
-      assignmentId: assignmentId ?? '',
-      detailSource: ServiceLocator.workoutDetailSource,
-      sessionSource: ServiceLocator.sessionSource,
-    );
-  },
-  sessionLog: (_) => const SessionLogScreen(),
   // With onAddEntry the log is live: the add button opens the check-in
   // for the slot it was tapped on.
   programWeek: (context) => EntryBarHost(
@@ -93,6 +104,13 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
         setsReps: args.setsReps,
         targetMuscle: args.targetMuscle,
         secondaryMuscles: args.secondaryMuscles,
+        assignmentId: args.assignmentId,
+        workoutExerciseId: args.workoutExerciseId,
+        sets: args.sets,
+        reps: args.reps,
+        targetWeightKg: args.targetWeightKg,
+        restSeconds: args.restSeconds,
+        sessionSource: ServiceLocator.sessionSource,
       ),
     );
   },

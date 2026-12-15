@@ -504,14 +504,35 @@ const uuid = zod_1.z.string().uuid();
     summary: 'One assigned workout with its exercises and my logged sets',
     auth: 'client',
     handler: async ({ params, user }) => {
-        const assignment = await (0, db_1.one)(`select a.*, w.title, w.level, w.duration_minutes, w.description
-         from api.workout_assignments a join api.workouts w on w.id = a.workout_id
+        const assignment = await (0, db_1.one)(`select a.*, w.title, w.level, w.duration_minutes, w.description,
+              u.full_name as coach_name
+         from api.workout_assignments a
+         join api.workouts w on w.id = a.workout_id
+         left join api.users u on u.id = a.coach_id
         where a.id = $1 and a.client_id = $2`, [params.id, user.id]);
         if (!assignment)
             throw (0, util_1.notFound)('No such workout for you');
-        const exercises = await (0, db_1.q)(`select * from api.workout_exercises where workout_id = $1 order by position_index, created_at`, [assignment.workout_id]);
+        // The session's rows carry the catalogue row behind each one, so the plan
+        // can draw the movement's own still and its body part instead of a generic
+        // icon. A row the coach typed himself has no catalogue_id and comes back
+        // with nulls, which the screen handles.
+        const exercises = await (0, db_1.q)(`select we.*, ec.media_path, ec.media_clip_path, ec.body_part, ec.equipment,
+              ec.name_ar, ec.secondary_muscles, ec.secondary_muscles_ar,
+              ec.instructions, ec.instructions_ar,
+              bp.label_ar as body_part_ar, eq.label_ar as equipment_ar,
+              tg.label_ar as target_muscle_ar
+         from api.workout_exercises we
+         left join api.exercise_catalogue ec on ec.id = we.catalogue_id
+         left join api.exercise_taxonomy bp on bp.kind = 'body_part' and bp.key = ec.body_part
+         left join api.exercise_taxonomy eq on eq.kind = 'equipment' and eq.key = ec.equipment
+         left join api.exercise_taxonomy tg on tg.kind = 'target' and tg.key = ec.target_muscle
+        where we.workout_id = $1
+        order by we.position_index, we.created_at`, [assignment.workout_id]);
         const logs = await (0, db_1.q)(`select * from api.workout_logs where assignment_id = $1 order by completed_at`, [assignment.id]);
-        return { assignment, exercises, logs };
+        // What the client has already ticked, so the plan opens with the ticks he
+        // left rather than a blank list.
+        const exerciseStatus = await (0, db_1.q)(`select workout_exercise_id, status from api.workout_exercise_status where assignment_id = $1`, [assignment.id]);
+        return { assignment, exercises, logs, exercise_status: exerciseStatus };
     },
 });
 (0, http_1.route)({
@@ -586,8 +607,12 @@ const uuid = zod_1.z.string().uuid();
         // The screen draws one row per session and a bar for each of the last seven
         // days, so the API answers with those two shapes instead of leaving the app
         // to guess them from a total.
+        // The day goes out as a plain YYYY-MM-DD string, not a date object: the app
+        // reads the first ten characters of it, and a date serialised to JSON picks
+        // up the server's offset, which shifted every row a day back for anyone east
+        // of UTC.
         const sessions = await (0, db_1.q)(`select coalesce(w.title, 'Workout') as title,
-              date_trunc('day', l.completed_at)::date as day,
+              to_char(date_trunc('day', l.completed_at), 'YYYY-MM-DD') as day,
               count(*)::int as sets,
               coalesce(sum(coalesce(l.weight_kg,0) * coalesce(l.reps,0)),0)::float as volume_kg
          from api.workout_logs l
@@ -597,20 +622,29 @@ const uuid = zod_1.z.string().uuid();
         group by 1, 2
         order by 2 desc, 1
         limit 20`, [user.id]);
-        const weekRows = await (0, db_1.q)(`select date_trunc('day', completed_at)::date as day, count(*)::int as sets
-         from api.workout_logs
-        where client_id = $1 and completed_at >= date_trunc('day', now()) - interval '6 days'
-        group by 1`, [user.id]);
-        const byDay = new Map();
-        for (const row of weekRows)
-            byDay.set(String(row.day).slice(0, 10), Number(row.sets));
-        const week_sets = [];
-        for (let i = 6; i >= 0; i--) {
-            const day = new Date();
-            day.setHours(0, 0, 0, 0);
-            day.setDate(day.getDate() - i);
-            week_sets.push(byDay.get(day.toISOString().slice(0, 10)) ?? 0);
-        }
+        // Seven rows, Sunday first, for the week that contains today: the chart's
+        // axis is fixed at Sunday through Saturday and the card above it says "this
+        // week", so the values have to be that week and not a rolling seven days,
+        // or every bar sits under the wrong day name. Built in SQL so the days and
+        // the counts share one timezone. The old version keyed the database's day by
+        // String(Date).slice(0, 10), which is "Tue Dec 15" and never matched a date,
+        // so the chart was zeros for every client.
+        const weekRows = await (0, db_1.q)(`with days as (
+         select generate_series(
+                  date_trunc('day', now()) - (extract(dow from now())::int) * interval '1 day',
+                  date_trunc('day', now()) - (extract(dow from now())::int) * interval '1 day'
+                    + interval '6 days',
+                  interval '1 day') as day
+       )
+       select to_char(d.day, 'YYYY-MM-DD') as day,
+              count(l.id)::int as sets
+         from days d
+         left join api.workout_logs l
+                on l.client_id = $1
+               and date_trunc('day', l.completed_at) = d.day
+        group by 1
+        order by 1`, [user.id]);
+        const week_sets = weekRows.map((row) => Number(row.sets ?? 0));
         return { workouts, sets, meals, weight_history: weight, sessions, week_sets };
     },
 });

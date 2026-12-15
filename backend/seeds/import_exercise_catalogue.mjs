@@ -84,7 +84,6 @@ function rowFor(record) {
   const baseName = src.name;
   const name = tag ? `${baseName} (${tag})` : baseName;
   const nameAr = arName ? (tag ? `${arName} (${tag})` : arName) : name;
-
   const still = path.join(stillDir, `${record.id}.webp`);
   const clip = path.join(clipDir, `${record.id}.mp4`);
 
@@ -92,7 +91,10 @@ function rowFor(record) {
     id: uuidv5(`fitclub-exercise:${record.id}`),
     source_id: record.id,
     name,
+    // The variant is the same movement shown on the female demo model, so its
+    // name says so in both languages: two rows must never read the same.
     name_ar: isVariant ? `${nameAr} (نسخة أنثى)` : nameAr,
+    name_en: isVariant ? `${name} (female demo)` : name,
     body_part: src.bodyPart,
     equipment: src.equipment,
     target_muscle: src.target,
@@ -119,6 +121,35 @@ const rows = [];
 for (const record of records.values()) {
   const row = rowFor(record);
   if (row) rows.push(row);
+}
+
+// Nothing may read the same twice. Any name still shared after the variant tag
+// keeps the lowest folder id as it stands and the others carry their id, in
+// each language separately.
+const disambiguate = (key, field) => {
+  const groups = new Map();
+  for (const row of rows) {
+    const value = row[field];
+    if (!value) continue;
+    if (!groups.has(value)) groups.set(value, []);
+    groups.get(value).push(row);
+  }
+  const renamed = [];
+  for (const [value, group] of groups) {
+    if (group.length < 2) continue;
+    group.sort((a, b) => a.source_id.localeCompare(b.source_id));
+    for (const row of group.slice(1)) {
+      row[field] = `${value} (${row.source_id})`;
+      renamed.push({ field, id: row.source_id, kept: group[0].source_id, name: value });
+    }
+  }
+  return renamed;
+};
+
+const renamed = [...disambiguate('en', 'name_en'), ...disambiguate('ar', 'name_ar')];
+for (const row of rows) {
+  row.name = row.name_en;
+  delete row.name_en;
 }
 
 const client = new pg.Client({
@@ -280,6 +311,6 @@ const hidden = await client.query(
 console.log('[import] visible catalogue:', JSON.stringify(summary.rows[0]));
 console.log('[import] uploads:', JSON.stringify(uploads.rows[0]));
 console.log('[import] hidden old rows:', hidden.rows[0].c);
-console.log('[import] duplicate names disambiguated:', JSON.stringify(disambiguated));
+console.log('[import] duplicate names disambiguated:', JSON.stringify(renamed));
 
 await client.end();
