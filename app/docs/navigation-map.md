@@ -176,9 +176,17 @@ flowchart TD
 - `START_SCREEN` / `?screen=` now accept any registered route, by path or by bare name.
 - New test file `test/navigation_graph_test.dart` holds the promise: every route constant has a builder, every screen class has an entry, unknown routes and missing arguments land on the error screen, and every edge of the approved graph has a route.
 
+## How the table is organised now
+
+- `navigation/route_paths.dart`: the 42 paths as plain constants.
+- `navigation/nav_support.dart`: the builders the table shares - the five-tab shell, the profile screen, the auth and notification controllers, the gate decision after sign-in - plus a re-export of the screens a module needs.
+- `navigation/routes/`: twelve modules, one per feature (auth, onboarding, coaches, memberships, home, workouts, plan, meals, profile, tabs, tools, support). Each owns its feature's builders and constructs its own controllers in small factories.
+- `navigation/app_routes.dart`: 126 lines. The public constants, the composition of the twelve modules, the start route and the single `onGenerateRoute`.
+
+The navigation test reads the modules as well as the table, so a route that goes missing fails the suite.
+
 ## Still open
 
-1. **The route table is one file.** It is now ~700 lines. The next step splits it into `navigation/routes/<feature>_routes.dart` modules composed by `app_routes.dart`, with the path constants in one `route_paths.dart` and the shared builders (`clientShell`, `authController`, `profileScreen`, `afterSignIn`) in a public `nav_support.dart`. The builders move as they are; no behaviour changes.
-2. **Two new surfaces carry English-only labels**: the entry bar chips and the index rows. The app's own screens are unaffected; these two are new and should go through l10n in the same pass as the next string change.
+1. **Two new surfaces carry English-only labels**: the entry bar chips and the index rows. The app's own screens are unaffected; these two are new and should go through l10n in the same pass as the next string change.
 3. **The Home, Plan and Profile tabs now show a slim entry bar** above the screen, which is the visible consequence of adding edges around screens that expose no callback. The plan tab golden was regenerated to match; the test files are untouched.
 4. **Coach-era tools** (Targets, Program Week, Workout Builder) stay in the build under the Coach tools section, as approved.
