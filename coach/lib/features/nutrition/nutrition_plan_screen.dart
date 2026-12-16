@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../l10n/generated/app_localizations.dart';
+
 import '../../core/di/app_scope.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_config.dart';
@@ -17,45 +19,6 @@ import 'nutrition_plan.dart';
 /// The words this screen adds. Kept beside the screen rather than in the arb
 /// files so the plan feature lands whole; both languages are here, so an English
 /// build does not show Arabic.
-class NutritionCopy {
-  const NutritionCopy(this.ar);
-
-  final bool ar;
-
-  String get title => ar ? 'خطة غذائية' : 'Nutrition plan';
-  String get planTitle => ar ? 'اسم الخطة' : 'Plan name';
-  String get planNote => ar ? 'ملاحظات للعميل' : 'Notes for the client';
-  String get addMeal => ar ? 'أضف وجبة' : 'Add a meal';
-  String get mealName => ar ? 'اسم الوجبة' : 'Meal name';
-  String get mealNote => ar ? 'تفاصيل الوجبة' : 'Meal details';
-  String get addFood => ar ? 'أضف أكلة' : 'Add a food';
-  String get searchFood => ar ? 'ابحث في كتالوج الأكل' : 'Search the food catalogue';
-  String get grams => ar ? 'الكمية بالجرام' : 'Amount in grams';
-  String get gramShort => ar ? 'جم' : 'g';
-  String get send => ar ? 'ابعت الخطة للعميل' : 'Send the plan';
-  String get resend => ar ? 'ابعت التعديل' : 'Send the update';
-  String get saving => ar ? 'بيتحفظ...' : 'Saving...';
-  String get savedDraft => ar ? 'اتحفظت كمسودة' : 'Saved as a draft';
-  String get sentNow => ar ? 'الخطة اتبعتت للعميل' : 'The plan was sent';
-  String get sent => ar ? 'متبعتة' : 'Sent';
-  String get empty => ar ? 'لسه مفيش وجبات. ابدأ بإضافة وجبة.' : 'No meals yet. Start by adding one.';
-  String get emptyMeal => ar ? 'مفيش أكل في الوجبة دي' : 'No foods in this meal yet';
-  String get noFoods => ar ? 'مفيش نتايج' : 'No results';
-  String get retry => ar ? 'حاول تاني' : 'Try again';
-  String get loadFailed => ar ? 'مقدرتش أجيب الخطة' : 'The plan could not be read';
-  String get kcal => ar ? 'سعرة' : 'kcal';
-  String get protein => ar ? 'بروتين' : 'protein';
-  String get carbs => ar ? 'كارب' : 'carbs';
-  String get fat => ar ? 'دهون' : 'fat';
-  String get per100 => ar ? 'لكل ١٠٠ جم' : 'per 100 g';
-  String get save => ar ? 'احفظ' : 'Save';
-  String get cancel => ar ? 'إلغاء' : 'Cancel';
-  String get remove => ar ? 'امسح' : 'Remove';
-
-  static NutritionCopy of(BuildContext context) =>
-      NutritionCopy(Localizations.localeOf(context).languageCode == 'ar');
-}
-
 ApiNutritionRepository defaultNutritionRepository() => ApiNutritionRepository(ApiClient(
       tokenStore: AppScope.tokens,
       baseUrl: ApiConfig.normalizedBaseUrl,
@@ -122,7 +85,7 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
       if (!mounted) return;
       setState(() {
         _plan = existing ??
-            NutritionPlan(title: '${widget.clientName} — ${NutritionCopy.of(context).title}');
+            NutritionPlan(title: '${widget.clientName} — ${AppLocalizations.of(context).nutTitle}');
         _title.text = _plan!.title;
         _note.text = _plan!.note;
         _loading = false;
@@ -132,7 +95,7 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
       setState(() {
         // His words, not the exception's: a stack trace on screen is not a
         // message, and the retry beside it is the action that fixes it.
-        _error = NutritionCopy.of(context).loadFailed;
+        _error = AppLocalizations.of(context).nutLoadFailed;
         _loading = false;
       });
     }
@@ -145,7 +108,7 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
       _busy = true;
       _flash = null;
     });
-    final copy = NutritionCopy.of(context);
+    final l = AppLocalizations.of(context);
     try {
       plan.title = _title.text.trim().isEmpty ? plan.title : _title.text.trim();
       plan.note = _note.text.trim();
@@ -155,7 +118,7 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
       if (!mounted) return;
       setState(() {
         if (send) plan.status = 'sent';
-        _flash = send ? copy.sentNow : copy.savedDraft;
+        _flash = send ? l.nutSentNow : l.nutSavedDraft;
         _busy = false;
       });
     } catch (error) {
@@ -163,33 +126,33 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
       setState(() {
         // His words, not the exception's: a stack trace on screen is not a
         // message, and the retry beside it is the action that fixes it.
-        _error = NutritionCopy.of(context).loadFailed;
+        _error = AppLocalizations.of(context).nutLoadFailed;
         _busy = false;
       });
     }
   }
 
-  Future<void> _addMeal(NutritionCopy copy) async {
-    final name = await _ask(copy.mealName, '');
+  Future<void> _addMeal(AppLocalizations l) async {
+    final name = await _ask(l.nutMealName, '');
     if (name == null || name.trim().isEmpty) return;
     setState(() => _plan!.meals.add(PlanMeal(name: name.trim())));
   }
 
-  Future<void> _editMealNote(PlanMeal meal, NutritionCopy copy) async {
-    final note = await _ask(copy.mealNote, meal.note, multiline: true);
+  Future<void> _editMealNote(PlanMeal meal, AppLocalizations l) async {
+    final note = await _ask(l.nutMealNote, meal.note, multiline: true);
     if (note == null) return;
     setState(() => meal.note = note.trim());
   }
 
-  Future<void> _addFood(PlanMeal meal, NutritionCopy copy) async {
+  Future<void> _addFood(PlanMeal meal, AppLocalizations l) async {
     final food = await showModalBottomSheet<FoodRow>(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.sheet,
-      builder: (_) => FoodSearchSheet(repository: _repo, copy: copy),
+      builder: (_) => FoodSearchSheet(repository: _repo, l: l),
     );
     if (food == null || !mounted) return;
-    final grams = await _askGrams(copy, initial: 100, name: food.displayName, food: food);
+    final grams = await _askGrams(l, initial: 100, name: food.displayName, food: food);
     if (grams == null) return;
     setState(() {
       meal.items.add(PlanItem(
@@ -205,8 +168,8 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
     });
   }
 
-  Future<void> _editAmount(PlanItem item, NutritionCopy copy) async {
-    final grams = await _askGrams(copy, initial: item.amountG, name: item.displayName);
+  Future<void> _editAmount(PlanItem item, AppLocalizations l) async {
+    final grams = await _askGrams(l, initial: item.amountG, name: item.displayName);
     if (grams == null || item.amountG == 0) return;
     setState(() {
       final ratio = grams / item.amountG;
@@ -220,7 +183,7 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
 
   Future<String?> _ask(String label, String initial, {bool multiline = false}) async {
     final controller = TextEditingController(text: initial);
-    final copy = NutritionCopy.of(context);
+    final l = AppLocalizations.of(context);
     final value = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
@@ -234,8 +197,8 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
           decoration: const InputDecoration(filled: true, fillColor: AppColors.field),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(copy.cancel)),
-          TextButton(onPressed: () => Navigator.pop(context, controller.text), child: Text(copy.save)),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(l.nutCancel)),
+          TextButton(onPressed: () => Navigator.pop(context, controller.text), child: Text(l.nutSave)),
         ],
       ),
     );
@@ -244,7 +207,7 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
   }
 
   Future<double?> _askGrams(
-    NutritionCopy copy, {
+    AppLocalizations l, {
     required double initial,
     required String name,
     FoodRow? food,
@@ -261,7 +224,7 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (food != null)
-              Text('${round1(food.kcal)} ${copy.kcal} ${copy.per100}',
+              Text('${round1(food.kcal)} ${l.nutKcal} ${l.nutPer100}',
                   style: AppTypography.caption.copyWith(color: AppColors.textSecondary)),
             const SizedBox(height: 10),
             TextField(
@@ -270,7 +233,7 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               style: AppTypography.bodyText,
               decoration: InputDecoration(
-                labelText: copy.grams,
+                labelText: l.nutGrams,
                 filled: true,
                 fillColor: AppColors.field,
               ),
@@ -278,13 +241,13 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(copy.cancel)),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(l.nutCancel)),
           TextButton(
             onPressed: () {
               final grams = double.tryParse(controller.text.trim().replaceAll(',', '.'));
               Navigator.pop(context, grams != null && grams > 0 ? grams : null);
             },
-            child: Text(copy.save),
+            child: Text(l.nutSave),
           ),
         ],
       ),
@@ -295,7 +258,7 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final copy = NutritionCopy.of(context);
+    final l = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -308,7 +271,7 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
                   const BackChevron(),
                   const SizedBox(width: 6),
                   Expanded(
-                    child: ScriptText(copy.title,
+                    child: ScriptText(l.nutTitle,
                         style: AppTypography.title.copyWith(fontSize: 20), maxLines: 1),
                   ),
                   if (_plan?.isSent == true)
@@ -318,21 +281,21 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
                         color: AppColors.green.withOpacity(0.16),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: Text(copy.sent,
+                      child: Text(l.nutSent,
                           style: AppTypography.caption.copyWith(color: AppColors.green)),
                     ),
                 ],
               ),
             ),
-            Expanded(child: _body(copy)),
-            _bottomBar(copy),
+            Expanded(child: _body(l)),
+            _bottomBar(l),
           ],
         ),
       ),
     );
   }
 
-  Widget _body(NutritionCopy copy) {
+  Widget _body(AppLocalizations l) {
     if (_loading) {
       return const Center(child: CircularProgressIndicator(color: AppColors.red));
     }
@@ -343,9 +306,9 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(copy.loadFailed, style: AppTypography.bodyText, textAlign: TextAlign.center),
+              Text(l.nutLoadFailed, style: AppTypography.bodyText, textAlign: TextAlign.center),
               const SizedBox(height: 12),
-              PrimaryButton(label: copy.retry, expanded: false, height: 42, onPressed: _load),
+              PrimaryButton(label: l.nutRetry, expanded: false, height: 42, onPressed: _load),
             ],
           ),
         ),
@@ -356,7 +319,7 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
       padding: const EdgeInsets.fromLTRB(14, 8, 14, 16),
       children: [
         SectionCard(
-          title: copy.planTitle,
+          title: l.nutPlanTitle,
           child: TextField(
             controller: _title,
             style: AppTypography.bodyText,
@@ -365,7 +328,7 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
         ),
         const SizedBox(height: 12),
         SectionCard(
-          title: copy.planNote,
+          title: l.nutPlanNote,
           child: TextField(
             controller: _note,
             maxLines: 3,
@@ -374,15 +337,15 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        if (plan.meals.isEmpty) SectionCard(child: Text(copy.empty, style: AppTypography.subtitle)),
+        if (plan.meals.isEmpty) SectionCard(child: Text(l.nutEmpty, style: AppTypography.subtitle)),
         for (final meal in plan.meals) ...[
-          _mealCard(plan, meal, copy),
+          _mealCard(plan, meal, l),
           const SizedBox(height: 12),
         ],
         OutlinedButton.icon(
-          onPressed: () => _addMeal(copy),
+          onPressed: () => _addMeal(l),
           icon: const Icon(Icons.add_rounded, size: 18),
-          label: Text(copy.addMeal),
+          label: Text(l.nutAddMeal),
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.textPrimary,
             side: const BorderSide(color: AppColors.hairlineStrong),
@@ -393,19 +356,19 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
     );
   }
 
-  Widget _mealCard(NutritionPlan plan, PlanMeal meal, NutritionCopy copy) {
+  Widget _mealCard(NutritionPlan plan, PlanMeal meal, AppLocalizations l) {
     return SectionCard(
       title: meal.name,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            tooltip: copy.mealNote,
-            onPressed: () => _editMealNote(meal, copy),
+            tooltip: l.nutMealNote,
+            onPressed: () => _editMealNote(meal, l),
             icon: const Icon(Icons.notes_rounded, size: 18, color: AppColors.textSecondary),
           ),
           IconButton(
-            tooltip: copy.remove,
+            tooltip: l.nutRemove,
             onPressed: () => setState(() => plan.meals.remove(meal)),
             icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.textDim),
           ),
@@ -423,11 +386,11 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
           if (meal.items.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Text(copy.emptyMeal, style: AppTypography.caption.copyWith(color: AppColors.textDim)),
+              child: Text(l.nutEmptyMeal, style: AppTypography.caption.copyWith(color: AppColors.textDim)),
             ),
           for (final item in meal.items)
             InkWell(
-              onTap: () => _editAmount(item, copy),
+              onTap: () => _editAmount(item, l),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 7),
                 child: Row(
@@ -442,15 +405,15 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
                               overflow: TextOverflow.ellipsis),
                           const SizedBox(height: 2),
                           Text(
-                            '${item.amountG.round()} ${copy.gramShort} · '
-                            '${round1(item.kcal ?? 0)} ${copy.kcal}',
+                            '${item.amountG.round()} ${l.nutGramShort} · '
+                            '${round1(item.kcal ?? 0)} ${l.nutKcal}',
                             style: AppTypography.caption.copyWith(color: AppColors.textDim),
                           ),
                         ],
                       ),
                     ),
                     IconButton(
-                      tooltip: copy.remove,
+                      tooltip: l.nutRemove,
                       onPressed: () => setState(() => meal.items.remove(item)),
                       icon: const Icon(Icons.close_rounded, size: 16, color: AppColors.textDim),
                     ),
@@ -462,13 +425,13 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
           Row(
             children: [
               TextButton.icon(
-                onPressed: () => _addFood(meal, copy),
+                onPressed: () => _addFood(meal, l),
                 icon: const Icon(Icons.add_rounded, size: 18, color: AppColors.red),
-                label: Text(copy.addFood,
+                label: Text(l.nutAddFood,
                     style: AppTypography.label.copyWith(color: AppColors.red, fontSize: 12)),
               ),
               const Spacer(),
-              Text('${round1(meal.kcal)} ${copy.kcal}',
+              Text('${round1(meal.kcal)} ${l.nutKcal}',
                   style: AppTypography.label.copyWith(fontSize: 12, color: AppColors.textSecondary)),
             ],
           ),
@@ -477,7 +440,7 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
     );
   }
 
-  Widget _bottomBar(NutritionCopy copy) {
+  Widget _bottomBar(AppLocalizations l) {
     final plan = _plan;
     if (plan == null) return const SizedBox.shrink();
     return Container(
@@ -495,11 +458,11 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('${round1(plan.kcal)} ${copy.kcal}',
+                    Text('${round1(plan.kcal)} ${l.nutKcal}',
                         style: AppTypography.title.copyWith(fontSize: 18)),
                     const SizedBox(height: 2),
                     Text(
-                      '${copy.protein} ${round1(plan.protein)} · ${copy.carbs} ${round1(plan.carbs)} · ${copy.fat} ${round1(plan.fat)}',
+                      '${l.nutProtein} ${round1(plan.protein)} · ${l.nutCarbs} ${round1(plan.carbs)} · ${l.nutFat} ${round1(plan.fat)}',
                       style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
                     ),
                   ],
@@ -507,14 +470,14 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
               ),
               TextButton(
                 onPressed: _busy ? null : () => _commit(send: false),
-                child: Text(copy.save,
+                child: Text(l.nutSave,
                     style: AppTypography.label.copyWith(color: AppColors.textSecondary)),
               ),
             ],
           ),
           const SizedBox(height: 8),
           PrimaryButton(
-            label: _busy ? copy.saving : (plan.isSent ? copy.resend : copy.send),
+            label: _busy ? l.nutSaving : (plan.isSent ? l.nutResend : l.nutSend),
             onPressed: _busy ? null : () => _commit(send: true),
           ),
           if (_flash != null) ...[
@@ -530,10 +493,10 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
 /// The catalogue search, on the same endpoint and the same rows the client app
 /// reads, so a food means one thing in both apps.
 class FoodSearchSheet extends StatefulWidget {
-  const FoodSearchSheet({super.key, required this.repository, required this.copy});
+  const FoodSearchSheet({super.key, required this.repository, required this.l});
 
   final ApiNutritionRepository repository;
-  final NutritionCopy copy;
+  final AppLocalizations l;
 
   @override
   State<FoodSearchSheet> createState() => _FoodSearchSheetState();
@@ -581,7 +544,7 @@ class _FoodSearchSheetState extends State<FoodSearchSheet> {
       setState(() {
         // His words, not the exception's: a stack trace on screen is not a
         // message, and the retry beside it is the action that fixes it.
-        _error = NutritionCopy.of(context).loadFailed;
+        _error = AppLocalizations.of(context).nutLoadFailed;
         _loading = false;
       });
     }
@@ -589,7 +552,7 @@ class _FoodSearchSheetState extends State<FoodSearchSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final copy = widget.copy;
+    final l = widget.l;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: SizedBox(
@@ -613,7 +576,7 @@ class _FoodSearchSheetState extends State<FoodSearchSheet> {
                 onChanged: _onChanged,
                 style: AppTypography.bodyText,
                 decoration: InputDecoration(
-                  hintText: copy.searchFood,
+                  hintText: l.nutSearchFood,
                   filled: true,
                   fillColor: AppColors.field,
                   prefixIcon: const Icon(Icons.search_rounded, size: 20, color: AppColors.textDim),
@@ -624,14 +587,14 @@ class _FoodSearchSheetState extends State<FoodSearchSheet> {
                 ),
               ),
             ),
-            Expanded(child: _list(copy)),
+            Expanded(child: _list(l)),
           ],
         ),
       ),
     );
   }
 
-  Widget _list(NutritionCopy copy) {
+  Widget _list(AppLocalizations l) {
     if (_loading) {
       return const Center(child: CircularProgressIndicator(color: AppColors.red));
     }
@@ -639,12 +602,12 @@ class _FoodSearchSheetState extends State<FoodSearchSheet> {
       return Center(
         child: TextButton(
           onPressed: () => _search(_controller.text),
-          child: Text(copy.retry, style: AppTypography.label.copyWith(color: AppColors.red)),
+          child: Text(l.nutRetry, style: AppTypography.label.copyWith(color: AppColors.red)),
         ),
       );
     }
     if (_rows.isEmpty) {
-      return Center(child: Text(copy.noFoods, style: AppTypography.subtitle));
+      return Center(child: Text(l.nutNoFoods, style: AppTypography.subtitle));
     }
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
@@ -657,7 +620,7 @@ class _FoodSearchSheetState extends State<FoodSearchSheet> {
           title: ScriptText(food.displayName,
               style: AppTypography.bodyText.copyWith(fontSize: 14), maxLines: 2),
           subtitle: Text(
-            '${_NutritionPlanScreenState.round1(food.kcal)} ${copy.kcal} ${copy.per100}',
+            '${_NutritionPlanScreenState.round1(food.kcal)} ${l.nutKcal} ${l.nutPer100}',
             style: AppTypography.caption.copyWith(color: AppColors.textDim),
           ),
           onTap: () => Navigator.pop(context, food),
