@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/error/app_exception.dart';
 import '../../domain/entities/nutrition_target.dart';
 import '../../domain/entities/target_suggestion.dart';
+import '../../domain/entities/targets_view.dart';
 import '../../domain/repositories/targets_repository.dart';
 import '../datasources/targets_remote_data_source.dart';
 
@@ -12,7 +13,7 @@ class TargetsRepositoryImpl implements TargetsRepository {
   final TargetsRemoteDataSource _remote;
 
   @override
-  Future<NutritionTarget?> current(String clientId) => _guard(() => _remote.current(clientId));
+  Future<TargetsView> current(String clientId) => _guard(() => _remote.current(clientId));
 
   @override
   Future<NutritionTarget> suggest(String clientId, TargetSuggestion suggestion) =>

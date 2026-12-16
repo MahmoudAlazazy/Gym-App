@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../domain/entities/nutrition_target.dart';
+import '../../domain/entities/targets_view.dart';
 import '../../domain/entities/target_suggestion.dart';
 
 /// `public.nutrition_targets`, through the view that only exposes approved rows.
@@ -12,15 +13,15 @@ class TargetsRemoteDataSource {
   static const _columns = 'id, energy_kcal, protein_g, carb_g, fat_g, source, '
       'approved_at, effective_from';
 
-  Future<NutritionTarget?> current(String clientId) async {
+  Future<TargetsView> current(String clientId) async {
     final List<Map<String, dynamic>> rows = await _client
         .from('current_nutrition_target')
         .select('client_id, effective_from, energy_kcal, protein_g, carb_g, fat_g')
         .eq('client_id', clientId)
         .limit(1);
-    if (rows.isEmpty) return null;
+    if (rows.isEmpty) return TargetsView.empty;
     final row = rows.first;
-    return NutritionTarget(
+    return TargetsView(hasCoach: false, target: NutritionTarget(
       id: clientId,
       energyKcal: (row['energy_kcal'] as num?)?.round() ?? 0,
       proteinG: (row['protein_g'] as num?)?.round() ?? 0,
@@ -30,7 +31,7 @@ class TargetsRemoteDataSource {
       effectiveFrom: row['effective_from'] == null
           ? null
           : DateTime.parse(row['effective_from'] as String),
-    );
+    ));
   }
 
   Future<NutritionTarget> suggest(String clientId, TargetSuggestion s) async {

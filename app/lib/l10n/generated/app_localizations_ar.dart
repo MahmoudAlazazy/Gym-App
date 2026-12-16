@@ -2401,4 +2401,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String targetsNotApproved(Object reason) {
     return 'ماعتمدش: $reason';
   }
+
+  @override
+  String targetsMacroLine(Object carb, Object fat, Object kcal, Object protein) {
+    return '$kcal سعرة · بروتين $protein جم · كارب $carb جم · دهون $fat جم';
+  }
+
+  @override
+  String get targetsCoachSets => 'مدربك هو اللي بيحدد الأرقام دي. بتقراها هنا.';
+
+  @override
+  String targetsSetBy(Object name) {
+    return 'حددها $name';
+  }
+
+  @override
+  String get targetsWaitingForCoach => 'مدربك لسه محددش الأرقام بتاعتك.';
+
+  @override
+  String get targetsNoCoach => 'مفيش مدرب ليك، فاقتراح التطبيق ليك وانت اللي بتعتمده.';
 }

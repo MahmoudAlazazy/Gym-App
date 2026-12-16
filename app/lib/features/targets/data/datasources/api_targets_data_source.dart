@@ -1,6 +1,7 @@
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/json_number.dart';
 import '../../domain/entities/nutrition_target.dart';
+import '../../domain/entities/targets_view.dart';
 import '../../domain/entities/target_suggestion.dart';
 import 'targets_remote_data_source.dart';
 
@@ -31,15 +32,20 @@ class ApiTargetsDataSource implements TargetsRemoteDataSource {
         source: row['source'] as String? ?? (approved ? 'coach' : 'suggested'),
         approvedAt: approved ? _date(row['approved_at'] ?? row['effective_from']) : null,
         effectiveFrom: _date(row['effective_from']),
+        setByName: row['set_by_name'] as String?,
       );
 
   @override
-  Future<NutritionTarget?> current(String clientId) async {
+  Future<TargetsView> current(String clientId) async {
     final data = await _api.get('/api/v1/client/targets');
-    if (data is! Map<String, dynamic>) return null;
+    if (data is! Map<String, dynamic>) return TargetsView.empty;
     final approved = data['approved'];
-    if (approved is! Map<String, dynamic>) return null;
-    return _target(approved, approved: true);
+    return TargetsView(
+      hasCoach: data['has_coach'] == true,
+      coachName: data['coach_name'] as String?,
+      target: approved is Map<String, dynamic> ? _target(approved, approved: true) : null,
+      waitingForCoach: data['has_coach'] == true && approved is! Map<String, dynamic>,
+    );
   }
 
   @override

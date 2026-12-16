@@ -13,6 +13,7 @@ class NutritionTarget {
     required this.source,
     this.approvedAt,
     this.effectiveFrom,
+    this.setByName,
   });
 
   final String id;
@@ -22,6 +23,9 @@ class NutritionTarget {
   final int fatG;
   final String source;
   final DateTime? approvedAt;
+
+  /// Who set these numbers: the coach's name, or the client himself.
+  final String? setByName;
   final DateTime? effectiveFrom;
 
   bool get isApproved => approvedAt != null;

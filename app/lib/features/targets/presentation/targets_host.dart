@@ -9,7 +9,7 @@ import '../../auth/domain/entities/app_user.dart';
 import '../../auth/domain/usecases/auth_usecases.dart';
 import '../../onboarding/domain/entities/goal_profile.dart';
 import '../../onboarding/domain/usecases/goal_usecases.dart';
-import '../domain/entities/nutrition_target.dart';
+import '../domain/entities/targets_view.dart';
 import '../domain/target_calculator.dart';
 import '../domain/usecases/target_usecases.dart';
 import 'screens/targets_screen.dart';
@@ -40,7 +40,7 @@ class TargetsHost extends StatefulWidget {
 class _TargetsHostState extends State<TargetsHost> {
   AppUser? _user;
   GoalProfile? _goal;
-  NutritionTarget? _current;
+  TargetsView _view = TargetsView.empty;
   bool _busy = true;
   bool _failed = false;
 
@@ -67,12 +67,12 @@ class _TargetsHostState extends State<TargetsHost> {
       var i = 0;
       final loadedUser = user == null ? null : results[i++] as AppUser?;
       final loadedGoal = goal == null ? null : results[i++] as GoalProfile?;
-      final loadedTarget = current == null ? null : results[i++] as NutritionTarget?;
+      final loadedView = current == null ? TargetsView.empty : results[i++] as TargetsView;
       if (!mounted) return;
       setState(() {
         _user = loadedUser;
         _goal = loadedGoal;
-        _current = loadedTarget;
+        _view = loadedView;
         _busy = false;
       });
     } catch (_) {
@@ -138,10 +138,13 @@ class _TargetsHostState extends State<TargetsHost> {
     return TargetsScreen(
       clientName: _user?.fullName ?? '',
       suggestion: suggestion,
-      current: _current,
+      current: _view.target,
+      readOnly: _view.hasCoach,
+      setByName: _view.target?.setByName ?? _view.coachName,
+      waitingForCoach: _view.waitingForCoach,
       // The button writes the numbers on the screen, the suggested ones or the
       // ones he moved, and the screen then shows the target he is on.
-      onApprove: widget.accept == null
+      onApprove: _view.hasCoach || widget.accept == null
           ? null
           : (kcal, protein, carb, fat) => widget.accept!(
                 energyKcal: kcal,
