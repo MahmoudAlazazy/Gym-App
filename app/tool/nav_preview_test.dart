@@ -113,7 +113,9 @@ class _StillsClient implements HttpClient {
 
   @override
   Future<HttpClientRequest> getUrl(Uri url) async {
-    final path = files[url.toString()];
+    // Keyed on the upload id, the last path segment: the app builds the still's
+    // URL from its own base, which is the live host, not the one under test.
+    final path = files[url.pathSegments.isEmpty ? '' : url.pathSegments.last];
     if (path == null) return _Missing();
     return _StillRequest(File(path).readAsBytesSync());
   }

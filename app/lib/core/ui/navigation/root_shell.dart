@@ -75,23 +75,32 @@ class _RootShellState extends State<RootShell> {
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
-        // With a floating button the tabs get a strip of their own above the
-        // bar, so the button rests in that strip and nothing scrolls under it.
-        body: Padding(
-          padding: EdgeInsets.only(bottom: widget.floatingAction == null ? 0 : 76),
-          child: RootTabScope(
-            child: IndexedStack(
-              index: _index,
-              children: [for (final tab in widget.tabs) tab.screen],
+        // The floating button gets a strip of its own between the page and the
+        // bar, rather than floating over the page: nothing is ever underneath
+        // it, at any scroll position, in either language.
+        body: Column(
+          children: [
+            Expanded(
+              child: RootTabScope(
+                child: IndexedStack(
+                  index: _index,
+                  children: [for (final tab in widget.tabs) tab.screen],
+                ),
+              ),
             ),
-          ),
+            if (widget.floatingAction != null)
+              SizedBox(
+                height: 76,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: widget.floatingAction,
+                  ),
+                ),
+              ),
+          ],
         ),
-        floatingActionButton: widget.floatingAction,
-        // On the right in both languages, which is where he pointed: the end of
-        // the row in English, the start of it in Arabic.
-        floatingActionButtonLocation: Directionality.of(context) == TextDirection.rtl
-            ? FloatingActionButtonLocation.startFloat
-            : FloatingActionButtonLocation.endFloat,
         bottomNavigationBar: _bar(context),
       ),
     );
