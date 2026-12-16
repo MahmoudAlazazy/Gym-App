@@ -3,6 +3,7 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/script_text.dart';
 import '../../domain/entities/membership_plan.dart';
 
 /// One membership, drawn the same everywhere it appears: the coach profile, the
@@ -150,7 +151,7 @@ class MembershipCard extends StatelessWidget {
                                   size: 12, color: AppColors.textDim),
                               const SizedBox(width: 6),
                               Expanded(
-                                child: Text(feature,
+                                child: ScriptText(feature,
                                     style: AppTypography.subtitle.copyWith(
                                         fontSize: 11,
                                         height: 1.25,
