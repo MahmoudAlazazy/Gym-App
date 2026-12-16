@@ -476,28 +476,50 @@ class _ChatScreenState extends State<ChatScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (message.hasAttachment)
-              media ? _media(message) : _attachment(message),
-            if (message.body.isNotEmpty || (mine && showReceipts))
-              Padding(
+              media
+                  // The tick rides on the picture when there are no words under
+                  // it: a bubble-coloured strip under a clip is a red band that
+                  // says nothing.
+                  ? Stack(
+                      children: [
+                        _media(message),
+                        if (mine && showReceipts && message.body.isEmpty)
+                          PositionedDirectional(
+                            bottom: 6,
+                            end: 8,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 5, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: Colors.black45,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: _tick(message.receipt),
+                            ),
+                          ),
+                      ],
+                    )
+                  : _attachment(message),
+            if (message.body.isNotEmpty)
+              Container(
+                // Under a picture the words sit on the same dark strip whatever
+                // the bubble is: a caption is never a band of the sender's colour.
+                color: media ? AppColors.surfaceRaised : null,
                 padding: media
-                    // Under a clip with no words there is only the tick: it gets
-                    // a thin strip, not a band of bubble colour under the picture.
-                    ? (message.body.isEmpty
-                        ? const EdgeInsets.fromLTRB(10, 4, 10, 6)
-                        : const EdgeInsets.fromLTRB(12, 6, 12, 8))
+                    ? const EdgeInsets.fromLTRB(12, 7, 12, 9)
                     : EdgeInsets.zero,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (message.body.isNotEmpty)
-                      ScriptText(message.body,
-                          style: AppTypography.subtitle.copyWith(
-                            fontSize: 13,
-                            height: 1.4,
-                            color:
-                                mine ? Colors.white : const Color(0xFFDCDCDE),
-                          )),
+                    ScriptText(message.body,
+                        style: AppTypography.subtitle.copyWith(
+                          fontSize: 13,
+                          height: 1.4,
+                          color: media || !mine
+                              ? const Color(0xFFDCDCDE)
+                              : Colors.white,
+                        )),
                     // The sender's tick reads the row's own timestamps, so it can
                     // only say what actually happened to that message. Demo
                     // bubbles carry no tick at all: nothing was sent, so there is
