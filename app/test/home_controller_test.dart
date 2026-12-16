@@ -56,7 +56,8 @@ void main() {
 
   test('a failed read is recorded and leaves no overview', () async {
     final controller = HomeController(
-      LoadHomeOverview(_FakeHome(error: const AppException('boom', code: 'backend'))),
+      LoadHomeOverview(
+          _FakeHome(error: const AppException('boom', code: 'backend'))),
     );
     await controller.load();
     expect(controller.overview, isNull);

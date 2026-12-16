@@ -18,12 +18,13 @@ void main() {
     calls = 0;
   });
 
-  ApiWeekPlanDataSource sourceWith({Object? program = const {
-    'id': 'p1',
-    'title': 'Hypertrophy 4 weeks',
-    'weeks': 4,
-    'coach_name': 'Coach Ali',
-  }}) {
+  ApiWeekPlanDataSource sourceWith(
+      {Object? program = const {
+        'id': 'p1',
+        'title': 'Hypertrophy 4 weeks',
+        'weeks': 4,
+        'coach_name': 'Coach Ali',
+      }}) {
     final mock = MockClient((request) async {
       calls++;
       return http.Response(
@@ -62,7 +63,8 @@ void main() {
         headers: {'content-type': 'application/json'},
       );
     });
-    final client = ApiClient(tokenStore: tokens, httpClient: mock, baseUrl: 'https://api.test');
+    final client = ApiClient(
+        tokenStore: tokens, httpClient: mock, baseUrl: 'https://api.test');
     return ApiWeekPlanDataSource(CachedApiClient(client));
   }
 
@@ -89,7 +91,8 @@ void main() {
   });
 
   test('no programme means null, not an empty week', () async {
-    final plan = await sourceWith(program: null).current(today: DateTime(2026, 12, 16));
+    final plan =
+        await sourceWith(program: null).current(today: DateTime(2026, 12, 16));
     expect(plan, isNull);
   });
 

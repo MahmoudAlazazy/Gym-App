@@ -37,7 +37,8 @@ Future<void> _loadFonts() async {
     'assets/fonts/Inter-600.ttf',
     'assets/fonts/Inter-700.ttf',
   ]);
-  final iconFile = File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
     final iconLoader = FontLoader('MaterialIcons')
@@ -49,7 +50,8 @@ Future<void> _loadFonts() async {
 void main() {
   setUpAll(_loadFonts);
 
-  testWidgets('a failed plan read says so instead of showing the sample week', (tester) async {
+  testWidgets('a failed plan read says so instead of showing the sample week',
+      (tester) async {
     tester.view.physicalSize = const Size(672, 1456);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);

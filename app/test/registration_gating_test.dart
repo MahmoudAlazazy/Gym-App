@@ -30,7 +30,8 @@ import 'package:http/testing.dart';
 class _Wire {
   final List<String> calls = <String>[];
 
-  int count(String methodAndPath) => calls.where((c) => c == methodAndPath).length;
+  int count(String methodAndPath) =>
+      calls.where((c) => c == methodAndPath).length;
 
   late final http.Client client = MockClient((request) async {
     calls.add('${request.method} ${request.url.path}');
@@ -69,7 +70,10 @@ class _Wire {
       };
     }
     return http.Response(
-      jsonEncode({'data': data, 'meta': {'request_id': 'r1'}}),
+      jsonEncode({
+        'data': data,
+        'meta': {'request_id': 'r1'}
+      }),
       200,
       headers: {'content-type': 'application/json'},
     );
@@ -92,11 +96,16 @@ Future<void> _tap(WidgetTester tester, String label) async {
 }
 
 void main() {
-  testWidgets('no request leaves the app until the last step, then exactly two', (tester) async {
+  testWidgets('no request leaves the app until the last step, then exactly two',
+      (tester) async {
     final wire = _Wire();
     final tokens = InMemoryTokenStore();
-    final api = ApiClient(tokenStore: tokens, baseUrl: 'https://api.test', httpClient: wire.client);
-    final auth = AuthController(signUp: SignUp(AuthRepositoryImpl(AuthApiDataSource(api, tokens))));
+    final api = ApiClient(
+        tokenStore: tokens,
+        baseUrl: 'https://api.test',
+        httpClient: wire.client);
+    final auth = AuthController(
+        signUp: SignUp(AuthRepositoryImpl(AuthApiDataSource(api, tokens))));
     final draft = RegistrationDraft();
 
     await tester.pumpWidget(_app(RegisterScreen(
@@ -135,17 +144,20 @@ void main() {
     await tester.enterText(find.byType(TextField).at(2), '24');
     await _tap(tester, 'Build Muscle');
     await _tap(tester, 'Next');
-    expect(wire.calls, isEmpty, reason: 'abandoning after the goal step creates nobody');
+    expect(wire.calls, isEmpty,
+        reason: 'abandoning after the goal step creates nobody');
 
     // Step 2: training days.
     await tester.tap(find.text('3-4\nDays'));
     await _tap(tester, 'Next');
-    expect(wire.calls, isEmpty, reason: 'abandoning after the days step creates nobody');
+    expect(wire.calls, isEmpty,
+        reason: 'abandoning after the days step creates nobody');
 
     // Step 3: where he trains.
     await tester.tap(find.text('At the Gym'));
     await _tap(tester, 'Next');
-    expect(wire.calls, isEmpty, reason: 'abandoning before the last step creates nobody');
+    expect(wire.calls, isEmpty,
+        reason: 'abandoning before the last step creates nobody');
 
     // Step 4: the last one. Now, and only now, the account is created.
     await _tap(tester, 'Finish');
@@ -158,24 +170,34 @@ void main() {
       lessThan(wire.calls.indexOf('POST /api/v1/client/goal-profile')),
       reason: 'the answers need the session the sign-up returns',
     );
-    expect(wire.calls.length, 2, reason: 'one account, one answer save, nothing else');
+    expect(wire.calls.length, 2,
+        reason: 'one account, one answer save, nothing else');
   });
 
-  testWidgets('a refused address keeps the answers and creates nobody', (tester) async {
+  testWidgets('a refused address keeps the answers and creates nobody',
+      (tester) async {
     final wire = _Wire();
     final tokens = InMemoryTokenStore();
     // The server says no: the same shape the live API uses for a taken address.
     final refusing = MockClient((request) async => http.Response(
           jsonEncode({
-            'error': {'code': 'email_taken', 'message': 'That email already has an account'},
+            'error': {
+              'code': 'email_taken',
+              'message': 'That email already has an account'
+            },
           }),
           409,
           headers: {'content-type': 'application/json'},
         ));
-    final api = ApiClient(tokenStore: tokens, baseUrl: 'https://api.test', httpClient: refusing);
-    final auth = AuthController(signUp: SignUp(AuthRepositoryImpl(AuthApiDataSource(api, tokens))));
+    final api = ApiClient(
+        tokenStore: tokens, baseUrl: 'https://api.test', httpClient: refusing);
+    final auth = AuthController(
+        signUp: SignUp(AuthRepositoryImpl(AuthApiDataSource(api, tokens))));
     final draft = RegistrationDraft()
-      ..keep(fullName: 'Live Proof', email: 'taken@example.test', password: 'Str0ngPassw0rd');
+      ..keep(
+          fullName: 'Live Proof',
+          email: 'taken@example.test',
+          password: 'Str0ngPassw0rd');
     final goals = GoalProfileController();
     final registration = RegistrationController(
       auth: auth,
@@ -189,7 +211,10 @@ void main() {
       controller: goals,
       onFinish: () async {
         final result = await registration.submit(const GoalAnswers(
-          goal: FitnessGoal.buildMuscle, weightKg: 66, heightCm: 167, age: 24));
+            goal: FitnessGoal.buildMuscle,
+            weightKg: 66,
+            heightCm: 167,
+            age: 24));
         problem = result == RegistrationResult.created ? null : 'refused';
         return problem;
       },
@@ -209,7 +234,8 @@ void main() {
 
     expect(problem, 'refused');
     expect(done, isFalse, reason: 'nobody moves on without an account');
-    expect(draft.email, 'taken@example.test', reason: 'he should not retype the form');
+    expect(draft.email, 'taken@example.test',
+        reason: 'he should not retype the form');
     expect(wire.calls, isEmpty);
   });
 }

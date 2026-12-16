@@ -17,7 +17,8 @@ import 'support/screen_fixtures.dart';
 bool _hasTap(Widget widget) => switch (widget) {
       final InkWell w => w.onTap != null || w.onLongPress != null,
       final InkResponse w => w.onTap != null || w.onLongPress != null,
-      final GestureDetector w => w.onTap != null || w.onLongPress != null || w.onTapDown != null,
+      final GestureDetector w =>
+        w.onTap != null || w.onLongPress != null || w.onTapDown != null,
       final ListTile w => w.onTap != null,
       final Switch w => w.onChanged != null,
       final Checkbox w => w.onChanged != null,
@@ -94,7 +95,8 @@ List<Offset> _controls(WidgetTester tester, Size logical, List<String> disabled,
         disabled.add('${centre.dx.round()},${centre.dy.round()}');
         continue;
       }
-      kinds?.add('${element.widget.runtimeType} @${centre.dx.round()},${centre.dy.round()}');
+      kinds?.add(
+          '${element.widget.runtimeType} @${centre.dx.round()},${centre.dy.round()}');
       labels?.add(_labels(element));
       points.add(centre);
     }
@@ -130,11 +132,13 @@ const _alreadyCurrent = <String, Map<String, String>>{
     'الكل': 'the All chip is the default filter: _filter = 0',
   },
   'membership-detail': {
-    'Pro': 'the best-value tier is the default: _selected is the longest interval',
+    'Pro':
+        'the best-value tier is the default: _selected is the longest interval',
   },
   'your-plan': {
-    '14': 'the second day chip is the default: _day = 1, and the week starts on '
-        'Sunday now, so index 1 is Monday the 14th',
+    '14':
+        'the second day chip is the default: _day = 1, and the week starts on '
+            'Sunday now, so index 1 is Monday the 14th',
   },
   'chat': {
     'ابعت': 'send with an empty field: there is nothing to send',
@@ -149,7 +153,8 @@ const _alreadyCurrent = <String, Map<String, String>>{
     'الغداء': 'lunch is the default slot: initialSlot = MealSlot.lunch',
   },
   'muscle-map': {
-    'أمامي': 'the front view is the default: _side comes from the target muscle',
+    'أمامي':
+        'the front view is the default: _side comes from the target muscle',
   },
 };
 
@@ -197,7 +202,8 @@ Future<String> _pixels(WidgetTester tester) async {
   return base64Encode(bytes);
 }
 
-Future<void> _walk(WidgetTester tester, String name, Widget Function(BuildContext) build) async {
+Future<void> _walk(WidgetTester tester, String name,
+    Widget Function(BuildContext) build) async {
   tester.view.physicalSize = const Size(672, 1456);
   tester.view.devicePixelRatio = 2.0;
   addTearDown(tester.view.reset);
@@ -230,14 +236,16 @@ Future<void> _walk(WidgetTester tester, String name, Widget Function(BuildContex
         }
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => Scaffold(body: Center(child: Text('OPENED ${settings.name}'))),
+          builder: (_) =>
+              Scaffold(body: Center(child: Text('OPENED ${settings.name}'))),
         );
       },
     ));
     await tester.pump(const Duration(milliseconds: 60));
     // The screen is opened the way the app opens it: as a route, so a back
     // control has something to pop.
-    final navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
+    final navigator =
+        tester.state<NavigatorState>(find.byType(Navigator).first);
     unawaited(navigator.pushNamed(screenRoute));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
@@ -257,7 +265,8 @@ Future<void> _walk(WidgetTester tester, String name, Widget Function(BuildContex
   final early = tester.takeException();
   if (early != null) {
     // ignore: avoid_print
-    print('EARLY on $name: ${early.runtimeType} ${early.toString().split('\n').take(2).join(' / ')}');
+    print(
+        'EARLY on $name: ${early.runtimeType} ${early.toString().split('\n').take(2).join(' / ')}');
   }
   final disabled = <String>[];
   final kinds = <String>[];
@@ -309,7 +318,8 @@ Future<void> _walk(WidgetTester tester, String name, Widget Function(BuildContex
       outcome = 'changed the screen';
       alive++;
     } else {
-      final reason = _alreadyCurrent[name]?.entries
+      final reason = _alreadyCurrent[name]
+          ?.entries
           .where((entry) => labels[i].contains(entry.key))
           .map((entry) => entry.value)
           .firstOrNull;
@@ -334,8 +344,8 @@ Future<void> _walk(WidgetTester tester, String name, Widget Function(BuildContex
 
   final line = '$name: ${points.length} controls, $alive alive, $dead dead, '
       '${disabled.length} disabled, ${screenErrors.length} screen errors';
-  File('/tmp/qa-walk.txt')
-      .writeAsStringSync('$line\n$report\n', mode: FileMode.append, flush: true);
+  File('/tmp/qa-walk.txt').writeAsStringSync('$line\n$report\n',
+      mode: FileMode.append, flush: true);
   // ignore: avoid_print
   print(line);
 
@@ -353,6 +363,7 @@ void main() {
   });
 
   for (final entry in allScreens().entries) {
-    testWidgets('walk ${entry.key}', (tester) => _walk(tester, entry.key, entry.value));
+    testWidgets(
+        'walk ${entry.key}', (tester) => _walk(tester, entry.key, entry.value));
   }
 }

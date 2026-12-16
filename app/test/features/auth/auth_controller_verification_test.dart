@@ -10,6 +10,8 @@ const _client = AppUser(id: 'u1', role: UserRole.client, fullName: 'Mahmoud');
 /// A repository that behaves the way the server does: signup leaves the account
 /// pending, the right code finishes it, a wrong one is refused.
 class _FakeAuthRepository implements AuthRepository {
+  @override
+  Future<void> deleteAccount({required String password}) async {}
 
   @override
   Future<AppUser> updateProfile({String? fullName, String? phone}) =>
@@ -24,7 +26,9 @@ class _FakeAuthRepository implements AuthRepository {
   Future<AppUser?> currentUser() async => null;
 
   @override
-  Future<AppUser> signIn({required String email, required String password}) async => _client;
+  Future<AppUser> signIn(
+          {required String email, required String password}) async =>
+      _client;
 
   @override
   Future<SignUpOutcome> signUp({
@@ -33,12 +37,16 @@ class _FakeAuthRepository implements AuthRepository {
     String? fullName,
     String? phone,
   }) async =>
-      SignUpOutcome(user: signupNeedsConfirmation ? null : _client, needsConfirmation: signupNeedsConfirmation);
+      SignUpOutcome(
+          user: signupNeedsConfirmation ? null : _client,
+          needsConfirmation: signupNeedsConfirmation);
 
   @override
-  Future<AppUser> verifyEmail({required String email, required String code}) async {
+  Future<AppUser> verifyEmail(
+      {required String email, required String code}) async {
     if (code != expectedCode) {
-      throw const AppException('That code is wrong or expired.', code: 'bad_code');
+      throw const AppException('That code is wrong or expired.',
+          code: 'bad_code');
     }
     return _client;
   }
@@ -60,7 +68,8 @@ class _FakeAuthRepository implements AuthRepository {
     required String newPassword,
   }) async {
     if (code != expectedCode) {
-      throw const AppException('That reset code is not correct.', code: 'bad_code');
+      throw const AppException('That reset code is not correct.',
+          code: 'bad_code');
     }
     newPasswords.add(newPassword);
   }
@@ -80,7 +89,8 @@ AuthController _controllerFor(_FakeAuthRepository repo) => AuthController(
     );
 
 void main() {
-  test('a signup that needs a code remembers which address is waiting', () async {
+  test('a signup that needs a code remembers which address is waiting',
+      () async {
     final repo = _FakeAuthRepository();
     final controller = _controllerFor(repo);
 
@@ -91,7 +101,8 @@ void main() {
     expect(controller.pendingEmail, 'a@b.co');
   });
 
-  test('the right code signs the person in and clears the waiting state', () async {
+  test('the right code signs the person in and clears the waiting state',
+      () async {
     final repo = _FakeAuthRepository();
     final controller = _controllerFor(repo);
     await controller.signUp(email: 'a@b.co', password: 'secret1');
@@ -105,7 +116,8 @@ void main() {
     expect(controller.failure, isNull);
   });
 
-  test('a wrong code reports the server reason and keeps the address waiting', () async {
+  test('a wrong code reports the server reason and keeps the address waiting',
+      () async {
     final repo = _FakeAuthRepository();
     final controller = _controllerFor(repo);
     await controller.signUp(email: 'a@b.co', password: 'secret1');
@@ -137,7 +149,9 @@ void main() {
     expect(repo.resentTo, isEmpty);
   });
 
-  test('a reset asks for the code and then signs the person in with the new password', () async {
+  test(
+      'a reset asks for the code and then signs the person in with the new password',
+      () async {
     final repo = _FakeAuthRepository();
     final controller = _controllerFor(repo);
 
@@ -146,7 +160,8 @@ void main() {
 
     final ok = await controller.resetPassword('123456', 'new-secret');
 
-    expect(ok, isTrue, reason: 'a successful reset ends in a session, not at a login screen');
+    expect(ok, isTrue,
+        reason: 'a successful reset ends in a session, not at a login screen');
     expect(repo.newPasswords, ['new-secret']);
     expect(controller.user?.id, 'u1');
     expect(controller.failure, isNull);

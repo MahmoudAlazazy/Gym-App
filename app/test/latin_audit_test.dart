@@ -50,7 +50,8 @@ void main() {
           builder: entry.value,
         ),
       ));
-      final navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
+      final navigator =
+          tester.state<NavigatorState>(find.byType(Navigator).first);
       unawaited(navigator.pushNamed(screenRoute));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
@@ -60,7 +61,8 @@ void main() {
         final text = widget.data ?? widget.textSpan?.toPlainText() ?? '';
         if (text.trim().isNotEmpty) texts.add(text.trim());
       }
-      for (final widget in tester.widgetList<TextField>(find.byType(TextField))) {
+      for (final widget
+          in tester.widgetList<TextField>(find.byType(TextField))) {
         final hint = widget.decoration?.hintText;
         if (hint != null && hint.trim().isNotEmpty) texts.add(hint.trim());
       }
@@ -69,7 +71,9 @@ void main() {
       for (final text in texts) {
         for (final match in _run.allMatches(text)) {
           final value = match.group(0)!;
-          runs.putIfAbsent('${_classify(value)}\t$value', () => <String>{}).add(text);
+          runs
+              .putIfAbsent('${_classify(value)}\t$value', () => <String>{})
+              .add(text);
         }
       }
       if (runs.isEmpty) return;
@@ -79,8 +83,8 @@ void main() {
         final where = runs[key]!.first;
         buffer.writeln('    $key\t$where');
       }
-      File('/tmp/latin-audit.txt')
-          .writeAsStringSync(buffer.toString(), mode: FileMode.append, flush: true);
+      File('/tmp/latin-audit.txt').writeAsStringSync(buffer.toString(),
+          mode: FileMode.append, flush: true);
     });
   }
 }

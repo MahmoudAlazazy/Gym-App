@@ -20,6 +20,9 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 /// already had is never announced at all.
 
 class _Gateway implements NotificationsGateway {
+  @override
+  Future<int?> unreadCount() async => null;
+
   _Gateway(this.rows);
 
   List<Map<String, dynamic>> rows;
@@ -81,8 +84,6 @@ class _RecordingPresenter implements NotificationPresenter {
   }
 }
 
-
-
 /// Lets the controller's stream listener run.
 Future<void> settle() async {
   await Future<void>.delayed(Duration.zero);
@@ -93,8 +94,8 @@ void main() {
   group('a row that lands while the app is open', () {
     test('the list he already had is not news', () async {
       final gateway = _Gateway([row('1')]);
-      final controller =
-          NotificationsController(repository: NotificationsRepositoryImpl(gateway));
+      final controller = NotificationsController(
+          repository: NotificationsRepositoryImpl(gateway));
       await controller.load();
       controller.watch();
 
@@ -108,8 +109,8 @@ void main() {
 
     test('a new unread row is announced once, and only once', () async {
       final gateway = _Gateway([row('1')]);
-      final controller =
-          NotificationsController(repository: NotificationsRepositoryImpl(gateway));
+      final controller = NotificationsController(
+          repository: NotificationsRepositoryImpl(gateway));
       await controller.load();
       controller.watch();
       gateway.live.add([row('1')]);
@@ -127,8 +128,8 @@ void main() {
 
     test('a row that was already read is not announced', () async {
       final gateway = _Gateway([row('1')]);
-      final controller =
-          NotificationsController(repository: NotificationsRepositoryImpl(gateway));
+      final controller = NotificationsController(
+          repository: NotificationsRepositoryImpl(gateway));
       await controller.load();
       controller.watch();
       gateway.live.add([row('1')]);
@@ -146,8 +147,8 @@ void main() {
     testWidgets('hands a live row to the phone in his own language',
         (tester) async {
       final gateway = _Gateway([row('1')]);
-      final controller =
-          NotificationsController(repository: NotificationsRepositoryImpl(gateway));
+      final controller = NotificationsController(
+          repository: NotificationsRepositoryImpl(gateway));
       await controller.load();
       final presenter = _RecordingPresenter();
 
@@ -198,7 +199,8 @@ void main() {
 
     test('shows the app heading and the admin text as written', () async {
       final l = await AppLocalizations.delegate.load(const Locale('ar'));
-      final copy = NotificationCopy.of(l, message(body: 'التمرين بكرة الساعة 7'));
+      final copy =
+          NotificationCopy.of(l, message(body: 'التمرين بكرة الساعة 7'));
 
       // The heading is the app's own words in his language, not a row column.
       expect(copy.title, l.notifAnnouncementTitle);
@@ -215,13 +217,12 @@ void main() {
     });
   });
 
-  group('the permission ask', () {  });
+  group('the permission ask', () {});
 
   group('the real presenter', () {
     test('a platform with no notification surface answers no and never throws',
         () async {
-      final presenter =
-          NotificationPresenterImpl(LocalNotificationGateway());
+      final presenter = NotificationPresenterImpl(LocalNotificationGateway());
 
       expect(await presenter.ensurePermission(), isFalse);
       expect(

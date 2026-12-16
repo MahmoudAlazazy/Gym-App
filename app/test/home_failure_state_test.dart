@@ -18,7 +18,8 @@ class _Failing implements HomeRepository {
 }
 
 void main() {
-  testWidgets('a failed home read says so instead of showing an empty day', (tester) async {
+  testWidgets('a failed home read says so instead of showing an empty day',
+      (tester) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);

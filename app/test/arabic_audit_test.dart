@@ -33,11 +33,30 @@ const _allowed = <String>[
 /// "bench press", and a translated session log reads worse, not more Arabic.
 /// The plan names and the muscles they train are Arabic.
 const _exerciseNames = <String>[
-  'Bench Press', 'Incline Dumbbell Press', 'Shoulder Press', 'Overhead Press',
-  'Triceps Pushdown', 'Triceps Rope Pushdown', 'Cable Fly', 'Lateral Raise',
-  'Deadlift', 'Pull Up', 'Barbell Row', 'Face Pull', 'Hammer Curl',
-  'Goblet Squat', 'Push Up', 'Dumbbell Row', 'Plank', 'Squat', 'Lunge',
-  'Lat Pulldown', 'Leg Press', 'Romanian Deadlift', 'Bicep Curl', 'Dip',
+  'Bench Press',
+  'Incline Dumbbell Press',
+  'Shoulder Press',
+  'Overhead Press',
+  'Triceps Pushdown',
+  'Triceps Rope Pushdown',
+  'Cable Fly',
+  'Lateral Raise',
+  'Deadlift',
+  'Pull Up',
+  'Barbell Row',
+  'Face Pull',
+  'Hammer Curl',
+  'Goblet Squat',
+  'Push Up',
+  'Dumbbell Row',
+  'Plank',
+  'Squat',
+  'Lunge',
+  'Lat Pulldown',
+  'Leg Press',
+  'Romanian Deadlift',
+  'Bicep Curl',
+  'Dip',
 ];
 
 /// A string is a finding when it has a Latin word in it and is not one of the
@@ -60,13 +79,20 @@ bool _isFinding(String text) {
   // A person's name is stored as its owner typed it, and it may sit inside an
   // Arabic sentence: "المدرب: Ahmed Khaled" is right, and the only Latin in it
   // is his name.
-  const names = ['Mahmoud', 'Mahmoud Mohamed', 'Ahmed Khaled', 'Sara Ali', 'Omar Hassan'];
+  const names = [
+    'Mahmoud',
+    'Mahmoud Mohamed',
+    'Ahmed Khaled',
+    'Sara Ali',
+    'Omar Hassan'
+  ];
   var withoutNames = trimmed;
   for (final name in names) {
     withoutNames = withoutNames.replaceAll(name, ' ');
   }
   if (!RegExp('[A-Za-z]{2,}').hasMatch(withoutNames)) return false;
-  if (_exerciseNames.any((name) => name.toLowerCase() == trimmed.toLowerCase())) {
+  if (_exerciseNames
+      .any((name) => name.toLowerCase() == trimmed.toLowerCase())) {
     return false;
   }
   return true;
@@ -96,7 +122,8 @@ void main() {
           builder: entry.value,
         ),
       ));
-      final navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
+      final navigator =
+          tester.state<NavigatorState>(find.byType(Navigator).first);
       unawaited(navigator.pushNamed(screenRoute));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
@@ -107,7 +134,8 @@ void main() {
         if (_isFinding(text)) seen.add(text.trim());
       }
       // A field's hint is on screen too.
-      for (final widget in tester.widgetList<TextField>(find.byType(TextField))) {
+      for (final widget
+          in tester.widgetList<TextField>(find.byType(TextField))) {
         final hint = widget.decoration?.hintText;
         if (hint != null && _isFinding(hint)) seen.add(hint.trim());
       }

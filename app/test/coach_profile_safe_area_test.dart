@@ -8,7 +8,8 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 /// is measured against a real inset rather than eyeballed in a golden that has
 /// none: the last row must be able to clear a home indicator.
 void main() {
-  testWidgets('the last membership row clears the home indicator', (tester) async {
+  testWidgets('the last membership row clears the home indicator',
+      (tester) async {
     tester.view.physicalSize = const Size(672, 1600);
     tester.view.devicePixelRatio = 2.0;
     tester.view.padding = const FakeViewPadding(bottom: 68); // 34pt

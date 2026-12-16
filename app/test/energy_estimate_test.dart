@@ -60,11 +60,13 @@ void main() {
 
   test('nothing logged and no time give no number at all', () {
     expect(
-      estimateKcal(bodyKg: 80, window: const Duration(hours: 1), sets: const []),
+      estimateKcal(
+          bodyKg: 80, window: const Duration(hours: 1), sets: const []),
       isNull,
     );
     expect(
-      estimateKcal(bodyKg: 80, window: Duration.zero, sets: const [SetEffort(met: 5)]),
+      estimateKcal(
+          bodyKg: 80, window: Duration.zero, sets: const [SetEffort(met: 5)]),
       isNull,
     );
   });

@@ -31,13 +31,15 @@ void main() {
   });
 
   test('no weight on file falls back to 75 kg and says so', () {
-    final s = TargetCalculator.suggest(weightKg: null, goal: FitnessGoal.generalFitness);
+    final s = TargetCalculator.suggest(
+        weightKg: null, goal: FitnessGoal.generalFitness);
     expect(s.inputs.weightKg, 75);
     expect(s.inputs.usedFallbackWeight, isTrue);
   });
 
   test('a typo weight is treated as no weight', () {
-    final s = TargetCalculator.suggest(weightKg: 800, goal: FitnessGoal.getInShape);
+    final s =
+        TargetCalculator.suggest(weightKg: 800, goal: FitnessGoal.getInShape);
     expect(s.inputs.usedFallbackWeight, isTrue);
     expect(s.inputs.weightKg, 75);
   });

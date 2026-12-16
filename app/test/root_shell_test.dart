@@ -13,11 +13,26 @@ void main() {
   Widget host() => MaterialApp(
         theme: AppTheme.dark,
         home: RootShell(tabs: [
-          RootTab(icon: Icons.home_rounded, label: 'Home', screen: _tab('HOME SCREEN')),
-          RootTab(icon: Icons.assignment_outlined, label: 'Plans', screen: _tab('PLANS SCREEN')),
-          RootTab(icon: Icons.bar_chart_rounded, label: 'Progress', screen: _tab('PROGRESS SCREEN')),
-          RootTab(icon: Icons.chat_bubble_outline_rounded, label: 'Chat', screen: _tab('CHAT SCREEN')),
-          RootTab(icon: Icons.person_outline_rounded, label: 'Profile', screen: _tab('PROFILE SCREEN')),
+          RootTab(
+              icon: Icons.home_rounded,
+              label: 'Home',
+              screen: _tab('HOME SCREEN')),
+          RootTab(
+              icon: Icons.assignment_outlined,
+              label: 'Plans',
+              screen: _tab('PLANS SCREEN')),
+          RootTab(
+              icon: Icons.bar_chart_rounded,
+              label: 'Progress',
+              screen: _tab('PROGRESS SCREEN')),
+          RootTab(
+              icon: Icons.chat_bubble_outline_rounded,
+              label: 'Chat',
+              screen: _tab('CHAT SCREEN')),
+          RootTab(
+              icon: Icons.person_outline_rounded,
+              label: 'Profile',
+              screen: _tab('PROFILE SCREEN')),
         ]),
       );
 
@@ -65,7 +80,9 @@ void main() {
           }),
         ),
         const RootTab(
-            icon: Icons.bar_chart_rounded, label: 'Progress', screen: Text('P')),
+            icon: Icons.bar_chart_rounded,
+            label: 'Progress',
+            screen: Text('P')),
       ]),
     ));
     await tester.pump();

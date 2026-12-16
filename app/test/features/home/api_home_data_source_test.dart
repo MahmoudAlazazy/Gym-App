@@ -22,8 +22,17 @@ void main() {
   ApiHomeDataSource sourceWith({Map<String, Object?>? override}) {
     final payload = override ??
         {
-          'client': {'full_name': 'Mahmoud Mohamed', 'avatar_url': 'https://cdn/a.png', 'weight_kg': 75},
-          'coach_card': {'id': 'c1', 'name': 'Coach Ali', 'headline': 'Strength', 'avatar_url': null},
+          'client': {
+            'full_name': 'Mahmoud Mohamed',
+            'avatar_url': 'https://cdn/a.png',
+            'weight_kg': 75
+          },
+          'coach_card': {
+            'id': 'c1',
+            'name': 'Coach Ali',
+            'headline': 'Strength',
+            'avatar_url': null
+          },
           'week': {'completed_days': 3, 'streak_days': 2, 'target_days': 4},
           'today_workout': {
             'id': 'a1',
@@ -53,12 +62,16 @@ void main() {
     final mock = MockClient((request) async {
       calls++;
       return http.Response(
-        jsonEncode({'data': payload, 'meta': {'request_id': 'r1'}}),
+        jsonEncode({
+          'data': payload,
+          'meta': {'request_id': 'r1'}
+        }),
         200,
         headers: {'content-type': 'application/json'},
       );
     });
-    final client = ApiClient(tokenStore: tokens, httpClient: mock, baseUrl: 'https://api.test');
+    final client = ApiClient(
+        tokenStore: tokens, httpClient: mock, baseUrl: 'https://api.test');
     return ApiHomeDataSource(CachedApiClient(client));
   }
 
@@ -80,7 +93,8 @@ void main() {
     expect(home.progress.fraction, closeTo(0.75, 0.001));
   });
 
-  test('the active energy is still estimated in the app, from the logged sets', () async {
+  test('the active energy is still estimated in the app, from the logged sets',
+      () async {
     final home = await sourceWith().load(today: DateTime(2026, 12, 14));
 
     // Two sets, forty minutes apart, at 75 kg: a real number, not null.
@@ -116,7 +130,8 @@ void main() {
     expect(second.today?.title, 'Push day');
   });
 
-  test('an empty body still gives a usable value instead of throwing', () async {
+  test('an empty body still gives a usable value instead of throwing',
+      () async {
     final source = sourceWith(override: <String, Object?>{});
 
     final home = await source.load(today: DateTime(2026, 12, 14));
@@ -127,11 +142,16 @@ void main() {
     expect(home, isA<HomeOverview>());
   });
 
-  test('a weight the database stores as a decimal string still gives calories', () async {
+  test('a weight the database stores as a decimal string still gives calories',
+      () async {
     // The live API sends Postgres `numeric` columns as strings: weight_kg is
     // "82.0", not 82.0. A bare cast here used to throw and take the screen down.
     final source = sourceWith(override: {
-      'client': {'full_name': 'Mahmoud', 'avatar_url': null, 'weight_kg': '82.0'},
+      'client': {
+        'full_name': 'Mahmoud',
+        'avatar_url': null,
+        'weight_kg': '82.0'
+      },
       'coach_card': null,
       'week': {'completed_days': '1', 'streak_days': '1', 'target_days': '4'},
       'today_workout': null,

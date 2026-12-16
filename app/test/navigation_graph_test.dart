@@ -12,8 +12,9 @@ void main() {
   final routeFile = [
     File('lib/core/ui/navigation/app_routes.dart').readAsStringSync(),
     File('lib/core/ui/navigation/route_paths.dart').readAsStringSync(),
-    for (final f
-        in Directory('lib/core/ui/navigation/routes').listSync().whereType<File>())
+    for (final f in Directory('lib/core/ui/navigation/routes')
+        .listSync()
+        .whereType<File>())
       f.readAsStringSync(),
   ].join('\n');
 
@@ -40,26 +41,29 @@ void main() {
         .toList();
     final sources = {for (final f in lib) f.path: f.readAsStringSync()};
 
-    final screens = lib.where((f) => f.path.contains('/presentation/screens/')).toList();
+    final screens =
+        lib.where((f) => f.path.contains('/presentation/screens/')).toList();
     // The guard against a silently empty scan: raise it when a screen lands.
     expect(screens.length, 41);
 
     final missing = <String>[];
     for (final file in screens) {
       final source = sources[file.path]!;
-      for (final m in RegExp(r'^class (\w+Screen)\b', multiLine: true).allMatches(source)) {
+      for (final m in RegExp(r'^class (\w+Screen)\b', multiLine: true)
+          .allMatches(source)) {
         final name = m.group(1)!;
         // An entry is any other file that names it: a route, a host, or the
         // flow that owns it (the questionnaire owns its four steps).
-        final referenced = sources.entries.any(
-            (e) => e.key != file.path && RegExp('\\b$name\\b').hasMatch(e.value));
+        final referenced = sources.entries.any((e) =>
+            e.key != file.path && RegExp('\\b$name\\b').hasMatch(e.value));
         if (!referenced) missing.add(name);
       }
     }
     expect(missing, isEmpty, reason: 'screens with no entry at all: $missing');
   });
 
-  test('the routes that need data fall back to the error screen, not a crash', () {
+  test('the routes that need data fall back to the error screen, not a crash',
+      () {
     // These two take typed arguments and nothing else, so they can be opened
     // bare in a test without a locator behind them.
     for (final route in [AppRoutes.checkout, AppRoutes.exerciseDetail]) {
@@ -76,7 +80,8 @@ void main() {
     expect(find.byType(RouteErrorScreen), findsOneWidget);
   });
 
-  testWidgets('checkout opened without a plan lands on the error screen', (tester) async {
+  testWidgets('checkout opened without a plan lands on the error screen',
+      (tester) async {
     await tester.pumpWidget(MaterialApp(
       onGenerateRoute: AppRoutes.onGenerateRoute,
       initialRoute: AppRoutes.checkout,

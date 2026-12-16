@@ -107,7 +107,9 @@ Future<void> _loadFonts() async {
 /// The live catalogue rows, fetched from the project itself
 /// (tool/fetch_catalogue_fixture.dart writes this file).
 List<CatalogueExercise> _liveCatalogue() {
-  final raw = jsonDecode(File('test/fixtures/catalogue_live.json').readAsStringSync()) as List;
+  final raw =
+      jsonDecode(File('test/fixtures/catalogue_live.json').readAsStringSync())
+          as List;
   return raw.map((r) {
     final m = r as Map<String, dynamic>;
     return CatalogueExercise(
@@ -142,19 +144,19 @@ Widget _labelled(String text, Widget child,
           child: Material(
             color: Colors.transparent,
             child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: const Color(0xF20A0A0A),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0x33FFFFFF)),
-            ),
-            child: Text(text,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                    fontFamily: 'Inter',
-                    color: Color(0xFFEDEDED),
-                    fontSize: 11,
-                    letterSpacing: 0.2)),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xF20A0A0A),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0x33FFFFFF)),
+              ),
+              child: Text(text,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontFamily: 'Inter',
+                      color: Color(0xFFEDEDED),
+                      fontSize: 11,
+                      letterSpacing: 0.2)),
             ),
           ),
         ),
@@ -226,16 +228,18 @@ class _LocaleTypographySample extends StatelessWidget {
 /// One row of the Arabic sample (catalogue/ar/sample_ar.json), so an Arabic
 /// render uses the proposed translation rather than English text.
 Map<String, dynamic> _arabicSampleRow(String id) {
-  final raw = jsonDecode(File('../catalogue/ar/sample_ar.json').readAsStringSync()) as List;
+  final raw =
+      jsonDecode(File('../catalogue/ar/sample_ar.json').readAsStringSync())
+          as List;
   return raw.firstWhere((r) => (r as Map)['id'] == id) as Map<String, dynamic>;
 }
-
 
 /// A client who filled the questionnaire in: what the coach's list hands the
 void main() {
   setUpAll(() async {
-    MuscleMapBody.primeForTest(jsonDecode(
-        await rootBundle.loadString('assets/data/muscle_paths.json')) as Map<String, dynamic>);
+    MuscleMapBody.primeForTest(
+        jsonDecode(await rootBundle.loadString('assets/data/muscle_paths.json'))
+            as Map<String, dynamic>);
     TestWidgetsFlutterBinding.ensureInitialized();
     await _loadFonts();
   });
@@ -252,7 +256,8 @@ void main() {
     String? tap,
     List<String>? taps,
   }) async {
-    if (footer != null) physical = Size(physical.width, physical.height + 34 * dpr);
+    if (footer != null)
+      physical = Size(physical.width, physical.height + 34 * dpr);
     tester.view.physicalSize = physical;
     tester.view.devicePixelRatio = dpr;
     addTearDown(tester.view.reset);
@@ -307,7 +312,7 @@ void main() {
       await tester.pumpAndSettle();
       // Whatever the tap brought in may hold an image of its own (the receipt
       // preview), so decode again before the frame is captured.
-    await decodeImages(tester);
+      await decodeImages(tester);
       await tester.pumpAndSettle();
     }
 
@@ -353,7 +358,8 @@ void main() {
 
   testWidgets('splash on a short wide screen', (tester) async {
     await shoot(tester, 'splash-short-wide', const SplashScreen(),
-        physical: const Size(720, 1280)); // 16:9 portrait, much wider than the frame
+        physical:
+            const Size(720, 1280)); // 16:9 portrait, much wider than the frame
   });
 
   testWidgets('splash on a tablet', (tester) async {
@@ -365,9 +371,9 @@ void main() {
     await shoot(tester, 'onboarding', const OnboardingScreen());
   });
 
-
   testWidgets('coaches', (tester) async {
-    await shoot(tester, 'coaches', const CoachesScreen(), physical: const Size(672, 1456));
+    await shoot(tester, 'coaches', const CoachesScreen(),
+        physical: const Size(672, 1456));
   });
 
   testWidgets('coach profile', (tester) async {
@@ -449,27 +455,33 @@ void main() {
   });
 
   testWidgets('register', (tester) async {
-    await shoot(tester, 'register', const RegisterScreen(), physical: const Size(672, 1456));
+    await shoot(tester, 'register', const RegisterScreen(),
+        physical: const Size(672, 1456));
   });
 
   testWidgets('goal step', (tester) async {
-    await shoot(tester, 'goal-step', const GoalScreen(), physical: const Size(672, 1456));
+    await shoot(tester, 'goal-step', const GoalScreen(),
+        physical: const Size(672, 1456));
   });
 
   testWidgets('days step', (tester) async {
-    await shoot(tester, 'days-step', const DaysScreen(), physical: const Size(672, 1456));
+    await shoot(tester, 'days-step', const DaysScreen(),
+        physical: const Size(672, 1456));
   });
 
   testWidgets('place step', (tester) async {
-    await shoot(tester, 'place-step', const PlaceScreen(), physical: const Size(672, 1456));
+    await shoot(tester, 'place-step', const PlaceScreen(),
+        physical: const Size(672, 1456));
   });
 
   testWidgets('injuries step', (tester) async {
-    await shoot(tester, 'injuries-step', const InjuriesScreen(), physical: const Size(672, 1456));
+    await shoot(tester, 'injuries-step', const InjuriesScreen(),
+        physical: const Size(672, 1456));
   });
 
   testWidgets('registration success', (tester) async {
-    await shoot(tester, 'registration-success', const RegistrationSuccessScreen(),
+    await shoot(
+        tester, 'registration-success', const RegistrationSuccessScreen(),
         physical: const Size(672, 1456));
   });
 
@@ -479,7 +491,8 @@ void main() {
   });
 
   testWidgets('workout plan', (tester) async {
-    await shoot(tester, 'workout-plan', const WorkoutPlanScreen(), physical: const Size(672, 1456));
+    await shoot(tester, 'workout-plan', const WorkoutPlanScreen(),
+        physical: const Size(672, 1456));
   });
 
   testWidgets('exercise detail', (tester) async {
@@ -506,15 +519,57 @@ void main() {
         tester,
         'exercise-picker',
         const ExercisePickerScreen(exercises: [
-          CatalogueExercise(id: '0025', name: 'barbell bench press', bodyPart: 'chest', equipment: 'barbell', targetMuscle: 'pectorals'),
-          CatalogueExercise(id: '0301', name: 'dumbbell incline press', bodyPart: 'chest', equipment: 'dumbbell', targetMuscle: 'pectorals'),
-          CatalogueExercise(id: '0402', name: 'cable fly', bodyPart: 'chest', equipment: 'cable', targetMuscle: 'pectorals'),
-          CatalogueExercise(id: '0027', name: 'barbell shoulder press', bodyPart: 'shoulders', equipment: 'barbell', targetMuscle: 'delts'),
-          CatalogueExercise(id: '0510', name: 'cable triceps pushdown', bodyPart: 'upper arms', equipment: 'cable', targetMuscle: 'triceps'),
-          CatalogueExercise(id: '0612', name: 'barbell row', bodyPart: 'back', equipment: 'barbell', targetMuscle: 'lats'),
-          CatalogueExercise(id: '0701', name: 'dumbbell lateral raise', bodyPart: 'shoulders', equipment: 'dumbbell', targetMuscle: 'delts'),
-          CatalogueExercise(id: '0803', name: 'pull-up', bodyPart: 'back', equipment: 'body weight', targetMuscle: 'lats'),
-        ], initiallySelected: {'0025'}),
+          CatalogueExercise(
+              id: '0025',
+              name: 'barbell bench press',
+              bodyPart: 'chest',
+              equipment: 'barbell',
+              targetMuscle: 'pectorals'),
+          CatalogueExercise(
+              id: '0301',
+              name: 'dumbbell incline press',
+              bodyPart: 'chest',
+              equipment: 'dumbbell',
+              targetMuscle: 'pectorals'),
+          CatalogueExercise(
+              id: '0402',
+              name: 'cable fly',
+              bodyPart: 'chest',
+              equipment: 'cable',
+              targetMuscle: 'pectorals'),
+          CatalogueExercise(
+              id: '0027',
+              name: 'barbell shoulder press',
+              bodyPart: 'shoulders',
+              equipment: 'barbell',
+              targetMuscle: 'delts'),
+          CatalogueExercise(
+              id: '0510',
+              name: 'cable triceps pushdown',
+              bodyPart: 'upper arms',
+              equipment: 'cable',
+              targetMuscle: 'triceps'),
+          CatalogueExercise(
+              id: '0612',
+              name: 'barbell row',
+              bodyPart: 'back',
+              equipment: 'barbell',
+              targetMuscle: 'lats'),
+          CatalogueExercise(
+              id: '0701',
+              name: 'dumbbell lateral raise',
+              bodyPart: 'shoulders',
+              equipment: 'dumbbell',
+              targetMuscle: 'delts'),
+          CatalogueExercise(
+              id: '0803',
+              name: 'pull-up',
+              bodyPart: 'back',
+              equipment: 'body weight',
+              targetMuscle: 'lats'),
+        ], initiallySelected: {
+          '0025'
+        }),
         physical: const Size(672, 1456));
   });
 
@@ -523,17 +578,34 @@ void main() {
         tester,
         'workout-builder',
         WorkoutBuilderScreen(items: [
-          BuilderItem(catalogueId: '0025', name: 'barbell bench press', sets: 4, reps: '10'),
-          BuilderItem(catalogueId: '0301', name: 'dumbbell incline press', sets: 4, reps: '10'),
-          BuilderItem(catalogueId: '0027', name: 'barbell shoulder press', sets: 3, reps: '12'),
-          BuilderItem(catalogueId: '0510', name: 'cable triceps pushdown', sets: 3, reps: '12'),
+          BuilderItem(
+              catalogueId: '0025',
+              name: 'barbell bench press',
+              sets: 4,
+              reps: '10'),
+          BuilderItem(
+              catalogueId: '0301',
+              name: 'dumbbell incline press',
+              sets: 4,
+              reps: '10'),
+          BuilderItem(
+              catalogueId: '0027',
+              name: 'barbell shoulder press',
+              sets: 3,
+              reps: '12'),
+          BuilderItem(
+              catalogueId: '0510',
+              name: 'cable triceps pushdown',
+              sets: 3,
+              reps: '12'),
         ]),
         physical: const Size(672, 1456));
   });
 
-
   testWidgets('program week', (tester) async {
-    await shoot(tester, 'program-week', ProgramWeekScreen(weeks: 6, onAssign: () {}), physical: const Size(672, 1456));
+    await shoot(
+        tester, 'program-week', ProgramWeekScreen(weeks: 6, onAssign: () {}),
+        physical: const Size(672, 1456));
   });
 
   testWidgets('assign sheet', (tester) async {
@@ -558,8 +630,6 @@ void main() {
         ),
         physical: const Size(672, 1456));
   });
-
-
 
   testWidgets('membership detail, receipt picked', (tester) async {
     await shoot(
@@ -641,7 +711,8 @@ void main() {
   });
 
   testWidgets('form check', (tester) async {
-    await shoot(tester, 'form-check', const FormCheckScreen(), physical: const Size(672, 1456));
+    await shoot(tester, 'form-check', const FormCheckScreen(),
+        physical: const Size(672, 1456));
   });
 
   testWidgets('membership detail, the coach tiers', (tester) async {
@@ -656,7 +727,6 @@ void main() {
         physical: const Size(672, 1456));
   });
 
-
   testWidgets('muscle map', (tester) async {
     await shoot(
         tester,
@@ -670,7 +740,8 @@ void main() {
   });
 
   testWidgets('client plan', (tester) async {
-    AssignedSession s(String id, String title, int day, String status, List<String> ex) =>
+    AssignedSession s(
+            String id, String title, int day, String status, List<String> ex) =>
         AssignedSession(
           assignmentId: id,
           workoutId: 'w-$id',
@@ -680,28 +751,41 @@ void main() {
           exercises: [
             for (var i = 0; i < ex.length; i++)
               AssignedExercise(
-                  id: '$id-$i', name: ex[i], sets: 4, reps: '10', restSeconds: 60),
+                  id: '$id-$i',
+                  name: ex[i],
+                  sets: 4,
+                  reps: '10',
+                  restSeconds: 60),
           ],
         );
     await shoot(
         tester,
         'client-plan',
         ClientPlanScreen(sessions: [
-          s('a1', 'Push Day', 14, 'done',
-              ['barbell bench press', 'dumbbell incline press', 'cable fly', 'cable triceps pushdown']),
-          s('a2', 'Pull Day', 15, 'done', ['barbell row', 'lat pulldown', 'barbell curl']),
-          s('a3', 'Legs', 16, 'scheduled', ['barbell squat', 'leg press', 'romanian deadlift']),
-          s('a4', 'Push Day', 18, 'scheduled', ['barbell bench press', 'barbell shoulder press']),
+          s('a1', 'Push Day', 14, 'done', [
+            'barbell bench press',
+            'dumbbell incline press',
+            'cable fly',
+            'cable triceps pushdown'
+          ]),
+          s('a2', 'Pull Day', 15, 'done',
+              ['barbell row', 'lat pulldown', 'barbell curl']),
+          s('a3', 'Legs', 16, 'scheduled',
+              ['barbell squat', 'leg press', 'romanian deadlift']),
+          s('a4', 'Push Day', 18, 'scheduled',
+              ['barbell bench press', 'barbell shoulder press']),
         ]),
         physical: const Size(672, 1456));
   });
 
   testWidgets('your plan', (tester) async {
-    await shoot(tester, 'your-plan', const YourPlanScreen(), physical: const Size(672, 1456));
+    await shoot(tester, 'your-plan', const YourPlanScreen(),
+        physical: const Size(672, 1456));
   });
 
   testWidgets('push day', (tester) async {
-    await shoot(tester, 'push-day', const PushDayScreen(), physical: const Size(672, 1456));
+    await shoot(tester, 'push-day', const PushDayScreen(),
+        physical: const Size(672, 1456));
   });
 
   testWidgets('exercise browse', (tester) async {
@@ -762,8 +846,9 @@ void main() {
 
   testWidgets('meal log', (tester) async {
     final day = DateTime(2026, 12, 14);
-    MealEntry e(String id, MealSlot slot, String name, double amount, String unit,
-            double kcal, double p, double c, double f, {String? foodId}) =>
+    MealEntry e(String id, MealSlot slot, String name, double amount,
+            String unit, double kcal, double p, double c, double f,
+            {String? foodId}) =>
         MealEntry(
           id: id,
           eatenOn: day,
@@ -786,10 +871,17 @@ void main() {
           MealLogScreen(
             day: day,
             entries: [
-              e('1', MealSlot.breakfast, 'Oats with milk', 80, 'g', 312, 11, 48, 8, foodId: 'usda-1'),
-              e('2', MealSlot.breakfast, 'Boiled eggs', 2, 'pcs', 156, 13, 1, 11, foodId: 'usda-2'),
-              e('3', MealSlot.lunch, 'Koshari, home made', 1, 'plate', 620, 22, 104, 14),
-              e('4', MealSlot.dinner, 'Grilled chicken breast', 180, 'g', 297, 56, 0, 6, foodId: 'usda-3'),
+              e('1', MealSlot.breakfast, 'Oats with milk', 80, 'g', 312, 11, 48,
+                  8,
+                  foodId: 'usda-1'),
+              e('2', MealSlot.breakfast, 'Boiled eggs', 2, 'pcs', 156, 13, 1,
+                  11,
+                  foodId: 'usda-2'),
+              e('3', MealSlot.lunch, 'Koshari, home made', 1, 'plate', 620, 22,
+                  104, 14),
+              e('4', MealSlot.dinner, 'Grilled chicken breast', 180, 'g', 297,
+                  56, 0, 6,
+                  foodId: 'usda-3'),
             ],
             target: NutritionTarget(
               effectiveFrom: day,
@@ -857,21 +949,11 @@ void main() {
         physical: const Size(756, 1344), topInset: 44);
   });
 
-
-
-
-
-
-
-
   // The same two steps again at real phone size, 1008x2400, so the copy can be
   // read at native resolution instead of a downscaled sheet crop.
 
-
-
   // The two pickers, opened over his gym artwork so the blur can be judged
   // where the image is busiest.
-
 
   // A month that starts on a Sunday, over the artwork: day 1 must sit in the
   // first column. This is the visual half of the calendar-grid unit test.
@@ -880,6 +962,9 @@ void main() {
 /// Two decisions and one already read, so the golden shows the badge, the
 /// unread state and the difference between them.
 class _DemoNotificationsGateway implements NotificationsGateway {
+  @override
+  Future<int?> unreadCount() async => null;
+
   @override
   Future<List<Map<String, dynamic>>> selectRows() async => const [
         // A message the admin wrote: one block of text, no title of its own.

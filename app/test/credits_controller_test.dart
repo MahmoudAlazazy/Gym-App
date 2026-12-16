@@ -43,7 +43,8 @@ void main() {
 
   test('a failed read is recorded', () async {
     final controller = CreditsController(
-      LoadAttributions(_FakeAttributions(error: const AppException('boom', code: 'backend'))),
+      LoadAttributions(_FakeAttributions(
+          error: const AppException('boom', code: 'backend'))),
     );
     await controller.load();
     expect(controller.attributions, isEmpty);

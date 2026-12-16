@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_app/core/ui/navigation/app_routes.dart';
 
-
 void main() {
   test('every screen that had no route now has one', () {
     final routes = AppRoutes.map.keys.toSet();
@@ -12,7 +11,8 @@ void main() {
       AppRoutes.mealLog,
       AppRoutes.mealCheckIn,
     ]) {
-      expect(routes, contains(route), reason: '$route is missing from the table');
+      expect(routes, contains(route),
+          reason: '$route is missing from the table');
     }
   });
 

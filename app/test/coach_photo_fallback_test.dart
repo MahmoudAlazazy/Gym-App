@@ -74,8 +74,8 @@ class _DeadResponse extends Stream<List<int>> implements HttpClientResponse {
     void Function()? onDone,
     bool? cancelOnError,
   }) =>
-      Stream<List<int>>.empty()
-          .listen(onData, onError: onError, onDone: onDone, cancelOnError: cancelOnError);
+      Stream<List<int>>.empty().listen(onData,
+          onError: onError, onDone: onDone, cancelOnError: cancelOnError);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
@@ -84,7 +84,8 @@ class _DeadResponse extends Stream<List<int>> implements HttpClientResponse {
 /// A client whose coach has an avatar URL that cannot be fetched.
 class _HomeWithDeadPhoto implements HomeRepository {
   @override
-  Future<HomeOverview> load({required DateTime today}) async => const HomeOverview(
+  Future<HomeOverview> load({required DateTime today}) async =>
+      const HomeOverview(
         firstName: 'Mahmoud',
         coach: CoachSummary(
           id: 'coach-1',
@@ -99,7 +100,8 @@ class _HomeWithDeadPhoto implements HomeRepository {
           durationMinutes: 60,
           exerciseCount: 6,
         ),
-        progress: WeeklyProgress(completedDays: 3, targetDays: 4, streakDays: 12),
+        progress:
+            WeeklyProgress(completedDays: 3, targetDays: 4, streakDays: 12),
       );
 }
 
@@ -110,7 +112,8 @@ Iterable<ImageProvider> _pictures(WidgetTester tester) sync* {
 }
 
 void main() {
-  testWidgets("a coach photo that cannot load is drawn as the bundled artwork", (tester) async {
+  testWidgets("a coach photo that cannot load is drawn as the bundled artwork",
+      (tester) async {
     HttpOverrides.global = _DeadOverrides();
     addTearDown(() => HttpOverrides.global = null);
 
@@ -119,7 +122,8 @@ void main() {
         body: SizedBox(
           width: 200,
           height: 200,
-          child: CoachPhoto(url: 'https://picsum.photos/seed/demo-coach-1/600/600'),
+          child: CoachPhoto(
+              url: 'https://picsum.photos/seed/demo-coach-1/600/600'),
         ),
       ),
     ));
@@ -131,14 +135,18 @@ void main() {
     await tester.pumpAndSettle();
 
     final bundled = _pictures(tester).where((provider) {
-      final resolved = provider is ResizeImage ? provider.imageProvider : provider;
-      return resolved is AssetImage && resolved.assetName == CoachDefaults.assetPath;
+      final resolved =
+          provider is ResizeImage ? provider.imageProvider : provider;
+      return resolved is AssetImage &&
+          resolved.assetName == CoachDefaults.assetPath;
     });
     expect(bundled, isNotEmpty,
-        reason: 'a dead avatar URL has to fall back to the bundled artwork, not to nothing');
+        reason:
+            'a dead avatar URL has to fall back to the bundled artwork, not to nothing');
   });
 
-  testWidgets('a photo that never arrives still leaves the artwork on screen', (tester) async {
+  testWidgets('a photo that never arrives still leaves the artwork on screen',
+      (tester) async {
     // A request that never answers is the case that made the home card empty:
     // neither the image nor an error had arrived when the frame was drawn.
     HttpOverrides.global = _PendingOverrides();
@@ -149,20 +157,24 @@ void main() {
         body: SizedBox(
           width: 200,
           height: 200,
-          child: CoachPhoto(url: 'https://picsum.photos/seed/demo-coach-1/600/600'),
+          child: CoachPhoto(
+              url: 'https://picsum.photos/seed/demo-coach-1/600/600'),
         ),
       ),
     ));
     await tester.pump();
     final bundled = _pictures(tester).where((provider) {
-      final resolved = provider is ResizeImage ? provider.imageProvider : provider;
-      return resolved is AssetImage && resolved.assetName == CoachDefaults.assetPath;
+      final resolved =
+          provider is ResizeImage ? provider.imageProvider : provider;
+      return resolved is AssetImage &&
+          resolved.assetName == CoachDefaults.assetPath;
     });
     expect(bundled, isNotEmpty,
         reason: 'a photo still loading must not leave the frame empty');
   });
 
-  testWidgets('a coach with no photo is drawn from the bundle straight away', (tester) async {
+  testWidgets('a coach with no photo is drawn from the bundle straight away',
+      (tester) async {
     await tester.pumpWidget(const MaterialApp(
       home: Scaffold(
         body: SizedBox(width: 200, height: 200, child: CoachPhoto(url: null)),
@@ -170,11 +182,13 @@ void main() {
     ));
     await tester.pump();
     final bundled = _pictures(tester).where((provider) =>
-        provider is AssetImage && provider.assetName == CoachDefaults.assetPath);
+        provider is AssetImage &&
+        provider.assetName == CoachDefaults.assetPath);
     expect(bundled, isNotEmpty);
   });
 
-  testWidgets('the home coach card draws the artwork when his photo is dead', (tester) async {
+  testWidgets('the home coach card draws the artwork when his photo is dead',
+      (tester) async {
     HttpOverrides.global = _DeadOverrides();
     addTearDown(() => HttpOverrides.global = null);
 
@@ -192,8 +206,10 @@ void main() {
     await tester.pumpAndSettle();
 
     final bundled = _pictures(tester).where((provider) {
-      final resolved = provider is ResizeImage ? provider.imageProvider : provider;
-      return resolved is AssetImage && resolved.assetName == CoachDefaults.assetPath;
+      final resolved =
+          provider is ResizeImage ? provider.imageProvider : provider;
+      return resolved is AssetImage &&
+          resolved.assetName == CoachDefaults.assetPath;
     });
     expect(bundled, isNotEmpty,
         reason: 'the home coach card has to fall back to the bundled artwork');

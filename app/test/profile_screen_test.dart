@@ -125,8 +125,6 @@ class _Auth implements AuthRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
-
-
 class _Memberships implements MembershipRepository {
   @override
   Future<MembershipOffers> load() async => const MembershipOffers(
@@ -147,7 +145,8 @@ class _Memberships implements MembershipRepository {
 
 class _Avatars implements AvatarRepository {
   @override
-  Future<String> upload({required Uint8List bytes, required String extension}) async =>
+  Future<String> upload(
+          {required Uint8List bytes, required String extension}) async =>
       'https://example.test/avatar.jpg';
 
   @override

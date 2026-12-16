@@ -68,7 +68,8 @@ class _Gateway implements FormCheckGateway {
       clips.where((c) => c.clientId == clientId).toList();
 
   @override
-  Future<String> createSignedUrl(String storagePath) async => 'https://signed/$storagePath';
+  Future<String> createSignedUrl(String storagePath) async =>
+      'https://signed/$storagePath';
 
   @override
   Future<void> markWatched(String clipId) async => calls.add('watched:$clipId');
@@ -81,7 +82,8 @@ final _clip = PickedDocument(
 );
 
 void main() {
-  test('the happy path uploads once and writes one row that points at it', () async {
+  test('the happy path uploads once and writes one row that points at it',
+      () async {
     final gateway = _Gateway();
     final repo = FormCheckRepositoryImpl(gateway);
 
@@ -108,9 +110,12 @@ void main() {
     await repo.saveClip(storagePath: path, exerciseName: 'Squat');
     await repo.saveClip(storagePath: path, exerciseName: 'Squat');
 
-    expect(gateway.uploadedPaths, hasLength(1), reason: 'the file is already there');
-    expect(gateway.insertedPaths, hasLength(2), reason: 'the row is the thing that failed');
-    expect(gateway.insertedPaths.toSet(), hasLength(1), reason: 'both rows point at the same file');
+    expect(gateway.uploadedPaths, hasLength(1),
+        reason: 'the file is already there');
+    expect(gateway.insertedPaths, hasLength(2),
+        reason: 'the row is the thing that failed');
+    expect(gateway.insertedPaths.toSet(), hasLength(1),
+        reason: 'both rows point at the same file');
   });
 
   test('a missing bucket names file 19 instead of a storage error', () async {
@@ -130,7 +135,8 @@ void main() {
     expect(gateway.insertedPaths, isEmpty);
   });
 
-  test('a client with no coach is refused before anything is written', () async {
+  test('a client with no coach is refused before anything is written',
+      () async {
     final gateway = _Gateway(coachId: null);
     final repo = FormCheckRepositoryImpl(gateway);
     final path = await repo.uploadClip(_clip);

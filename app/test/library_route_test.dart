@@ -6,7 +6,8 @@ import 'package:gym_app/features/catalogue/presentation/screens/all_exercises_sc
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 void main() {
-  testWidgets('the library has a route and it opens the library', (tester) async {
+  testWidgets('the library has a route and it opens the library',
+      (tester) async {
     expect(AppRoutes.map.containsKey(AppRoutes.library), isTrue,
         reason: 'a screen with no route cannot be reached');
     await tester.pumpWidget(MaterialApp(

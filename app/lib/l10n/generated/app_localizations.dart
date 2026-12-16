@@ -4367,6 +4367,12 @@ abstract class AppLocalizations {
   /// **' / Week'**
   String get statWeekSuffix;
 
+  /// How many reviews a coach's rating is built from
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 review} other{{count} reviews}}'**
+  String membershipReviews(num count);
+
   /// No description provided for @membershipSelected.
   ///
   /// In en, this message translates to:

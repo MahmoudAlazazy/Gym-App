@@ -13,7 +13,8 @@ class _Water implements ApiWaterRepository {
   final List<int> writes = [];
 
   @override
-  Future<WaterDay> read() async => WaterDay(day: '2026-12-16', cups: cups, goal: 8);
+  Future<WaterDay> read() async =>
+      WaterDay(day: '2026-12-16', cups: cups, goal: 8);
 
   @override
   Future<WaterDay> setCups(int value) async {
@@ -24,7 +25,8 @@ class _Water implements ApiWaterRepository {
   }
 }
 
-Future<void> _pump(WidgetTester tester, _Water water, {Locale locale = const Locale('en')}) async {
+Future<void> _pump(WidgetTester tester, _Water water,
+    {Locale locale = const Locale('en')}) async {
   await tester.pumpWidget(MaterialApp(
     locale: locale,
     supportedLocales: const [Locale('en'), Locale('ar')],
@@ -46,7 +48,8 @@ void main() {
     expect(find.text('3 / 8'), findsOneWidget);
   });
 
-  testWidgets('a tap on an empty cup fills up to it and saves the count', (tester) async {
+  testWidgets('a tap on an empty cup fills up to it and saves the count',
+      (tester) async {
     final water = _Water(3);
     await _pump(tester, water);
     await tester.tap(find.byType(WaterCup).at(4));
@@ -65,12 +68,14 @@ void main() {
     expect(_filled(), 2);
   });
 
-  testWidgets('a save that fails puts the count back and says so', (tester) async {
+  testWidgets('a save that fails puts the count back and says so',
+      (tester) async {
     final water = _Water(3, fails: true);
     await _pump(tester, water);
     await tester.tap(find.byType(WaterCup).at(5));
     await tester.pumpAndSettle();
-    expect(_filled(), 3, reason: 'a cup that never saved must not stay drawn as drunk');
+    expect(_filled(), 3,
+        reason: 'a cup that never saved must not stay drawn as drunk');
     expect(find.textContaining('Could not save'), findsOneWidget);
   });
 

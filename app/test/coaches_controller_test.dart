@@ -16,7 +16,8 @@ class _FakeDirectory implements CoachDirectoryRepository {
   String? lastSpecialty;
 
   @override
-  Future<List<Coach>> listed({String? query, String? specialty, int limit = 50}) async {
+  Future<List<Coach>> listed(
+      {String? query, String? specialty, int limit = 50}) async {
     lastQuery = query;
     lastSpecialty = specialty;
     if (error != null) throw error!;
@@ -29,12 +30,21 @@ class _FakeDirectory implements CoachDirectoryRepository {
 
 void main() {
   const coaches = [
-    Coach(id: 'c1', headline: 'Strength and hypertrophy', specialty: 'Strength', rating: 4.9),
-    Coach(id: 'c2', headline: 'Fat loss and conditioning', specialty: 'Fat loss', rating: 4.8),
+    Coach(
+        id: 'c1',
+        headline: 'Strength and hypertrophy',
+        specialty: 'Strength',
+        rating: 4.9),
+    Coach(
+        id: 'c2',
+        headline: 'Fat loss and conditioning',
+        specialty: 'Fat loss',
+        rating: 4.8),
   ];
 
   test('loads the listed coaches', () async {
-    final controller = CoachesController(LoadCoaches(_FakeDirectory(rows: coaches)));
+    final controller =
+        CoachesController(LoadCoaches(_FakeDirectory(rows: coaches)));
     await controller.load();
     expect(controller.coaches.length, 2);
     expect(controller.busy, isFalse);
