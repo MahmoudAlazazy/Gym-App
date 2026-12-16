@@ -154,7 +154,6 @@ class MembershipRemoteDataSource {
   /// checks, so a path cannot be forged for someone else.
   /// Cancelling is the API's: the Supabase build has no such call, and saying so
   /// is better than a screen that pretends the membership ended.
-  @override
   Future<void> cancel(String id) async {
     throw UnsupportedError('Cancelling a membership needs the FIT CLUB API.');
   }
