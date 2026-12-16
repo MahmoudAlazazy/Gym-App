@@ -1062,5 +1062,15 @@
   "waterTitle": "Water",
   "waterCups": "cups of water",
   "waterGoalReached": "goal reached",
-  "waterSaveFailed": "Could not save your water. Check your connection and tap again."
+  "waterSaveFailed": "Could not save your water. Check your connection and tap again.",
+  "allExercises": "All exercises",
+  "seeAll": "See all",
+  "bpUpperArms": "Upper arms",
+  "bpLowerArms": "Lower arms",
+  "bpCardio": "Cardio",
+  "exerciseLibrary": "Exercise library",
+  "searchExercisesHint": "Search exercises...",
+  "filterFavourites": "Favourites",
+  "favouritesEmptyBody": "Nothing saved yet. Tap the star on an exercise to keep it here.",
+  "navLibrary": "Library"
 }

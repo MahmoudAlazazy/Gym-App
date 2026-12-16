@@ -73,7 +73,13 @@ class CatalogueExercise {
   String displayName({required bool arabic}) {
     final ar = nameAr?.trim();
     if (arabic && ar != null && ar.isNotEmpty) return ar;
-    return name;
+    // The catalogue stores its English names in lower case ('seated open up
+    // and under swing on a chair'). An English screen starts a name with a
+    // capital, and only the first letter changes: the rest of the name is not
+    // a title, and 'barbell bench press' keeps its lower case after the B.
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return trimmed;
+    return trimmed[0].toUpperCase() + trimmed.substring(1);
   }
 
   /// The instructions to show a reader of [arabic].

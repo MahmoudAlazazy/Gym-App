@@ -1021,5 +1021,15 @@
   "waterTitle": "الماء",
   "waterCups": "كوب مياه",
   "waterGoalReached": "وصلت لهدفك",
-  "waterSaveFailed": "مش قادر أحفظ كبايات الماية. اتأكد من النت وجرب تاني."
+  "waterSaveFailed": "مش قادر أحفظ كبايات الماية. اتأكد من النت وجرب تاني.",
+  "allExercises": "كل التمارين",
+  "seeAll": "شوف الكل",
+  "bpUpperArms": "ذراعين",
+  "bpLowerArms": "ساعد",
+  "bpCardio": "كارديو",
+  "exerciseLibrary": "مكتبة التمارين",
+  "searchExercisesHint": "ابحث عن تمارين...",
+  "filterFavourites": "المفضلة",
+  "favouritesEmptyBody": "لسه مفيش تمارين محفوظة. دوس على النجمة في أي تمرين يتحفظ هنا.",
+  "navLibrary": "المكتبة"
 }

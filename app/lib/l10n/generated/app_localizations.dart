@@ -4450,6 +4450,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save your water. Check your connection and tap again.'**
   String get waterSaveFailed;
+
+  /// No description provided for @allExercises.
+  ///
+  /// In en, this message translates to:
+  /// **'All exercises'**
+  String get allExercises;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// No description provided for @bpUpperArms.
+  ///
+  /// In en, this message translates to:
+  /// **'Upper arms'**
+  String get bpUpperArms;
+
+  /// No description provided for @bpLowerArms.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower arms'**
+  String get bpLowerArms;
+
+  /// No description provided for @bpCardio.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardio'**
+  String get bpCardio;
+
+  /// No description provided for @exerciseLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise library'**
+  String get exerciseLibrary;
+
+  /// No description provided for @searchExercisesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search exercises...'**
+  String get searchExercisesHint;
+
+  /// No description provided for @filterFavourites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourites'**
+  String get filterFavourites;
+
+  /// No description provided for @favouritesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing saved yet. Tap the star on an exercise to keep it here.'**
+  String get favouritesEmptyBody;
+
+  /// No description provided for @navLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get navLibrary;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
