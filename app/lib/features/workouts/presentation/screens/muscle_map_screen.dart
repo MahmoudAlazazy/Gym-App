@@ -29,7 +29,9 @@ class _MuscleMapScreenState extends State<MuscleMapScreen> {
   late final Set<String> _primary = muscleSlugs([widget.targetMuscle]);
   late final Set<String> _secondary = muscleSlugs(widget.secondaryMuscles);
   late String _side =
-      _primary.any(isBackMuscle) && !_primary.any((s) => !isBackMuscle(s)) ? 'back' : 'front';
+      _primary.any(isBackMuscle) && !_primary.any((s) => !isBackMuscle(s))
+          ? 'back'
+          : 'front';
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +47,8 @@ class _MuscleMapScreenState extends State<MuscleMapScreen> {
                 children: [
                   GestureDetector(
                     onTap: () => Navigator.of(context).maybePop(),
-                    child: const Icon(Icons.arrow_back, size: 22, color: Colors.white),
+                    child: const Icon(Icons.arrow_back,
+                        size: 22, color: Colors.white),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -66,9 +69,11 @@ class _MuscleMapScreenState extends State<MuscleMapScreen> {
                   const SizedBox(width: 8),
                   _sideChip(AppLocalizations.of(context).muscleBack, 'back'),
                   const Spacer(),
-                  _legendDot(AppColors.red, AppLocalizations.of(context).musclePrimary),
+                  _legendDot(AppColors.red,
+                      AppLocalizations.of(context).musclePrimary),
                   const SizedBox(width: 10),
-                  _legendDot(AppColors.red.withOpacity(0.38), AppLocalizations.of(context).muscleSecondary),
+                  _legendDot(AppColors.red.withOpacity(0.38),
+                      AppLocalizations.of(context).muscleSecondary),
                 ],
               ),
             ),
@@ -95,14 +100,17 @@ class _MuscleMapScreenState extends State<MuscleMapScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(AppLocalizations.of(context).targetMuscle, style: AppTypography.subtitle.copyWith(fontSize: 10.5, letterSpacing: 1.1)),
+                    Text(AppLocalizations.of(context).targetMuscle,
+                        style: AppTypography.subtitle
+                            .copyWith(fontSize: 10.5, letterSpacing: 1.1)),
                     const SizedBox(height: 4),
                     Text(widget.targetMuscle,
                         style: AppTypography.label.copyWith(fontSize: 14)),
                     if (widget.secondaryMuscles.isNotEmpty) ...[
                       const SizedBox(height: 10),
                       Text(AppLocalizations.of(context).alsoWorked,
-                          style: AppTypography.subtitle.copyWith(fontSize: 10.5, letterSpacing: 1.1)),
+                          style: AppTypography.subtitle
+                              .copyWith(fontSize: 10.5, letterSpacing: 1.1)),
                       const SizedBox(height: 4),
                       Text(widget.secondaryMuscles.join(', '),
                           style: AppTypography.label.copyWith(
@@ -129,7 +137,8 @@ class _MuscleMapScreenState extends State<MuscleMapScreen> {
         decoration: BoxDecoration(
           color: active ? AppColors.wine : AppColors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: active ? AppColors.red : AppColors.hairlineStrong),
+          border: Border.all(
+              color: active ? AppColors.red : AppColors.hairlineStrong),
         ),
         child: Text(label,
             style: AppTypography.label.copyWith(
@@ -142,7 +151,8 @@ class _MuscleMapScreenState extends State<MuscleMapScreen> {
     return Row(
       children: [
         Container(
-            width: 8, height: 8,
+            width: 8,
+            height: 8,
             decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 5),
         Text(label, style: AppTypography.subtitle.copyWith(fontSize: 11)),

@@ -40,11 +40,12 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
-    final loader = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(bytes.buffer)));
+    final loader = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.view(bytes.buffer)));
     await loader.load();
   }
 }
@@ -59,7 +60,8 @@ void main() {
   testWidgets('the exercise page from a plan row', (tester) async {
     final tokens = InMemoryTokenStore();
     final api = ApiClient(tokenStore: tokens, baseUrl: 'http://localhost:8099');
-    final assignmentId = File('/tmp/plan_assignment.txt').readAsStringSync().trim();
+    final assignmentId =
+        File('/tmp/plan_assignment.txt').readAsStringSync().trim();
     late WorkoutDetail detail;
     await tester.runAsync(() async {
       await tokens.save(
@@ -87,11 +89,15 @@ void main() {
           mediaUrl: row.mediaUrl,
           mediaClipUrl: row.mediaClipUrl,
           bodyPart: arabic ? (row.bodyPartAr ?? row.bodyPart) : row.bodyPart,
-          equipment: arabic ? (row.equipmentAr ?? row.equipment) : row.equipment,
-          instructions: arabic && row.instructionsAr.isNotEmpty ? row.instructionsAr : row.instructions,
+          equipment:
+              arabic ? (row.equipmentAr ?? row.equipment) : row.equipment,
+          instructions: arabic && row.instructionsAr.isNotEmpty
+              ? row.instructionsAr
+              : row.instructions,
           targetMuscle: row.targetMuscle,
-          secondaryMuscles:
-              arabic && row.secondaryMusclesAr.isNotEmpty ? row.secondaryMusclesAr : row.secondaryMuscles,
+          secondaryMuscles: arabic && row.secondaryMusclesAr.isNotEmpty
+              ? row.secondaryMusclesAr
+              : row.secondaryMuscles,
           assignmentId: assignmentId,
           workoutExerciseId: row.id,
           sets: row.sets,
@@ -104,14 +110,16 @@ void main() {
         await tester.pumpWidget(page);
         await tester.pumpAndSettle();
         try {
-          await precacheImage(NetworkImage(row.mediaUrl!), tester.element(find.byType(MaterialApp)));
+          await precacheImage(NetworkImage(row.mediaUrl!),
+              tester.element(find.byType(MaterialApp)));
         } catch (_) {}
         await tester.pumpAndSettle();
       });
       await tester.pumpAndSettle();
       await expectLater(
         find.byType(MaterialApp),
-        matchesGoldenFile('goldens/shipped-exercise-page${arabic ? '-ar' : ''}.png'),
+        matchesGoldenFile(
+            'goldens/shipped-exercise-page${arabic ? '-ar' : ''}.png'),
       );
     }
   });

@@ -6,7 +6,6 @@ void main() {
     final routes = AppRoutes.map.keys.toSet();
     for (final route in [
       AppRoutes.targets,
-      AppRoutes.programWeek,
       AppRoutes.workoutBuilder,
       AppRoutes.mealLog,
       AppRoutes.mealCheckIn,

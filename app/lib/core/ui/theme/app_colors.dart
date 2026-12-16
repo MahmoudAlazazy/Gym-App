@@ -44,6 +44,4 @@ abstract final class AppColors {
   static const Color lineFaint = Color(0xFF2A2A2A);
   static const Color scrimStrong = Color(0xCC050505);
   static const Color scrimMedium = Color(0xB8050505);
-
-
 }

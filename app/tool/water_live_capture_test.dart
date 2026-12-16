@@ -46,11 +46,12 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
-    final loader = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(bytes.buffer)));
+    final loader = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.view(bytes.buffer)));
     await loader.load();
   }
 }
@@ -62,7 +63,8 @@ void main() {
     await _loadFonts();
   });
 
-  testWidgets('the water card on his account, written and read back', (tester) async {
+  testWidgets('the water card on his account, written and read back',
+      (tester) async {
     final tokens = InMemoryTokenStore();
     final api = ApiClient(tokenStore: tokens, baseUrl: 'http://localhost:8099');
     final water = ApiWaterRepository(api);
@@ -74,8 +76,8 @@ void main() {
 
     // Start from a known morning: nothing drunk yet.
     await tester.runAsync(() => water.setCups(0));
-    final home = HomeController(
-        LoadHomeOverview(HomeRepositoryImpl(ApiHomeDataSource(CachedApiClient(api)))));
+    final home = HomeController(LoadHomeOverview(
+        HomeRepositoryImpl(ApiHomeDataSource(CachedApiClient(api)))));
     await tester.runAsync(home.load);
 
     tester.view.physicalSize = const Size(672, 1800);
@@ -88,7 +90,8 @@ void main() {
       locale: const Locale('ar'),
       supportedLocales: const [Locale('en'), Locale('ar')],
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      home: HomeScreen(controller: home, showTabBar: false, waterRepository: water),
+      home: HomeScreen(
+          controller: home, showTabBar: false, waterRepository: water),
     ));
     await tester.pumpAndSettle();
     await tester.runAsync(() async {
@@ -104,7 +107,8 @@ void main() {
       await tester.pump();
       // The write is a real round trip: give it the time a phone would take,
       // then take the frame the server's answer produced.
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)));
       await tester.pump();
     }
     await tester.pumpAndSettle();
@@ -115,7 +119,8 @@ void main() {
     await tester.runAsync(() async {
       saved = (await water.read()).cups;
     });
-    expect(saved, 3, reason: 'the taps have to be on the server, not only on the screen');
+    expect(saved, 3,
+        reason: 'the taps have to be on the server, not only on the screen');
 
     // The coach's own avatar is a dead URL: the card falls back to the bundled
     // artwork, and that fallback needs the failed request plus a frame to
@@ -125,8 +130,8 @@ void main() {
     }
     await tester.pumpAndSettle();
 
-    await expectLater(
-        find.byType(MaterialApp), matchesGoldenFile('goldens/pv-water-live-account.png'));
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('goldens/pv-water-live-account.png'));
 
     // The coach photo on this screen is a remote picture: let its connection
     // and the API's pooled one close before the test ends.

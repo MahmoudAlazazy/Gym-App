@@ -39,5 +39,6 @@ class MealLibraryRepositoryImpl implements MealLibraryRepository {
   Future<void> delete(String id) => _remote.delete(id);
 
   @override
-  Future<BarcodeProduct?> lookupBarcode(String barcode) => _remote.lookupBarcode(barcode);
+  Future<BarcodeProduct?> lookupBarcode(String barcode) =>
+      _remote.lookupBarcode(barcode);
 }

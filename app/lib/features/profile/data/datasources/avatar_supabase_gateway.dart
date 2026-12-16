@@ -17,7 +17,8 @@ class AvatarSupabaseGateway {
 
   static const bucket = 'avatars';
 
-  Future<String> upload({required Uint8List bytes, required String extension}) async {
+  Future<String> upload(
+      {required Uint8List bytes, required String extension}) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
       throw StateError('No signed-in user; a photo needs one.');

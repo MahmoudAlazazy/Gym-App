@@ -95,7 +95,8 @@ class _InjuriesScreenState extends State<InjuriesScreen> {
 }
 
 class _OptionalRow extends StatelessWidget {
-  const _OptionalRow({required this.icon, required this.label, this.controller});
+  const _OptionalRow(
+      {required this.icon, required this.label, this.controller});
 
   final IconData icon;
   final String label;
@@ -116,7 +117,8 @@ class _OptionalRow extends StatelessWidget {
           Container(
             width: 38,
             height: 38,
-            decoration: const BoxDecoration(color: AppColors.surfaceCard, shape: BoxShape.circle),
+            decoration: const BoxDecoration(
+                color: AppColors.surfaceCard, shape: BoxShape.circle),
             child: Icon(icon, size: 19, color: Colors.white),
           ),
           const SizedBox(width: 12),
@@ -125,7 +127,8 @@ class _OptionalRow extends StatelessWidget {
                 ? Text(label,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.label.copyWith(fontSize: 13.5, height: 1.25))
+                    style: AppTypography.label
+                        .copyWith(fontSize: 13.5, height: 1.25))
                 : TextField(
                     controller: controller,
                     style: AppTypography.label.copyWith(fontSize: 13.5),
@@ -133,15 +136,16 @@ class _OptionalRow extends StatelessWidget {
                       isDense: true,
                       border: InputBorder.none,
                       hintText: label,
-                      hintStyle: AppTypography.subtitle
-                          .copyWith(fontSize: 12.5, color: const Color(0xFF6E6E6E)),
+                      hintStyle: AppTypography.subtitle.copyWith(
+                          fontSize: 12.5, color: const Color(0xFF6E6E6E)),
                     ),
                   ),
           ),
           const SizedBox(width: 8),
-          Text(AppLocalizations.of(context).optional, style: AppTypography.subtitle.copyWith(fontSize: 12)),
+          Text(AppLocalizations.of(context).optional,
+              style: AppTypography.subtitle.copyWith(fontSize: 12)),
           const SizedBox(width: 4),
-          const DrillChevron( size: 20, color: AppColors.textDim),
+          const DrillChevron(size: 20, color: AppColors.textDim),
         ],
       ),
     );

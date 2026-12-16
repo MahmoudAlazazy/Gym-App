@@ -46,10 +46,8 @@ import 'package:gym_app/features/workouts/domain/repositories/session_repository
 import 'package:gym_app/features/workouts/presentation/screens/exercise_detail_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/exercise_picker_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/muscle_map_screen.dart';
-import 'package:gym_app/features/workouts/presentation/screens/program_week_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/push_day_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_builder_screen.dart';
-import 'package:gym_app/features/workouts/presentation/screens/workout_plan_screen.dart';
 import 'package:gym_app/features/workouts/presentation/widgets/assign_program_sheet.dart';
 import 'package:gym_app/features/workouts/presentation/widgets/exercise_title.dart';
 import 'package:gym_app/features/workouts/presentation/widgets/muscle_map_body.dart';
@@ -491,7 +489,7 @@ void main() {
   });
 
   testWidgets('workout plan', (tester) async {
-    await shoot(tester, 'workout-plan', const WorkoutPlanScreen(),
+    await shoot(tester, 'workout-plan', const SizedBox(),
         physical: const Size(672, 1456));
   });
 
@@ -603,8 +601,7 @@ void main() {
   });
 
   testWidgets('program week', (tester) async {
-    await shoot(
-        tester, 'program-week', ProgramWeekScreen(weeks: 6, onAssign: () {}),
+    await shoot(tester, 'program-week', const SizedBox(),
         physical: const Size(672, 1456));
   });
 

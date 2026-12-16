@@ -54,7 +54,8 @@ class MealLogScreen extends StatelessWidget {
             Text(t.mealCheckIn, style: AppTypography.screenTitle),
             const SizedBox(height: 2),
             Text(_dateLine(context),
-                style: AppTypography.subtitle.copyWith(fontSize: 12.5, color: AppColors.textDim)),
+                style: AppTypography.subtitle
+                    .copyWith(fontSize: 12.5, color: AppColors.textDim)),
             if (!_live) ...[
               const SizedBox(height: 10),
               const DemoBadge(),
@@ -69,7 +70,8 @@ class MealLogScreen extends StatelessWidget {
             if (!_live) ...[
               const SizedBox(height: 4),
               Text(t.demoFinishNote,
-                  style: AppTypography.caption.copyWith(color: AppColors.textDim)),
+                  style:
+                      AppTypography.caption.copyWith(color: AppColors.textDim)),
             ],
           ],
         ),
@@ -109,13 +111,16 @@ class MealLogScreen extends StatelessWidget {
                 child: Text(
                     t == null
                         ? AppLocalizations.of(context).kcalUnit
-                        : AppLocalizations.of(context).kcalOfTarget(t.energyKcal.round()),
-                    style: AppTypography.subtitle.copyWith(fontSize: 12.5, color: AppColors.textDim)),
+                        : AppLocalizations.of(context)
+                            .kcalOfTarget(t.energyKcal.round()),
+                    style: AppTypography.subtitle
+                        .copyWith(fontSize: 12.5, color: AppColors.textDim)),
               ),
               const Spacer(),
               if (pct != null)
                 Text('${(pct * 100).round()}%',
-                    style: AppTypography.label.copyWith(fontSize: 13, color: AppColors.red)),
+                    style: AppTypography.label
+                        .copyWith(fontSize: 13, color: AppColors.red)),
             ],
           ),
           const SizedBox(height: 10),
@@ -131,15 +136,19 @@ class MealLogScreen extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              _macro(AppLocalizations.of(context).macroProtein, totals.proteinG, t?.proteinG),
+              _macro(AppLocalizations.of(context).macroProtein, totals.proteinG,
+                  t?.proteinG),
               const SizedBox(width: 14),
-              _macro(AppLocalizations.of(context).macroCarb, totals.carbG, t?.carbG),
+              _macro(AppLocalizations.of(context).macroCarb, totals.carbG,
+                  t?.carbG),
               const SizedBox(width: 14),
-              _macro(AppLocalizations.of(context).macroFat, totals.fatG, t?.fatG),
+              _macro(
+                  AppLocalizations.of(context).macroFat, totals.fatG, t?.fatG),
               const Spacer(),
               if (t == null)
                 Text(AppLocalizations.of(context).noTargetYet,
-                    style: AppTypography.caption.copyWith(color: AppColors.textDim)),
+                    style: AppTypography.caption
+                        .copyWith(color: AppColors.textDim)),
             ],
           ),
         ],
@@ -149,8 +158,11 @@ class MealLogScreen extends StatelessWidget {
 
   Widget _macro(String label, double value, double? target) {
     return Text(
-      target == null ? '$label ${value.round()}' : '$label ${value.round()}/${target.round()}',
-      style: AppTypography.caption.copyWith(fontSize: 11.5, color: AppColors.textSecondary),
+      target == null
+          ? '$label ${value.round()}'
+          : '$label ${value.round()}/${target.round()}',
+      style: AppTypography.caption
+          .copyWith(fontSize: 11.5, color: AppColors.textSecondary),
     );
   }
 
@@ -173,11 +185,13 @@ class MealLogScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(_slotName(t, slot), style: AppTypography.title.copyWith(fontSize: 15)),
+              Text(_slotName(t, slot),
+                  style: AppTypography.title.copyWith(fontSize: 15)),
               const SizedBox(width: 8),
               if (kcal > 0)
                 Text(AppLocalizations.of(context).kcalValue('${kcal.round()}'),
-                    style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.textDim)),
+                    style: AppTypography.caption
+                        .copyWith(fontSize: 11, color: AppColors.textDim)),
               const Spacer(),
               if (photoCount > 0)
                 const Padding(
@@ -205,7 +219,8 @@ class MealLogScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 2, bottom: 2),
               child: Text(t.nothingLogged,
-                  style: AppTypography.caption.copyWith(fontSize: 11.5, color: AppColors.textDim)),
+                  style: AppTypography.caption
+                      .copyWith(fontSize: 11.5, color: AppColors.textDim)),
             )
           else
             for (final e in slotEntries)
@@ -222,13 +237,14 @@ class MealLogScreen extends StatelessWidget {
                             ScriptText(e.name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTypography.bodyText.copyWith(fontSize: 13.5)),
+                                style: AppTypography.bodyText
+                                    .copyWith(fontSize: 13.5)),
                             const SizedBox(height: 1),
                             Text(
                                 '${_amount(e.amount)} ${e.unit}'
                                 '${e.foodId == null ? ' · ${t.ownNumbers}' : ''}',
-                                style: AppTypography.caption
-                                    .copyWith(fontSize: 11, color: AppColors.textDim)),
+                                style: AppTypography.caption.copyWith(
+                                    fontSize: 11, color: AppColors.textDim)),
                           ],
                         ),
                       ),

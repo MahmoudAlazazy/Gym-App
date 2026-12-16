@@ -41,7 +41,8 @@ class _AssignProgramSheetState extends State<AssignProgramSheet> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, 14, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.fromLTRB(
+          20, 14, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,13 +52,16 @@ class _AssignProgramSheetState extends State<AssignProgramSheet> {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                  color: AppColors.lineSoft, borderRadius: BorderRadius.circular(2)),
+                  color: AppColors.lineSoft,
+                  borderRadius: BorderRadius.circular(2)),
             ),
           ),
           const SizedBox(height: 16),
-          Text(AppLocalizations.of(context).assignToClientSheet, style: AppTypography.title.copyWith(fontSize: 18)),
+          Text(AppLocalizations.of(context).assignToClientSheet,
+              style: AppTypography.title.copyWith(fontSize: 18)),
           const SizedBox(height: 14),
-          Text(AppLocalizations.of(context).clientWord, style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
+          Text(AppLocalizations.of(context).clientWord,
+              style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
           const SizedBox(height: 6),
           Container(
             decoration: BoxDecoration(
@@ -71,19 +75,23 @@ class _AssignProgramSheetState extends State<AssignProgramSheet> {
                   InkWell(
                     onTap: () => setState(() => _clientId = c.id),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 12),
                       child: Row(
                         children: [
                           Expanded(
                             child: ScriptText(c.name,
-                                style: AppTypography.label.copyWith(fontSize: 14)),
+                                style:
+                                    AppTypography.label.copyWith(fontSize: 14)),
                           ),
                           Container(
                             width: 20,
                             height: 20,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: _clientId == c.id ? AppColors.red : Colors.transparent,
+                              color: _clientId == c.id
+                                  ? AppColors.red
+                                  : Colors.transparent,
                               border: Border.all(
                                   color: _clientId == c.id
                                       ? AppColors.red
@@ -91,7 +99,8 @@ class _AssignProgramSheetState extends State<AssignProgramSheet> {
                                   width: 1.5),
                             ),
                             child: _clientId == c.id
-                                ? const Icon(Icons.check, size: 12, color: Colors.white)
+                                ? const Icon(Icons.check,
+                                    size: 12, color: Colors.white)
                                 : null,
                           ),
                         ],
@@ -102,7 +111,8 @@ class _AssignProgramSheetState extends State<AssignProgramSheet> {
             ),
           ),
           const SizedBox(height: 14),
-          Text(AppLocalizations.of(context).startDate, style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
+          Text(AppLocalizations.of(context).startDate,
+              style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
           const SizedBox(height: 6),
           GestureDetector(
             onTap: () async {
@@ -167,10 +177,12 @@ class _AssignProgramSheetState extends State<AssignProgramSheet> {
                 backgroundColor: AppColors.red,
                 disabledBackgroundColor: AppColors.lineFaint,
                 elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
               ),
               child: Text(AppLocalizations.of(context).sendProgram,
-                  style: AppTypography.label.copyWith(fontSize: 14.5, fontWeight: FontWeight.w700)),
+                  style: AppTypography.label
+                      .copyWith(fontSize: 14.5, fontWeight: FontWeight.w700)),
             ),
           ),
         ],

@@ -24,7 +24,8 @@ class MembershipRepositoryImpl implements MembershipRepository {
   }
 
   @override
-  Future<void> submit({required MembershipPlan plan, required String receiptPath}) async {
+  Future<void> submit(
+      {required MembershipPlan plan, required String receiptPath}) async {
     try {
       await _remote.submit(plan: plan, receiptPath: receiptPath);
     } on PostgrestException catch (e) {
@@ -35,7 +36,8 @@ class MembershipRepositoryImpl implements MembershipRepository {
   }
 
   @override
-  Future<String> uploadReceipt({required Uint8List bytes, required String extension}) async {
+  Future<String> uploadReceipt(
+      {required Uint8List bytes, required String extension}) async {
     try {
       return await _remote.uploadReceipt(bytes: bytes, extension: extension);
     } on StorageException catch (e) {

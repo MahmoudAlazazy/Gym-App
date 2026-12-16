@@ -39,7 +39,8 @@ class VideoPicker {
   Future<PickedClip?> _pick(ImageSource source) async {
     final XFile? file;
     try {
-      file = await ImagePicker().pickVideo(source: source, maxDuration: const Duration(minutes: 3));
+      file = await ImagePicker()
+          .pickVideo(source: source, maxDuration: const Duration(minutes: 3));
     } on PlatformException catch (e) {
       if (e.code == 'camera_access_denied' || e.code == 'photo_access_denied') {
         throw const AppPickerException(VideoPicker.cameraDenied);
@@ -55,7 +56,8 @@ class VideoPicker {
     }
     final bytes = await file.readAsBytes();
     final name = file.name.isEmpty ? 'clip.mp4' : file.name;
-    final extension = name.contains('.') ? name.split('.').last.toLowerCase() : 'mp4';
+    final extension =
+        name.contains('.') ? name.split('.').last.toLowerCase() : 'mp4';
     return PickedClip(
       PickedDocument(name: name, extension: extension, bytes: bytes),
       durationSeconds: await _duration(file.path),

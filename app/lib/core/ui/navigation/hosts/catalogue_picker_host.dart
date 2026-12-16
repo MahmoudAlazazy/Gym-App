@@ -1,5 +1,3 @@
-
-
 // The exercise picker with the catalogue behind it.
 //
 // The picker takes a list of exercises and an optional live search. The

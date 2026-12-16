@@ -34,7 +34,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
     }
   }
 
-  ProgressSummary get _view => widget.controller?.summary ?? _demoSummary(AppLocalizations.of(context));
+  ProgressSummary get _view =>
+      widget.controller?.summary ?? _demoSummary(AppLocalizations.of(context));
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +64,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(l.progressTitle,
-                        style: AppTypography.screenTitle.copyWith(fontSize: 26, height: 0.95)),
+                        style: AppTypography.screenTitle
+                            .copyWith(fontSize: 26, height: 0.95)),
                   ),
                   if (demo) DemoBadge(text: l.demoBadge),
                 ],
@@ -98,7 +100,12 @@ class _ProgressScreenState extends State<ProgressScreen> {
             child:
                 _stat(l.setsCountLabel(_view.totalSets), '${_view.totalSets}')),
         const SizedBox(width: 10),
-        Expanded(child: _stat(l.progressVolume, _volume(_view.totalVolumeKg, arabic: Localizations.localeOf(context).languageCode == 'ar'))),
+        Expanded(
+            child: _stat(
+                l.progressVolume,
+                _volume(_view.totalVolumeKg,
+                    arabic:
+                        Localizations.localeOf(context).languageCode == 'ar'))),
       ],
     );
   }
@@ -123,12 +130,14 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 alignment: AlignmentDirectional.centerStart,
                 child: ScriptText(value,
                     maxLines: 1,
-                    style: AppTypography.title.copyWith(fontSize: 19, height: 1.05)),
+                    style: AppTypography.title
+                        .copyWith(fontSize: 19, height: 1.05)),
               ),
             ),
             const SizedBox(height: 2),
             Text(label,
-                style: AppTypography.caption.copyWith(fontSize: 10.5, color: AppColors.textMuted)),
+                style: AppTypography.caption
+                    .copyWith(fontSize: 10.5, color: AppColors.textMuted)),
           ],
         ),
       );
@@ -149,8 +158,10 @@ class _ProgressScreenState extends State<ProgressScreen> {
           // No letter spacing on an Arabic line: it breaks the joins and makes
           // الأسبوع read as if it were a different word.
           Text(l.progressThisWeek,
-              style: AppTypography.label
-                  .copyWith(fontSize: 10.5, letterSpacing: 0, color: AppColors.textMuted)),
+              style: AppTypography.label.copyWith(
+                  fontSize: 10.5,
+                  letterSpacing: 0,
+                  color: AppColors.textMuted)),
           const SizedBox(height: 12),
           SizedBox(
             height: 80,
@@ -163,16 +174,19 @@ class _ProgressScreenState extends State<ProgressScreen> {
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         Container(
-                          height: max == 0 ? 2 : 6 + 50 * (_view.weekSets[i] / max),
+                          height:
+                              max == 0 ? 2 : 6 + 50 * (_view.weekSets[i] / max),
                           decoration: BoxDecoration(
-                            color: _view.weekSets[i] == 0 ? AppColors.surfaceRaised : AppColors.red,
+                            color: _view.weekSets[i] == 0
+                                ? AppColors.surfaceRaised
+                                : AppColors.red,
                             borderRadius: BorderRadius.circular(4),
                           ),
                         ),
                         const SizedBox(height: 6),
                         Text(WeekDays.short(l, i),
-                            style: AppTypography.caption
-                                .copyWith(fontSize: 9.5, color: AppColors.textMuted)),
+                            style: AppTypography.caption.copyWith(
+                                fontSize: 9.5, color: AppColors.textMuted)),
                       ],
                     ),
                   ),
@@ -219,7 +233,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 ),
                 ScriptText(
                   '${session.completedAt.day}/${session.completedAt.month}',
-                  style: AppTypography.label.copyWith(fontSize: 12, color: AppColors.textMuted),
+                  style: AppTypography.label
+                      .copyWith(fontSize: 12, color: AppColors.textMuted),
                 ),
               ],
             ),
@@ -256,7 +271,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
           title: l.loadErrorTitle,
           message: message,
           retryLabel: l.retry,
-          onRetry: widget.controller?.busy ?? true ? null : () => widget.controller!.load(),
+          onRetry: widget.controller?.busy ?? true
+              ? null
+              : () => widget.controller!.load(),
         ),
       );
 }
@@ -268,8 +285,6 @@ String _volume(double kg, {required bool arabic}) => kg >= 1000
     ? '${(kg / 1000).toStringAsFixed(1)} ${arabic ? 'طن' : 't'}'
     : '${kg.round()} ${arabic ? 'كجم' : 'kg'}';
 
-
-
 /// What the screen shows with no backend: a fortnight of logged sessions, so the
 /// layout is reviewable with a list that actually reaches the bottom of the
 /// screen, and the badge says none of it is real.
@@ -279,57 +294,57 @@ String _volume(double kg, {required bool arabic}) => kg >= 1000
 /// repeated across two weeks with plausible sets and tonnage, and the totals are
 /// their sum so the stats and the list never disagree.
 ProgressSummary _demoSummary(AppLocalizations l) => ProgressSummary(
-  sessions: [
-    ProgressSession(
-      completedAt: DateTime(2026, 12, 12),
-      title: l.demoPushDay,
-      sets: 16,
-      volumeKg: 4120,
-    ),
-    ProgressSession(
-      completedAt: DateTime(2026, 12, 10),
-      title: l.demoPullDay,
-      sets: 14,
-      volumeKg: 3650,
-    ),
-    ProgressSession(
-      completedAt: DateTime(2026, 12, 8),
-      title: l.demoLegsDay,
-      sets: 18,
-      volumeKg: 5240,
-    ),
-    ProgressSession(
-      completedAt: DateTime(2026, 12, 6),
-      title: l.demoFullBody,
-      sets: 15,
-      volumeKg: 3980,
-    ),
-    ProgressSession(
-      completedAt: DateTime(2026, 12, 4),
-      title: l.demoPushDay,
-      sets: 16,
-      volumeKg: 4010,
-    ),
-    ProgressSession(
-      completedAt: DateTime(2026, 12, 2),
-      title: l.demoPullDay,
-      sets: 13,
-      volumeKg: 3480,
-    ),
-    ProgressSession(
-      completedAt: DateTime(2026, 11, 30),
-      title: l.demoLegsDay,
-      sets: 17,
-      volumeKg: 5060,
-    ),
-    ProgressSession(
-      completedAt: DateTime(2026, 11, 28),
-      title: l.demoPushDay,
-      sets: 15,
-      volumeKg: 3890,
-    ),
-  ],
-  totalSets: 124,
-  totalVolumeKg: 33430,
-  weekSets: const [0, 6, 0, 8, 0, 9, 7],
-);
+      sessions: [
+        ProgressSession(
+          completedAt: DateTime(2026, 12, 12),
+          title: l.demoPushDay,
+          sets: 16,
+          volumeKg: 4120,
+        ),
+        ProgressSession(
+          completedAt: DateTime(2026, 12, 10),
+          title: l.demoPullDay,
+          sets: 14,
+          volumeKg: 3650,
+        ),
+        ProgressSession(
+          completedAt: DateTime(2026, 12, 8),
+          title: l.demoLegsDay,
+          sets: 18,
+          volumeKg: 5240,
+        ),
+        ProgressSession(
+          completedAt: DateTime(2026, 12, 6),
+          title: l.demoFullBody,
+          sets: 15,
+          volumeKg: 3980,
+        ),
+        ProgressSession(
+          completedAt: DateTime(2026, 12, 4),
+          title: l.demoPushDay,
+          sets: 16,
+          volumeKg: 4010,
+        ),
+        ProgressSession(
+          completedAt: DateTime(2026, 12, 2),
+          title: l.demoPullDay,
+          sets: 13,
+          volumeKg: 3480,
+        ),
+        ProgressSession(
+          completedAt: DateTime(2026, 11, 30),
+          title: l.demoLegsDay,
+          sets: 17,
+          volumeKg: 5060,
+        ),
+        ProgressSession(
+          completedAt: DateTime(2026, 11, 28),
+          title: l.demoPushDay,
+          sets: 15,
+          volumeKg: 3890,
+        ),
+      ],
+      totalSets: 124,
+      totalVolumeKg: 33430,
+      weekSets: const [0, 6, 0, 8, 0, 9, 7],
+    );

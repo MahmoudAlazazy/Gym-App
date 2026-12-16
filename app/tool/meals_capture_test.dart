@@ -47,11 +47,12 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
-    final loader = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(bytes.buffer)));
+    final loader = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.view(bytes.buffer)));
     await loader.load();
   }
 }
@@ -87,7 +88,8 @@ void main() {
         hits = await search('chicken');
       }
     });
-    expect(hits, isNotEmpty, reason: 'the food catalogue returned nothing for chicken');
+    expect(hits, isNotEmpty,
+        reason: 'the food catalogue returned nothing for chicken');
 
     for (final locale in const [Locale('ar'), Locale('en')]) {
       final code = locale.languageCode;
@@ -108,9 +110,11 @@ void main() {
       await tester.enterText(find.byType(TextField).first, 'chicken');
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pumpAndSettle();
-      expect(find.textContaining('kcal').evaluate().isNotEmpty ||
+      expect(
+          find.textContaining('kcal').evaluate().isNotEmpty ||
               find.textContaining('سعرة').evaluate().isNotEmpty,
-          isTrue, reason: 'the rows carry their per-100 g numbers');
+          isTrue,
+          reason: 'the rows carry their per-100 g numbers');
       await expectLater(find.byType(MaterialApp),
           matchesGoldenFile('goldens/pv-food-search-$code.png'));
       await tester.pumpWidget(const SizedBox.shrink());
@@ -129,7 +133,8 @@ void main() {
     await tester.runAsync(() async {
       loaded['plan'] = await plan.plan();
     });
-    expect(loaded['plan'], isNotNull, reason: 'the client has a plan from his coach');
+    expect(loaded['plan'], isNotNull,
+        reason: 'the client has a plan from his coach');
     await tester.runAsync(() async {
       await tester.pumpWidget(MaterialApp(
         debugShowCheckedModeBanner: false,

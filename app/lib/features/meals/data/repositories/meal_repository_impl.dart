@@ -9,7 +9,8 @@ class MealRepositoryImpl implements MealRepository {
   final MealRemoteDataSource _remote;
 
   @override
-  Future<List<MealEntry>> entriesForDay(DateTime day) => _remote.entriesForDay(day);
+  Future<List<MealEntry>> entriesForDay(DateTime day) =>
+      _remote.entriesForDay(day);
 
   @override
   Future<MealEntry> logEntry(MealEntry entry) => _remote.logEntry(entry);

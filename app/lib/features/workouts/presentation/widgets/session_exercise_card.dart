@@ -41,7 +41,8 @@ class LoggedExercise {
   /// One entry per set the coach prescribed. A set counts as done when it has
   /// a weight and is ticked; that is what gets written to workout_logs.
   late final List<SetEntry> entries = [
-    for (var i = 0; i < sets; i++) SetEntry(setNumber: i + 1, weightKg: targetWeightKg),
+    for (var i = 0; i < sets; i++)
+      SetEntry(setNumber: i + 1, weightKg: targetWeightKg),
   ];
 
   int get doneSets => entries.where((e) => e.done).length;
@@ -54,7 +55,6 @@ class SetEntry {
   double? weightKg;
   bool done = false;
 }
-
 
 /// One exercise's card: the name, the coach's prescription with the progress
 /// chip and Skip, then a row per set with its weight field and its tick.
@@ -125,25 +125,28 @@ class SessionExerciseCard extends StatelessWidget {
               // exercise is complete. A skipped exercise shows none.
               if (!skipped)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                   decoration: BoxDecoration(
                     color: e.doneSets == e.sets
                         ? const Color(0x242ECC71)
                         : AppColors.surfaceInset,
                     borderRadius: BorderRadius.circular(7),
                     border: Border.all(
-                        color: e.doneSets == e.sets ? AppColors.greenBright : AppColors.hairline),
+                        color: e.doneSets == e.sets
+                            ? AppColors.greenBright
+                            : AppColors.hairline),
                   ),
                   // The chip is two numbers and a slash: an RTL paragraph would
                   // reorder it to "4 / 0", so it is laid out left to right.
                   child: Directionality(
                     textDirection: TextDirection.ltr,
                     child: Text('${e.doneSets} / ${e.sets}',
-                      style: AppTypography.label.copyWith(
-                          fontSize: 10.5,
-                          color: e.doneSets == e.sets
-                              ? AppColors.greenBright
-                              : AppColors.textSecondary)),
+                        style: AppTypography.label.copyWith(
+                            fontSize: 10.5,
+                            color: e.doneSets == e.sets
+                                ? AppColors.greenBright
+                                : AppColors.textSecondary)),
                   ),
                 ),
               // Skip sits at the right edge, in line with the tick column below
@@ -152,17 +155,24 @@ class SessionExerciseCard extends StatelessWidget {
               GestureDetector(
                 onTap: onSkipTapped,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: skipped ? const Color(0x1F9C9C9E) : AppColors.surfaceInset,
+                    color: skipped
+                        ? const Color(0x1F9C9C9E)
+                        : AppColors.surfaceInset,
                     borderRadius: BorderRadius.circular(7),
                     border: Border.all(
-                        color: skipped ? AppColors.textSecondary : AppColors.hairline),
+                        color: skipped
+                            ? AppColors.textSecondary
+                            : AppColors.hairline),
                   ),
                   child: Text(l.skip,
                       style: AppTypography.label.copyWith(
                           fontSize: 10.5,
-                          color: skipped ? AppColors.textSecondary : AppColors.textDim)),
+                          color: skipped
+                              ? AppColors.textSecondary
+                              : AppColors.textDim)),
                 ),
               ),
             ],
@@ -190,21 +200,25 @@ class SessionExerciseCard extends StatelessWidget {
                       child: Row(
                         children: [
                           Text(l.kgUnit,
-                              style: AppTypography.subtitle.copyWith(fontSize: 10.5)),
+                              style: AppTypography.subtitle
+                                  .copyWith(fontSize: 10.5)),
                           const SizedBox(width: 6),
                           Expanded(
                             child: TextFormField(
-                              initialValue: entry.weightKg?.toStringAsFixed(1) ?? '',
-                              onChanged: (v) => onWeightChanged
-                                  ?.call(entry, double.tryParse(v)),
+                              initialValue:
+                                  entry.weightKg?.toStringAsFixed(1) ?? '',
+                              onChanged: (v) => onWeightChanged?.call(
+                                  entry, double.tryParse(v)),
                               keyboardType:
-                                  const TextInputType.numberWithOptions(decimal: true),
+                                  const TextInputType.numberWithOptions(
+                                      decimal: true),
                               style: AppTypography.label.copyWith(fontSize: 13),
                               decoration: InputDecoration(
                                 isDense: true,
                                 border: InputBorder.none,
                                 hintText: l.weightHint,
-                                hintStyle: AppTypography.subtitle.copyWith(fontSize: 11.5),
+                                hintStyle: AppTypography.subtitle
+                                    .copyWith(fontSize: 11.5),
                               ),
                             ),
                           ),
@@ -219,14 +233,20 @@ class SessionExerciseCard extends StatelessWidget {
                       width: 34,
                       height: 34,
                       decoration: BoxDecoration(
-                        color: entry.done ? const Color(0x242ECC71) : AppColors.surfaceInset,
+                        color: entry.done
+                            ? const Color(0x242ECC71)
+                            : AppColors.surfaceInset,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                            color: entry.done ? AppColors.greenBright : AppColors.hairline),
+                            color: entry.done
+                                ? AppColors.greenBright
+                                : AppColors.hairline),
                       ),
                       child: Icon(Icons.check,
                           size: 16,
-                          color: entry.done ? AppColors.greenBright : AppColors.textDim),
+                          color: entry.done
+                              ? AppColors.greenBright
+                              : AppColors.textDim),
                     ),
                   ),
                 ],

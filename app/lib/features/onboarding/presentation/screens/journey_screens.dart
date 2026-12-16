@@ -79,12 +79,14 @@ class _Interstitial extends StatelessWidget {
                   Container(
                     width: 92,
                     height: 92,
-                    decoration: const BoxDecoration(color: AppColors.redGlow, shape: BoxShape.circle),
+                    decoration: const BoxDecoration(
+                        color: AppColors.redGlow, shape: BoxShape.circle),
                     child: Center(
                       child: Container(
                         width: 64,
                         height: 64,
-                        decoration: const BoxDecoration(color: AppColors.red, shape: BoxShape.circle),
+                        decoration: const BoxDecoration(
+                            color: AppColors.red, shape: BoxShape.circle),
                         child: Icon(icon, size: 34, color: Colors.white),
                       ),
                     ),
@@ -97,7 +99,8 @@ class _Interstitial extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text(body,
                       textAlign: TextAlign.center,
-                      style: AppTypography.subtitle.copyWith(fontSize: 13.5, height: 1.45)),
+                      style: AppTypography.subtitle
+                          .copyWith(fontSize: 13.5, height: 1.45)),
                   const Spacer(flex: 4),
                   SizedBox(
                     height: 52,
@@ -107,16 +110,17 @@ class _Interstitial extends StatelessWidget {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.red,
                         elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14)),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(actionLabel,
-                              style: AppTypography.label
-                                  .copyWith(fontSize: 15.5, fontWeight: FontWeight.w700)),
+                              style: AppTypography.label.copyWith(
+                                  fontSize: 15.5, fontWeight: FontWeight.w700)),
                           const SizedBox(width: 8),
-                          const ForwardArrow( size: 18, color: Colors.white),
+                          const ForwardArrow(size: 18, color: Colors.white),
                         ],
                       ),
                     ),

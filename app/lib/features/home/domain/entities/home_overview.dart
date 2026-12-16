@@ -34,9 +34,9 @@ class HomeOverview {
   final WeeklyProgress progress;
 }
 
-
 class CoachSummary {
-  const CoachSummary({required this.id, this.name, this.headline, this.avatarUrl});
+  const CoachSummary(
+      {required this.id, this.name, this.headline, this.avatarUrl});
 
   final String id;
   final String? name;
@@ -139,7 +139,6 @@ class WeeklyProgress {
   /// when a session has no usable window: the tile then says it is not tracked
   /// rather than showing a made-up number.
   final int? caloriesKcal;
-
 
   /// Null when there is no target to divide by.
   double? get fraction {

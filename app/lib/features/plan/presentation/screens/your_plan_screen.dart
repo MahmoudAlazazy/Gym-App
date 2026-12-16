@@ -17,7 +17,8 @@ import '../week_plan_controller.dart';
 /// Every session comes from [WeekPlan]. With no controller the screen runs on
 /// [_demoWeek], which is the reference's own week.
 class YourPlanScreen extends StatefulWidget {
-  const YourPlanScreen({super.key, this.controller, this.onOpenSession, this.onBuildOwn});
+  const YourPlanScreen(
+      {super.key, this.controller, this.onOpenSession, this.onBuildOwn});
 
   final WeekPlanController? controller;
 
@@ -36,51 +37,51 @@ class YourPlanScreen extends StatefulWidget {
 /// Monday 16 November 2026, so the strip reads 16 to 22 with the same weekday
 /// names the design shows.
 WeekPlan _demoWeek(AppLocalizations l) => WeekPlan(
-  weekIndex: 1,
-  weeks: 4,
-  coachName: 'Ahmed Khaled',
-  programTitle: l.demoProgramTitle,
-  sessions: [
-    PlanSession(
-      date: DateTime(2026, 12, 14),
-      dayOfWeek: 1,
-      title: l.demoPushDay,
-      workoutId: 'demo-push',
-      durationMinutes: 45,
-      exerciseCount: 4,
-    ),
-    PlanSession(
-      date: DateTime(2026, 12, 15),
-      dayOfWeek: 2,
-      title: l.demoPullDay,
-      workoutId: 'demo-pull',
-      durationMinutes: 45,
-      exerciseCount: 5,
-      done: true,
-    ),
-    PlanSession(
-      date: DateTime(2026, 12, 16),
-      dayOfWeek: 3,
-      title: l.demoLegsDay,
-      workoutId: 'demo-legs',
-      durationMinutes: 50,
-      exerciseCount: 5,
-      done: true,
-    ),
-    PlanSession(date: DateTime(2026, 12, 17), dayOfWeek: 4, label: l.demoRestDay),
-    PlanSession(
-      date: DateTime(2026, 12, 18),
-      dayOfWeek: 5,
-      title: l.demoFullBody,
-      workoutId: 'demo-full',
-      durationMinutes: 40,
-      exerciseCount: 4,
-    ),
-  ],
-);
+      weekIndex: 1,
+      weeks: 4,
+      coachName: 'Ahmed Khaled',
+      programTitle: l.demoProgramTitle,
+      sessions: [
+        PlanSession(
+          date: DateTime(2026, 12, 14),
+          dayOfWeek: 1,
+          title: l.demoPushDay,
+          workoutId: 'demo-push',
+          durationMinutes: 45,
+          exerciseCount: 4,
+        ),
+        PlanSession(
+          date: DateTime(2026, 12, 15),
+          dayOfWeek: 2,
+          title: l.demoPullDay,
+          workoutId: 'demo-pull',
+          durationMinutes: 45,
+          exerciseCount: 5,
+          done: true,
+        ),
+        PlanSession(
+          date: DateTime(2026, 12, 16),
+          dayOfWeek: 3,
+          title: l.demoLegsDay,
+          workoutId: 'demo-legs',
+          durationMinutes: 50,
+          exerciseCount: 5,
+          done: true,
+        ),
+        PlanSession(
+            date: DateTime(2026, 12, 17), dayOfWeek: 4, label: l.demoRestDay),
+        PlanSession(
+          date: DateTime(2026, 12, 18),
+          dayOfWeek: 5,
+          title: l.demoFullBody,
+          workoutId: 'demo-full',
+          durationMinutes: 40,
+          exerciseCount: 4,
+        ),
+      ],
+    );
 
 class _YourPlanScreenState extends State<YourPlanScreen> {
-
   int _day = 1;
 
   @override
@@ -92,7 +93,8 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
     }
   }
 
-  WeekPlan get _view => widget.controller?.plan ?? _demoWeek(AppLocalizations.of(context));
+  WeekPlan get _view =>
+      widget.controller?.plan ?? _demoWeek(AppLocalizations.of(context));
 
   /// "45 دقيقة · 4 تمارين", built from what is known: a part with no data is
   /// left out rather than shown as a zero, and the words come from the language.
@@ -111,7 +113,8 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
   /// the two are read one above the other, so they have to agree on which day
   /// is the first column.
   DateTime get _weekStart {
-    final first = _view.sessions.isEmpty ? DateTime.now() : _view.sessions.first.date;
+    final first =
+        _view.sessions.isEmpty ? DateTime.now() : _view.sessions.first.date;
     final day = DateTime(first.year, first.month, first.day);
     return day.subtract(Duration(days: WeekDays.indexOf(day)));
   }
@@ -156,7 +159,8 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                     ? const SizedBox(
                         width: 26,
                         height: 26,
-                        child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.red),
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2.5, color: AppColors.red),
                       )
                     : EmptyState(
                         icon: Icons.event_note_outlined,
@@ -165,8 +169,8 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                         action: TextButton(
                           onPressed: controller.load,
                           child: Text(AppLocalizations.of(context).retry,
-                              style: AppTypography.label
-                                  .copyWith(fontSize: 13, color: AppColors.red)),
+                              style: AppTypography.label.copyWith(
+                                  fontSize: 13, color: AppColors.red)),
                         ),
                       ),
           ),
@@ -191,12 +195,14 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(AppLocalizations.of(context).yourPlanTitle,
-                          style: AppTypography.screenTitle.copyWith(fontSize: 28, height: 0.95)),
+                          style: AppTypography.screenTitle
+                              .copyWith(fontSize: 28, height: 0.95)),
                       const SizedBox(height: 6),
                       Text(
                         // The line under the title follows the screen's own
                         // language, with no English left in it.
-                        _view.coachName == null || _view.coachName!.trim().isEmpty
+                        _view.coachName == null ||
+                                _view.coachName!.trim().isEmpty
                             ? AppLocalizations.of(context).homeNoCoachYet
                             : AppLocalizations.of(context)
                                 .planCoachLine(_view.coachName ?? ''),
@@ -205,7 +211,8 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                     ],
                   ),
                   const Spacer(),
-                  const Icon(Icons.calendar_month_outlined, size: 22, color: Colors.white),
+                  const Icon(Icons.calendar_month_outlined,
+                      size: 22, color: Colors.white),
                 ],
               ),
               const SizedBox(height: 20),
@@ -218,10 +225,13 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                       Column(
                         children: [
                           ScriptText(
-                            WeekDays.shortFor(AppLocalizations.of(context), _weekDates[i]),
+                            WeekDays.shortFor(
+                                AppLocalizations.of(context), _weekDates[i]),
                             style: AppTypography.subtitle.copyWith(
                               fontSize: 12,
-                              color: i == _day ? Colors.white : AppColors.textSecondary,
+                              color: i == _day
+                                  ? Colors.white
+                                  : AppColors.textSecondary,
                             ),
                           ),
                           const SizedBox(height: 7),
@@ -232,17 +242,23 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                               height: 44,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                color: i == _day ? AppColors.red : AppColors.surface,
+                                color: i == _day
+                                    ? AppColors.red
+                                    : AppColors.surface,
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: i == _day ? AppColors.red : AppColors.hairline,
+                                  color: i == _day
+                                      ? AppColors.red
+                                      : AppColors.hairline,
                                 ),
                               ),
                               child: Text(
                                 '${dates[i].day}',
                                 style: AppTypography.title.copyWith(
                                   fontSize: 17,
-                                  color: i == _day ? Colors.white : AppColors.textSecondary,
+                                  color: i == _day
+                                      ? Colors.white
+                                      : AppColors.textSecondary,
                                 ),
                               ),
                             ),
@@ -253,7 +269,9 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                 ),
               ),
               const SizedBox(height: 18),
-              if (_view.isEmpty && widget.controller != null && !widget.controller!.isDemo)
+              if (_view.isEmpty &&
+                  widget.controller != null &&
+                  !widget.controller!.isDemo)
                 _buildOwnOffer()
               else
                 ..._sessionList(),
@@ -280,7 +298,8 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
               shape: BoxShape.circle,
               border: Border.all(color: AppColors.hairline),
             ),
-            child: const Icon(Icons.fitness_center_rounded, size: 28, color: AppColors.red),
+            child: const Icon(Icons.fitness_center_rounded,
+                size: 28, color: AppColors.red),
           ),
           const SizedBox(height: 16),
           Text(l.noCoachPlanTitle,
@@ -289,8 +308,8 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
           const SizedBox(height: 8),
           Text(l.noCoachPlanBody,
               textAlign: TextAlign.center,
-              style: AppTypography.subtitle
-                  .copyWith(fontSize: 13, height: 1.6, color: AppColors.textSecondary)),
+              style: AppTypography.subtitle.copyWith(
+                  fontSize: 13, height: 1.6, color: AppColors.textSecondary)),
           const SizedBox(height: 20),
           SizedBox(
             height: 52,
@@ -298,12 +317,15 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.red,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14)),
               ),
               onPressed: widget.onBuildOwn,
-              icon: const Icon(Icons.add_rounded, size: 20, color: Colors.white),
+              icon:
+                  const Icon(Icons.add_rounded, size: 20, color: Colors.white),
               label: Text(l.buildOwnPlan,
-                  style: AppTypography.title.copyWith(fontSize: 16, color: Colors.white)),
+                  style: AppTypography.title
+                      .copyWith(fontSize: 16, color: Colors.white)),
             ),
           ),
         ],
@@ -337,7 +359,9 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
       ],
       for (var i = 0; i < done.length; i++) ...[
         _sessionCard(
-          done[i].title ?? done[i].label ?? AppLocalizations.of(context).sessionWord,
+          done[i].title ??
+              done[i].label ??
+              AppLocalizations.of(context).sessionWord,
           _summary(done[i], l) ?? '',
           done: true,
           height: i == 0 ? 73 : 65,
@@ -391,7 +415,8 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                 const Icon(Icons.add_rounded, size: 19, color: AppColors.red),
                 const SizedBox(width: 8),
                 Text(l.buildOwnPlan,
-                    style: AppTypography.label.copyWith(fontSize: 13.5, color: AppColors.red)),
+                    style: AppTypography.label
+                        .copyWith(fontSize: 13.5, color: AppColors.red)),
               ],
             ),
           ),
@@ -416,7 +441,9 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
   Widget _nextCardBody(PlanSession session) {
     final l = AppLocalizations.of(context);
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
-    final muscles = [for (final m in session.muscles) muscleName(m, arabic: arabic)];
+    final muscles = [
+      for (final m in session.muscles) muscleName(m, arabic: arabic)
+    ];
     return Container(
       // No fixed height: the muscles are one more line, and a card that clips
       // them is a card that hides what it was made to show.
@@ -441,10 +468,12 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
               children: [
                 const SizedBox(height: 10),
                 ScriptText(session.title ?? session.label ?? l.sessionWord,
-                    style: AppTypography.title.copyWith(fontSize: 20, letterSpacing: -0.3)),
+                    style: AppTypography.title
+                        .copyWith(fontSize: 20, letterSpacing: -0.3)),
                 const SizedBox(height: 2),
                 ScriptText(_summary(session, l) ?? '',
-                    style: AppTypography.subtitle.copyWith(fontSize: 13, color: const Color(0xFFE8D6D6))),
+                    style: AppTypography.subtitle.copyWith(
+                        fontSize: 13, color: const Color(0xFFE8D6D6))),
                 if (muscles.isNotEmpty) ...[
                   const SizedBox(height: 6),
                   // The muscles, on their own line, wrapped: a session that works
@@ -455,14 +484,16 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                     children: [
                       for (final muscle in muscles)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
                             color: const Color(0x26FFFFFF),
                             borderRadius: BorderRadius.circular(7),
                           ),
                           child: Text(muscle,
                               style: AppTypography.caption.copyWith(
-                                  fontSize: 11, color: const Color(0xFFF3E4E4))),
+                                  fontSize: 11,
+                                  color: const Color(0xFFF3E4E4))),
                         ),
                     ],
                   ),
@@ -481,7 +512,8 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(AppLocalizations.of(context).nextUp,
-                  style: AppTypography.label.copyWith(fontSize: 11, fontWeight: FontWeight.w700)),
+                  style: AppTypography.label
+                      .copyWith(fontSize: 11, fontWeight: FontWeight.w700)),
             ),
           ),
           // No tick here: this is the next session, and it is not done yet.
@@ -491,7 +523,8 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
     );
   }
 
-  Widget _sessionCard(String title, String meta, {required bool done, double height = 73}) {
+  Widget _sessionCard(String title, String meta,
+      {required bool done, double height = 73}) {
     return Container(
       height: height,
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -506,15 +539,18 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ScriptText(title, style: AppTypography.title.copyWith(fontSize: 19, letterSpacing: -0.3)),
+              ScriptText(title,
+                  style: AppTypography.title
+                      .copyWith(fontSize: 19, letterSpacing: -0.3)),
               const SizedBox(height: 3),
-              ScriptText(
-                  meta, style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
+              ScriptText(meta,
+                  style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
             ],
           ),
           const Spacer(),
           if (done)
-            const Icon(Icons.check_circle_rounded, size: 26, color: AppColors.greenBright)
+            const Icon(Icons.check_circle_rounded,
+                size: 26, color: AppColors.greenBright)
           else
             Container(
               width: 24,
@@ -535,50 +571,52 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: SizedBox(
-      height: 56,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          children: [
-            Icon(icon, size: 22, color: Colors.white),
-            const SizedBox(width: 14),
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ScriptText(title, style: AppTypography.title.copyWith(fontSize: 16)),
-                if (meta != null) ...[
-                  const SizedBox(height: 2),
-                  ScriptText(
-                  meta,
-                      style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
+        height: 56,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
+              Icon(icon, size: 22, color: Colors.white),
+              const SizedBox(width: 14),
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ScriptText(title,
+                      style: AppTypography.title.copyWith(fontSize: 16)),
+                  if (meta != null) ...[
+                    const SizedBox(height: 2),
+                    ScriptText(meta,
+                        style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
+                  ],
                 ],
-              ],
-            ),
-            const Spacer(),
-            if (mine) ...[
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.red),
+              ),
+              const Spacer(),
+              if (mine) ...[
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppColors.red),
+                  ),
+                  child: Text(AppLocalizations.of(context).mineTag,
+                      style: AppTypography.caption
+                          .copyWith(fontSize: 10, color: AppColors.red)),
                 ),
-                child: Text(AppLocalizations.of(context).mineTag,
-                    style: AppTypography.caption.copyWith(fontSize: 10, color: AppColors.red)),
+                const SizedBox(width: 10),
+              ],
+              Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.border, width: 1.5),
+                ),
               ),
-              const SizedBox(width: 10),
             ],
-            Container(
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.border, width: 1.5),
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
       ),
     );
   }

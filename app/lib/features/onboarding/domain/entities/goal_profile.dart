@@ -94,7 +94,6 @@ class GoalAnswers {
         preferredTime: other.preferredTime ?? preferredTime,
         complete: complete || other.complete,
       );
-
 }
 
 /// One row of `public.client_goal_profiles`, the current one when read back.

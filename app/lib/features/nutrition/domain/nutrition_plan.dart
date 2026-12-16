@@ -25,7 +25,8 @@ class PlanFood {
   final double? carbs;
   final double? fat;
 
-  String get displayName => (nameAr != null && nameAr!.isNotEmpty) ? nameAr! : name;
+  String get displayName =>
+      (nameAr != null && nameAr!.isNotEmpty) ? nameAr! : name;
 }
 
 class PlanMeal {

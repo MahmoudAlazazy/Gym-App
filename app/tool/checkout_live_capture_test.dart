@@ -49,13 +49,15 @@ void main() {
 
   testWidgets('checkout with the coach\'s real tier', (tester) async {
     final tokens = InMemoryTokenStore();
-    final api = ApiClient(tokenStore: tokens, baseUrl: 'https://fitclub-api-9nnt.onrender.com');
+    final api = ApiClient(
+        tokenStore: tokens, baseUrl: 'https://fitclub-api-9nnt.onrender.com');
     late List<MembershipPlan> plans;
     await tester.runAsync(() async {
       await tokens.save(
           accessToken: File('/tmp/prod_tok.txt').readAsStringSync().trim(),
           refreshToken: 'unused');
-      plans = await ApiCoachPlansSource(api).plansFor('64a91d2f-8368-4f35-a91e-653910d78c7f');
+      plans = await ApiCoachPlansSource(api)
+          .plansFor('64a91d2f-8368-4f35-a91e-653910d78c7f');
     });
     expect(plans, isNotEmpty, reason: 'the tier has to be the coach\'s own');
 
@@ -70,7 +72,10 @@ void main() {
         locale: Locale(locale),
         supportedLocales: const [Locale('en'), Locale('ar')],
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: CheckoutScreen(plan: plans.first, coachName: 'Ahmed Shawky', onPayByReceipt: () {}),
+        home: CheckoutScreen(
+            plan: plans.first,
+            coachName: 'Ahmed Shawky',
+            onPayByReceipt: () {}),
       ));
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp),

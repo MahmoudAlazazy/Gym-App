@@ -15,7 +15,12 @@ import 'reset_password_screen.dart';
 /// already has. The gate decides where he lands afterwards, so this screen only
 /// establishes the session and says what went wrong when it cannot.
 class SignInScreen extends StatefulWidget {
-  const SignInScreen({super.key, this.controller, this.onSignedIn, this.onRegister, this.initialEmail});
+  const SignInScreen(
+      {super.key,
+      this.controller,
+      this.onSignedIn,
+      this.onRegister,
+      this.initialEmail});
 
   final AuthController? controller;
 
@@ -68,7 +73,8 @@ class _SignInScreenState extends State<SignInScreen> {
     setState(() => _busy = false);
     if (!ok || controller.user == null) {
       final failure = controller.failure;
-      setState(() => _problem = failure is AppException ? failure.message : t.signInFailed);
+      setState(() => _problem =
+          failure is AppException ? failure.message : t.signInFailed);
       return;
     }
     widget.onSignedIn?.call();
@@ -92,7 +98,8 @@ class _SignInScreenState extends State<SignInScreen> {
             const SizedBox(height: 4),
             Text(_problem!,
                 textAlign: TextAlign.center,
-                style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.red)),
+                style: AppTypography.caption
+                    .copyWith(fontSize: 12, color: AppColors.red)),
           ],
           const SizedBox(height: 10),
           Row(
@@ -103,7 +110,8 @@ class _SignInScreenState extends State<SignInScreen> {
               TextButton(
                 onPressed: widget.onRegister,
                 child: Text(t.registerAsClient,
-                    style: AppTypography.label.copyWith(fontSize: 12.5, color: AppColors.red)),
+                    style: AppTypography.label
+                        .copyWith(fontSize: 12.5, color: AppColors.red)),
               ),
             ],
           ),

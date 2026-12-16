@@ -45,14 +45,17 @@ Future<void> main(List<String> args) async {
     }
   }
 
-  final url = (flags['url'] ?? Platform.environment['SUPABASE_URL'] ?? '').trim();
+  final url =
+      (flags['url'] ?? Platform.environment['SUPABASE_URL'] ?? '').trim();
   final anon =
       (flags['anon'] ?? Platform.environment['SUPABASE_ANON_KEY'] ?? '').trim();
   final coachEmail = flags['coach'] ?? 'coach1@demo.local';
   final clientEmail = flags['client'] ?? 'client@demo.local';
-  final password = flags['password'] ?? Platform.environment['DEMO_PASSWORD'] ?? '';
+  final password =
+      flags['password'] ?? Platform.environment['DEMO_PASSWORD'] ?? '';
   if (password.isEmpty) {
-    stderr.writeln('usage: dart run tool/smoke_test.dart --url=... --anon=... --password=...');
+    stderr.writeln(
+        'usage: dart run tool/smoke_test.dart --url=... --anon=... --password=...');
     exit(2);
   }
   final keep = flags.containsKey('keep');
@@ -92,8 +95,9 @@ Future<void> main(List<String> args) async {
       try {
         final res =
             await client.from('exercise_catalogue').select('id').limit(5);
-        stdout.writeln('     note: anon could read ${res.length} catalogue rows; '
-            'the policy says signed-in only');
+        stdout
+            .writeln('     note: anon could read ${res.length} catalogue rows; '
+                'the policy says signed-in only');
         return res.length;
       } on PostgrestException catch (e) {
         if (e.code == '42501') {
@@ -137,7 +141,8 @@ Future<void> main(List<String> args) async {
           .insert({
             'coach_id': _demoCoachId,
             'title': 'Smoke test push $stamp',
-            'description': 'Created by tool/smoke_test.dart, deleted at the end.',
+            'description':
+                'Created by tool/smoke_test.dart, deleted at the end.',
             'level': 'intermediate',
             'duration_minutes': 45,
             'is_template': true,
@@ -149,31 +154,28 @@ Future<void> main(List<String> args) async {
     });
 
     // 5. Two exercises on that workout.
-    final exerciseIds = await step('add two exercises to the workout',
-        () async {
-      final rows = await client
-          .from('workout_exercises')
-          .insert([
-            {
-              'workout_id': created['workout'],
-              'name': 'Bench Press',
-              'sets': 3,
-              'reps': '8',
-              'rest_seconds': 120,
-              'target_muscle': 'Chest',
-              'position_index': 1,
-            },
-            {
-              'workout_id': created['workout'],
-              'name': 'Cable Fly',
-              'sets': 3,
-              'reps': '12',
-              'rest_seconds': 60,
-              'target_muscle': 'Chest',
-              'position_index': 2,
-            },
-          ])
-          .select('id');
+    final exerciseIds =
+        await step('add two exercises to the workout', () async {
+      final rows = await client.from('workout_exercises').insert([
+        {
+          'workout_id': created['workout'],
+          'name': 'Bench Press',
+          'sets': 3,
+          'reps': '8',
+          'rest_seconds': 120,
+          'target_muscle': 'Chest',
+          'position_index': 1,
+        },
+        {
+          'workout_id': created['workout'],
+          'name': 'Cable Fly',
+          'sets': 3,
+          'reps': '12',
+          'rest_seconds': 60,
+          'target_muscle': 'Chest',
+          'position_index': 2,
+        },
+      ]).select('id');
       final ids = rows.map((r) => r['id'] as String).toList();
       if (ids.length != 2) throw 'expected 2 rows back, got ${ids.length}';
       created['exercise'] = ids.first;
@@ -308,7 +310,8 @@ Future<void> main(List<String> args) async {
 
     // 14. Cleanup, in dependency order, as the coach who owns the rows.
     if (keep) {
-      stdout.writeln('KEPT (--keep): ${created.entries.map((e) => '${e.key}=${e.value}').join(', ')}');
+      stdout.writeln(
+          'KEPT (--keep): ${created.entries.map((e) => '${e.key}=${e.value}').join(', ')}');
     } else {
       await step('sign back in as the coach to clean up', () async {
         final res = await client.auth
@@ -317,8 +320,14 @@ Future<void> main(List<String> args) async {
       });
 
       await step('delete the program and its days', () async {
-        await client.from('program_days').delete().eq('program_id', created['program']!);
-        await client.from('training_programs').delete().eq('id', created['program']!);
+        await client
+            .from('program_days')
+            .delete()
+            .eq('program_id', created['program']!);
+        await client
+            .from('training_programs')
+            .delete()
+            .eq('id', created['program']!);
         final left = await client
             .from('training_programs')
             .select('id')
@@ -363,8 +372,10 @@ Future<void> main(List<String> args) async {
             .delete()
             .eq('workout_id', created['workout']!);
         await client.from('workouts').delete().eq('id', created['workout']!);
-        final left =
-            await client.from('workouts').select('id').eq('id', created['workout']!);
+        final left = await client
+            .from('workouts')
+            .select('id')
+            .eq('id', created['workout']!);
         if (left.isNotEmpty) throw 'workout still there after delete';
         return true;
       });
@@ -401,10 +412,12 @@ String _describe(Object e) {
       b.writeln('  note: 42501 is row level security or a missing grant.');
     }
     if (e.code == '42P01') {
-      b.writeln('  note: 42P01 means the table does not exist: schema.sql did not run.');
+      b.writeln(
+          '  note: 42P01 means the table does not exist: schema.sql did not run.');
     }
     if (e.code == '23503') {
-      b.writeln('  note: 23503 is a foreign key: the demo users or their profile '
+      b.writeln(
+          '  note: 23503 is a foreign key: the demo users or their profile '
           'rows are missing (05-seed).');
     }
     return b.toString().trimRight();

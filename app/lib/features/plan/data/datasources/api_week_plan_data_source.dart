@@ -36,7 +36,9 @@ class ApiWeekPlanDataSource implements WeekPlanDataSource {
   @override
   Future<WeekPlan?> current({required DateTime today}) async {
     final data = await _api.get('/api/v1/client/program', ttl: ttl);
-    final map = data is Map ? data.map((key, value) => MapEntry('$key', value)) : const <String, dynamic>{};
+    final map = data is Map
+        ? data.map((key, value) => MapEntry('$key', value))
+        : const <String, dynamic>{};
     final program = _map(map['program']);
     // No programme is not "no plan": he may have built his own, and the week
     // still has to open with them.
@@ -81,7 +83,9 @@ class ApiWeekPlanDataSource implements WeekPlanDataSource {
         if (entry is! Map) continue;
         final row = entry.map((key, value) => MapEntry('$key', value));
         final raw = row['scheduled_for'];
-        final date = raw is String && raw.length >= 10 ? DateTime.tryParse(raw.substring(0, 10)) : null;
+        final date = raw is String && raw.length >= 10
+            ? DateTime.tryParse(raw.substring(0, 10))
+            : null;
         if (date == null) continue;
         sessions.add(PlanSession(
           date: DateTime(date.year, date.month, date.day),

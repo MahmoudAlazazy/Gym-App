@@ -102,7 +102,11 @@ class HomeRemoteDataSource implements HomeDataSource {
           .limit(1);
     } on PostgrestException catch (e) {
       if (e.code != '42703') rethrow;
-      rows = await _client.from('coaches').select('id, headline').eq('id', coachId).limit(1);
+      rows = await _client
+          .from('coaches')
+          .select('id, headline')
+          .eq('id', coachId)
+          .limit(1);
     }
     if (rows.isEmpty) return null;
     return CoachSummary(
@@ -225,7 +229,8 @@ class HomeRemoteDataSource implements HomeDataSource {
     var total = 0;
     var any = false;
     for (final assignmentId in workoutOf.keys) {
-      final mine = logs.where((l) => l['assignment_id'] == assignmentId).toList();
+      final mine =
+          logs.where((l) => l['assignment_id'] == assignmentId).toList();
       if (mine.isEmpty) continue;
       final stamps = <DateTime>[
         for (final row in mine)
@@ -237,7 +242,8 @@ class HomeRemoteDataSource implements HomeDataSource {
       final sets = <SetEffort>[
         for (final row in mine)
           SetEffort(
-            met: metByExercise[row['exercise_id'] as String?] ?? metByCategory['strength']!,
+            met: metByExercise[row['exercise_id'] as String?] ??
+                metByCategory['strength']!,
             rpe: (row['rpe'] as num?)?.toInt(),
           ),
       ];
@@ -253,7 +259,8 @@ class HomeRemoteDataSource implements HomeDataSource {
   /// link. A project that has not added the link yet, or an exercise the coach
   /// typed in by hand, counts as strength training, which is what openGym does
   /// for a lifted session.
-  Future<Map<String, double>> _metByExercise(Map<String, String> workoutOf) async {
+  Future<Map<String, double>> _metByExercise(
+      Map<String, String> workoutOf) async {
     final List<Map<String, dynamic>> exercises;
     try {
       exercises = await _client
@@ -306,12 +313,14 @@ class HomeRemoteDataSource implements HomeDataSource {
       if (rows.isEmpty) return null;
       return (rows.first['weight_kg'] as num?)?.toDouble();
     } on PostgrestException catch (e) {
-      if (e.code == '42P01' || e.code == '42703' || e.code == 'PGRST205') return null;
+      if (e.code == '42P01' || e.code == '42703' || e.code == 'PGRST205')
+        return null;
       rethrow;
     }
   }
 
-  WeeklyProgress _progress(List<DateTime> logged, DateTime day, int? targetDays, int? kcal) {
+  WeeklyProgress _progress(
+      List<DateTime> logged, DateTime day, int? targetDays, int? kcal) {
     final monday = day.subtract(Duration(days: day.weekday - 1));
     final thisWeek = logged.where((d) => !d.isBefore(monday)).length;
 
@@ -339,7 +348,6 @@ class HomeRemoteDataSource implements HomeDataSource {
   String _dateOnly(DateTime day) => '${day.year.toString().padLeft(4, '0')}-'
       '${day.month.toString().padLeft(2, '0')}-'
       '${day.day.toString().padLeft(2, '0')}';
-
 }
 
 class _ProfileRow {

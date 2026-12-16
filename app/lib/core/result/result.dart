@@ -9,9 +9,11 @@ sealed class Result<T> {
   bool get isFailure => this is Failure<T>;
 
   T? get valueOrNull => this is Success<T> ? (this as Success<T>).value : null;
-  AppException? get errorOrNull => this is Failure<T> ? (this as Failure<T>).error : null;
+  AppException? get errorOrNull =>
+      this is Failure<T> ? (this as Failure<T>).error : null;
 
-  R fold<R>(R Function(T value) onSuccess, R Function(AppException error) onFailure) {
+  R fold<R>(
+      R Function(T value) onSuccess, R Function(AppException error) onFailure) {
     return switch (this) {
       Success<T>(value: final v) => onSuccess(v),
       Failure<T>(error: final e) => onFailure(e),

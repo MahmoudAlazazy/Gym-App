@@ -49,7 +49,8 @@ Future<void> main() async {
       // Opened from the confirmation email: finish the sign-in before the first
       // frame, so the session gate sends the person to the questionnaire rather
       // than to a login screen holding a token it cannot use.
-      final fromLink = WidgetsBinding.instance.platformDispatcher.defaultRouteName;
+      final fromLink =
+          WidgetsBinding.instance.platformDispatcher.defaultRouteName;
       await DeepLink.complete(fromLink);
     }
   }

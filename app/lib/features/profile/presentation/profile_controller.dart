@@ -70,7 +70,8 @@ class ProfileController extends Controller {
     if (failure is AppException) {
       if (failure.isNetwork || failure.code == 'timeout') return 'network';
       if (failure.isSessionExpired) return 'session';
-      if (failure.code == 'validation_failed' || failure.code == 'bad_request') return 'invalid';
+      if (failure.code == 'validation_failed' || failure.code == 'bad_request')
+        return 'invalid';
       if (failure.code == 'too_many_requests') return 'busy';
     }
     return 'failed';
@@ -99,7 +100,8 @@ class ProfileController extends Controller {
     _saved = false;
     var ok = false;
     await run(() async {
-      final user = await useCase(fullName: fullName.trim(), phone: phone.trim());
+      final user =
+          await useCase(fullName: fullName.trim(), phone: phone.trim());
       _user = user;
       _avatarUrl = user.avatarUrl;
       ok = true;
@@ -151,8 +153,8 @@ class ProfileController extends Controller {
     await run(() async {
       final picked = await picker.pick();
       if (picked == null) return;
-      _avatarUrl =
-          await repository.upload(bytes: picked.bytes, extension: picked.extension);
+      _avatarUrl = await repository.upload(
+          bytes: picked.bytes, extension: picked.extension);
       saved = true;
     });
     if (!saved && failure != null) {

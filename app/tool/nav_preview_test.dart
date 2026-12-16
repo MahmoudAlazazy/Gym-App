@@ -54,20 +54,23 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
-    final loader = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(bytes.buffer)));
+    final loader = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.view(bytes.buffer)));
     await loader.load();
   }
 }
 
 class _Home implements HomeRepository {
   @override
-  Future<HomeOverview> load({required DateTime today}) async => const HomeOverview(
+  Future<HomeOverview> load({required DateTime today}) async =>
+      const HomeOverview(
         firstName: 'Mahmoud',
-        coach: CoachSummary(id: 'coach-1', name: 'Ahmed Shawky', headline: 'Strength & Muscle'),
+        coach: CoachSummary(
+            id: 'coach-1', name: 'Ahmed Shawky', headline: 'Strength & Muscle'),
         today: TodayWorkout(
           assignmentId: 'a1',
           workoutId: 'w1',
@@ -75,8 +78,8 @@ class _Home implements HomeRepository {
           durationMinutes: 60,
           exerciseCount: 6,
         ),
-        progress:
-            WeeklyProgress(completedDays: 3, targetDays: 4, streakDays: 12, caloriesKcal: 420),
+        progress: WeeklyProgress(
+            completedDays: 3, targetDays: 4, streakDays: 12, caloriesKcal: 420),
       );
 }
 
@@ -88,9 +91,11 @@ void main() {
     await _loadFonts();
   });
 
-  testWidgets('chat on a floating button and the all-exercises tab', (tester) async {
+  testWidgets('chat on a floating button and the all-exercises tab',
+      (tester) async {
     final tokens = InMemoryTokenStore();
-    final api = ApiClient(tokenStore: tokens, baseUrl: 'https://fitclub-api-9nnt.onrender.com');
+    final api = ApiClient(
+        tokenStore: tokens, baseUrl: 'https://fitclub-api-9nnt.onrender.com');
     final browse = BrowseCatalogue(
         CatalogueRepositoryImpl(ApiCatalogueDataSource(CachedApiClient(api))));
     await tester.runAsync(() async {
@@ -105,7 +110,16 @@ void main() {
     late List<CatalogueExercise> exercises;
     await tester.runAsync(() async {
       final lists = await Future.wait([
-        for (final code in ['chest', 'back', 'upper legs', 'lower legs', 'shoulders', 'upper arms', 'lower arms', 'waist'])
+        for (final code in [
+          'chest',
+          'back',
+          'upper legs',
+          'lower legs',
+          'shoulders',
+          'upper arms',
+          'lower arms',
+          'waist'
+        ])
           browse(bodyPart: code, limit: 12),
       ]);
       exercises = [for (final list in lists) ...list];
@@ -125,41 +139,58 @@ void main() {
         home: KeyedSubtree(key: ValueKey('$name-$locale'), child: screen),
       ));
       await tester.pumpAndSettle();
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 400)));
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 400)));
       await tester.pumpAndSettle();
-      await expectLater(
-          find.byType(MaterialApp), matchesGoldenFile('goldens/$name-$locale.png'));
+      await expectLater(find.byType(MaterialApp),
+          matchesGoldenFile('goldens/$name-$locale.png'));
     }
 
     Widget shell(AppLocalizations l) => RootShell(
           floatingAction: ChatBubble(onTap: () {}),
           tabs: [
-            RootTab(icon: Icons.home_rounded, label: l.navHome, screen: HomeScreen(controller: home, showTabBar: false)),
-            RootTab(icon: Icons.assignment_outlined, label: l.navPlans, screen: const SizedBox.shrink()),
-            RootTab(icon: Icons.bar_chart_rounded, label: l.navProgress, screen: const SizedBox.shrink()),
+            RootTab(
+                icon: Icons.home_rounded,
+                label: l.navHome,
+                screen: HomeScreen(controller: home, showTabBar: false)),
+            RootTab(
+                icon: Icons.assignment_outlined,
+                label: l.navPlans,
+                screen: const SizedBox.shrink()),
+            RootTab(
+                icon: Icons.bar_chart_rounded,
+                label: l.navProgress,
+                screen: const SizedBox.shrink()),
             RootTab(
                 icon: Icons.fitness_center_rounded,
                 label: l.navLibrary,
-                screen: AllExercisesScreen(exercises: exercises, onOpen: (_) {})),
-            RootTab(icon: Icons.person_outline_rounded, label: l.navProfile, screen: const SizedBox.shrink()),
+                screen:
+                    AllExercisesScreen(exercises: exercises, onOpen: (_) {})),
+            RootTab(
+                icon: Icons.person_outline_rounded,
+                label: l.navProfile,
+                screen: const SizedBox.shrink()),
           ],
         );
 
     // From here on every image request is answered from the png copies.
     final stills = jsonDecode(File('/tmp/stills/index.json').readAsStringSync())
         as Map<String, dynamic>;
-    HttpOverrides.global = StillsOverrides(
-        StillsClient({for (final e in stills.entries) e.key: e.value as String}));
+    HttpOverrides.global = StillsOverrides(StillsClient(
+        {for (final e in stills.entries) e.key: e.value as String}));
     addTearDown(() => HttpOverrides.global = null);
 
     for (final locale in ['ar', 'en']) {
-      await shoot('pv-nav-home', Builder(builder: (context) => shell(AppLocalizations.of(context))), locale);
+      await shoot(
+          'pv-nav-home',
+          Builder(builder: (context) => shell(AppLocalizations.of(context))),
+          locale);
       // The exercises tab, tapped the way he would tap it.
       await tester.tap(find.byIcon(Icons.fitness_center_rounded));
       await tester.pumpAndSettle();
       await tester.pumpAndSettle();
-      await expectLater(
-          find.byType(MaterialApp), matchesGoldenFile('goldens/pv-nav-exercises-$locale.png'));
+      await expectLater(find.byType(MaterialApp),
+          matchesGoldenFile('goldens/pv-nav-exercises-$locale.png'));
     }
   });
 }

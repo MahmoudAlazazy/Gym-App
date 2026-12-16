@@ -60,6 +60,4 @@ class CatalogueRemoteDataSource implements CatalogueDataSource {
       category: row['category'] as String?,
     );
   }
-
-
 }

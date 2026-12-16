@@ -57,8 +57,8 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
     final loader = FontLoader('MaterialIcons')
@@ -107,7 +107,8 @@ Future<void> _shoot(WidgetTester tester, String name, Widget screen,
     await tester.pump(const Duration(milliseconds: 400));
   }
   await tester.pump(const Duration(milliseconds: 250));
-  await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
+  await expectLater(
+      find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
 }
 
 class _CoachesInShell extends StatelessWidget {
@@ -136,9 +137,11 @@ class _CoachesInShell extends StatelessWidget {
 /// A client who is subscribed to a coach with no photo of his own.
 class _HomeWithCoach implements HomeRepository {
   @override
-  Future<HomeOverview> load({required DateTime today}) async => const HomeOverview(
+  Future<HomeOverview> load({required DateTime today}) async =>
+      const HomeOverview(
         firstName: 'Mahmoud',
-        coach: CoachSummary(id: 'coach-1', name: 'Ahmed Khaled', headline: 'Strength Coach'),
+        coach: CoachSummary(
+            id: 'coach-1', name: 'Ahmed Khaled', headline: 'Strength Coach'),
         today: TodayWorkout(
           assignmentId: 'a1',
           workoutId: 'w1',
@@ -146,8 +149,8 @@ class _HomeWithCoach implements HomeRepository {
           durationMinutes: 45,
           exerciseCount: 4,
         ),
-        progress:
-            WeeklyProgress(completedDays: 4, targetDays: 5, streakDays: 12, caloriesKcal: 420),
+        progress: WeeklyProgress(
+            completedDays: 4, targetDays: 5, streakDays: 12, caloriesKcal: 420),
       );
 }
 
@@ -169,8 +172,10 @@ Iterable<ImageProvider> _paintedPictures(WidgetTester tester) sync* {
 /// capture that quietly fell back to an initial cannot pass as the default.
 void _expectBundledArtwork(WidgetTester tester, String surface) {
   final bundled = _paintedPictures(tester).where((provider) {
-    final resolved = provider is ResizeImage ? provider.imageProvider : provider;
-    return resolved is AssetImage && resolved.assetName == CoachDefaults.assetPath;
+    final resolved =
+        provider is ResizeImage ? provider.imageProvider : provider;
+    return resolved is AssetImage &&
+        resolved.assetName == CoachDefaults.assetPath;
   });
   expect(bundled, isNotEmpty,
       reason: '$surface is not drawing the bundled default artwork');
@@ -189,29 +194,33 @@ void main() {
     expect(bytes.length, greaterThan(1024));
   });
 
-  testWidgets('the default coach picture on every surface that shows one', (tester) async {
+  testWidgets('the default coach picture on every surface that shows one',
+      (tester) async {
     // The coaches list, signed in as the demo client. Three of the nine coaches
     // in the directory have no photo of their own.
     final tokens = InMemoryTokenStore();
     final api = ApiClient(tokenStore: tokens, baseUrl: _base);
     late List<Coach> coaches;
     await tester.runAsync(() async {
-      await AuthApiDataSource(api, tokens).signIn(email: _clientEmail, password: _password);
-      coaches = await CoachDirectoryRepositoryImpl(ApiCoachDataSource(api)).listed(limit: 50);
+      await AuthApiDataSource(api, tokens)
+          .signIn(email: _clientEmail, password: _password);
+      coaches = await CoachDirectoryRepositoryImpl(ApiCoachDataSource(api))
+          .listed(limit: 50);
     });
-    final controller =
-        CoachesController(LoadCoaches(CoachDirectoryRepositoryImpl(ApiCoachDataSource(api))));
+    final controller = CoachesController(
+        LoadCoaches(CoachDirectoryRepositoryImpl(ApiCoachDataSource(api))));
     await tester.runAsync(controller.load);
-    await _shoot(tester, 'pv-coach-default-list', _CoachesInShell(controller), settle: false);
+    await _shoot(tester, 'pv-coach-default-list', _CoachesInShell(controller),
+        settle: false);
     _expectBundledArtwork(tester, 'the coaches list');
 
     // His page, for a coach with no photo of his own: the hero is the default.
     final bare = coaches.firstWhere((c) => (c.coverUrl ?? '').isEmpty,
         orElse: () => Coach(
-            id: coaches.first.id,
-            headline: coaches.first.headline ?? '',
-            displayName: coaches.first.displayName,
-          ));
+              id: coaches.first.id,
+              headline: coaches.first.headline ?? '',
+              displayName: coaches.first.displayName,
+            ));
     await _shoot(
       tester,
       'pv-coach-default-profile',
@@ -222,12 +231,14 @@ void main() {
     // The home card, for a client whose coach has no photo.
     final home = HomeController(LoadHomeOverview(_HomeWithCoach()));
     await tester.runAsync(home.load);
-    await _shoot(tester, 'pv-coach-default-home', HomeScreen(controller: home, showTabBar: false));
+    await _shoot(tester, 'pv-coach-default-home',
+        HomeScreen(controller: home, showTabBar: false));
     _expectBundledArtwork(tester, 'the home card');
 
     // The same picture on the client's own language, where the card layout is
     // mirrored.
-    await _shoot(tester, 'pv-coach-default-list-ar', _CoachesInShell(controller),
+    await _shoot(
+        tester, 'pv-coach-default-list-ar', _CoachesInShell(controller),
         locale: 'ar', settle: false);
     _expectBundledArtwork(tester, 'the coaches list in Arabic');
 
@@ -236,6 +247,5 @@ void main() {
     // with nothing pending.
     await tester.pump(const Duration(seconds: 2));
     await tester.pump(const Duration(seconds: 16));
-
   });
 }

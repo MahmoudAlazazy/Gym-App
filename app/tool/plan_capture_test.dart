@@ -39,11 +39,12 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
-    final loader = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(bytes.buffer)));
+    final loader = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.view(bytes.buffer)));
     await loader.load();
   }
 }
@@ -55,8 +56,10 @@ void main() {
     await _loadFonts();
   });
 
-  testWidgets('the plan screen without the start bar and without row circles', (tester) async {
-    final assignmentId = File('/tmp/plan_assignment.txt').readAsStringSync().trim();
+  testWidgets('the plan screen without the start bar and without row circles',
+      (tester) async {
+    final assignmentId =
+        File('/tmp/plan_assignment.txt').readAsStringSync().trim();
     final tokens = InMemoryTokenStore();
     final api = ApiClient(tokenStore: tokens, baseUrl: 'http://localhost:8099');
     final source = ApiWorkoutDetailSource(api);
@@ -82,7 +85,8 @@ void main() {
         theme: AppTheme.dark,
         supportedLocales: const [Locale('en'), Locale('ar')],
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: WorkoutDetailScreen(assignmentId: assignmentId, controller: controller),
+        home: WorkoutDetailScreen(
+            assignmentId: assignmentId, controller: controller),
       ));
       await tester.pumpAndSettle();
       final context = tester.element(find.byType(MaterialApp));

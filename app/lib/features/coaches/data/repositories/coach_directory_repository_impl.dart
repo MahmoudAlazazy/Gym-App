@@ -13,8 +13,10 @@ class CoachDirectoryRepositoryImpl implements CoachDirectoryRepository {
   final CoachRemoteDataSource _remote;
 
   @override
-  Future<List<Coach>> listed({String? query, String? specialty, int limit = 50}) =>
-      _guard(() => _remote.listed(query: query, specialty: specialty, limit: limit));
+  Future<List<Coach>> listed(
+          {String? query, String? specialty, int limit = 50}) =>
+      _guard(() =>
+          _remote.listed(query: query, specialty: specialty, limit: limit));
 
   @override
   Future<Coach?> byId(String id) => _guard(() => _remote.byId(id));

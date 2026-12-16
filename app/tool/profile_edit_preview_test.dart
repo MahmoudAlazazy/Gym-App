@@ -45,11 +45,12 @@ Future<void> _loadFonts() async {
     'assets/fonts/Cairo-600.ttf',
     'assets/fonts/Cairo-700.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
-    await (FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(bytes.buffer))))
+    await (FontLoader('MaterialIcons')
+          ..addFont(Future.value(ByteData.view(bytes.buffer))))
         .load();
   }
 }
@@ -98,7 +99,8 @@ class _Memberships implements MembershipRepository {
 
 class _Avatars implements AvatarRepository {
   @override
-  Future<String> upload({required Uint8List bytes, required String extension}) async =>
+  Future<String> upload(
+          {required Uint8List bytes, required String extension}) async =>
       'https://example.test/avatar.jpg';
 
   @override
@@ -142,7 +144,8 @@ Future<void> _mount(WidgetTester tester, ProfileController controller,
 }
 
 Future<void> _shoot(WidgetTester tester, String name) async {
-  await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
+  await expectLater(
+      find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
 }
 
 void main() {
@@ -153,12 +156,14 @@ void main() {
     await _shoot(tester, 'pv-profile-current');
   });
 
-  testWidgets('preview: profile, fields ready and Update waiting', (tester) async {
+  testWidgets('preview: profile, fields ready and Update waiting',
+      (tester) async {
     await _mount(tester, _controller(editable: true));
     await _shoot(tester, 'pv-profile-edit-idle');
   });
 
-  testWidgets('preview: profile, a change made so Update is live', (tester) async {
+  testWidgets('preview: profile, a change made so Update is live',
+      (tester) async {
     await _mount(tester, _controller(editable: true));
     await tester.enterText(find.byType(TextField).first, 'Mahmoud Azazy');
     await tester.pump();
@@ -175,7 +180,8 @@ void main() {
   });
 
   testWidgets('preview: profile, saved, in Arabic', (tester) async {
-    await _mount(tester, _controller(editable: true), locale: const Locale('ar'));
+    await _mount(tester, _controller(editable: true),
+        locale: const Locale('ar'));
     await tester.enterText(find.byType(TextField).first, 'Mahmoud Azazy');
     await tester.pump();
     await tester.tap(find.text('تحديث'));

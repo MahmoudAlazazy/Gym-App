@@ -13,7 +13,8 @@ class AvatarRepositoryImpl implements AvatarRepository {
   final AvatarSupabaseGateway _gateway;
 
   @override
-  Future<String> upload({required Uint8List bytes, required String extension}) async {
+  Future<String> upload(
+      {required Uint8List bytes, required String extension}) async {
     try {
       return await _gateway.upload(bytes: bytes, extension: extension);
     } on StorageException catch (e) {

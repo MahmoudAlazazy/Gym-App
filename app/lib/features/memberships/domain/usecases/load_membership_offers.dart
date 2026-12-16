@@ -18,7 +18,8 @@ class SubmitMembershipRequest {
 
   final MembershipRepository _repository;
 
-  Future<void> call({required MembershipPlan plan, required String receiptPath}) =>
+  Future<void> call(
+          {required MembershipPlan plan, required String receiptPath}) =>
       _repository.submit(plan: plan, receiptPath: receiptPath);
 }
 

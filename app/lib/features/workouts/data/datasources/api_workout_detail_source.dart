@@ -100,11 +100,15 @@ class ApiWorkoutDetailSource {
 
   final ApiClient _api;
 
-  int _int(Object? v, [int fallback = 0]) =>
-      v is num ? v.toInt() : (v is String ? int.tryParse(v) ?? fallback : fallback);
+  int _int(Object? v, [int fallback = 0]) => v is num
+      ? v.toInt()
+      : (v is String ? int.tryParse(v) ?? fallback : fallback);
 
   List<String> _strings(Object? raw) =>
-      (raw as List?)?.map((e) => '$e').where((e) => e.isNotEmpty).toList(growable: false) ??
+      (raw as List?)
+          ?.map((e) => '$e')
+          .where((e) => e.isNotEmpty)
+          .toList(growable: false) ??
       const [];
 
   /// A media path from the API is a path on our own host, so it becomes a full
@@ -119,14 +123,19 @@ class ApiWorkoutDetailSource {
 
   Future<WorkoutDetail> load(String assignmentId) async {
     final data = await _api.get('/api/v1/client/workouts/$assignmentId');
-    final map = data is Map ? data.map((k, v) => MapEntry('$k', v)) : const <String, dynamic>{};
+    final map = data is Map
+        ? data.map((k, v) => MapEntry('$k', v))
+        : const <String, dynamic>{};
     final assignment = map['assignment'] is Map
         ? (map['assignment'] as Map).map((k, v) => MapEntry('$k', v))
         : const <String, dynamic>{};
-    final rows = map['exercises'] is List ? (map['exercises'] as List) : const <dynamic>[];
+    final rows = map['exercises'] is List
+        ? (map['exercises'] as List)
+        : const <dynamic>[];
     // The ticks the client left, keyed by the row they belong to.
-    final statusRows =
-        map['exercise_status'] is List ? (map['exercise_status'] as List) : const <dynamic>[];
+    final statusRows = map['exercise_status'] is List
+        ? (map['exercise_status'] as List)
+        : const <dynamic>[];
     final statuses = <String, String>{
       for (final row in statusRows)
         if (row is Map && row['workout_exercise_id'] != null)
@@ -164,7 +173,8 @@ class ApiWorkoutDetailSource {
     final focus = <String>[];
     for (final e in exercises) {
       final muscle = e.targetMuscle?.trim();
-      if (muscle != null && muscle.isNotEmpty && !focus.contains(muscle)) focus.add(muscle);
+      if (muscle != null && muscle.isNotEmpty && !focus.contains(muscle))
+        focus.add(muscle);
     }
     return WorkoutDetail(
       assignmentId: assignmentId,

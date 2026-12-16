@@ -50,5 +50,6 @@ class LookupBarcode {
 
   final MealLibraryRepository _repository;
 
-  Future<BarcodeProduct?> call(String barcode) => _repository.lookupBarcode(barcode);
+  Future<BarcodeProduct?> call(String barcode) =>
+      _repository.lookupBarcode(barcode);
 }

@@ -26,13 +26,15 @@ class NotificationBell extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            const Icon(Icons.notifications_none_rounded, size: 22, color: Colors.white),
+            const Icon(Icons.notifications_none_rounded,
+                size: 22, color: Colors.white),
             if (count > 0)
               Positioned(
                 right: 0,
                 top: 2,
                 child: Container(
-                  constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                  constraints:
+                      const BoxConstraints(minWidth: 16, minHeight: 16),
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   decoration: BoxDecoration(
                     color: AppColors.red,

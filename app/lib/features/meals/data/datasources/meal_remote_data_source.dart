@@ -29,7 +29,8 @@ class MealRemoteDataSource {
       '${day.year.toString().padLeft(4, '0')}-${day.month.toString().padLeft(2, '0')}-'
       '${day.day.toString().padLeft(2, '0')}';
 
-  Future<List<MealEntry>> entriesForDay(DateTime day, {String? clientId}) async {
+  Future<List<MealEntry>> entriesForDay(DateTime day,
+      {String? clientId}) async {
     final who = clientId ?? _userId;
     final rows = await _client
         .from('meal_entries')
@@ -157,7 +158,8 @@ class MealRemoteDataSource {
     final who = clientId ?? _userId;
     final rows = await _client
         .from('current_nutrition_target')
-        .select('effective_from, energy_kcal, protein_g, carb_g, fat_g, fibre_g')
+        .select(
+            'effective_from, energy_kcal, protein_g, carb_g, fat_g, fibre_g')
         .eq('client_id', who)
         .limit(1);
     if (rows.isEmpty) return null;

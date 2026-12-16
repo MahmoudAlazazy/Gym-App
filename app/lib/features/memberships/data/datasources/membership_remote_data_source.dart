@@ -26,14 +26,14 @@ class MembershipRemoteDataSource {
         .select('coach_id, status, current_period_end, receipt_path, '
             'plans(name, price_cents, interval_months)')
         .eq('client_id', userId)
-        .inFilter('status', ['active', 'past_due'])
-        .limit(1);
+        .inFilter('status', ['active', 'past_due']).limit(1);
 
     // A receipt he already sent and nobody has reviewed. Read separately, so a
     // pending row can never be mistaken for a membership.
     final List<Map<String, dynamic>> pendingRows = await _client
         .from('subscriptions')
-        .select('status, receipt_path, plans(name, price_cents, interval_months)')
+        .select(
+            'status, receipt_path, plans(name, price_cents, interval_months)')
         .eq('client_id', userId)
         .eq('status', 'pending')
         .limit(1);
@@ -42,10 +42,15 @@ class MembershipRemoteDataSource {
       final row = pendingRows.first;
       final plan = row['plans'];
       pending = ActiveMembership(
-        planName: plan is Map<String, dynamic> ? plan['name'] as String? ?? 'Membership' : 'Membership',
-        priceMinor: plan is Map<String, dynamic> ? (plan['price_cents'] as num?)?.toInt() ?? 0 : 0,
-        intervalMonths:
-            plan is Map<String, dynamic> ? (plan['interval_months'] as num?)?.toInt() ?? 1 : 1,
+        planName: plan is Map<String, dynamic>
+            ? plan['name'] as String? ?? 'Membership'
+            : 'Membership',
+        priceMinor: plan is Map<String, dynamic>
+            ? (plan['price_cents'] as num?)?.toInt() ?? 0
+            : 0,
+        intervalMonths: plan is Map<String, dynamic>
+            ? (plan['interval_months'] as num?)?.toInt() ?? 1
+            : 1,
         status: 'pending',
         receiptPath: row['receipt_path'] as String?,
       );
@@ -65,7 +70,8 @@ class MembershipRemoteDataSource {
           receiptPath: subs.first['receipt_path'] as String?,
           renewsOn: subs.first['current_period_end'] == null
               ? null
-              : DateTime.parse(subs.first['current_period_end'] as String).toLocal(),
+              : DateTime.parse(subs.first['current_period_end'] as String)
+                  .toLocal(),
         );
       }
     }
@@ -99,7 +105,8 @@ class MembershipRemoteDataSource {
     );
   }
 
-  ActiveMembership _withCoach(ActiveMembership active, String? coachName) => ActiveMembership(
+  ActiveMembership _withCoach(ActiveMembership active, String? coachName) =>
+      ActiveMembership(
         planName: active.planName,
         priceMinor: active.priceMinor,
         intervalMonths: active.intervalMonths,
@@ -128,7 +135,8 @@ class MembershipRemoteDataSource {
           intervalMonths: (row['interval_months'] as num?)?.toInt() ?? 1,
           sessionsPerMonth: (row['sessions_per_month'] as num?)?.toInt(),
           features: [
-            for (final f in row['features'] as List<dynamic>? ?? const []) f.toString(),
+            for (final f in row['features'] as List<dynamic>? ?? const [])
+              f.toString(),
           ],
         ),
     ];
@@ -166,7 +174,8 @@ class MembershipRemoteDataSource {
     if (userId == null) {
       throw StateError('No signed-in user; a receipt needs one.');
     }
-    final safeExt = extension.toLowerCase() == 'pdf' ? 'pdf' : extension.toLowerCase();
+    final safeExt =
+        extension.toLowerCase() == 'pdf' ? 'pdf' : extension.toLowerCase();
     final path = '$userId/${DateTime.now().microsecondsSinceEpoch}.$safeExt';
     await _client.storage.from('receipts').uploadBinary(
           path,
@@ -178,7 +187,8 @@ class MembershipRemoteDataSource {
 
   /// The pending row. status is 'pending' and nothing else: the client cannot
   /// activate himself, and reviewed_at stays null until a reviewer acts.
-  Future<void> submit({required MembershipPlan plan, required String receiptPath}) async {
+  Future<void> submit(
+      {required MembershipPlan plan, required String receiptPath}) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
       throw StateError('No signed-in user; a subscription needs one.');

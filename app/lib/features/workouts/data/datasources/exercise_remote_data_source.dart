@@ -30,12 +30,17 @@ class ExerciseRemoteDataSource {
   }
 
   Future<Exercise> byId(String id) async {
-    final row = await _client.from('exercise_catalogue').select(_columns).eq('id', id).single();
+    final row = await _client
+        .from('exercise_catalogue')
+        .select(_columns)
+        .eq('id', id)
+        .single();
     return _toEntity(row);
   }
 
   Future<({List<String> bodyParts, List<String> equipment})> filters() async {
-    final rows = await _client.from('exercise_catalogue').select('body_part, equipment');
+    final rows =
+        await _client.from('exercise_catalogue').select('body_part, equipment');
     final parts = <String>{};
     final kit = <String>{};
     for (final r in rows) {

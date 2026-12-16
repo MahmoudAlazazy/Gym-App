@@ -35,7 +35,9 @@ class ApiHomeDataSource implements HomeDataSource {
   @override
   Future<HomeOverview> load({required DateTime today}) async {
     final data = await _api.get('/api/v1/client/home', ttl: ttl);
-    final map = data is Map ? data.map((key, value) => MapEntry('$key', value)) : const <String, dynamic>{};
+    final map = data is Map
+        ? data.map((key, value) => MapEntry('$key', value))
+        : const <String, dynamic>{};
 
     final client = _map(map['client']);
     final coachCard = _map(map['coach_card']);
@@ -108,7 +110,8 @@ class ApiHomeDataSource implements HomeDataSource {
         if (row is Map && row['starts_at'] != null)
           UpcomingSession(
             title: '${row['title'] ?? ''}',
-            startsAt: DateTime.tryParse('${row['starts_at']}')?.toLocal() ?? DateTime(1970),
+            startsAt: DateTime.tryParse('${row['starts_at']}')?.toLocal() ??
+                DateTime(1970),
           ),
     ];
   }
@@ -119,7 +122,8 @@ class ApiHomeDataSource implements HomeDataSource {
       for (final row in rows)
         if (row is Map && row['scheduled_for'] != null)
           WeekWorkout(
-            date: DateTime.tryParse('${row['scheduled_for']}') ?? DateTime(1970),
+            date:
+                DateTime.tryParse('${row['scheduled_for']}') ?? DateTime(1970),
             status: '${row['status'] ?? ''}',
             title: row['title'] as String?,
           ),
@@ -144,18 +148,21 @@ class ApiHomeDataSource implements HomeDataSource {
     for (final rows in byAssignment.values) {
       final stamps = <DateTime>[
         for (final row in rows)
-          if (row['completed_at'] != null) DateTime.parse('${row['completed_at']}').toLocal(),
+          if (row['completed_at'] != null)
+            DateTime.parse('${row['completed_at']}').toLocal(),
       ]..sort();
       if (stamps.isEmpty) continue;
       final window = stamps.last.difference(stamps.first);
       final efforts = <SetEffort>[
         for (final row in rows)
           SetEffort(
-            met: metByCategory[(row['category'] as String?) ?? 'strength'] ?? metByCategory['strength']!,
+            met: metByCategory[(row['category'] as String?) ?? 'strength'] ??
+                metByCategory['strength']!,
             rpe: jsonInt(row['rpe']),
           ),
       ];
-      final kcal = estimateKcal(bodyKg: weightKg, window: window, sets: efforts);
+      final kcal =
+          estimateKcal(bodyKg: weightKg, window: window, sets: efforts);
       if (kcal == null) continue;
       total += kcal;
       any = true;

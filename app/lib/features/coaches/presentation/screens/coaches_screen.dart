@@ -72,7 +72,8 @@ class CoachesScreen extends StatefulWidget {
           name: name,
           role: role,
           rating: rating,
-          reviews: Formatters.compact(reviewsCount, arabic: l.localeName.startsWith('ar')),
+          reviews: Formatters.compact(reviewsCount,
+              arabic: l.localeName.startsWith('ar')),
           priceMinor: 49900,
           photoAsset: asset,
           subscribed: subscribed,
@@ -90,8 +91,8 @@ class CoachesScreen extends StatefulWidget {
       card('demo-coach-2', l.demoCoach2Name, l.roleFatLoss, 4.8, 3100,
           'assets/images/coach2.jpg',
           subscribed: true),
-      card('demo-coach-3', l.demoCoach3Name, l.roleCalisthenics, 4.7,
-          1800, 'assets/images/coach3.jpg'),
+      card('demo-coach-3', l.demoCoach3Name, l.roleCalisthenics, 4.7, 1800,
+          'assets/images/coach3.jpg'),
     ];
   }
 
@@ -157,7 +158,8 @@ class _CoachesScreenState extends State<CoachesScreen> {
   List<String> _knownSpecialties = const [];
 
   List<String> _specialties(List<CoachCardData> loaded) {
-    if (_search.text.trim().isEmpty) _knownSpecialties = _scanSpecialties(loaded);
+    if (_search.text.trim().isEmpty)
+      _knownSpecialties = _scanSpecialties(loaded);
     return _knownSpecialties;
   }
 
@@ -168,7 +170,8 @@ class _CoachesScreenState extends State<CoachesScreen> {
       if (value.isEmpty) continue;
       // A chip is a category, not a paragraph: a coach whose specialty is a
       // sentence is found under All, and his sentence stays on his card.
-      final words = value.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+      final words =
+          value.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
       if (words > 3 || value.length > 26) continue;
       final label = value[0].toUpperCase() + value.substring(1);
       final key = label.toLowerCase();
@@ -181,7 +184,8 @@ class _CoachesScreenState extends State<CoachesScreen> {
   bool _matchesQuery(CoachCardData card, String query) {
     if (query.trim().isEmpty) return true;
     final needle = query.trim().toLowerCase();
-    return card.name.toLowerCase().contains(needle) || card.role.toLowerCase().contains(needle);
+    return card.name.toLowerCase().contains(needle) ||
+        card.role.toLowerCase().contains(needle);
   }
 
   /// What the list shows: the loaded directory when there is one, otherwise the
@@ -201,12 +205,15 @@ class _CoachesScreenState extends State<CoachesScreen> {
   List<CoachCardData> _cards(AppLocalizations l) {
     final all = _allCards(l);
     final specialties = _specialties(all);
-    final chosen = _filter > 0 && _filter <= specialties.length ? specialties[_filter - 1] : null;
+    final chosen = _filter > 0 && _filter <= specialties.length
+        ? specialties[_filter - 1]
+        : null;
     // With no controller the demo list is filtered here; with one, the server
     // already applied the query and the chip narrows what came back.
     final query = widget.controller == null ? _search.text : '';
     return all
-        .where((card) => chosen == null || card.role.toLowerCase() == chosen.toLowerCase())
+        .where((card) =>
+            chosen == null || card.role.toLowerCase() == chosen.toLowerCase())
         .where((card) => _matchesQuery(card, query))
         .toList();
   }
@@ -215,7 +222,8 @@ class _CoachesScreenState extends State<CoachesScreen> {
         name: coach.displayName ?? l.coachFallbackName,
         role: coach.specialty ?? coach.headline ?? '',
         rating: coach.rating,
-        reviews: '(${Formatters.compact(coach.reviewsCount, arabic: l.localeName.startsWith('ar'))})',
+        reviews:
+            '(${Formatters.compact(coach.reviewsCount, arabic: l.localeName.startsWith('ar'))})',
         priceMinor: coach.priceMinor ?? 0,
         photoAsset: '',
         // The directory is the only readable place for a browsing client: a
@@ -251,7 +259,8 @@ class _CoachesScreenState extends State<CoachesScreen> {
                     onTap: () => setState(() => _searching = !_searching),
                     child: Padding(
                       padding: const EdgeInsets.all(4),
-                      child: Icon(_searching ? Icons.close : Icons.search, size: 23, color: Colors.white),
+                      child: Icon(_searching ? Icons.close : Icons.search,
+                          size: 23, color: Colors.white),
                     ),
                   ),
                 ],
@@ -271,7 +280,8 @@ class _CoachesScreenState extends State<CoachesScreen> {
                     hintStyle: AppTypography.subtitle.copyWith(fontSize: 13),
                     filled: true,
                     fillColor: AppColors.field,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 12),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide.none,
@@ -309,34 +319,35 @@ class _CoachesScreenState extends State<CoachesScreen> {
                                     strokeWidth: 2, color: AppColors.red))
                             : Text(l.coachesEmpty,
                                 textAlign: TextAlign.center,
-                                style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
+                                style: AppTypography.subtitle
+                                    .copyWith(fontSize: 13.5)),
                       ),
                     )
                   : ListView.separated(
-                padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
-                itemCount: cards.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 18),
-                itemBuilder: (context, index) {
-                  final card = cards[index];
-                  final coach = card.coach;
-                  return _CoachCard(
-                    coach: card,
-                    // Every card opens the coach it names.
-                    onTap: coach == null
-                        ? null
-                        : () => Navigator.of(context).pushNamed(
-                              AppRoutes.coachProfile,
-                              arguments: CoachProfileArgs(
-                                coach: coach,
-                                name: card.name,
-                                photoAsset: card.photoAsset.isEmpty
-                                    ? null
-                                    : card.photoAsset,
-                              ),
-                            ),
-                  );
-                },
-              ),
+                      padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
+                      itemCount: cards.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 18),
+                      itemBuilder: (context, index) {
+                        final card = cards[index];
+                        final coach = card.coach;
+                        return _CoachCard(
+                          coach: card,
+                          // Every card opens the coach it names.
+                          onTap: coach == null
+                              ? null
+                              : () => Navigator.of(context).pushNamed(
+                                    AppRoutes.coachProfile,
+                                    arguments: CoachProfileArgs(
+                                      coach: coach,
+                                      name: card.name,
+                                      photoAsset: card.photoAsset.isEmpty
+                                          ? null
+                                          : card.photoAsset,
+                                    ),
+                                  ),
+                        );
+                      },
+                    ),
             ),
           ],
         ),
@@ -404,137 +415,146 @@ class _CoachCard extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-      // The card grows with what is on it: a three-line specialty pushes the
-      // rating, the price and the button down instead of landing on top of
-      // them. 168 is the floor the one-line cards keep.
-      constraints: const BoxConstraints(minHeight: 168),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.hairline),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        children: [
-          // IntrinsicHeight lets the photo column match the height the text
-          // needs, which is what stretch needs when the height is not fixed.
-          IntrinsicHeight(
-            child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(width: 131, child: _photo(coach)),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(17, 24, 10, 16),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ScriptText(coach.name, style: AppTypography.title.copyWith(fontSize: 19, letterSpacing: -0.3)),
-                      const SizedBox(height: 4),
-                      ScriptText(coach.role, style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
-                      const SizedBox(height: 8),
-                      // The score first, then the star, then the count in
-                      // brackets. Left to right on purpose: in the right-to-left
-                      // paragraph the bracketed count jumped ahead of the score.
-                      Row(
-                        textDirection: TextDirection.ltr,
+        // The card grows with what is on it: a three-line specialty pushes the
+        // rating, the price and the button down instead of landing on top of
+        // them. 168 is the floor the one-line cards keep.
+        constraints: const BoxConstraints(minHeight: 168),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.hairline),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          children: [
+            // IntrinsicHeight lets the photo column match the height the text
+            // needs, which is what stretch needs when the height is not fixed.
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(width: 131, child: _photo(coach)),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(17, 24, 10, 16),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            '${coach.rating}',
+                          ScriptText(coach.name,
+                              style: AppTypography.title
+                                  .copyWith(fontSize: 19, letterSpacing: -0.3)),
+                          const SizedBox(height: 4),
+                          ScriptText(coach.role,
+                              style: AppTypography.subtitle
+                                  .copyWith(fontSize: 13.5)),
+                          const SizedBox(height: 8),
+                          // The score first, then the star, then the count in
+                          // brackets. Left to right on purpose: in the right-to-left
+                          // paragraph the bracketed count jumped ahead of the score.
+                          Row(
                             textDirection: TextDirection.ltr,
-                            style: AppTypography.label.copyWith(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            children: [
+                              Text(
+                                '${coach.rating}',
+                                textDirection: TextDirection.ltr,
+                                style: AppTypography.label.copyWith(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              const Icon(Icons.star_rounded,
+                                  size: 16, color: AppColors.gold),
+                              const SizedBox(width: 4),
+                              Text(
+                                coach.reviews,
+                                textDirection: TextDirection.ltr,
+                                style: AppTypography.label.copyWith(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 4),
-                          const Icon(Icons.star_rounded, size: 16, color: AppColors.gold),
-                          const SizedBox(width: 4),
-                          Text(
-                            coach.reviews,
-                            textDirection: TextDirection.ltr,
-                            style: AppTypography.label.copyWith(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w600,
-                            ),
+                          const SizedBox(height: 14),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    AppLocalizations.of(context).pricePerMonth(
+                                        Formatters.egp(coach.priceMinor)),
+                                    style: AppTypography.label.copyWith(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                width: 63,
+                                height: 34,
+                                decoration: BoxDecoration(
+                                  color: AppColors.red,
+                                  borderRadius: BorderRadius.circular(9),
+                                ),
+                                alignment: Alignment.center,
+                                child: Text(
+                                  AppLocalizations.of(context).view,
+                                  style: AppTypography.label.copyWith(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                      const SizedBox(height: 14),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                AppLocalizations.of(context)
-                                    .pricePerMonth(Formatters.egp(coach.priceMinor)),
-                                style: AppTypography.label.copyWith(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Container(
-                            width: 63,
-                            height: 34,
-                            decoration: BoxDecoration(
-                              color: AppColors.red,
-                              borderRadius: BorderRadius.circular(9),
-                            ),
-                            alignment: Alignment.center,
-                            child: Text(
-                              AppLocalizations.of(context).view,
-                              style: AppTypography.label.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700),
-                            ),
-                          ),
-                        ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (coach.subscribed)
+              // Anchored to the card's top-right corner, as the reference has it:
+              // the top edge sits on the card's top edge, the right edge is flush
+              // with the card's right edge and the card's own corner clips it, and
+              // only the left end is rounded.
+              Positioned(
+                top: 0,
+                right: 0,
+                child: Container(
+                  height: 26,
+                  padding: const EdgeInsets.only(left: 11, right: 12),
+                  decoration: const BoxDecoration(
+                    color: AppColors.green,
+                    borderRadius:
+                        BorderRadius.horizontal(left: Radius.circular(13)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.verified_user_rounded,
+                          size: 14, color: Colors.white),
+                      const SizedBox(width: 5),
+                      Text(
+                        AppLocalizations.of(context).subscribedBadge,
+                        style: AppTypography.label.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
                       ),
                     ],
                   ),
                 ),
               ),
-            ],
-            ),
-          ),
-          if (coach.subscribed)
-            // Anchored to the card's top-right corner, as the reference has it:
-            // the top edge sits on the card's top edge, the right edge is flush
-            // with the card's right edge and the card's own corner clips it, and
-            // only the left end is rounded.
-            Positioned(
-              top: 0,
-              right: 0,
-              child: Container(
-                height: 26,
-                padding: const EdgeInsets.only(left: 11, right: 12),
-                decoration: const BoxDecoration(
-                  color: AppColors.green,
-                  borderRadius: BorderRadius.horizontal(left: Radius.circular(13)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.verified_user_rounded, size: 14, color: Colors.white),
-                    const SizedBox(width: 5),
-                    Text(
-                      AppLocalizations.of(context).subscribedBadge,
-                      style: AppTypography.label.copyWith(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }

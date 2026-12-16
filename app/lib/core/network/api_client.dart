@@ -61,19 +61,30 @@ class ApiClient {
     return uri.replace(queryParameters: {...uri.queryParameters, ...cleaned});
   }
 
-  Future<Object?> get(String path, {Map<String, dynamic>? query, bool authenticated = true}) =>
+  Future<Object?> get(String path,
+          {Map<String, dynamic>? query, bool authenticated = true}) =>
       _send('GET', path, query: query, authenticated: authenticated);
 
-  Future<Object?> post(String path, {Object? body, Map<String, dynamic>? query, bool authenticated = true}) =>
-      _send('POST', path, body: body, query: query, authenticated: authenticated);
+  Future<Object?> post(String path,
+          {Object? body,
+          Map<String, dynamic>? query,
+          bool authenticated = true}) =>
+      _send('POST', path,
+          body: body, query: query, authenticated: authenticated);
 
-  Future<Object?> put(String path, {Object? body, Map<String, dynamic>? query, bool authenticated = true}) =>
-      _send('PUT', path, body: body, query: query, authenticated: authenticated);
+  Future<Object?> put(String path,
+          {Object? body,
+          Map<String, dynamic>? query,
+          bool authenticated = true}) =>
+      _send('PUT', path,
+          body: body, query: query, authenticated: authenticated);
 
-  Future<Object?> patch(String path, {Object? body, bool authenticated = true}) =>
+  Future<Object?> patch(String path,
+          {Object? body, bool authenticated = true}) =>
       _send('PATCH', path, body: body, authenticated: authenticated);
 
-  Future<Object?> delete(String path, {Object? body, bool authenticated = true}) =>
+  Future<Object?> delete(String path,
+          {Object? body, bool authenticated = true}) =>
       _send('DELETE', path, body: body, authenticated: authenticated);
 
   Future<Object?> _send(
@@ -88,7 +99,8 @@ class ApiClient {
     if (body != null) headers['Content-Type'] = 'application/json';
     if (authenticated) {
       final token = await _tokens.readAccessToken();
-      if (token != null && token.isNotEmpty) headers['Authorization'] = 'Bearer $token';
+      if (token != null && token.isNotEmpty)
+        headers['Authorization'] = 'Bearer $token';
     }
 
     final request = http.Request(method, _uri(path, query));
@@ -99,9 +111,12 @@ class ApiClient {
     try {
       streamed = await _http.send(request).timeout(timeout);
     } on TimeoutException {
-      throw const AppException('The server took too long to answer.', code: 'timeout');
+      throw const AppException('The server took too long to answer.',
+          code: 'timeout');
     } catch (_) {
-      throw const AppException('No connection. Check your internet and try again.', code: 'network');
+      throw const AppException(
+          'No connection. Check your internet and try again.',
+          code: 'network');
     }
 
     final response = await http.Response.fromStream(streamed);
@@ -110,10 +125,15 @@ class ApiClient {
     if (response.statusCode == 401 && authenticated && !isRetry) {
       final refreshed = await _refreshOnce();
       if (refreshed) {
-        return _send(method, path, body: body, query: query, authenticated: authenticated, isRetry: true);
+        return _send(method, path,
+            body: body,
+            query: query,
+            authenticated: authenticated,
+            isRetry: true);
       }
       onSessionExpired?.call();
-      throw const AppException('Your session ended. Sign in again.', code: 'session_expired');
+      throw const AppException('Your session ended. Sign in again.',
+          code: 'session_expired');
     }
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
@@ -136,7 +156,8 @@ class ApiClient {
       }
     }
     if (status == 429) {
-      return const AppException('Too many attempts. Try again in a minute.', code: 'too_many_requests');
+      return const AppException('Too many attempts. Try again in a minute.',
+          code: 'too_many_requests');
     }
     return AppException('Request failed ($status).', code: 'http_$status');
   }
@@ -154,7 +175,8 @@ class ApiClient {
   Future<bool> _refreshOnce() {
     final inFlight = _refreshing;
     if (inFlight != null) {
-      return inFlight.then((_) async => (await _tokens.readAccessToken()) != null);
+      return inFlight
+          .then((_) async => (await _tokens.readAccessToken()) != null);
     }
     final completer = Completer<void>();
     _refreshing = completer.future;
@@ -168,7 +190,10 @@ class ApiClient {
         final response = await _http
             .post(
               _uri('/api/v1/auth/refresh'),
-              headers: const {'Content-Type': 'application/json', 'Accept': 'application/json'},
+              headers: const {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+              },
               body: jsonEncode({'refresh_token': refreshToken}),
             )
             .timeout(timeout);
@@ -178,7 +203,9 @@ class ApiClient {
         }
         final decoded = _decode(response.body);
         final data = decoded is Map<String, dynamic> ? decoded['data'] : null;
-        if (data is Map<String, dynamic> && data['access_token'] is String && data['refresh_token'] is String) {
+        if (data is Map<String, dynamic> &&
+            data['access_token'] is String &&
+            data['refresh_token'] is String) {
           final access = data['access_token'] as String;
           final refresh = data['refresh_token'] as String;
           await _tokens.save(accessToken: access, refreshToken: refresh);
@@ -194,13 +221,16 @@ class ApiClient {
         _refreshing = null;
       }
     }());
-    return completer.future.then((_) async => (await _tokens.readAccessToken()) != null);
+    return completer.future
+        .then((_) async => (await _tokens.readAccessToken()) != null);
   }
 
   /// A multipart upload: the API takes files as the `file` field. The bearer is
   /// the same one every call uses and the envelope is unwrapped the same way.
   Future<Object?> uploadFile(String path,
-      {required List<int> bytes, required String filename, String? contentType}) async {
+      {required List<int> bytes,
+      required String filename,
+      String? contentType}) async {
     final token = await _tokens.readAccessToken();
     final request = http.MultipartRequest('POST', _uri(path));
     request.headers['Accept'] = 'application/json';
@@ -214,10 +244,12 @@ class ApiClient {
       // The API rejects a file that arrives as application/octet-stream.
       contentType: contentType == null ? null : MediaType.parse(contentType),
     ));
-    final response = await http.Response.fromStream(await _http.send(request).timeout(timeout));
+    final response = await http.Response.fromStream(
+        await _http.send(request).timeout(timeout));
     final decoded = _decode(response.body);
     if (response.statusCode >= 200 && response.statusCode < 300) {
-      if (decoded is Map<String, dynamic> && decoded.containsKey('data')) return decoded['data'];
+      if (decoded is Map<String, dynamic> && decoded.containsKey('data'))
+        return decoded['data'];
       return decoded;
     }
     throw _errorFrom(response.statusCode, decoded);

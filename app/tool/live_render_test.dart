@@ -36,8 +36,6 @@ import 'package:gym_app/features/nutrition/data/api_nutrition_repository.dart';
 import 'package:gym_app/features/nutrition/presentation/nutrition_plan_screen.dart';
 import 'package:gym_app/features/workouts/data/datasources/api_workout_detail_source.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_detail_screen.dart';
-import 'package:gym_app/features/plan/data/datasources/api_programme_source.dart';
-import 'package:gym_app/features/plan/presentation/screens/programme_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 const _base = 'https://fitclub-api-9nnt.onrender.com';
@@ -68,7 +66,8 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile = File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
     final loader = FontLoader('MaterialIcons')
@@ -78,7 +77,11 @@ Future<void> _loadFonts() async {
 }
 
 Future<void> _shoot(WidgetTester tester, String name, Widget screen,
-    {String? tap, String? tapKey, double scroll = 0, String locale = 'en', bool settle = true,
+    {String? tap,
+    String? tapKey,
+    double scroll = 0,
+    String locale = 'en',
+    bool settle = true,
     Size physical = const Size(672, 1456),
     Future<void> Function()? prewarm,
     Future<void> Function(WidgetTester)? before}) async {
@@ -118,7 +121,8 @@ Future<void> _shoot(WidgetTester tester, String name, Widget screen,
     await tester.pump(const Duration(milliseconds: 400));
   }
   if (scroll > 0) {
-    await tester.drag(find.byType(SingleChildScrollView).first, Offset(0, -scroll));
+    await tester.drag(
+        find.byType(SingleChildScrollView).first, Offset(0, -scroll));
     await tester.pumpAndSettle();
   }
   if (before != null) {
@@ -132,11 +136,11 @@ Future<void> _shoot(WidgetTester tester, String name, Widget screen,
     await tester.tap(find.text(tap).first);
     await tester.pumpAndSettle();
   }
-  await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
+  await expectLater(
+      find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
 }
 
 void main() {
-
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     // The test binding fakes every HttpClient so no test reaches the network.
@@ -152,12 +156,17 @@ void main() {
     late List<Coach> coaches;
     List<MembershipPlan> plans = const [];
     await tester.runAsync(() async {
-      await AuthApiDataSource(api, tokens).signIn(email: _clientEmail, password: _password);
-      coaches = await CoachDirectoryRepositoryImpl(ApiCoachDataSource(api)).listed(limit: 50);
+      await AuthApiDataSource(api, tokens)
+          .signIn(email: _clientEmail, password: _password);
+      coaches = await CoachDirectoryRepositoryImpl(ApiCoachDataSource(api))
+          .listed(limit: 50);
     });
-    final coach = coaches.firstWhere((c) => (c.displayName ?? '') == 'أحمد شوقي',
+    final coach = coaches.firstWhere(
+        (c) => (c.displayName ?? '') == 'أحمد شوقي',
         orElse: () => coaches.first);
-    plans = (await tester.runAsync(() => ApiCoachPlansSource(api).plansFor(coach.id))) ?? const [];
+    plans = (await tester
+            .runAsync(() => ApiCoachPlansSource(api).plansFor(coach.id))) ??
+        const [];
     return _Live(api: api, coaches: coaches, coach: coach, plans: plans);
   }
 
@@ -172,14 +181,16 @@ void main() {
     expect(live.plans.length, 3);
 
     // What a client lands on the moment he signs in: the coaches list.
-    final coachesController = CoachesController(
-        LoadCoaches(CoachDirectoryRepositoryImpl(ApiCoachDataSource(live.api))));
+    final coachesController = CoachesController(LoadCoaches(
+        CoachDirectoryRepositoryImpl(ApiCoachDataSource(live.api))));
     await tester.runAsync(coachesController.load);
     // In the shell, because the coaches list is the first tab after signing in
     // and the bar has to be under it.
-    await _shoot(tester, 'live-coaches', _CoachesInShell(coachesController), settle: false);
+    await _shoot(tester, 'live-coaches', _CoachesInShell(coachesController),
+        settle: false);
     // The magnifier opens the search field over the list.
-    await _shoot(tester, 'live-coaches-search', _CoachesInShell(coachesController),
+    await _shoot(
+        tester, 'live-coaches-search', _CoachesInShell(coachesController),
         tapKey: 'coaches-search-toggle', settle: false);
 
     // The coach page: his real tiers, by name only, each one a row that opens
@@ -198,12 +209,12 @@ void main() {
     // The membership detail, on the tier the client tapped. The receipt comes
     // from the bundled photo: the picker needs a platform channel the harness
     // does not have.
-    MembershipDetailScreen detail() =>
-        MembershipDetailScreen(
+    MembershipDetailScreen detail() => MembershipDetailScreen(
           coachId: live.coach.id,
           coachName: live.coach.displayName,
           loadPlans: LoadCoachPlans(_Plans(live.plans)),
-          initialPlanId: live.plans.length > 1 ? live.plans[1].id : live.plans.first.id,
+          initialPlanId:
+              live.plans.length > 1 ? live.plans[1].id : live.plans.first.id,
           onPickDocument: () async => PickedDocument(
             name: 'instapay-receipt.jpg',
             extension: 'jpg',
@@ -217,7 +228,8 @@ void main() {
         );
 
     // Each state of the screen, tapped from the top: the receipt, then the send.
-    Future<void> Function(WidgetTester) pickAndMaybeSend(bool send) => (t) async {
+    Future<void> Function(WidgetTester) pickAndMaybeSend(bool send) =>
+        (t) async {
           await t.tap(find.text('Upload the receipt picture'));
           await t.pumpAndSettle();
           if (!send) return;
@@ -229,7 +241,8 @@ void main() {
     // receipt and the button off, and a tap on a row the list has not built yet
     // lands on nothing.
     const wholePage = Size(672, 2600);
-    await _shoot(tester, 'live-membership-detail', detail(), physical: wholePage);
+    await _shoot(tester, 'live-membership-detail', detail(),
+        physical: wholePage);
     await _shoot(tester, 'live-membership-detail-receipt', detail(),
         physical: wholePage, before: pickAndMaybeSend(false));
     await _shoot(tester, 'live-membership-detail-sent', detail(),
@@ -237,7 +250,8 @@ void main() {
 
     // The workout home: the session his coach assigned today, its exercises and
     // the muscles they train, with the week's dots.
-    final home = HomeController(LoadHomeOverview(HomeRepositoryImpl(ApiHomeDataSource(CachedApiClient(live.api)))));
+    final home = HomeController(LoadHomeOverview(
+        HomeRepositoryImpl(ApiHomeDataSource(CachedApiClient(live.api)))));
     await tester.runAsync(home.load);
 
     // The same screen in Arabic: the switch has to still mirror it.
@@ -259,29 +273,32 @@ void main() {
             onOpenToday: (_) {},
             onMessageCoach: () {}));
 
-    final listData = await tester
-        .runAsync(() => CachedApiClient(live.api).get('/api/v1/client/workouts?limit=3'));
+    final listData = await tester.runAsync(
+        () => CachedApiClient(live.api).get('/api/v1/client/workouts?limit=3'));
     String? assignmentId;
-    if (listData is Map && listData['items'] is List && (listData['items'] as List).isNotEmpty) {
+    if (listData is Map &&
+        listData['items'] is List &&
+        (listData['items'] as List).isNotEmpty) {
       assignmentId = '${(listData['items'] as List).first['id']}';
     }
     if (assignmentId != null && assignmentId.isNotEmpty) {
-      final detail = WorkoutDetailController(ApiWorkoutDetailSource(live.api), assignmentId);
+      final detail = WorkoutDetailController(
+          ApiWorkoutDetailSource(live.api), assignmentId);
       await tester.runAsync(detail.load);
-      await _shoot(tester, 'live-workout-detail',
-          WorkoutDetailScreen(assignmentId: assignmentId, controller: detail, onViewPlan: () {}));
+      await _shoot(
+          tester,
+          'live-workout-detail',
+          WorkoutDetailScreen(
+              assignmentId: assignmentId,
+              controller: detail,
+              onViewPlan: () {}));
     }
 
-    // Step 7: VIEW PLAN opens the coach's programme with its days and each
-    // day's exercises.
-    final programme = ProgrammeController(ApiProgrammeSource(live.api));
-    await tester.runAsync(programme.load);
-    await _shoot(tester, 'live-programme', ProgrammeScreen(controller: programme, onBack: () {}));
-    await _shoot(tester, 'live-programme-ar', ProgrammeScreen(controller: programme, onBack: () {}),
-        locale: 'ar');
-
-    await _shoot(tester, 'live-checkout',
-        CheckoutScreen(plan: live.plans.first, coachName: live.coach.displayName));
+    await _shoot(
+        tester,
+        'live-checkout',
+        CheckoutScreen(
+            plan: live.plans.first, coachName: live.coach.displayName));
 
     // The live HTTP client keeps a keep-alive timer alive after the last call.
     // Advance fake time past it so the harness does not report a pending timer
@@ -307,13 +324,16 @@ class _Plans implements CoachPlansSource {
 }
 
 class _Live {
-  _Live({required this.api, required this.coaches, required this.coach, required this.plans});
+  _Live(
+      {required this.api,
+      required this.coaches,
+      required this.coach,
+      required this.plans});
   final ApiClient api;
   final List<Coach> coaches;
   final Coach coach;
   final List<MembershipPlan> plans;
 }
-
 
 /// The coaches list inside the five-tab shell, which is how it is shown as the
 /// first screen after signing in.
@@ -339,7 +359,6 @@ class _CoachesInShell extends StatelessWidget {
     );
   }
 }
-
 
 /// Makes every network image paint in a widget test. The test binding blocks
 /// real HTTP, so without this a card's photo is an empty box; with it, every
@@ -368,7 +387,8 @@ class _FakeImageRequest implements HttpClientRequest {
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
-class _FakeImageResponse extends Stream<List<int>> implements HttpClientResponse {
+class _FakeImageResponse extends Stream<List<int>>
+    implements HttpClientResponse {
   _FakeImageResponse(this.bytes);
 
   final List<int> bytes;
@@ -390,11 +410,9 @@ class _FakeImageResponse extends Stream<List<int>> implements HttpClientResponse
     void Function()? onDone,
     bool? cancelOnError,
   }) =>
-      Stream<List<int>>.fromIterable([bytes])
-          .listen(onData, onError: onError, onDone: onDone, cancelOnError: cancelOnError);
+      Stream<List<int>>.fromIterable([bytes]).listen(onData,
+          onError: onError, onDone: onDone, cancelOnError: cancelOnError);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
 }
-
-

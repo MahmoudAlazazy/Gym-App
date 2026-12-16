@@ -52,8 +52,8 @@ class ApiFoodSearch {
   Future<List<FoodHit>> call(String query, {int limit = 25}) async {
     final trimmed = query.trim();
     if (trimmed.isEmpty) return const [];
-    final data = await _api.get('/api/v1/catalogue/foods',
-        query: {'q': trimmed, 'limit': limit});
+    final data = await _api
+        .get('/api/v1/catalogue/foods', query: {'q': trimmed, 'limit': limit});
     final items = data is Map<String, dynamic>
         ? (data['items'] as List<dynamic>? ?? const <dynamic>[])
         : const <dynamic>[];

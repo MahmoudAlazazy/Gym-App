@@ -32,8 +32,8 @@ class WeekPlanRemoteDataSource implements WeekPlanDataSource {
     if (assignments.isEmpty) return null;
 
     final programId = assignments.first['program_id'] as String;
-    final sentRaw =
-        (assignments.first['sent_at'] ?? assignments.first['created_at']) as String?;
+    final sentRaw = (assignments.first['sent_at'] ??
+        assignments.first['created_at']) as String?;
     final sentAt = sentRaw == null ? day : DateTime.parse(sentRaw).toLocal();
 
     final programRows = await _client
@@ -98,9 +98,8 @@ class WeekPlanRemoteDataSource implements WeekPlanDataSource {
     final date = monday.add(Duration(days: dayOfWeek - 1));
     final workoutId = day['workout_id'] as String?;
     final workout = workoutId == null ? null : workouts[workoutId];
-    final status = workoutId == null
-        ? null
-        : statuses[_dateOnly(date)]?[workoutId];
+    final status =
+        workoutId == null ? null : statuses[_dateOnly(date)]?[workoutId];
     return PlanSession(
       date: date,
       dayOfWeek: dayOfWeek,
@@ -140,7 +139,8 @@ class WeekPlanRemoteDataSource implements WeekPlanDataSource {
 
   /// Every assignment this client has, keyed by scheduled date and workout, so
   /// a day can be shown as done without a query per day.
-  Future<Map<String, Map<String, String>>> _assignmentStatuses(String userId) async {
+  Future<Map<String, Map<String, String>>> _assignmentStatuses(
+      String userId) async {
     final List<Map<String, dynamic>> rows = await _client
         .from('workout_assignments')
         .select('workout_id, scheduled_for, status')

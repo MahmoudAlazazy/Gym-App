@@ -1,5 +1,3 @@
-
-
 // The meals screen with the day it is showing loaded from the API.
 //
 // The screen itself takes the day, its entries and the target as arguments and
@@ -83,14 +81,13 @@ class _MealLogHostState extends State<MealLogHost> {
 
   @override
   Widget build(BuildContext context) {
-    final followPlan = (_plan?.meals.isNotEmpty ?? false) && widget.onOpenPlan != null;
+    final followPlan =
+        (_plan?.meals.isNotEmpty ?? false) && widget.onOpenPlan != null;
     return MealLogScreen(
       day: _day,
       entries: _entries,
       target: _target,
-      onAddEntry: followPlan
-          ? (_) => widget.onOpenPlan!()
-          : widget.onAddEntry,
+      onAddEntry: followPlan ? (_) => widget.onOpenPlan!() : widget.onAddEntry,
       onAddPhoto: widget.onAddPhoto,
     );
   }

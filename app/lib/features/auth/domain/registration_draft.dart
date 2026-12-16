@@ -58,9 +58,14 @@ class RegistrationDraft {
   GoalAnswers answers = const GoalAnswers();
 
   bool get hasCredentials =>
-      fullName.trim().isNotEmpty && email.trim().isNotEmpty && password.isNotEmpty;
+      fullName.trim().isNotEmpty &&
+      email.trim().isNotEmpty &&
+      password.isNotEmpty;
 
-  void keep({required String fullName, required String email, required String password}) {
+  void keep(
+      {required String fullName,
+      required String email,
+      required String password}) {
     this.fullName = fullName.trim();
     this.email = email.trim();
     this.password = password;

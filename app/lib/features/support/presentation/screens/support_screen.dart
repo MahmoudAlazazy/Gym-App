@@ -36,7 +36,8 @@ class SupportScreen extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: ScriptText(t.supportTitle,
-                        style: AppTypography.screenTitle.copyWith(fontSize: 24, height: 1)),
+                        style: AppTypography.screenTitle
+                            .copyWith(fontSize: 24, height: 1)),
                   ),
                 ],
               ),
@@ -64,9 +65,11 @@ class SupportScreen extends StatelessWidget {
                             const SizedBox(width: 12),
                             Expanded(
                               child: ScriptText(t.supportCoachRow,
-                                  style: AppTypography.label.copyWith(fontSize: 14)),
+                                  style: AppTypography.label
+                                      .copyWith(fontSize: 14)),
                             ),
-                            const ForwardArrow(size: 18, color: AppColors.textDim),
+                            const ForwardArrow(
+                                size: 18, color: AppColors.textDim),
                           ],
                         ),
                       ),
@@ -85,11 +88,12 @@ class SupportScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           ScriptText(item.$1,
-                              style: AppTypography.label.copyWith(fontSize: 14)),
+                              style:
+                                  AppTypography.label.copyWith(fontSize: 14)),
                           const SizedBox(height: 6),
                           Text(item.$2,
-                              style:
-                                  AppTypography.subtitle.copyWith(fontSize: 12.5, height: 1.5)),
+                              style: AppTypography.subtitle
+                                  .copyWith(fontSize: 12.5, height: 1.5)),
                         ],
                       ),
                     ),

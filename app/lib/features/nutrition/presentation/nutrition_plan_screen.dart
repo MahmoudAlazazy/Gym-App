@@ -32,7 +32,8 @@ class PlanCopy {
   String get fromCoach => ar ? 'من الكوتش' : 'From your coach';
   String get dayTotal => ar ? 'إجمالي اليوم' : 'Day total';
   String get eatenOf => ar ? 'وجبات اتاكلت' : 'meals eaten';
-  String get noFoods => ar ? 'مفيش أكل مسجل في الوجبة دي' : 'No foods listed in this meal';
+  String get noFoods =>
+      ar ? 'مفيش أكل مسجل في الوجبة دي' : 'No foods listed in this meal';
 
   static PlanCopy of(BuildContext context) =>
       PlanCopy(Localizations.localeOf(context).languageCode == 'ar');
@@ -124,7 +125,8 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
                   const SizedBox(width: 6),
                   Expanded(
                     child: ScriptText(copy.title,
-                        style: AppTypography.title.copyWith(fontSize: 20), maxLines: 1),
+                        style: AppTypography.title.copyWith(fontSize: 20),
+                        maxLines: 1),
                   ),
                 ],
               ),
@@ -138,7 +140,8 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
 
   Widget _body(PlanCopy copy) {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.red));
+      return const Center(
+          child: CircularProgressIndicator(color: AppColors.red));
     }
     if (_failed) {
       return Center(
@@ -147,9 +150,14 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(copy.failed, style: AppTypography.bodyText, textAlign: TextAlign.center),
+              Text(copy.failed,
+                  style: AppTypography.bodyText, textAlign: TextAlign.center),
               const SizedBox(height: 12),
-              PrimaryButton(label: copy.retry, expanded: false, height: 42, onPressed: _load),
+              PrimaryButton(
+                  label: copy.retry,
+                  expanded: false,
+                  height: 42,
+                  onPressed: _load),
             ],
           ),
         ),
@@ -161,14 +169,16 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
         child: Padding(
           padding: const EdgeInsets.all(28),
           child: Text(copy.noPlan,
-              style: AppTypography.subtitle.copyWith(height: 1.6), textAlign: TextAlign.center),
+              style: AppTypography.subtitle.copyWith(height: 1.6),
+              textAlign: TextAlign.center),
         ),
       );
     }
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
-        Text(plan.title, style: AppTypography.screenTitleUpright.copyWith(fontSize: 24)),
+        Text(plan.title,
+            style: AppTypography.screenTitleUpright.copyWith(fontSize: 24)),
         if (plan.coachName != null) ...[
           const SizedBox(height: 6),
           Text('${copy.fromCoach} ${plan.coachName}',
@@ -187,7 +197,8 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
               border: Border.all(color: AppColors.hairline),
             ),
             child: ScriptText(plan.note,
-                style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5)),
+                style:
+                    AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5)),
           ),
         ],
         const SizedBox(height: 18),
@@ -215,21 +226,26 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(copy.dayTotal, style: AppTypography.caption.copyWith(color: AppColors.textDim)),
+          Text(copy.dayTotal,
+              style: AppTypography.caption.copyWith(color: AppColors.textDim)),
           const SizedBox(height: 6),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text('${plan.kcal.round()}', style: AppTypography.heroTitle.copyWith(fontSize: 32)),
+              Text('${plan.kcal.round()}',
+                  style: AppTypography.heroTitle.copyWith(fontSize: 32)),
               const SizedBox(width: 6),
-              Text(copy.kcal, style: AppTypography.caption.copyWith(color: AppColors.textSecondary)),
+              Text(copy.kcal,
+                  style: AppTypography.caption
+                      .copyWith(color: AppColors.textSecondary)),
             ],
           ),
           const SizedBox(height: 8),
           Text(
             '${copy.protein} ${plan.protein.round()} · ${copy.carbs} ${plan.carbs.round()} · ${copy.fat} ${plan.fat.round()}',
-            style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
+            style:
+                AppTypography.caption.copyWith(color: AppColors.textSecondary),
           ),
           const SizedBox(height: 10),
           Text('${plan.eatenCount} / ${plan.meals.length} ${copy.eatenOf}',
@@ -248,7 +264,9 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: meal.eatenToday ? AppColors.green.withOpacity(0.45) : AppColors.hairline,
+          color: meal.eatenToday
+              ? AppColors.green.withOpacity(0.45)
+              : AppColors.hairline,
         ),
       ),
       child: Column(
@@ -258,21 +276,26 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
             children: [
               Expanded(
                 child: ScriptText(meal.name,
-                    style: AppTypography.title.copyWith(fontSize: 16), maxLines: 1),
+                    style: AppTypography.title.copyWith(fontSize: 16),
+                    maxLines: 1),
               ),
               const SizedBox(width: 10),
               Text('${meal.kcal.round()} ${copy.kcal}',
-                  style: AppTypography.caption.copyWith(color: AppColors.textSecondary)),
+                  style: AppTypography.caption
+                      .copyWith(color: AppColors.textSecondary)),
             ],
           ),
           if (meal.note.trim().isNotEmpty) ...[
             const SizedBox(height: 6),
             ScriptText(meal.note,
-                style: AppTypography.caption.copyWith(color: AppColors.textDim, height: 1.5)),
+                style: AppTypography.caption
+                    .copyWith(color: AppColors.textDim, height: 1.5)),
           ],
           const SizedBox(height: 10),
           if (meal.foods.isEmpty)
-            Text(copy.noFoods, style: AppTypography.caption.copyWith(color: AppColors.textDim)),
+            Text(copy.noFoods,
+                style:
+                    AppTypography.caption.copyWith(color: AppColors.textDim)),
           for (final food in meal.foods)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 5),
@@ -286,13 +309,15 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
                   ),
                   const SizedBox(width: 10),
                   Text('${food.amountG.round()} ${copy.grams}',
-                      style: AppTypography.caption.copyWith(color: AppColors.textSecondary)),
+                      style: AppTypography.caption
+                          .copyWith(color: AppColors.textSecondary)),
                   const SizedBox(width: 10),
                   SizedBox(
                     width: 58,
                     child: Text('${(food.kcal ?? 0).round()} ${copy.kcal}',
                         textAlign: TextAlign.end,
-                        style: AppTypography.caption.copyWith(color: AppColors.textDim)),
+                        style: AppTypography.caption
+                            .copyWith(color: AppColors.textDim)),
                   ),
                 ],
               ),
@@ -303,9 +328,12 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
             child: OutlinedButton.icon(
               onPressed: busy ? null : () => _toggle(meal, !meal.eatenToday),
               icon: Icon(
-                meal.eatenToday ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
+                meal.eatenToday
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked,
                 size: 18,
-                color: meal.eatenToday ? AppColors.green : AppColors.textSecondary,
+                color:
+                    meal.eatenToday ? AppColors.green : AppColors.textSecondary,
               ),
               label: Text(
                 busy
@@ -315,12 +343,15 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
                         : copy.markEaten,
                 style: AppTypography.label.copyWith(
                   fontSize: 12,
-                  color: meal.eatenToday ? AppColors.green : AppColors.textPrimary,
+                  color:
+                      meal.eatenToday ? AppColors.green : AppColors.textPrimary,
                 ),
               ),
               style: OutlinedButton.styleFrom(
                 side: BorderSide(
-                  color: meal.eatenToday ? AppColors.green.withOpacity(0.45) : AppColors.hairlineStrong,
+                  color: meal.eatenToday
+                      ? AppColors.green.withOpacity(0.45)
+                      : AppColors.hairlineStrong,
                 ),
               ),
             ),

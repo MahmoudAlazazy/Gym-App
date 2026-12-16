@@ -48,7 +48,8 @@ class WorkoutRemoteDataSource {
     return workoutId;
   }
 
-  Future<List<({String id, String title, int exerciseCount})>> myWorkouts() async {
+  Future<List<({String id, String title, int exerciseCount})>>
+      myWorkouts() async {
     final rows = await _client
         .from('workouts')
         .select('id, title, workout_exercises(count)')
@@ -57,8 +58,13 @@ class WorkoutRemoteDataSource {
     return rows.map((r) {
       final counts = r['workout_exercises'] as List<dynamic>?;
       final first = counts == null || counts.isEmpty ? null : counts.first;
-      final count = first is Map<String, dynamic> ? (first['count'] as int? ?? 0) : 0;
-      return (id: r['id'] as String, title: r['title'] as String, exerciseCount: count);
+      final count =
+          first is Map<String, dynamic> ? (first['count'] as int? ?? 0) : 0;
+      return (
+        id: r['id'] as String,
+        title: r['title'] as String,
+        exerciseCount: count
+      );
     }).toList();
   }
 
@@ -143,20 +149,18 @@ class WorkoutRemoteDataSource {
     return rows.map((r) {
       final workout = r['workouts'] as Map<String, dynamic>?;
       final raw = (workout?['workout_exercises'] as List?) ?? const [];
-      final exercises = raw
-          .map((e) {
-            final m = e as Map<String, dynamic>;
-            return AssignedExercise(
-              id: m['id'] as String,
-              name: m['name'] as String,
-              sets: m['sets'] as int? ?? 3,
-              reps: m['reps'] as String? ?? '10',
-              restSeconds: m['rest_seconds'] as int? ?? 60,
-              catalogueId: m['catalogue_id'] as String?,
-              mediaUrl: m['media_url'] as String?,
-            );
-          })
-          .toList()
+      final exercises = raw.map((e) {
+        final m = e as Map<String, dynamic>;
+        return AssignedExercise(
+          id: m['id'] as String,
+          name: m['name'] as String,
+          sets: m['sets'] as int? ?? 3,
+          reps: m['reps'] as String? ?? '10',
+          restSeconds: m['rest_seconds'] as int? ?? 60,
+          catalogueId: m['catalogue_id'] as String?,
+          mediaUrl: m['media_url'] as String?,
+        );
+      }).toList()
         ..sort((a, b) => a.id.compareTo(b.id));
 
       return AssignedSession(

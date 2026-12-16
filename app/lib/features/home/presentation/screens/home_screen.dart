@@ -222,8 +222,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   WaterTrackerCard(
                       repository: widget.waterRepository ??
                           ServiceLocator.waterRepository,
-                      reminder: widget.waterReminder ??
-                          ServiceLocator.waterReminder),
+                      reminder:
+                          widget.waterReminder ?? ServiceLocator.waterReminder),
                 ],
               ),
             ),
@@ -331,7 +331,8 @@ class _HomeScreenState extends State<HomeScreen> {
   /// way in: it says what the day totals and how many meals are ticked, and it
   /// opens the plan meal by meal.
   Widget _nutritionCard(BuildContext context) {
-    final repository = widget.nutritionRepository ?? ServiceLocator.nutritionRepository;
+    final repository =
+        widget.nutritionRepository ?? ServiceLocator.nutritionRepository;
     if (repository == null) return const SizedBox.shrink();
     final t = AppLocalizations.of(context);
     final future = _planFuture ??= repository.plan();

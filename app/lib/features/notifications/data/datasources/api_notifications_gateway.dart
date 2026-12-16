@@ -13,14 +13,16 @@ import 'notifications_gateway.dart';
 /// The API stores the ids a decision is about inside the row's `data`, so they
 /// are flattened here into the row shape the app already maps.
 class ApiNotificationsGateway implements NotificationsGateway {
-  ApiNotificationsGateway(this._api, {this.pollInterval = const Duration(seconds: 30)});
+  ApiNotificationsGateway(this._api,
+      {this.pollInterval = const Duration(seconds: 30)});
 
   final ApiClient _api;
   final Duration pollInterval;
 
   Map<String, dynamic> _row(Map<String, dynamic> raw) {
     final data = raw['data'];
-    final extra = data is Map<String, dynamic> ? data : const <String, dynamic>{};
+    final extra =
+        data is Map<String, dynamic> ? data : const <String, dynamic>{};
     return {
       ...raw,
       'application_id': extra['application_id'],
@@ -28,9 +30,13 @@ class ApiNotificationsGateway implements NotificationsGateway {
     };
   }
 
-  List<Map<String, dynamic>> _items(Object? data) => data is Map<String, dynamic>
-      ? (data['items'] as List<dynamic>? ?? const <dynamic>[]).whereType<Map<String, dynamic>>().map(_row).toList()
-      : const <Map<String, dynamic>>[];
+  List<Map<String, dynamic>> _items(Object? data) =>
+      data is Map<String, dynamic>
+          ? (data['items'] as List<dynamic>? ?? const <dynamic>[])
+              .whereType<Map<String, dynamic>>()
+              .map(_row)
+              .toList()
+          : const <Map<String, dynamic>>[];
 
   @override
   Future<List<Map<String, dynamic>>> selectRows() async {
@@ -44,7 +50,9 @@ class ApiNotificationsGateway implements NotificationsGateway {
     var seen = 0;
     while (true) {
       final rows = await selectRows();
-      if (last == null || seen != rows.length || rows.first['id'] != last.first['id']) {
+      if (last == null ||
+          seen != rows.length ||
+          rows.first['id'] != last.first['id']) {
         last = rows;
         seen = rows.length;
         yield rows;
@@ -80,6 +88,7 @@ class ApiNotificationsGateway implements NotificationsGateway {
 
   @override
   Future<void> deleteDeviceToken(String token) async {
-    await _api.delete('/api/v1/notifications/devices/${Uri.encodeComponent(token)}');
+    await _api
+        .delete('/api/v1/notifications/devices/${Uri.encodeComponent(token)}');
   }
 }

@@ -1,5 +1,3 @@
-
-
 // Route table, composed from one module per feature.
 //
 // Each module owns the routes for its feature and builds its own controllers,
@@ -51,9 +49,7 @@ abstract final class AppRoutes {
   static const String progress = paths.progress;
   static const String chat = paths.chat;
   static const String workoutDetail = paths.workoutDetail;
-  static const String programme = paths.programme;
   static const String targets = paths.targets;
-  static const String programWeek = paths.programWeek;
   static const String workoutBuilder = paths.workoutBuilder;
   static const String ownPlanBuilder = paths.ownPlanBuilder;
   static const String mealLog = paths.mealLog;
@@ -73,7 +69,6 @@ abstract final class AppRoutes {
   static const String exercisePicker = paths.exercisePicker;
   static const String muscleMap = paths.muscleMap;
   static const String pushDay = paths.pushDay;
-  static const String workoutPlan = paths.workoutPlan;
   static const String screenIndex = paths.screenIndex;
 
   static const String _start = String.fromEnvironment('START_SCREEN');
@@ -97,7 +92,8 @@ abstract final class AppRoutes {
   }
 
   /// The route each session decision opens on.
-  static String routeFor(SessionDecision decision) => routeForDecision(decision);
+  static String routeFor(SessionDecision decision) =>
+      routeForDecision(decision);
 
   /// Every route in the app, one module at a time.
   static final Map<String, WidgetBuilder> map = {
@@ -124,7 +120,8 @@ abstract final class AppRoutes {
     if (builder == null) {
       return MaterialPageRoute<void>(
         settings: settings,
-        builder: (_) => RouteErrorScreen(route: settings.name ?? '(no route name)'),
+        builder: (_) =>
+            RouteErrorScreen(route: settings.name ?? '(no route name)'),
       );
     }
     return MaterialPageRoute<void>(settings: settings, builder: builder);

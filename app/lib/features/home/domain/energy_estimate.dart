@@ -47,7 +47,8 @@ class SetEffort {
 /// The body weight a session is worked out with, or [fallbackBodyKg].
 double bodyKgFor(double? weightKg) {
   final weight = weightKg;
-  if (weight == null || weight < minBodyKg || weight > maxBodyKg) return fallbackBodyKg;
+  if (weight == null || weight < minBodyKg || weight > maxBodyKg)
+    return fallbackBodyKg;
   return weight;
 }
 

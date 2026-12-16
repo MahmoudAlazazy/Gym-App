@@ -11,14 +11,17 @@ class ApiCoachPlansSource implements CoachPlansSource {
 
   final ApiClient _api;
 
-  int _int(Object? v, [int fallback = 0]) =>
-      v is num ? v.toInt() : (v is String ? int.tryParse(v) ?? fallback : fallback);
+  int _int(Object? v, [int fallback = 0]) => v is num
+      ? v.toInt()
+      : (v is String ? int.tryParse(v) ?? fallback : fallback);
 
   @override
   Future<List<MembershipPlan>> plansFor(String coachId) async {
     final data = await _api.get('/api/v1/client/coaches/$coachId/plans');
     final rows = data is Map<String, dynamic>
-        ? (data['items'] as List<dynamic>? ?? const <dynamic>[]).whereType<Map<String, dynamic>>().toList()
+        ? (data['items'] as List<dynamic>? ?? const <dynamic>[])
+            .whereType<Map<String, dynamic>>()
+            .toList()
         : <Map<String, dynamic>>[];
     return [
       for (final row in rows)
@@ -29,8 +32,12 @@ class ApiCoachPlansSource implements CoachPlansSource {
           priceMinor: _int(row['price_cents']),
           intervalMonths: _int(row['interval_months'], 1),
           description: row['description'] as String?,
-          sessionsPerMonth: row['sessions_per_month'] == null ? null : _int(row['sessions_per_month']),
-          features: (row['features'] as List<dynamic>? ?? const <dynamic>[]).whereType<String>().toList(),
+          sessionsPerMonth: row['sessions_per_month'] == null
+              ? null
+              : _int(row['sessions_per_month']),
+          features: (row['features'] as List<dynamic>? ?? const <dynamic>[])
+              .whereType<String>()
+              .toList(),
         ),
     ];
   }

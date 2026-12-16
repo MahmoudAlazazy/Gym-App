@@ -121,8 +121,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               // cannot take: it clips the ascenders. screenTitleFor picks the
               // upright Cairo face for an RTL reader.
               Text(t.profileTitle,
-                  style: AppTypography.screenTitleFor(Directionality.of(context))
-                      .copyWith(fontSize: 24)),
+                  style:
+                      AppTypography.screenTitleFor(Directionality.of(context))
+                          .copyWith(fontSize: 24)),
               const SizedBox(height: 20),
               _header(context, t, controller, name),
               if (controller?.photoFailed ?? false) ...[
@@ -139,23 +140,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ],
               const SizedBox(height: 20),
               _section(t.profileYourCoach, [
-                  _coachRow(t, controller?.coachName),
-                ]),
-                const SizedBox(height: 20),
-                _section(t.profileYourPlan, [
-                  // The label is how the plan renews; the value is what he
-                  // holds and what it costs.
-                  _detail(
-                    controller?.active == null
-                        ? t.profileYourPlan
-                        : (controller!.active!.intervalMonths == 1
-                            ? t.periodMonthly
-                            : t.periodMonths(controller.active!.intervalMonths)),
-                    controller?.active == null
-                        ? t.profileNoPlan
-                        : '${controller!.active!.planName} · '
-                            '${Formatters.egp(controller.active!.priceMinor)}',
-                  ),
+                _coachRow(t, controller?.coachName),
+              ]),
+              const SizedBox(height: 20),
+              _section(t.profileYourPlan, [
+                // The label is how the plan renews; the value is what he
+                // holds and what it costs.
+                _detail(
+                  controller?.active == null
+                      ? t.profileYourPlan
+                      : (controller!.active!.intervalMonths == 1
+                          ? t.periodMonthly
+                          : t.periodMonths(controller.active!.intervalMonths)),
+                  controller?.active == null
+                      ? t.profileNoPlan
+                      : '${controller!.active!.planName} · '
+                          '${Formatters.egp(controller.active!.priceMinor)}',
+                ),
               ]),
               const SizedBox(height: 20),
               _section(t.profilePreferences, [
@@ -183,14 +184,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       const SizedBox(height: 8),
                       Text(t.languageStoredOnDevice,
-                          style: AppTypography.caption.copyWith(fontSize: 11.5)),
+                          style:
+                              AppTypography.caption.copyWith(fontSize: 11.5)),
                     ],
                   ),
                 ),
               ]),
               const SizedBox(height: 20),
               _section(t.profileMore, [
-                _link(t.formCheckTitle, Icons.videocam_outlined, widget.onOpenFormCheck),
+                _link(t.formCheckTitle, Icons.videocam_outlined,
+                    widget.onOpenFormCheck),
               ]),
               if (controller != null && controller.canSave) ...[
                 const SizedBox(height: 26),
@@ -219,10 +222,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: TextButton(
-                  onPressed:
-                      widget.onSignOut == null ? null : () => widget.onSignOut!(),
+                  onPressed: widget.onSignOut == null
+                      ? null
+                      : () => widget.onSignOut!(),
                   style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
                     minimumSize: const Size(0, 0),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
@@ -269,7 +274,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ScriptText(
                 name ?? t.profileNoName,
                 textAlign: _startAlign(context),
-                style: AppTypography.heroTitle.copyWith(fontSize: 26, height: 1.0),
+                style:
+                    AppTypography.heroTitle.copyWith(fontSize: 26, height: 1.0),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -314,11 +320,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// TextAlign.start, because the widget lays a Latin string out in its own
   /// direction and would then align it to its own start, not the page's.
   TextAlign _startAlign(BuildContext context) =>
-      Directionality.of(context) == TextDirection.rtl ? TextAlign.right : TextAlign.left;
+      Directionality.of(context) == TextDirection.rtl
+          ? TextAlign.right
+          : TextAlign.left;
 
   /// The same for the row's end edge.
   TextAlign _endAlign(BuildContext context) =>
-      Directionality.of(context) == TextDirection.rtl ? TextAlign.left : TextAlign.right;
+      Directionality.of(context) == TextDirection.rtl
+          ? TextAlign.left
+          : TextAlign.right;
 
   Widget _section(String heading, List<Widget> rows) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -402,7 +412,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       );
 
-  Widget _link(String label, IconData icon, VoidCallback? onTap) => GestureDetector(
+  Widget _link(String label, IconData icon, VoidCallback? onTap) =>
+      GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: Padding(
@@ -414,13 +425,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Expanded(
                   child: ScriptText(label,
                       style: AppTypography.label.copyWith(fontSize: 14))),
-              const DrillChevron(
-                  size: 18, color: AppColors.textSecondary),
+              const DrillChevron(size: 18, color: AppColors.textSecondary),
             ],
           ),
         ),
       );
-
 
   /// The two rows of ACCOUNT DETAILS: fields he can change when there is a
   /// server to save them to, and plain values when there is not.
@@ -488,13 +497,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 textAlign: _endAlign(context),
                 keyboardType: keyboard,
                 textInputAction: textInputAction,
-                style: AppTypography.label.copyWith(fontSize: 13, color: Colors.white),
+                style: AppTypography.label
+                    .copyWith(fontSize: 13, color: Colors.white),
                 cursorColor: AppColors.red,
                 cursorWidth: 1.5,
                 maxLength: maxLength,
                 // The counter is not part of this design and the limit is a
                 // guard, not something he has to watch.
-                buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
+                buildCounter: (_,
+                        {required currentLength,
+                        required isFocused,
+                        maxLength}) =>
+                    null,
                 decoration: InputDecoration(
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(vertical: 12),
@@ -521,8 +535,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String? _problem(AppLocalizations t) {
     final controller = widget.controller;
     if (controller == null || !controller.canSave) return null;
-    if (!ProfileController.nameIsUsable(_name.text)) return t.profileNameRequired;
-    if (!ProfileController.phoneIsUsable(_phone.text)) return t.profilePhoneInvalid;
+    if (!ProfileController.nameIsUsable(_name.text))
+      return t.profileNameRequired;
+    if (!ProfileController.phoneIsUsable(_phone.text))
+      return t.profilePhoneInvalid;
     return null;
   }
 
@@ -563,7 +579,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return switch (controller.saveProblem) {
       'network' => _note(t.profileSaveNetwork, AppColors.red),
       'invalid' => _note(t.profileSaveInvalid, AppColors.red),
-      'failed' || 'session' || 'busy' => _note(t.profileSaveFailed, AppColors.red),
+      'failed' ||
+      'session' ||
+      'busy' =>
+        _note(t.profileSaveFailed, AppColors.red),
       _ => null,
     };
   }
@@ -589,10 +608,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           decoration: BoxDecoration(
             color: active ? AppColors.red : AppColors.surfaceDeep,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: active ? AppColors.red : AppColors.hairline),
+            border:
+                Border.all(color: active ? AppColors.red : AppColors.hairline),
           ),
           child: ScriptText(label,
-              style: AppTypography.label.copyWith(fontSize: 13, fontWeight: FontWeight.w700)),
+              style: AppTypography.label
+                  .copyWith(fontSize: 13, fontWeight: FontWeight.w700)),
         ),
       ),
     );

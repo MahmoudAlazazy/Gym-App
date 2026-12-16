@@ -49,17 +49,19 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
-    final loader = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(bytes.buffer)));
+    final loader = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.view(bytes.buffer)));
     await loader.load();
   }
 }
 
 class _Card {
-  const _Card(this.exercise, this.sets, this.repLow, this.repHigh, this.rest, this.kg);
+  const _Card(
+      this.exercise, this.sets, this.repLow, this.repHigh, this.rest, this.kg);
   final CatalogueExercise exercise;
   final int sets;
   final int repLow;
@@ -114,10 +116,12 @@ class BuilderCardPreview extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.add_rounded, size: 20, color: AppColors.red),
+                    const Icon(Icons.add_rounded,
+                        size: 20, color: AppColors.red),
                     const SizedBox(width: 8),
                     Text(t('إضافة تمرينة', 'Add an exercise'),
-                        style: AppTypography.label.copyWith(fontSize: 14, color: AppColors.red)),
+                        style: AppTypography.label
+                            .copyWith(fontSize: 14, color: AppColors.red)),
                   ],
                 ),
               ),
@@ -140,10 +144,12 @@ class BuilderCardPreview extends StatelessWidget {
               borderRadius: BorderRadius.circular(22),
             ),
             child: Text(t('إنهاء', 'Finish'),
-                style: AppTypography.label.copyWith(fontSize: 13, color: Colors.white)),
+                style: AppTypography.label
+                    .copyWith(fontSize: 13, color: Colors.white)),
           ),
           const SizedBox(width: 14),
-          const Icon(Icons.timer_outlined, size: 20, color: AppColors.textSecondary),
+          const Icon(Icons.timer_outlined,
+              size: 20, color: AppColors.textSecondary),
           const Spacer(),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -153,12 +159,15 @@ class BuilderCardPreview extends StatelessWidget {
                   Text(workoutName,
                       style: AppTypography.title.copyWith(fontSize: 19)),
                   const SizedBox(width: 6),
-                  const Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: Colors.white),
+                  const Icon(Icons.keyboard_arrow_down_rounded,
+                      size: 20, color: Colors.white),
                 ],
               ),
               Text('00:28',
                   style: AppTypography.caption.copyWith(
-                      fontSize: 12, color: AppColors.textSecondary, letterSpacing: 0.5)),
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                      letterSpacing: 0.5)),
             ],
           ),
         ],
@@ -188,18 +197,23 @@ class BuilderCardPreview extends StatelessWidget {
                   height: 46,
                   color: Colors.white,
                   child: card.exercise.mediaUrl == null
-                      ? const Icon(Icons.fitness_center_rounded, size: 18, color: AppColors.textDim)
-                      : Image.network(card.exercise.mediaUrl!, fit: BoxFit.cover),
+                      ? const Icon(Icons.fitness_center_rounded,
+                          size: 18, color: AppColors.textDim)
+                      : Image.network(card.exercise.mediaUrl!,
+                          fit: BoxFit.cover),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
-                  crossAxisAlignment: arabic ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                  crossAxisAlignment: arabic
+                      ? CrossAxisAlignment.end
+                      : CrossAxisAlignment.start,
                   children: [
                     ScriptText(name,
                         textAlign: arabic ? TextAlign.right : TextAlign.left,
-                        style: AppTypography.title.copyWith(fontSize: 16, height: 1.2)),
+                        style: AppTypography.title
+                            .copyWith(fontSize: 16, height: 1.2)),
                     const SizedBox(height: 6),
                     _prescription(card),
                   ],
@@ -208,7 +222,8 @@ class BuilderCardPreview extends StatelessWidget {
               const SizedBox(width: 8),
               const Padding(
                 padding: EdgeInsets.only(top: 2),
-                child: Icon(Icons.more_horiz, size: 20, color: AppColors.textDim),
+                child:
+                    Icon(Icons.more_horiz, size: 20, color: AppColors.textDim),
               ),
             ],
           ),
@@ -220,9 +235,11 @@ class BuilderCardPreview extends StatelessWidget {
           const SizedBox(height: 2),
           TextButton.icon(
             onPressed: () {},
-            icon: const Icon(Icons.add_rounded, size: 16, color: AppColors.textSecondary),
+            icon: const Icon(Icons.add_rounded,
+                size: 16, color: AppColors.textSecondary),
             label: Text(t('إضافة مجموعة', 'Add a set'),
-                style: AppTypography.label.copyWith(fontSize: 12, color: AppColors.textSecondary)),
+                style: AppTypography.label
+                    .copyWith(fontSize: 12, color: AppColors.textSecondary)),
           ),
         ],
       ),
@@ -233,12 +250,16 @@ class BuilderCardPreview extends StatelessWidget {
   /// in small dim type and the number beside it, twice.
   Widget _prescription(_Card card) {
     return Row(
-      mainAxisAlignment: arabic ? MainAxisAlignment.end : MainAxisAlignment.start,
+      mainAxisAlignment:
+          arabic ? MainAxisAlignment.end : MainAxisAlignment.start,
       children: [
         _fact(t('مجموعات', 'Sets'), '${card.sets}'),
         const SizedBox(width: 8),
-        _fact(t('تكرارات', 'Reps'),
-            arabic ? '${card.repHigh}–${card.repLow}' : '${card.repLow}–${card.repHigh}'),
+        _fact(
+            t('تكرارات', 'Reps'),
+            arabic
+                ? '${card.repHigh}–${card.repLow}'
+                : '${card.repLow}–${card.repHigh}'),
       ],
     );
   }
@@ -253,7 +274,8 @@ class BuilderCardPreview extends StatelessWidget {
         child: Row(
           children: [
             Text(label,
-                style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.textDim)),
+                style: AppTypography.caption
+                    .copyWith(fontSize: 11, color: AppColors.textDim)),
             const SizedBox(width: 6),
             Text(value, style: AppTypography.title.copyWith(fontSize: 15)),
           ],
@@ -272,13 +294,15 @@ class BuilderCardPreview extends StatelessWidget {
           Icon(Icons.timer_outlined, size: 15, color: AppColors.red),
           const SizedBox(width: 6),
           Text(t('راحة', 'Rest'),
-              style: AppTypography.label.copyWith(fontSize: 12, color: AppColors.textSecondary)),
+              style: AppTypography.label
+                  .copyWith(fontSize: 12, color: AppColors.textSecondary)),
           const SizedBox(width: 12),
           _step(Icons.remove_rounded),
           Container(
             width: 62,
             alignment: Alignment.center,
-            child: Text(card.rest, style: AppTypography.title.copyWith(fontSize: 14)),
+            child: Text(card.rest,
+                style: AppTypography.title.copyWith(fontSize: 14)),
           ),
           _step(Icons.add_rounded),
         ],
@@ -297,12 +321,17 @@ class BuilderCardPreview extends StatelessWidget {
       );
 
   Widget _tableHeader() {
-    final style = AppTypography.caption.copyWith(fontSize: 10.5, color: AppColors.textDim);
+    final style = AppTypography.caption
+        .copyWith(fontSize: 10.5, color: AppColors.textDim);
     return Padding(
       padding: const EdgeInsets.only(bottom: 6, top: 2),
       child: Row(
         children: [
-          SizedBox(width: 58, child: Text(t('المجموعة', 'Set'), style: style.copyWith(fontSize: 9.5), textAlign: TextAlign.center)),
+          SizedBox(
+              width: 58,
+              child: Text(t('المجموعة', 'Set'),
+                  style: style.copyWith(fontSize: 9.5),
+                  textAlign: TextAlign.center)),
           const SizedBox(width: 6),
           Expanded(
             flex: 2,
@@ -321,7 +350,8 @@ class BuilderCardPreview extends StatelessWidget {
                 children: [
                   Text(t('مدى', 'Range'), style: style),
                   const SizedBox(width: 3),
-                  const Icon(Icons.swap_horiz_rounded, size: 11, color: AppColors.red),
+                  const Icon(Icons.swap_horiz_rounded,
+                      size: 11, color: AppColors.red),
                 ],
               ),
             ),
@@ -336,7 +366,8 @@ class BuilderCardPreview extends StatelessWidget {
                 children: [
                   Text(t('كغ', 'KG'), style: style),
                   const SizedBox(width: 3),
-                  const Icon(Icons.unfold_more_rounded, size: 11, color: AppColors.red),
+                  const Icon(Icons.unfold_more_rounded,
+                      size: 11, color: AppColors.red),
                 ],
               ),
             ),
@@ -357,7 +388,8 @@ class BuilderCardPreview extends StatelessWidget {
             width: 58,
             child: Text('$index',
                 textAlign: TextAlign.center,
-                style: AppTypography.title.copyWith(fontSize: 14, color: AppColors.textSecondary)),
+                style: AppTypography.title
+                    .copyWith(fontSize: 14, color: AppColors.textSecondary)),
           ),
           const SizedBox(width: 6),
           // Previous: what he lifted for this set last time. Our API cannot
@@ -366,7 +398,8 @@ class BuilderCardPreview extends StatelessWidget {
             flex: 2,
             child: Text('-',
                 textAlign: TextAlign.center,
-                style: AppTypography.title.copyWith(fontSize: 14, color: AppColors.textDim)),
+                style: AppTypography.title
+                    .copyWith(fontSize: 14, color: AppColors.textDim)),
           ),
           const SizedBox(width: 6),
           Expanded(
@@ -382,7 +415,8 @@ class BuilderCardPreview extends StatelessWidget {
           const SizedBox(width: 6),
           Expanded(
             flex: 3,
-            child: _box(card.kg ?? '', alignEnd: true, trailing: Icons.unfold_more_rounded),
+            child: _box(card.kg ?? '',
+                alignEnd: true, trailing: Icons.unfold_more_rounded),
           ),
           const SizedBox(width: 5),
           _check(),
@@ -403,13 +437,18 @@ class BuilderCardPreview extends StatelessWidget {
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Row(
-          mainAxisAlignment: alignEnd ? MainAxisAlignment.spaceBetween : MainAxisAlignment.center,
+          mainAxisAlignment: alignEnd
+              ? MainAxisAlignment.spaceBetween
+              : MainAxisAlignment.center,
           children: [
-            if (trailing != null && !alignEnd) Icon(trailing, size: 11, color: AppColors.textDim),
+            if (trailing != null && !alignEnd)
+              Icon(trailing, size: 11, color: AppColors.textDim),
             Text(value,
                 style: AppTypography.title.copyWith(
-                    fontSize: 18, color: value.isEmpty ? AppColors.textDim : Colors.white)),
-            if (trailing != null && alignEnd) Icon(trailing, size: 12, color: AppColors.textDim),
+                    fontSize: 18,
+                    color: value.isEmpty ? AppColors.textDim : Colors.white)),
+            if (trailing != null && alignEnd)
+              Icon(trailing, size: 12, color: AppColors.textDim),
           ],
         ),
       ),
@@ -424,7 +463,8 @@ class BuilderCardPreview extends StatelessWidget {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: AppColors.hairline),
         ),
-        child: const Icon(Icons.check_rounded, size: 19, color: AppColors.textDim),
+        child:
+            const Icon(Icons.check_rounded, size: 19, color: AppColors.textDim),
       );
 }
 
@@ -435,7 +475,8 @@ void main() {
     await _loadFonts();
   });
 
-  testWidgets('the exercise card in his shape, client builder and coach editor', (tester) async {
+  testWidgets('the exercise card in his shape, client builder and coach editor',
+      (tester) async {
     final tokens = InMemoryTokenStore();
     final api = ApiClient(tokenStore: tokens, baseUrl: 'http://localhost:8099');
     late List<_Card> cards;
@@ -446,11 +487,13 @@ void main() {
       final catalogue = ApiCatalogueDataSource(CachedApiClient(api));
       cards = [];
       // Our own catalogue rows and our own prescriptions.
-      final bench = await catalogue.byId('6b0700a2-0675-5a1e-b1f7-36a4935a5839');
+      final bench =
+          await catalogue.byId('6b0700a2-0675-5a1e-b1f7-36a4935a5839');
       if (bench != null) {
         cards.add(_Card(bench, 4, 6, 8, '2:00', '40'));
       }
-      final shoulder = await catalogue.byId('e0a81442-1d59-58b3-ae4f-b6e90676c487');
+      final shoulder =
+          await catalogue.byId('e0a81442-1d59-58b3-ae4f-b6e90676c487');
       if (shoulder != null) {
         cards.add(_Card(shoulder, 3, 8, 12, '1:30', null));
       }
@@ -483,7 +526,8 @@ void main() {
         await tester.pumpAndSettle();
       });
       await tester.pumpAndSettle();
-      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
+      await expectLater(
+          find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
     }
 
     await shoot(

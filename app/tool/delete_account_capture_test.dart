@@ -59,19 +59,23 @@ Future<void> _loadFonts() async {
 /// header with no name in it is a capture that lies about the screen.
 Future<ProfileController> _liveProfile(WidgetTester tester) async {
   final tokens = InMemoryTokenStore();
-  final api =
-      ApiClient(tokenStore: tokens, baseUrl: 'https://fitclub-api-9nnt.onrender.com');
+  final api = ApiClient(
+      tokenStore: tokens, baseUrl: 'https://fitclub-api-9nnt.onrender.com');
   await tester.runAsync(() async {
     await tokens.save(
         accessToken: File('/tmp/prod_tok.txt').readAsStringSync().trim(),
         refreshToken: 'unused');
   });
   final controller = ProfileController(
-    loadCurrentUser: LoadCurrentUser(AuthRepositoryImpl(AuthApiDataSource(api, tokens))),
-    loadOffers: LoadMembershipOffers(MembershipRepositoryImpl(ApiMembershipDataSource(api))),
+    loadCurrentUser:
+        LoadCurrentUser(AuthRepositoryImpl(AuthApiDataSource(api, tokens))),
+    loadOffers: LoadMembershipOffers(
+        MembershipRepositoryImpl(ApiMembershipDataSource(api))),
   );
   await tester.runAsync(() async {
-    for (var attempt = 0; attempt < 5 && (controller.name ?? '').isEmpty; attempt++) {
+    for (var attempt = 0;
+        attempt < 5 && (controller.name ?? '').isEmpty;
+        attempt++) {
       if (attempt > 0) await Future<void>.delayed(const Duration(seconds: 4));
       await controller.load();
     }
@@ -99,7 +103,8 @@ void main() {
     await _loadFonts();
   });
 
-  testWidgets('the delete-account dialog, and what the server said', (tester) async {
+  testWidgets('the delete-account dialog, and what the server said',
+      (tester) async {
     tester.view.physicalSize = const Size(672, 3000);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
@@ -133,14 +138,17 @@ void main() {
           onOpenPrivacy: () {},
           onOpenLicenses: () {},
           onClearData: () async {},
-          onDeleteAccount: (password) async => refused ? 'wrong_password' : null,
+          onDeleteAccount: (password) async =>
+              refused ? 'wrong_password' : null,
           onSignOut: () async {},
         ),
       ));
       await tester.pumpAndSettle();
 
       final row = find
-          .ancestor(of: find.text(t.profileDeleteAccount), matching: find.byType(GestureDetector))
+          .ancestor(
+              of: find.text(t.profileDeleteAccount),
+              matching: find.byType(GestureDetector))
           .first;
       await tester.ensureVisible(row);
       await tester.pumpAndSettle();
@@ -155,7 +163,8 @@ void main() {
       await tester.enterText(find.byType(TextField).last, 'not-the-password');
       // The button inside the dialog: the row carries the same words.
       await tester.tap(find.descendant(
-          of: find.byType(AlertDialog), matching: find.text(t.deleteAccountConfirm)));
+          of: find.byType(AlertDialog),
+          matching: find.text(t.deleteAccountConfirm)));
       await tester.pumpAndSettle();
       expect(find.text(t.deleteAccountWrongPassword), findsOneWidget,
           reason: 'the refusal sentence is not on screen');

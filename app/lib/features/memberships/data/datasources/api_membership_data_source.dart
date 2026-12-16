@@ -16,7 +16,9 @@ class ApiMembershipDataSource implements MembershipRemoteDataSource {
 
   final ApiClient _api;
 
-  int _int(Object? v, [int fallback = 0]) => v is num ? v.toInt() : (v is String ? int.tryParse(v) ?? fallback : fallback);
+  int _int(Object? v, [int fallback = 0]) => v is num
+      ? v.toInt()
+      : (v is String ? int.tryParse(v) ?? fallback : fallback);
 
   DateTime? _date(Object? raw) {
     final text = raw as String?;
@@ -40,7 +42,9 @@ class ApiMembershipDataSource implements MembershipRemoteDataSource {
   Future<MembershipOffers> load() async {
     final data = await _api.get('/api/v1/client/subscriptions');
     final rows = data is Map<String, dynamic>
-        ? (data['items'] as List<dynamic>? ?? const <dynamic>[]).whereType<Map<String, dynamic>>().toList()
+        ? (data['items'] as List<dynamic>? ?? const <dynamic>[])
+            .whereType<Map<String, dynamic>>()
+            .toList()
         : <Map<String, dynamic>>[];
 
     Map<String, dynamic>? activeRow;
@@ -64,7 +68,9 @@ class ApiMembershipDataSource implements MembershipRemoteDataSource {
 
     final planData = await _api.get('/api/v1/client/coaches/$coachId/plans');
     final planRows = planData is Map<String, dynamic>
-        ? (planData['items'] as List<dynamic>? ?? const <dynamic>[]).whereType<Map<String, dynamic>>().toList()
+        ? (planData['items'] as List<dynamic>? ?? const <dynamic>[])
+            .whereType<Map<String, dynamic>>()
+            .toList()
         : <Map<String, dynamic>>[];
     return MembershipOffers(
       plans: [
@@ -76,8 +82,12 @@ class ApiMembershipDataSource implements MembershipRemoteDataSource {
             priceMinor: _int(row['price_cents']),
             intervalMonths: _int(row['interval_months'], 1),
             description: row['description'] as String?,
-            sessionsPerMonth: row['sessions_per_month'] == null ? null : _int(row['sessions_per_month']),
-            features: (row['features'] as List<dynamic>? ?? const <dynamic>[]).whereType<String>().toList(),
+            sessionsPerMonth: row['sessions_per_month'] == null
+                ? null
+                : _int(row['sessions_per_month']),
+            features: (row['features'] as List<dynamic>? ?? const <dynamic>[])
+                .whereType<String>()
+                .toList(),
           ),
       ],
       coachName: coachName,
@@ -95,7 +105,8 @@ class ApiMembershipDataSource implements MembershipRemoteDataSource {
   }
 
   @override
-  Future<void> submit({required MembershipPlan plan, required String receiptPath}) async {
+  Future<void> submit(
+      {required MembershipPlan plan, required String receiptPath}) async {
     await _api.post('/api/v1/client/subscriptions', body: {
       'plan_id': plan.id,
       'receipt_url': receiptPath,
@@ -103,8 +114,12 @@ class ApiMembershipDataSource implements MembershipRemoteDataSource {
   }
 
   @override
-  Future<String> uploadReceipt({required Uint8List bytes, required String extension}) async {
-    final data = await _api.uploadFile('/api/v1/uploads', bytes: bytes, filename: 'receipt.$extension', contentType: mimeForExtension(extension));
+  Future<String> uploadReceipt(
+      {required Uint8List bytes, required String extension}) async {
+    final data = await _api.uploadFile('/api/v1/uploads',
+        bytes: bytes,
+        filename: 'receipt.$extension',
+        contentType: mimeForExtension(extension));
     final url = data is Map<String, dynamic> ? data['url'] as String? : null;
     if (url == null) throw StateError('the upload returned no URL');
     return url;

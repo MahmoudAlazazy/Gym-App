@@ -34,7 +34,8 @@ class _DaysScreenState extends State<DaysScreen> {
   Future<void> _next() async {
     final controller = widget.controller;
     if (controller != null) {
-      final ok = await controller.saveStep(GoalAnswers(daysPerWeek: _values[_selected]));
+      final ok = await controller
+          .saveStep(GoalAnswers(daysPerWeek: _values[_selected]));
       if (!mounted) return;
       if (!ok) {
         ScaffoldMessenger.of(context).showSnackBar(

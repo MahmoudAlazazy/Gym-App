@@ -30,7 +30,8 @@ abstract final class TargetCalculator {
     double? heightCm,
     int? age,
   }) {
-    final usable = weightKg != null && weightKg >= minWeightKg && weightKg <= maxWeightKg;
+    final usable =
+        weightKg != null && weightKg >= minWeightKg && weightKg <= maxWeightKg;
     final weight = usable ? weightKg : fallbackWeightKg;
     final days = (daysPerWeek ?? 3).clamp(1, 7);
     final factor = 30 + 0.9 * days;

@@ -81,12 +81,13 @@ class FormCheckSendController extends Controller {
       throw const AppException('No backend in this build.', code: 'demo');
     }
     if (_clip == null || _exerciseName.trim().isEmpty) {
-      throw const AppException('Pick a clip and name the exercise.', code: 'incomplete');
+      throw const AppException('Pick a clip and name the exercise.',
+          code: 'incomplete');
     }
     final uploaded = await run(() async {
       var path = _uploadedPath;
       if (path == null) {
-        path = await upload!( _clip!);
+        path = await upload!(_clip!);
         _uploadedPath = path;
       }
       _sent = await save!(

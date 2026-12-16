@@ -9,7 +9,8 @@ class CreateWorkout {
 
   final WorkoutRepository _repository;
 
-  Future<Result<String>> call(WorkoutDraft draft) => _repository.createWorkout(draft);
+  Future<Result<String>> call(WorkoutDraft draft) =>
+      _repository.createWorkout(draft);
 }
 
 /// The coach's own workouts, for the picker.
@@ -28,7 +29,8 @@ class CreateProgram {
 
   final WorkoutRepository _repository;
 
-  Future<Result<String>> call(ProgramDraft draft) => _repository.createProgram(draft);
+  Future<Result<String>> call(ProgramDraft draft) =>
+      _repository.createProgram(draft);
 }
 
 /// One logged set from the client's session.

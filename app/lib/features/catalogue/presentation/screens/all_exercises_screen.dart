@@ -261,7 +261,8 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
         ),
         child: Row(
           children: [
-            const Icon(Icons.search_rounded, size: 19, color: AppColors.textDim),
+            const Icon(Icons.search_rounded,
+                size: 19, color: AppColors.textDim),
             const SizedBox(width: 8),
             Expanded(
               child: TextField(
@@ -320,14 +321,17 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
                   if (i == 1) ...[
                     Icon(Icons.star_rounded,
                         size: 14,
-                        color: selected ? Colors.white : AppColors.textSecondary),
+                        color:
+                            selected ? Colors.white : AppColors.textSecondary),
                     const SizedBox(width: 5),
                   ],
                   ScriptText(label,
                       style: AppTypography.label.copyWith(
                         fontSize: 12.5,
-                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                        color: selected ? Colors.white : AppColors.textSecondary,
+                        fontWeight:
+                            selected ? FontWeight.w700 : FontWeight.w500,
+                        color:
+                            selected ? Colors.white : AppColors.textSecondary,
                       ),
                       maxLines: 1),
                 ],
@@ -341,7 +345,8 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
     if (_failed) {
       return Center(
         child: ScriptText(l.loadErrorTitle,
-            style: AppTypography.bodyText.copyWith(color: AppColors.textSecondary)),
+            style: AppTypography.bodyText
+                .copyWith(color: AppColors.textSecondary)),
       );
     }
     if (_chip == 1 && _saved.isEmpty) {
@@ -358,13 +363,15 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
         child: SizedBox(
             width: 20,
             height: 20,
-            child: CircularProgressIndicator(strokeWidth: 2.2, color: AppColors.red)),
+            child: CircularProgressIndicator(
+                strokeWidth: 2.2, color: AppColors.red)),
       );
     }
     if (_rows.isEmpty) {
       return Center(
         child: ScriptText(l.exercisesEmpty,
-            style: AppTypography.bodyText.copyWith(color: AppColors.textSecondary)),
+            style: AppTypography.bodyText
+                .copyWith(color: AppColors.textSecondary)),
       );
     }
     return ListView.separated(

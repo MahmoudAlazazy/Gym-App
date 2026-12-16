@@ -50,7 +50,8 @@ class AuthRepositoryImpl implements AuthRepository {
     required String code,
     required String newPassword,
   }) =>
-      _guard(() => _remote.resetPassword(email: email, code: code, newPassword: newPassword));
+      _guard(() => _remote.resetPassword(
+          email: email, code: code, newPassword: newPassword));
 
   @override
   Future<AppUser> updateProfile({String? fullName, String? phone}) =>

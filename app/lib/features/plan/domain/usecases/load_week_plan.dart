@@ -6,5 +6,6 @@ class LoadWeekPlan {
 
   final WeekPlanRepository _repository;
 
-  Future<WeekPlan?> call({required DateTime today}) => _repository.current(today: today);
+  Future<WeekPlan?> call({required DateTime today}) =>
+      _repository.current(today: today);
 }

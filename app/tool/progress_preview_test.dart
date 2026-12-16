@@ -48,8 +48,8 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
     final loader = FontLoader('MaterialIcons')
@@ -72,7 +72,8 @@ Future<void> _shoot(WidgetTester tester, String name, Widget screen,
     home: KeyedSubtree(key: ValueKey('$name-$locale'), child: screen),
   ));
   await tester.pumpAndSettle();
-  await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
+  await expectLater(
+      find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
 }
 
 void main() {
@@ -95,7 +96,8 @@ void main() {
       await controller.load();
     });
     expect(controller.failure, isNull,
-        reason: 'the live read must succeed for a real capture: ${controller.failure}');
+        reason:
+            'the live read must succeed for a real capture: ${controller.failure}');
     final summary = controller.summary;
     expect(summary, isNotNull, reason: 'the live summary must come back');
     expect(summary!.sessions, isNotEmpty,
@@ -103,8 +105,10 @@ void main() {
     debugPrint('sessions=${summary.sessions.length} sets=${summary.totalSets} '
         'volume=${summary.totalVolumeKg} week=${summary.weekSets}');
 
-    await _shoot(tester, 'pv-client-progress', ProgressScreen(controller: controller));
-    await _shoot(tester, 'pv-client-progress-ar', ProgressScreen(controller: controller),
+    await _shoot(
+        tester, 'pv-client-progress', ProgressScreen(controller: controller));
+    await _shoot(
+        tester, 'pv-client-progress-ar', ProgressScreen(controller: controller),
         locale: 'ar');
 
     // ApiClient arms a request timeout that outlives the response; let it fire

@@ -70,7 +70,8 @@ class PlanSeed {
         FitnessGoal.generalFitness => 'General fitness',
       };
 
-  static String _placeLabel(TrainingEnvironment environment) => switch (environment) {
+  static String _placeLabel(TrainingEnvironment environment) =>
+      switch (environment) {
         TrainingEnvironment.gym => 'at the gym',
         TrainingEnvironment.home => 'at home',
       };

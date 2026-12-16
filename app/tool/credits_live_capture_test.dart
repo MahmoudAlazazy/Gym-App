@@ -49,7 +49,8 @@ void main() {
 
   testWidgets('credits, read from the live catalogue terms', (tester) async {
     final tokens = InMemoryTokenStore();
-    final api = ApiClient(tokenStore: tokens, baseUrl: 'https://fitclub-api-9nnt.onrender.com');
+    final api = ApiClient(
+        tokenStore: tokens, baseUrl: 'https://fitclub-api-9nnt.onrender.com');
     late List<ExerciseAttribution> rows;
     await tester.runAsync(() async {
       await tokens.save(
@@ -57,7 +58,8 @@ void main() {
           refreshToken: 'unused');
       rows = await ApiAttributionDataSource(api).attributions();
     });
-    expect(rows, isNotEmpty, reason: 'the API has to answer before the screen can show it');
+    expect(rows, isNotEmpty,
+        reason: 'the API has to answer before the screen can show it');
 
     tester.view.physicalSize = const Size(672, 1400);
     tester.view.devicePixelRatio = 2.0;

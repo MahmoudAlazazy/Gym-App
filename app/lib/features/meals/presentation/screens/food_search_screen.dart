@@ -94,7 +94,11 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
-      builder: (_) => _GramsSheet(food: food, initialSlot: _slot, slot: _slot, onSlot: (s) => setState(() => _slot = s)),
+      builder: (_) => _GramsSheet(
+          food: food,
+          initialSlot: _slot,
+          slot: _slot,
+          onSlot: (s) => setState(() => _slot = s)),
     );
     if (grams == null || grams <= 0) return;
     final log = widget.onLog;
@@ -125,7 +129,8 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(t.foodSearchTitle,
-                        style: AppTypography.screenTitleFor(Directionality.of(context))
+                        style: AppTypography.screenTitleFor(
+                                Directionality.of(context))
                             .copyWith(fontSize: 20)),
                   ),
                 ],
@@ -141,11 +146,13 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
                 decoration: InputDecoration(
                   hintText: t.foodSearchHint,
                   hintStyle: AppTypography.caption.copyWith(fontSize: 12.5),
-                  prefixIcon: const Icon(Icons.search_rounded, size: 20, color: AppColors.textDim),
+                  prefixIcon: const Icon(Icons.search_rounded,
+                      size: 20, color: AppColors.textDim),
                 ),
               ),
             ),
-            if (_busy) const LinearProgressIndicator(minHeight: 2, color: AppColors.red),
+            if (_busy)
+              const LinearProgressIndicator(minHeight: 2, color: AppColors.red),
             Expanded(
               child: _hits.isEmpty
                   ? Center(
@@ -153,18 +160,24 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
                         padding: const EdgeInsets.all(28),
                         child: Text(
                           _problem ??
-                              (_searched ? t.foodSearchEmpty : t.foodSearchPrompt),
+                              (_searched
+                                  ? t.foodSearchEmpty
+                                  : t.foodSearchPrompt),
                           textAlign: TextAlign.center,
-                          style: AppTypography.subtitle
-                              .copyWith(fontSize: 13, height: 1.5, color: AppColors.textDim),
+                          style: AppTypography.subtitle.copyWith(
+                              fontSize: 13,
+                              height: 1.5,
+                              color: AppColors.textDim),
                         ),
                       ),
                     )
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
                       itemCount: _hits.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.hairline),
-                      itemBuilder: (context, i) => _row(context, t, _hits[i], arabic),
+                      separatorBuilder: (_, __) =>
+                          const Divider(height: 1, color: AppColors.hairline),
+                      itemBuilder: (context, i) =>
+                          _row(context, t, _hits[i], arabic),
                     ),
             ),
           ],
@@ -183,13 +196,25 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
     final category = categoryOf(food.name, nameAr: food.nameAr);
     final (icon, color) = switch (category) {
       FoodCategory.chicken => (Icons.tapas_rounded, const Color(0xFFD9A15B)),
-      FoodCategory.meat => (Icons.kebab_dining_rounded, const Color(0xFFC0574F)),
+      FoodCategory.meat => (
+          Icons.kebab_dining_rounded,
+          const Color(0xFFC0574F)
+        ),
       FoodCategory.fish => (Icons.set_meal_rounded, const Color(0xFF4C8FD1)),
       FoodCategory.rice => (Icons.rice_bowl_rounded, const Color(0xFFCFC08A)),
-      FoodCategory.pasta => (Icons.dinner_dining_rounded, const Color(0xFFD8B26A)),
-      FoodCategory.bread => (Icons.bakery_dining_rounded, const Color(0xFFC99A63)),
+      FoodCategory.pasta => (
+          Icons.dinner_dining_rounded,
+          const Color(0xFFD8B26A)
+        ),
+      FoodCategory.bread => (
+          Icons.bakery_dining_rounded,
+          const Color(0xFFC99A63)
+        ),
       FoodCategory.egg => (Icons.egg_rounded, const Color(0xFFE0C86A)),
-      FoodCategory.dairy => (Icons.local_drink_rounded, const Color(0xFFB9C6D6)),
+      FoodCategory.dairy => (
+          Icons.local_drink_rounded,
+          const Color(0xFFB9C6D6)
+        ),
       FoodCategory.fruit => (Icons.apple, const Color(0xFFCE6B6B)),
       FoodCategory.vegetable => (Icons.eco_rounded, const Color(0xFF5FAF72)),
       FoodCategory.nuts => (Icons.spa_rounded, const Color(0xFFB08A5A)),
@@ -210,7 +235,8 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
     );
   }
 
-  Widget _row(BuildContext context, AppLocalizations t, FoodHit food, bool arabic) {
+  Widget _row(
+      BuildContext context, AppLocalizations t, FoodHit food, bool arabic) {
     return InkWell(
       onTap: () => _pick(food),
       child: Padding(
@@ -224,18 +250,21 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   ScriptText(food.label(arabic: arabic),
-                      style: AppTypography.title.copyWith(fontSize: 14, height: 1.25)),
+                      style: AppTypography.title
+                          .copyWith(fontSize: 14, height: 1.25)),
                   const SizedBox(height: 3),
                   Text(
                     '${t.foodPer100(food.kcalPer100.round())} · '
                     '${t.foodMacros(food.proteinPer100.round(), food.carbsPer100.round(), food.fatPer100.round())}',
-                    style: AppTypography.caption.copyWith(fontSize: 11.5, color: AppColors.textDim),
+                    style: AppTypography.caption
+                        .copyWith(fontSize: 11.5, color: AppColors.textDim),
                   ),
                 ],
               ),
             ),
             const SizedBox(width: 10),
-            const Icon(Icons.add_circle_outline_rounded, size: 22, color: AppColors.red),
+            const Icon(Icons.add_circle_outline_rounded,
+                size: 22, color: AppColors.red),
           ],
         ),
       ),
@@ -291,12 +320,15 @@ class _GramsSheetState extends State<_GramsSheet> {
     final factor = _amount / 100;
     final kcal = f.kcalPer100 * factor;
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 18, 16, 16 + MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.fromLTRB(
+          16, 18, 16, 16 + MediaQuery.of(context).viewInsets.bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(f.label(arabic: Localizations.localeOf(context).languageCode == 'ar'),
+          Text(
+              f.label(
+                  arabic: Localizations.localeOf(context).languageCode == 'ar'),
               style: AppTypography.title.copyWith(fontSize: 16)),
           const SizedBox(height: 12),
           Row(
@@ -304,7 +336,8 @@ class _GramsSheetState extends State<_GramsSheet> {
               Expanded(
                 child: TextField(
                   controller: _grams,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
                   onChanged: (_) => setState(() {}),
                   style: AppTypography.subtitle.copyWith(fontSize: 15),
                   decoration: InputDecoration(labelText: t.foodGrams),
@@ -312,7 +345,8 @@ class _GramsSheetState extends State<_GramsSheet> {
               ),
               const SizedBox(width: 12),
               Text(t.kcalValue('${kcal.round()}'),
-                  style: AppTypography.title.copyWith(fontSize: 16, color: AppColors.red)),
+                  style: AppTypography.title
+                      .copyWith(fontSize: 16, color: AppColors.red)),
             ],
           ),
           const SizedBox(height: 12),
@@ -322,7 +356,8 @@ class _GramsSheetState extends State<_GramsSheet> {
               for (final slot in MealSlot.values)
                 ChoiceChip(
                   selected: _slot == slot,
-                  label: Text(_slotName(t, slot), style: AppTypography.caption.copyWith(fontSize: 12)),
+                  label: Text(_slotName(t, slot),
+                      style: AppTypography.caption.copyWith(fontSize: 12)),
                   onSelected: (_) => setState(() => _slot = slot),
                 ),
             ],
@@ -331,8 +366,11 @@ class _GramsSheetState extends State<_GramsSheet> {
           SizedBox(
             width: double.infinity,
             child: FilledButton(
-              onPressed: _amount <= 0 ? null : () => Navigator.of(context).pop(_amount),
-              child: Text(t.foodAddToDay, style: AppTypography.label.copyWith(fontSize: 14)),
+              onPressed: _amount <= 0
+                  ? null
+                  : () => Navigator.of(context).pop(_amount),
+              child: Text(t.foodAddToDay,
+                  style: AppTypography.label.copyWith(fontSize: 14)),
             ),
           ),
         ],

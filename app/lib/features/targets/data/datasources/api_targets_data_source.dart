@@ -18,19 +18,23 @@ class ApiTargetsDataSource implements TargetsRemoteDataSource {
 
   DateTime _date(Object? raw) {
     final text = raw as String? ?? '';
-    final parsed = text.length >= 10 ? DateTime.tryParse(text.substring(0, 10)) : null;
+    final parsed =
+        text.length >= 10 ? DateTime.tryParse(text.substring(0, 10)) : null;
     final date = parsed ?? DateTime.now();
     return DateTime(date.year, date.month, date.day);
   }
 
-  NutritionTarget _target(Map<String, dynamic> row, {required bool approved}) => NutritionTarget(
+  NutritionTarget _target(Map<String, dynamic> row, {required bool approved}) =>
+      NutritionTarget(
         id: row['id'] as String,
         energyKcal: (jsonDouble(row['energy_kcal']) ?? 0).round(),
         proteinG: (jsonDouble(row['protein_g']) ?? 0).round(),
         carbG: (jsonDouble(row['carb_g']) ?? 0).round(),
         fatG: (jsonDouble(row['fat_g']) ?? 0).round(),
         source: row['source'] as String? ?? (approved ? 'coach' : 'suggested'),
-        approvedAt: approved ? _date(row['approved_at'] ?? row['effective_from']) : null,
+        approvedAt: approved
+            ? _date(row['approved_at'] ?? row['effective_from'])
+            : null,
         effectiveFrom: _date(row['effective_from']),
         setByName: row['set_by_name'] as String?,
       );
@@ -43,13 +47,17 @@ class ApiTargetsDataSource implements TargetsRemoteDataSource {
     return TargetsView(
       hasCoach: data['has_coach'] == true,
       coachName: data['coach_name'] as String?,
-      target: approved is Map<String, dynamic> ? _target(approved, approved: true) : null,
-      waitingForCoach: data['has_coach'] == true && approved is! Map<String, dynamic>,
+      target: approved is Map<String, dynamic>
+          ? _target(approved, approved: true)
+          : null,
+      waitingForCoach:
+          data['has_coach'] == true && approved is! Map<String, dynamic>,
     );
   }
 
   @override
-  Future<NutritionTarget> suggest(String clientId, TargetSuggestion suggestion) async {
+  Future<NutritionTarget> suggest(
+      String clientId, TargetSuggestion suggestion) async {
     final inputs = suggestion.inputs;
     final data = await _api.post('/api/v1/client/targets', body: {
       'energy_kcal': suggestion.energyKcal,
@@ -66,7 +74,8 @@ class ApiTargetsDataSource implements TargetsRemoteDataSource {
       },
     });
     final row = data is Map<String, dynamic> ? data['target'] : null;
-    if (row is! Map<String, dynamic>) throw StateError('the server saved the suggestion but returned no row');
+    if (row is! Map<String, dynamic>)
+      throw StateError('the server saved the suggestion but returned no row');
     return _target(row, approved: false);
   }
 

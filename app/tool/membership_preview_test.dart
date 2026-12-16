@@ -24,14 +24,30 @@ const _reviews = 17;
 const _years = 8;
 const _clients = 2;
 const _sessionsPerWeek = 4;
-const _bio = 'Strength and muscle building. A demo account for showing the app.';
+const _bio =
+    'Strength and muscle building. A demo account for showing the app.';
 
 // The coach's three real tiers, from /client/coaches/<id>/plans: name, price in
 // minor units, interval, and the features the API returns for each.
 const _tiers = <(String, int, String, List<String>)>[
-  ('Monthly', 45000, '1 month', ['4 sessions', 'Weekly follow-up', 'Nutrition plan']),
-  ('3 Months', 120000, '3 months', ['12 sessions', 'Weekly follow-up', 'Nutrition plan']),
-  ('Premium', 200000, '6 months', ['30 sessions', 'Weekly follow-up', 'Nutrition plan']),
+  (
+    'Monthly',
+    45000,
+    '1 month',
+    ['4 sessions', 'Weekly follow-up', 'Nutrition plan']
+  ),
+  (
+    '3 Months',
+    120000,
+    '3 months',
+    ['12 sessions', 'Weekly follow-up', 'Nutrition plan']
+  ),
+  (
+    'Premium',
+    200000,
+    '6 months',
+    ['30 sessions', 'Weekly follow-up', 'Nutrition plan']
+  ),
 ];
 
 Future<void> _loadFonts() async {
@@ -53,11 +69,12 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
-    await (FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(bytes.buffer))))
+    await (FontLoader('MaterialIcons')
+          ..addFont(Future.value(ByteData.view(bytes.buffer))))
         .load();
   }
 }
@@ -80,22 +97,26 @@ Future<void> _shoot(WidgetTester tester, String name, Widget screen) async {
     }
   });
   await tester.pump(const Duration(milliseconds: 300));
-  await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
+  await expectLater(
+      find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
 }
 
 void main() {
   setUpAll(_loadFonts);
 
   testWidgets('preview: coach profile with memberships', (tester) async {
-    await _shoot(tester, 'pv-coach-profile-memberships', const _CoachProfilePreview());
+    await _shoot(
+        tester, 'pv-coach-profile-memberships', const _CoachProfilePreview());
   });
 
   testWidgets('preview: membership detail, choosing', (tester) async {
-    await _shoot(tester, 'pv-membership-detail', const _MembershipDetailPreview());
+    await _shoot(
+        tester, 'pv-membership-detail', const _MembershipDetailPreview());
   });
 
   testWidgets('preview: membership detail, sent', (tester) async {
-    await _shoot(tester, 'pv-membership-detail-sent', const _MembershipDetailPreview(sent: true));
+    await _shoot(tester, 'pv-membership-detail-sent',
+        const _MembershipDetailPreview(sent: true));
   });
 }
 
@@ -122,7 +143,11 @@ class _CoachProfilePreview extends StatelessWidget {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(0x66050505), Color(0x22050505), Color(0xF2050505)],
+                        colors: [
+                          Color(0x66050505),
+                          Color(0x22050505),
+                          Color(0xF2050505)
+                        ],
                         stops: [0, 0.45, 1],
                       ),
                     ),
@@ -148,14 +173,18 @@ class _CoachProfilePreview extends StatelessWidget {
                       children: [
                         Text(_name,
                             style: AppTypography.heroTitle.copyWith(
-                                fontSize: 26, color: Colors.white, height: 1.1)),
+                                fontSize: 26,
+                                color: Colors.white,
+                                height: 1.1)),
                         const SizedBox(height: 6),
                         Text(_headline,
-                            style: AppTypography.subtitle
-                                .copyWith(fontSize: 13.5, color: AppColors.textSecondary)),
+                            style: AppTypography.subtitle.copyWith(
+                                fontSize: 13.5,
+                                color: AppColors.textSecondary)),
                         const SizedBox(height: 10),
                         Row(children: [
-                          const Icon(Icons.star_rounded, size: 17, color: AppColors.gold),
+                          const Icon(Icons.star_rounded,
+                              size: 17, color: AppColors.gold),
                           const SizedBox(width: 4),
                           Text(_rating,
                               style: const TextStyle(
@@ -164,7 +193,8 @@ class _CoachProfilePreview extends StatelessWidget {
                                   color: Colors.white)),
                           const SizedBox(width: 6),
                           Text('($_reviews reviews)',
-                              style: const TextStyle(fontSize: 12.5, color: AppColors.textDim)),
+                              style: const TextStyle(
+                                  fontSize: 12.5, color: AppColors.textDim)),
                         ]),
                       ],
                     ),
@@ -176,11 +206,23 @@ class _CoachProfilePreview extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 20),
               child: Row(children: [
-                Expanded(child: _StatTile(icon: Icons.workspace_premium_rounded, value: '$_years+', label: 'Years')),
+                Expanded(
+                    child: _StatTile(
+                        icon: Icons.workspace_premium_rounded,
+                        value: '$_years+',
+                        label: 'Years')),
                 SizedBox(width: 10),
-                Expanded(child: _StatTile(icon: Icons.people_alt_rounded, value: '$_clients', label: 'Clients')),
+                Expanded(
+                    child: _StatTile(
+                        icon: Icons.people_alt_rounded,
+                        value: '$_clients',
+                        label: 'Clients')),
                 SizedBox(width: 10),
-                Expanded(child: _StatTile(icon: Icons.event_available_rounded, value: '$_sessionsPerWeek /', label: 'Week')),
+                Expanded(
+                    child: _StatTile(
+                        icon: Icons.event_available_rounded,
+                        value: '$_sessionsPerWeek /',
+                        label: 'Week')),
               ]),
             ),
             const SizedBox(height: 22),
@@ -189,18 +231,22 @@ class _CoachProfilePreview extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('About', style: AppTypography.title.copyWith(fontSize: 15)),
+                  Text('About',
+                      style: AppTypography.title.copyWith(fontSize: 15)),
                   const SizedBox(height: 6),
                   Text(_bio,
-                      style: AppTypography.subtitle
-                          .copyWith(fontSize: 12.5, height: 1.5, color: AppColors.textDim)),
+                      style: AppTypography.subtitle.copyWith(
+                          fontSize: 12.5,
+                          height: 1.5,
+                          color: AppColors.textDim)),
                 ],
               ),
             ),
             const SizedBox(height: 22),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text('Memberships', style: AppTypography.title.copyWith(fontSize: 15)),
+              child: Text('Memberships',
+                  style: AppTypography.title.copyWith(fontSize: 15)),
             ),
             const SizedBox(height: 10),
             // Names only, as he asked: no prices, no counts, no description.
@@ -222,7 +268,8 @@ class _CoachProfilePreview extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Text(tier.$1,
-                                  style: AppTypography.title.copyWith(fontSize: 14.5)),
+                                  style: AppTypography.title
+                                      .copyWith(fontSize: 14.5)),
                             ),
                             const Icon(Icons.chevron_right_rounded,
                                 size: 18, color: AppColors.textDim),
@@ -250,14 +297,16 @@ class _RoundIcon extends StatelessWidget {
     return Container(
       width: 36,
       height: 36,
-      decoration: const BoxDecoration(color: Color(0x66000000), shape: BoxShape.circle),
+      decoration:
+          const BoxDecoration(color: Color(0x66000000), shape: BoxShape.circle),
       child: Icon(icon, size: 18, color: Colors.white),
     );
   }
 }
 
 class _StatTile extends StatelessWidget {
-  const _StatTile({required this.icon, required this.value, required this.label});
+  const _StatTile(
+      {required this.icon, required this.value, required this.label});
   final IconData icon;
   final String value;
   final String label;
@@ -275,9 +324,13 @@ class _StatTile extends StatelessWidget {
         Icon(icon, size: 18, color: AppColors.red),
         const SizedBox(height: 8),
         Text(value,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
+            style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: Colors.white)),
         const SizedBox(height: 3),
-        Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textDim)),
+        Text(label,
+            style: const TextStyle(fontSize: 11, color: AppColors.textDim)),
       ]),
     );
   }
@@ -306,7 +359,8 @@ class _MembershipDetailPreview extends StatelessWidget {
               children: [
                 const SizedBox(
                   width: 44,
-                  child: Icon(Icons.arrow_back_rounded, size: 22, color: Colors.white),
+                  child: Icon(Icons.arrow_back_rounded,
+                      size: 22, color: Colors.white),
                 ),
                 Expanded(
                   child: Text('Memberships',
@@ -334,20 +388,24 @@ class _MembershipDetailPreview extends StatelessWidget {
                       border: Border.all(color: AppColors.gold),
                     ),
                     child: Row(children: [
-                      const Icon(Icons.hourglass_top_rounded, size: 20, color: AppColors.gold),
+                      const Icon(Icons.hourglass_top_rounded,
+                          size: 20, color: AppColors.gold),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           'Request sent. Your coach checks the transfer and starts the plan.',
                           style: AppTypography.subtitle.copyWith(
-                              fontSize: 12.5, height: 1.45, color: AppColors.textSecondary),
+                              fontSize: 12.5,
+                              height: 1.45,
+                              color: AppColors.textSecondary),
                         ),
                       ),
                     ]),
                   ),
                   const SizedBox(height: 18),
                 ],
-                Text('Choose a tier', style: AppTypography.title.copyWith(fontSize: 15)),
+                Text('Choose a tier',
+                    style: AppTypography.title.copyWith(fontSize: 15)),
                 const SizedBox(height: 10),
                 for (var i = 0; i < _tiers.length; i++) ...[
                   _TierCard(
@@ -361,7 +419,8 @@ class _MembershipDetailPreview extends StatelessWidget {
                   const SizedBox(height: 10),
                 ],
                 const SizedBox(height: 8),
-                Text('Transfer receipt', style: AppTypography.title.copyWith(fontSize: 15)),
+                Text('Transfer receipt',
+                    style: AppTypography.title.copyWith(fontSize: 15)),
                 const SizedBox(height: 10),
                 Container(
                   padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
@@ -369,22 +428,35 @@ class _MembershipDetailPreview extends StatelessWidget {
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                        color: sent ? AppColors.hairline : AppColors.hairlineStrong),
+                        color: sent
+                            ? AppColors.hairline
+                            : AppColors.hairlineStrong),
                   ),
                   child: Row(children: [
-                    Icon(sent ? Icons.check_circle_rounded : Icons.upload_file_rounded,
-                        size: 20, color: sent ? AppColors.green : AppColors.red),
+                    Icon(
+                        sent
+                            ? Icons.check_circle_rounded
+                            : Icons.upload_file_rounded,
+                        size: 20,
+                        color: sent ? AppColors.green : AppColors.red),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(sent ? 'transfer-receipt.jpg' : 'Attach the transfer receipt',
-                              style: AppTypography.title.copyWith(fontSize: 13.5)),
+                          Text(
+                              sent
+                                  ? 'transfer-receipt.jpg'
+                                  : 'Attach the transfer receipt',
+                              style:
+                                  AppTypography.title.copyWith(fontSize: 13.5)),
                           const SizedBox(height: 2),
-                          Text(sent ? 'Uploaded' : 'A photo or a PDF of the transfer',
-                              style: AppTypography.subtitle
-                                  .copyWith(fontSize: 11.5, color: AppColors.textDim)),
+                          Text(
+                              sent
+                                  ? 'Uploaded'
+                                  : 'A photo or a PDF of the transfer',
+                              style: AppTypography.subtitle.copyWith(
+                                  fontSize: 11.5, color: AppColors.textDim)),
                         ],
                       ),
                     ),
@@ -400,12 +472,15 @@ class _MembershipDetailPreview extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: sent ? null : () {},
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: sent ? AppColors.surfaceInset : AppColors.red,
+                      backgroundColor:
+                          sent ? AppColors.surfaceInset : AppColors.red,
                       foregroundColor: sent ? AppColors.textDim : Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
                     ),
                     child: Text(sent ? 'Request sent' : 'Send request',
-                        style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
+                        style: const TextStyle(
+                            fontSize: 14.5, fontWeight: FontWeight.w700)),
                   ),
                 ),
               ],
@@ -454,31 +529,38 @@ class _TierCard extends StatelessWidget {
               const SizedBox(width: 8),
               if (bestValue)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                   decoration: BoxDecoration(
-                      color: AppColors.red, borderRadius: BorderRadius.circular(20)),
+                      color: AppColors.red,
+                      borderRadius: BorderRadius.circular(20)),
                   child: const Text('Best Value',
                       style: TextStyle(
-                          fontSize: 9, fontWeight: FontWeight.w700, color: Colors.white)),
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white)),
                 ),
               const Spacer(),
-              Text(Formatters.egp(price), style: AppTypography.title.copyWith(fontSize: 16)),
+              Text(Formatters.egp(price),
+                  style: AppTypography.title.copyWith(fontSize: 16)),
             ],
           ),
           const SizedBox(height: 2),
           Text(period,
-              style: AppTypography.subtitle.copyWith(fontSize: 11.5, color: AppColors.textDim)),
+              style: AppTypography.subtitle
+                  .copyWith(fontSize: 11.5, color: AppColors.textDim)),
           const SizedBox(height: 10),
           for (final feature in features)
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Row(children: [
-                const Icon(Icons.check_rounded, size: 14, color: AppColors.green),
+                const Icon(Icons.check_rounded,
+                    size: 14, color: AppColors.green),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(feature,
-                      style: AppTypography.subtitle
-                          .copyWith(fontSize: 11.5, color: AppColors.textSecondary)),
+                      style: AppTypography.subtitle.copyWith(
+                          fontSize: 11.5, color: AppColors.textSecondary)),
                 ),
               ]),
             ),

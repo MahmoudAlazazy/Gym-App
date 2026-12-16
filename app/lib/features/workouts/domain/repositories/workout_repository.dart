@@ -5,7 +5,8 @@ import '../entities/workout_draft.dart';
 abstract interface class WorkoutRepository {
   Future<Result<String>> createWorkout(WorkoutDraft draft);
 
-  Future<Result<List<({String id, String title, int exerciseCount})>>> myWorkouts();
+  Future<Result<List<({String id, String title, int exerciseCount})>>>
+      myWorkouts();
 
   Future<Result<String>> createProgram(ProgramDraft draft);
 

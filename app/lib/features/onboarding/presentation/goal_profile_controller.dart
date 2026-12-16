@@ -5,7 +5,8 @@ import '../domain/usecases/goal_usecases.dart';
 /// The questionnaire's state: what the person has answered so far, and the
 /// save for each step.
 class GoalProfileController extends Controller {
-  GoalProfileController({LoadGoalProfile? load, SaveGoalAnswers? save, GoalAnswers? initial})
+  GoalProfileController(
+      {LoadGoalProfile? load, SaveGoalAnswers? save, GoalAnswers? initial})
       : _load = load,
         _save = save,
         _answers = initial ?? const GoalAnswers();

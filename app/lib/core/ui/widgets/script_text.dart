@@ -81,7 +81,8 @@ class ScriptText extends StatelessWidget {
 
   /// Punctuation that belongs to the line rather than to the run it sits next
   /// to, trimmed off both ends of a span before it is isolated.
-  static final RegExp _edgeSeparators = RegExp(r'^[\s·•\-–—/|:,،]+|[\s·•\-–—/|:,،]+$');
+  static final RegExp _edgeSeparators =
+      RegExp(r'^[\s·•\-–—/|:,،]+|[\s·•\-–—/|:,،]+$');
 
   @override
   Widget build(BuildContext context) {

@@ -20,8 +20,7 @@ class FormCheckSupabaseGateway implements FormCheckGateway {
         .from('subscriptions')
         .select('coach_id')
         .eq('client_id', clientId)
-        .inFilter('status', ['active', 'past_due', 'pending'])
-        .limit(1);
+        .inFilter('status', ['active', 'past_due', 'pending']).limit(1);
     if (subs.isNotEmpty) return subs.first['coach_id'] as String?;
 
     final List<Map<String, dynamic>> assigned = await _client
@@ -103,11 +102,12 @@ class FormCheckSupabaseGateway implements FormCheckGateway {
   Future<void> markWatched(String clipId) async {
     await _client
         .from('workout_clips')
-        .update({'watched_at': DateTime.now().toUtc().toIso8601String()})
-        .eq('id', clipId);
+        .update({'watched_at': DateTime.now().toUtc().toIso8601String()}).eq(
+            'id', clipId);
   }
 
-  static String _contentType(String extension) => switch (extension.toLowerCase()) {
+  static String _contentType(String extension) =>
+      switch (extension.toLowerCase()) {
         'mov' => 'video/quicktime',
         'm4v' => 'video/x-m4v',
         _ => 'video/mp4',

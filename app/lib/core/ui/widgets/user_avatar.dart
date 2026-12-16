@@ -46,13 +46,14 @@ class UserAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final url = photoUrl;
-    final provider = image ?? (url == null || url.isEmpty ? null : NetworkImage(url));
+    final provider =
+        image ?? (url == null || url.isEmpty ? null : NetworkImage(url));
     final badge = showChangeBadge ? size * 0.34 : 0.0;
     final circle = Container(
       width: size,
       height: size,
-      decoration:
-          const BoxDecoration(color: AppColors.surfaceRaised, shape: BoxShape.circle),
+      decoration: const BoxDecoration(
+          color: AppColors.surfaceRaised, shape: BoxShape.circle),
       clipBehavior: Clip.antiAlias,
       alignment: Alignment.center,
       child: provider == null
@@ -97,13 +98,15 @@ class UserAvatar extends StatelessWidget {
             ],
           );
     if (onTap == null) return content;
-    return GestureDetector(onTap: onTap, behavior: HitTestBehavior.opaque, child: content);
+    return GestureDetector(
+        onTap: onTap, behavior: HitTestBehavior.opaque, child: content);
   }
 
   Widget _initials() {
     final initial = initialOf(name);
     if (initial == null) {
-      return Icon(Icons.person_outline, size: size * 0.5, color: AppColors.textDim);
+      return Icon(Icons.person_outline,
+          size: size * 0.5, color: AppColors.textDim);
     }
     // An Arabic initial is drawn by Cairo: the condensed display face has no
     // Arabic of its own, and its fallback drops the hamza off an أ at small

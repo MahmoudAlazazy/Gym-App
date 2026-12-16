@@ -90,11 +90,15 @@ class CatalogueExercise {
 
   /// The body part to show a reader of [arabic].
   String bodyPartFor({required bool arabic}) =>
-      (arabic ? bodyPartAr?.trim() : null)?.isNotEmpty == true ? bodyPartAr! : bodyPart;
+      (arabic ? bodyPartAr?.trim() : null)?.isNotEmpty == true
+          ? bodyPartAr!
+          : bodyPart;
 
   /// The equipment to show a reader of [arabic].
   String equipmentFor({required bool arabic}) =>
-      (arabic ? equipmentAr?.trim() : null)?.isNotEmpty == true ? equipmentAr! : equipment;
+      (arabic ? equipmentAr?.trim() : null)?.isNotEmpty == true
+          ? equipmentAr!
+          : equipment;
 
   /// The target muscle to show a reader of [arabic].
   String? targetMuscleFor({required bool arabic}) {
@@ -105,7 +109,8 @@ class CatalogueExercise {
 
   /// The secondary muscles to show a reader of [arabic].
   List<String> secondaryMusclesFor({required bool arabic}) {
-    if (arabic && secondaryMusclesAr.length == secondaryMuscles.length) return secondaryMusclesAr;
+    if (arabic && secondaryMusclesAr.length == secondaryMuscles.length)
+      return secondaryMusclesAr;
     return secondaryMuscles;
   }
 

@@ -96,7 +96,6 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
     _debounce = Timer(const Duration(milliseconds: 300), _load);
   }
 
-
   List<String> get _bodyParts {
     final set = _items.map((e) => e.bodyPart).toSet().toList()..sort();
     return set;
@@ -134,14 +133,17 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                 children: [
                   GestureDetector(
                     onTap: () => Navigator.of(context).maybePop(),
-                    child: const Icon(Icons.arrow_back, size: 22, color: Colors.white),
+                    child: const Icon(Icons.arrow_back,
+                        size: 22, color: Colors.white),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(AppLocalizations.of(context).pickExercises,
                         style: AppTypography.title.copyWith(fontSize: 19)),
                   ),
-                  Text(AppLocalizations.of(context).pickedCount(_selected.length),
+                  Text(
+                      AppLocalizations.of(context)
+                          .pickedCount(_selected.length),
                       style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
                 ],
               ),
@@ -158,7 +160,8 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.search, size: 18, color: AppColors.textSecondary),
+                    const Icon(Icons.search,
+                        size: 18, color: AppColors.textSecondary),
                     const SizedBox(width: 10),
                     Expanded(
                       child: TextField(
@@ -167,8 +170,10 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                         decoration: InputDecoration(
                           isDense: true,
                           border: InputBorder.none,
-                          hintText: AppLocalizations.of(context).searchCatalogue,
-                          hintStyle: AppTypography.subtitle.copyWith(fontSize: 13),
+                          hintText:
+                              AppLocalizations.of(context).searchCatalogue,
+                          hintStyle:
+                              AppTypography.subtitle.copyWith(fontSize: 13),
                         ),
                       ),
                     ),
@@ -183,15 +188,19 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                 children: [
                   _filterChip(
-                    label: _bodyPart ?? AppLocalizations.of(context).pickerBodyPart,
+                    label: _bodyPart ??
+                        AppLocalizations.of(context).pickerBodyPart,
                     active: _bodyPart != null,
-                    onTap: () => _pickFilter(_bodyParts, _bodyPart, (v) => _bodyPart = v),
+                    onTap: () => _pickFilter(
+                        _bodyParts, _bodyPart, (v) => _bodyPart = v),
                   ),
                   const SizedBox(width: 8),
                   _filterChip(
-                    label: _equipment ?? AppLocalizations.of(context).pickerEquipment,
+                    label: _equipment ??
+                        AppLocalizations.of(context).pickerEquipment,
                     active: _equipment != null,
-                    onTap: () => _pickFilter(_equipmentOptions, _equipment, (v) => _equipment = v),
+                    onTap: () => _pickFilter(
+                        _equipmentOptions, _equipment, (v) => _equipment = v),
                   ),
                   if (_bodyPart != null || _equipment != null) ...[
                     const SizedBox(width: 8),
@@ -215,7 +224,9 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
               const Padding(
                 padding: EdgeInsets.only(top: 6),
                 child: LinearProgressIndicator(
-                    minHeight: 2, backgroundColor: AppColors.surfaceDeep, color: AppColors.red),
+                    minHeight: 2,
+                    backgroundColor: AppColors.surfaceDeep,
+                    color: AppColors.red),
               ),
             Expanded(
               child: _error != null
@@ -224,75 +235,94 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                         padding: const EdgeInsets.all(24),
                         child: Text(AppLocalizations.of(context).catalogueError,
                             textAlign: TextAlign.center,
-                            style: AppTypography.subtitle.copyWith(fontSize: 13)),
+                            style:
+                                AppTypography.subtitle.copyWith(fontSize: 13)),
                       ),
                     )
                   : visible.isEmpty
-                  ? Center(
-                      child: Text(AppLocalizations.of(context).nothingMatches,
-                          style: AppTypography.subtitle.copyWith(fontSize: 13)),
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                      itemCount: visible.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 8),
-                      itemBuilder: (context, i) {
-                        final e = visible[i];
-                        final picked = _selected.contains(e.id);
-                        return GestureDetector(
-                          onTap: () => setState(() {
-                            picked ? _selected.remove(e.id) : _selected.add(e.id);
-                          }),
-                          child: Container(
-                            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                            decoration: BoxDecoration(
-                              color: picked ? AppColors.wine : AppColors.surface,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                  color: picked ? AppColors.red : AppColors.hairline,
-                                  width: picked ? 1.4 : 1),
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      ScriptText(displayExerciseName(e.name),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: AppTypography.label.copyWith(fontSize: 13.5)),
-                                      const SizedBox(height: 3),
-                                      Text(
-                                      '${bodyPartName(AppLocalizations.of(context), e.bodyPart)}'
-                                      ' · '
-                                      '${equipmentName(AppLocalizations.of(context), e.equipment)}',
-                                          style:
-                                              AppTypography.subtitle.copyWith(fontSize: 11.5)),
-                                    ],
-                                  ),
+                      ? Center(
+                          child: Text(
+                              AppLocalizations.of(context).nothingMatches,
+                              style: AppTypography.subtitle
+                                  .copyWith(fontSize: 13)),
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                          itemCount: visible.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 8),
+                          itemBuilder: (context, i) {
+                            final e = visible[i];
+                            final picked = _selected.contains(e.id);
+                            return GestureDetector(
+                              onTap: () => setState(() {
+                                picked
+                                    ? _selected.remove(e.id)
+                                    : _selected.add(e.id);
+                              }),
+                              child: Container(
+                                padding:
+                                    const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                                decoration: BoxDecoration(
+                                  color: picked
+                                      ? AppColors.wine
+                                      : AppColors.surface,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                      color: picked
+                                          ? AppColors.red
+                                          : AppColors.hairline,
+                                      width: picked ? 1.4 : 1),
                                 ),
-                                const SizedBox(width: 10),
-                                Container(
-                                  width: 24,
-                                  height: 24,
-                                  decoration: BoxDecoration(
-                                    color: picked ? AppColors.red : Colors.transparent,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                        color: picked ? AppColors.red : AppColors.border,
-                                        width: 1.5),
-                                  ),
-                                  child: picked
-                                      ? const Icon(Icons.check, size: 14, color: Colors.white)
-                                      : null,
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          ScriptText(
+                                              displayExerciseName(e.name),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: AppTypography.label
+                                                  .copyWith(fontSize: 13.5)),
+                                          const SizedBox(height: 3),
+                                          Text(
+                                              '${bodyPartName(AppLocalizations.of(context), e.bodyPart)}'
+                                              ' · '
+                                              '${equipmentName(AppLocalizations.of(context), e.equipment)}',
+                                              style: AppTypography.subtitle
+                                                  .copyWith(fontSize: 11.5)),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Container(
+                                      width: 24,
+                                      height: 24,
+                                      decoration: BoxDecoration(
+                                        color: picked
+                                            ? AppColors.red
+                                            : Colors.transparent,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                            color: picked
+                                                ? AppColors.red
+                                                : AppColors.border,
+                                            width: 1.5),
+                                      ),
+                                      child: picked
+                                          ? const Icon(Icons.check,
+                                              size: 14, color: Colors.white)
+                                          : null,
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+                              ),
+                            );
+                          },
+                        ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
@@ -300,14 +330,20 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                 height: 46,
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: _selected.isEmpty ? null : () => widget.onDone?.call(_selected),
+                  onPressed: _selected.isEmpty
+                      ? null
+                      : () => widget.onDone?.call(_selected),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.red,
                     elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: Text(AppLocalizations.of(context).addToWorkout(_selected.length),
-                      style: AppTypography.label.copyWith(fontSize: 14.5, fontWeight: FontWeight.w700)),
+                  child: Text(
+                      AppLocalizations.of(context)
+                          .addToWorkout(_selected.length),
+                      style: AppTypography.label.copyWith(
+                          fontSize: 14.5, fontWeight: FontWeight.w700)),
                 ),
               ),
             ),
@@ -317,7 +353,8 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
     );
   }
 
-  void _pickFilter(List<String> options, String? current, void Function(String?) assign) {
+  void _pickFilter(
+      List<String> options, String? current, void Function(String?) assign) {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColors.sheet,
@@ -327,7 +364,8 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
           padding: const EdgeInsets.symmetric(vertical: 8),
           children: [
             ListTile(
-              title: Text(AppLocalizations.of(context).exercisesAny, style: AppTypography.label.copyWith(fontSize: 14)),
+              title: Text(AppLocalizations.of(context).exercisesAny,
+                  style: AppTypography.label.copyWith(fontSize: 14)),
               onTap: () {
                 setState(() => assign(null));
                 Navigator.of(context).pop();
@@ -350,7 +388,10 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
     );
   }
 
-  Widget _filterChip({required String label, required bool active, required VoidCallback onTap}) {
+  Widget _filterChip(
+      {required String label,
+      required bool active,
+      required VoidCallback onTap}) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -359,17 +400,20 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
         decoration: BoxDecoration(
           color: active ? AppColors.wine : AppColors.surface,
           borderRadius: BorderRadius.circular(17),
-          border: Border.all(color: active ? AppColors.red : AppColors.hairlineStrong),
+          border: Border.all(
+              color: active ? AppColors.red : AppColors.hairlineStrong),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(label,
                 style: AppTypography.label.copyWith(
-                    fontSize: 12.5, color: active ? AppColors.red : Colors.white)),
+                    fontSize: 12.5,
+                    color: active ? AppColors.red : Colors.white)),
             const SizedBox(width: 4),
             Icon(Icons.keyboard_arrow_down,
-                size: 16, color: active ? AppColors.red : AppColors.textSecondary),
+                size: 16,
+                color: active ? AppColors.red : AppColors.textSecondary),
           ],
         ),
       ),

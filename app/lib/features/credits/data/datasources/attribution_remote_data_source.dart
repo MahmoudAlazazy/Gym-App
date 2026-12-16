@@ -34,7 +34,8 @@ class AttributionRemoteDataSource {
       );
     }
     final list = bySource.values.toList()
-      ..sort((a, b) => a.source.toLowerCase().compareTo(b.source.toLowerCase()));
+      ..sort(
+          (a, b) => a.source.toLowerCase().compareTo(b.source.toLowerCase()));
     return list;
   }
 }

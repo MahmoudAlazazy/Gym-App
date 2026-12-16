@@ -45,11 +45,12 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
-    final loader = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(bytes.buffer)));
+    final loader = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.view(bytes.buffer)));
     await loader.load();
   }
 }
@@ -61,7 +62,8 @@ void main() {
     await _loadFonts();
   });
 
-  testWidgets('the Next up card carries the session, and opens it', (tester) async {
+  testWidgets('the Next up card carries the session, and opens it',
+      (tester) async {
     final tokens = InMemoryTokenStore();
     final api = ApiClient(
         tokenStore: tokens, baseUrl: 'https://fitclub-api-9nnt.onrender.com');
@@ -89,8 +91,10 @@ void main() {
         .firstOrNull;
     expect(next, isNotNull, reason: 'the week has no next session to draw');
     expect(next!.muscles, isNotEmpty,
-        reason: 'the card has to name the muscles, so the read has to carry them');
-    expect(next.assignmentId, isNotNull, reason: 'the card has to open its session');
+        reason:
+            'the card has to name the muscles, so the read has to carry them');
+    expect(next.assignmentId, isNotNull,
+        reason: 'the card has to open its session');
 
     for (final locale in const [Locale('ar'), Locale('en')]) {
       final code = locale.languageCode;
@@ -136,7 +140,8 @@ void main() {
 
       // That page, with the session loaded from the server. The read starts
       // inside runAsync, because a request started in the fake clock never lands.
-      final detail = WorkoutDetailController(ApiWorkoutDetailSource(api), next.assignmentId!);
+      final detail = WorkoutDetailController(
+          ApiWorkoutDetailSource(api), next.assignmentId!);
       await tester.runAsync(() async {
         await tester.pumpWidget(MaterialApp(
           debugShowCheckedModeBanner: false,

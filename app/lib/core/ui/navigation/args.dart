@@ -5,7 +5,6 @@
 // route that is opened without its argument lands on the route error screen
 // instead of throwing inside a widget's build.
 
-
 // The assignment the client tapped: the workout detail and the session both
 // need it, and neither can open without it.
 
@@ -35,7 +34,8 @@ class CheckoutArgs {
 /// The tier is optional: the section heading opens the same screen with nothing
 /// picked.
 class MembershipDetailArgs {
-  const MembershipDetailArgs({required this.coachId, this.coachName, this.planId});
+  const MembershipDetailArgs(
+      {required this.coachId, this.coachName, this.planId});
 
   final String coachId;
   final String? coachName;

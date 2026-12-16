@@ -181,7 +181,8 @@ class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
                   _chip(
                     label: _bodyPart == null
                         ? AppLocalizations.of(context).exercisesBodyPart
-                        : bodyPartName(AppLocalizations.of(context), _bodyPart!),
+                        : bodyPartName(
+                            AppLocalizations.of(context), _bodyPart!),
                     active: _bodyPart != null,
                     onTap: () => _pick(_bodyParts, _bodyPart,
                         (v) => setState(() => _bodyPart = v)),
@@ -190,7 +191,8 @@ class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
                   _chip(
                     label: _equipment == null
                         ? AppLocalizations.of(context).exercisesEquipment
-                        : equipmentName(AppLocalizations.of(context), _equipment!),
+                        : equipmentName(
+                            AppLocalizations.of(context), _equipment!),
                     active: _equipment != null,
                     onTap: () => _pick(_equipmentOptions, _equipment,
                         (v) => setState(() => _equipment = v)),
@@ -247,8 +249,6 @@ class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
         exercise: e,
         onTap: () => widget.onOpen?.call(e),
       );
-
-
 
   Widget _chip(
       {required String label,

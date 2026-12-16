@@ -9,7 +9,8 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 /// text rather than in a footnote. One paragraph per line, so a long line never
 /// turns into a wall.
 class LegalDocumentScreen extends StatelessWidget {
-  const LegalDocumentScreen({super.key, required this.title, required this.body});
+  const LegalDocumentScreen(
+      {super.key, required this.title, required this.body});
 
   final String title;
   final String body;
@@ -31,7 +32,8 @@ class LegalDocumentScreen extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: ScriptText(title,
-                        style: AppTypography.screenTitle.copyWith(fontSize: 24, height: 1)),
+                        style: AppTypography.screenTitle
+                            .copyWith(fontSize: 24, height: 1)),
                   ),
                 ],
               ),
@@ -49,12 +51,13 @@ class LegalDocumentScreen extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFFF5C542)),
+                    const Icon(Icons.info_outline_rounded,
+                        size: 18, color: Color(0xFFF5C542)),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(t.legalDraftBanner,
-                          style: AppTypography.label
-                              .copyWith(fontSize: 12, color: const Color(0xFFF5C542))),
+                          style: AppTypography.label.copyWith(
+                              fontSize: 12, color: const Color(0xFFF5C542))),
                     ),
                   ],
                 ),
@@ -69,7 +72,8 @@ class LegalDocumentScreen extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Text(paragraph,
-                          style: AppTypography.subtitle.copyWith(fontSize: 13.5, height: 1.6)),
+                          style: AppTypography.subtitle
+                              .copyWith(fontSize: 13.5, height: 1.6)),
                     ),
                 ],
               ),

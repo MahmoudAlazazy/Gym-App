@@ -51,20 +51,25 @@ class LoadErrorState extends StatelessWidget {
           const SizedBox(height: 8),
           ScriptText(message,
               textAlign: TextAlign.center,
-              style: AppTypography.subtitle
-                  .copyWith(fontSize: 13, height: 1.5, color: AppColors.textDim)),
+              style: AppTypography.subtitle.copyWith(
+                  fontSize: 13, height: 1.5, color: AppColors.textDim)),
           if (onRetry != null) ...[
             const SizedBox(height: 18),
             OutlinedButton(
               onPressed: onRetry,
               style: OutlinedButton.styleFrom(
                 side: const BorderSide(color: AppColors.red),
-                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
               ),
-              child: ScriptText(retryLabel ?? AppLocalizations.of(context).retry,
-                  style: AppTypography.label
-                      .copyWith(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.red)),
+              child: ScriptText(
+                  retryLabel ?? AppLocalizations.of(context).retry,
+                  style: AppTypography.label.copyWith(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.red)),
             ),
           ],
         ],
@@ -115,8 +120,8 @@ class EmptyState extends StatelessWidget {
             const SizedBox(height: 8),
             ScriptText(body!,
                 textAlign: TextAlign.center,
-                style: AppTypography.subtitle
-                    .copyWith(fontSize: 13, height: 1.5, color: AppColors.textDim)),
+                style: AppTypography.subtitle.copyWith(
+                    fontSize: 13, height: 1.5, color: AppColors.textDim)),
           ],
           if (action != null) ...[const SizedBox(height: 18), action!],
         ],

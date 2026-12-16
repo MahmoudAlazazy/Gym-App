@@ -195,7 +195,8 @@ class _ExerciseSetsPreviewState extends State<ExerciseSetsPreview> {
   /// Front, and the back too whenever the exercise works anything on it: the
   /// same rule the shipped page follows, so the back figure comes back as soon
   /// as the back has a muscle lit.
-  Widget _muscleViews(BuildContext context, AppLocalizations l, Set<String> slugs) {
+  Widget _muscleViews(
+      BuildContext context, AppLocalizations l, Set<String> slugs) {
     final secondary = muscleSlugs(widget.exercise.secondaryMuscles);
     final needsBack = {...slugs, ...secondary}.any(isBackMuscle);
     final views = <Widget>[
@@ -213,7 +214,8 @@ class _ExerciseSetsPreviewState extends State<ExerciseSetsPreview> {
     );
   }
 
-  Widget _muscleView(String side, String label, Set<String> primary, Set<String> secondary) {
+  Widget _muscleView(
+      String side, String label, Set<String> primary, Set<String> secondary) {
     return Container(
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
       decoration: BoxDecoration(
@@ -233,7 +235,8 @@ class _ExerciseSetsPreviewState extends State<ExerciseSetsPreview> {
             ),
           ),
           const SizedBox(height: 4),
-          ScriptText(label, style: AppTypography.caption.copyWith(color: AppColors.textDim)),
+          ScriptText(label,
+              style: AppTypography.caption.copyWith(color: AppColors.textDim)),
         ],
       ),
     );

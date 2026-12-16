@@ -87,12 +87,14 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   int _restLeft = 0;
   bool _started = false;
 
-  bool get _inSession => widget.assignmentId != null && widget.assignmentId!.isNotEmpty;
+  bool get _inSession =>
+      widget.assignmentId != null && widget.assignmentId!.isNotEmpty;
 
   /// The catalogue stores names lowercase; the page shows them title-cased, as
   /// the previews had them. Arabic has no case, so it is left alone.
-  String get _name =>
-      ScriptText.isLatin(widget.name) ? displayExerciseName(widget.name) : widget.name;
+  String get _name => ScriptText.isLatin(widget.name)
+      ? displayExerciseName(widget.name)
+      : widget.name;
 
   @override
   void initState() {
@@ -116,7 +118,8 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   }
 
   bool get _hasMedia => widget.mediaUrl != null && widget.mediaUrl!.isNotEmpty;
-  bool get _hasClip => widget.mediaClipUrl != null && widget.mediaClipUrl!.isNotEmpty;
+  bool get _hasClip =>
+      widget.mediaClipUrl != null && widget.mediaClipUrl!.isNotEmpty;
 
   /// The session begins with the first set he ticks. There is no start button
   /// on the plan any more, and starting is idempotent on the API, so a session
@@ -160,7 +163,9 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   Future<void> _writeStatus(LoggedExercise exercise) async {
     final source = widget.sessionSource;
     final assignment = widget.assignmentId;
-    if (source == null || assignment == null || exercise.workoutExerciseId == null) return;
+    if (source == null ||
+        assignment == null ||
+        exercise.workoutExerciseId == null) return;
     try {
       await source.setExerciseStatus(
         assignmentId: assignment,
@@ -209,12 +214,14 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
           title: Text(AppLocalizations.of(context).sessionSavedTitle,
               style: AppTypography.title.copyWith(fontSize: 17)),
           content: Text(AppLocalizations.of(context).sessionSavedBody,
-              style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.4)),
+              style:
+                  AppTypography.subtitle.copyWith(fontSize: 13, height: 1.4)),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
               child: Text(AppLocalizations.of(context).doneWord,
-                  style: AppTypography.label.copyWith(fontSize: 13, color: AppColors.red)),
+                  style: AppTypography.label
+                      .copyWith(fontSize: 13, color: AppColors.red)),
             ),
           ],
         ),
@@ -267,7 +274,8 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                         });
                         _writeStatus(exercise);
                       },
-                      onWeightChanged: (entry, weight) => entry.weightKg = weight,
+                      onWeightChanged: (entry, weight) =>
+                          entry.weightKg = weight,
                     )
                   else ...[
                     Row(
@@ -277,7 +285,8 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                               style: AppTypography.title
                                   .copyWith(fontSize: 19, letterSpacing: -0.3)),
                         ),
-                        const Icon(Icons.more_horiz, size: 22, color: AppColors.textSecondary),
+                        const Icon(Icons.more_horiz,
+                            size: 22, color: AppColors.textSecondary),
                       ],
                     ),
                     if (widget.setsReps != null) ...[
@@ -303,14 +312,16 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                   if (_hasMuscles) ...[
                     const SizedBox(height: 22),
                     Text(l.musclesWorked,
-                        style: AppTypography.sectionTitle.copyWith(fontSize: 14)),
+                        style:
+                            AppTypography.sectionTitle.copyWith(fontSize: 14)),
                     const SizedBox(height: 10),
                     _muscleViews(context),
                   ],
                   if (widget.instructions.isNotEmpty) ...[
                     const SizedBox(height: 22),
                     Text(l.howToDoIt,
-                        style: AppTypography.sectionTitle.copyWith(fontSize: 14)),
+                        style:
+                            AppTypography.sectionTitle.copyWith(fontSize: 14)),
                     const SizedBox(height: 10),
                     for (var i = 0; i < widget.instructions.length; i++)
                       Padding(
@@ -319,8 +330,8 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('${i + 1}',
-                                style: AppTypography.label
-                                    .copyWith(fontSize: 13, color: AppColors.red)),
+                                style: AppTypography.label.copyWith(
+                                    fontSize: 13, color: AppColors.red)),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(widget.instructions[i],
@@ -363,9 +374,11 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.timer_outlined, size: 18, color: AppColors.red),
+                const Icon(Icons.timer_outlined,
+                    size: 18, color: AppColors.red),
                 const SizedBox(width: 10),
-                Text(l.restLabel, style: AppTypography.title.copyWith(fontSize: 14)),
+                Text(l.restLabel,
+                    style: AppTypography.title.copyWith(fontSize: 14)),
                 const SizedBox(width: 6),
                 Text(clock, style: AppTypography.title.copyWith(fontSize: 14)),
                 const Spacer(),
@@ -375,7 +388,8 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                     setState(() => _restLeft = 0);
                   },
                   child: Text(l.skipRest,
-                      style: AppTypography.label.copyWith(fontSize: 12, color: AppColors.red)),
+                      style: AppTypography.label
+                          .copyWith(fontSize: 12, color: AppColors.red)),
                 ),
               ],
             ),
@@ -387,11 +401,13 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
             child: FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.red,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14)),
               ),
               onPressed: _finish,
               child: Text(l.finishWorkout,
-                  style: AppTypography.title.copyWith(fontSize: 16, color: Colors.white)),
+                  style: AppTypography.title
+                      .copyWith(fontSize: 16, color: Colors.white)),
             ),
           ),
         ],
@@ -432,7 +448,8 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
               ),
             if (_hasMedia && !_hasClip)
               const Center(
-                child: Icon(Icons.play_circle_fill, size: 58, color: Color(0xE6FFFFFF)),
+                child: Icon(Icons.play_circle_fill,
+                    size: 58, color: Color(0xE6FFFFFF)),
               ),
             Positioned(
               left: 12,
@@ -449,10 +466,12 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
     );
   }
 
-  Set<String> get _primarySlugs => muscleSlugs([if (widget.targetMuscle != null) widget.targetMuscle!]);
+  Set<String> get _primarySlugs =>
+      muscleSlugs([if (widget.targetMuscle != null) widget.targetMuscle!]);
   Set<String> get _secondarySlugs => muscleSlugs(widget.secondaryMuscles);
 
-  bool get _hasMuscles => _primarySlugs.isNotEmpty || _secondarySlugs.isNotEmpty;
+  bool get _hasMuscles =>
+      _primarySlugs.isNotEmpty || _secondarySlugs.isNotEmpty;
 
   /// Front, and the back too when the exercise works anything on it.
   Widget _muscleViews(BuildContext context) {
@@ -493,13 +512,17 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          ScriptText(label, style: AppTypography.caption.copyWith(color: AppColors.textDim)),
+          ScriptText(label,
+              style: AppTypography.caption.copyWith(color: AppColors.textDim)),
         ],
       ),
     );
   }
 
-  Widget _pill({required IconData icon, required String label, required VoidCallback onTap}) {
+  Widget _pill(
+      {required IconData icon,
+      required String label,
+      required VoidCallback onTap}) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -514,7 +537,8 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
           children: [
             Icon(icon, size: 14, color: Colors.white),
             const SizedBox(width: 6),
-            ScriptText(label, style: AppTypography.label.copyWith(fontSize: 12)),
+            ScriptText(label,
+                style: AppTypography.label.copyWith(fontSize: 12)),
           ],
         ),
       ),

@@ -12,12 +12,15 @@ class ApiProgressDataSource implements ProgressRemoteDataSource {
 
   final ApiClient _api;
 
-  double _num(Object? v) => v is num ? v.toDouble() : (v is String ? double.tryParse(v) ?? 0 : 0);
-  int _int(Object? v) => v is num ? v.toInt() : (v is String ? int.tryParse(v) ?? 0 : 0);
+  double _num(Object? v) =>
+      v is num ? v.toDouble() : (v is String ? double.tryParse(v) ?? 0 : 0);
+  int _int(Object? v) =>
+      v is num ? v.toInt() : (v is String ? int.tryParse(v) ?? 0 : 0);
 
   DateTime _day(Object? raw) {
     final text = raw as String? ?? '';
-    final parsed = text.length >= 10 ? DateTime.tryParse(text.substring(0, 10)) : null;
+    final parsed =
+        text.length >= 10 ? DateTime.tryParse(text.substring(0, 10)) : null;
     final date = parsed ?? DateTime.now();
     return DateTime(date.year, date.month, date.day);
   }
@@ -28,7 +31,8 @@ class ApiProgressDataSource implements ProgressRemoteDataSource {
     final map = data is Map<String, dynamic> ? data : const <String, dynamic>{};
 
     final sessions = [
-      for (final row in (map['sessions'] as List<dynamic>? ?? const <dynamic>[]).whereType<Map<String, dynamic>>())
+      for (final row in (map['sessions'] as List<dynamic>? ?? const <dynamic>[])
+          .whereType<Map<String, dynamic>>())
         ProgressSession(
           completedAt: _day(row['day']),
           title: row['title'] as String? ?? 'Workout',
@@ -37,7 +41,9 @@ class ApiProgressDataSource implements ProgressRemoteDataSource {
         ),
     ];
 
-    final week = (map['week_sets'] as List<dynamic>? ?? const <dynamic>[]).map(_int).toList();
+    final week = (map['week_sets'] as List<dynamic>? ?? const <dynamic>[])
+        .map(_int)
+        .toList();
     final weekSets = week.length == 7 ? week : <int>[0, 0, 0, 0, 0, 0, 0];
 
     return ProgressSummary(

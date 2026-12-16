@@ -120,8 +120,8 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
   }
 
   void _toast(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message), backgroundColor: AppColors.surfaceCard));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(message), backgroundColor: AppColors.surfaceCard));
   }
 
   @override
@@ -143,7 +143,8 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
                 children: [
                   GestureDetector(
                     onTap: () => Navigator.of(context).maybePop(),
-                    child: const Icon(Icons.arrow_back, size: 22, color: Colors.white),
+                    child: const Icon(Icons.arrow_back,
+                        size: 22, color: Colors.white),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -153,7 +154,8 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
                           child: Text(AppLocalizations.of(context).newWorkout,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.title.copyWith(fontSize: 19)),
+                              style:
+                                  AppTypography.title.copyWith(fontSize: 19)),
                         ),
                         if (widget.createWorkout == null) ...[
                           const SizedBox(width: 8),
@@ -162,7 +164,8 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
                       ],
                     ),
                   ),
-                  Text(AppLocalizations.of(context).exerciseCount(_items.length),
+                  Text(
+                      AppLocalizations.of(context).exerciseCount(_items.length),
                       style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
                 ],
               ),
@@ -179,7 +182,8 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.edit_outlined, size: 17, color: AppColors.textSecondary),
+                    const Icon(Icons.edit_outlined,
+                        size: 17, color: AppColors.textSecondary),
                     const SizedBox(width: 10),
                     Expanded(
                       child: TextField(
@@ -188,8 +192,10 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
                         decoration: InputDecoration(
                           isDense: true,
                           border: InputBorder.none,
-                          hintText: AppLocalizations.of(context).workoutNameHint,
-                          hintStyle: AppTypography.subtitle.copyWith(fontSize: 13),
+                          hintText:
+                              AppLocalizations.of(context).workoutNameHint,
+                          hintStyle:
+                              AppTypography.subtitle.copyWith(fontSize: 13),
                         ),
                       ),
                     ),
@@ -227,7 +233,8 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
                         if (to > from) to -= 1;
                         _items.insert(to, _items.removeAt(from));
                       }),
-                      itemBuilder: (context, i) => _itemCard(i, key: ValueKey(_items[i].catalogueId)),
+                      itemBuilder: (context, i) =>
+                          _itemCard(i, key: ValueKey(_items[i].catalogueId)),
                     ),
             ),
             Padding(
@@ -239,7 +246,8 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
                   onPressed: widget.onAddExercises,
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: AppColors.hairlineStrong),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
                   icon: const Icon(Icons.add, size: 18, color: Colors.white),
                   label: Text(AppLocalizations.of(context).addExercises,
@@ -257,13 +265,15 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.red,
                     elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
                   child: Text(
                       _saving
                           ? AppLocalizations.of(context).savingWorkout
                           : AppLocalizations.of(context).saveWorkout,
-                      style: AppTypography.label.copyWith(fontSize: 14.5, fontWeight: FontWeight.w700)),
+                      style: AppTypography.label.copyWith(
+                          fontSize: 14.5, fontWeight: FontWeight.w700)),
                 ),
               ),
             ),
@@ -290,7 +300,8 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
             children: [
               ReorderableDragStartListener(
                 index: i,
-                child: const Icon(Icons.drag_indicator, size: 18, color: AppColors.textDim),
+                child: const Icon(Icons.drag_indicator,
+                    size: 18, color: AppColors.textDim),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -301,23 +312,29 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
               ),
               GestureDetector(
                 onTap: () => setState(() => _items.removeAt(i)),
-                child: const Icon(Icons.close, size: 16, color: AppColors.textDim),
+                child:
+                    const Icon(Icons.close, size: 16, color: AppColors.textDim),
               ),
             ],
           ),
           const SizedBox(height: 10),
           Row(
             children: [
-              _stepper('Sets', '${item.sets}', onMinus: () {
-                if (item.sets > 1) setState(() => item.sets--);
-              }, onPlus: () => setState(() => item.sets++)),
+              _stepper('Sets', '${item.sets}',
+                  onMinus: () {
+                    if (item.sets > 1) setState(() => item.sets--);
+                  },
+                  onPlus: () => setState(() => item.sets++)),
               const SizedBox(width: 10),
               _valueField('Reps', item.reps,
                   onChanged: (v) => setState(() => item.reps = v)),
               const SizedBox(width: 10),
-              _stepper('Rest (s)', '${item.restSeconds}', onMinus: () {
-                if (item.restSeconds >= 15) setState(() => item.restSeconds -= 15);
-              }, onPlus: () => setState(() => item.restSeconds += 15)),
+              _stepper('Rest (s)', '${item.restSeconds}',
+                  onMinus: () {
+                    if (item.restSeconds >= 15)
+                      setState(() => item.restSeconds -= 15);
+                  },
+                  onPlus: () => setState(() => item.restSeconds += 15)),
             ],
           ),
         ],
@@ -358,7 +375,8 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
     );
   }
 
-  Widget _valueField(String label, String value, {required ValueChanged<String> onChanged}) {
+  Widget _valueField(String label, String value,
+      {required ValueChanged<String> onChanged}) {
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -379,7 +397,8 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
               onChanged: onChanged,
               textAlign: TextAlign.center,
               style: AppTypography.label.copyWith(fontSize: 13.5),
-              decoration: const InputDecoration(isDense: true, border: InputBorder.none),
+              decoration: const InputDecoration(
+                  isDense: true, border: InputBorder.none),
             ),
           ),
         ],

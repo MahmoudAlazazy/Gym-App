@@ -15,9 +15,14 @@ class ApiAvatarGateway implements AvatarSupabaseGateway {
   final ApiClient _api;
 
   @override
-  Future<String> upload({required Uint8List bytes, required String extension}) async {
-    final uploaded = await _api.uploadFile('/api/v1/uploads', bytes: bytes, filename: 'avatar.$extension', contentType: mimeForExtension(extension));
-    final url = uploaded is Map<String, dynamic> ? uploaded['url'] as String? : null;
+  Future<String> upload(
+      {required Uint8List bytes, required String extension}) async {
+    final uploaded = await _api.uploadFile('/api/v1/uploads',
+        bytes: bytes,
+        filename: 'avatar.$extension',
+        contentType: mimeForExtension(extension));
+    final url =
+        uploaded is Map<String, dynamic> ? uploaded['url'] as String? : null;
     if (url == null) throw StateError('the upload returned no URL');
     await _api.patch('/api/v1/auth/me', body: {'avatar_url': url});
     return url;

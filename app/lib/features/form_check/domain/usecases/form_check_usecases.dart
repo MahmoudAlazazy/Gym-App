@@ -34,7 +34,8 @@ class LoadClientClips {
 
   final FormCheckRepository _repository;
 
-  Future<List<CoachClip>> call(String clientId) => _repository.clipsForClient(clientId);
+  Future<List<CoachClip>> call(String clientId) =>
+      _repository.clipsForClient(clientId);
 }
 
 class SignClipUrl {

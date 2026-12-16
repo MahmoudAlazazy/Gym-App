@@ -20,7 +20,8 @@ import '../../domain/content_page.dart';
 /// Nothing here carries the app's own words, so an unpublished page is empty
 /// rather than filled with a copy that lives in the binary.
 class ContentPageHost extends StatefulWidget {
-  const ContentPageHost({super.key, required this.slug, this.source, this.header});
+  const ContentPageHost(
+      {super.key, required this.slug, this.source, this.header});
 
   final String slug;
   final ApiContentSource? source;
@@ -80,19 +81,24 @@ class _ContentPageHostState extends State<ContentPageHost> {
   /// The page's own type: the display face for headings, the body face for
   /// paragraphs, the red for a link, and enough room between blocks that a list
   /// reads as a list.
-  MarkdownStyleSheet _style(BuildContext context, bool arabic) => MarkdownStyleSheet(
+  MarkdownStyleSheet _style(BuildContext context, bool arabic) =>
+      MarkdownStyleSheet(
         h2: AppTypography.screenTitleFor(Directionality.of(context))
             .copyWith(fontSize: 20, height: 1.2, color: Colors.white),
         h3: AppTypography.label.copyWith(fontSize: 15, color: Colors.white),
         p: AppTypography.subtitle.copyWith(fontSize: 13.5, height: 1.7),
-        strong: AppTypography.label.copyWith(fontSize: 13.5, color: Colors.white),
-        listBullet: AppTypography.subtitle.copyWith(fontSize: 13.5, height: 1.7),
+        strong:
+            AppTypography.label.copyWith(fontSize: 13.5, color: Colors.white),
+        listBullet:
+            AppTypography.subtitle.copyWith(fontSize: 13.5, height: 1.7),
         blockSpacing: 14,
         h2Padding: const EdgeInsets.only(top: 18, bottom: 6),
         h3Padding: const EdgeInsets.only(top: 12, bottom: 4),
         listIndent: 18,
         a: AppTypography.label.copyWith(
-            fontSize: 13.5, color: AppColors.red, decoration: TextDecoration.underline),
+            fontSize: 13.5,
+            color: AppColors.red,
+            decoration: TextDecoration.underline),
         textAlign: arabic ? WrapAlignment.end : WrapAlignment.start,
         textScaler: MediaQuery.textScalerOf(context),
       );
@@ -122,7 +128,8 @@ class _ContentPageHostState extends State<ContentPageHost> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: ScriptText(page?.title(arabic) ?? '',
-                        style: AppTypography.screenTitle.copyWith(fontSize: 24, height: 1)),
+                        style: AppTypography.screenTitle
+                            .copyWith(fontSize: 24, height: 1)),
                   ),
                 ],
               ),
@@ -135,8 +142,8 @@ class _ContentPageHostState extends State<ContentPageHost> {
     );
   }
 
-  Widget _body(
-      BuildContext context, AppLocalizations t, bool arabic, ContentPage? page) {
+  Widget _body(BuildContext context, AppLocalizations t, bool arabic,
+      ContentPage? page) {
     if (_busy) {
       return const Center(child: CircularProgressIndicator(strokeWidth: 2));
     }
@@ -154,7 +161,8 @@ class _ContentPageHostState extends State<ContentPageHost> {
           padding: const EdgeInsets.all(28),
           child: Text(t.contentNotPublished,
               textAlign: TextAlign.center,
-              style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5)),
+              style:
+                  AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5)),
         ),
       );
     }

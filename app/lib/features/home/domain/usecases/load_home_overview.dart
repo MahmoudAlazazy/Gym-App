@@ -6,5 +6,6 @@ class LoadHomeOverview {
 
   final HomeRepository _repository;
 
-  Future<HomeOverview> call({required DateTime today}) => _repository.load(today: today);
+  Future<HomeOverview> call({required DateTime today}) =>
+      _repository.load(today: today);
 }

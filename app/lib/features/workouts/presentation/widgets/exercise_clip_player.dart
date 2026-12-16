@@ -57,20 +57,23 @@ class _ExerciseClipPlayerState extends State<ExerciseClipPlayer> {
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
-    final ready = controller != null && controller.value.isInitialized && !_failed;
+    final ready =
+        controller != null && controller.value.isInitialized && !_failed;
     if (!ready) {
       final poster = widget.posterUrl;
       if (poster != null) {
         return Image.network(
           poster,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => const ColoredBox(color: AppColors.surface),
+          errorBuilder: (_, __, ___) =>
+              const ColoredBox(color: AppColors.surface),
         );
       }
       return const ColoredBox(
         color: AppColors.surface,
         child: Center(
-          child: Icon(Icons.fitness_center_rounded, size: 30, color: AppColors.textDim),
+          child: Icon(Icons.fitness_center_rounded,
+              size: 30, color: AppColors.textDim),
         ),
       );
     }

@@ -64,12 +64,14 @@ class _ChatScreenState extends State<ChatScreen> {
     super.dispose();
   }
 
-  List<ChatMessage> get _messages => widget.controller?.messages ?? _demoMessages;
+  List<ChatMessage> get _messages =>
+      widget.controller?.messages ?? _demoMessages;
 
   /// True when the read never reached the server. Anything else came back with
   /// an answer, and the answer is what the client needs to read.
   bool _failureIsNetwork(Object failure) =>
-      failure is AppException && (failure.isNetwork || failure.code == 'timeout');
+      failure is AppException &&
+      (failure.isNetwork || failure.code == 'timeout');
 
   /// What the server actually said, when it said anything.
   String _refusalText(Object? failure) =>
@@ -112,7 +114,8 @@ class _ChatScreenState extends State<ChatScreen> {
     if (picked == null) return null; // cancelled is a normal outcome
     final bytes = await picked.readAsBytes();
     final name = picked.name;
-    final extension = name.contains('.') ? name.split('.').last.toLowerCase() : 'jpg';
+    final extension =
+        name.contains('.') ? name.split('.').last.toLowerCase() : 'jpg';
     return ChatAttachment(
       name: name,
       bytes: bytes,
@@ -152,7 +155,8 @@ class _ChatScreenState extends State<ChatScreen> {
     final controller = widget.controller;
     final demo = controller == null || controller.isDemo;
     if (controller == null) return _body(l, demo);
-    return AnimatedBuilder(animation: controller, builder: (_, __) => _body(l, demo));
+    return AnimatedBuilder(
+        animation: controller, builder: (_, __) => _body(l, demo));
   }
 
   Widget _body(AppLocalizations l, bool demo) {
@@ -173,7 +177,8 @@ class _ChatScreenState extends State<ChatScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: ScriptText(widget.coachName ?? l.chatTitle,
-                        style: AppTypography.screenTitle.copyWith(fontSize: 22, height: 0.95)),
+                        style: AppTypography.screenTitle
+                            .copyWith(fontSize: 22, height: 0.95)),
                   ),
                   if (widget.onCheckInMeal != null)
                     IconButton(
@@ -198,7 +203,8 @@ class _ChatScreenState extends State<ChatScreen> {
                       : l.chatLoadedAt(
                           '${_loadedAt!.hour.toString().padLeft(2, '0')}:'
                           '${_loadedAt!.minute.toString().padLeft(2, '0')}'),
-                  style: AppTypography.caption.copyWith(fontSize: 10.5, color: AppColors.textMuted),
+                  style: AppTypography.caption
+                      .copyWith(fontSize: 10.5, color: AppColors.textMuted),
                 ),
               ),
             Expanded(
@@ -219,25 +225,26 @@ class _ChatScreenState extends State<ChatScreen> {
                       ),
                     )
                   : _messages.isEmpty
-                  ? Center(
-                      child: EmptyState(
-                        icon: Icons.chat_bubble_outline_rounded,
-                        title: l.chatEmptyTitle,
-                        body: l.chatEmpty,
-                      ),
-                    )
-                  // Anchored to the bottom like a real thread: the latest
-                  // message sits just above the input, and a short
-                  // conversation does not float at the top of an empty screen.
-                  : ListView.separated(
-                      reverse: true,
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                      itemCount: _messages.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 8),
-                      itemBuilder: (context, index) => _bubble(
-                          _messages[_messages.length - 1 - index],
-                          showReceipts: !demo),
-                    ),
+                      ? Center(
+                          child: EmptyState(
+                            icon: Icons.chat_bubble_outline_rounded,
+                            title: l.chatEmptyTitle,
+                            body: l.chatEmpty,
+                          ),
+                        )
+                      // Anchored to the bottom like a real thread: the latest
+                      // message sits just above the input, and a short
+                      // conversation does not float at the top of an empty screen.
+                      : ListView.separated(
+                          reverse: true,
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                          itemCount: _messages.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 8),
+                          itemBuilder: (context, index) => _bubble(
+                              _messages[_messages.length - 1 - index],
+                              showReceipts: !demo),
+                        ),
             ),
             // Typing is presence, so it is only ever shown while the other
             // phone has the screen open.
@@ -247,14 +254,15 @@ class _ChatScreenState extends State<ChatScreen> {
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
                       color: AppColors.surfaceRaised,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: ScriptText(l.chatTyping,
-                        style: AppTypography.caption
-                            .copyWith(fontSize: 11, color: AppColors.textSecondary)),
+                        style: AppTypography.caption.copyWith(
+                            fontSize: 11, color: AppColors.textSecondary)),
                   ),
                 ),
               ),
@@ -269,8 +277,8 @@ class _ChatScreenState extends State<ChatScreen> {
                   children: [
                     Expanded(
                       child: Text(l.chatQueued(queued),
-                          style: AppTypography.caption
-                              .copyWith(fontSize: 11.5, color: AppColors.textSecondary)),
+                          style: AppTypography.caption.copyWith(
+                              fontSize: 11.5, color: AppColors.textSecondary)),
                     ),
                     TextButton(
                       onPressed: () => controller?.flushQueue(),
@@ -280,8 +288,8 @@ class _ChatScreenState extends State<ChatScreen> {
                         foregroundColor: AppColors.red,
                       ),
                       child: Text(l.retry,
-                          style: AppTypography.label
-                              .copyWith(fontSize: 12, fontWeight: FontWeight.w700)),
+                          style: AppTypography.label.copyWith(
+                              fontSize: 12, fontWeight: FontWeight.w700)),
                     ),
                   ],
                 ),
@@ -327,8 +335,8 @@ class _ChatScreenState extends State<ChatScreen> {
                           isDense: true,
                           border: InputBorder.none,
                           hintText: l.chatHint,
-                          hintStyle: AppTypography.subtitle
-                              .copyWith(fontSize: 13, color: AppColors.placeholder),
+                          hintStyle: AppTypography.subtitle.copyWith(
+                              fontSize: 13, color: AppColors.placeholder),
                         ),
                       ),
                     ),
@@ -338,16 +346,19 @@ class _ChatScreenState extends State<ChatScreen> {
                     height: 46,
                     width: 84,
                     child: ElevatedButton(
-                      onPressed: _sending || controller?.failure != null ? null : _send,
+                      onPressed: _sending || controller?.failure != null
+                          ? null
+                          : _send,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.red,
                         disabledBackgroundColor: AppColors.surfaceRaised,
                         elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
                       ),
                       child: Text(l.chatSend,
-                          style: AppTypography.label
-                              .copyWith(fontSize: 13, fontWeight: FontWeight.w700)),
+                          style: AppTypography.label.copyWith(
+                              fontSize: 13, fontWeight: FontWeight.w700)),
                     ),
                   ),
                 ],
@@ -362,7 +373,9 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget _bubble(ChatMessage message, {required bool showReceipts}) {
     final mine = message.fromMe;
     return Align(
-      alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+      alignment: mine
+          ? AlignmentDirectional.centerEnd
+          : AlignmentDirectional.centerStart,
       child: Container(
         constraints: const BoxConstraints(maxWidth: 280),
         padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
@@ -413,8 +426,9 @@ class _ChatScreenState extends State<ChatScreen> {
           url,
           width: 220,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) =>
-              _fileRow(l.chatImageUnavailable, Icons.broken_image_outlined, mine: message.fromMe),
+          errorBuilder: (_, __, ___) => _fileRow(
+              l.chatImageUnavailable, Icons.broken_image_outlined,
+              mine: message.fromMe),
         ),
       );
     }
@@ -437,7 +451,8 @@ class _ChatScreenState extends State<ChatScreen> {
               )),
         ),
         const SizedBox(width: 6),
-        Icon(icon, size: 16, color: mine ? Colors.white : const Color(0xFFDCDCDE)),
+        Icon(icon,
+            size: 16, color: mine ? Colors.white : const Color(0xFFDCDCDE)),
       ],
     );
   }
@@ -447,10 +462,22 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget _tick(MessageReceipt receipt) {
     final l = AppLocalizations.of(context);
     final (icon, color, label) = switch (receipt) {
-      MessageReceipt.failed => (Icons.schedule, Colors.white70, l.receiptNotSent),
+      MessageReceipt.failed => (
+          Icons.schedule,
+          Colors.white70,
+          l.receiptNotSent
+        ),
       MessageReceipt.sent => (Icons.check, Colors.white70, l.receiptSent),
-      MessageReceipt.delivered => (Icons.done_all, Colors.white70, l.receiptDelivered),
-      MessageReceipt.read => (Icons.done_all, AppColors.greenBright, l.receiptRead),
+      MessageReceipt.delivered => (
+          Icons.done_all,
+          Colors.white70,
+          l.receiptDelivered
+        ),
+      MessageReceipt.read => (
+          Icons.done_all,
+          AppColors.greenBright,
+          l.receiptRead
+        ),
     };
     return Semantics(
       label: label,
@@ -487,7 +514,8 @@ final _demoMessages = [
   ),
   ChatMessage(
     id: 'demo-5',
-    body: 'Same, but go a little deeper on the squat and rest two minutes between sets.',
+    body:
+        'Same, but go a little deeper on the squat and rest two minutes between sets.',
     sentAt: DateTime(2026, 12, 13, 18, 18),
     fromMe: false,
   ),
@@ -499,7 +527,8 @@ final _demoMessages = [
   ),
   ChatMessage(
     id: 'demo-7',
-    body: 'That is the most important thing. Water too - two litres a day at least.',
+    body:
+        'That is the most important thing. Water too - two litres a day at least.',
     sentAt: DateTime(2026, 12, 13, 18, 24),
     fromMe: false,
   ),
