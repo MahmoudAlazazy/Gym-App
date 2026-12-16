@@ -699,7 +699,7 @@
   "formCheckReady": "Ready to send",
   "formCheckUploadSlow": "The clip took too long to upload. Try again on a better connection, or send a shorter clip.",
   "formCheckPreviewFailed": "This clip cannot be played on this phone. You can still send it to your coach.",
-  "formCheckTooBig": "That clip is larger than 60 MB.",
+  "formCheckTooBig": "That clip is larger than 10 MB. Record it from the app, or pick a shorter clip.",
   "formCheckCameraDenied": "Allow the camera for this app from the phone settings, then try again.",
   "formCheckMissingBucket": "The clips bucket is not on this project yet. Run supabase/19-form-check-clips.sql, then try again.",
   "formCheckNoCoach": "No coach is linked to your account yet, so there is nobody to send this to.",

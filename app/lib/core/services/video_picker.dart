@@ -32,7 +32,49 @@ class VideoPicker {
   /// The clip is over the size the API will take.
   static const String tooBig = 'clip_too_big';
 
-  Future<PickedClip?> record() => _pick(ImageSource.camera);
+  /// The camera, at the low setting the camera app offers: a form check does
+  /// not need a cinema file, and a small clip uploads in seconds. If the phone
+  /// will not answer on the channel, the ordinary picker still opens.
+  Future<PickedClip?> record() async {
+    final path = await _lowQualityRecording();
+    if (path != null) return _read(path);
+    return _pick(ImageSource.camera);
+  }
+
+  static const MethodChannel _camera =
+      MethodChannel('fitclub/camera');
+
+  /// The phone's own camera, recorded small. Null means this phone did not
+  /// answer, and the caller falls back.
+  Future<String?> _lowQualityRecording() async {
+    try {
+      final recorded =
+          await _camera.invokeMethod<String>('recordLowQuality');
+      if (recorded == null || recorded.isEmpty) return null;
+      return recorded;
+    } on PlatformException catch (e) {
+      if (e.code == 'camera_failed' || e.code == 'no_camera') return null;
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
+  /// A clip at [path], measured and read the same way the picker's own file is.
+  Future<PickedClip> _read(String path) async {
+    final file = File(Uri.parse(path).toFilePath());
+    final size = await file.length();
+    if (size > DocumentPicker.maxVideoBytes) {
+      throw const AppPickerException(VideoPicker.tooBig);
+    }
+    final name = file.path.split('/').last;
+    final extension =
+        name.contains('.') ? name.split('.').last.toLowerCase() : 'mp4';
+    return PickedClip(
+      PickedDocument(name: name, extension: extension, bytes: await file.readAsBytes()),
+      durationSeconds: await _duration(file.path),
+    );
+  }
 
   Future<PickedClip?> browse() => _pick(ImageSource.gallery);
 
