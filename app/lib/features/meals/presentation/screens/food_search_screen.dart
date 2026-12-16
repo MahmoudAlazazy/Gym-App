@@ -195,7 +195,9 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
   Widget _categoryTile(FoodHit food) {
     final category = categoryOf(food.name, nameAr: food.nameAr);
     final (icon, color) = switch (category) {
-      FoodCategory.chicken => (Icons.tapas_rounded, const Color(0xFFD9A15B)),
+      // A grill for the bird, not the tapas plate: the plate's two cups read as
+      // drinks beside a chicken row.
+      FoodCategory.chicken => (Icons.outdoor_grill_rounded, const Color(0xFFD9A15B)),
       FoodCategory.meat => (
           Icons.kebab_dining_rounded,
           const Color(0xFFC0574F)
