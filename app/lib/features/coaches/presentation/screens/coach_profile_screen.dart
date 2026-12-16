@@ -165,11 +165,9 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                           alignment: CoachDefaults.isDefault(widget._photo)
                               ? const Alignment(0, -0.55)
                               : Alignment.topCenter,
-                          // Until the photo is decoded the hero shows his
-                          // initial, and it stays as the last resort if even the
-                          // bundled artwork cannot be decoded: never a black
-                          // rectangle.
-                          placeholder: _heroFallback(),
+                          // The bundled artwork is under his photo, so the hero
+                          // is never empty; the initial stays as the last resort
+                          // if even the artwork cannot be decoded.
                           fallback: _heroFallback(),
                         ),
                       const DecoratedBox(

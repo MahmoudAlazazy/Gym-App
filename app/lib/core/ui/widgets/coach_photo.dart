@@ -33,19 +33,29 @@ class CoachPhoto extends StatelessWidget {
   final Widget? fallback;
 
   @override
-  Widget build(BuildContext context) => _drawn(own: !CoachDefaults.isDefault(url));
-
-  Widget _drawn({required bool own}) => Image(
-        image: own ? NetworkImage(url!.trim()) : CoachDefaults.defaultPhoto,
-        fit: fit,
-        alignment: alignment,
-        frameBuilder: placeholder == null
-            ? null
-            : (context, child, frame, wasSync) =>
-                wasSync || frame != null ? child : placeholder!,
-        // His own photo failing is the same case as having none: the bundled
-        // artwork takes over, and only a broken asset reaches the fallback.
-        errorBuilder: (_, __, ___) =>
-            own ? _drawn(own: false) : (fallback ?? const SizedBox.shrink()),
-      );
+  Widget build(BuildContext context) {
+    // The bundled artwork is always underneath, and his own photo is drawn over
+    // it. That way there is no instant, and no dead URL, where the frame is
+    // empty: the worst case is that he sees the artwork, never a hole.
+    final artwork = Image(
+      image: CoachDefaults.defaultPhoto,
+      fit: fit,
+      alignment: alignment,
+      errorBuilder: (_, __, ___) => fallback ?? const SizedBox.shrink(),
+    );
+    if (CoachDefaults.isDefault(url)) return artwork;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        artwork,
+        Image(
+          image: NetworkImage(url!.trim()),
+          fit: fit,
+          alignment: alignment,
+          // A photo that never arrives, or fails, leaves the artwork showing.
+          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+        ),
+      ],
+    );
+  }
 }
