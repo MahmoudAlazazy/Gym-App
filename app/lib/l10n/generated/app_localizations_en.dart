@@ -394,6 +394,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orContinueWith => 'or continue with';
 
   @override
+  String get checkoutPayByReceipt => 'Pay by transfer and send the receipt';
+
+  @override
   String get checkoutTitle => 'CHECKOUT';
 
   @override

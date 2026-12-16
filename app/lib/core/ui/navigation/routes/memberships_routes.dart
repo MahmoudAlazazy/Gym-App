@@ -40,6 +40,19 @@ Map<String, WidgetBuilder> get membershipsRoutes => {
     final args =
         RouteArgs.require<CheckoutArgs>(ModalRoute.of(context)?.settings.arguments);
     if (args == null) return const RouteErrorScreen(route: checkout);
-    return CheckoutScreen(plan: args.plan, coachName: args.coachName);
+    return CheckoutScreen(
+      plan: args.plan,
+      coachName: args.coachName,
+      // The real payment path this app has today: a transfer, its receipt
+      // uploaded, and the request sent for the coach to approve.
+      onPayByReceipt: () => Navigator.of(context).pushNamed(
+        membershipDetail,
+        arguments: MembershipDetailArgs(
+          coachId: args.coachId ?? '',
+          coachName: args.coachName,
+          planId: args.plan.id,
+        ),
+      ),
+    );
   },
 };

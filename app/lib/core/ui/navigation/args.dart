@@ -21,10 +21,14 @@ class WorkoutArgs {
 
 /// A plan and the coach it belongs to, on the way to a checkout.
 class CheckoutArgs {
-  const CheckoutArgs({required this.plan, this.coachName});
+  const CheckoutArgs({required this.plan, this.coachName, this.coachId});
 
   final MembershipPlan plan;
   final String? coachName;
+
+  /// The coach the tier belongs to, so the receipt step can be opened for the
+  /// same coach and the same tier.
+  final String? coachId;
 }
 
 /// The coach whose memberships were opened, and the tier whose row was tapped.

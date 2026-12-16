@@ -857,6 +857,12 @@ abstract class AppLocalizations {
   /// **'or continue with'**
   String get orContinueWith;
 
+  /// No description provided for @checkoutPayByReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay by transfer and send the receipt'**
+  String get checkoutPayByReceipt;
+
   /// No description provided for @checkoutTitle.
   ///
   /// In en, this message translates to:
