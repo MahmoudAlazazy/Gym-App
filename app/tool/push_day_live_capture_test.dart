@@ -93,6 +93,12 @@ void main() {
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp),
           matchesGoldenFile('goldens/pv-pushday-live-$locale.png'));
+      // The end of the list, so every row can be checked for clipping rather
+      // than only the ones above the fold.
+      await tester.drag(find.byType(SingleChildScrollView).first, const Offset(0, -420));
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp),
+          matchesGoldenFile('goldens/pv-pushday-end-$locale.png'));
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
     }

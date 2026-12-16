@@ -1,4 +1,5 @@
 import '../../domain/entities/catalogue_exercise.dart';
+import '../../../credits/domain/entities/exercise_attribution.dart';
 
 /// What the catalogue repository needs, from whichever backend answers.
 ///
@@ -14,4 +15,8 @@ abstract class CatalogueDataSource {
   });
 
   Future<CatalogueExercise?> byId(String id);
+
+  /// One row per data source the catalogue was built from: who it came from,
+  /// the licence it carries, and the notice the licence asks to be shown.
+  Future<List<ExerciseAttribution>> attributions();
 }

@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../domain/entities/catalogue_exercise.dart';
+import '../../../credits/domain/entities/exercise_attribution.dart';
 import 'catalogue_data_source.dart';
 
 /// Reads `public.exercise_catalogue`. The table is readable by any signed-in
@@ -59,5 +60,25 @@ class CatalogueRemoteDataSource implements CatalogueDataSource {
       instructions: (row['instructions'] as List?)?.cast<String>() ?? const [],
       category: row['category'] as String?,
     );
+  }
+
+  @override
+  Future<List<ExerciseAttribution>> attributions() async {
+    final rows = await _client
+        .from('exercise_catalogue')
+        .select('source, source_license, source_attribution')
+        .limit(5000);
+    final bySource = <String, ExerciseAttribution>{};
+    for (final row in rows) {
+      final source = '${row['source'] ?? ''}'.trim();
+      if (source.isEmpty) continue;
+      final notice = (row['source_attribution'] as String?)?.trim();
+      bySource[source] = ExerciseAttribution(
+        source: source,
+        licence: '${row['source_license'] ?? ''}'.trim(),
+        notice: notice == null || notice.isEmpty ? null : notice,
+      );
+    }
+    return bySource.values.toList();
   }
 }
