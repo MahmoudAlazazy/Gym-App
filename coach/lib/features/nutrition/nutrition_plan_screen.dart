@@ -462,7 +462,9 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
                         style: AppTypography.title.copyWith(fontSize: 18)),
                     const SizedBox(height: 2),
                     Text(
-                      '${l.nutProtein} ${round1(plan.protein)} · ${l.nutCarbs} ${round1(plan.carbs)} · ${l.nutFat} ${round1(plan.fat)}',
+                      '${l.nutProtein} ${round1(plan.protein)} ${l.nutGramShort} · '
+                      '${l.nutCarbs} ${round1(plan.carbs)} ${l.nutGramShort} · '
+                      '${l.nutFat} ${round1(plan.fat)} ${l.nutGramShort}',
                       style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
                     ),
                   ],

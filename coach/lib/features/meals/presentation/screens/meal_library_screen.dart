@@ -162,14 +162,18 @@ class MealLibraryScreen extends StatelessWidget {
                   const SizedBox(height: 4),
                   // Three facts, three widgets: a single Arabic string mixing
                   // digits and words lets bidi attach a number to the wrong
-                  // macro, and a coach reads these numbers.
-                  Row(
+                  // macro, and a coach reads these numbers. They wrap onto a
+                  // second line rather than cutting a unit off the end.
+                  Wrap(
+                    spacing: 0,
+                    runSpacing: 2,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Flexible(child: _macro(l, l.macroProtein('${meal.proteinG?.round() ?? '—'}'))),
+                      _macro(l, l.macroProtein('${meal.proteinG?.round() ?? '—'}')),
                       _dot(),
-                      Flexible(child: _macro(l, l.macroCarbs('${meal.carbsG?.round() ?? '—'}'))),
+                      _macro(l, l.macroCarbs('${meal.carbsG?.round() ?? '—'}')),
                       _dot(),
-                      Flexible(child: _macro(l, l.macroFat('${meal.fatG?.round() ?? '—'}'))),
+                      _macro(l, l.macroFat('${meal.fatG?.round() ?? '—'}')),
                     ],
                   ),
                 ],
@@ -195,8 +199,6 @@ class MealLibraryScreen extends StatelessWidget {
 
   Widget _macro(AppLocalizations l, String text) => ScriptText(
         text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
         style: AppTypography.caption.copyWith(fontSize: 10.5),
       );
 

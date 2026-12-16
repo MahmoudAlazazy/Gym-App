@@ -398,9 +398,9 @@
       }
     }
   },
-  "macroProtein": "P {value}",
-  "macroCarbs": "C {value}",
-  "macroFat": "F {value}",
+  "macroProtein": "P {value} g",
+  "macroCarbs": "C {value} g",
+  "macroFat": "F {value} g",
   "@macroProtein": {
     "placeholders": {
       "value": {
