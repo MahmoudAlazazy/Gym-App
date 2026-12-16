@@ -10,6 +10,7 @@ import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../data/api_water_repository.dart';
+import '../../data/water_reminder.dart';
 import '../widgets/water_tracker.dart';
 import '../../../notifications/presentation/notifications_controller.dart';
 import '../../../notifications/presentation/widgets/notification_bell.dart';
@@ -39,6 +40,7 @@ class HomeScreen extends StatefulWidget {
     this.onOpenCoaches,
     this.nutritionRepository,
     this.waterRepository,
+    this.waterReminder,
   });
 
   final HomeController? controller;
@@ -65,6 +67,10 @@ class HomeScreen extends StatefulWidget {
   /// Today's water, so a capture or a test can hand the card its own read and
   /// write. Null means the app's own repository.
   final ApiWaterRepository? waterRepository;
+
+  /// The phone's water reminders. Null where there is no notification surface,
+  /// such as a golden.
+  final WaterReminder? waterReminder;
 
   /// Opens the conversation with the coach. Null in a golden.
   final VoidCallback? onMessageCoach;
@@ -215,7 +221,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 14),
                   WaterTrackerCard(
                       repository: widget.waterRepository ??
-                          ServiceLocator.waterRepository),
+                          ServiceLocator.waterRepository,
+                      reminder: widget.waterReminder ??
+                          ServiceLocator.waterReminder),
                 ],
               ),
             ),
