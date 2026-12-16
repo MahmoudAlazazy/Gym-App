@@ -229,7 +229,9 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   ScriptText(
-                    assignment.title.isEmpty ? l.noProgramYet : assignment.title,
+                    assignment.titleIn(l.localeName.startsWith('ar')).isEmpty
+                        ? l.noProgramYet
+                        : assignment.titleIn(l.localeName.startsWith('ar')),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.subtitle.copyWith(fontSize: 12),
@@ -452,7 +454,9 @@ class HomeScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ScriptText(
-                  next.title.isEmpty ? l.noProgramYet : next.title,
+                  next.titleIn(l.localeName.startsWith('ar')).isEmpty
+                      ? l.noProgramYet
+                      : next.titleIn(l.localeName.startsWith('ar')),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.title.copyWith(fontSize: 16),

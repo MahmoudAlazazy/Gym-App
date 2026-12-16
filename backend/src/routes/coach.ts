@@ -899,7 +899,7 @@ route({
     );
     const days = await q<any>(
       `select d.program_id, d.week_index, d.day_of_week, d.workout_id, d.label, d.label_ar,
-              w.title as workout_title, w.name_ar as workout_title_ar, w.name_ar as workout_title_ar,
+              w.title as workout_title, w.name_ar as workout_title_ar,
               (select count(*)::int from api.workout_exercises e where e.workout_id = d.workout_id) as exercise_count,
               (select coalesce(sum(e.sets),0)::int from api.workout_exercises e where e.workout_id = d.workout_id) as total_sets
          from api.program_days d
