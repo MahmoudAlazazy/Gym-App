@@ -1307,6 +1307,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chatVideoUnavailable => 'الفيديو مش ظاهر';
 
   @override
+  String get catalogueReadFailed => 'مقدرناش نقرا الكاتالوج.';
+
+  @override
+  String get catalogueLoading => 'بيقرا الكاتالوج...';
+
+  @override
   String get injuryLabelShort => 'إصابة أو حالة طبية';
 
   @override

@@ -114,6 +114,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
       if (_equipment != null && e.equipment != _equipment) return false;
       if (q.isEmpty) return true;
       return e.name.toLowerCase().contains(q) ||
+          (e.nameAr?.toLowerCase().contains(q) ?? false) ||
           (e.targetMuscle?.toLowerCase().contains(q) ?? false);
     }).toList();
   }
@@ -282,7 +283,19 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                                             CrossAxisAlignment.start,
                                         children: [
                                           ScriptText(
-                                              displayExerciseName(e.name),
+                                              // An Arabic page names the
+                                              // exercise in Arabic: the
+                                              // catalogue carries both.
+                                              displayExerciseName(
+                                                  Localizations.localeOf(
+                                                              context)
+                                                          .languageCode ==
+                                                      'ar'
+                                                  ? (e.nameAr?.trim().isNotEmpty ==
+                                                          true
+                                                      ? e.nameAr!
+                                                      : e.name)
+                                                  : e.name),
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: AppTypography.label

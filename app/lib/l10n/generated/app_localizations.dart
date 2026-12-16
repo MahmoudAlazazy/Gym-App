@@ -2441,6 +2441,18 @@ abstract class AppLocalizations {
   /// **'The clip is not showing'**
   String get chatVideoUnavailable;
 
+  /// No description provided for @catalogueReadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The catalogue did not load.'**
+  String get catalogueReadFailed;
+
+  /// No description provided for @catalogueLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the catalogue...'**
+  String get catalogueLoading;
+
   /// No description provided for @injuryLabelShort.
   ///
   /// In en, this message translates to:

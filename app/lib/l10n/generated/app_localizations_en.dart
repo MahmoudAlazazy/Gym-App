@@ -1280,6 +1280,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatVideoUnavailable => 'The clip is not showing';
 
   @override
+  String get catalogueReadFailed => 'The catalogue did not load.';
+
+  @override
+  String get catalogueLoading => 'Reading the catalogue...';
+
+  @override
   String get injuryLabelShort => 'Injury or condition';
 
   @override
