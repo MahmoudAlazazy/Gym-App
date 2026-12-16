@@ -1,4 +1,5 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -40,13 +41,19 @@ class WaterReminder {
   /// covered.
   static const int horizonDays = 2;
 
-  static int _idFor(DateTime at) => 4100 + at.day * 10 + at.hour % 24;
+  /// One id per slot, and no two slots share one. The day of the month is
+  /// deliberately not part of it: 16 at 19:00 and 17 at 09:00 used to land on
+  /// the same id, so arming tomorrow quietly replaced tonight's reminder. The
+  /// id is the offset inside the horizon, so the same slot always gets the same
+  /// id and a re-arm replaces it instead of adding a second one.
+  static int idFor(int dayOffset, int hour) => 4100 + dayOffset * 24 + hour;
 
   bool _ready = false;
 
-  /// Every alarm this class could have set, so a re-arm can clear them all.
-  static const int _firstId = 4100;
-  static const int _lastId = 4131;
+  /// Set once the alarms written by the first id scheme are gone. That scheme
+  /// was `4100 + day * 10 + hour`, so its ids cannot be derived from the new
+  /// ones and they have to be swept by name, once.
+  static const String _legacySweepKey = 'water_reminder_legacy_sweep_v2';
 
   Future<void> _prepare() async {
     if (_ready) return;
@@ -89,19 +96,60 @@ class WaterReminder {
     required int cups,
     required int goal,
     required DateTime now,
+  }) =>
+      plan(cups: cups, goal: goal, now: now).map((s) => s.at).toList();
+
+  /// The same list with the id each alarm will be filed under.
+  static List<WaterSlot> plan({
+    required int cups,
+    required int goal,
+    required DateTime now,
   }) {
-    final out = <DateTime>[];
+    final out = <WaterSlot>[];
     final reachedToday = cups >= goal;
+    final midnight = DateTime(now.year, now.month, now.day);
     for (var day = 0; day < horizonDays; day++) {
-      final date =
-          DateTime(now.year, now.month, now.day).add(Duration(days: day));
+      final date = midnight.add(Duration(days: day));
       if (day == 0 && reachedToday) continue;
       for (final hour in hours) {
         final at = DateTime(date.year, date.month, date.day, hour);
-        if (at.isAfter(now)) out.add(at);
+        if (at.isAfter(now)) {
+          out.add(WaterSlot(at: at, id: idFor(day, hour)));
+        }
       }
     }
     return out;
+  }
+
+  /// The ids the first version of this class wrote, removed once. Without this
+  /// an install that upgrades keeps firing alarms nothing can cancel: they are
+  /// filed under numbers the current scheme never touches.
+  Future<void> _sweepLegacyIds() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_legacySweepKey) ?? false) return;
+    for (var day = 1; day <= 31; day++) {
+      for (final hour in hours) {
+        await _plugin.cancel(4100 + day * 10 + hour % 24);
+      }
+    }
+    await prefs.setBool(_legacySweepKey, true);
+  }
+
+  /// Whether the system will show what is scheduled. A reminder that is armed
+  /// while this is false is held by Android and never shown, so the card says
+  /// so rather than letting him wonder.
+  Future<bool> notificationsEnabled() async {
+    await _prepare();
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    if (android != null) return await android.areNotificationsEnabled() ?? true;
+    final ios = _plugin.resolvePlatformSpecificImplementation<
+        IOSFlutterLocalNotificationsPlugin>();
+    if (ios != null) {
+      final options = await ios.checkPermissions();
+      return options?.isEnabled ?? true;
+    }
+    return true;
   }
 
   /// Clears what is set and arms the next two days, unless today is finished.
@@ -111,16 +159,21 @@ class WaterReminder {
     DateTime? now,
   }) async {
     await _prepare();
-    for (var id = _firstId; id <= _lastId; id++) {
-      await _plugin.cancel(id);
+    // Exactly the ids this version can have written, so a re-arm replaces the
+    // old set instead of stacking a second one on top of it.
+    for (var day = 0; day < horizonDays; day++) {
+      for (final hour in hours) {
+        await _plugin.cancel(idFor(day, hour));
+      }
     }
+    await _sweepLegacyIds();
     final at = now ?? DateTime.now();
-    for (final slot in slots(cups: cups, goal: goal, now: at)) {
+    for (final slot in plan(cups: cups, goal: goal, now: at)) {
       await _plugin.zonedSchedule(
-        _idFor(slot),
+        slot.id,
         'وقت الماية',
         'اشرب كوب مية دلوقتي.',
-        tz.TZDateTime.from(slot, tz.local),
+        tz.TZDateTime.from(slot.at, tz.local),
         const NotificationDetails(
           android: AndroidNotificationDetails(
             _channelId,
@@ -146,4 +199,22 @@ class WaterReminder {
       );
     }
   }
+}
+
+/// One alarm: the wall-clock moment it lands and the id it is filed under.
+class WaterSlot {
+  const WaterSlot({required this.at, required this.id});
+
+  final DateTime at;
+  final int id;
+
+  @override
+  bool operator ==(Object other) =>
+      other is WaterSlot && other.at == at && other.id == id;
+
+  @override
+  int get hashCode => Object.hash(at, id);
+
+  @override
+  String toString() => 'WaterSlot($at, #$id)';
 }
