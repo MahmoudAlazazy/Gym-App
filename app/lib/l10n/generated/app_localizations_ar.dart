@@ -670,7 +670,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get kgUnit => 'كجم';
 
   @override
-  String get weightHint => 'الوزن';
+  String get weightHint => 'الوزن (كجم)';
 
   @override
   String get newWorkout => 'تمرينة جديدة';

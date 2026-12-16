@@ -107,7 +107,13 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
           onOpenExercise: (exercise) => Navigator.of(context).pushNamed(
             exerciseDetail,
             arguments: ExerciseArgs(
-              name: exercise.name,
+              // The name follows the page's language here too: opening the
+              // exercise from today's session showed the English catalogue name
+              // on an Arabic screen.
+              name: Localizations.localeOf(context).languageCode == 'ar' &&
+                      (exercise.nameAr?.trim().isNotEmpty ?? false)
+                  ? exercise.nameAr!.trim()
+                  : exercise.name,
               mediaUrl: exercise.mediaUrl,
               mediaClipUrl: exercise.clipUrl,
               targetMuscle: exercise.targetMuscle,

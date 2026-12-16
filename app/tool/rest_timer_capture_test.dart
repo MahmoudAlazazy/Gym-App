@@ -75,7 +75,7 @@ void main() {
       supportedLocales: const [Locale('en'), Locale('ar')],
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: ExerciseDetailScreen(
-        name: 'Barbell Squat',
+        name: 'سكوات بالبار',
         sets: 3,
         reps: '10',
         restSeconds: 120,
