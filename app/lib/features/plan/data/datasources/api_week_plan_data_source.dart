@@ -17,6 +17,22 @@ class ApiWeekPlanDataSource implements WeekPlanDataSource {
 
   static const Duration ttl = Duration(minutes: 5);
 
+  /// The muscles the day's exercises train: each one once, in the order the
+  /// session performs them, so the card names what he is about to work.
+  static List<String> _musclesOf(Object? exercises) {
+    if (exercises is! List) return const [];
+    final seen = <String>{};
+    final muscles = <String>[];
+    for (final entry in exercises) {
+      if (entry is! Map) continue;
+      final raw = entry['target_muscle'];
+      final muscle = raw is String ? raw.trim().toLowerCase() : '';
+      if (muscle.isEmpty || !seen.add(muscle)) continue;
+      muscles.add(muscle);
+    }
+    return muscles;
+  }
+
   @override
   Future<WeekPlan?> current({required DateTime today}) async {
     final data = await _api.get('/api/v1/client/program', ttl: ttl);
@@ -50,6 +66,10 @@ class ApiWeekPlanDataSource implements WeekPlanDataSource {
           durationMinutes: jsonInt(row['duration_minutes']),
           exerciseCount: jsonInt(row['exercise_count']) ?? 0,
           done: (row['assignment_status'] as String?) == 'done',
+          // The assignment is what the card and the row open. Without it the
+          // session is a label, which is why tapping it did nothing.
+          assignmentId: row['assignment_id'] as String?,
+          muscles: _musclesOf(row['exercises']),
         ));
       }
     }

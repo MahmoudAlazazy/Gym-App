@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+import '../../../../core/ui/muscle_names.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/load_states.dart';
@@ -413,8 +414,12 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
   }
 
   Widget _nextCardBody(PlanSession session) {
+    final l = AppLocalizations.of(context);
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    final muscles = [for (final m in session.muscles) muscleName(m, arabic: arabic)];
     return Container(
-      height: 104,
+      // No fixed height: the muscles are one more line, and a card that clips
+      // them is a card that hides what it was made to show.
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
@@ -435,11 +440,34 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 10),
-                ScriptText(session.title ?? session.label ?? AppLocalizations.of(context).sessionWord,
+                ScriptText(session.title ?? session.label ?? l.sessionWord,
                     style: AppTypography.title.copyWith(fontSize: 20, letterSpacing: -0.3)),
                 const SizedBox(height: 2),
-                ScriptText(_summary(session, AppLocalizations.of(context)) ?? '',
+                ScriptText(_summary(session, l) ?? '',
                     style: AppTypography.subtitle.copyWith(fontSize: 13, color: const Color(0xFFE8D6D6))),
+                if (muscles.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  // The muscles, on their own line, wrapped: a session that works
+                  // five of them says five of them.
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final muscle in muscles)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: const Color(0x26FFFFFF),
+                            borderRadius: BorderRadius.circular(7),
+                          ),
+                          child: Text(muscle,
+                              style: AppTypography.caption.copyWith(
+                                  fontSize: 11, color: const Color(0xFFF3E4E4))),
+                        ),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 14),
               ],
             ),
           ),
