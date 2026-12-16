@@ -137,7 +137,14 @@ export default function CoachDetailPage() {
         </Card>
 
         <Card>
-          <CardHeader label={t('خططه')} action={<span className="num text-[11px] text-fg-dim">{plans.length} {' '}{t('خطة')}</span>} />
+          <CardHeader
+            label={t('خططه')}
+            action={
+              <span className="num text-[11px] text-fg-dim">
+                {plans.length === 1 ? t('خطة واحدة') : tt`${plans.length} خطط`}
+              </span>
+            }
+          />
           <div className="px-5 pb-5 pt-3">
             {plans.length === 0 ? (
               <p className="rounded-inner border border-hairline px-4 py-6 text-center text-[12.5px] text-fg-dim">

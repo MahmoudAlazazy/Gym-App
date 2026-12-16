@@ -120,7 +120,9 @@ export default function CoachesPage() {
                       <td className="px-4 py-3">
                         <Badge tone={LISTING_TONE[state]}>{LISTING_LABEL[state]}</Badge>
                         <p className="mt-1 text-[11px] text-fg-dim">
-                          {coach.reviewsCount} {coach.reviewsCount === 1 ? 'review' : 'reviews'} · {coach.rating.toFixed(1)}
+                          {coach.reviewsCount > 0
+                            ? `${coach.reviewsCount} ${coach.reviewsCount === 1 ? 'review' : 'reviews'} · ${coach.rating.toFixed(1)}`
+                            : t('مفيش تقييمات بعد')}
                         </p>
                       </td>
                       <td className="num px-4 py-3 text-end text-fg">{coach.clientsCount}</td>
