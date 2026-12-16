@@ -239,3 +239,46 @@ const listQuery = zod_1.z.object({
         return { items };
     },
 });
+/* ------------------------------ favourites ------------------------------ */
+(0, http_1.route)({
+    method: 'get',
+    path: '/api/client/favourites',
+    tag: 'Client',
+    summary: 'The exercises I saved',
+    auth: 'client',
+    handler: async ({ user }) => {
+        const items = await (0, db_1.q)(`select f.exercise_id, f.created_at, e.name, e.name_ar, e.target_muscle, e.body_part, e.media_path
+         from api.favourites f join api.exercise_catalogue e on e.id = f.exercise_id
+        where f.user_id = $1 order by f.created_at desc`, [user.id]);
+        return { items };
+    },
+});
+(0, http_1.route)({
+    method: 'post',
+    path: '/api/client/favourites/:exerciseId',
+    tag: 'Client',
+    summary: 'Save an exercise',
+    auth: 'client',
+    handler: async ({ params, user }) => {
+        const exercise = await (0, db_1.one)(`select id from api.exercise_catalogue where id = $1`, [params.exerciseId]);
+        if (!exercise)
+            throw (0, util_1.notFound)('No such exercise');
+        await (0, db_1.q)(`insert into api.favourites (user_id, exercise_id) values ($1,$2)
+       on conflict (user_id, exercise_id) do nothing`, [user.id, params.exerciseId]);
+        return { saved: true };
+    },
+});
+(0, http_1.route)({
+    method: 'delete',
+    path: '/api/client/favourites/:exerciseId',
+    tag: 'Client',
+    summary: 'Take an exercise out of my saved list',
+    auth: 'client',
+    handler: async ({ params, user }) => {
+        await (0, db_1.q)(`delete from api.favourites where user_id = $1 and exercise_id = $2`, [
+            user.id,
+            params.exerciseId,
+        ]);
+        return { saved: false };
+    },
+});

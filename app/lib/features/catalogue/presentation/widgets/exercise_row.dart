@@ -15,6 +15,8 @@ class ExerciseRow extends StatelessWidget {
     required this.exercise,
     this.onTap,
     this.showBodyPart = true,
+    this.saved = false,
+    this.onToggleSaved,
   });
 
   final CatalogueExercise exercise;
@@ -23,6 +25,11 @@ class ExerciseRow extends StatelessWidget {
   /// False where the page already groups or filters by body part, so the row
   /// does not say the same word twice.
   final bool showBodyPart;
+
+  /// Whether this exercise is in his saved list, and the way to change that.
+  /// With no [onToggleSaved] the heart is not drawn at all.
+  final bool saved;
+  final VoidCallback? onToggleSaved;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +70,19 @@ class ExerciseRow extends StatelessWidget {
                 ],
               ),
             ),
+            if (onToggleSaved != null)
+              GestureDetector(
+                onTap: onToggleSaved,
+                behavior: HitTestBehavior.opaque,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                  child: Icon(
+                    saved ? Icons.star_rounded : Icons.star_border_rounded,
+                    size: 22,
+                    color: saved ? AppColors.red : AppColors.textDim,
+                  ),
+                ),
+              ),
             const DrillChevron(size: 18, color: AppColors.textDim),
           ],
         ),

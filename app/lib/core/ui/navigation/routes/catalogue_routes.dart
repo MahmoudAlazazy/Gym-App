@@ -12,6 +12,7 @@ Map<String, WidgetBuilder> get catalogueRoutes => {
   // browse screen passes so the page cannot tell which list opened it.
   library: (context) => AllExercisesScreen(
         browse: ServiceLocator.browseCatalogue,
+        favourites: ServiceLocator.favourites,
         onOpen: (exercise) => Navigator.of(context).pushNamed(
           exerciseDetail,
           arguments: ExerciseArgs(
