@@ -43,6 +43,10 @@ abstract final class AppRoutes {
   static const String membershipDetail = paths.membershipDetail;
   static const String profile = paths.profile;
   static const String profileInfo = paths.profileInfo;
+  static const String support = paths.support;
+  static const String terms = paths.terms;
+  static const String privacy = paths.privacy;
+  static const String licenses = paths.licenses;
   static const String yourPlan = paths.yourPlan;
   static const String progress = paths.progress;
   static const String chat = paths.chat;

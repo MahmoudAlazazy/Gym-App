@@ -2462,4 +2462,85 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileMyInfoRow => 'My details';
+
+  @override
+  String get profileSupport => 'SUPPORT AND LEGAL';
+
+  @override
+  String get profileSupportFaq => 'Support and questions';
+
+  @override
+  String get profileTerms => 'Terms and conditions';
+
+  @override
+  String get profilePrivacy => 'Privacy policy';
+
+  @override
+  String get profileLicenses => 'Legal licences';
+
+  @override
+  String get profileClearData => 'Clear all data';
+
+  @override
+  String get profileClearDataBody => 'This device only';
+
+  @override
+  String get legalDraftBanner => 'Draft - needs review before release';
+
+  @override
+  String get termsTitle => 'Terms and conditions';
+
+  @override
+  String get termsBody => 'FIT CLUB connects you with your coach. He sets the training and the numbers; the app carries them to you.\nYour membership is paid to your coach or the gym. The app records the membership, it does not take the money.\nCalories and macros are the app\'s suggestion until your coach approves them.\nTraining is your responsibility: stop if something hurts, and the app is not a substitute for a doctor.\nRefunds are agreed with your coach, not handled by the app.';
+
+  @override
+  String get privacyTitle => 'Privacy policy';
+
+  @override
+  String get privacyBody => 'We keep what you give us: your name, your phone, your questionnaire answers, and what you log in training and meals.\nYour data lives on the app\'s server, tied to your account. Your coach sees the part that belongs to your training.\nWe do not sell your data and we do not share it with anyone else.\nPhotos and clips you send for a form check are seen by your coach.\nYou can ask your coach or support to delete your account.';
+
+  @override
+  String get supportTitle => 'Support and questions';
+
+  @override
+  String get supportCoachRow => 'Message your coach';
+
+  @override
+  String get faqRenewQ => 'How does my membership renew?';
+
+  @override
+  String get faqRenewA => 'You renew from the memberships list. Payment is with your coach or the gym; the app only records the state.';
+
+  @override
+  String get faqCreditQ => 'What is a credit?';
+
+  @override
+  String get faqCreditA => 'A credit is a session you hold with your coach. It shows on your membership.';
+
+  @override
+  String get faqLanguageQ => 'Where do I change the language?';
+
+  @override
+  String get faqLanguageA => 'In My details, under preferences. The choice is kept on this device.';
+
+  @override
+  String get faqLibraryQ => 'Something looks wrong in the exercise library';
+
+  @override
+  String get faqLibraryA => 'Send your coach a message with the exercise\'s name and what is wrong with it.';
+
+  @override
+  String get clearDataTitle => 'Clear this device\'s data';
+
+  @override
+  String get clearDataBody => 'This clears from this device: your session, so you are signed out; the language you chose; and any cached data. Nothing on the server is deleted: your workouts, meals, targets and membership stay exactly as they are.';
+
+  @override
+  String get clearDataConfirm => 'Clear this device';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get contentNotPublished => 'This page has not been published yet.';
 }

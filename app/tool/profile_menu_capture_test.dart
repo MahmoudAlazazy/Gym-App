@@ -103,6 +103,11 @@ void main() {
             onOpenCoachChat: () {},
             onOpenMembership: () {},
             onOpenNotifications: () {},
+            onOpenSupport: () {},
+            onOpenTerms: () {},
+            onOpenPrivacy: () {},
+            onOpenLicenses: () {},
+            onClearData: () async {},
             onSignOut: () async {},
           ),
         ));
