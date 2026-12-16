@@ -75,10 +75,15 @@ class _RootShellState extends State<RootShell> {
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
-        body: RootTabScope(
-          child: IndexedStack(
-            index: _index,
-            children: [for (final tab in widget.tabs) tab.screen],
+        // With a floating button the tabs get a strip of their own above the
+        // bar, so the button rests in that strip and nothing scrolls under it.
+        body: Padding(
+          padding: EdgeInsets.only(bottom: widget.floatingAction == null ? 0 : 76),
+          child: RootTabScope(
+            child: IndexedStack(
+              index: _index,
+              children: [for (final tab in widget.tabs) tab.screen],
+            ),
           ),
         ),
         floatingActionButton: widget.floatingAction,
