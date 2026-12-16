@@ -2,12 +2,24 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// The chat, as one round red button in the strip above the bar.
+/// The chat, as one round red button.
 ///
-/// It sits in a strip of its own rather than over the page, so nothing is ever
-/// underneath it, at any scroll position, in either language.
+/// It rides in the bottom bar itself: a button that floats over the page covers
+/// the last card, and a strip of its own above the bar is a band of empty screen
+/// on every tab. In the bar it is one more thing to tap and takes nothing from
+/// the page.
 class ChatBubble extends StatelessWidget {
-  const ChatBubble({super.key, this.onTap, this.unread = 0, this.label = ''});
+  const ChatBubble({
+    super.key,
+    this.onTap,
+    this.unread = 0,
+    this.label = '',
+    this.size = 56,
+  });
+
+  /// The circle's diameter. The bar's cell is 44; a capture can ask for the
+  /// larger one.
+  final double size;
 
   final VoidCallback? onTap;
 
@@ -29,8 +41,8 @@ class ChatBubble extends StatelessWidget {
           clipBehavior: Clip.none,
           children: [
             Container(
-              width: 56,
-              height: 56,
+              width: size,
+              height: size,
               decoration: BoxDecoration(
                 color: AppColors.red,
                 shape: BoxShape.circle,
@@ -41,8 +53,8 @@ class ChatBubble extends StatelessWidget {
                       offset: Offset(0, 6)),
                 ],
               ),
-              child: const Icon(Icons.chat_bubble_rounded,
-                  color: Colors.white, size: 25),
+              child: Icon(Icons.chat_bubble_rounded,
+                  color: Colors.white, size: size * 0.45),
             ),
             if (unread > 0)
               PositionedDirectional(

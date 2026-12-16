@@ -327,7 +327,7 @@ class _CoachesScreenState extends State<CoachesScreen> {
                       ),
                     )
                   : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(14, 0, 14, 84),
+                      padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
                       itemCount: cards.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 18),
                       itemBuilder: (context, index) {

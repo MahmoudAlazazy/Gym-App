@@ -66,7 +66,6 @@ class _RootShellState extends State<RootShell> {
 
   @override
   Widget build(BuildContext context) {
-    final floatingAction = widget.floatingAction;
     return PopScope(
       // Back on a root tab leaves the tab, it does not drop the whole shell on
       // top of home: the tabs are siblings, not a stack.
@@ -76,26 +75,14 @@ class _RootShellState extends State<RootShell> {
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
-        // The page runs all the way down to the bar, and the round button
-        // floats over it: a strip of its own above the bar was a band of empty
-        // screen on every tab, on every page that shows the bar.
-        body: Stack(
-          children: [
-            Positioned.fill(
-              child: RootTabScope(
-                child: IndexedStack(
-                  index: _index,
-                  children: [for (final tab in widget.tabs) tab.screen],
-                ),
-              ),
-            ),
-            if (floatingAction != null)
-              PositionedDirectional(
-                end: 16,
-                bottom: 12,
-                child: floatingAction,
-              ),
-          ],
+        // The page runs all the way down to the bar. The round chat button is
+        // the bar's last cell, not a strip above it and not a thing floating
+        // over the last card.
+        body: RootTabScope(
+          child: IndexedStack(
+            index: _index,
+            children: [for (final tab in widget.tabs) tab.screen],
+          ),
         ),
         bottomNavigationBar: _bar(context),
       ),
@@ -155,6 +142,19 @@ class _RootShellState extends State<RootShell> {
                       ],
                     ),
                   ),
+                ),
+              ),
+            ),
+          // The chat, at the end of the bar: one more thing to tap, and it
+          // takes nothing from the page above it.
+          if (widget.floatingAction != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 10, start: 2),
+              child: Center(
+                child: SizedBox(
+                  width: 44,
+                  height: 56,
+                  child: Center(child: widget.floatingAction),
                 ),
               ),
             ),
