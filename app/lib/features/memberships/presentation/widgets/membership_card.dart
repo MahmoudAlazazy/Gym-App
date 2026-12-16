@@ -82,7 +82,7 @@ class MembershipCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(plan.name,
+                      ScriptText(plan.name,
                           maxLines: 2,
                           style: AppTypography.title.copyWith(
                               fontSize: 14.5, fontWeight: FontWeight.w700)),

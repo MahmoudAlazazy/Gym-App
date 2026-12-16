@@ -75,8 +75,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get exercisesEmpty => 'مفيش تمرين مطابق للفلتر ده.';
 
   @override
-  String get sessionLogEmpty =>
-      'مفيش تمارين في التمرينة دي. المدرب لسه ما ضافهاش.';
+  String get sessionLogEmpty => 'مفيش تمارين في التمرينة دي. المدرب لسه ما ضافهاش.';
 
   @override
   String get clientNameFallback => 'عميل من غير اسم';
@@ -91,8 +90,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get macroFat => 'دهون';
 
   @override
-  String get targetsWhyBody =>
-      'السعرات = الوزن × (30 + 0.9 لكل يوم تمرين)، وبعدين الهدف بيحرّكها: التنشيف بينزّل 20%، اللياقة 10%، والتضخيم بيزوّد 10%. البروتين 2 جرام لكل كيلو في التنشيف و1.8 في غير كده، الدهون 25% من السعرات، والكارب الباقي.';
+  String get targetsWhyBody => 'السعرات = الوزن × (30 + 0.9 لكل يوم تمرين)، وبعدين الهدف بيحرّكها: التنشيف بينزّل 20%، اللياقة 10%، والتضخيم بيزوّد 10%. البروتين 2 جرام لكل كيلو في التنشيف و1.8 في غير كده، الدهون 25% من السعرات، والكارب الباقي.';
 
   @override
   String targetsWeightFallback(int kg) {
@@ -135,8 +133,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get foodSearchHint => 'دوّر على أكل';
 
   @override
-  String get foodSearchPrompt =>
-      'اكتب حرفين على الأقل: البحث في كتالوج الأكل بتاع النادي.';
+  String get foodSearchPrompt => 'اكتب حرفين على الأقل: البحث في كتالوج الأكل بتاع النادي.';
 
   @override
   String get foodSearchEmpty => 'مفيش في الكتالوج حاجة بالاسم ده.';
@@ -188,15 +185,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get membershipCancelTitle => 'تلغي الاشتراك؟';
 
   @override
-  String get membershipCancelBody =>
-      'الاشتراك بيتقفل دلوقتي مش آخر المدة اللي دفعتها: باقي وقتك مع المدرب ده بيروح، وهو مش هيشوفك كعميل عنده. لو رجعت تاني بتشترك من جديد بإيصال جديد. مفيش رجوع في الخطوة دي.';
+  String get membershipCancelBody => 'الاشتراك بيتقفل دلوقتي مش آخر المدة اللي دفعتها: باقي وقتك مع المدرب ده بيروح، وهو مش هيشوفك كعميل عنده. لو رجعت تاني بتشترك من جديد بإيصال جديد. مفيش رجوع في الخطوة دي.';
 
   @override
   String get membershipCancelConfirm => 'الغيه';
 
   @override
-  String get membershipCancelFailed =>
-      'مش قادرين نلغي الاشتراك دلوقتي. جرّب تاني.';
+  String get membershipCancelFailed => 'مش قادرين نلغي الاشتراك دلوقتي. جرّب تاني.';
 
   @override
   String get mealCheckIn => 'متابعة الأكل';
@@ -292,8 +287,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get becomeCoachTitle => 'ابقَ مدرب';
 
   @override
-  String get becomeCoachBody =>
-      'اجذب عملاءك بالطريقة اللي تناسبك. اعمل الخطط، حدد سعرك، وسيب الباقي على التطبيق.';
+  String get becomeCoachBody => 'اجذب عملاءك بالطريقة اللي تناسبك. اعمل الخطط، حدد سعرك، وسيب الباقي على التطبيق.';
 
   @override
   String get registerAsCoach => 'سجّل كمدرب';
@@ -335,8 +329,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get verificationTitle => 'إيصال الدفع';
 
   @override
-  String get verificationBody =>
-      'ارفع صورة إيصال التحويل الخاص بالاشتراك. الأدمن بيراجعها قبل ما يتم قبول حسابك.';
+  String get verificationBody => 'ارفع صورة إيصال التحويل الخاص بالاشتراك. الأدمن بيراجعها قبل ما يتم قبول حسابك.';
 
   @override
   String get uploadDocument => 'ارفع صورة الإيصال';
@@ -351,8 +344,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get registrationSuccessful => 'تم التسجيل بنجاح';
 
   @override
-  String get underReview =>
-      'طلبك تحت المراجعة. تقدر تستخدم التطبيق دلوقتي، لكن مش هتقدر تستقبل عملاء غير بعد الموافقة.';
+  String get underReview => 'طلبك تحت المراجعة. تقدر تستخدم التطبيق دلوقتي، لكن مش هتقدر تستقبل عملاء غير بعد الموافقة.';
 
   @override
   String get goToDashboard => 'روح للوحة التحكم';
@@ -463,8 +455,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get createYourAccount => 'اعمل حسابك';
 
   @override
-  String get joinCommunity =>
-      'خليك جزء من المجتمع الرياضي وابدأ تمرينك النهارده.';
+  String get joinCommunity => 'خليك جزء من المجتمع الرياضي وابدأ تمرينك النهارده.';
 
   @override
   String get orContinueWith => 'أو كمّل بـ';
@@ -530,8 +521,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get exerciseData => 'بيانات التمارين';
 
   @override
-  String get noThirdPartyData =>
-      'مفيش بيانات تمارين من طرف تالت متضمنة لحد دلوقتي.';
+  String get noThirdPartyData => 'مفيش بيانات تمارين من طرف تالت متضمنة لحد دلوقتي.';
 
   @override
   String get mediaTitle => 'الوسائط';
@@ -540,8 +530,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get openSource => 'مفتوح المصدر';
 
   @override
-  String get openSourceBody =>
-      'فلاتر والحزم اللي التطبيق مستخدمها، كل واحدة بترخيصها.';
+  String get openSourceBody => 'فلاتر والحزم اللي التطبيق مستخدمها، كل واحدة بترخيصها.';
 
   @override
   String get formCheckTitle => 'مراجعة الأداء';
@@ -856,8 +845,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nextStepUpload => 'ارفع صورة الإيصال هنا.';
 
   @override
-  String get nextStepReview =>
-      'الأدمن يراجعه. العضوية بتبقى فعّالة بعد الموافقة.';
+  String get nextStepReview => 'الأدمن يراجعه. العضوية بتبقى فعّالة بعد الموافقة.';
 
   @override
   String get receiptSectionTitle => 'الإيصال';
@@ -893,8 +881,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get waitingTitle => 'مستني المراجعة';
 
   @override
-  String get waitingBody =>
-      'الإيصال وصل للأدمن. العضوية بتبقى فعّالة بعد الموافقة.';
+  String get waitingBody => 'الإيصال وصل للأدمن. العضوية بتبقى فعّالة بعد الموافقة.';
 
   @override
   String get demoReceiptNote => 'تجريبي: مفيش حاجة اترفعت ولا اتحفظت.';
@@ -919,8 +906,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get noTiersYet =>
-      'مفيش باقات لسه. العضويات بتيجي من المدرب، فدي هتظهر لما يبقى عندك مدرب.';
+  String get noTiersYet => 'مفيش باقات لسه. العضويات بتيجي من المدرب، فدي هتظهر لما يبقى عندك مدرب.';
 
   @override
   String get perMonthShort => 'شهر';
@@ -966,8 +952,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get setupNeededTitle => 'الإعداد لسه ما خلصش';
 
   @override
-  String get setupNeededBody =>
-      'التطبيق محتاج ملف SQL كمان على مشروعك قبل ما الشاشة دي توري بيانات حقيقية. افتح Supabase، SQL editor، وشغّل الملف ده:';
+  String get setupNeededBody => 'التطبيق محتاج ملف SQL كمان على مشروعك قبل ما الشاشة دي توري بيانات حقيقية. افتح Supabase، SQL editor، وشغّل الملف ده:';
 
   @override
   String get photoFailed => 'الصورة ما اترفعتش. جرّب تاني.';
@@ -979,8 +964,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get savingPhoto => 'بيترفع';
 
   @override
-  String get photoNeedsConnection =>
-      'لازم التطبيق يتوصل بالسيرفر عشان تضيف صورة.';
+  String get photoNeedsConnection => 'لازم التطبيق يتوصل بالسيرفر عشان تضيف صورة.';
 
   @override
   String get profileRoleCoach => 'مدرب';
@@ -1074,8 +1058,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signOut => 'تسجيل الخروج';
 
   @override
-  String get languageStoredOnDevice =>
-      'محفوظة على الجهاز ده. بتفضل زي ما هي بعد ما تقفل التطبيق.';
+  String get languageStoredOnDevice => 'محفوظة على الجهاز ده. بتفضل زي ما هي بعد ما تقفل التطبيق.';
 
   @override
   String get enterYourName => 'اكتب اسمك.';
@@ -1093,8 +1076,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get confirmYourEmail => 'افتح بريدك وأكد العنوان، وبعدها سجّل الدخول.';
 
   @override
-  String get emailAlreadyUsed =>
-      'البريد ده عليه حساب بالفعل. سجّل الدخول بدل كده.';
+  String get emailAlreadyUsed => 'البريد ده عليه حساب بالفعل. سجّل الدخول بدل كده.';
 
   @override
   String get passwordRejected => 'السيرفر رفض كلمة السر دي. جرّب واحدة أقوى.';
@@ -1103,26 +1085,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signUpFailed => 'مقدرناش نعمل الحساب.';
 
   @override
-  String get signUpNoBackend =>
-      'النسخة دي مش متوصلة بالسيرفر، فمفيش حساب اتكون. جرّب نسخة متوصلة.';
+  String get signUpNoBackend => 'النسخة دي مش متوصلة بالسيرفر، فمفيش حساب اتكون. جرّب نسخة متوصلة.';
 
   @override
-  String get signUpRateLimited =>
-      'بعتنالك رسايل تأكيد كتير في وقت قصير. استنى ساعة وجرّب تاني.';
+  String get signUpRateLimited => 'بعتنالك رسايل تأكيد كتير في وقت قصير. استنى ساعة وجرّب تاني.';
 
   @override
   String get signUpEmailRejected => 'السيرفر رفض البريد ده. جرّب بريد تاني.';
 
   @override
-  String get signUpNoConnection =>
-      'مش قادرين نوصل بالسيرفر. اتأكد من النت وجرّب تاني.';
+  String get signUpNoConnection => 'مش قادرين نوصل بالسيرفر. اتأكد من النت وجرّب تاني.';
 
   @override
   String get changeTheEmail => 'غيّر الإيميل';
 
   @override
-  String get accountCreatedAnswersPending =>
-      'الحساب اتعمل، بس الإجابات ماحصلتش. دوس تاني تكمل.';
+  String get accountCreatedAnswersPending => 'الحساب اتعمل، بس الإجابات ماحصلتش. دوس تاني تكمل.';
 
   @override
   String get noReviewsYet => 'مفيش تقييمات لسه';
@@ -1231,8 +1209,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get progressRecent => 'آخر التمرينات';
 
   @override
-  String get progressEmpty =>
-      'مفيش حاجة متسجلة لسه. المجموعات هتظهر هنا أول ما تخلّص واحدة.';
+  String get progressEmpty => 'مفيش حاجة متسجلة لسه. المجموعات هتظهر هنا أول ما تخلّص واحدة.';
 
   @override
   String get weekdaySun => 'حد';
@@ -1479,19 +1456,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statYearsUnit => 'سنة';
 
   @override
-  String get plansEmpty =>
-      'المدرب لم ينشر باقات للاشتراك بعد. كلّمه، أو اختر مدربًا آخر.';
+  String get plansEmpty => 'المدرب لم ينشر باقات للاشتراك بعد. كلّمه، أو اختر مدربًا آخر.';
 
   @override
-  String get plansFailed =>
-      'تعذر تحميل الباقات. تحقق من الاتصال وحاول مرة أخرى.';
+  String get plansFailed => 'تعذر تحميل الباقات. تحقق من الاتصال وحاول مرة أخرى.';
 
   @override
   String get membershipsBannerTitle => 'عضويتك مع مدربك';
 
   @override
-  String get membershipsBannerBody =>
-      'المدرب هو من يحدد الباقات والأسعار، والإيصال يُراجع قبل التفعيل.';
+  String get membershipsBannerBody => 'المدرب هو من يحدد الباقات والأسعار، والإيصال يُراجع قبل التفعيل.';
 
   @override
   String get nextPaymentLabel => 'الدفعة القادمة';
@@ -1518,8 +1492,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bestValue => 'أفضل قيمة';
 
   @override
-  String get demoCoachBio =>
-      'بناء العضل وحرق الدهون والوصول لهدفك بخطة مخصصة ومتابعة من مدرب محترف.';
+  String get demoCoachBio => 'بناء العضل وحرق الدهون والوصول لهدفك بخطة مخصصة ومتابعة من مدرب محترف.';
 
   @override
   String pricePerMonth(String price) {
@@ -1581,8 +1554,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get formCheckNoteHint => 'يبص على إيه؟';
 
   @override
-  String get formCheckHelper =>
-      'صوّر المجموعة أو اختار فيديو صوّرته قبل كده. المدرب يراجع الأداء ويرد عليك في الشات.';
+  String get formCheckHelper => 'صوّر المجموعة أو اختار فيديو صوّرته قبل كده. المدرب يراجع الأداء ويرد عليك في الشات.';
 
   @override
   String get formCheckReady => 'جاهز للإرسال';
@@ -1591,16 +1563,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get formCheckTooBig => 'الفيديو أكبر من ٦٠ ميجا.';
 
   @override
-  String get formCheckCameraDenied =>
-      'اسمح للتطبيق بالكاميرا من إعدادات الموبايل وحاول تاني.';
+  String get formCheckCameraDenied => 'اسمح للتطبيق بالكاميرا من إعدادات الموبايل وحاول تاني.';
 
   @override
-  String get formCheckMissingBucket =>
-      'مخزن الفيديوهات لسه مش موجود على المشروع. شغّل supabase/19-form-check-clips.sql وحاول تاني.';
+  String get formCheckMissingBucket => 'مخزن الفيديوهات لسه مش موجود على المشروع. شغّل supabase/19-form-check-clips.sql وحاول تاني.';
 
   @override
-  String get formCheckNoCoach =>
-      'لسه مفيش مدرب مربوط بحسابك، فمفيش حد تبعتهوله.';
+  String get formCheckNoCoach => 'لسه مفيش مدرب مربوط بحسابك، فمفيش حد تبعتهوله.';
 
   @override
   String get formCheckDemo => 'وضع العرض: مفيش حاجة اتبعتت.';
@@ -1615,8 +1584,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get formCheckNoClips => 'لسه مبعتش أي فيديو.';
 
   @override
-  String get formCheckNoBackend =>
-      'الفيديوهات تظهر هنا لما التطبيق يتوصل بالسيرفر.';
+  String get formCheckNoBackend => 'الفيديوهات تظهر هنا لما التطبيق يتوصل بالسيرفر.';
 
   @override
   String get formCheckFileGone => 'الملف مش موجود في التخزين.';
@@ -1643,15 +1611,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifApplicationApprovedTitle => 'طلب الانضمام كمدرب اتقبل';
 
   @override
-  String get notifApplicationApprovedBody =>
-      'بقيت مدرب. عملاؤك هيظهروا في قايمتك.';
+  String get notifApplicationApprovedBody => 'بقيت مدرب. عملاؤك هيظهروا في قايمتك.';
 
   @override
   String get notifApplicationRejectedTitle => 'طلب الانضمام كمدرب اترفض';
 
   @override
-  String get notifApplicationRejectedBody =>
-      'تقدر تقدّم تاني بالمستندات المطلوبة.';
+  String get notifApplicationRejectedBody => 'تقدر تقدّم تاني بالمستندات المطلوبة.';
 
   @override
   String get notifSubscriptionApprovedTitle => 'اشتراكك اتفعّل';
@@ -1663,15 +1629,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifSubscriptionRejectedTitle => 'إيصال الدفع اترفض';
 
   @override
-  String get notifSubscriptionRejectedBody =>
-      'ابعت صورة واضحة للإيصال وحاول تاني.';
+  String get notifSubscriptionRejectedBody => 'ابعت صورة واضحة للإيصال وحاول تاني.';
 
   @override
   String get notificationsTitle => 'الإشعارات';
 
   @override
-  String get notificationsEmpty =>
-      'لسه مفيش حاجة. قرارات طلبك واشتراكك تظهر هنا.';
+  String get notificationsEmpty => 'لسه مفيش حاجة. قرارات طلبك واشتراكك تظهر هنا.';
 
   @override
   String get notificationsMarkAllRead => 'علّم الكل كمقروء';
@@ -1680,8 +1644,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notificationsUnread => 'غير مقروء';
 
   @override
-  String get notificationsNoBackend =>
-      'الإشعارات تظهر هنا لما التطبيق يتوصل بالسيرفر.';
+  String get notificationsNoBackend => 'الإشعارات تظهر هنا لما التطبيق يتوصل بالسيرفر.';
 
   @override
   String get newHere => 'جديد هنا؟';
@@ -1862,8 +1825,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get checkoutParked =>
-      'مفيش مزوّد دفع متوصل بالتطبيق دلوقتي. مفيش أي مبلغ بيتحسب ومفيش بيانات كارت بتتاخد هنا؛ الدفع المتاح هو تحويل وإرسال الإيصال لمدربك.';
+  String get checkoutParked => 'مفيش مزوّد دفع متوصل بالتطبيق دلوقتي. مفيش أي مبلغ بيتحسب ومفيش بيانات كارت بتتاخد هنا؛ الدفع المتاح هو تحويل وإرسال الإيصال لمدربك.';
 
   @override
   String get pickerBodyPart => 'عضو الجسم';
@@ -1936,16 +1898,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get demoProgramTitle => 'محمود - برنامج 4 أسابيع';
 
   @override
-  String get clientPlanEmpty =>
-      'مدربك لسه مبعملش خطة. هتظهر هنا أول ما يبعتها.';
+  String get clientPlanEmpty => 'مدربك لسه مبعملش خطة. هتظهر هنا أول ما يبعتها.';
 
   @override
-  String get creditsIntro =>
-      'فيديوهات التمارين بيرفعها المدربين ومستضافة على التخزين بتاعنا. مفيش أي فيديو تابع لطرف تالت بيتعاد توزيعه في التطبيق.';
+  String get creditsIntro => 'فيديوهات التمارين بيرفعها المدربين ومستضافة على التخزين بتاعنا. مفيش أي فيديو تابع لطرف تالت بيتعاد توزيعه في التطبيق.';
 
   @override
-  String get creditsFlutter =>
-      'فلاتر والحزم اللي التطبيق مستخدمها، كل واحدة بترخيصها.';
+  String get creditsFlutter => 'فلاتر والحزم اللي التطبيق مستخدمها، كل واحدة بترخيصها.';
 
   @override
   String get sessionWord => 'تمرين';
@@ -1966,8 +1925,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get goalGeneralFitness => 'لياقة عامة';
 
   @override
-  String get clientDetailNoAnswers =>
-      'لسه مفيش إجابات. هو مكمّلش الاستبيان، فمفيش حاجة هنا تبني عليها خطة.';
+  String get clientDetailNoAnswers => 'لسه مفيش إجابات. هو مكمّلش الاستبيان، فمفيش حاجة هنا تبني عليها خطة.';
 
   @override
   String get clientDetailNothingReported => 'مفيش حاجة متبلغة.';
@@ -2000,8 +1958,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get verifyEmailTitle => 'أكّد بريدك';
 
   @override
-  String get verifyEmailBody =>
-      'بعتنالك كود من ٦ أرقام على بريدك. اكتبه هنا لإكمال إنشاء الحساب.';
+  String get verifyEmailBody => 'بعتنالك كود من ٦ أرقام على بريدك. اكتبه هنا لإكمال إنشاء الحساب.';
 
   @override
   String get codeWord => 'الكود المكوّن من ٦ أرقام';
@@ -2055,8 +2012,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statusExpiredLabel => 'منتهية';
 
   @override
-  String get manageSheetBody =>
-      'تغيير الباقة يتم مع مدربك. أرسل له رسالة وسيراجع طلبك.';
+  String get manageSheetBody => 'تغيير الباقة يتم مع مدربك. أرسل له رسالة وسيراجع طلبك.';
 
   @override
   String get workoutPlanLabel => 'خطة التمرين';
@@ -2070,8 +2026,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get restDayBody =>
-      'لا يوجد تمرين مجدول اليوم. مدربك سيجدول جلستك القادمة.';
+  String get restDayBody => 'لا يوجد تمرين مجدول اليوم. مدربك سيجدول جلستك القادمة.';
 
   @override
   String get sessionEmptyBody => 'لم يضف مدربك تمارين لهذه الجلسة بعد.';
@@ -2118,8 +2073,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get programmeFailed => 'تعذر تحميل برنامجك الآن.';
 
   @override
-  String get programmeEmpty =>
-      'لم يضع مدربك حصصًا في هذا الأسبوع من البرنامج بعد.';
+  String get programmeEmpty => 'لم يضع مدربك حصصًا في هذا الأسبوع من البرنامج بعد.';
 
   @override
   String restBetweenSets(int seconds) {
@@ -2154,8 +2108,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sessionStartFailed => 'تعذر بدء هذه الحصة الآن.';
 
   @override
-  String get sessionFinishFailed =>
-      'تعذر حفظ الحصة. مجموعاتك محفوظة؛ حاول مرة أخرى.';
+  String get sessionFinishFailed => 'تعذر حفظ الحصة. مجموعاتك محفوظة؛ حاول مرة أخرى.';
 
   @override
   String get doneWord => 'تم';
@@ -2341,15 +2294,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get membershipRequestSent => 'الطلب اتبعت';
 
   @override
-  String get membershipRequestSentBody =>
-      'الطلب اتبعت. النادي بيراجع التحويل ويبدأ الخطة.';
+  String get membershipRequestSentBody => 'الطلب اتبعت. النادي بيراجع التحويل ويبدأ الخطة.';
 
   @override
   String get navMembershipDetail => 'تفاصيل العضوية';
 
   @override
-  String get plansSessionExpired =>
-      'جلستك انتهت. سجّل الدخول تاني عشان تشوف الباقات.';
+  String get plansSessionExpired => 'جلستك انتهت. سجّل الدخول تاني عشان تشوف الباقات.';
 
   @override
   String get statWeekSuffix => ' / أسبوع';
@@ -2364,6 +2315,9 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get shareFailed => 'الصورة ما اتعملتش. جرّب تاني.';
 
   @override
   String get membershipSelected => 'مختارة';
@@ -2420,8 +2374,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noCoachPlanTitle => 'معندكش خطة من المدرب';
 
   @override
-  String get noCoachPlanBody =>
-      'اعمل خطتك بنفسك: اختار التمارين، حدد المجموعات والتكرارات والوزن، واحفظها وابدأ التمرين.';
+  String get noCoachPlanBody => 'اعمل خطتك بنفسك: اختار التمارين، حدد المجموعات والتكرارات والوزن، واحفظها وابدأ التمرين.';
 
   @override
   String get buildOwnPlan => 'اعمل خطة بنفسك';
@@ -2472,8 +2425,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get waterGoalReached => 'وصلت لهدفك';
 
   @override
-  String get waterSaveFailed =>
-      'مش قادر أحفظ كبايات الماية. اتأكد من النت وجرب تاني.';
+  String get waterSaveFailed => 'مش قادر أحفظ كبايات الماية. اتأكد من النت وجرب تاني.';
 
   @override
   String get allExercises => 'كل التمارين';
@@ -2500,8 +2452,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get filterFavourites => 'المفضلة';
 
   @override
-  String get favouritesEmptyBody =>
-      'لسه مفيش تمارين محفوظة. دوس على النجمة في أي تمرين يتحفظ هنا.';
+  String get favouritesEmptyBody => 'لسه مفيش تمارين محفوظة. دوس على النجمة في أي تمرين يتحفظ هنا.';
 
   @override
   String get navLibrary => 'المكتبة';
@@ -2510,15 +2461,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pushDayNoSession => 'مفيش تمرين النهارده';
 
   @override
-  String get pushDayNoSessionBody =>
-      'اليوم يوم راحة، أو مدربك لسه مجدولش تمرين. أول ما يجدول هيظهر هنا.';
+  String get pushDayNoSessionBody => 'اليوم يوم راحة، أو مدربك لسه مجدولش تمرين. أول ما يجدول هيظهر هنا.';
 
   @override
   String get pushDayNoExercises => 'التمرين لسه فاضي';
 
   @override
-  String get pushDayNoExercisesBody =>
-      'المدرب عمل التمرين ولسه محطش فيه تمارين. مش بنعرض تمارين مش بتاعته.';
+  String get pushDayNoExercisesBody => 'المدرب عمل التمرين ولسه محطش فيه تمارين. مش بنعرض تمارين مش بتاعته.';
 
   @override
   String get targetsProtein => 'البروتين (جم)';
@@ -2535,8 +2484,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String targetsMacroLine(
-      Object carb, Object fat, Object kcal, Object protein) {
+  String targetsMacroLine(Object carb, Object fat, Object kcal, Object protein) {
     return '$kcal سعرة · بروتين $protein جم · كارب $carb جم · دهون $fat جم';
   }
 
@@ -2552,8 +2500,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get targetsWaitingForCoach => 'مدربك لسه محددش الأرقام بتاعتك.';
 
   @override
-  String get targetsNoCoach =>
-      'مفيش مدرب ليك، فاقتراح التطبيق ليك وانت اللي بتعتمده.';
+  String get targetsNoCoach => 'مفيش مدرب ليك، فاقتراح التطبيق ليك وانت اللي بتعتمده.';
 
   @override
   String get daySunFull => 'الأحد';
@@ -2652,15 +2599,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get termsTitle => 'الشروط والأحكام';
 
   @override
-  String get termsBody =>
-      'التطبيق بيوصلك بمدربك. المدرب هو اللي بيحدد التمرين والأرقام، والتطبيق بيوصّلها لك.\nالاشتراك بيتدفع للمدرب أو للجيم. التطبيق بيسجل حالة الاشتراك، مش بيحصّل الفلوس.\nالسعرات والماكروز اقتراح من التطبيق لحد ما مدربك يعتمدها.\nالتمرين مسؤوليتك: وقّف لو حسيت بألم، والتطبيق مش بديل عن الدكتور.\nأي استرجاع بيتفق عليه مع مدربك، والتطبيق مش بيتعامل فيه.';
+  String get termsBody => 'التطبيق بيوصلك بمدربك. المدرب هو اللي بيحدد التمرين والأرقام، والتطبيق بيوصّلها لك.\nالاشتراك بيتدفع للمدرب أو للجيم. التطبيق بيسجل حالة الاشتراك، مش بيحصّل الفلوس.\nالسعرات والماكروز اقتراح من التطبيق لحد ما مدربك يعتمدها.\nالتمرين مسؤوليتك: وقّف لو حسيت بألم، والتطبيق مش بديل عن الدكتور.\nأي استرجاع بيتفق عليه مع مدربك، والتطبيق مش بيتعامل فيه.';
 
   @override
   String get privacyTitle => 'سياسة الخصوصية';
 
   @override
-  String get privacyBody =>
-      'بنحفظ اللي انت بتديه: اسمك، موبايلك، إجابات الاستبيان، واللي بتسجله في التمرين والأكل.\nبياناتك على سيرفر التطبيق ومربوطة بحسابك، ومدربك بيشوف الجزء اللي يخص تمرينك.\nمش بنبيع بياناتك ومش بنشاركها مع حد تاني.\nالصور والفيديوهات اللي بتبعتها لمراجعة الأداء بيشوفها مدربك.\nتقدر تطلب من مدربك أو الدعم مسح حسابك.';
+  String get privacyBody => 'بنحفظ اللي انت بتديه: اسمك، موبايلك، إجابات الاستبيان، واللي بتسجله في التمرين والأكل.\nبياناتك على سيرفر التطبيق ومربوطة بحسابك، ومدربك بيشوف الجزء اللي يخص تمرينك.\nمش بنبيع بياناتك ومش بنشاركها مع حد تاني.\nالصور والفيديوهات اللي بتبعتها لمراجعة الأداء بيشوفها مدربك.\nتقدر تطلب من مدربك أو الدعم مسح حسابك.';
 
   @override
   String get supportTitle => 'الدعم والأسئلة';
@@ -2672,8 +2617,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get faqRenewQ => 'الاشتراك بيتجدد إزاي؟';
 
   @override
-  String get faqRenewA =>
-      'بتجدد من صفحة العضويات. الدفع بيتم مع مدربك أو الجيم، والتطبيق بيسجل الحالة بس.';
+  String get faqRenewA => 'بتجدد من صفحة العضويات. الدفع بيتم مع مدربك أو الجيم، والتطبيق بيسجل الحالة بس.';
 
   @override
   String get faqCreditQ => 'الكريدت إيه؟';
@@ -2685,15 +2629,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get faqLanguageQ => 'أغيّر اللغة منين؟';
 
   @override
-  String get faqLanguageA =>
-      'من بياناتي ← التفضيلات. الاختيار بيتخزن على الجهاز ده.';
+  String get faqLanguageA => 'من بياناتي ← التفضيلات. الاختيار بيتخزن على الجهاز ده.';
 
   @override
   String get faqLibraryQ => 'فيه حاجة غلط في مكتبة التمارين';
 
   @override
-  String get faqLibraryA =>
-      'ابعت لمدربك رسالة فيها اسم التمرين والغلط اللي فيه.';
+  String get faqLibraryA => 'ابعت لمدربك رسالة فيها اسم التمرين والغلط اللي فيه.';
 
   @override
   String get clearDataTitle => 'مسح بيانات الجهاز';
@@ -2708,8 +2650,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deleteAccountTitle => 'حذف الحساب نهائيًا';
 
   @override
-  String get deleteAccountBody =>
-      'هيتحذف حسابك على السيرفر ومش هتقدر تدخل بيه تاني، وكل الأجهزة اللي داخلة عليه هتخرج في الحال. اسمك ورقمك وبياناتك هتختفي من عند مدربك ومن أي بحث. الإيميل والموبايل هيفضلوا مربوطين بالحساب المحذوف، فمش هينفع تعمل حساب جديد بنفس الإيميل. مفيش رجوع في الخطوة دي.';
+  String get deleteAccountBody => 'هيتحذف حسابك على السيرفر ومش هتقدر تدخل بيه تاني، وكل الأجهزة اللي داخلة عليه هتخرج في الحال. اسمك ورقمك وبياناتك هتختفي من عند مدربك ومن أي بحث. الإيميل والموبايل هيفضلوا مربوطين بالحساب المحذوف، فمش هينفع تعمل حساب جديد بنفس الإيميل. مفيش رجوع في الخطوة دي.';
 
   @override
   String get deleteAccountPassword => 'الباسورد';
@@ -2724,19 +2665,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deleteAccountWrongPassword => 'الباسورد غلط. الحساب زي ما هو.';
 
   @override
-  String get deleteAccountCoachClients =>
-      'عندك عملاء على اشتراك شغّال. اطلب من الإدارة تنقلهم لكوتش تاني، وبعدها احذف حسابك.';
+  String get deleteAccountCoachClients => 'عندك عملاء على اشتراك شغّال. اطلب من الإدارة تنقلهم لكوتش تاني، وبعدها احذف حسابك.';
 
   @override
   String get deleteAccountAlready => 'الحساب ده محذوف بالفعل.';
 
   @override
-  String get deleteAccountFailed =>
-      'مش عارفين نحذف الحساب دلوقتي. جرّب تاني بعد شوية.';
+  String get deleteAccountFailed => 'مش عارفين نحذف الحساب دلوقتي. جرّب تاني بعد شوية.';
 
   @override
-  String get clearDataBody =>
-      'هيتمسح من الجهاز ده: الجلسة (وهتخرج من الحساب)، اللغة اللي اخترتها، وأي بيانات متخزنة مؤقتًا. مفيش أي حاجة على السيرفر هتتمسح: تمارينك وأكلك وأهدافك واشتراكك هتفضل زي ما هي.';
+  String get clearDataBody => 'هيتمسح من الجهاز ده: الجلسة (وهتخرج من الحساب)، اللغة اللي اخترتها، وأي بيانات متخزنة مؤقتًا. مفيش أي حاجة على السيرفر هتتمسح: تمارينك وأكلك وأهدافك واشتراكك هتفضل زي ما هي.';
 
   @override
   String get clearDataConfirm => 'امسح الجهاز ده';

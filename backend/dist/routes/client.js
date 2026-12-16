@@ -196,8 +196,12 @@ const uuid = zod_1.z.string().uuid();
         where c.user_id = $1 and c.approval_status = 'approved' and c.is_listed`, [params.id]);
         if (!row)
             throw (0, util_1.notFound)('No such coach');
-        const plans = await (0, db_1.q)(`select id, name, description, price_cents, currency, interval_months, sessions_per_month, features
-         from api.plans where coach_id = $1 and is_active order by sort_order, price_cents`, [params.id]);
+        const plans = await (0, db_1.q)(
+        // On sale means approved and active: a tier the admin has not passed yet is
+        // not something a client can buy.
+        `select id, name, name_ar, description, price_cents, currency, interval_months, sessions_per_month, features, features_ar
+         from api.plans where coach_id = $1 and is_active and review_status = 'approved'
+        order by sort_order, price_cents`, [params.id]);
         return { coach: row, plans };
     },
 });
@@ -208,8 +212,12 @@ const uuid = zod_1.z.string().uuid();
     summary: 'Plans a coach sells',
     auth: 'client',
     handler: async ({ params }) => {
-        const items = await (0, db_1.q)(`select id, name, description, price_cents, currency, interval_months, sessions_per_month, features
-         from api.plans where coach_id = $1 and is_active order by sort_order, price_cents`, [params.id]);
+        const items = await (0, db_1.q)(
+        // On sale means approved and active, in both places this list is served
+        // from: a tier the admin has not passed is not something a client can buy.
+        `select id, name, name_ar, description, price_cents, currency, interval_months, sessions_per_month, features, features_ar
+         from api.plans where coach_id = $1 and is_active and review_status = 'approved'
+        order by sort_order, price_cents`, [params.id]);
         return { items };
     },
 });
@@ -224,7 +232,7 @@ const uuid = zod_1.z.string().uuid();
     body: zod_1.z.object({ plan_id: uuid, receipt_url: zod_1.z.string().trim().max(500).optional() }),
     responses: { '409': 'Already subscribed or waiting for review' },
     handler: async ({ body, user }) => {
-        const plan = await (0, db_1.one)(`select * from api.plans where id = $1 and is_active`, [body.plan_id]);
+        const plan = await (0, db_1.one)(`select * from api.plans where id = $1 and is_active and review_status = 'approved'`, [body.plan_id]);
         if (!plan)
             throw (0, util_1.notFound)('No such active plan');
         const open = await (0, db_1.one)(`select id, status from api.subscriptions where client_id = $1 and status in ('pending','active','past_due') limit 1`, [user.id]);

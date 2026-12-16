@@ -433,12 +433,18 @@ route({
     interval_months: z.coerce.number().int().refine((v) => [1, 3, 6, 12].includes(v), 'Use 1, 3, 6 or 12'),
     sessions_per_month: z.coerce.number().int().min(0).max(60).optional(),
     features: z.array(z.string().trim().max(120)).max(12).default([]),
+    // The same tier in Arabic, for a client reading the app in Arabic.
+    name_ar: z.string().trim().min(2).max(120).optional(),
+    features_ar: z.array(z.string().trim().max(120)).max(12).default([]),
     sort_order: z.coerce.number().int().min(0).max(1000).default(0),
   }),
   handler: async ({ body, user }: Ctx) => {
+    // A tier a client can buy is a price somebody reviewed: it is created
+    // pending, and the admin's approval is what puts it on sale.
     const row = await one<any>(
-      `insert into api.plans (coach_id, name, description, price_cents, currency, interval_months, sessions_per_month, features, sort_order)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning *`,
+      `insert into api.plans (coach_id, name, description, price_cents, currency, interval_months,
+                              sessions_per_month, features, sort_order, name_ar, features_ar, review_status)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'pending') returning *`,
       [
         user!.id,
         body.name,
@@ -449,9 +455,14 @@ route({
         body.sessions_per_month ?? null,
         body.features,
         body.sort_order,
+        body.name_ar ?? null,
+        body.features_ar,
       ],
     );
-    return { plan: row };
+    return {
+      plan: row,
+      message: 'Sent for review. It goes on sale once an admin approves it.',
+    };
   },
 });
 
@@ -476,16 +487,35 @@ route({
     sessions_per_month: z.coerce.number().int().min(0).max(60).nullable().optional(),
     is_active: z.boolean().optional(),
     features: z.array(z.string().trim().max(120)).max(12).optional(),
+    name_ar: z.string().trim().max(120).nullable().optional(),
+    features_ar: z.array(z.string().trim().max(120)).max(12).optional(),
   }),
   handler: async ({ params, body, user }: Ctx) => {
     await coachPlanOwned(user!.id, params.id);
+    // Changing what a client buys is what needs review again. Turning a tier off
+    // is not a price change, so it keeps the approval it had.
+    const repriced =
+      body.name !== undefined ||
+      body.description !== undefined ||
+      body.price_cents !== undefined ||
+      body.interval_months !== undefined ||
+      body.sessions_per_month !== undefined ||
+      body.features !== undefined ||
+      body.name_ar !== undefined ||
+      body.features_ar !== undefined;
     const row = await one<any>(
       `update api.plans set
          name = coalesce($3, name), description = coalesce($4, description),
          price_cents = coalesce($5, price_cents), is_active = coalesce($6, is_active),
          features = coalesce($7, features), updated_at = now(),
          interval_months = coalesce($8, interval_months),
-         sessions_per_month = case when $9::boolean then $10::int else sessions_per_month end
+         sessions_per_month = case when $9::boolean then $10::int else sessions_per_month end,
+         name_ar = case when $11::boolean then $12::text else name_ar end,
+         features_ar = coalesce($13, features_ar),
+         review_status = case when $14::boolean then 'pending' else review_status end,
+         reviewed_by = case when $14::boolean then null else reviewed_by end,
+         reviewed_at = case when $14::boolean then null else reviewed_at end,
+         review_note = case when $14::boolean then null else review_note end
        where id = $1 and coach_id = $2 returning *`,
       [
         params.id,
@@ -498,9 +528,18 @@ route({
         body.interval_months ?? null,
         body.sessions_per_month !== undefined,
         body.sessions_per_month ?? null,
+        body.name_ar !== undefined,
+        body.name_ar ?? null,
+        body.features_ar ?? null,
+        repriced,
       ],
     );
-    return { plan: row };
+    return {
+      plan: row,
+      message: repriced
+        ? 'Sent for review. The change goes on sale once an admin approves it.'
+        : 'Saved.',
+    };
   },
 });
 

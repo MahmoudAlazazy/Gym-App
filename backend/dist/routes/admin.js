@@ -283,6 +283,123 @@ const uuid = zod_1.z.string().uuid();
         return { commission: next };
     },
 });
+/* ------------------------------ plans ------------------------------ */
+(0, http_1.route)({
+    method: 'get',
+    path: '/api/admin/plans',
+    tag: 'Super Admin',
+    summary: 'The tiers coaches put up, and the ones waiting for review',
+    auth: 'admin',
+    query: zod_1.z.object({
+        status: zod_1.z.enum(['pending', 'approved', 'rejected']).optional(),
+        coach_id: uuid.optional(),
+        page: zod_1.z.coerce.number().int().min(1).default(1),
+        limit: zod_1.z.coerce.number().int().min(1).max(100).default(20),
+    }),
+    handler: async ({ query }) => {
+        const { page, limit, offset } = (0, util_1.pagination)(query);
+        const params = [];
+        const clauses = [];
+        if (query.status) {
+            params.push(query.status);
+            clauses.push(`p.review_status = $${params.length}`);
+        }
+        if (query.coach_id) {
+            params.push(query.coach_id);
+            clauses.push(`p.coach_id = $${params.length}`);
+        }
+        const where = clauses.length ? `where ${clauses.join(' and ')}` : '';
+        const total = await (0, db_1.one)(`select count(*)::text as count from api.plans p ${where}`, params);
+        const items = await (0, db_1.q)(`select p.*, u.full_name as coach_name, u.email as coach_email,
+              r.full_name as reviewed_by_name
+         from api.plans p
+         join api.users u on u.id = p.coach_id
+         left join api.users r on r.id = p.reviewed_by
+         ${where}
+        order by case p.review_status when 'pending' then 0 else 1 end,
+                 p.updated_at desc
+        limit ${limit} offset ${offset}`, params);
+        return (0, util_1.list)(items, Number(total?.count ?? 0), page, limit);
+    },
+});
+(0, http_1.route)({
+    method: 'patch',
+    path: '/api/admin/plans/:id',
+    tag: 'Super Admin',
+    summary: 'Approve, refuse or correct a tier',
+    description: 'Approving puts the tier on sale. Refusing keeps it off sale and carries the reason back to the coach. A correction is written by the admin and stays approved.',
+    auth: 'admin',
+    body: zod_1.z.object({
+        review_status: zod_1.z.enum(['approved', 'rejected']).optional(),
+        review_note: zod_1.z.string().trim().max(500).nullable().optional(),
+        name: zod_1.z.string().trim().min(2).max(120).optional(),
+        name_ar: zod_1.z.string().trim().max(120).nullable().optional(),
+        price_cents: zod_1.z.coerce.number().int().min(0).max(100_000_000).optional(),
+        interval_months: zod_1.z.coerce
+            .number()
+            .int()
+            .refine((v) => [1, 3, 6, 12].includes(v), 'Use 1, 3, 6 or 12')
+            .optional(),
+        features: zod_1.z.array(zod_1.z.string().trim().max(120)).max(12).optional(),
+        features_ar: zod_1.z.array(zod_1.z.string().trim().max(120)).max(12).optional(),
+        is_active: zod_1.z.boolean().optional(),
+    }),
+    handler: async ({ params, body, user }) => {
+        const plan = await (0, db_1.one)(`select * from api.plans where id = $1`, [params.id]);
+        if (!plan)
+            throw (0, util_1.notFound)('No such plan');
+        const status = body.review_status ?? plan.review_status;
+        const corrected = body.name !== undefined ||
+            body.name_ar !== undefined ||
+            body.price_cents !== undefined ||
+            body.interval_months !== undefined ||
+            body.features !== undefined ||
+            body.features_ar !== undefined;
+        const updated = await (0, db_1.one)(`update api.plans set
+         name = coalesce($2, name),
+         name_ar = case when $3::boolean then $4::text else name_ar end,
+         price_cents = coalesce($5, price_cents),
+         interval_months = coalesce($6, interval_months),
+         features = coalesce($7, features),
+         features_ar = coalesce($8, features_ar),
+         is_active = coalesce($9, is_active),
+         review_status = $10,
+         review_note = case when $11::boolean then $12::text else review_note end,
+         reviewed_by = $13,
+         reviewed_at = now(),
+         updated_at = now()
+       where id = $1 returning *`, [
+            params.id,
+            body.name ?? null,
+            body.name_ar !== undefined,
+            body.name_ar ?? null,
+            body.price_cents ?? null,
+            body.interval_months ?? null,
+            body.features ?? null,
+            body.features_ar ?? null,
+            body.is_active ?? null,
+            status,
+            body.review_note !== undefined,
+            body.review_note ?? null,
+            user.id,
+        ]);
+        await (0, util_1.audit)({
+            actorId: user.id,
+            actorEmail: user.email,
+            action: corrected ? 'plan.correct' : `plan.${status}`,
+            entity: 'plan',
+            entityId: params.id,
+            details: {
+                coach_id: plan.coach_id,
+                from: plan.review_status,
+                to: status,
+                note: body.review_note ?? null,
+                changed: corrected ? body : null,
+            },
+        });
+        return { plan: updated };
+    },
+});
 (0, http_1.route)({
     method: 'get',
     path: '/api/admin/audit',

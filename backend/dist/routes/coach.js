@@ -367,11 +367,17 @@ const uuid = zod_1.z.string().uuid();
         interval_months: zod_1.z.coerce.number().int().refine((v) => [1, 3, 6, 12].includes(v), 'Use 1, 3, 6 or 12'),
         sessions_per_month: zod_1.z.coerce.number().int().min(0).max(60).optional(),
         features: zod_1.z.array(zod_1.z.string().trim().max(120)).max(12).default([]),
+        // The same tier in Arabic, for a client reading the app in Arabic.
+        name_ar: zod_1.z.string().trim().min(2).max(120).optional(),
+        features_ar: zod_1.z.array(zod_1.z.string().trim().max(120)).max(12).default([]),
         sort_order: zod_1.z.coerce.number().int().min(0).max(1000).default(0),
     }),
     handler: async ({ body, user }) => {
-        const row = await (0, db_1.one)(`insert into api.plans (coach_id, name, description, price_cents, currency, interval_months, sessions_per_month, features, sort_order)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning *`, [
+        // A tier a client can buy is a price somebody reviewed: it is created
+        // pending, and the admin's approval is what puts it on sale.
+        const row = await (0, db_1.one)(`insert into api.plans (coach_id, name, description, price_cents, currency, interval_months,
+                              sessions_per_month, features, sort_order, name_ar, features_ar, review_status)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'pending') returning *`, [
             user.id,
             body.name,
             body.description ?? null,
@@ -381,8 +387,13 @@ const uuid = zod_1.z.string().uuid();
             body.sessions_per_month ?? null,
             body.features,
             body.sort_order,
+            body.name_ar ?? null,
+            body.features_ar,
         ]);
-        return { plan: row };
+        return {
+            plan: row,
+            message: 'Sent for review. It goes on sale once an admin approves it.',
+        };
     },
 });
 (0, http_1.route)({
@@ -406,15 +417,33 @@ const uuid = zod_1.z.string().uuid();
         sessions_per_month: zod_1.z.coerce.number().int().min(0).max(60).nullable().optional(),
         is_active: zod_1.z.boolean().optional(),
         features: zod_1.z.array(zod_1.z.string().trim().max(120)).max(12).optional(),
+        name_ar: zod_1.z.string().trim().max(120).nullable().optional(),
+        features_ar: zod_1.z.array(zod_1.z.string().trim().max(120)).max(12).optional(),
     }),
     handler: async ({ params, body, user }) => {
         await (0, domain_1.coachPlanOwned)(user.id, params.id);
+        // Changing what a client buys is what needs review again. Turning a tier off
+        // is not a price change, so it keeps the approval it had.
+        const repriced = body.name !== undefined ||
+            body.description !== undefined ||
+            body.price_cents !== undefined ||
+            body.interval_months !== undefined ||
+            body.sessions_per_month !== undefined ||
+            body.features !== undefined ||
+            body.name_ar !== undefined ||
+            body.features_ar !== undefined;
         const row = await (0, db_1.one)(`update api.plans set
          name = coalesce($3, name), description = coalesce($4, description),
          price_cents = coalesce($5, price_cents), is_active = coalesce($6, is_active),
          features = coalesce($7, features), updated_at = now(),
          interval_months = coalesce($8, interval_months),
-         sessions_per_month = case when $9::boolean then $10::int else sessions_per_month end
+         sessions_per_month = case when $9::boolean then $10::int else sessions_per_month end,
+         name_ar = case when $11::boolean then $12::text else name_ar end,
+         features_ar = coalesce($13, features_ar),
+         review_status = case when $14::boolean then 'pending' else review_status end,
+         reviewed_by = case when $14::boolean then null else reviewed_by end,
+         reviewed_at = case when $14::boolean then null else reviewed_at end,
+         review_note = case when $14::boolean then null else review_note end
        where id = $1 and coach_id = $2 returning *`, [
             params.id,
             user.id,
@@ -426,8 +455,17 @@ const uuid = zod_1.z.string().uuid();
             body.interval_months ?? null,
             body.sessions_per_month !== undefined,
             body.sessions_per_month ?? null,
+            body.name_ar !== undefined,
+            body.name_ar ?? null,
+            body.features_ar ?? null,
+            repriced,
         ]);
-        return { plan: row };
+        return {
+            plan: row,
+            message: repriced
+                ? 'Sent for review. The change goes on sale once an admin approves it.'
+                : 'Saved.',
+        };
     },
 });
 (0, http_1.route)({
