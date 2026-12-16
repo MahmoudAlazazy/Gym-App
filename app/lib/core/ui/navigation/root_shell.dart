@@ -66,6 +66,7 @@ class _RootShellState extends State<RootShell> {
 
   @override
   Widget build(BuildContext context) {
+    final floatingAction = widget.floatingAction;
     return PopScope(
       // Back on a root tab leaves the tab, it does not drop the whole shell on
       // top of home: the tabs are siblings, not a stack.
@@ -75,12 +76,12 @@ class _RootShellState extends State<RootShell> {
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
-        // The floating button gets a strip of its own between the page and the
-        // bar, rather than floating over the page: nothing is ever underneath
-        // it, at any scroll position, in either language.
-        body: Column(
+        // The page runs all the way down to the bar, and the round button
+        // floats over it: a strip of its own above the bar was a band of empty
+        // screen on every tab, on every page that shows the bar.
+        body: Stack(
           children: [
-            Expanded(
+            Positioned.fill(
               child: RootTabScope(
                 child: IndexedStack(
                   index: _index,
@@ -88,16 +89,11 @@ class _RootShellState extends State<RootShell> {
                 ),
               ),
             ),
-            if (widget.floatingAction != null)
-              SizedBox(
-                height: 76,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: widget.floatingAction,
-                  ),
-                ),
+            if (floatingAction != null)
+              PositionedDirectional(
+                end: 16,
+                bottom: 12,
+                child: floatingAction,
               ),
           ],
         ),
