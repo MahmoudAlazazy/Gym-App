@@ -287,8 +287,8 @@
   "chatHint": "اكتب رسالة",
   "chatSend": "إرسال",
   "chatFailed": "الرسالة مبعتتش.",
-  "chatEmptyThread": "لسه مفيش رسائل. ابدأ إنت.",
-  "conversationsEmpty": "لسه مفيش محادثات. المحادثة بتفتح لما عميل يشترك معاك.",
+  "chatEmptyThread": "لا توجد رسائل بعد. ابدأ المحادثة.",
+  "conversationsEmpty": "لا توجد محادثات بعد. تُفتح المحادثة عندما يشترك معك عميل.",
   "chatNotLive": "مش لايف · آخر قراءة {time}",
   "@chatNotLive": {
     "placeholders": {
@@ -306,7 +306,7 @@
       }
     }
   },
-  "noMessagesYet": "لسه مفيش رسائل",
+  "noMessagesYet": "لا توجد رسائل بعد",
   "youPrefix": "إنت: ",
   "chatWith": "الشات مع {name}",
   "@chatWith": {
@@ -380,7 +380,7 @@
   "libraryCardBody": "كل برامجك وجلساتك في مكان واحد.",
   "demoBadgeNote": "تجريبي · مش بيتحفظ",
   "trainingWeekdays": "أيام التمرين: {days}",
-  "noTrainingDays": "مفيش أيام تمرين متحددة",
+  "noTrainingDays": "لا توجد أيام تمرين محددة",
   "@trainingWeekdays": {
     "placeholders": {
       "days": {
@@ -422,7 +422,7 @@
       }
     }
   },
-  "weeksCount": "{count, plural, zero{مفيش أسابيع} one{أسبوع واحد} two{أسبوعان} few{{count} أسابيع} many{{count} أسبوعًا} other{{count} أسبوع}}",
+  "weeksCount": "{count, plural, zero{لا توجد أسابيع} one{أسبوع واحد} two{أسبوعان} few{{count} أسابيع} many{{count} أسبوعًا} other{{count} أسبوع}}",
   "@weeksCount": {
     "placeholders": {
       "count": {
@@ -430,7 +430,7 @@
       }
     }
   },
-  "tileClients": "{count, plural, zero{مفيش عملاء} one{عميل نشط} two{عميلان نشطان} few{عملاء نشطين} many{عميل نشط} other{عملاء نشطين}}",
+  "tileClients": "{count, plural, zero{لا يوجد عملاء} one{عميل نشط} two{عميلان نشطان} few{عملاء نشطون} many{عميل نشط} other{عملاء نشطون}}",
   "@tileClients": {
     "placeholders": {
       "count": {
@@ -438,7 +438,7 @@
       }
     }
   },
-  "tileSessions": "{count, plural, zero{مفيش جلسات} one{جلسة النهاردة} two{جلستان النهاردة} few{جلسات النهاردة} many{جلسة النهاردة} other{جلسات النهاردة}}",
+  "tileSessions": "{count, plural, zero{لا توجد جلسات} one{جلسة اليوم} two{جلستان اليوم} few{جلسات اليوم} many{جلسة اليوم} other{جلسات اليوم}}",
   "@tileSessions": {
     "placeholders": {
       "count": {
@@ -446,7 +446,7 @@
       }
     }
   },
-  "tileMessages": "{count, plural, zero{مفيش رسائل} one{رسالة جديدة} two{رسالتان جديدتان} few{رسائل جديدة} many{رسالة جديدة} other{رسائل جديدة}}",
+  "tileMessages": "{count, plural, zero{لا توجد رسائل} one{رسالة جديدة} two{رسالتان جديدتان} few{رسائل جديدة} many{رسالة جديدة} other{رسائل جديدة}}",
   "@tileMessages": {
     "placeholders": {
       "count": {
@@ -454,7 +454,7 @@
       }
     }
   },
-  "tileMeals": "{count, plural, zero{مفيش وجبات} one{وجبة في المكتبة} two{وجبتان في المكتبة} few{وجبات في المكتبة} many{وجبة في المكتبة} other{وجبات في المكتبة}}",
+  "tileMeals": "{count, plural, zero{لا توجد وجبات} one{وجبة في المكتبة} two{وجبتان في المكتبة} few{وجبات في المكتبة} many{وجبة في المكتبة} other{وجبات في المكتبة}}",
   "@tileMeals": {
     "placeholders": {
       "count": {
@@ -462,7 +462,7 @@
       }
     }
   },
-  "countSessionsWeek": "{count, plural, zero{مفيش جلسات} one{جلسة واحدة الأسبوع ده} two{جلستان الأسبوع ده} few{{count} جلسات الأسبوع ده} many{{count} جلسة الأسبوع ده} other{{count} جلسة الأسبوع ده}}",
+  "countSessionsWeek": "{count, plural, zero{لا توجد جلسات} one{جلسة واحدة هذا الأسبوع} two{جلستان هذا الأسبوع} few{{count} جلسات هذا الأسبوع} many{{count} جلسة هذا الأسبوع} other{{count} جلسة هذا الأسبوع}}",
   "@countSessionsWeek": {
     "placeholders": {
       "count": {
@@ -470,7 +470,7 @@
       }
     }
   },
-  "countUnread": "{count, plural, zero{مفيش رسائل جديدة} one{رسالة واحدة جديدة} two{رسالتان جديدتان} few{{count} رسائل جديدة} many{{count} رسالة جديدة} other{{count} رسالة جديدة}}",
+  "countUnread": "{count, plural, zero{لا توجد رسائل جديدة} one{رسالة واحدة جديدة} two{رسالتان جديدتان} few{{count} رسائل جديدة} many{{count} رسالة جديدة} other{{count} رسالة جديدة}}",
   "@countUnread": {
     "placeholders": {
       "count": {
@@ -592,7 +592,7 @@
   "resetEnterEmail": "اكتب بريد إلكتروني صحيح.",
   "targetsTitle": "السعرات والماكروز",
   "targetsWaiting": "مستنية موافقتك",
-  "targetsNone": "مفيش أهداف لسه. هو مطلبش، وانت محددتلوش.",
+  "targetsNone": "لا توجد أهداف بعد. لم يطلبها، ولم تُحدَّد له.",
   "targetsSuggestedFrom": "محسوبة من",
   "targetFallbackWeight": "وزن افتراضي، لسه مسجلش وزنه",
   "approveTargets": "اعتمد الأرقام دي",
@@ -618,8 +618,8 @@
   "formChecksEyebrow": "مراجعة الأداء",
   "formChecksEmpty": "لا توجد فيديوهات تحتاج مراجعة.",
   "formChecksNotConnected": "المقاطع بتظهر هنا لما التطبيق يتوصل بالسيرفر.",
-  "formChecksNoneWaiting": "مفيش حاجة مستنياك.",
-  "formChecksWaitingCount": "{n, plural, =0{مفيش حاجة مستنية} one{مقطع واحد مستني} two{مقطعين مستنيين} few{{n} مقاطع مستنية} other{{n} مقطع مستني}}",
+  "formChecksNoneWaiting": "لا توجد فيديوهات تحتاج مراجعة.",
+  "formChecksWaitingCount": "{n, plural, =0{لا توجد فيديوهات تحتاج مراجعة} one{مقطع واحد بانتظار المراجعة} two{مقطعان بانتظار المراجعة} few{{n} مقاطع بانتظار المراجعة} many{{n} مقطعًا بانتظار المراجعة} other{{n} مقطع بانتظار المراجعة}}",
   "formCheckWaiting": "مستني",
   "formCheckAnswered": "اتجاوب",
   "formCheckWatched": "اتشاف",
@@ -635,7 +635,7 @@
   "formCheckVideoFailed": "المقطع مش راضي يتشغل هنا.",
   "formCheckLoadingClip": "بيفتح المقطع...",
   "plansTitle": "خططي",
-  "plansEmpty": "مفيش خطة لسه. العميل بيختار واحدة منها عشان ينضم لك.",
+  "plansEmpty": "لا توجد خطة بعد. يختار العميل واحدة منها لينضم إليك.",
   "plansNotConnected": "الخطط بتظهر هنا لما التطبيق يتوصل بالسيرفر.",
   "plansNew": "خطة جديدة",
   "planEdit": "تعديل الخطة",
@@ -664,7 +664,7 @@
   "plansEntryBody": "الخطط اللي العميل بيختار منها",
   "membershipsTitle": "العضويات",
   "membershipsHeld": "مين عنده عضوية",
-  "membershipsEmpty": "مفيش عميل عنده عضوية معاك لسه.",
+  "membershipsEmpty": "لا يوجد عميل لديه عضوية معك بعد.",
   "membershipsNotConnected": "العضويات بتظهر هنا لما التطبيق يتوصل بالسيرفر.",
   "membershipsEntryBody": "مين عنده إيه، وبتدفع كام",
   "membershipsClubNote": "النادي هو اللي بيستلم التحويل ويراجع الإيصال. أول ما يتم، العضوية بتبدأ لوحدها.",
@@ -696,9 +696,9 @@
   "nutSavedDraft": "اتحفظت كمسودة",
   "nutSentNow": "الخطة اتبعتت للعميل",
   "nutSent": "متبعتة",
-  "nutEmpty": "لسه مفيش وجبات. ابدأ بإضافة وجبة.",
-  "nutEmptyMeal": "مفيش أكل في الوجبة دي",
-  "nutNoFoods": "مفيش نتايج",
+  "nutEmpty": "لا توجد وجبات بعد. ابدأ بإضافة وجبة.",
+  "nutEmptyMeal": "لا يوجد طعام في هذه الوجبة بعد",
+  "nutNoFoods": "لا توجد نتائج",
   "nutRetry": "حاول تاني",
   "nutLoadFailed": "مقدرتش أجيب الخطة",
   "nutKcal": "سعرة",
