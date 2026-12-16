@@ -66,13 +66,13 @@ class _ClientPlanHostState extends State<ClientPlanHost> {
 
   /// One row per session the coach put in the week. A day he left empty is not
   /// a session, and a session with no assignment has nothing to open.
-  List<AssignedSession> _sessions(WeekPlan? plan) => [
+  List<AssignedSession> _sessions(WeekPlan? plan, {required bool arabic}) => [
         for (final session in plan?.sessions ?? const <PlanSession>[])
-          if (session.title != null && session.title!.trim().isNotEmpty)
+          if ((session.titleIn(arabic) ?? '').trim().isNotEmpty)
             AssignedSession(
               assignmentId: session.assignmentId ?? '',
               workoutId: session.workoutId ?? '',
-              title: session.title!.trim(),
+              title: session.titleIn(arabic)!.trim(),
               scheduledFor: session.date,
               status: session.done ? 'done' : 'pending',
             ),
@@ -102,7 +102,7 @@ class _ClientPlanHostState extends State<ClientPlanHost> {
     }
     final plan = _plan;
     return ClientPlanScreen(
-      sessions: _sessions(plan),
+      sessions: _sessions(plan, arabic: l.localeName.startsWith('ar')),
       coachName: plan?.coachName ?? '',
       onOpenSession: widget.onOpenSession,
     );

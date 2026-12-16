@@ -409,9 +409,7 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
       ],
       for (var i = 0; i < done.length; i++) ...[
         _sessionCard(
-          done[i].title ??
-              done[i].label ??
-              AppLocalizations.of(context).sessionWord,
+          _nameOf(done[i], l),
           _summary(done[i], l) ?? '',
           done: true,
           height: i == 0 ? 73 : 65,
@@ -436,7 +434,7 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                       : grouped[i].mine
                           ? Icons.person_rounded
                           : Icons.accessibility_new_rounded,
-                  grouped[i].title ?? grouped[i].label ?? 'Session',
+                  _nameOf(grouped[i], l),
                   _summary(grouped[i], l),
                   day: _dayLine(grouped[i].date, l),
                   done: false,
@@ -519,7 +517,7 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 10),
-                ScriptText(session.title ?? session.label ?? l.sessionWord,
+                ScriptText(_nameOf(session, l),
                     style: AppTypography.title
                         .copyWith(fontSize: 20, letterSpacing: -0.3)),
                 const SizedBox(height: 2),
@@ -700,4 +698,14 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
       ),
     );
   }
+}
+
+/// The session's name in the language the page is speaking: the Arabic name the
+/// server holds when there is one, otherwise what the coach wrote himself. A
+/// session with neither falls back to the word for "session", never to English.
+String _nameOf(PlanSession session, AppLocalizations l) {
+  final arabic = l.localeName.startsWith('ar');
+  final name = session.titleIn(arabic) ?? session.labelIn(arabic);
+  if (name != null && name.trim().isNotEmpty) return name.trim();
+  return l.sessionWord;
 }

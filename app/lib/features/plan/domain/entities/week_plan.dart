@@ -43,6 +43,8 @@ class PlanSession {
     this.label,
     this.workoutId,
     this.title,
+    this.titleAr,
+    this.labelAr,
     this.durationMinutes,
     this.exerciseCount = 0,
     this.done = false,
@@ -58,6 +60,15 @@ class PlanSession {
 
   /// The coach's label for the day ("Push", "Rest"), when he set one.
   final String? label;
+
+  /// The same two, in Arabic, when the server has them. A session whose coach
+  /// wrote his own name keeps it: nothing here invents a translation.
+  final String? titleAr;
+  final String? labelAr;
+
+  /// The session's name in the language the screen is speaking.
+  String? titleIn(bool arabic) => arabic ? (titleAr ?? title) : title;
+  String? labelIn(bool arabic) => arabic ? (labelAr ?? label) : label;
 
   /// Null on a rest day.
   final String? workoutId;
