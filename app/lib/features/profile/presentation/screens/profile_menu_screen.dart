@@ -1,0 +1,232 @@
+import 'package:flutter/material.dart';
+import 'package:gym_app/core/ui/theme/app_colors.dart';
+import 'package:gym_app/core/ui/theme/app_typography.dart';
+import 'package:gym_app/core/ui/widgets/forward_arrow.dart';
+import 'package:gym_app/core/ui/widgets/script_text.dart';
+import 'package:gym_app/core/ui/widgets/user_avatar.dart';
+import 'package:gym_app/l10n/generated/app_localizations.dart';
+
+import '../profile_controller.dart';
+
+/// His page, grouped: who he is, then the training screens, then the account
+/// screens, then the one thing that ends the session.
+///
+/// Every row opens a screen the app really ships. The first row opens the
+/// profile itself, unchanged, where the name, the phone and the photo are
+/// edited; this page is the way in, not a replacement for it.
+class ProfileMenuScreen extends StatelessWidget {
+  const ProfileMenuScreen({
+    super.key,
+    this.controller,
+    this.onOpenInfo,
+    this.onOpenTargets,
+    this.onOpenPushDay,
+    this.onOpenWorkoutPlan,
+    this.onOpenMeals,
+    this.onOpenExerciseBrowse,
+    this.onOpenFormCheck,
+    this.onOpenCredits,
+    this.onOpenCoachChat,
+    this.onOpenMembership,
+    this.onOpenNotifications,
+    this.onSignOut,
+  });
+
+  final ProfileController? controller;
+  final VoidCallback? onOpenInfo;
+  final VoidCallback? onOpenTargets;
+  final VoidCallback? onOpenPushDay;
+  final VoidCallback? onOpenWorkoutPlan;
+  final VoidCallback? onOpenMeals;
+  final VoidCallback? onOpenExerciseBrowse;
+  final VoidCallback? onOpenFormCheck;
+  final VoidCallback? onOpenCredits;
+  final VoidCallback? onOpenCoachChat;
+  final VoidCallback? onOpenMembership;
+  final VoidCallback? onOpenNotifications;
+  final Future<void> Function()? onSignOut;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = this.controller;
+    if (controller == null) return _body(context);
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) => _body(context),
+    );
+  }
+
+  Widget _body(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final controller = this.controller;
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 28),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(t.profileTitle,
+                  style: AppTypography.screenTitleFor(Directionality.of(context))
+                      .copyWith(fontSize: 24)),
+              const SizedBox(height: 18),
+              _header(context, t, controller),
+              const SizedBox(height: 22),
+              _section(t.profileMyInfo, [
+                _row(t.profileMyInfoRow, Icons.badge_outlined, onOpenInfo),
+              ]),
+              const SizedBox(height: 18),
+              _section(t.profileTraining, [
+                _row(t.profileTargets, Icons.flag_outlined, onOpenTargets),
+                _row(t.profilePushDay, Icons.fitness_center_rounded, onOpenPushDay),
+                _row(t.profileWorkoutPlan, Icons.event_note_outlined, onOpenWorkoutPlan),
+                _row(t.profileMeals, Icons.restaurant_outlined, onOpenMeals),
+                _row(t.profileExerciseBrowse, Icons.grid_view_rounded, onOpenExerciseBrowse),
+              ]),
+              const SizedBox(height: 18),
+              _section(t.profileAccount, [
+                _row(t.profileFormCheck, Icons.videocam_outlined, onOpenFormCheck),
+                _row(t.profileCredits, Icons.photo_library_outlined, onOpenCredits),
+                _row(t.profileMessageCoach, Icons.chat_bubble_outline_rounded, onOpenCoachChat),
+                _row(t.profileMembership, Icons.card_membership_outlined, onOpenMembership),
+                _row(t.profileNotifications, Icons.notifications_none_rounded,
+                    onOpenNotifications),
+              ]),
+              const SizedBox(height: 24),
+              Text(t.profileDanger,
+                  style: AppTypography.label.copyWith(
+                      fontSize: 10.5, letterSpacing: 1.2, color: AppColors.red)),
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: const Color(0x14E6171F),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0x55E6171F)),
+                ),
+                child: GestureDetector(
+                  onTap: onSignOut == null ? null : () => onSignOut!(),
+                  behavior: HitTestBehavior.opaque,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.logout_rounded, size: 20, color: AppColors.red),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              ScriptText(t.signOut,
+                                  style: AppTypography.label
+                                      .copyWith(fontSize: 14, color: AppColors.red)),
+                              const SizedBox(height: 3),
+                              Text(t.profileSignOutBody,
+                                  style: AppTypography.caption.copyWith(fontSize: 11)),
+                            ],
+                          ),
+                        ),
+                        const ForwardArrow(size: 18, color: AppColors.red),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _header(BuildContext context, AppLocalizations t, ProfileController? controller) {
+    final name = controller?.name ?? '';
+    final account = controller?.phone;
+    final coach = controller?.coachName;
+    return Row(
+      children: [
+        UserAvatar(
+          name: name,
+          photoUrl: controller?.avatarUrl,
+          size: 76,
+          showChangeBadge: false,
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ScriptText(name,
+                  style: AppTypography.screenTitleFor(Directionality.of(context))
+                      .copyWith(fontSize: 22)),
+              if (account != null && account.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(account, style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
+              ],
+              if (coach != null && coach.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(t.coachLine(coach),
+                    style: AppTypography.caption.copyWith(fontSize: 12)),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _section(String title, List<Widget> rows) {
+    final shown = rows.whereType<Widget>().toList();
+    if (shown.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
+          child: Text(title,
+              style: AppTypography.label.copyWith(
+                  fontSize: 10.5, letterSpacing: 1.2, color: AppColors.textDim)),
+        ),
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.hairline),
+          ),
+          child: Column(
+            children: [
+              for (var i = 0; i < shown.length; i++) ...[
+                if (i > 0)
+                  const Divider(height: 1, thickness: 1, color: AppColors.hairline),
+                shown[i],
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// One door. A row with no screen behind it is not drawn at all.
+  Widget _row(String label, IconData icon, VoidCallback? onTap) {
+    if (onTap == null) return const SizedBox.shrink();
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: AppColors.textSecondary),
+            const SizedBox(width: 12),
+            Expanded(
+              child: ScriptText(label, style: AppTypography.label.copyWith(fontSize: 14)),
+            ),
+            const ForwardArrow(size: 18, color: AppColors.textDim),
+          ],
+        ),
+      ),
+    );
+  }
+}

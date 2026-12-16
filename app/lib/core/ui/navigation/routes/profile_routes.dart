@@ -8,7 +8,8 @@ import '../nav_support.dart';
 import '../route_paths.dart';
 
 Map<String, WidgetBuilder> get profileRoutes => {
-  profile: profileScreen,
+  profile: profileMenuScreen,
+  profileInfo: profileScreen,
   // The announcer wraps home so the live feed runs while he is anywhere
   // on the main screen: the badge moves and the phone gets a line, not
   // just the badge.

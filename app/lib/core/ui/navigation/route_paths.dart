@@ -17,6 +17,7 @@ const String questionnaire = '/questionnaire';
 const String home = '/home';
 const String membershipDetail = '/memberships/detail';
 const String profile = '/profile';
+const String profileInfo = '/profile/info';
 const String yourPlan = '/plan';
 const String progress = '/progress';
 const String chat = '/chat';
