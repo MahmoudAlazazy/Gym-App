@@ -65,7 +65,8 @@ class PushDayScreen extends StatelessWidget {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        BackChevron(onTap: () => Navigator.of(context).maybePop()),
+                        BackChevron(
+                            onTap: () => Navigator.of(context).maybePop()),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Column(
@@ -83,7 +84,8 @@ class PushDayScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 5),
                               Text(l.coachLine(coach ?? l.homeNoCoachYet),
-                                  style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
+                                  style: AppTypography.subtitle
+                                      .copyWith(fontSize: 12.5)),
                             ],
                           ),
                         ),
@@ -103,7 +105,8 @@ class PushDayScreen extends StatelessWidget {
                                 accent: true),
                         ],
                       ),
-                    if (today != null && today.focus.isNotEmpty) const SizedBox(height: 14),
+                    if (today != null && today.focus.isNotEmpty)
+                      const SizedBox(height: 14),
                     if (hero != null)
                       ClipRRect(
                         borderRadius: BorderRadius.circular(18),
@@ -137,7 +140,8 @@ class PushDayScreen extends StatelessWidget {
                     if (busy)
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 32),
-                        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                        child: Center(
+                            child: CircularProgressIndicator(strokeWidth: 2)),
                       )
                     else if (failed)
                       LoadErrorState(
@@ -167,10 +171,13 @@ class PushDayScreen extends StatelessWidget {
                         ),
                         child: Column(
                           children: [
-                            for (var i = 0; i < today.exercises.length; i++) ...[
+                            for (var i = 0;
+                                i < today.exercises.length;
+                                i++) ...[
                               _row(context, today.exercises[i]),
                               if (i != today.exercises.length - 1)
-                                const Divider(color: AppColors.hairline, height: 1),
+                                const Divider(
+                                    color: AppColors.hairline, height: 1),
                             ],
                           ],
                         ),
@@ -190,9 +197,12 @@ class PushDayScreen extends StatelessWidget {
   String rowTitle(BuildContext context, WorkoutExercise exercise) {
     final ar = exercise.nameAr;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-    final name = (isArabic && ar != null && ar.trim().isNotEmpty ? ar : exercise.name).trim();
+    final name =
+        (isArabic && ar != null && ar.trim().isNotEmpty ? ar : exercise.name)
+            .trim();
     if (name.length <= 24) return name;
-    final withoutParens = name.replaceAll(RegExp(r'\s*[\(\[][^\)\]]*[\)\]]'), '').trim();
+    final withoutParens =
+        name.replaceAll(RegExp(r'\s*[\(\[][^\)\]]*[\)\]]'), '').trim();
     return withoutParens.isEmpty ? name : withoutParens;
   }
 
@@ -214,50 +224,59 @@ class PushDayScreen extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final picture = exercise.mediaUrl;
     final open = onOpenExercise;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(11),
-            child: picture != null && picture.isNotEmpty
-                ? Image.network(picture,
-                    width: 48,
-                    height: 48,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => _tile(exercise, picture: true))
-                : _tile(exercise, picture: false),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Never an ellipsis: a name wraps to two lines and the row grows.
-                ScriptText(rowTitle(context, exercise),
-                    style: AppTypography.title.copyWith(fontSize: 14, letterSpacing: -0.2),
-                    maxLines: 2),
-                const SizedBox(height: 3),
-                Text(_setsLine(l, exercise),
-                    style: AppTypography.subtitle.copyWith(fontSize: 12)),
-              ],
+    return GestureDetector(
+      // The whole row is the way in, not only the button at its end.
+      onTap: open == null ? null : () => open(exercise),
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(11),
+              child: picture != null && picture.isNotEmpty
+                  ? Image.network(picture,
+                      width: 48,
+                      height: 48,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) =>
+                          _tile(exercise, picture: true))
+                  : _tile(exercise, picture: false),
             ),
-          ),
-          const SizedBox(width: 8),
-          // The play button opens the exercise, which is what the clip belongs
-          // to: it never pretends to play something the row does not hold.
-          GestureDetector(
-            onTap: open == null ? null : () => open(exercise),
-            behavior: HitTestBehavior.opaque,
-            child: Container(
-              width: 34,
-              height: 34,
-              decoration: const BoxDecoration(color: AppColors.red, shape: BoxShape.circle),
-              child: const Icon(Icons.play_arrow_rounded, size: 22, color: Colors.white),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Never an ellipsis: a name wraps to two lines and the row grows.
+                  ScriptText(rowTitle(context, exercise),
+                      style: AppTypography.title
+                          .copyWith(fontSize: 14, letterSpacing: -0.2),
+                      maxLines: 2),
+                  const SizedBox(height: 3),
+                  Text(_setsLine(l, exercise),
+                      style: AppTypography.subtitle.copyWith(fontSize: 12)),
+                ],
+              ),
             ),
-          ),
-        ],
+            const SizedBox(width: 8),
+            // The play button opens the exercise, which is what the clip belongs
+            // to: it never pretends to play something the row does not hold.
+            GestureDetector(
+              onTap: open == null ? null : () => open(exercise),
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                width: 34,
+                height: 34,
+                decoration: const BoxDecoration(
+                    color: AppColors.red, shape: BoxShape.circle),
+                child: const Icon(Icons.play_arrow_rounded,
+                    size: 22, color: Colors.white),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -265,14 +284,16 @@ class PushDayScreen extends StatelessWidget {
   /// The neutral tile: the exercise's own initial, in the row's style, used when
   /// the catalogue has no picture for it.
   Widget _tile(WorkoutExercise exercise, {required bool picture}) {
-    final initial = exercise.name.trim().isEmpty ? '?' : exercise.name.trim()[0];
+    final initial =
+        exercise.name.trim().isEmpty ? '?' : exercise.name.trim()[0];
     return Container(
       width: 48,
       height: 48,
       alignment: Alignment.center,
       color: AppColors.surfaceRaised,
       child: Text(initial.toUpperCase(),
-          style: AppTypography.title.copyWith(fontSize: 18, color: AppColors.textSecondary)),
+          style: AppTypography.title
+              .copyWith(fontSize: 18, color: AppColors.textSecondary)),
     );
   }
 }
