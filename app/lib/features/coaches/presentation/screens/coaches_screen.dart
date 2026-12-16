@@ -228,7 +228,10 @@ class _CoachesScreenState extends State<CoachesScreen> {
         photoAsset: '',
         // The directory is the only readable place for a browsing client: a
         // coach's profile row is not visible until he is subscribed to him.
-        photoUrl: coach.coverUrl,
+        // It is his own photo, never a cover: the card falls back to the
+        // bundled coach artwork when he has none.
+        photoUrl:
+            CoachDefaults.isDefault(coach.avatarUrl) ? null : coach.avatarUrl,
         subscribed: coach.isSubscribed,
         coach: coach,
       );

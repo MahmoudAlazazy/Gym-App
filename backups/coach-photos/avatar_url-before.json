@@ -1,0 +1,52 @@
+[
+ {
+  "id": "b158c12e-7c92-4b35-824e-c85c4543b367",
+  "full_name": "Ahmed Abdelrahman",
+  "avatar_url": "https://fitclub-api-9nnt.onrender.com/api/v1/uploads/871afa35-23b0-44ed-a9d8-452b7698b790"
+ },
+ {
+  "id": "64a91d2f-8368-4f35-a91e-653910d78c7f",
+  "full_name": "Ahmed Shawky",
+  "avatar_url": "https://picsum.photos/seed/demo-coach-1/600/600"
+ },
+ {
+  "id": "d52ecc76-0f8b-47ab-9ffc-34a8ecdf1567",
+  "full_name": "Hossam Ali",
+  "avatar_url": "https://picsum.photos/seed/demo-coach-5/600/600"
+ },
+ {
+  "id": "a85e6daf-a25c-4570-a619-47d3e9f3abf6",
+  "full_name": "Karim Mostafa",
+  "avatar_url": "https://fitclub-api-9nnt.onrender.com/api/v1/uploads/758c299c-24c2-4836-8ec4-f44c881e6b1e"
+ },
+ {
+  "id": "e69268a4-031e-4ced-979d-3d06d45d2e16",
+  "full_name": "Mona Abdelrahman",
+  "avatar_url": "https://picsum.photos/seed/demo-coach-2/600/600"
+ },
+ {
+  "id": "111496c0-cd43-4269-adc8-8f269d126ea7",
+  "full_name": "Nourhan Sayed",
+  "avatar_url": "https://fitclub-api-9nnt.onrender.com/api/v1/uploads/0e7d64a1-1870-4e0f-8074-90d14ff77a2c"
+ },
+ {
+  "id": "4c7ed600-f3f5-45dc-8c5a-57a6518fbc96",
+  "full_name": "Omar Khaled",
+  "avatar_url": "https://picsum.photos/seed/demo-coach-4/600/600"
+ },
+ {
+  "id": "994bf393-5cfc-4738-bc2d-5504088b2646",
+  "full_name": "Salma Fathy",
+  "avatar_url": "https://fitclub-api-9nnt.onrender.com/api/v1/uploads/61d62d30-f123-4eb5-bec4-82e941aa08ee"
+ },
+ {
+  "id": "34288176-c629-4f37-8d9e-1b0c6f0d2cdf",
+  "full_name": "Tarek Said",
+  "avatar_url": "https://picsum.photos/seed/demo-coach-6/600/600"
+ },
+ {
+  "id": "a41406c8-c273-42ad-bd8f-d86b36d05979",
+  "full_name": "Yasmine Tarek",
+  "avatar_url": "https://picsum.photos/seed/demo-coach-3/600/600"
+ }
+]

@@ -15,7 +15,7 @@ class CoachRemoteDataSource {
 
   static const _columns =
       'id, display_name, headline, specialty, years_experience, rating, '
-      'reviews_count, clients_count, cover_url';
+      'reviews_count, clients_count, cover_url, avatar_url';
 
   /// The same columns without `display_name`, for a project that has not run
   /// the delta that adds it yet. Postgres answers 42703 for a column that does
@@ -70,6 +70,7 @@ class CoachRemoteDataSource {
         rating: (r['rating'] as num?)?.toDouble() ?? 5.0,
         reviewsCount: (r['reviews_count'] as int?) ?? 0,
         clientsCount: (r['clients_count'] as int?) ?? 0,
+        avatarUrl: r['avatar_url'] as String?,
         coverUrl: r['cover_url'] as String?,
       );
 }

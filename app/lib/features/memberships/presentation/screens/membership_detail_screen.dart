@@ -333,7 +333,7 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
             width: 52,
             height: 52,
             child: CoachPhoto(
-              url: coach?.coverUrl,
+              url: coach?.avatarUrl,
               placeholder: Container(color: AppColors.surfaceAlt),
               fallback: Container(
                 color: AppColors.surfaceAlt,

@@ -19,7 +19,15 @@ abstract final class CoachDefaults {
   /// photo, which is what decides where a wide frame crops it.
   static bool isDefault(String? url) {
     final trimmed = url?.trim();
-    return trimmed == null || trimmed.isEmpty;
+    return trimmed == null || trimmed.isEmpty || isPlaceholder(trimmed);
+  }
+
+  /// The demo directory was seeded with `picsum.photos` links, which answer
+  /// with a random photograph: a landscape is not a coach's face. They count
+  /// as no photo, so the card draws the default instead of a stranger's view.
+  static bool isPlaceholder(String? url) {
+    final host = Uri.tryParse(url?.trim() ?? '')?.host ?? '';
+    return host == 'picsum.photos' || host.endsWith('.picsum.photos');
   }
 
   /// The coach's own photo when the API carries one, the bundled artwork
