@@ -101,7 +101,7 @@ void main() {
 
   testWidgets('support, the legal drafts and the clear-data confirmation',
       (tester) async {
-    tester.view.physicalSize = const Size(672, 2300);
+    tester.view.physicalSize = const Size(672, 3000);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
 
@@ -157,12 +157,24 @@ void main() {
       // The whole page, so the new section and the danger zone are both in it.
       await expectLater(find.byType(MaterialApp),
           matchesGoldenFile('goldens/pv-profile-full-$code.png'));
-      await tester.ensureVisible(find.text(t.profileClearData));
+      // The row itself, so the tap cannot land on the label and miss the
+      // gesture that opens the confirmation.
+      final clearRow = find
+          .ancestor(of: find.text(t.profileClearData), matching: find.byType(GestureDetector))
+          .first;
+      await tester.ensureVisible(clearRow);
       await tester.pumpAndSettle();
-      await tester.tap(find.text(t.profileClearData));
+      await tester.tap(clearRow);
       await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget,
+          reason: 'the clear-data confirmation did not open');
       await expectLater(find.byType(MaterialApp),
           matchesGoldenFile('goldens/pv-clear-confirm-$code.png'));
+      // Closed again: a dialog left open from one locale keeps its barrier over
+      // the next one and eats the tap.
+      await tester.tap(find.text(t.cancel));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
     }
   });
 }
