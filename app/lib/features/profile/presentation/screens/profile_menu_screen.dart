@@ -206,77 +206,20 @@ class ProfileMenuScreen extends StatelessWidget {
   Future<void> _confirmDelete(BuildContext context, AppLocalizations t) async {
     final delete = onDeleteAccount;
     if (delete == null) return;
-    final password = TextEditingController();
-    String? problem;
-    var busy = false;
     final gone = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setLocal) => AlertDialog(
-          backgroundColor: AppColors.surface,
-          title: Text(t.deleteAccountTitle, style: AppTypography.label.copyWith(fontSize: 16)),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(t.deleteAccountBody,
-                  style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5)),
-              const SizedBox(height: 14),
-              TextField(
-                controller: password,
-                obscureText: true,
-                enabled: !busy,
-                style: AppTypography.subtitle.copyWith(fontSize: 13),
-                decoration: InputDecoration(
-                  labelText: t.deleteAccountPassword,
-                  labelStyle: AppTypography.caption.copyWith(fontSize: 12),
-                ),
-                onSubmitted: (_) {},
-              ),
-              if (problem != null) ...[
-                const SizedBox(height: 10),
-                Text(problem!,
-                    style: AppTypography.caption.copyWith(fontSize: 11.5, color: AppColors.red)),
-              ],
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: busy ? null : () => Navigator.of(dialogContext).pop(false),
-              child: Text(t.cancel, style: AppTypography.label.copyWith(fontSize: 13)),
-            ),
-            TextButton(
-              onPressed: busy
-                  ? null
-                  : () async {
-                      if (password.text.trim().isEmpty) {
-                        setLocal(() => problem = t.deleteAccountPasswordNeeded);
-                        return;
-                      }
-                      setLocal(() {
-                        busy = true;
-                        problem = null;
-                      });
-                      final code = await delete(password.text);
-                      if (code == null) {
-                        if (dialogContext.mounted) Navigator.of(dialogContext).pop(true);
-                        return;
-                      }
-                      if (!dialogContext.mounted) return;
-                      setLocal(() {
-                        busy = false;
-                        problem = _deleteProblem(code, t);
-                      });
-                    },
-              child: Text(t.deleteAccountConfirm,
-                  style: AppTypography.label.copyWith(fontSize: 13, color: AppColors.red)),
-            ),
-          ],
-        ),
+      builder: (_) => _DeleteAccountDialog(
+        title: t.deleteAccountTitle,
+        body: t.deleteAccountBody,
+        passwordLabel: t.deleteAccountPassword,
+        passwordNeeded: t.deleteAccountPasswordNeeded,
+        confirmLabel: t.deleteAccountConfirm,
+        cancelLabel: t.cancel,
+        problemFor: (code) => _deleteProblem(code, t),
+        delete: delete,
       ),
     );
-    password.dispose();
     if (gone == true) onAccountDeleted?.call();
   }
 
@@ -410,6 +353,112 @@ class ProfileMenuScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+
+/// The confirmation for deleting an account.
+///
+/// It owns the password field and the refusal line, so the controller is created
+/// with the dialog and disposed with it, and a refused password leaves the
+/// dialog open with the sentence that says nothing was deleted.
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog({
+    required this.title,
+    required this.body,
+    required this.passwordLabel,
+    required this.passwordNeeded,
+    required this.confirmLabel,
+    required this.cancelLabel,
+    required this.problemFor,
+    required this.delete,
+  });
+
+  final String title;
+  final String body;
+  final String passwordLabel;
+  final String passwordNeeded;
+  final String confirmLabel;
+  final String cancelLabel;
+  final String Function(String code) problemFor;
+  final Future<String?> Function(String password) delete;
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final TextEditingController _password = TextEditingController();
+  String? _problem;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_password.text.trim().isEmpty) {
+      setState(() => _problem = widget.passwordNeeded);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _problem = null;
+    });
+    final code = await widget.delete(_password.text);
+    if (!mounted) return;
+    if (code == null) {
+      Navigator.of(context).pop(true);
+      return;
+    }
+    setState(() {
+      _busy = false;
+      _problem = widget.problemFor(code);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: AppColors.surface,
+      title: Text(widget.title, style: AppTypography.label.copyWith(fontSize: 16)),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(widget.body, style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5)),
+          const SizedBox(height: 14),
+          TextField(
+            controller: _password,
+            obscureText: true,
+            enabled: !_busy,
+            style: AppTypography.subtitle.copyWith(fontSize: 13),
+            decoration: InputDecoration(
+              labelText: widget.passwordLabel,
+              labelStyle: AppTypography.caption.copyWith(fontSize: 12),
+            ),
+          ),
+          if (_problem != null) ...[
+            const SizedBox(height: 10),
+            Text(_problem!,
+                style: AppTypography.caption.copyWith(fontSize: 11.5, color: AppColors.red)),
+          ],
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: _busy ? null : () => Navigator.of(context).pop(false),
+          child: Text(widget.cancelLabel, style: AppTypography.label.copyWith(fontSize: 13)),
+        ),
+        TextButton(
+          onPressed: _busy ? null : _submit,
+          child: Text(widget.confirmLabel,
+              style: AppTypography.label.copyWith(fontSize: 13, color: AppColors.red)),
+        ),
+      ],
     );
   }
 }
