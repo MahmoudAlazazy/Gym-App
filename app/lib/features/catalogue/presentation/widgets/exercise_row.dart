@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/forward_arrow.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../domain/entities/catalogue_exercise.dart';
+import '../exercise_terms.dart' show bodyPartName, equipmentName, muscleName;
 
 /// One exercise as a list row: its still, its name, and the three words that
 /// tell him what it is. The catalogue list and the grouped "all exercises" page
@@ -34,6 +36,7 @@ class ExerciseRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    final l = AppLocalizations.of(context);
     final e = exercise;
     return GestureDetector(
       onTap: onTap,
@@ -61,10 +64,20 @@ class ExerciseRow extends StatelessWidget {
                     spacing: 6,
                     runSpacing: 4,
                     children: [
+                      // A row in an Arabic page says nothing in English: when the
+                      // catalogue carries no Arabic for a value, the code is
+                      // translated here rather than printed as it came.
                       if (e.targetMuscleFor(arabic: arabic) != null)
-                        _tag(e.targetMuscleFor(arabic: arabic)!),
-                      _tag(e.equipmentFor(arabic: arabic)),
-                      if (showBodyPart) _tag(e.bodyPartFor(arabic: arabic)),
+                        _tag(muscleName(
+                            l, e.targetMuscleFor(arabic: arabic)!,
+                            arabic: arabic)),
+                      _tag(arabic
+                          ? equipmentName(l, e.equipment)
+                          : e.equipmentFor(arabic: false)),
+                      if (showBodyPart)
+                        _tag(arabic
+                            ? bodyPartName(l, e.bodyPart)
+                            : e.bodyPartFor(arabic: false)),
                     ],
                   ),
                 ],

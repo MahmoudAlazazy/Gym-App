@@ -125,18 +125,23 @@ class _RootShellState extends State<RootShell> {
                               : AppColors.textSecondary,
                         ),
                         const SizedBox(height: 4),
-                        // Two lines, never an ellipsis: "All Coaches" is a tab
-                        // label too, and a cut label is not a label.
-                        Text(
-                          widget.tabs[i].label,
-                          maxLines: 2,
-                          textAlign: TextAlign.center,
-                          style: AppTypography.navLabel.copyWith(
-                            fontSize: 10.5,
-                            height: 1.05,
-                            color: i == _index
-                                ? AppColors.red
-                                : AppColors.textSecondary,
+                        // One line, scaled down to fit if it must be: a label
+                        // broken in the middle of a word ("خطط" over "ي") is not
+                        // a label, and a cut one is not either.
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            widget.tabs[i].label,
+                            maxLines: 1,
+                            softWrap: false,
+                            textAlign: TextAlign.center,
+                            style: AppTypography.navLabel.copyWith(
+                              fontSize: 10.5,
+                              height: 1.05,
+                              color: i == _index
+                                  ? AppColors.red
+                                  : AppColors.textSecondary,
+                            ),
                           ),
                         ),
                       ],
