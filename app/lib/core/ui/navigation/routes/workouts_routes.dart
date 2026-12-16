@@ -11,8 +11,11 @@ Widget _ownPlanBuilder(BuildContext context) => OwnPlanBuilderScreen(
       pickExercises: () async {
         final ids = await Navigator.of(context).push<Set<String>>(
           MaterialPageRoute(
-            builder: (_) => ExercisePickerScreen(
-              search: ServiceLocator.searchExercises,
+            // The picker reads the same catalogue the library tab reads: the
+            // old search use case answers from a source this build does not
+            // have, and an empty picker is what that looked like.
+            builder: (_) => CataloguePickerHost(
+              browse: ServiceLocator.browseCatalogue,
               onDone: (selected) => Navigator.of(context).pop(selected),
             ),
           ),

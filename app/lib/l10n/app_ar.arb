@@ -578,6 +578,8 @@
   "chatImageUnavailable": "الصورة مش ظاهرة",
   "chatPlayVideo": "شغّل الفيديو",
   "chatVideoUnavailable": "الفيديو مش ظاهر",
+  "catalogueReadFailed": "مقدرناش نقرا الكاتالوج.",
+  "catalogueLoading": "بيقرا الكاتالوج...",
   "injuryLabelShort": "إصابة أو حالة طبية",
   "demoCoachHeadline": "مدرب قوة",
   "demoClientsCount": "{count} ألف عميل",

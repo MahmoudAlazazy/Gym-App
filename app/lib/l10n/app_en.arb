@@ -592,6 +592,8 @@
   "chatImageUnavailable": "The photo could not be loaded",
   "chatPlayVideo": "Play the clip",
   "chatVideoUnavailable": "The clip is not showing",
+  "catalogueReadFailed": "The catalogue did not load.",
+  "catalogueLoading": "Reading the catalogue...",
   "injuryLabelShort": "Injury or condition",
   "demoCoachHeadline": "Strength coach",
   "demoClientsCount": "{count}k clients",
