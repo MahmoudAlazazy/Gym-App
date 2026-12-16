@@ -12,6 +12,10 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
+  # A meal photo goes to the coach over a phone connection: it is resized and
+  # re-encoded on the device first, so what is uploaded is a few hundred
+  # kilobytes instead of five megabytes. Pure Dart, nothing native to add.
+  image: ^4.13.1
   shared_preferences: ^2.5.3
   # Tokens are credentials: the access and refresh pair lives in the platform
   # keystore, not in shared preferences.

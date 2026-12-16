@@ -275,6 +275,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notesHint => 'غدًا بعد التمرين - 550 كالوري';
 
   @override
+  String mealCheckInChat(Object calories, Object note, Object slot) {
+    return 'تسجيل وجبة · $slot\n$calories سعرة\n$note';
+  }
+
+  @override
   String get sendMealToCoach => 'ابعت الأكلة للمدرب';
 
   @override

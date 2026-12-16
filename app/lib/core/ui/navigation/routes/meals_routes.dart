@@ -1,5 +1,9 @@
 // The meals routes.
 
+import 'dart:typed_data';
+
+import '../../../../features/chat/domain/entities/chat_attachment.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../nav_support.dart';
 import '../../../../features/meals/domain/entities/meal_entry.dart';
 import '../../../../features/meals/presentation/screens/food_search_screen.dart';
@@ -71,13 +75,40 @@ Map<String, WidgetBuilder> get mealsRoutes => {
           onSend: save == null
               ? null
               : (draft) {
+                  final l = AppLocalizations.of(context);
                   unawaited(save(
                     slot: draft.slot,
                     calories: draft.calories ?? 0,
                     note: draft.note.trim().isEmpty ? null : draft.note.trim(),
                     photoBytes: draft.photoBytes,
                     libraryMealId: draft.libraryMealId,
-                  ).then((_) {
+                  ).then((_) async {
+                    // The row is the record; the chat is where his coach
+                    // actually sees it, with the photo and the numbers in one
+                    // ordered message.
+                    final attach = ServiceLocator.sendChatAttachment;
+                    final message = ServiceLocator.sendChatMessage;
+                    final bytes = draft.photoBytes;
+                    if (attach != null && bytes != null && bytes.isNotEmpty) {
+                      await attach(ChatAttachment(
+                        name: 'meal.jpg',
+                        bytes: Uint8List.fromList(bytes),
+                        mime: 'image/jpeg',
+                        type: 'image',
+                      ));
+                    }
+                    if (message != null) {
+                      await message(l.mealCheckInChat(
+                        switch (draft.slot) {
+                          MealSlot.breakfast => l.slotBreakfast,
+                          MealSlot.lunch => l.slotLunch,
+                          MealSlot.dinner => l.slotDinner,
+                          MealSlot.snack => l.slotSnack,
+                        },
+                        '${draft.calories ?? 0}',
+                        draft.note.trim().isEmpty ? '-' : draft.note.trim(),
+                      ));
+                    }
                     if (context.mounted) Navigator.of(context).maybePop();
                   }));
                 },

@@ -275,6 +275,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notesHint => 'Post-workout lunch - 550 kcal';
 
   @override
+  String mealCheckInChat(Object calories, Object note, Object slot) {
+    return 'Meal check-in · $slot\n$calories kcal\n$note';
+  }
+
+  @override
   String get sendMealToCoach => 'Send Meal to Coach';
 
   @override
