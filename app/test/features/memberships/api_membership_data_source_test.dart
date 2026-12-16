@@ -13,8 +13,9 @@ ApiMembershipDataSource _source() => ApiMembershipDataSource(ApiClient(
       tokenStore: InMemoryTokenStore(),
       baseUrl: 'https://api.example.test',
       httpClient: MockClient((request) async {
-        http.Response ok(Object data) => http.Response(jsonEncode({'data': data}), 200,
-            headers: {'content-type': 'application/json'});
+        http.Response ok(Object data) =>
+            http.Response(jsonEncode({'data': data}), 200,
+                headers: {'content-type': 'application/json'});
         final path = request.url.path;
         if (path == '/api/v1/client/subscriptions' && request.method == 'GET') {
           return ok({
@@ -46,13 +47,23 @@ ApiMembershipDataSource _source() => ApiMembershipDataSource(ApiClient(
         if (path == '/api/v1/client/coaches/c1/plans') {
           return ok({
             'items': [
-              {'id': 'p1', 'name': 'Monthly coaching', 'price_cents': 50000, 'interval_months': 1, 'sessions_per_month': 8, 'features': ['Chat', 'Plan']},
+              {
+                'id': 'p1',
+                'name': 'Monthly coaching',
+                'price_cents': 50000,
+                'interval_months': 1,
+                'sessions_per_month': 8,
+                'features': ['Chat', 'Plan']
+              },
             ],
           });
         }
-        if (path == '/api/v1/client/subscriptions' && request.method == 'POST') {
+        if (path == '/api/v1/client/subscriptions' &&
+            request.method == 'POST') {
           _sent.add(request.body);
-          return ok({'subscription': {'id': 's3', 'status': 'pending'}});
+          return ok({
+            'subscription': {'id': 's3', 'status': 'pending'}
+          });
         }
         return http.Response('{}', 404);
       }),
@@ -71,7 +82,8 @@ void main() {
     expect(offers.coachName, 'API Coach');
   });
 
-  test('the plans offered are that coach\'s own, priced in minor units', () async {
+  test('the plans offered are that coach\'s own, priced in minor units',
+      () async {
     final offers = await _source().load();
     final plan = offers.plans.single;
     expect(plan.id, 'p1');
@@ -81,9 +93,12 @@ void main() {
     expect(plan.features, ['Chat', 'Plan']);
   });
 
-  test('submitting a receipt sends the plan and the uploaded receipt, nothing else', () async {
+  test(
+      'submitting a receipt sends the plan and the uploaded receipt, nothing else',
+      () async {
     final offers = await _source().load();
-    await _source().submit(plan: offers.plans.single, receiptPath: 'https://cdn.test/r2.pdf');
+    await _source().submit(
+        plan: offers.plans.single, receiptPath: 'https://cdn.test/r2.pdf');
     final body = jsonDecode(_sent.single) as Map<String, dynamic>;
     expect(body['plan_id'], 'p1');
     expect(body['receipt_url'], 'https://cdn.test/r2.pdf');

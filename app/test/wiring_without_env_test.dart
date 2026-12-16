@@ -7,7 +7,8 @@ import 'package:gym_app/core/network/api_config.dart';
 void main() {
   test('a plain build points at the deployed API', () {
     expect(ApiConfig.isConfigured, isTrue);
-    expect(ApiConfig.normalizedBaseUrl, 'https://fitclub-api-9nnt.onrender.com');
+    expect(
+        ApiConfig.normalizedBaseUrl, 'https://fitclub-api-9nnt.onrender.com');
   });
 
   test('the locator builds the API use cases with no environment file', () {

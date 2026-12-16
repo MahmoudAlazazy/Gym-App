@@ -12,7 +12,11 @@ http.Client _server(List<String> posts) => MockClient((request) async {
         return http.Response(
           jsonEncode({
             'data': {
-              'user': {'id': 'me-1', 'email': 'client@fitclub.app', 'role': 'client'},
+              'user': {
+                'id': 'me-1',
+                'email': 'client@fitclub.app',
+                'role': 'client'
+              },
             },
             'meta': {'request_id': 'r1'},
           }),
@@ -20,7 +24,8 @@ http.Client _server(List<String> posts) => MockClient((request) async {
           headers: {'content-type': 'application/json'},
         );
       }
-      if (request.url.path == '/api/v1/client/chat' && request.method == 'GET') {
+      if (request.url.path == '/api/v1/client/chat' &&
+          request.method == 'GET') {
         return http.Response(
           jsonEncode({
             'data': {
@@ -47,9 +52,16 @@ http.Client _server(List<String> posts) => MockClient((request) async {
           headers: {'content-type': 'application/json'},
         );
       }
-      if (request.url.path == '/api/v1/client/chat' && request.method == 'POST') {
+      if (request.url.path == '/api/v1/client/chat' &&
+          request.method == 'POST') {
         posts.add(request.body);
-        return http.Response(jsonEncode({'data': {'message': {'id': 'm3'}}}), 200,
+        return http.Response(
+            jsonEncode({
+              'data': {
+                'message': {'id': 'm3'}
+              }
+            }),
+            200,
             headers: {'content-type': 'application/json'});
       }
       return http.Response('{}', 404);
@@ -87,7 +99,8 @@ void main() {
     expect(jsonDecode(posts.single)['body'], 'On my way');
   });
 
-  test('a retried send carries the same token, so the API can refuse the copy', () async {
+  test('a retried send carries the same token, so the API can refuse the copy',
+      () async {
     final posts = <String>[];
     final source = ApiChatSource(ApiClient(
       tokenStore: InMemoryTokenStore(),
@@ -98,7 +111,8 @@ void main() {
     await source.send('On my way', clientToken: 'token-abc-123');
     await source.send('On my way', clientToken: 'token-abc-123');
 
-    final sent = posts.map((body) => jsonDecode(body) as Map<String, dynamic>).toList();
+    final sent =
+        posts.map((body) => jsonDecode(body) as Map<String, dynamic>).toList();
     expect(sent, hasLength(2));
     expect(sent[0]['client_token'], 'token-abc-123');
     expect(sent[1]['client_token'], 'token-abc-123');

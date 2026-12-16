@@ -15,20 +15,26 @@ void main() {
     await tokens.save(accessToken: 'access-1', refreshToken: 'refresh-1');
   });
 
-  ApiClient clientWith(MockClient mock) =>
-      ApiClient(tokenStore: tokens, httpClient: mock, baseUrl: 'https://api.test');
+  ApiClient clientWith(MockClient mock) => ApiClient(
+      tokenStore: tokens, httpClient: mock, baseUrl: 'https://api.test');
 
   test('unwraps the data envelope', () async {
     final client = clientWith(MockClient((request) async {
       expect(request.headers['Authorization'], 'Bearer access-1');
-      return http.Response(jsonEncode({'data': {'ok': true}, 'meta': {'request_id': 'r1'}}), 200);
+      return http.Response(
+          jsonEncode({
+            'data': {'ok': true},
+            'meta': {'request_id': 'r1'}
+          }),
+          200);
     }));
 
     final result = await client.get('/api/v1/auth/me');
     expect(result, {'ok': true});
   });
 
-  test('turns the error envelope into an AppException with the server code', () async {
+  test('turns the error envelope into an AppException with the server code',
+      () async {
     final client = clientWith(MockClient((request) async => http.Response(
           jsonEncode({
             'error': {'code': 'role_forbidden', 'message': 'Refused'},
@@ -60,9 +66,17 @@ void main() {
         );
       }
       if (request.headers['Authorization'] == 'Bearer access-1') {
-        return http.Response(jsonEncode({'error': {'code': 'unauthorized', 'message': 'expired'}}), 401);
+        return http.Response(
+            jsonEncode({
+              'error': {'code': 'unauthorized', 'message': 'expired'}
+            }),
+            401);
       }
-      return http.Response(jsonEncode({'data': {'ok': true}}), 200);
+      return http.Response(
+          jsonEncode({
+            'data': {'ok': true}
+          }),
+          200);
     }));
 
     final result = await client.get('/api/v1/client/home');
@@ -80,15 +94,24 @@ void main() {
       onSessionExpired: () => expired++,
       httpClient: MockClient((request) async {
         if (request.url.path == '/api/v1/auth/refresh') {
-          return http.Response(jsonEncode({'error': {'code': 'invalid_refresh_token', 'message': 'no'}}), 401);
+          return http.Response(
+              jsonEncode({
+                'error': {'code': 'invalid_refresh_token', 'message': 'no'}
+              }),
+              401);
         }
-        return http.Response(jsonEncode({'error': {'code': 'unauthorized', 'message': 'expired'}}), 401);
+        return http.Response(
+            jsonEncode({
+              'error': {'code': 'unauthorized', 'message': 'expired'}
+            }),
+            401);
       }),
     );
 
     await expectLater(
       client.get('/api/v1/client/home'),
-      throwsA(isA<AppException>().having((e) => e.code, 'code', 'session_expired')),
+      throwsA(
+          isA<AppException>().having((e) => e.code, 'code', 'session_expired')),
     );
     expect(expired, 1);
     expect(await tokens.readAccessToken(), isNull);

@@ -28,21 +28,33 @@ void main() {
         sent.add(request.body);
         return http.Response(
           jsonEncode({
-            'data': {'profile': profile, 'suggested_target': null, 'message': 'Saved.'},
+            'data': {
+              'profile': profile,
+              'suggested_target': null,
+              'message': 'Saved.'
+            },
             'meta': {'request_id': 'r1'},
           }),
           200,
           headers: {'content-type': 'application/json'},
         );
       }
-      return http.Response(jsonEncode({'data': {'latest': profile, 'history': <Object?>[]}}), 200,
+      return http.Response(
+          jsonEncode({
+            'data': {'latest': profile, 'history': <Object?>[]}
+          }),
+          200,
           headers: {'content-type': 'application/json'});
     });
-    final client = ApiClient(tokenStore: tokens, httpClient: mock, baseUrl: 'https://api.test');
+    final client = ApiClient(
+        tokenStore: tokens, httpClient: mock, baseUrl: 'https://api.test');
     return ApiGoalProfileDataSource(client);
   }
 
-  Map<String, Object?> row({Object? days = 4, Object? weight = '66.0', Object? height = '167.0'}) =>
+  Map<String, Object?> row(
+          {Object? days = 4,
+          Object? weight = '66.0',
+          Object? height = '167.0'}) =>
       {
         'id': 'g1',
         'client_id': 'c1',
@@ -59,7 +71,9 @@ void main() {
         'experience_level': null,
       };
 
-  test('the first step saves with the goal and the body numbers, days still to come', () async {
+  test(
+      'the first step saves with the goal and the body numbers, days still to come',
+      () async {
     final saved = await sourceWith(row(days: null)).save(const GoalAnswers(
       goal: FitnessGoal.buildMuscle,
       weightKg: 66,
@@ -111,7 +125,8 @@ void main() {
     expect(sent, isEmpty);
   });
 
-  test('the stored profile loads back with the strings read as numbers', () async {
+  test('the stored profile loads back with the strings read as numbers',
+      () async {
     final loaded = await sourceWith(row()).load();
 
     expect(loaded, isNotNull);

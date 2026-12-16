@@ -35,7 +35,8 @@ void main() {
   test('restores the answers already saved', () async {
     final repo = _FakeGoals(
       stored: GoalProfile(
-        answers: const GoalAnswers(goal: FitnessGoal.buildMuscle, daysPerWeek: 4),
+        answers:
+            const GoalAnswers(goal: FitnessGoal.buildMuscle, daysPerWeek: 4),
         createdAt: DateTime(2026, 12, 13),
       ),
     );
@@ -60,15 +61,18 @@ void main() {
   test('the last step marks the questionnaire complete', () async {
     final repo = _FakeGoals();
     final controller = GoalProfileController(save: SaveGoalAnswers(repo));
-    await controller.saveStep(const GoalAnswers(goal: FitnessGoal.getInShape, complete: true));
+    await controller.saveStep(
+        const GoalAnswers(goal: FitnessGoal.getInShape, complete: true));
     expect(controller.isComplete, isTrue);
     expect(controller.completedAt, isNotNull);
   });
 
   test('a failed save keeps the answers and records the error', () async {
-    final repo = _FakeGoals(error: const AppException('permission denied', code: '42501'));
+    final repo = _FakeGoals(
+        error: const AppException('permission denied', code: '42501'));
     final controller = GoalProfileController(save: SaveGoalAnswers(repo));
-    final ok = await controller.saveStep(const GoalAnswers(experience: ExperienceLevel.advanced));
+    final ok = await controller
+        .saveStep(const GoalAnswers(experience: ExperienceLevel.advanced));
     expect(ok, isFalse);
     expect(controller.answers.experience, ExperienceLevel.advanced);
     expect(controller.isComplete, isFalse);

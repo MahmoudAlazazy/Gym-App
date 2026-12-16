@@ -16,8 +16,9 @@ ApiNotificationsGateway _gateway() => ApiNotificationsGateway(
         tokenStore: InMemoryTokenStore(),
         baseUrl: 'https://api.example.test',
         httpClient: MockClient((request) async {
-          http.Response ok(Object data) => http.Response(jsonEncode({'data': data}), 200,
-              headers: {'content-type': 'application/json'});
+          http.Response ok(Object data) =>
+              http.Response(jsonEncode({'data': data}), 200,
+                  headers: {'content-type': 'application/json'});
           final path = request.url.path;
           if (path == '/api/v1/notifications' && request.method == 'GET') {
             return ok({
@@ -36,13 +37,17 @@ ApiNotificationsGateway _gateway() => ApiNotificationsGateway(
           }
           if (path == '/api/v1/notifications/n1/read') {
             _sent.add('read n1');
-            return ok({'notification': {'id': 'n1'}});
+            return ok({
+              'notification': {'id': 'n1'}
+            });
           }
-          if (path == '/api/v1/notifications/devices' && request.method == 'POST') {
+          if (path == '/api/v1/notifications/devices' &&
+              request.method == 'POST') {
             _sent.add(request.body);
             return ok({'status': 'registered'});
           }
-          if (request.method == 'DELETE' && path.startsWith('/api/v1/notifications/devices/')) {
+          if (request.method == 'DELETE' &&
+              path.startsWith('/api/v1/notifications/devices/')) {
             _sent.add('delete ${request.url.pathSegments.last}');
             return ok({'status': 'removed'});
           }
@@ -55,7 +60,8 @@ ApiNotificationsGateway _gateway() => ApiNotificationsGateway(
 void main() {
   setUp(_sent.clear);
 
-  test('a row becomes the app notification, with the decision id out of data', () async {
+  test('a row becomes the app notification, with the decision id out of data',
+      () async {
     final rows = await _gateway().selectRows();
     final notification = notificationFromRow(rows.single);
     expect(notification.kind, NotificationKind.subscriptionApproved);
@@ -69,9 +75,12 @@ void main() {
     expect(_sent.single, 'read n1');
   });
 
-  test('a device token is registered with its platform, and removed on sign out', () async {
+  test(
+      'a device token is registered with its platform, and removed on sign out',
+      () async {
     final gateway = _gateway();
-    await gateway.upsertDeviceToken(userId: 'u1', token: 'tok-1234567890', platform: 'ios');
+    await gateway.upsertDeviceToken(
+        userId: 'u1', token: 'tok-1234567890', platform: 'ios');
     await gateway.deleteDeviceToken('tok-1234567890');
     expect(jsonDecode(_sent.first)['platform'], 'ios');
     expect(_sent.last, 'delete tok-1234567890');

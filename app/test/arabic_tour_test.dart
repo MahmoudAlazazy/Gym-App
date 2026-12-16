@@ -95,10 +95,11 @@ Future<void> _shoot(WidgetTester tester, String name, Widget screen) async {
   await tester.pump();
   // Decode every image on the screen before the capture: a golden taken before
   // the bytes land shows a black hole where the photo is.
-    await decodeImages(tester);
+  await decodeImages(tester);
   await tester.pump(const Duration(milliseconds: 50));
   await tester.pump(const Duration(milliseconds: 250));
-  await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/tour-$name.png'));
+  await expectLater(
+      find.byType(MaterialApp), matchesGoldenFile('goldens/tour-$name.png'));
 }
 
 class _Auth implements AuthRepository {
@@ -112,10 +113,10 @@ class _Auth implements AuthRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
-
 class _Directory implements CoachDirectoryRepository {
   @override
-  Future<List<Coach>> listed({String? query, String? specialty, int limit = 50}) async =>
+  Future<List<Coach>> listed(
+          {String? query, String? specialty, int limit = 50}) async =>
       const [
         Coach(
           id: 'coach-1',
@@ -152,9 +153,17 @@ class _Memberships implements MembershipRepository {
   Future<MembershipOffers> load() async => const MembershipOffers(
         plans: [
           MembershipPlan(
-              id: 'p1', coachId: 'coach-1', name: 'Basic', priceMinor: 59900, intervalMonths: 1),
+              id: 'p1',
+              coachId: 'coach-1',
+              name: 'Basic',
+              priceMinor: 59900,
+              intervalMonths: 1),
           MembershipPlan(
-              id: 'p2', coachId: 'coach-1', name: 'Pro', priceMinor: 129900, intervalMonths: 3),
+              id: 'p2',
+              coachId: 'coach-1',
+              name: 'Pro',
+              priceMinor: 129900,
+              intervalMonths: 3),
         ],
         coachName: 'أحمد خالد',
         active: ActiveMembership(
@@ -172,9 +181,11 @@ class _Memberships implements MembershipRepository {
 
 class _Home implements HomeRepository {
   @override
-  Future<HomeOverview> load({required DateTime today}) async => const HomeOverview(
+  Future<HomeOverview> load({required DateTime today}) async =>
+      const HomeOverview(
         firstName: 'محمود',
-        coach: CoachSummary(id: 'coach-1', name: 'أحمد خالد', headline: 'مدرب قوة'),
+        coach: CoachSummary(
+            id: 'coach-1', name: 'أحمد خالد', headline: 'مدرب قوة'),
         today: TodayWorkout(
           assignmentId: 'a1',
           workoutId: 'w1',
@@ -191,8 +202,10 @@ class _Home implements HomeRepository {
       );
 }
 
-
 class _Notifications implements NotificationsGateway {
+  @override
+  Future<int?> unreadCount() async => null;
+
   _Notifications(this.rows);
   final List<Map<String, dynamic>> rows;
 
@@ -207,13 +220,18 @@ class _Notifications implements NotificationsGateway {
 
   @override
   Future<void> upsertDeviceToken(
-      {required String userId, required String token, required String platform}) async {}
+      {required String userId,
+      required String token,
+      required String platform}) async {}
 
   @override
   Future<void> deleteDeviceToken(String token) async {}
 }
 
 class _Failing implements NotificationsGateway {
+  @override
+  Future<int?> unreadCount() async => null;
+
   @override
   Future<List<Map<String, dynamic>>> selectRows() async =>
       throw StateError('connection refused');
@@ -226,7 +244,9 @@ class _Failing implements NotificationsGateway {
 
   @override
   Future<void> upsertDeviceToken(
-      {required String userId, required String token, required String platform}) async {}
+      {required String userId,
+      required String token,
+      required String platform}) async {}
 
   @override
   Future<void> deleteDeviceToken(String token) async {}
@@ -234,7 +254,8 @@ class _Failing implements NotificationsGateway {
 
 class _Avatars implements AvatarRepository {
   @override
-  Future<String> upload({required Uint8List bytes, required String extension}) async =>
+  Future<String> upload(
+          {required Uint8List bytes, required String extension}) async =>
       'https://example.test/avatar.jpg';
 
   @override
@@ -252,7 +273,9 @@ ProfileController _profile() => ProfileController(
       avatarRepository: _Avatars(),
     );
 
-Map<String, dynamic> _row(String id, String kind, {String? body, String? readAt}) => {
+Map<String, dynamic> _row(String id, String kind,
+        {String? body, String? readAt}) =>
+    {
       'id': id,
       'kind': kind,
       'title': null,
@@ -267,11 +290,14 @@ void main() {
   setUpAll(_loadFonts);
 
   // --- signed out
-  testWidgets('splash', (t) => _shoot(t, 'client-splash', const SplashScreen()));
-  testWidgets('onboarding', (t) => _shoot(t, 'client-onboarding', const OnboardingScreen()));
-  testWidgets('register',
-      (t) => _shoot(t, 'client-register', const RegisterScreen()));
-  testWidgets('sign in', (t) => _shoot(t, 'client-sign-in', const SignInScreen()));
+  testWidgets(
+      'splash', (t) => _shoot(t, 'client-splash', const SplashScreen()));
+  testWidgets('onboarding',
+      (t) => _shoot(t, 'client-onboarding', const OnboardingScreen()));
+  testWidgets(
+      'register', (t) => _shoot(t, 'client-register', const RegisterScreen()));
+  testWidgets(
+      'sign in', (t) => _shoot(t, 'client-sign-in', const SignInScreen()));
   testWidgets('auth', (t) => _shoot(t, 'client-auth', const AuthScreen()));
 
   // --- client
@@ -282,13 +308,16 @@ void main() {
     await controller.load();
     await _shoot(tester, 'client-home', HomeScreen(controller: controller));
   });
-  testWidgets('your plan', (t) => _shoot(t, 'client-your-plan', const YourPlanScreen()));
-  testWidgets('progress', (t) => _shoot(t, 'client-progress', const ProgressScreen()));
+  testWidgets('your plan',
+      (t) => _shoot(t, 'client-your-plan', const YourPlanScreen()));
+  testWidgets(
+      'progress', (t) => _shoot(t, 'client-progress', const ProgressScreen()));
   testWidgets('chat', (t) => _shoot(t, 'client-chat', const ChatScreen()));
   testWidgets('profile', (tester) async {
     final controller = _profile();
     await controller.load();
-    await _shoot(tester, 'client-profile', ProfileScreen(controller: controller));
+    await _shoot(
+        tester, 'client-profile', ProfileScreen(controller: controller));
   });
   testWidgets('memberships', (tester) async {
     final offers = await _Memberships().load();
@@ -300,35 +329,44 @@ void main() {
           plans: offers.plans,
         ));
   });
-  testWidgets('form check', (t) => _shoot(t, 'client-form-check', const FormCheckScreen()));
+  testWidgets('form check',
+      (t) => _shoot(t, 'client-form-check', const FormCheckScreen()));
   testWidgets('notifications', (tester) async {
     final controller = NotificationsController(
         repository: NotificationsRepositoryImpl(_Notifications([
-      _row('1', 'announcement', body: 'الجيم هيتقفل يوم الخميس الساعة 10 بالليل.'),
+      _row('1', 'announcement',
+          body: 'الجيم هيتقفل يوم الخميس الساعة 10 بالليل.'),
       _row('2', 'application_approved'),
-      _row('3', 'subscription_rejected', body: 'الصورة مش واضحة، ابعت واحدة تانية.', readAt: '2026-12-13T09:00:00Z'),
+      _row('3', 'subscription_rejected',
+          body: 'الصورة مش واضحة، ابعت واحدة تانية.',
+          readAt: '2026-12-13T09:00:00Z'),
     ])));
     await controller.load();
-    await _shoot(tester, 'client-notifications', NotificationsScreen(controller: controller));
+    await _shoot(tester, 'client-notifications',
+        NotificationsScreen(controller: controller));
   });
   testWidgets('notifications empty', (tester) async {
     final controller = NotificationsController(
         repository: NotificationsRepositoryImpl(_Notifications(const [])));
     await controller.load();
-    await _shoot(tester, 'client-notifications-empty', NotificationsScreen(controller: controller));
+    await _shoot(tester, 'client-notifications-empty',
+        NotificationsScreen(controller: controller));
   });
   testWidgets('notifications failed', (tester) async {
-    final controller =
-        NotificationsController(repository: NotificationsRepositoryImpl(_Failing()));
+    final controller = NotificationsController(
+        repository: NotificationsRepositoryImpl(_Failing()));
     await controller.load();
-    await _shoot(tester, 'client-notifications-failed', NotificationsScreen(controller: controller));
+    await _shoot(tester, 'client-notifications-failed',
+        NotificationsScreen(controller: controller));
   });
   testWidgets('coaches', (tester) async {
     final controller = CoachesController(LoadCoaches(_Directory()));
     await controller.load();
-    await _shoot(tester, 'client-coaches', CoachesScreen(controller: controller));
+    await _shoot(
+        tester, 'client-coaches', CoachesScreen(controller: controller));
   });
-  testWidgets('coach profile',
+  testWidgets(
+      'coach profile',
       (t) => _shoot(
           t,
           'client-coach-profile',
@@ -356,6 +394,7 @@ void main() {
   testWidgets('coach profile', (tester) async {
     final controller = _profile();
     await controller.load();
-    await _shoot(tester, 'coach-profile', ProfileScreen(controller: controller));
+    await _shoot(
+        tester, 'coach-profile', ProfileScreen(controller: controller));
   });
 }

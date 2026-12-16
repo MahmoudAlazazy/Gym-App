@@ -69,7 +69,8 @@ void main() {
   });
 
   test('a session with no duration or exercises has nothing to add', () {
-    final rest = PlanSession(date: DateTime(2026, 12, 16), dayOfWeek: 3, label: 'Rest');
+    final rest =
+        PlanSession(date: DateTime(2026, 12, 16), dayOfWeek: 3, label: 'Rest');
     // The words belong to the language, so the domain only says whether there
     // is anything to write.
     expect(rest.hasDetails, isFalse);
@@ -78,7 +79,8 @@ void main() {
 
   test('a failed read is recorded', () async {
     final controller = WeekPlanController(
-      LoadWeekPlan(_FakePlan(error: const AppException('no plan', code: 'backend'))),
+      LoadWeekPlan(
+          _FakePlan(error: const AppException('no plan', code: 'backend'))),
     );
     await controller.load();
     expect(controller.plan, isNull);

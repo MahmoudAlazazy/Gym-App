@@ -49,7 +49,8 @@ Future<void> _loadFonts() async {
     'assets/fonts/Cairo-600.ttf',
     'assets/fonts/Cairo-700.ttf',
   ]);
-  final iconFile = File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
     final loader = FontLoader('MaterialIcons')
@@ -74,7 +75,8 @@ void main() {
       home: screen,
     ));
     await tester.pumpAndSettle();
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
   }
 
   testWidgets('home failure', (tester) async {

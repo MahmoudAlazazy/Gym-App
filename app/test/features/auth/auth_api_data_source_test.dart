@@ -18,12 +18,16 @@ void main() {
   });
 
   AuthApiDataSource sourceWith(MockClient mock) => AuthApiDataSource(
-        ApiClient(tokenStore: tokens, httpClient: mock, baseUrl: 'https://api.test'),
+        ApiClient(
+            tokenStore: tokens, httpClient: mock, baseUrl: 'https://api.test'),
         tokens,
       );
 
   http.Response ok(Map<String, dynamic> data) => http.Response(
-        jsonEncode({'data': data, 'meta': {'request_id': 'r1'}}),
+        jsonEncode({
+          'data': data,
+          'meta': {'request_id': 'r1'}
+        }),
         200,
         headers: {'content-type': 'application/json'},
       );
@@ -58,15 +62,20 @@ void main() {
     expect(body['role'], 'client');
   });
 
-  test('a coach signup asks the server for the coach role, which is still gated there', () async {
+  test(
+      'a coach signup asks the server for the coach role, which is still gated there',
+      () async {
     final source = sourceWith(MockClient((request) async {
       seen.add(request);
-      return ok({'status': 'verification_sent', 'email': 'c@b.co', 'role': 'coach'});
+      return ok(
+          {'status': 'verification_sent', 'email': 'c@b.co', 'role': 'coach'});
     }));
 
-    await source.signUp(email: 'c@b.co', password: 'secret1', role: UserRole.coach);
+    await source.signUp(
+        email: 'c@b.co', password: 'secret1', role: UserRole.coach);
 
-    expect((jsonDecode(seen.single.body) as Map<String, dynamic>)['role'], 'coach');
+    expect((jsonDecode(seen.single.body) as Map<String, dynamic>)['role'],
+        'coach');
   });
 
   test('confirming the code stores the pair and returns the account', () async {
@@ -93,7 +102,8 @@ void main() {
     expect(await tokens.readAccessToken(), 'access-1');
     expect(await tokens.readRefreshToken(), 'refresh-1');
     expect(seen.single.url.path, '/api/v1/auth/verify-email');
-    expect((jsonDecode(seen.single.body) as Map<String, dynamic>)['code'], '123456');
+    expect((jsonDecode(seen.single.body) as Map<String, dynamic>)['code'],
+        '123456');
   });
 
   test('login stores the pair and reads the account beside it', () async {
@@ -120,7 +130,9 @@ void main() {
     var calls = 0;
     final source = sourceWith(MockClient((request) async {
       calls++;
-      return ok({'user': {'id': 'u1', 'role': 'client'}});
+      return ok({
+        'user': {'id': 'u1', 'role': 'client'}
+      });
     }));
 
     expect(await source.current(), isNull);
@@ -155,7 +167,9 @@ void main() {
     expect(await tokens.readAccessToken(), isNull);
     expect(await tokens.readRefreshToken(), isNull);
     expect(seen.single.url.path, '/api/v1/auth/logout');
-    expect((jsonDecode(seen.single.body) as Map<String, dynamic>)['refresh_token'], 'refresh-4');
+    expect(
+        (jsonDecode(seen.single.body) as Map<String, dynamic>)['refresh_token'],
+        'refresh-4');
   });
 
   test('signing out clears the store even when the server refuses', () async {

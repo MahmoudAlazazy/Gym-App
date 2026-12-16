@@ -141,7 +141,10 @@ void main() {
         approvedByCoach: true,
       );
       final repo = _FakeMealRepository(
-        entries: [_entry(day: day), _entry(id: '2', day: DateTime(2026, 12, 13))],
+        entries: [
+          _entry(day: day),
+          _entry(id: '2', day: DateTime(2026, 12, 13))
+        ],
         target: target,
       );
       final result = await LoadMealDay(repo)(day);

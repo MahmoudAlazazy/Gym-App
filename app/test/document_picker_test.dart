@@ -7,13 +7,16 @@ import 'package:gym_app/core/services/document_picker.dart';
 
 void main() {
   test('a phone photo and a bank PDF are both accepted', () {
-    expect(DocumentPicker.allowedExtensions, containsAll(<String>['jpg', 'jpeg', 'png', 'pdf']));
+    expect(DocumentPicker.allowedExtensions,
+        containsAll(<String>['jpg', 'jpeg', 'png', 'pdf']));
   });
 
   test('an image can be previewed, a PDF cannot', () {
     final bytes = Uint8List.fromList(const [1, 2, 3]);
     expect(
-      StoredDocument(path: 'p', name: 'receipt.jpg', bytes: bytes, extension: 'jpg').isImage,
+      StoredDocument(
+              path: 'p', name: 'receipt.jpg', bytes: bytes, extension: 'jpg')
+          .isImage,
       isTrue,
     );
     expect(
@@ -21,7 +24,9 @@ void main() {
       isTrue,
     );
     expect(
-      StoredDocument(path: 'p', name: 'statement.pdf', bytes: bytes, extension: 'pdf').isImage,
+      StoredDocument(
+              path: 'p', name: 'statement.pdf', bytes: bytes, extension: 'pdf')
+          .isImage,
       isFalse,
     );
   });

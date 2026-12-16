@@ -13,6 +13,8 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 /// whether the app moves.
 
 class _Auth implements AuthRepository {
+  @override
+  Future<void> deleteAccount({required String password}) async {}
 
   @override
   Future<AppUser> updateProfile({String? fullName, String? phone}) =>
@@ -23,7 +25,8 @@ class _Auth implements AuthRepository {
   Future<AppUser?> currentUser() async => null;
 
   @override
-  Future<AppUser> signIn({required String email, required String password}) async =>
+  Future<AppUser> signIn(
+          {required String email, required String password}) async =>
       const AppUser(id: 'u1', role: UserRole.client);
 
   @override
@@ -44,8 +47,10 @@ class _Auth implements AuthRepository {
   Future<void> signOut() async {}
 
   @override
-  Future<AppUser> verifyEmail({required String email, required String code}) async =>
-      await currentUser() ?? (throw const AppException('nothing signed in', code: 'auth'));
+  Future<AppUser> verifyEmail(
+          {required String email, required String code}) async =>
+      await currentUser() ??
+      (throw const AppException('nothing signed in', code: 'auth'));
 
   @override
   Future<void> resendVerification({required String email}) async {}
@@ -72,7 +77,8 @@ Widget _app(Widget home, {required String nextRoute, required Widget next}) {
 }
 
 void main() {
-  testWidgets('a complete form is held, not sent: nothing is created here', (tester) async {
+  testWidgets('a complete form is held, not sent: nothing is created here',
+      (tester) async {
     final auth = _Auth();
     String? keptName;
     String? keptEmail;
@@ -98,7 +104,8 @@ void main() {
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
 
-    expect(arrived, isTrue, reason: 'the journey continues to the questionnaire');
+    expect(arrived, isTrue,
+        reason: 'the journey continues to the questionnaire');
     expect(keptName, 'Mahmoud Mohamed');
     expect(keptEmail, 'mahmoud@example.com');
     // The rule he asked for: the form does not register anybody.
@@ -145,6 +152,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(arrived, isFalse);
-    expect(find.text('The password needs at least 6 characters.'), findsOneWidget);
+    expect(
+        find.text('The password needs at least 6 characters.'), findsOneWidget);
   });
 }

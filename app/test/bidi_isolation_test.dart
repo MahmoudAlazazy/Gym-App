@@ -29,7 +29,8 @@ void main() {
   });
 
   test('a price keeps its currency inside the isolate', () {
-    expect(ScriptText.isolateRuns('السعر 1,299 جنيه'), 'السعر ${lri}1,299$pdi جنيه');
+    expect(ScriptText.isolateRuns('السعر 1,299 جنيه'),
+        'السعر ${lri}1,299$pdi جنيه');
   });
 
   testWidgets('the isolate is applied only in a right-to-left screen',

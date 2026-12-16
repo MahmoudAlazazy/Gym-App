@@ -70,7 +70,8 @@ class _FakeGateway implements FormCheckGateway {
     insertCalls++;
     if (insertFails > 0) {
       insertFails--;
-      throw const PostgrestException(message: 'permission denied', code: '42501');
+      throw const PostgrestException(
+          message: 'permission denied', code: '42501');
     }
     rows.add(storagePath);
     return 'clip-${rows.length}';
@@ -94,7 +95,8 @@ class _FakeGateway implements FormCheckGateway {
 }
 
 final _empty = Uint8List(0);
-final _clip = PickedDocument(name: 'squat.mp4', extension: 'mp4', bytes: _empty);
+final _clip =
+    PickedDocument(name: 'squat.mp4', extension: 'mp4', bytes: _empty);
 
 FormCheckSendController _controller(_FakeGateway gateway) {
   final repository = FormCheckRepositoryImpl(gateway);
@@ -121,7 +123,8 @@ void main() {
     expect(controller.failure, isNull);
   });
 
-  test('a failed upload writes no row, and a retry uploads once more', () async {
+  test('a failed upload writes no row, and a retry uploads once more',
+      () async {
     final gateway = _FakeGateway(uploadFails: 1);
     final controller = _controller(gateway)
       ..chooseClip(_clip)
@@ -238,7 +241,8 @@ void main() {
       final coach = controller(gateway);
       await coach.loadFor('client-1');
 
-      await expectLater(coach.open(coach.clips.single), throwsA(isA<AppException>()));
+      await expectLater(
+          coach.open(coach.clips.single), throwsA(isA<AppException>()));
       expect(coach.playbackFailurePath, 'client-1/a.mp4');
       expect(coach.clips.length, 1);
     });

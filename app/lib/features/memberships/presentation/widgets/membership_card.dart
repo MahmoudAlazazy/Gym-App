@@ -19,6 +19,7 @@ class MembershipCard extends StatelessWidget {
     required this.period,
     required this.selected,
     this.onTap,
+    this.onDetails,
     this.actionLabel,
   });
 
@@ -33,6 +34,10 @@ class MembershipCard extends StatelessWidget {
   /// Null on a card that is only there to be read, such as the sent state.
   final VoidCallback? onTap;
 
+  /// The "view details" link on an unselected card. Null falls back to [onTap],
+  /// so a card that only picks a tier still opens what its link promises.
+  final VoidCallback? onDetails;
+
   /// What the link on an unselected card says. Defaults to the details wording
   /// the profile uses; the receipt step passes the wording for picking it.
   final String? actionLabel;
@@ -41,7 +46,8 @@ class MembershipCard extends StatelessWidget {
     final f = feature.toLowerCase();
     if (f.contains('session')) return Icons.fitness_center_rounded;
     if (f.contains('follow')) return Icons.event_repeat_rounded;
-    if (f.contains('nutrition') || f.contains('meal')) return Icons.restaurant_rounded;
+    if (f.contains('nutrition') || f.contains('meal'))
+      return Icons.restaurant_rounded;
     return Icons.check_circle_outline_rounded;
   }
 
@@ -67,7 +73,8 @@ class MembershipCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(Icons.calendar_month_rounded,
-                    size: 18, color: selected ? AppColors.red : AppColors.textSecondary),
+                    size: 18,
+                    color: selected ? AppColors.red : AppColors.textSecondary),
                 const SizedBox(width: 10),
                 SizedBox(
                   width: 134,
@@ -76,8 +83,8 @@ class MembershipCard extends StatelessWidget {
                     children: [
                       Text(plan.name,
                           maxLines: 2,
-                          style: AppTypography.title
-                              .copyWith(fontSize: 14.5, fontWeight: FontWeight.w700)),
+                          style: AppTypography.title.copyWith(
+                              fontSize: 14.5, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 6),
                       // A price that never leaves its own box: the long tiers
                       // scale down rather than wrap.
@@ -92,29 +99,36 @@ class MembershipCard extends StatelessWidget {
                                 style: TextStyle(
                                     fontSize: 15.5,
                                     fontWeight: FontWeight.w700,
-                                    color: selected ? AppColors.red : AppColors.textPrimary)),
+                                    color: selected
+                                        ? AppColors.red
+                                        : AppColors.textPrimary)),
                             const SizedBox(width: 4),
                             Text(period,
-                                style: AppTypography.subtitle
-                                    .copyWith(fontSize: 10.5, color: AppColors.textDim)),
+                                style: AppTypography.subtitle.copyWith(
+                                    fontSize: 10.5, color: AppColors.textDim)),
                           ],
                         ),
                       ),
-                      if (!selected && onTap != null) ...[
+                      if (!selected && (onDetails ?? onTap) != null) ...[
                         const SizedBox(height: 8),
-                        Row(children: [
-                          Flexible(
-                            child: Text(actionLabel ?? l.membershipViewDetails,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.red)),
-                          ),
-                          const Icon(Icons.arrow_forward_rounded,
-                              size: 12, color: AppColors.red),
-                        ]),
+                        GestureDetector(
+                          onTap: onDetails ?? onTap,
+                          behavior: HitTestBehavior.opaque,
+                          child: Row(children: [
+                            Flexible(
+                              child: Text(
+                                  actionLabel ?? l.membershipViewDetails,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.red)),
+                            ),
+                            const Icon(Icons.arrow_forward_rounded,
+                                size: 12, color: AppColors.red),
+                          ]),
+                        ),
                       ],
                     ],
                   ),
@@ -132,7 +146,8 @@ class MembershipCard extends StatelessWidget {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(_iconFor(feature), size: 12, color: AppColors.textDim),
+                              Icon(_iconFor(feature),
+                                  size: 12, color: AppColors.textDim),
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Text(feature,
@@ -157,10 +172,13 @@ class MembershipCard extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                 decoration: BoxDecoration(
-                    color: AppColors.red, borderRadius: BorderRadius.circular(20)),
+                    color: AppColors.red,
+                    borderRadius: BorderRadius.circular(20)),
                 child: Text(l.membershipSelected,
                     style: const TextStyle(
-                        fontSize: 9.5, fontWeight: FontWeight.w700, color: Colors.white)),
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white)),
               ),
             ),
         ],

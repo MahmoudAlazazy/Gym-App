@@ -44,10 +44,12 @@ void main() {
       );
 
   Finder benchRow() => find.byWidgetPredicate(
-        (widget) => widget is ScriptText && widget.text.toLowerCase().contains('bench'),
+        (widget) =>
+            widget is ScriptText && widget.text.toLowerCase().contains('bench'),
       );
 
-  testWidgets('the screen loads as soon as it opens, without a keystroke', (tester) async {
+  testWidgets('the screen loads as soon as it opens, without a keystroke',
+      (tester) async {
     final fake = _FakeCatalogue();
 
     await tester.pumpWidget(app(ExerciseBrowseScreen(browse: fake)));
@@ -57,16 +59,22 @@ void main() {
     expect(benchRow(), findsOneWidget);
   });
 
-  testWidgets('with no repository the screen filters what it was given', (tester) async {
+  testWidgets('with no repository the screen filters what it was given',
+      (tester) async {
     await tester.pumpWidget(app(const ExerciseBrowseScreen(
       exercises: [
-        CatalogueExercise(id: '1', name: 'cable fly', bodyPart: 'chest', equipment: 'cable'),
+        CatalogueExercise(
+            id: '1', name: 'cable fly', bodyPart: 'chest', equipment: 'cable'),
       ],
     )));
     await tester.pumpAndSettle();
 
-    expect(find.byWidgetPredicate(
-      (widget) => widget is ScriptText && widget.text.toLowerCase().contains('cable'),
-    ), findsOneWidget);
+    expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is ScriptText &&
+              widget.text.toLowerCase().contains('cable'),
+        ),
+        findsOneWidget);
   });
 }

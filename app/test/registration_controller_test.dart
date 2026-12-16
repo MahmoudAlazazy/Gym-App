@@ -13,6 +13,8 @@ import 'package:gym_app/features/onboarding/domain/usecases/goal_usecases.dart';
 /// Registration creates the account at the end, once, and never twice.
 
 class _Auth implements AuthRepository {
+  @override
+  Future<void> deleteAccount({required String password}) async {}
 
   @override
   Future<AppUser> updateProfile({String? fullName, String? phone}) =>
@@ -28,7 +30,8 @@ class _Auth implements AuthRepository {
   Future<AppUser?> currentUser() async => signedIn;
 
   @override
-  Future<AppUser> signIn({required String email, required String password}) async =>
+  Future<AppUser> signIn(
+          {required String email, required String password}) async =>
       const AppUser(id: 'u1', role: UserRole.client);
 
   @override
@@ -51,7 +54,8 @@ class _Auth implements AuthRepository {
   Future<void> signOut() async {}
 
   @override
-  Future<AppUser> verifyEmail({required String email, required String code}) async =>
+  Future<AppUser> verifyEmail(
+          {required String email, required String code}) async =>
       const AppUser(id: 'u1', role: UserRole.client);
 
   @override
@@ -82,7 +86,9 @@ class _Goals implements GoalProfileRepository {
     if (failWith != null) throw failWith!;
     stored = answers;
     return GoalProfile(
-        answers: answers, createdAt: DateTime(2026, 12, 15), completedAt: DateTime(2026, 12, 15));
+        answers: answers,
+        createdAt: DateTime(2026, 12, 15),
+        completedAt: DateTime(2026, 12, 15));
   }
 }
 
@@ -97,10 +103,14 @@ const _answers = GoalAnswers(
 );
 
 RegistrationDraft _draft() => RegistrationDraft()
-  ..keep(fullName: 'Mahmoud Mohamed', email: 'mahmoud@example.com', password: 'secret123');
+  ..keep(
+      fullName: 'Mahmoud Mohamed',
+      email: 'mahmoud@example.com',
+      password: 'secret123');
 
 void main() {
-  test('a finished registration creates one account and stores the answers', () async {
+  test('a finished registration creates one account and stores the answers',
+      () async {
     final auth = _Auth();
     final goals = _Goals();
     final draft = _draft();
@@ -122,7 +132,9 @@ void main() {
   });
 
   test('a refused address creates nobody and keeps what he typed', () async {
-    final auth = _Auth(failWith: const AppException('User already registered', code: 'user_exists'));
+    final auth = _Auth(
+        failWith:
+            const AppException('User already registered', code: 'user_exists'));
     final goals = _Goals();
     final draft = _draft();
     final controller = RegistrationController(
@@ -136,7 +148,8 @@ void main() {
     expect(result, RegistrationResult.failed);
     expect(goals.saves, 0, reason: 'nothing is stored without an account');
     expect(controller.failureReason, isA<AppException>());
-    expect(draft.email, 'mahmoud@example.com', reason: 'he should not retype the form');
+    expect(draft.email, 'mahmoud@example.com',
+        reason: 'he should not retype the form');
   });
 
   test('an address that needs confirming stores nothing yet', () async {
@@ -154,9 +167,11 @@ void main() {
     expect(goals.saves, 0);
   });
 
-  test('a failed answer save does not create a second account on retry', () async {
+  test('a failed answer save does not create a second account on retry',
+      () async {
     final auth = _Auth();
-    final goals = _Goals()..failWith = const AppException('network down', code: 'network');
+    final goals = _Goals()
+      ..failWith = const AppException('network down', code: 'network');
     final draft = _draft();
     final controller = RegistrationController(
       auth: AuthController(signUp: SignUp(auth)),
@@ -172,7 +187,8 @@ void main() {
     final second = await controller.submit(_answers);
 
     expect(second, RegistrationResult.created);
-    expect(auth.signUps, 1, reason: 'the account exists; the retry only finishes the save');
+    expect(auth.signUps, 1,
+        reason: 'the account exists; the retry only finishes the save');
     expect(goals.saves, 2);
   });
 

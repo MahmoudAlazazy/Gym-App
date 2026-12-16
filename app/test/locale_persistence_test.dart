@@ -28,7 +28,8 @@ Widget _app(LocaleController locales) {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test('the choice is written to the device and read back after a restart', () async {
+  test('the choice is written to the device and read back after a restart',
+      () async {
     final first = LocaleController();
     await first.load();
     expect(first.locale.languageCode, 'en',
@@ -53,7 +54,9 @@ void main() {
     expect(afterRestart.locale.languageCode, 'ar');
   });
 
-  testWidgets('switching to Arabic changes the screen and holds across navigation', (tester) async {
+  testWidgets(
+      'switching to Arabic changes the screen and holds across navigation',
+      (tester) async {
     final locales = LocaleController();
     await locales.load();
     await tester.pumpWidget(_app(locales));
@@ -67,7 +70,8 @@ void main() {
     expect(find.text('حسابي'), findsOneWidget,
         reason: 'the screen is Arabic immediately, without a restart');
     expect(find.text('Profile'), findsNothing);
-    expect(Directionality.of(tester.element(find.text('حسابي'))), TextDirection.rtl);
+    expect(Directionality.of(tester.element(find.text('حسابي'))),
+        TextDirection.rtl);
 
     // Walk to another screen and back: the choice is app-wide, not per screen.
     await tester.pumpWidget(_app(locales));
@@ -86,6 +90,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('حسابي'), findsOneWidget);
-    expect(Directionality.of(tester.element(find.text('حسابي'))), TextDirection.rtl);
+    expect(Directionality.of(tester.element(find.text('حسابي'))),
+        TextDirection.rtl);
   });
 }

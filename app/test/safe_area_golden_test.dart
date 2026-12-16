@@ -126,17 +126,20 @@ void main() {
       await tester.tap(find.text('Sign in').last);
       await tester.pumpAndSettle();
     }
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
   }
 
   testWidgets('auth, create account, safe area',
       (t) => shoot(t, 'safe-auth-register', const AuthScreen()));
 
   testWidgets('auth, sign in, safe area', (tester) async {
-    await shoot(tester, 'safe-auth-signin', const AuthScreen(), tapSignIn: true);
+    await shoot(tester, 'safe-auth-signin', const AuthScreen(),
+        tapSignIn: true);
   });
 
-  testWidgets('home, safe area', (t) => shoot(t, 'safe-home', const HomeScreen()));
+  testWidgets(
+      'home, safe area', (t) => shoot(t, 'safe-home', const HomeScreen()));
 
   testWidgets('coach profile, safe area',
       (t) => shoot(t, 'safe-coach-profile', const CoachProfileScreen()));

@@ -4,14 +4,16 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/services/document_picker.dart';
 import '../../../../core/ui/theme/app_colors.dart';
-import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/demo_badge.dart';
+import '../../../../core/ui/widgets/coach_photo.dart';
 import '../../../../core/ui/widgets/receipt_picker.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../domain/entities/membership_plan.dart';
 import '../../domain/usecases/load_coach_plans.dart';
 import '../../domain/usecases/load_membership_offers.dart';
+import '../../../coaches/domain/entities/coach.dart';
+import '../../../coaches/domain/usecases/load_coaches.dart';
 
 /// One coach's memberships: pick a tier, attach the transfer receipt, send it.
 ///
@@ -26,15 +28,16 @@ class MembershipDetailScreen extends StatefulWidget {
     super.key,
     this.coachId,
     this.coachName,
+    this.coach,
     this.plans = const [],
     this.loadPlans,
+    this.loadCoach,
     this.loadOffers,
     this.initialPlanId,
     this.onPickDocument,
     this.onUploadReceipt,
     this.onSubmit,
     this.onSaved,
-    this.onCancel,
     this.demo = false,
   });
 
@@ -43,6 +46,13 @@ class MembershipDetailScreen extends StatefulWidget {
 
   /// His full name, as the profile shows it.
   final String? coachName;
+
+  /// The coach himself, when the caller already read him: his photo, his
+  /// specialty and his rating are shown above his tiers.
+  final Coach? coach;
+
+  /// Reads the coach when the caller only had his id. Null in a golden.
+  final LoadCoach? loadCoach;
 
   /// Tiers already in hand, so a golden or a test needs no network.
   final List<MembershipPlan> plans;
@@ -65,7 +75,8 @@ class MembershipDetailScreen extends StatefulWidget {
   final Future<String> Function(PickedDocument picked)? onUploadReceipt;
 
   /// Creates the pending subscription for the chosen tier. Null in demo mode.
-  final Future<void> Function(MembershipPlan plan, String receiptPath)? onSubmit;
+  final Future<void> Function(MembershipPlan plan, String receiptPath)?
+      onSubmit;
 
   /// Runs once the request is really in, never in demo mode. It is where the
   /// notification permission is asked: the app now has something to tell him
@@ -73,10 +84,8 @@ class MembershipDetailScreen extends StatefulWidget {
   final Future<void> Function()? onSaved;
 
   /// Demo mode picks and previews but writes nothing, and the screen says so.
-  /// Cancels the membership he holds, by its id. Null in a golden or with no
-  /// backend, which is also what hides the cancel action.
-  final Future<void> Function(String id)? onCancel;
-
+  /// The client is not offered a way to end a membership from here: the page
+  /// sells a tier and sends a receipt, and nothing else.
   final bool demo;
 
   @override
@@ -87,6 +96,7 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
   final _picker = const DocumentPicker();
 
   late List<MembershipPlan> _plans = widget.plans;
+  late Coach? _coach = widget.coach;
   int _selected = 0;
 
   /// Tiers handed in are already an answer; nothing is being read.
@@ -105,6 +115,7 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
     _select(widget.initialPlanId);
     final coachId = widget.coachId;
     _readPending(coachId);
+    _readCoach(coachId);
     final load = widget.loadPlans;
     if (load == null || coachId == null) return;
     _read(load, coachId);
@@ -130,7 +141,6 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
   }
 
   ActiveMembership? _active;
-  bool _canceling = false;
 
   void _readPending(String? coachId) {
     final load = widget.loadOffers;
@@ -147,6 +157,19 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
     }).catchError((Object _) {
       // A read that fails says nothing about his request: the screen keeps the
       // state it opened in rather than claiming the request is gone.
+    });
+  }
+
+  /// The coach above his tiers. A read that fails leaves the row with the name
+  /// the caller passed, rather than an empty frame.
+  void _readCoach(String? coachId) {
+    final load = widget.loadCoach;
+    if (load == null || coachId == null || _coach != null) return;
+    load(coachId).then((coach) {
+      if (!mounted || coach == null) return;
+      setState(() => _coach = coach);
+    }).catchError((Object _) {
+      // Nothing to say: the header keeps the name it was opened with.
     });
   }
 
@@ -185,52 +208,6 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
     final plans = _plans;
     if (plans.isEmpty || _selected >= plans.length) return null;
     return plans[_selected];
-  }
-
-  /// Cancelling ends the membership now, not at the end of the period, so the
-  /// dialog says exactly that before it asks.
-  Future<void> _confirmCancel() async {
-    final active = _active;
-    final cancel = widget.onCancel;
-    if (active == null || active.id == null || cancel == null) return;
-    final l = AppLocalizations.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        title: Text(l.membershipCancelTitle,
-            style: AppTypography.label.copyWith(fontSize: 16)),
-        content: Text(l.membershipCancelBody, style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l.cancel, style: AppTypography.label.copyWith(fontSize: 13)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l.membershipCancelConfirm,
-                style: AppTypography.label.copyWith(fontSize: 13, color: AppColors.red)),
-          ),
-        ],
-      ),
-    );
-    if (ok != true || !mounted) return;
-    setState(() => _canceling = true);
-    try {
-      await cancel(active.id!);
-      if (!mounted) return;
-      setState(() {
-        _canceling = false;
-        _active = null;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _canceling = false;
-        _error = AppLocalizations.of(context).membershipCancelFailed;
-      });
-    }
   }
 
   Future<void> _pick() async {
@@ -287,12 +264,15 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
 
   String _period(MembershipPlan plan) {
     final l = AppLocalizations.of(context);
-    return plan.isMonthly ? l.periodMonthly : l.periodMonths(plan.intervalMonths);
+    return plan.isMonthly
+        ? l.periodMonthly
+        : l.periodMonths(plan.intervalMonths);
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final held = _active;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -302,93 +282,123 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
             _header(l),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
                 children: [
-                  if (widget.coachName != null)
-                    Text(l.withCoach(widget.coachName!),
-                        style: AppTypography.subtitle
-                            .copyWith(fontSize: 12.5, color: AppColors.textDim)),
-                  if (widget.coachName != null) const SizedBox(height: 16),
-                  if (_active != null) ...[_activeCard(l), const SizedBox(height: 18)],
-                  if (_sent) ...[_sentBanner(l), const SizedBox(height: 18)],
+                  _coachRow(l),
+                  const SizedBox(height: 18),
+                  if (_sent) ...[_sentBanner(l), const SizedBox(height: 16)],
                   Text(l.membershipChooseTier,
                       style: AppTypography.title.copyWith(fontSize: 15)),
                   const SizedBox(height: 10),
                   ..._tiers(l),
-                  const SizedBox(height: 8),
-                  Text(l.membershipTransferReceipt,
-                      style: AppTypography.title.copyWith(fontSize: 15)),
-                  const SizedBox(height: 10),
-                  _receipt(l),
-                  const SizedBox(height: 22),
-                  _sendButton(l),
+                  if (held == null) ...[
+                    const SizedBox(height: 10),
+                    Text(l.membershipTransferReceipt,
+                        style: AppTypography.title.copyWith(fontSize: 15)),
+                    const SizedBox(height: 10),
+                    _receipt(l),
+                    const SizedBox(height: 10),
+                    Text(l.nextStepTransfer,
+                        style: AppTypography.caption
+                            .copyWith(fontSize: 11, color: AppColors.textDim)),
+                    const SizedBox(height: 2),
+                    Text(l.nextStepUpload,
+                        style: AppTypography.caption
+                            .copyWith(fontSize: 11, color: AppColors.textDim)),
+                  ],
                 ],
               ),
             ),
           ],
         ),
       ),
+      // The one button the page is for. A client who holds a membership cancels
+      // it from his own tier's row instead, so there is nothing to send.
+      bottomNavigationBar: held == null ? _bottomBar(l) : null,
     );
   }
 
-  /// The membership he already holds with this coach, and the one way out of it.
-  ///
-  /// The row is red and the dialog spells the cost out, because cancelling ends
-  /// the membership the moment the server is told: the days he paid for do not
-  /// carry over.
-  Widget _activeCard(AppLocalizations l) {
-    final active = _active!;
-    final renews = active.renewsOn;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: BoxDecoration(
-        color: const Color(0x14E6171F),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x55E6171F)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l.membershipHeldTitle, style: AppTypography.title.copyWith(fontSize: 15)),
-          const SizedBox(height: 6),
-          ScriptText(active.planName,
-              style: AppTypography.title.copyWith(fontSize: 17, color: AppColors.red)),
-          if (renews != null) ...[
-            const SizedBox(height: 4),
-            Text('${l.membershipRenewsOn} ${renews.day}/${renews.month}/${renews.year}',
-                style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.textDim)),
-          ],
-          if (widget.onCancel != null) ...[
-            const SizedBox(height: 12),
-            GestureDetector(
-              onTap: _canceling ? null : _confirmCancel,
-              behavior: HitTestBehavior.opaque,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0x66E6171F)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_canceling)
-                      const SizedBox(
-                        width: 14,
-                        height: 14,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.red),
-                      )
-                    else
-                      const Icon(Icons.person_off_outlined, size: 18, color: AppColors.red),
-                    const SizedBox(width: 8),
-                    Text(l.membershipCancel, style: AppTypography.label.copyWith(fontSize: 13, color: AppColors.red)),
-                  ],
-                ),
+  /// Who sells these tiers: his photo, his name, and what the directory holds
+  /// beside them. A field he has not filled in is left out, never made up.
+  Widget _coachRow(AppLocalizations l) {
+    final coach = _coach;
+    final name = coach?.displayName ?? widget.coachName;
+    final specialty = coach?.specialty ?? coach?.headline;
+    final rating = coach?.rating;
+    final reviews = coach?.reviewsCount ?? 0;
+    return Row(
+      children: [
+        ClipOval(
+          child: SizedBox(
+            width: 52,
+            height: 52,
+            child: CoachPhoto(
+              url: coach?.coverUrl,
+              placeholder: Container(color: AppColors.surfaceAlt),
+              fallback: Container(
+                color: AppColors.surfaceAlt,
+                child: const Icon(Icons.person_outline,
+                    size: 24, color: AppColors.textSecondary),
               ),
             ),
-          ],
-        ],
+          ),
+        ),
+        const SizedBox(width: 11),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (name != null)
+                Text(name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.title.copyWith(fontSize: 17)),
+              if (specialty != null || (rating != null && reviews > 0)) ...[
+                const SizedBox(height: 3),
+                Row(
+                  children: [
+                    if (specialty != null)
+                      Flexible(
+                        child: Text(specialty,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.caption.copyWith(
+                                fontSize: 11.5, color: AppColors.textDim)),
+                      ),
+                    if (rating != null && reviews > 0) ...[
+                      if (specialty != null) const SizedBox(width: 8),
+                      const Icon(Icons.star_rounded,
+                          size: 13, color: AppColors.gold),
+                      const SizedBox(width: 3),
+                      Text(rating.toStringAsFixed(1),
+                          style: AppTypography.caption.copyWith(
+                              fontSize: 11.5, color: AppColors.textSecondary)),
+                      const SizedBox(width: 3),
+                      Text(l.membershipReviews(reviews),
+                          style: AppTypography.caption.copyWith(
+                              fontSize: 11, color: AppColors.textDim)),
+                    ],
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The send button, fixed under the page so the tiers can scroll past it.
+  Widget _bottomBar(AppLocalizations l) {
+    return SafeArea(
+      top: false,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+        decoration: const BoxDecoration(
+          color: AppColors.navBackground,
+          border: Border(top: BorderSide(color: AppColors.hairline)),
+        ),
+        child: _sendButton(l),
       ),
     );
   }
@@ -438,7 +448,8 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
             child: SizedBox(
               width: 22,
               height: 22,
-              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.red),
+              child: CircularProgressIndicator(
+                  strokeWidth: 2, color: AppColors.red),
             ),
           ),
         ),
@@ -456,17 +467,20 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
           child: Row(
             children: [
               Icon(_failed ? Icons.cloud_off_rounded : Icons.sell_outlined,
-                  size: 20, color: _failed ? AppColors.red : AppColors.textSecondary),
+                  size: 20,
+                  color: _failed ? AppColors.red : AppColors.textSecondary),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(_failed ? _failureText(l) : l.plansEmpty,
-                    style: AppTypography.bodyText.copyWith(fontSize: 13, height: 1.35)),
+                    style: AppTypography.bodyText
+                        .copyWith(fontSize: 13, height: 1.35)),
               ),
               if (_failed && widget.loadPlans != null && widget.coachId != null)
                 GestureDetector(
                   onTap: _retry,
                   child: Text(l.retry,
-                      style: AppTypography.label.copyWith(fontSize: 12.5, color: AppColors.red)),
+                      style: AppTypography.label
+                          .copyWith(fontSize: 12.5, color: AppColors.red)),
                 ),
             ],
           ),
@@ -477,8 +491,10 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
     // the card marks. Nothing is marked when there is only one tier to buy.
     var longest = 0;
     for (var i = 1; i < _plans.length; i++) {
-      if (_plans[i].intervalMonths > _plans[longest].intervalMonths) longest = i;
+      if (_plans[i].intervalMonths > _plans[longest].intervalMonths)
+        longest = i;
     }
+    final active = _active;
     return [
       for (var i = 0; i < _plans.length; i++)
         Padding(
@@ -489,10 +505,24 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
             period: _period(_plans[i]),
             selected: i == _selected,
             bestValue: _plans.length > 1 && i == longest,
-            // After the request is sent the tiers are a record of what he asked
-            // for, not a choice he can still change on this screen, and a coach
-            // with a single tier has nothing to choose between.
-            onTap: _sent || _busy || _plans.length < 2
+            held: active != null &&
+                active.intervalMonths == _plans[i].intervalMonths,
+            renewsOn: active?.intervalMonths == _plans[i].intervalMonths
+                ? active?.renewsOn
+                : null,
+            // The tier he holds is marked, not offered; the others are the
+            // choice, and after the request is sent there is nothing left to
+            // choose.
+            actionLabel: _plans.length < 2 ||
+                    (active != null &&
+                        active.intervalMonths == _plans[i].intervalMonths)
+                ? null
+                : l.membershipSelect,
+            onAction: _plans.length < 2 ||
+                    (active != null &&
+                        active.intervalMonths == _plans[i].intervalMonths) ||
+                    _sent ||
+                    _busy
                 ? null
                 : () => setState(() => _selected = i),
           ),
@@ -503,7 +533,9 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
   /// An ended session and a read that failed are two different answers.
   String _failureText(AppLocalizations l) {
     final error = _failure;
-    return error is AppException && error.isSessionExpired ? l.plansSessionExpired : l.plansFailed;
+    return error is AppException && error.isSessionExpired
+        ? l.plansSessionExpired
+        : l.plansFailed;
   }
 
   Widget _receipt(AppLocalizations l) {
@@ -516,7 +548,9 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
       attachedLabel: l.receiptAttached,
       readyLabel: _sent ? l.membershipUploaded : l.receiptReadyToSend,
       changeLabel: _sent ? null : l.changeReceipt,
-      thumbnail: _picked != null && _picked!.extension != 'pdf' ? _picked!.bytes : null,
+      thumbnail: _picked != null && _picked!.extension != 'pdf'
+          ? _picked!.bytes
+          : null,
       fileName: _picked?.name ?? (_sent ? l.membershipUploaded : null),
       picked: _picked != null || _sent,
       busy: _busy,
@@ -531,7 +565,7 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
             ? l.sendingRequest
             : l.membershipSendRequest;
     return SizedBox(
-      height: 50,
+      height: 52,
       width: double.infinity,
       child: ElevatedButton(
         onPressed: _sent || _busy ? null : _submit,
@@ -542,10 +576,12 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
           foregroundColor: Colors.white,
           disabledForegroundColor: AppColors.textDim,
           elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
         child: Text(label,
-            style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
+            style:
+                const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
       ),
     );
   }
@@ -562,15 +598,18 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.hourglass_top_rounded, size: 20, color: AppColors.gold),
+          const Icon(Icons.hourglass_top_rounded,
+              size: 20, color: AppColors.gold),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(l.membershipRequestSentBody,
-                    style: AppTypography.subtitle
-                        .copyWith(fontSize: 12.5, height: 1.45, color: AppColors.textSecondary)),
+                    style: AppTypography.subtitle.copyWith(
+                        fontSize: 12.5,
+                        height: 1.45,
+                        color: AppColors.textSecondary)),
                 if (widget.demo) ...[
                   const SizedBox(height: 8),
                   Text(l.demoReceiptNote,
@@ -586,8 +625,9 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
   }
 }
 
-/// One tier, with everything the API returns for it: name, duration, price and
-/// the plan's own inclusions. A plan with no features shows no feature lines.
+/// One tier as a row: its icon and name, its price beside the name, its period
+/// under it, what it includes in two ticked columns, and the one action that
+/// belongs to it. The tier he holds is bordered and carries the way out.
 class _TierCard extends StatelessWidget {
   const _TierCard({
     super.key,
@@ -595,89 +635,230 @@ class _TierCard extends StatelessWidget {
     required this.period,
     required this.selected,
     required this.bestValue,
-    this.onTap,
+    required this.held,
+    required this.renewsOn,
+    required this.actionLabel,
+    required this.onAction,
   });
 
   final MembershipPlan plan;
   final String period;
   final bool selected;
   final bool bestValue;
-  final VoidCallback? onTap;
+  final bool held;
+  final DateTime? renewsOn;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  IconData get _icon {
+    if (plan.intervalMonths >= 12) return Icons.diamond_outlined;
+    if (plan.intervalMonths <= 1) return Icons.calendar_month_outlined;
+    return Icons.workspace_premium_outlined;
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-              color: selected ? AppColors.red : AppColors.hairline,
-              width: selected ? 1.5 : 1),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // The name owns the space the price leaves, and the pill sits right
-            // after it: a name never gets squeezed to one letter per line.
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Flexible(
-                        child: Text(plan.name,
-                            maxLines: 2,
-                            style: AppTypography.title.copyWith(fontSize: 14.5)),
-                      ),
-                      if (bestValue) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                          decoration: BoxDecoration(
-                              color: AppColors.red, borderRadius: BorderRadius.circular(20)),
-                          child: Text(l.bestValue,
-                              style: const TextStyle(
-                                  fontSize: 9, fontWeight: FontWeight.w700, color: Colors.white)),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Text(plan.priceText,
-                    style: AppTypography.title.copyWith(fontSize: 16)),
-              ],
-            ),
-            const SizedBox(height: 2),
-            Text(period,
-                style: AppTypography.subtitle.copyWith(fontSize: 11.5, color: AppColors.textDim)),
-            for (final feature in plan.features)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(Icons.check_rounded, size: 14, color: AppColors.green),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(feature,
-                          style: AppTypography.subtitle
-                              .copyWith(fontSize: 11.5, color: AppColors.textSecondary)),
-                    ),
-                  ],
-                ),
-              ),
-          ],
+    final renews = renewsOn;
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: held
+              ? AppColors.red
+              : selected
+                  ? const Color(0x66E6171F)
+                  : AppColors.hairline,
         ),
       ),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 13, 14, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 30,
+                      height: 30,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceAlt,
+                        borderRadius: BorderRadius.circular(9),
+                        border: Border.all(color: AppColors.hairline),
+                      ),
+                      child: Icon(_icon,
+                          size: 16,
+                          color:
+                              held ? AppColors.red : AppColors.textSecondary),
+                    ),
+                    const SizedBox(width: 9),
+                    // The name owns the space the price leaves, and it wraps
+                    // rather than being cut to a letter.
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(plan.name,
+                                    maxLines: 2,
+                                    style: AppTypography.title
+                                        .copyWith(fontSize: 16)),
+                              ),
+                              if (bestValue) ...[
+                                const SizedBox(width: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 6, vertical: 1),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0x29FF3B3B),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(l.bestValue,
+                                      style: AppTypography.label.copyWith(
+                                          fontSize: 9.5, color: AppColors.red)),
+                                ),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 1),
+                          Text(period,
+                              style: AppTypography.caption.copyWith(
+                                  fontSize: 11, color: AppColors.textDim)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(plan.priceText,
+                        style: AppTypography.title.copyWith(
+                            fontSize: 15.5,
+                            color:
+                                held ? AppColors.red : AppColors.textPrimary)),
+                  ],
+                ),
+                if (held && renews != null) ...[
+                  const SizedBox(height: 7),
+                  Row(
+                    children: [
+                      const Icon(Icons.verified_outlined,
+                          size: 13, color: AppColors.textSecondary),
+                      const SizedBox(width: 6),
+                      Text(
+                          '${l.membershipRenewsOn} ${renews.day}/${renews.month}/${renews.year}',
+                          style: AppTypography.caption.copyWith(
+                              fontSize: 11.5, color: AppColors.textSecondary)),
+                    ],
+                  ),
+                ],
+                if (plan.features.isNotEmpty) ...[
+                  const SizedBox(height: 9),
+                  _FeatureGrid(features: plan.features),
+                ],
+                if (actionLabel != null) ...[
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: GestureDetector(
+                      onTap: onAction,
+                      behavior: HitTestBehavior.opaque,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 13, vertical: 6),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(9),
+                          border: Border.all(
+                              color: held
+                                  ? const Color(0x66E6171F)
+                                  : AppColors.hairlineStrong),
+                        ),
+                        child: Text(actionLabel!,
+                            style: AppTypography.label.copyWith(
+                                fontSize: 12,
+                                color: held
+                                    ? AppColors.red
+                                    : AppColors.textPrimary)),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (held)
+            Positioned(
+              top: -9,
+              left: 14,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
+                decoration: BoxDecoration(
+                    color: AppColors.red,
+                    borderRadius: BorderRadius.circular(7)),
+                child: Text(l.membershipSelected,
+                    style: AppTypography.label
+                        .copyWith(fontSize: 10, fontWeight: FontWeight.w700)),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The tier's inclusions in two columns, each with its tick. A single inclusion
+/// takes the whole width instead of a half-empty row.
+class _FeatureGrid extends StatelessWidget {
+  const _FeatureGrid({required this.features});
+
+  final List<String> features;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var i = 0; i < features.length; i += 2) {
+      rows.add(Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: _Feature(text: features[i])),
+            const SizedBox(width: 10),
+            Expanded(
+              child: i + 1 < features.length
+                  ? _Feature(text: features[i + 1])
+                  : const SizedBox(),
+            ),
+          ],
+        ),
+      ));
+    }
+    return Column(children: rows);
+  }
+}
+
+class _Feature extends StatelessWidget {
+  const _Feature({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(Icons.check_rounded, size: 14, color: AppColors.greenBright),
+        const SizedBox(width: 5),
+        Expanded(
+          child: Text(text,
+              style: AppTypography.caption
+                  .copyWith(fontSize: 11.5, color: AppColors.textSecondary)),
+        ),
+      ],
     );
   }
 }

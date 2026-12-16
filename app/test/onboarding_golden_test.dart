@@ -114,8 +114,10 @@ void main() {
                 find.byType(PageView), Offset(rtl ? step : -step, 0));
             await tester.pumpAndSettle();
           }
-          await expectLater(find.byType(MaterialApp),
-              matchesGoldenFile('goldens/onboarding-$code-$sizeLabel-${i + 1}.png'));
+          await expectLater(
+              find.byType(MaterialApp),
+              matchesGoldenFile(
+                  'goldens/onboarding-$code-$sizeLabel-${i + 1}.png'));
         }
       });
     }

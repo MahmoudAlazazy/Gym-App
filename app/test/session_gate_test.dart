@@ -14,6 +14,8 @@ import 'package:gym_app/features/onboarding/domain/usecases/goal_usecases.dart';
 /// a separate app now, so it has no destination here.
 
 class _Auth implements AuthRepository {
+  @override
+  Future<void> deleteAccount({required String password}) async {}
 
   @override
   Future<AppUser> updateProfile({String? fullName, String? phone}) =>
@@ -25,7 +27,9 @@ class _Auth implements AuthRepository {
   Future<AppUser?> currentUser() async => user;
 
   @override
-  Future<AppUser> signIn({required String email, required String password}) async => user!;
+  Future<AppUser> signIn(
+          {required String email, required String password}) async =>
+      user!;
 
   @override
   Future<SignUpOutcome> signUp({
@@ -40,8 +44,10 @@ class _Auth implements AuthRepository {
   Future<void> signOut() async {}
 
   @override
-  Future<AppUser> verifyEmail({required String email, required String code}) async =>
-      await currentUser() ?? (throw const AppException('nothing signed in', code: 'auth'));
+  Future<AppUser> verifyEmail(
+          {required String email, required String code}) async =>
+      await currentUser() ??
+      (throw const AppException('nothing signed in', code: 'auth'));
 
   @override
   Future<void> resendVerification({required String email}) async {}
@@ -56,7 +62,6 @@ class _Auth implements AuthRepository {
     required String newPassword,
   }) async {}
 }
-
 
 class _Goals implements GoalProfileRepository {
   _Goals(this.profile);

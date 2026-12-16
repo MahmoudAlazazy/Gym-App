@@ -79,7 +79,8 @@ void main() {
       final controller = _controller(auth);
       await controller.load();
 
-      final ok = await controller.save(fullName: '  Mahmoud Azazy ', phone: ' 01000000000 ');
+      final ok = await controller.save(
+          fullName: '  Mahmoud Azazy ', phone: ' 01000000000 ');
 
       expect(ok, isTrue);
       expect(auth.savedName, 'Mahmoud Azazy');
@@ -88,7 +89,8 @@ void main() {
       expect(controller.saved, isTrue);
     });
 
-    test('a cleared phone is sent as empty, which the API stores as no number', () async {
+    test('a cleared phone is sent as empty, which the API stores as no number',
+        () async {
       final auth = _Auth();
       final controller = _controller(auth);
       await controller.load();
@@ -99,7 +101,8 @@ void main() {
       expect(controller.phone, isNull);
     });
 
-    test('a failed save says what kind of failure it was, and is not a success', () async {
+    test('a failed save says what kind of failure it was, and is not a success',
+        () async {
       final controller = _controller(
         _Auth(error: const AppException('offline', code: 'network')),
       );
@@ -114,7 +117,9 @@ void main() {
 
     test('a value the server refused reads as a validation problem', () async {
       final controller = _controller(
-        _Auth(error: const AppException('Some fields are not valid.', code: 'validation_failed')),
+        _Auth(
+            error: const AppException('Some fields are not valid.',
+                code: 'validation_failed')),
       );
       await controller.load();
 
@@ -142,7 +147,9 @@ void main() {
       expect(ProfileController.nameIsUsable('x' * 121), isFalse);
     });
 
-    test('a phone is digits with an optional + and the usual separators, or empty', () {
+    test(
+        'a phone is digits with an optional + and the usual separators, or empty',
+        () {
       expect(ProfileController.phoneIsUsable(''), isTrue);
       expect(ProfileController.phoneIsUsable('01023117751'), isTrue);
       expect(ProfileController.phoneIsUsable('+20 102 311 7751'), isTrue);
@@ -176,7 +183,8 @@ void main() {
       expect(_button(tester).onPressed, isNull);
     });
 
-    testWidgets('a save says so, and the fields show what the server kept', (tester) async {
+    testWidgets('a save says so, and the fields show what the server kept',
+        (tester) async {
       final auth = _Auth();
       final controller = _controller(auth);
       await _pump(tester, controller);
@@ -191,7 +199,8 @@ void main() {
       expect(_button(tester).onPressed, isNull);
     });
 
-    testWidgets('a phone that is not a phone is refused before it is sent', (tester) async {
+    testWidgets('a phone that is not a phone is refused before it is sent',
+        (tester) async {
       final auth = _Auth();
       final controller = _controller(auth);
       await _pump(tester, controller);
@@ -199,12 +208,14 @@ void main() {
       await tester.enterText(find.byType(TextField).at(1), 'call me');
       await tester.pump();
 
-      expect(find.text('Enter a phone number, or leave it empty.'), findsOneWidget);
+      expect(find.text('Enter a phone number, or leave it empty.'),
+          findsOneWidget);
       expect(_button(tester).onPressed, isNull);
       expect(auth.savedPhone, isNull);
     });
 
-    testWidgets('a save that fails says nothing was saved, in Arabic too', (tester) async {
+    testWidgets('a save that fails says nothing was saved, in Arabic too',
+        (tester) async {
       final controller = _controller(
         _Auth(error: const AppException('offline', code: 'network')),
       );

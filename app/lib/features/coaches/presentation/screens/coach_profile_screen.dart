@@ -87,6 +87,11 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
   /// True when this coach already has a request from him waiting for review.
   bool _awaitingReview = false;
 
+  /// The membership he already holds with this coach, when he holds one. Its
+  /// tier is the selected card, and the page's one button ends it instead of
+  /// selling him a second one.
+  ActiveMembership? _active;
+
   /// True once the coach's own tiers came back. Before that, a screen with no
   /// API to ask keeps the reference cards a golden expects.
   bool _plansLoaded = false;
@@ -108,7 +113,13 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
     if (offers != null && coach != null) {
       offers().then((value) {
         if (!mounted) return;
-        setState(() => _awaitingReview = value.pending?.coachId == coach.id);
+        final active = value.active;
+        setState(() {
+          _awaitingReview = value.pending?.coachId == coach.id;
+          _active =
+              active != null && active.coachId == coach.id ? active : null;
+        });
+        _selectHeldTier();
       }).catchError((Object _) {
         // A read that fails says nothing about his request: leave the page as it
         // opened rather than claiming there is nothing waiting.
@@ -124,6 +135,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
         _plansLoaded = true;
         _selected = _bestValue(plans);
       });
+      _selectHeldTier();
     }).catchError((Object error) {
       if (!mounted) return;
       setState(() {
@@ -133,6 +145,16 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
         _plansError = error;
       });
     });
+  }
+
+  /// The tier he is on is the one the page marks, whether or not it is the
+  /// longest: a membership he holds is not a suggestion.
+  void _selectHeldTier() {
+    final active = _active;
+    if (active == null || _plans.isEmpty) return;
+    final index =
+        _plans.indexWhere((p) => p.intervalMonths == active.intervalMonths);
+    if (index >= 0 && index != _selected) setState(() => _selected = index);
   }
 
   @override
@@ -192,12 +214,14 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                       Positioned(
                         left: 15,
                         top: MediaQuery.of(context).padding.top + 8,
-                        child: BackChevron(onTap: () => Navigator.of(context).maybePop()),
+                        child: BackChevron(
+                            onTap: () => Navigator.of(context).maybePop()),
                       ),
                       Positioned(
                         right: 28,
                         top: MediaQuery.of(context).padding.top + 8,
-                        child: const Icon(Icons.ios_share, size: 22, color: Colors.white),
+                        child: const Icon(Icons.ios_share,
+                            size: 22, color: Colors.white),
                       ),
                     ],
                   ),
@@ -218,7 +242,9 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                               maxLines: 1,
                               softWrap: false,
                               style: AppTypography.title.copyWith(
-                                  fontSize: 26, letterSpacing: -0.4, height: 1.35)),
+                                  fontSize: 26,
+                                  letterSpacing: -0.4,
+                                  height: 1.35)),
                         ),
                       ),
                       // Arabic ink runs past a 1.0 line box, so the name gets
@@ -227,11 +253,13 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                       Row(
                         children: [
                           Flexible(
-                            child: Text(widget._headline ??
-                                    AppLocalizations.of(context).demoCoachHeadline,
+                            child: Text(
+                                widget._headline ??
+                                    AppLocalizations.of(context)
+                                        .demoCoachHeadline,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTypography.subtitle
-                                    .copyWith(fontSize: 13.5, color: Colors.white)),
+                                style: AppTypography.subtitle.copyWith(
+                                    fontSize: 13.5, color: Colors.white)),
                           ),
                           const SizedBox(width: 7),
                           // A rating with no reviews behind it is not a number,
@@ -244,26 +272,31 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                             ScriptText(
                                 (widget.coach?.rating ?? 0).toStringAsFixed(1),
                                 style: AppTypography.label.copyWith(
-                                    fontSize: 13.5, fontWeight: FontWeight.w600)),
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w600)),
                             const SizedBox(width: 4),
                             ScriptText(
                                 '(${Formatters.compact(widget.coach!.reviewsCount)})',
-                                style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
+                                style: AppTypography.subtitle
+                                    .copyWith(fontSize: 13.5)),
                             // The count rides the same line as the rating, as
                             // the reference has it, and again in the card below.
                             if (widget.coach!.clientsCount > 0) ...[
                               ScriptText(' · ',
-                                  style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
+                                  style: AppTypography.subtitle
+                                      .copyWith(fontSize: 13.5)),
                               ScriptText(
                                   '${Formatters.count(widget.coach!.clientsCount)} '
                                   '${AppLocalizations.of(context).statClientsUnit}',
-                                  style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
+                                  style: AppTypography.subtitle
+                                      .copyWith(fontSize: 13.5)),
                             ],
                           ] else
                             Flexible(
                               child: ScriptText(
                                   AppLocalizations.of(context).noReviewsYet,
-                                  style: AppTypography.subtitle.copyWith(fontSize: 13)),
+                                  style: AppTypography.subtitle
+                                      .copyWith(fontSize: 13)),
                             ),
                         ],
                       ),
@@ -279,8 +312,10 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                               child: _statTile(
                                   icon: Icons.calendar_today_outlined,
                                   value: ScriptText.isolateRuns(
-                                      Formatters.count(widget.coach!.yearsExperience!)),
-                                  caption: AppLocalizations.of(context).statYearsCaption),
+                                      Formatters.count(
+                                          widget.coach!.yearsExperience!)),
+                                  caption: AppLocalizations.of(context)
+                                      .statYearsCaption),
                             ),
                           if (widget.coach?.yearsExperience != null &&
                               widget.coach!.clientsCount > 0)
@@ -290,8 +325,10 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                               child: _statTile(
                                   icon: Icons.people_alt_outlined,
                                   value: ScriptText.isolateRuns(
-                                      Formatters.count(widget.coach!.clientsCount)),
-                                  caption: AppLocalizations.of(context).statClientsUnit),
+                                      Formatters.count(
+                                          widget.coach!.clientsCount)),
+                                  caption: AppLocalizations.of(context)
+                                      .statClientsUnit),
                             ),
                           if (widget.coach?.sessionsPerWeek != null) ...[
                             const SizedBox(width: 10),
@@ -303,15 +340,19 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                                 icon: Icons.fitness_center_rounded,
                                 value: Row(
                                   mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.baseline,
                                   textBaseline: TextBaseline.alphabetic,
                                   children: [
                                     Text(
-                                        ScriptText.isolateRuns(
-                                            _perWeek(widget.coach!.sessionsPerWeek!)),
+                                        ScriptText.isolateRuns(_perWeek(
+                                            widget.coach!.sessionsPerWeek!)),
                                         style: AppTypography.stat),
-                                    Text(AppLocalizations.of(context).statWeekSuffix,
-                                        style: AppTypography.subtitle.copyWith(fontSize: 12)),
+                                    Text(
+                                        AppLocalizations.of(context)
+                                            .statWeekSuffix,
+                                        style: AppTypography.subtitle
+                                            .copyWith(fontSize: 12)),
                                   ],
                                 ),
                               ),
@@ -331,7 +372,8 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                         (widget.coach?.bio?.trim().isNotEmpty ?? false)
                             ? widget.coach!.bio!.trim()
                             : AppLocalizations.of(context).demoCoachBio,
-                        style: AppTypography.bodyText.copyWith(fontSize: 13.5, height: 1.38),
+                        style: AppTypography.bodyText
+                            .copyWith(fontSize: 13.5, height: 1.38),
                       ),
                       const SizedBox(height: 18),
                       Text(AppLocalizations.of(context).membershipDetailTitle,
@@ -345,28 +387,12 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
               ],
             ),
           ),
-          if (_chosenPlan != null)
+          if (_chosenPlan != null && _active == null)
             Positioned(
               left: 17,
               right: 17,
               bottom: 7 + MediaQuery.of(context).padding.bottom,
-              child: SizedBox(
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: _awaitingReview ? null : _continue,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.redDeep,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                  child: Text(
-                      _awaitingReview
-                          ? AppLocalizations.of(context).membershipRequestSent
-                          : AppLocalizations.of(context).membershipContinue,
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                ),
-              ),
+              child: _bottomAction(context),
             ),
         ],
       ),
@@ -377,7 +403,8 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
   /// same as a real coach's section.
   List<Widget> _referenceRows(BuildContext context) {
     final l = AppLocalizations.of(context);
-    MembershipPlan reference(String name, int price, int months, List<String> features) =>
+    MembershipPlan reference(
+            String name, int price, int months, List<String> features) =>
         MembershipPlan(
           id: 'reference-$name',
           coachId: 'reference',
@@ -387,7 +414,8 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
           features: features,
         );
     final cards = [
-      reference(l.planMonthly, 49900, 1, const ['4 sessions', 'Weekly follow-up']),
+      reference(
+          l.planMonthly, 49900, 1, const ['4 sessions', 'Weekly follow-up']),
       reference(l.planThreeMonths, 129900, 3,
           const ['12 sessions', 'Weekly follow-up', 'Nutrition plan']),
     ];
@@ -423,17 +451,23 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
           child: Row(
             children: [
               Icon(_plansFailed ? Icons.cloud_off_rounded : Icons.sell_outlined,
-                  size: 20, color: _plansFailed ? AppColors.red : AppColors.textSecondary),
+                  size: 20,
+                  color:
+                      _plansFailed ? AppColors.red : AppColors.textSecondary),
               const SizedBox(width: 12),
               Expanded(
                 child: ScriptText(_plansFailed ? _failureText(l) : l.plansEmpty,
-                    style: AppTypography.bodyText.copyWith(fontSize: 13, height: 1.35)),
+                    style: AppTypography.bodyText
+                        .copyWith(fontSize: 13, height: 1.35)),
               ),
-              if (_plansFailed && widget.loadPlans != null && widget.coach != null)
+              if (_plansFailed &&
+                  widget.loadPlans != null &&
+                  widget.coach != null)
                 GestureDetector(
                   onTap: _reloadPlans,
                   child: ScriptText(l.retry,
-                      style: AppTypography.label.copyWith(fontSize: 12.5, color: AppColors.red)),
+                      style: AppTypography.label
+                          .copyWith(fontSize: 12.5, color: AppColors.red)),
                 ),
             ],
           ),
@@ -450,6 +484,9 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
             period: _period(plans[i]),
             selected: i == _selected,
             onTap: () => setState(() => _selected = i),
+            // The link on the card goes where its words say: to that tier's own
+            // page, with its receipt and its request.
+            onDetails: () => _openDetails(plans[i]),
           ),
         ),
     ];
@@ -458,7 +495,9 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
   /// The period a price buys, in the client's own language.
   String _period(MembershipPlan plan) {
     final l = AppLocalizations.of(context);
-    return plan.isMonthly ? l.periodMonthly : l.periodMonths(plan.intervalMonths);
+    return plan.isMonthly
+        ? l.periodMonthly
+        : l.periodMonths(plan.intervalMonths);
   }
 
   /// The tier with the longest interval: the coach's own best value.
@@ -477,17 +516,47 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
   }
 
   void _continue() {
-    final coach = widget.coach;
     final plan = _chosenPlan;
+    if (plan == null) return;
+    _openDetails(plan);
+  }
+
+  /// One tier's own page: its receipt and its request.
+  void _openDetails(MembershipPlan plan) {
+    final coach = widget.coach;
     final open = widget.onContinue;
-    if (coach == null || plan == null || open == null) return;
+    if (coach == null || open == null) return;
     open(coach, plan);
+  }
+
+  /// The page's one button. A client who already holds a tier is not sold a
+  /// second one, so there is nothing under the page for him to press.
+  Widget _bottomAction(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return SizedBox(
+      height: 52,
+      child: ElevatedButton(
+        onPressed: _awaitingReview ? null : _continue,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.redDeep,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+        child: Text(
+            _awaitingReview ? l.membershipRequestSent : l.membershipContinue,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+      ),
+    );
   }
 
   /// An ended session and a read that failed are two different answers.
   String _failureText(AppLocalizations l) {
     final error = _plansError;
-    return error is AppException && error.isSessionExpired ? l.plansSessionExpired : l.plansFailed;
+    return error is AppException && error.isSessionExpired
+        ? l.plansSessionExpired
+        : l.plansFailed;
   }
 
   void _reloadPlans() {
@@ -528,10 +597,12 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
       );
 
   /// 4.0 -> "4", 2.5 -> "2.5": a whole week reads as a whole number.
-  String _perWeek(double value) =>
-      value == value.roundToDouble() ? value.toStringAsFixed(0) : value.toStringAsFixed(1);
+  String _perWeek(double value) => value == value.roundToDouble()
+      ? value.toStringAsFixed(0)
+      : value.toStringAsFixed(1);
 
-  Widget _statTile({required IconData icon, required Object value, String? caption}) {
+  Widget _statTile(
+      {required IconData icon, required Object value, String? caption}) {
     return Container(
       height: 81,
       decoration: BoxDecoration(
@@ -569,5 +640,4 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
       ),
     );
   }
-
 }

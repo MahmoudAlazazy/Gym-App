@@ -11,6 +11,9 @@ import 'package:gym_app/features/notifications/presentation/notifications_contro
 /// and a live decision landing while the list is open.
 
 class _Gateway implements NotificationsGateway {
+  @override
+  Future<int?> unreadCount() async => null;
+
   _Gateway(this.rows);
 
   List<Map<String, dynamic>> rows;
@@ -51,10 +54,13 @@ class _Gateway implements NotificationsGateway {
   }
 
   @override
-  Future<void> deleteDeviceToken(String token) async => deletedTokens.add(token);
+  Future<void> deleteDeviceToken(String token) async =>
+      deletedTokens.add(token);
 }
 
-Map<String, dynamic> row(String id, String kind, {String? readAt, String? body}) => {
+Map<String, dynamic> row(String id, String kind,
+        {String? readAt, String? body}) =>
+    {
       'id': id,
       'kind': kind,
       'title': 'English fallback',
@@ -72,8 +78,8 @@ void main() {
       row('2', 'application_approved'),
       row('1', 'subscription_approved', readAt: '2026-12-13T00:00:00Z'),
     ]);
-    final controller =
-        NotificationsController(repository: NotificationsRepositoryImpl(gateway));
+    final controller = NotificationsController(
+        repository: NotificationsRepositoryImpl(gateway));
     await controller.load();
 
     expect(controller.items.map((n) => n.id), ['2', '1']);
@@ -83,8 +89,8 @@ void main() {
 
   test('marking one read writes read_at alone and moves the badge', () async {
     final gateway = _Gateway([row('1', 'application_approved')]);
-    final controller =
-        NotificationsController(repository: NotificationsRepositoryImpl(gateway));
+    final controller = NotificationsController(
+        repository: NotificationsRepositoryImpl(gateway));
     await controller.load();
     expect(controller.unreadCount, 1);
 
@@ -98,9 +104,10 @@ void main() {
   });
 
   test('a refused mark-read puts the unread state back', () async {
-    final gateway = _Gateway([row('1', 'application_approved')])..updateFails = true;
-    final controller =
-        NotificationsController(repository: NotificationsRepositoryImpl(gateway));
+    final gateway = _Gateway([row('1', 'application_approved')])
+      ..updateFails = true;
+    final controller = NotificationsController(
+        repository: NotificationsRepositoryImpl(gateway));
     await controller.load();
 
     await controller.markRead('1');
@@ -110,10 +117,11 @@ void main() {
 
   test('a decision that lands while the list is open arrives by itself',
       () async {
-    final gateway = _Gateway([row('1', 'application_approved', readAt: '2026-12-13T00:00:00Z')]);
+    final gateway = _Gateway(
+        [row('1', 'application_approved', readAt: '2026-12-13T00:00:00Z')]);
     addTearDown(gateway.close);
-    final controller =
-        NotificationsController(repository: NotificationsRepositoryImpl(gateway));
+    final controller = NotificationsController(
+        repository: NotificationsRepositoryImpl(gateway));
     await controller.load();
     controller.watch();
     expect(controller.unreadCount, 0);
@@ -129,8 +137,7 @@ void main() {
     expect(controller.items.first.body, 'The photo was cut off');
   });
 
-  test('a kind this build does not know still shows the row it was given',
-      () {
+  test('a kind this build does not know still shows the row it was given', () {
     final n = notificationFromRow(row('1', 'something_new'));
     expect(n.kind, NotificationKind.unknown);
     expect(n.title, 'English fallback');
@@ -153,7 +160,8 @@ void main() {
     final repo = NotificationsRepositoryImpl(gateway);
     await repo.saveDeviceToken(
         userId: 'u1', token: 'tok-1', platform: 'android');
-    expect(gateway.tokens.single, {'user_id': 'u1', 'token': 'tok-1', 'platform': 'android'});
+    expect(gateway.tokens.single,
+        {'user_id': 'u1', 'token': 'tok-1', 'platform': 'android'});
 
     await repo.forgetDeviceToken('tok-1');
     expect(gateway.deletedTokens, ['tok-1']);

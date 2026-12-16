@@ -2306,6 +2306,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statWeekSuffix => ' / أسبوع';
 
   @override
+  String membershipReviews(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مراجعة',
+      one: 'مراجعة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get membershipSelected => 'مختارة';
 
   @override

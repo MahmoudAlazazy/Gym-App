@@ -2279,6 +2279,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statWeekSuffix => ' / Week';
 
   @override
+  String membershipReviews(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reviews',
+      one: '1 review',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get membershipSelected => 'Selected';
 
   @override

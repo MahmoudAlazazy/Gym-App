@@ -35,7 +35,10 @@ void main() {
       return http.Response(
         jsonEncode({
           'data': {
-            'items': [_row('0001', 'barbell bench press'), _row('0002', 'cable fly')],
+            'items': [
+              _row('0001', 'barbell bench press'),
+              _row('0002', 'cable fly')
+            ],
             'total': 2,
             'limit': 50,
             'page': 1,
@@ -47,7 +50,8 @@ void main() {
         headers: {'content-type': 'application/json'},
       );
     });
-    final client = ApiClient(tokenStore: tokens, httpClient: mock, baseUrl: 'https://api.test');
+    final client = ApiClient(
+        tokenStore: tokens, httpClient: mock, baseUrl: 'https://api.test');
     return ApiCatalogueDataSource(CachedApiClient(client));
   }
 
@@ -66,7 +70,8 @@ void main() {
     expect(calls.single.queryParameters['q'], 'bench');
   });
 
-  test('the second browse is served from memory and is measurably faster', () async {
+  test('the second browse is served from memory and is measurably faster',
+      () async {
     final source = sourceWith(const Duration(milliseconds: 60));
 
     final cold = Stopwatch()..start();

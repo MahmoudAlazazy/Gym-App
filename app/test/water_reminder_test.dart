@@ -21,7 +21,8 @@ void main() {
     final now = DateTime(2026, 12, 16, 14);
     final at = WaterReminder.slots(cups: 8, goal: 8, now: now);
     expect(at.where((d) => d.day == 16), isEmpty, reason: 'today is done');
-    expect(at.where((d) => d.day == 17).length, 8, reason: 'tomorrow starts fresh');
+    expect(at.where((d) => d.day == 17).length, 8,
+        reason: 'tomorrow starts fresh');
   });
 
   test('the horizon is two days, so a closed app still has tomorrow', () {

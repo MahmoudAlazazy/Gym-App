@@ -14,9 +14,11 @@ ApiMealDataSource _source() => ApiMealDataSource(ApiClient(
       tokenStore: InMemoryTokenStore(),
       baseUrl: 'https://api.example.test',
       httpClient: MockClient((request) async {
-        http.Response ok(Object data) => http.Response(jsonEncode({'data': data}), 200,
-            headers: {'content-type': 'application/json'});
-        if (request.url.path == '/api/v1/client/meals' && request.method == 'GET') {
+        http.Response ok(Object data) =>
+            http.Response(jsonEncode({'data': data}), 200,
+                headers: {'content-type': 'application/json'});
+        if (request.url.path == '/api/v1/client/meals' &&
+            request.method == 'GET') {
           return ok({
             'items': [
               {
@@ -57,7 +59,8 @@ ApiMealDataSource _source() => ApiMealDataSource(ApiClient(
             'totals': {'kcal': 940, 'protein_g': 42, 'carb_g': 60, 'fat_g': 12},
           });
         }
-        if (request.url.path == '/api/v1/client/meals' && request.method == 'POST') {
+        if (request.url.path == '/api/v1/client/meals' &&
+            request.method == 'POST') {
           _sent.add(request.body);
           final body = jsonDecode(request.body) as Map<String, dynamic>;
           return ok({
@@ -73,7 +76,8 @@ ApiMealDataSource _source() => ApiMealDataSource(ApiClient(
             },
           });
         }
-        if (request.url.path == '/api/v1/client/meals/m2' && request.method == 'DELETE') {
+        if (request.url.path == '/api/v1/client/meals/m2' &&
+            request.method == 'DELETE') {
           _sent.add('delete m2');
           return ok({'status': 'deleted'});
         }
@@ -97,7 +101,8 @@ ApiMealDataSource _source() => ApiMealDataSource(ApiClient(
 void main() {
   setUp(_sent.clear);
 
-  test('a day comes back in meal order, with the portion the client typed', () async {
+  test('a day comes back in meal order, with the portion the client typed',
+      () async {
     final entries = await _source().entriesForDay(DateTime(2026, 12, 14));
     expect(entries.map((e) => e.id), ['m1', 'm2']);
     final lunch = entries.last;
@@ -109,7 +114,9 @@ void main() {
     expect(lunch.note, 'Post workout');
   });
 
-  test('a row logged before the portion fields existed shows its grams, not a zero', () async {
+  test(
+      'a row logged before the portion fields existed shows its grams, not a zero',
+      () async {
     final entries = await _source().entriesForDay(DateTime(2026, 12, 14));
     final oats = entries.first;
     expect(oats.amount, 80);
@@ -117,7 +124,9 @@ void main() {
     expect(oats.isEstimate, isTrue);
   });
 
-  test('logging a meal sends the numbers it was logged with, nothing computed here', () async {
+  test(
+      'logging a meal sends the numbers it was logged with, nothing computed here',
+      () async {
     final saved = await _source().logEntry(MealEntry(
       id: '',
       eatenOn: DateTime(2026, 12, 14),

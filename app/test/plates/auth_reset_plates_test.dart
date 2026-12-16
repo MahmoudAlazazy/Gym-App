@@ -32,6 +32,8 @@ const _client = AppUser(id: 'u1', role: UserRole.client, fullName: 'Mahmoud');
 /// Behaves the way the server does: it mails a code, the right code sets the
 /// password, a wrong or expired one is refused with the server's own sentence.
 class _Server implements AuthRepository {
+  @override
+  Future<void> deleteAccount({required String password}) async {}
 
   @override
   Future<AppUser> updateProfile({String? fullName, String? phone}) =>
@@ -45,7 +47,9 @@ class _Server implements AuthRepository {
   Future<AppUser?> currentUser() async => null;
 
   @override
-  Future<AppUser> signIn({required String email, required String password}) async => _client;
+  Future<AppUser> signIn(
+          {required String email, required String password}) async =>
+      _client;
 
   @override
   Future<SignUpOutcome> signUp({
@@ -57,7 +61,9 @@ class _Server implements AuthRepository {
       const SignUpOutcome(user: null, needsConfirmation: true);
 
   @override
-  Future<AppUser> verifyEmail({required String email, required String code}) async => _client;
+  Future<AppUser> verifyEmail(
+          {required String email, required String code}) async =>
+      _client;
 
   @override
   Future<void> resendVerification({required String email}) async {}
@@ -231,11 +237,13 @@ void main() {
     await tester.tap(find.text('Save and sign in'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
-    expect(opened, isFalse, reason: 'the confirmation is read before the app opens');
+    expect(opened, isFalse,
+        reason: 'the confirmation is read before the app opens');
     await shoot(tester, 'reset-05-signed-in');
     // Drain the handoff timer so the test ends with nothing pending.
     await tester.pump(const Duration(seconds: 6));
-    expect(opened, isTrue, reason: 'the reset ends in a session, not at a login form');
+    expect(opened, isTrue,
+        reason: 'the reset ends in a session, not at a login form');
   });
 
   testWidgets('plate 06 - forgot password, Arabic', (tester) async {
@@ -244,18 +252,21 @@ void main() {
     await shoot(tester, 'reset-06-forgot-arabic');
   });
 
-  testWidgets('plate 07 - sign in with the forgot link, English', (tester) async {
+  testWidgets('plate 07 - sign in with the forgot link, English',
+      (tester) async {
     await pumpScreen(tester, SignInScreen(controller: _controller()));
     await shoot(tester, 'reset-07-sign-in-en');
   });
 
-  testWidgets('plate 08 - sign in with the forgot link, Arabic', (tester) async {
+  testWidgets('plate 08 - sign in with the forgot link, Arabic',
+      (tester) async {
     await pumpScreen(tester, SignInScreen(controller: _controller()),
         locale: const Locale('ar'));
     await shoot(tester, 'reset-08-sign-in-ar');
   });
 
-  testWidgets('plate 09 - onboarding, the screen before sign-in', (tester) async {
+  testWidgets('plate 09 - onboarding, the screen before sign-in',
+      (tester) async {
     await pumpScreen(tester, const OnboardingScreen());
     await shoot(tester, 'reset-09-onboarding');
   });
@@ -266,7 +277,8 @@ void main() {
   });
 
   testWidgets('plate 11 - the reset email could not be sent', (tester) async {
-    await pumpScreen(tester, ResetPasswordScreen(controller: _controller(mailFails: true)));
+    await pumpScreen(
+        tester, ResetPasswordScreen(controller: _controller(mailFails: true)));
     await tester.enterText(find.byType(TextField).first, 'mahmoud@fitclub.app');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Send the code'));

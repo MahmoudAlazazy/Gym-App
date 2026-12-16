@@ -32,12 +32,17 @@ class _Fake implements ChatRepository {
   Future<void> send(String body, {String? clientToken}) async {
     stored = [
       ...stored,
-      ChatMessage(id: 'm${stored.length}', body: body, sentAt: DateTime(2026, 12, 14), fromMe: true),
+      ChatMessage(
+          id: 'm${stored.length}',
+          body: body,
+          sentAt: DateTime(2026, 12, 14),
+          fromMe: true),
     ];
   }
 
   @override
-  Future<void> sendAttachment(ChatAttachment attachment, {String? clientToken}) async {
+  Future<void> sendAttachment(ChatAttachment attachment,
+      {String? clientToken}) async {
     stored = [
       ...stored,
       ChatMessage(
@@ -80,7 +85,11 @@ void main() {
     expect(controller.live, isFalse, reason: 'nothing has arrived yet');
 
     fake.push([
-      ChatMessage(id: 'm1', body: 'Ready for tomorrow?', sentAt: DateTime(2026, 12, 14), fromMe: false),
+      ChatMessage(
+          id: 'm1',
+          body: 'Ready for tomorrow?',
+          sentAt: DateTime(2026, 12, 14),
+          fromMe: false),
     ]);
     await Future<void>.delayed(Duration.zero);
 
@@ -89,12 +98,18 @@ void main() {
     controller.dispose();
   });
 
-  test('when the socket drops the conversation stays and the screen stops claiming live', () async {
+  test(
+      'when the socket drops the conversation stays and the screen stops claiming live',
+      () async {
     final fake = _Fake();
     final controller = _controller(fake);
     await controller.load();
     fake.push([
-      ChatMessage(id: 'm1', body: 'Hello', sentAt: DateTime(2026, 12, 14), fromMe: false),
+      ChatMessage(
+          id: 'm1',
+          body: 'Hello',
+          sentAt: DateTime(2026, 12, 14),
+          fromMe: false),
     ]);
     await Future<void>.delayed(Duration.zero);
     expect(controller.live, isTrue);
@@ -102,15 +117,21 @@ void main() {
     fake.drop();
     await Future<void>.delayed(Duration.zero);
 
-    expect(controller.live, isFalse, reason: 'the screen goes back to saying when it last read');
-    expect(controller.messages, hasLength(1), reason: 'nothing is lost when the socket dies');
+    expect(controller.live, isFalse,
+        reason: 'the screen goes back to saying when it last read');
+    expect(controller.messages, hasLength(1),
+        reason: 'nothing is lost when the socket dies');
     controller.dispose();
   });
 
   test('with no realtime at all the thread still opens', () async {
     final fake = _Fake(watchFails: true);
     fake.stored = [
-      ChatMessage(id: 'm1', body: 'From before', sentAt: DateTime(2026, 12, 13), fromMe: false),
+      ChatMessage(
+          id: 'm1',
+          body: 'From before',
+          sentAt: DateTime(2026, 12, 13),
+          fromMe: false),
     ];
     final controller = _controller(fake);
     await controller.load();

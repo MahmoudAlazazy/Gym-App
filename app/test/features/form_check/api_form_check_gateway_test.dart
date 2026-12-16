@@ -15,18 +15,23 @@ ApiFormCheckGateway _gateway() => ApiFormCheckGateway(ApiClient(
       tokenStore: InMemoryTokenStore(),
       baseUrl: 'https://api.example.test',
       httpClient: MockClient((request) async {
-        http.Response ok(Object data) => http.Response(jsonEncode({'data': data}), 200,
-            headers: {'content-type': 'application/json'});
+        http.Response ok(Object data) =>
+            http.Response(jsonEncode({'data': data}), 200,
+                headers: {'content-type': 'application/json'});
         final path = request.url.path;
         if (path == '/api/v1/uploads') {
           return ok({'url': 'https://api.example.test/api/uploads/clip1'});
         }
         if (path == '/api/v1/client/coach') {
-          return ok({'coach': {'id': 'coach-1'}});
+          return ok({
+            'coach': {'id': 'coach-1'}
+          });
         }
         if (path == '/api/v1/client/form-checks' && request.method == 'POST') {
           _sent.add(request.body);
-          return ok({'form_check': {'id': 'fc1'}});
+          return ok({
+            'form_check': {'id': 'fc1'}
+          });
         }
         if (path == '/api/v1/coach/form-checks') {
           return ok({
@@ -53,7 +58,9 @@ ApiFormCheckGateway _gateway() => ApiFormCheckGateway(ApiClient(
         }
         if (path == '/api/v1/coach/form-checks/fc1/watched') {
           _sent.add('watched fc1');
-          return ok({'form_check': {'id': 'fc1'}});
+          return ok({
+            'form_check': {'id': 'fc1'}
+          });
         }
         return http.Response('{}', 404);
       }),
@@ -71,9 +78,11 @@ void main() {
     expect(_gateway().currentUserId, isNull);
   });
 
-  test('a clip is uploaded first, then the row points at the uploaded URL', () async {
+  test('a clip is uploaded first, then the row points at the uploaded URL',
+      () async {
     final gateway = _gateway();
-    await gateway.uploadBytes(path: 'u1/1.mp4', bytes: Uint8List.fromList([1, 2]), extension: 'mp4');
+    await gateway.uploadBytes(
+        path: 'u1/1.mp4', bytes: Uint8List.fromList([1, 2]), extension: 'mp4');
     final id = await gateway.insertClip(
       clientId: 'u1',
       coachId: 'coach-1',
@@ -89,7 +98,9 @@ void main() {
     expect(body['exercise'], 'Squat');
   });
 
-  test('the coach list keeps only this client\'s clips and reads their length and look', () async {
+  test(
+      'the coach list keeps only this client\'s clips and reads their length and look',
+      () async {
     final clips = await _gateway().clipsForClient('u1');
     expect(clips.length, 1);
     expect(clips.single.exerciseName, 'Squat');
@@ -97,9 +108,13 @@ void main() {
     expect(clips.single.watched, isFalse);
   });
 
-  test('the clip URL needs no signing, and marking it watched calls the coach route', () async {
+  test(
+      'the clip URL needs no signing, and marking it watched calls the coach route',
+      () async {
     final gateway = _gateway();
-    expect(await gateway.createSignedUrl('https://api.example.test/api/uploads/clip1'),
+    expect(
+        await gateway
+            .createSignedUrl('https://api.example.test/api/uploads/clip1'),
         'https://api.example.test/api/uploads/clip1');
     await gateway.markWatched('fc1');
     expect(_sent.single, 'watched fc1');

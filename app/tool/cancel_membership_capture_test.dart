@@ -113,7 +113,6 @@ void main() {
           // The offers were read from the server above: handing them back keeps
           // the capture about the screen, not about the test's clock.
           loadOffers: LoadMembershipOffers(_FixedOffers(preloaded!)),
-          onCancel: (id) async {},
           onUploadReceipt: (picked) async => 'x',
           onSubmit: (plan, path) async {},
         ),

@@ -11,8 +11,9 @@ ApiCoachDataSource _source() => ApiCoachDataSource(ApiClient(
       tokenStore: InMemoryTokenStore(),
       baseUrl: 'https://api.example.test',
       httpClient: MockClient((request) async {
-        http.Response ok(Object data) => http.Response(jsonEncode({'data': data}), 200,
-            headers: {'content-type': 'application/json'});
+        http.Response ok(Object data) =>
+            http.Response(jsonEncode({'data': data}), 200,
+                headers: {'content-type': 'application/json'});
         if (request.url.path == '/api/v1/client/coaches') {
           return ok({
             'items': [
@@ -39,7 +40,12 @@ ApiCoachDataSource _source() => ApiCoachDataSource(ApiClient(
         }
         if (request.url.path == '/api/v1/client/coaches/c1') {
           return ok({
-            'coach': {'id': 'c1', 'full_name': 'Coach Ahmed', 'headline': 'Strength', 'rating': 4.8},
+            'coach': {
+              'id': 'c1',
+              'full_name': 'Coach Ahmed',
+              'headline': 'Strength',
+              'rating': 4.8
+            },
             'plans': [
               {'id': 'p1', 'name': 'Monthly', 'price_cents': 50000},
               {'id': 'p2', 'name': 'Quarterly', 'price_cents': 135000},
@@ -51,7 +57,8 @@ ApiCoachDataSource _source() => ApiCoachDataSource(ApiClient(
     ));
 
 void main() {
-  test('the directory carries the coach card fields, price in minor units', () async {
+  test('the directory carries the coach card fields, price in minor units',
+      () async {
     final coaches = await _source().listed(limit: 20);
     final coach = coaches.single;
     expect(coach.id, 'c1');
@@ -70,7 +77,9 @@ void main() {
     expect(coach.priceMinor, 50000);
   });
 
-  test('a coach that is not in the directory comes back as nothing, not an invented card', () async {
+  test(
+      'a coach that is not in the directory comes back as nothing, not an invented card',
+      () async {
     expect(await _source().byId('missing'), isNull);
   });
 }

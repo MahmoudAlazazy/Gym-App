@@ -90,10 +90,11 @@ class _Auth implements AuthRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
-
 class _Directory implements CoachDirectoryRepository {
   @override
-  Future<List<Coach>> listed({String? query, String? specialty, int limit = 50}) async => const [
+  Future<List<Coach>> listed(
+          {String? query, String? specialty, int limit = 50}) async =>
+      const [
         Coach(
           id: 'coach-1',
           headline: 'Strength and conditioning',
@@ -117,7 +118,8 @@ class _Directory implements CoachDirectoryRepository {
       ];
 
   @override
-  Future<Coach?> byId(String id) async => (await listed()).firstWhere((c) => c.id == id);
+  Future<Coach?> byId(String id) async =>
+      (await listed()).firstWhere((c) => c.id == id);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
@@ -128,9 +130,17 @@ class _Memberships implements MembershipRepository {
   Future<MembershipOffers> load() async => const MembershipOffers(
         plans: [
           MembershipPlan(
-              id: 'p1', coachId: 'coach-1', name: 'Basic', priceMinor: 59900, intervalMonths: 1),
+              id: 'p1',
+              coachId: 'coach-1',
+              name: 'Basic',
+              priceMinor: 59900,
+              intervalMonths: 1),
           MembershipPlan(
-              id: 'p2', coachId: 'coach-1', name: 'Pro', priceMinor: 129900, intervalMonths: 3),
+              id: 'p2',
+              coachId: 'coach-1',
+              name: 'Pro',
+              priceMinor: 129900,
+              intervalMonths: 3),
         ],
         coachName: 'Ahmed Khaled',
         active: ActiveMembership(
@@ -148,9 +158,11 @@ class _Memberships implements MembershipRepository {
 
 class _Home implements HomeRepository {
   @override
-  Future<HomeOverview> load({required DateTime today}) async => const HomeOverview(
+  Future<HomeOverview> load({required DateTime today}) async =>
+      const HomeOverview(
         firstName: 'Mahmoud',
-        coach: CoachSummary(id: 'coach-1', name: 'Ahmed Khaled', headline: 'Strength Coach'),
+        coach: CoachSummary(
+            id: 'coach-1', name: 'Ahmed Khaled', headline: 'Strength Coach'),
         today: TodayWorkout(
           assignmentId: 'a1',
           workoutId: 'w1',
@@ -158,12 +170,15 @@ class _Home implements HomeRepository {
           durationMinutes: 45,
           exerciseCount: 4,
         ),
-        progress: WeeklyProgress(completedDays: 4, targetDays: 5, streakDays: 12, caloriesKcal: 420),
+        progress: WeeklyProgress(
+            completedDays: 4, targetDays: 5, streakDays: 12, caloriesKcal: 420),
       );
 }
 
-
 class _Notifications implements NotificationsGateway {
+  @override
+  Future<int?> unreadCount() async => null;
+
   @override
   Future<List<Map<String, dynamic>>> selectRows() async => [
         {
@@ -196,7 +211,9 @@ class _Notifications implements NotificationsGateway {
 
   @override
   Future<void> upsertDeviceToken(
-      {required String userId, required String token, required String platform}) async {}
+      {required String userId,
+      required String token,
+      required String platform}) async {}
 
   @override
   Future<void> deleteDeviceToken(String token) async {}
@@ -204,7 +221,8 @@ class _Notifications implements NotificationsGateway {
 
 class _Avatars implements AvatarRepository {
   @override
-  Future<String> upload({required Uint8List bytes, required String extension}) async =>
+  Future<String> upload(
+          {required Uint8List bytes, required String extension}) async =>
       'https://example.test/avatar.jpg';
 
   @override
@@ -231,7 +249,11 @@ const _planMonthly = MembershipPlan(
 );
 
 const _plan = MembershipPlan(
-    id: 'p2', coachId: 'coach-1', name: 'Pro', priceMinor: 129900, intervalMonths: 3);
+    id: 'p2',
+    coachId: 'coach-1',
+    name: 'Pro',
+    priceMinor: 129900,
+    intervalMonths: 3);
 
 // ---------------------------------------------------------------- screens
 
@@ -350,8 +372,10 @@ Map<String, Widget Function(BuildContext)> allScreens() => {
             },
           ),
       'notifications': (_) => NotificationsScreen(
-          controller: NotificationsController(repository: NotificationsRepositoryImpl(_Notifications()))),
-      'coaches': (_) => CoachesScreen(controller: CoachesController(LoadCoaches(_Directory()))),
+          controller: NotificationsController(
+              repository: NotificationsRepositoryImpl(_Notifications()))),
+      'coaches': (_) => CoachesScreen(
+          controller: CoachesController(LoadCoaches(_Directory()))),
       'coach-profile': (c) => CoachProfileScreen(
             name: 'Ahmed Khaled',
             photoAsset: 'assets/images/coach1.jpg',
@@ -370,12 +394,15 @@ Map<String, Widget Function(BuildContext)> allScreens() => {
           ),
       'checkout': (_) => const CheckoutScreen(plan: _plan),
       'credits': (_) => const CreditsScreen(),
-      'form-check': (c) => FormCheckScreen(picker: WalkPicker(() => _open(c, 'picker'))),
-      'exercise-browse': (c) => ExerciseBrowseScreen(onOpen: (_) => _open(c, 'exercise')),
+      'form-check': (c) =>
+          FormCheckScreen(picker: WalkPicker(() => _open(c, 'picker'))),
+      'exercise-browse': (c) =>
+          ExerciseBrowseScreen(onOpen: (_) => _open(c, 'exercise')),
       'exercise-detail': (_) => const ExerciseDetailScreen(name: 'Bench Press'),
-      'exercise-picker': (c) => ExercisePickerScreen(onDone: (_) => _open(c, 'picked')),
-      'muscle-map': (_) =>
-          const MuscleMapScreen(exerciseName: 'Bench Press', targetMuscle: 'Chest'),
+      'exercise-picker': (c) =>
+          ExercisePickerScreen(onDone: (_) => _open(c, 'picked')),
+      'muscle-map': (_) => const MuscleMapScreen(
+          exerciseName: 'Bench Press', targetMuscle: 'Chest'),
       'program-week': (c) => ProgramWeekScreen(
             onAssign: () => _open(c, 'assign'),
             onAssignRequested: (_) => _open(c, 'assign-requested'),
@@ -415,4 +442,3 @@ Map<String, Widget Function(BuildContext)> allScreens() => {
             onSend: (_) => _open(c, 'send'),
           ),
     };
-

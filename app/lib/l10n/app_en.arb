@@ -1061,6 +1061,10 @@
   "navMembershipDetail": "Membership detail",
   "plansSessionExpired": "Your session ended. Sign in again to see the memberships.",
   "statWeekSuffix": " / Week",
+  "membershipReviews": "{count, plural, =1{1 review} other{{count} reviews}}",
+  "@membershipReviews": {
+    "description": "How many reviews a coach's rating is built from"
+  },
   "membershipSelected": "Selected",
   "membershipViewDetails": "View details",
   "membershipSelect": "Select",

@@ -40,9 +40,11 @@ class _Backend {
   String subscriptionStatus = 'none';
   final List<String> calls = [];
 
-  Future<AppUser?> currentUser() async => const AppUser(id: 'client-1', role: UserRole.client);
+  Future<AppUser?> currentUser() async =>
+      const AppUser(id: 'client-1', role: UserRole.client);
 
-  Future<AppUser> signIn({required String email, required String password}) async =>
+  Future<AppUser> signIn(
+          {required String email, required String password}) async =>
       const AppUser(id: 'client-1', role: UserRole.client);
 
   Future<SignUpOutcome> signUp({
@@ -62,13 +64,19 @@ class _Backend {
 
   Future<GoalProfile?> load() async => answers == null
       ? null
-      : GoalProfile(answers: answers!, createdAt: DateTime(2026, 12, 14), completedAt: completedAt);
+      : GoalProfile(
+          answers: answers!,
+          createdAt: DateTime(2026, 12, 14),
+          completedAt: completedAt);
 
   Future<GoalProfile> save(GoalAnswers next) async {
     calls.add('save');
     answers = answers == null ? next : answers!.merge(next);
     if (next.complete) completedAt = DateTime(2026, 12, 14);
-    return GoalProfile(answers: answers!, createdAt: DateTime(2026, 12, 14), completedAt: completedAt);
+    return GoalProfile(
+        answers: answers!,
+        createdAt: DateTime(2026, 12, 14),
+        completedAt: completedAt);
   }
 
   Future<MembershipOffers> offers() async => MembershipOffers(
@@ -101,24 +109,26 @@ class _Backend {
             : null,
       );
 
-  Future<void> submit({required MembershipPlan plan, required String receiptPath}) async {
+  Future<void> submit(
+      {required MembershipPlan plan, required String receiptPath}) async {
     calls.add('submit');
     this.receiptPath = receiptPath;
     subscriptionStatus = 'pending';
   }
 
-  Future<String> uploadReceipt({required Uint8List bytes, required String extension}) async {
+  Future<String> uploadReceipt(
+      {required Uint8List bytes, required String extension}) async {
     calls.add('upload');
     return 'client-1/receipt.$extension';
   }
 
   /// What the admin does in the console: review_subscription(...) in SQL.
   void adminApproves() => subscriptionStatus = 'active';
-
-
 }
 
 class _AuthAdapter implements AuthRepository {
+  @override
+  Future<void> deleteAccount({required String password}) async {}
 
   @override
   Future<AppUser> updateProfile({String? fullName, String? phone}) =>
@@ -137,13 +147,16 @@ class _AuthAdapter implements AuthRepository {
     String? fullName,
     String? phone,
   }) =>
-      backend.signUp(email: email, password: password, fullName: fullName, phone: phone);
+      backend.signUp(
+          email: email, password: password, fullName: fullName, phone: phone);
   @override
   Future<void> signOut() => backend.signOut();
 
   @override
-  Future<AppUser> verifyEmail({required String email, required String code}) async =>
-      await currentUser() ?? (throw const AppException('nothing signed in', code: 'auth'));
+  Future<AppUser> verifyEmail(
+          {required String email, required String code}) async =>
+      await currentUser() ??
+      (throw const AppException('nothing signed in', code: 'auth'));
 
   @override
   Future<void> resendVerification({required String email}) async {}
@@ -169,18 +182,22 @@ class _GoalsAdapter implements GoalProfileRepository {
 }
 
 class _MembershipAdapter implements MembershipRepository {
+  @override
+  Future<void> cancel(String id) async {}
+
   _MembershipAdapter(this.backend);
   final _Backend backend;
   @override
   Future<MembershipOffers> load() => backend.offers();
   @override
-  Future<void> submit({required MembershipPlan plan, required String receiptPath}) =>
+  Future<void> submit(
+          {required MembershipPlan plan, required String receiptPath}) =>
       backend.submit(plan: plan, receiptPath: receiptPath);
   @override
-  Future<String> uploadReceipt({required Uint8List bytes, required String extension}) =>
+  Future<String> uploadReceipt(
+          {required Uint8List bytes, required String extension}) =>
       backend.uploadReceipt(bytes: bytes, extension: extension);
 }
-
 
 Widget _app(Widget home) => MaterialApp(
       locale: const Locale('en'),
@@ -198,7 +215,9 @@ Future<void> _tap(WidgetTester tester, String label) async {
 }
 
 void main() {
-  testWidgets('sign up, answer four steps, send the receipt, then the coach sees him', (tester) async {
+  testWidgets(
+      'sign up, answer four steps, send the receipt, then the coach sees him',
+      (tester) async {
     final backend = _Backend();
 
     // 1. Fill the form. Nothing is created yet: the details are held.
@@ -255,7 +274,8 @@ void main() {
     expect(backend.answers?.weightKg, 78.5);
     expect(backend.answers?.daysPerWeek, 4);
     expect(backend.answers?.environment, TrainingEnvironment.gym);
-    expect(backend.completedAt, isNotNull, reason: 'the coach can only read a complete profile');
+    expect(backend.completedAt, isNotNull,
+        reason: 'the coach can only read a complete profile');
 
     // 3. Pick a tier and send the receipt.
     final offers = await _MembershipAdapter(backend).load();
@@ -266,10 +286,78 @@ void main() {
       onPickDocument: () async => PickedDocument(
         name: 'receipt.jpg',
         extension: 'jpg',
-        bytes: Uint8List.fromList(const [0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A,0x00,0x00,0x00,0x0D,0x49,0x48,0x44,0x52,0x00,0x00,0x00,0x01,0x00,0x00,0x00,0x01,0x08,0x06,0x00,0x00,0x00,0x1F,0x15,0xC4,0x89,0x00,0x00,0x00,0x0A,0x49,0x44,0x41,0x54,0x78,0x9C,0x63,0x00,0x01,0x00,0x00,0x05,0x00,0x01,0x0D,0x0A,0x2D,0xB4,0x00,0x00,0x00,0x00,0x49,0x45,0x4E,0x44,0xAE,0x42,0x60,0x82]),
+        bytes: Uint8List.fromList(const [
+          0x89,
+          0x50,
+          0x4E,
+          0x47,
+          0x0D,
+          0x0A,
+          0x1A,
+          0x0A,
+          0x00,
+          0x00,
+          0x00,
+          0x0D,
+          0x49,
+          0x48,
+          0x44,
+          0x52,
+          0x00,
+          0x00,
+          0x00,
+          0x01,
+          0x00,
+          0x00,
+          0x00,
+          0x01,
+          0x08,
+          0x06,
+          0x00,
+          0x00,
+          0x00,
+          0x1F,
+          0x15,
+          0xC4,
+          0x89,
+          0x00,
+          0x00,
+          0x00,
+          0x0A,
+          0x49,
+          0x44,
+          0x41,
+          0x54,
+          0x78,
+          0x9C,
+          0x63,
+          0x00,
+          0x01,
+          0x00,
+          0x00,
+          0x05,
+          0x00,
+          0x01,
+          0x0D,
+          0x0A,
+          0x2D,
+          0xB4,
+          0x00,
+          0x00,
+          0x00,
+          0x00,
+          0x49,
+          0x45,
+          0x4E,
+          0x44,
+          0xAE,
+          0x42,
+          0x60,
+          0x82
+        ]),
       ),
-      onUploadReceipt: (picked) =>
-          backend.uploadReceipt(bytes: picked.bytes, extension: picked.extension),
+      onUploadReceipt: (picked) => backend.uploadReceipt(
+          bytes: picked.bytes, extension: picked.extension),
       onSubmit: (chosen, path) async {
         await backend.submit(plan: chosen, receiptPath: path);
         sent = true;

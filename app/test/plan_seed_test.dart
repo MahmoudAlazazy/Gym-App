@@ -22,18 +22,22 @@ GoalProfile _profile({
     );
 
 void main() {
-  test('a client with answers gives the builder a title and a starting set', () {
+  test('a client with answers gives the builder a title and a starting set',
+      () {
     final seed = PlanSeed.fromGoalProfile(_profile())!;
     expect(seed.title, 'Build muscle - 4 day block');
     expect(seed.sets, 4);
     expect(seed.reps, 10);
     expect(seed.restSeconds, 75);
-    expect(seed.summary, 'From his answers: Build muscle - at the gym - 4 days a week');
+    expect(seed.summary,
+        'From his answers: Build muscle - at the gym - 4 days a week');
   });
 
   test('a beginner starts lighter, an advanced client heavier', () {
-    final beginner = PlanSeed.fromGoalProfile(_profile(level: ExperienceLevel.beginner))!;
-    final advanced = PlanSeed.fromGoalProfile(_profile(level: ExperienceLevel.advanced))!;
+    final beginner =
+        PlanSeed.fromGoalProfile(_profile(level: ExperienceLevel.beginner))!;
+    final advanced =
+        PlanSeed.fromGoalProfile(_profile(level: ExperienceLevel.advanced))!;
     expect((beginner.sets, beginner.reps, beginner.restSeconds), (3, 12, 90));
     expect((advanced.sets, advanced.reps, advanced.restSeconds), (5, 8, 60));
   });

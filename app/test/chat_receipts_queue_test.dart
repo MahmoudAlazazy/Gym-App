@@ -8,7 +8,8 @@ import 'package:gym_app/features/chat/domain/repositories/chat_repository.dart';
 import 'package:gym_app/features/chat/domain/usecases/chat_usecases.dart';
 import 'package:gym_app/features/chat/presentation/chat_controller.dart';
 
-ChatMessage _m({DateTime? deliveredAt, DateTime? readAt, bool failed = false}) =>
+ChatMessage _m(
+        {DateTime? deliveredAt, DateTime? readAt, bool failed = false}) =>
     ChatMessage(
       id: '1',
       body: 'hi',
@@ -56,7 +57,8 @@ class _Chat implements ChatRepository {
   }
 
   @override
-  Future<void> sendAttachment(ChatAttachment attachment, {String? clientToken}) async {
+  Future<void> sendAttachment(ChatAttachment attachment,
+      {String? clientToken}) async {
     if (!online) throw StateError('offline');
     attachments.add(attachment);
     rows = [
@@ -141,7 +143,8 @@ void main() {
     expect(repo.sent.length, 1);
   });
 
-  test('a photo that fails to send is not drawn as sent, and nothing is claimed',
+  test(
+      'a photo that fails to send is not drawn as sent, and nothing is claimed',
       () async {
     final repo = _Chat();
     final controller = _controller(repo);
