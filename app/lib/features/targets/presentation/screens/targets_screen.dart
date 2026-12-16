@@ -48,10 +48,7 @@ class _TargetsScreenState extends State<TargetsScreen> {
 
   Future<void> _approve() async {
     final approve = widget.onApprove;
-    if (approve == null) {
-      setState(() => _error = 'Demo mode: nothing was approved.');
-      return;
-    }
+    if (approve == null) return;
     setState(() {
       _saving = true;
       _error = null;
@@ -62,7 +59,7 @@ class _TargetsScreenState extends State<TargetsScreen> {
       setState(() => _approved = saved);
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = 'Not approved: $e');
+      setState(() => _error = AppLocalizations.of(context).targetsNotApproved('$e'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -136,7 +133,8 @@ class _TargetsScreenState extends State<TargetsScreen> {
                     child: Column(
                       children: [
                         _numberField(AppLocalizations.of(context).targetsCalories, _kcal, (v) => setState(() => _kcal = v)),
-                        _numberField('Protein (g)', _protein, (v) => setState(() => _protein = v)),
+                        _numberField(AppLocalizations.of(context).targetsProtein, _protein,
+                            (v) => setState(() => _protein = v)),
                         _numberField(AppLocalizations.of(context).targetsCarbs, _carb, (v) => setState(() => _carb = v)),
                         _numberField(AppLocalizations.of(context).targetsFat, _fat, (v) => setState(() => _fat = v)),
                       ],
@@ -156,7 +154,9 @@ class _TargetsScreenState extends State<TargetsScreen> {
                 height: 48,
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: _saving ? null : _approve,
+                  // No action wired means nothing to press: a button that
+                  // only reports its own absence is not a button.
+                  onPressed: _saving || widget.onApprove == null ? null : _approve,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.red,
                     disabledBackgroundColor: AppColors.surfaceRaised,
@@ -165,10 +165,10 @@ class _TargetsScreenState extends State<TargetsScreen> {
                   ),
                   child: Text(
                     _saving
-                        ? 'Approving...'
+                        ? AppLocalizations.of(context).targetsApproving
                         : active == null
                             ? AppLocalizations.of(context).targetsApprove
-                            : 'Approve a new version',
+                            : AppLocalizations.of(context).targetsApproveNew,
                     style: AppTypography.label.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
                   ),
                 ),

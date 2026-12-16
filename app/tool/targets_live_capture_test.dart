@@ -45,6 +45,14 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
+  final iconFile =
+      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  if (iconFile.existsSync()) {
+    final bytes = await iconFile.readAsBytes();
+    final loader = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.view(bytes.buffer)));
+    await loader.load();
+  }
 }
 
 void main() {
@@ -56,7 +64,8 @@ void main() {
 
   testWidgets('targets on his account, from the live API', (tester) async {
     final tokens = InMemoryTokenStore();
-    final api = ApiClient(tokenStore: tokens, baseUrl: 'https://fitclub-api-9nnt.onrender.com');
+    final api = ApiClient(
+        tokenStore: tokens, baseUrl: 'https://fitclub-api-9nnt.onrender.com');
     await tester.runAsync(() async {
       await tokens.save(
           accessToken: File('/tmp/prod_tok.txt').readAsStringSync().trim(),
@@ -71,26 +80,27 @@ void main() {
     addTearDown(tester.view.reset);
 
     for (final locale in const ['ar', 'en']) {
-      await tester.pumpWidget(MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.dark,
-        locale: Locale(locale),
-        supportedLocales: const [Locale('en'), Locale('ar')],
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: TargetsHost(
-          loadUser: LoadCurrentUser(auth),
-          loadGoal: LoadGoalProfile(goals),
-          loadCurrent: LoadCurrentTarget(targets),
-          // The action is not tapped in a capture: it would put a request in
-          // the coach's queue.
-          suggest: null,
-        ),
-      ));
-      await tester.pumpAndSettle();
-      for (var i = 0; i < 12; i++) {
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120)));
-        await tester.pump();
-      }
+      // The reads are real HTTP, so the frame that starts them has to run in
+      // real time: in the test's own clock the client's timeout would fire
+      // before the socket could answer.
+      await tester.runAsync(() async {
+        await tester.pumpWidget(MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.dark,
+          locale: Locale(locale),
+          supportedLocales: const [Locale('en'), Locale('ar')],
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: TargetsHost(
+            loadUser: LoadCurrentUser(auth),
+            loadGoal: LoadGoalProfile(goals),
+            loadCurrent: LoadCurrentTarget(targets),
+            // The action is not tapped in a capture: it would put a request in
+            // the coach's queue.
+            suggest: null,
+          ),
+        ));
+        await Future<void>.delayed(const Duration(seconds: 3));
+      });
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp),
           matchesGoldenFile('goldens/pv-targets-live-$locale.png'));
