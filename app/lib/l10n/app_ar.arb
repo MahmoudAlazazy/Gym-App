@@ -59,9 +59,27 @@
   "foodSearchFailed": "الكتالوج مردّش. جرّب تاني.",
   "foodLogFailed": "مش قادرين نحفظها في يومك. جرّب تاني.",
   "foodPer100": "{kcal} سعرة / 100 جم",
-  "@foodPer100": {"placeholders": {"kcal": {"type": "int"}}},
+  "@foodPer100": {
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
   "foodMacros": "بروتين {protein} · كارب {carbs} · دهون {fat}",
-  "@foodMacros": {"placeholders": {"protein": {"type": "int"}, "carbs": {"type": "int"}, "fat": {"type": "int"}}},
+  "@foodMacros": {
+    "placeholders": {
+      "protein": {
+        "type": "int"
+      },
+      "carbs": {
+        "type": "int"
+      },
+      "fat": {
+        "type": "int"
+      }
+    }
+  },
   "foodGrams": "الوزن بالجرام",
   "foodAddToDay": "ضيفه ليومي",
   "foodSearchRow": "أضف من كتالوج الأكل",
@@ -1163,5 +1181,9 @@
   "clearDataBody": "هيتمسح من الجهاز ده: الجلسة (وهتخرج من الحساب)، اللغة اللي اخترتها، وأي بيانات متخزنة مؤقتًا. مفيش أي حاجة على السيرفر هتتمسح: تمارينك وأكلك وأهدافك واشتراكك هتفضل زي ما هي.",
   "clearDataConfirm": "امسح الجهاز ده",
   "cancel": "إلغاء",
-  "contentNotPublished": "الصفحة دي لسه ماتنشرتش."
+  "contentNotPublished": "الصفحة دي لسه ماتنشرتش.",
+  "restMinus": "-15",
+  "restPlus": "+15",
+  "restPick": "اختر وقت الراحة",
+  "restFinished": "خلص وقت الراحة"
 }
