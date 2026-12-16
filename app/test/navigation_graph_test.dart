@@ -44,7 +44,7 @@ void main() {
     final screens =
         lib.where((f) => f.path.contains('/presentation/screens/')).toList();
     // The guard against a silently empty scan: raise it when a screen lands.
-    expect(screens.length, 41);
+    expect(screens.length, 42);
 
     final missing = <String>[];
     for (final file in screens) {
@@ -110,7 +110,6 @@ void main() {
       'profile': AppRoutes.profile,
       'workout detail': AppRoutes.workoutDetail,
       'client plan': AppRoutes.clientPlan,
-      'workout home': AppRoutes.workoutHome,
       'workout browse': AppRoutes.exerciseBrowse,
       'exercise detail': AppRoutes.exerciseDetail,
       'muscle map': AppRoutes.muscleMap,

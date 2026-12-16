@@ -62,7 +62,6 @@ abstract final class AppRoutes {
   static const String checkout = paths.checkout;
   static const String credits = paths.credits;
   static const String clientPlan = paths.clientPlan;
-  static const String workoutHome = paths.workoutHome;
   static const String exerciseBrowse = paths.exerciseBrowse;
   static const String library = paths.library;
   static const String exerciseDetail = paths.exerciseDetail;

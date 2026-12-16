@@ -20,6 +20,9 @@ import 'package:gym_app/features/home/domain/repositories/home_repository.dart';
 import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
 import 'package:gym_app/features/home/presentation/home_controller.dart';
 import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
+import 'package:gym_app/core/ui/navigation/nav_support.dart';
+import 'package:gym_app/features/notifications/domain/repositories/notifications_repository.dart';
+import 'package:gym_app/features/notifications/presentation/notifications_controller.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 Future<void> _loadFonts() async {
@@ -108,6 +111,17 @@ class _Directory implements CoachDirectoryRepository {
   Future<Coach?> byId(String id) async => _coaches.first;
 }
 
+NotificationsController _demoBell() =>
+    NotificationsController(repository: _BellRepo());
+
+class _BellRepo implements NotificationsRepository {
+  @override
+  Future<int?> unreadCount() async => 0;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -143,13 +157,16 @@ void main() {
     }
 
     // The bar the shell builds, with the real tab order and labels.
-    Widget shell(AppLocalizations l) => RootShell(
+    Widget shell(BuildContext context, AppLocalizations l) => RootShell(
           floatingAction: ChatBubble(onTap: () {}),
           // The shell opens on Home, which is the second tab now.
           initialIndex: 1,
           tabs: clientTabs(
             l: l,
-            home: HomeScreen(controller: home, showTabBar: false),
+            // The real Home tab, so the capture shows what the bar draws now
+            // that the workout-home page is gone.
+            home: clientHomeTab(context,
+                controller: home, bell: _demoBell()),
             coaches: CoachesScreen(controller: coaches),
             plan: const SizedBox.shrink(),
             progress: const SizedBox.shrink(),
@@ -160,8 +177,11 @@ void main() {
 
     for (final locale in ['ar', 'en']) {
       // The bar as he ordered it, with Home open.
-      await shoot('home-tab-bar',
-          Builder(builder: (context) => shell(AppLocalizations.of(context))),
+      await shoot(
+          'home-tab-bar',
+          Builder(
+              builder: (context) =>
+                  shell(context, AppLocalizations.of(context))),
           locale);
       // On the coaches tab the bar keeps the same six, in the same order.
       await tester.tap(find.byIcon(Icons.people_outline_rounded));

@@ -25,9 +25,4 @@ Map<String, WidgetBuilder> get homeRoutes => {
       },
       notifications: (_) =>
           NotificationsScreen(controller: notificationsController()..load()),
-      // The library has its own tab in the bar now, so this page carries no entry
-      // bar of its own.
-      workoutHome: (context) => WorkoutHomeScreen(
-            controller: HomeController(ServiceLocator.loadHomeOverview),
-          ),
     };
