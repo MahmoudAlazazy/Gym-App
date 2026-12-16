@@ -55,7 +55,8 @@ class PreviewCard extends StatelessWidget {
     super.key,
     required this.title,
     required this.line,
-    required this.numbers,
+    this.numbers,
+    this.time,
     required this.action,
     this.asset,
     this.icon,
@@ -63,7 +64,12 @@ class PreviewCard extends StatelessWidget {
 
   final String title;
   final String line;
-  final String numbers;
+  /// The line of numbers, under the description. Null leaves it out.
+  final String? numbers;
+
+  /// A time, on its own line under the description, the way a notification
+  /// says when it happened. Null leaves it out.
+  final String? time;
   final String action;
   final String? asset;
   final IconData? icon;
@@ -103,17 +109,30 @@ class PreviewCard extends StatelessWidget {
                       style: AppTypography.title
                           .copyWith(fontSize: 17, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 4),
+                  // Two lines, and the copy is short enough to sit inside
+                  // them: a description is never cut mid-sentence.
                   ScriptText(line,
-                      maxLines: 1,
-                      style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
+                      maxLines: 2,
+                      style: AppTypography.subtitle.copyWith(
+                          fontSize: 12.5, height: 1.25)),
+                  if (time != null) ...[
+                    const SizedBox(height: 6),
+                    ScriptText(time!,
+                        maxLines: 1,
+                        style: AppTypography.label.copyWith(
+                            fontSize: 11.5, color: AppColors.textSecondary)),
+                  ],
                   const SizedBox(height: 10),
                   Row(
                     children: [
                       Expanded(
-                        child: ScriptText(numbers,
-                            maxLines: 2,
-                            style: AppTypography.title.copyWith(
-                                fontSize: 14.5, fontWeight: FontWeight.w700)),
+                        child: numbers == null
+                            ? const SizedBox.shrink()
+                            : ScriptText(numbers!,
+                                maxLines: 2,
+                                style: AppTypography.title.copyWith(
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w700)),
                       ),
                       const SizedBox(width: 8),
                       Container(
@@ -225,8 +244,8 @@ void main() {
                     : 'New plan from Ahmed Shawky',
                 line: ar
                     ? 'خطة الأسبوع جاهزة، ابدأ من يوم النهاردة'
-                    : 'Your week is ready, start with today',
-                numbers: ar ? 'من 3 ساعات' : '3 hours ago',
+                    : 'Your week is ready. Start with today',
+                time: ar ? 'من 3 ساعات' : '3 hours ago',
                 action: ar ? 'عرض' : 'View'),
             PreviewCard(
                 icon: Icons.verified_outlined,
@@ -234,7 +253,7 @@ void main() {
                 line: ar
                     ? 'الباقة الشهرية بقت متاحة للعملاء'
                     : 'The monthly tier is live for clients',
-                numbers: ar ? 'امبارح' : 'Yesterday',
+                time: ar ? 'امبارح' : 'Yesterday',
                 action: ar ? 'عرض' : 'View'),
           ]),
           locale);
