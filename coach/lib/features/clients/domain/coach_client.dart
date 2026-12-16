@@ -10,6 +10,7 @@ class CoachClient {
     this.fullName,
     this.avatarUrl,
     this.planName,
+    this.planNameAr,
     this.programTitle,
     this.programTitleAr,
     this.programWeek,
@@ -33,6 +34,17 @@ class CoachClient {
 
   /// The plan he subscribed to, e.g. "Pro".
   final String? planName;
+
+  /// The membership's name in Arabic, when the coach gave one.
+  final String? planNameAr;
+
+  /// The membership's name in the language the screen is speaking. A plan the
+  /// coach named in his own words keeps them.
+  String? planNameIn(bool arabic) {
+    final arabicName = planNameAr?.trim() ?? '';
+    if (!arabic) return planName;
+    return arabicName.isEmpty ? planName : arabicName;
+  }
 
   final String? programTitle;
 

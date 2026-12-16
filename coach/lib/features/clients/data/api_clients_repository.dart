@@ -72,6 +72,7 @@ class ApiClientsRepository implements ClientsRepository {
       avatarUrl: row['avatar_url'] as String?,
       phone: row['phone'] as String?,
       planName: row['plan_name'] as String?,
+      planNameAr: row['plan_name_ar'] as String?,
       programTitle: row['program_title'] as String?,
       programTitleAr: row['program_title_ar'] as String?,
       programWeek: _weekOf(started, weeks),

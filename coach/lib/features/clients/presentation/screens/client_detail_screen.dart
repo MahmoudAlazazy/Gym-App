@@ -183,7 +183,12 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
                             borderRadius: BorderRadius.circular(7),
                             border: Border.all(color: const Color(0x55E6171F)),
                           ),
-                          child: ScriptText(client.planName!,
+                          child: ScriptText(
+                              client.planNameIn(
+                                      Localizations.localeOf(context)
+                                              .languageCode ==
+                                          'ar') ??
+                                  client.planName!,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.caption

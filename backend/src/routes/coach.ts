@@ -287,6 +287,7 @@ route({
                 order by m.created_at desc limit 1) as last_message,
               (select count(*)::int from api.chat_messages m
                 where m.client_id = u.id and m.coach_id = $1 and m.sender_id = u.id and m.read_at is null) as unread_messages,
+              p.name as plan_name, p.name_ar as plan_name_ar,
               tp.id as program_id, tp.title as program_title, tp.title_ar as program_title_ar,
               tp.weeks as program_weeks,
               tp.created_at as program_started_at,
