@@ -29,9 +29,10 @@ import '../../features/coaches/data/repositories/coach_directory_repository_impl
 import '../../features/coaches/domain/repositories/coach_directory_repository.dart';
 import '../../features/coaches/domain/usecases/load_coaches.dart';
 import '../../features/credits/data/datasources/attribution_remote_data_source.dart';
+import '../../features/credits/data/datasources/api_attribution_data_source.dart';
+import '../../features/credits/domain/usecases/load_attributions.dart';
 import '../../features/credits/data/repositories/attribution_repository_impl.dart';
 import '../../features/credits/domain/repositories/attribution_repository.dart';
-import '../../features/credits/domain/usecases/load_attributions.dart';
 import '../../features/form_check/data/datasources/api_form_check_gateway.dart';
 import '../../features/form_check/data/datasources/form_check_supabase_gateway.dart';
 import '../../features/form_check/data/repositories/form_check_repository_impl.dart';
@@ -169,7 +170,9 @@ abstract final class ServiceLocator {
       _goalProfileRepository =
           GoalProfileRepositoryImpl(GoalProfileRemoteDataSource(client));
       _attributionRepository =
-          AttributionRepositoryImpl(AttributionRemoteDataSource(client));
+          ApiConfig.isConfigured
+              ? ApiAttributionDataSource(apiClient)
+              : AttributionRepositoryImpl(AttributionRemoteDataSource(client));
     } else {
       // The API source implements the repository itself: it maps the API's
       // goal names to the app's and throws the same AppException.
