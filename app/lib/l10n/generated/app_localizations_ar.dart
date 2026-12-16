@@ -1571,7 +1571,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get formCheckPreviewFailed => 'الفيديو ده مش بيتشغل على الموبايل. تقدر تبعته للكوتش برضه.';
 
   @override
-  String get formCheckTooBig => 'الفيديو أكبر من ٦٠ ميجا.';
+  String get formCheckTooBig => 'الفيديو أكبر من ١٠ ميجا. صوّره من التطبيق، أو اختار فيديو أقصر.';
 
   @override
   String get formCheckCameraDenied => 'اسمح للتطبيق بالكاميرا من إعدادات الموبايل وحاول تاني.';

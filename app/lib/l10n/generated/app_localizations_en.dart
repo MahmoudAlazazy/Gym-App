@@ -1544,7 +1544,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formCheckPreviewFailed => 'This clip cannot be played on this phone. You can still send it to your coach.';
 
   @override
-  String get formCheckTooBig => 'That clip is larger than 60 MB.';
+  String get formCheckTooBig => 'That clip is larger than 10 MB. Record it from the app, or pick a shorter clip.';
 
   @override
   String get formCheckCameraDenied => 'Allow the camera for this app from the phone settings, then try again.';

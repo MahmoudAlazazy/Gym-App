@@ -2960,7 +2960,7 @@ abstract class AppLocalizations {
   /// No description provided for @formCheckTooBig.
   ///
   /// In en, this message translates to:
-  /// **'That clip is larger than 60 MB.'**
+  /// **'That clip is larger than 10 MB. Record it from the app, or pick a shorter clip.'**
   String get formCheckTooBig;
 
   /// No description provided for @formCheckCameraDenied.

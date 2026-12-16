@@ -61,7 +61,7 @@ class DocumentPicker {
   /// The clips bucket's own limit.
   /// The API takes videos up to 25 MB. A clip bigger than that is refused
   /// there, so the phone says so before it reads a single byte.
-  static const int maxVideoBytes = 25 * 1024 * 1024;
+  static const int maxVideoBytes = 10 * 1024 * 1024;
 
   Future<PickedDocument?> pickVideo() async {
     final result = await FilePicker.pickFiles(
