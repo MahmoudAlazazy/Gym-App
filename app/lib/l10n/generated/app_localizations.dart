@@ -3989,12 +3989,6 @@ abstract class AppLocalizations {
   /// **'All screens'**
   String get navAllScreens;
 
-  /// No description provided for @navWorkoutHome.
-  ///
-  /// In en, this message translates to:
-  /// **'Workout home'**
-  String get navWorkoutHome;
-
   /// No description provided for @navClientPlan.
   ///
   /// In en, this message translates to:
