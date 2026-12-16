@@ -15,6 +15,7 @@ import 'nav_support.dart' show routeForDecision;
 import 'route_error_screen.dart';
 import 'route_paths.dart' as paths;
 import 'routes/auth_routes.dart';
+import 'routes/catalogue_routes.dart';
 import 'routes/coaches_routes.dart';
 import 'routes/home_routes.dart';
 import 'routes/meals_routes.dart';
@@ -62,6 +63,7 @@ abstract final class AppRoutes {
   static const String clientPlan = paths.clientPlan;
   static const String workoutHome = paths.workoutHome;
   static const String exerciseBrowse = paths.exerciseBrowse;
+  static const String library = paths.library;
   static const String exerciseDetail = paths.exerciseDetail;
   static const String exercisePicker = paths.exercisePicker;
   static const String muscleMap = paths.muscleMap;
@@ -100,6 +102,7 @@ abstract final class AppRoutes {
     ...membershipsRoutes,
     ...homeRoutes,
     ...workoutsRoutes,
+    ...catalogueRoutes,
     ...planRoutes,
     ...mealsRoutes,
     ...profileRoutes,
