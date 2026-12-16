@@ -40,7 +40,6 @@ const String resetPassword = '/reset-password';
 const String checkout = '/checkout';
 const String credits = '/credits';
 const String clientPlan = '/plan/client';
-const String workoutHome = '/workout-home';
 const String exerciseBrowse = '/exercises';
 const String library = '/catalogue';
 const String exerciseDetail = '/exercises/detail';

@@ -62,7 +62,6 @@ export '../../../features/form_check/presentation/form_check_send_controller.dar
 export '../../../features/form_check/presentation/screens/form_check_screen.dart';
 export '../../../features/home/presentation/home_controller.dart';
 export '../../../features/home/presentation/screens/home_screen.dart';
-export '../../../features/home/presentation/screens/workout_home_screen.dart';
 export '../../../features/meals/domain/entities/meal_entry.dart';
 export '../../../features/meals/presentation/screens/meal_check_in_screen.dart';
 export '../../../features/memberships/domain/entities/membership_plan.dart';
@@ -273,36 +272,30 @@ Widget clientShell(
   );
 }
 
-/// The Home tab itself: the dashboard, with the workout entries above it. Both
-/// the home route and the coaches route put this in the bar, so Home looks and
-/// behaves the same wherever the shell is built.
+/// The Home tab itself: the dashboard. Both the home route and the coaches route
+/// put this in the bar, so Home looks and behaves the same wherever the shell is
+/// built.
 Widget clientHomeTab(
   BuildContext context, {
   required HomeController controller,
   required NotificationsController bell,
 }) =>
-    EntryBarHost(
-      entries: [
-        NavEntry(AppLocalizations.of(context).navWorkoutHome,
-            () => Navigator.of(context).pushNamed(workoutHome)),
-      ],
-      child: HomeScreen(
-        controller: controller,
-        notifications: bell,
-        showTabBar: false,
-        onNotifications: () => Navigator.of(context).pushNamed(notifications),
-        onMessageCoach: () => Navigator.of(context).pushNamed(chat),
-        onOpenToday: (String assignmentId) async {
-          await Navigator.of(context)
-              .pushNamed(workoutDetail, arguments: assignmentId);
-          // A finished session changes the ring and the streak.
-          await controller.load();
-        },
-        onOpenCoaches: () async {
-          await Navigator.of(context).pushNamed(coaches);
-          await controller.load();
-        },
-      ),
+    HomeScreen(
+      controller: controller,
+      notifications: bell,
+      showTabBar: false,
+      onNotifications: () => Navigator.of(context).pushNamed(notifications),
+      onMessageCoach: () => Navigator.of(context).pushNamed(chat),
+      onOpenToday: (String assignmentId) async {
+        await Navigator.of(context)
+            .pushNamed(workoutDetail, arguments: assignmentId);
+        // A finished session changes the ring and the streak.
+        await controller.load();
+      },
+      onOpenCoaches: () async {
+        await Navigator.of(context).pushNamed(coaches);
+        await controller.load();
+      },
     );
 
 NotificationsController notificationsController() =>
