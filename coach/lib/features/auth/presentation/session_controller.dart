@@ -1,10 +1,11 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/error/app_exception.dart';
 import '../data/coach_repository.dart';
 import '../domain/coach_application_state.dart';
 import '../domain/coach_profile.dart';
 
-enum SessionStage { loading, signedOut, ready, notCoach, notApproved }
+enum SessionStage { loading, signedOut, ready, notCoach, notApproved, unreachable }
 
 enum SignInFailure { invalidCredentials, notCoach, network }
 
@@ -34,10 +35,20 @@ class SessionController extends ChangeNotifier {
     try {
       final profile = await _repo.loadSignedIn();
       _apply(profile);
+    } on AppException catch (error) {
+      // A server that did not answer is not a coach who signed out. His token
+      // is still good, and showing him the sign-in form would read as "your
+      // session ended" when nothing ended. Only a refused token signs him out.
+      if (error.isNetwork || error.code == 'timeout') {
+        _stage = SessionStage.unreachable;
+      } else {
+        _stage = SessionStage.signedOut;
+        _profile = null;
+      }
     } catch (_) {
-      // A stored token that no longer works is the same as being signed out.
-      _stage = SessionStage.signedOut;
-      _profile = null;
+      // Something else went wrong on the way: the same rule, the session is
+      // kept and the screen offers the retry.
+      _stage = SessionStage.unreachable;
     }
     notifyListeners();
   }

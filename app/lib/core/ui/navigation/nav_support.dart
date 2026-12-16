@@ -114,6 +114,7 @@ String routeForDecision(SessionDecision decision) =>
       SessionDestination.clientQuestionnaire => questionnaire,
       SessionDestination.clientStart => home,
       SessionDestination.missingSchema => missingSchema,
+      SessionDestination.unreachable => unreachable,
     };
 
 Future<void> afterSignIn(BuildContext context) async {

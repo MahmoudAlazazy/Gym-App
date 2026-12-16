@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../features/auth/presentation/screens/awaiting_approval_screen.dart';
 import '../../features/auth/presentation/screens/not_a_coach_screen.dart';
 import '../../features/auth/presentation/screens/onboarding_screen.dart';
+import '../../features/auth/presentation/screens/session_unreachable_screen.dart';
 import '../../features/auth/presentation/screens/sign_in_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/auth/presentation/session_controller.dart';
@@ -81,6 +82,9 @@ class _CoachGateState extends State<CoachGate> {
             return const SplashScreen();
           case SessionStage.signedOut:
             return SignInScreen(session: session);
+          case SessionStage.unreachable:
+            // Kept apart from signedOut on purpose: the token is still there.
+            return SessionUnreachableScreen(session: session);
           case SessionStage.notCoach:
             return NotACoachScreen(session: session);
           case SessionStage.notApproved:
