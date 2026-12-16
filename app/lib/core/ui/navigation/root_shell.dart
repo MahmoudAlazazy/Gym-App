@@ -118,42 +118,46 @@ class _RootShellState extends State<RootShell> {
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           for (var i = 0; i < widget.tabs.length; i++)
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: widget.tabs[i].onTap ?? () => setState(() => _index = i),
-              child: Semantics(
-                button: true,
-                selected: i == _index,
-                label: widget.tabs[i].label,
-                child: SizedBox(
-                  width: 64,
-                  height: 56,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        widget.tabs[i].icon,
-                        size: 23,
-                        color: i == _index
-                            ? AppColors.red
-                            : AppColors.textSecondary,
-                      ),
-                      const SizedBox(height: 4),
-                      // Two lines, never an ellipsis: "All Coaches" is a tab
-                      // label too, and a cut label is not a label.
-                      Text(
-                        widget.tabs[i].label,
-                        maxLines: 2,
-                        textAlign: TextAlign.center,
-                        style: AppTypography.navLabel.copyWith(
-                          fontSize: 10.5,
-                          height: 1.05,
+            Expanded(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.tabs[i].onTap ?? () => setState(() => _index = i),
+                child: Semantics(
+                  button: true,
+                  selected: i == _index,
+                  label: widget.tabs[i].label,
+                  // Equal shares of the bar, not a fixed 64: the coaches tab
+                  // makes six, and six fixed cells overflow a narrow phone.
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 56,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          widget.tabs[i].icon,
+                          size: 23,
                           color: i == _index
                               ? AppColors.red
                               : AppColors.textSecondary,
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 4),
+                        // Two lines, never an ellipsis: "All Coaches" is a tab
+                        // label too, and a cut label is not a label.
+                        Text(
+                          widget.tabs[i].label,
+                          maxLines: 2,
+                          textAlign: TextAlign.center,
+                          style: AppTypography.navLabel.copyWith(
+                            fontSize: 10.5,
+                            height: 1.05,
+                            color: i == _index
+                                ? AppColors.red
+                                : AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -164,12 +168,12 @@ class _RootShellState extends State<RootShell> {
   }
 }
 
-/// The client's five tabs: the first one, plan, progress, library, profile.
+/// The client's tabs. Home is always the first one: a client who has not picked
+/// a coach yet gets the coaches list beside it, not in its place, so Home never
+/// disappears from the bar.
 List<RootTab> clientTabs({
   required Widget home,
-  String? firstTabLabel,
-  IconData? firstTabIcon,
-  VoidCallback? firstTabOnTap,
+  Widget? coaches,
   required Widget plan,
   required Widget progress,
   required Widget library,
@@ -177,12 +181,12 @@ List<RootTab> clientTabs({
   required AppLocalizations l,
 }) =>
     [
-      RootTab(
-        icon: firstTabIcon ?? Icons.home_rounded,
-        label: firstTabLabel ?? l.navHome,
-        screen: home,
-        onTap: firstTabOnTap,
-      ),
+      RootTab(icon: Icons.home_rounded, label: l.navHome, screen: home),
+      if (coaches != null)
+        RootTab(
+            icon: Icons.people_outline_rounded,
+            label: l.allCoaches,
+            screen: coaches),
       RootTab(icon: Icons.assignment_outlined, label: l.navPlans, screen: plan),
       RootTab(
           icon: Icons.bar_chart_rounded,

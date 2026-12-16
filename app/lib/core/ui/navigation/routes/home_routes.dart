@@ -5,11 +5,10 @@ import '../route_paths.dart';
 
 Map<String, WidgetBuilder> get homeRoutes => {
       home: (context) {
-        final l = AppLocalizations.of(context);
         final bell = notificationsController()..load();
         final homeController = HomeController(ServiceLocator.loadHomeOverview);
-        // Until he has a coach the first tab is the coaches list itself, and
-        // it says so; once he subscribes the same tab is Home again.
+        // Home is the first tab and the one that opens; until he has a coach
+        // the coaches list sits beside it as its own tab.
         return AnimatedBuilder(
           animation: homeController,
           builder: (context, _) {
@@ -17,37 +16,12 @@ Map<String, WidgetBuilder> get homeRoutes => {
             return clientShell(
               context,
               bell: bell,
-              firstLabel: noCoach ? l.allCoaches : l.navHome,
-              firstIcon:
-                  noCoach ? Icons.people_outline_rounded : Icons.home_rounded,
-              first: noCoach
+              home: clientHomeTab(context,
+                  controller: homeController, bell: bell),
+              coaches: noCoach
                   ? CoachesScreen(
                       controller: CoachesController(ServiceLocator.loadCoaches))
-                  : EntryBarHost(
-                      entries: [
-                        NavEntry(AppLocalizations.of(context).navWorkoutHome,
-                            () => Navigator.of(context).pushNamed(workoutHome)),
-                      ],
-                      child: HomeScreen(
-                        controller: homeController,
-                        notifications: bell,
-                        showTabBar: false,
-                        onNotifications: () =>
-                            Navigator.of(context).pushNamed(notifications),
-                        onMessageCoach: () =>
-                            Navigator.of(context).pushNamed(chat),
-                        onOpenToday: (assignmentId) async {
-                          await Navigator.of(context).pushNamed(workoutDetail,
-                              arguments: assignmentId);
-                          // A finished session changes the ring and the streak.
-                          await homeController.load();
-                        },
-                        onOpenCoaches: () async {
-                          await Navigator.of(context).pushNamed(coaches);
-                          await homeController.load();
-                        },
-                      ),
-                    ),
+                  : null,
             );
           },
         );
