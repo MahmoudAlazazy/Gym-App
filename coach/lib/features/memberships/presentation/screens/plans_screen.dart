@@ -6,7 +6,6 @@ import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/coach_header.dart';
 import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
-import '../../../../core/ui/widgets/row_chevron.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -130,112 +129,189 @@ class _PlansScreenState extends State<PlansScreen> {
     );
   }
 
+  /// One tier, drawn the way the client's memberships page draws it: the tier and
+  /// its price on one side, what it includes on the other, and the review state on
+  /// the card's corner.
   Widget _card(
     BuildContext context,
     AppLocalizations l,
     MembershipsController controller,
     CoachPlan plan,
   ) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => _edit(context, controller, plan),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: plan.isRejected
-                ? const Color(0x55E6171F)
-                : plan.isPending
-                    ? const Color(0x55FFC53D)
-                    : plan.isActive
-                        ? AppColors.hairline
-                        : AppColors.divider,
-          ),
-        ),
-        child: Row(
+    final rejected = plan.isRejected;
+    final dim = !plan.isActive;
+    // What it includes, in the words the reader reads: the coach wrote both.
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    final features =
+        arabic && plan.featuresAr.isNotEmpty ? plan.featuresAr : plan.features;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Stack(
+          clipBehavior: Clip.none,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: ScriptText(_name(l, plan),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.title.copyWith(
-                              fontSize: 15,
-                              color: plan.isActive
-                                  ? Colors.white
-                                  : AppColors.textDim,
-                            )),
-                      ),
-                      const SizedBox(width: 8),
-                      _statusChip(l, plan),
-                    ],
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _edit(context, controller, plan),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(14, 15, 14, 14),
+                decoration: BoxDecoration(
+                  color: dim ? AppColors.surface : const Color(0xFF150E0F),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: rejected
+                        ? const Color(0x55E6171F)
+                        : plan.isPending
+                            ? const Color(0x55FFC53D)
+                            : AppColors.hairlineStrong,
                   ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      ScriptText(Formatters.egp(plan.priceCents),
-                          style: AppTypography.label.copyWith(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.red)),
-                      const SizedBox(width: 8),
-                      ScriptText(_period(l, plan.intervalMonths),
-                          style: AppTypography.caption.copyWith(fontSize: 11)),
-                      if (plan.sessionsPerMonth != null) ...[
-                        const SizedBox(width: 8),
-                        ScriptText(l.sessionsPerMonth(plan.sessionsPerMonth!),
-                            style:
-                                AppTypography.caption.copyWith(fontSize: 11)),
-                      ],
-                      const SizedBox(width: 8),
-                      Text(l.planFeaturesCount(plan.features.length),
-                          style: AppTypography.caption.copyWith(fontSize: 11)),
-                    ],
-                  ),
-                  // What the club wrote when it refused the tier, in its own
-                  // words: a refusal with no reason is a dead end.
-                  if (plan.isRejected &&
-                      (plan.reviewNote?.trim().isNotEmpty ?? false)) ...[
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                      decoration: BoxDecoration(
-                        color: const Color(0x14E6171F),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Row(
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(_tierIcon(plan.intervalMonths),
+                        size: 18,
+                        color: dim ? AppColors.textDim : AppColors.red),
+                    const SizedBox(width: 10),
+                    SizedBox(
+                      width: 134,
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.info_outline_rounded,
-                              size: 14, color: AppColors.red),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: ScriptText(
-                                '${l.planReviewRefused} ${plan.reviewNote!.trim()}',
-                                style: AppTypography.caption.copyWith(
-                                    fontSize: 11.5,
-                                    height: 1.4,
-                                    color: AppColors.red)),
+                          ScriptText(_name(l, plan),
+                              maxLines: 2,
+                              style: AppTypography.title.copyWith(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w700,
+                                color: dim ? AppColors.textDim : Colors.white,
+                              )),
+                          const SizedBox(height: 6),
+                          // A price that never leaves its own box: the long
+                          // tiers scale down rather than wrap.
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.baseline,
+                              textBaseline: TextBaseline.alphabetic,
+                              children: [
+                                ScriptText(Formatters.egp(plan.priceCents),
+                                    style: TextStyle(
+                                        fontSize: 15.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: dim
+                                            ? AppColors.textDim
+                                            : AppColors.red)),
+                                const SizedBox(width: 4),
+                                ScriptText(_period(l, plan.intervalMonths),
+                                    style: AppTypography.subtitle.copyWith(
+                                        fontSize: 10.5,
+                                        color: AppColors.textDim)),
+                              ],
+                            ),
                           ),
+                          const SizedBox(height: 8),
+                          Row(children: [
+                            Flexible(
+                              child: ScriptText(l.planEdit,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.red)),
+                            ),
+                            const Icon(Icons.arrow_forward_rounded,
+                                size: 12, color: AppColors.red),
+                          ]),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Container(width: 1, height: 62, color: AppColors.hairline),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (final feature in features)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 7),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Icon(_featureIcon(feature),
+                                      size: 12, color: AppColors.textDim),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: ScriptText(feature,
+                                        style: AppTypography.subtitle.copyWith(
+                                            fontSize: 11,
+                                            height: 1.25,
+                                            color: AppColors.textSecondary)),
+                                  ),
+                                ],
+                              ),
+                            ),
                         ],
                       ),
                     ),
                   ],
+                ),
+              ),
+            ),
+            // The state rides the card's corner, the way "selected" rides the
+            // client's card, so it is read before anything inside the card.
+            Positioned(top: -9, right: 12, child: _statusBadge(l, plan)),
+          ],
+        ),
+        // What the club wrote when it refused the tier, in its own words: a
+        // refusal with no reason is a dead end.
+        if (rejected && (plan.reviewNote?.trim().isNotEmpty ?? false))
+          Padding(
+            padding: const EdgeInsets.only(top: 8, left: 4, right: 4),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+              decoration: BoxDecoration(
+                color: const Color(0x14E6171F),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.info_outline_rounded,
+                      size: 14, color: AppColors.red),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: ScriptText(
+                        '${l.planReviewRefused} ${plan.reviewNote!.trim()}',
+                        style: AppTypography.caption.copyWith(
+                            fontSize: 11.5, height: 1.4, color: AppColors.red)),
+                  ),
                 ],
               ),
             ),
-            const RowChevron(),
-          ],
-        ),
-      ),
+          ),
+      ],
     );
+  }
+
+  IconData _tierIcon(int months) {
+    if (months >= 12) return Icons.diamond_outlined;
+    if (months <= 1) return Icons.calendar_month_outlined;
+    return Icons.workspace_premium_outlined;
+  }
+
+  IconData _featureIcon(String feature) {
+    final f = feature.toLowerCase();
+    if (f.contains('session') || f.contains('حصة') || f.contains('حصص')) {
+      return Icons.fitness_center_rounded;
+    }
+    if (f.contains('follow') || f.contains('متابعة'))
+      return Icons.event_repeat_rounded;
+    if (f.contains('nutrition') || f.contains('أكل'))
+      return Icons.restaurant_rounded;
+    return Icons.check_circle_outline_rounded;
   }
 
   /// The tier's name in the reader's language, when the coach wrote both.
@@ -248,24 +324,21 @@ class _PlansScreenState extends State<PlansScreen> {
 
   /// Where the tier stands with the club. A retired tier says that first: it is
   /// off sale whether or not it was ever approved.
-  Widget _statusChip(AppLocalizations l, CoachPlan plan) {
+  Widget _statusBadge(AppLocalizations l, CoachPlan plan) {
     final (label, color) = !plan.isActive
-        ? (l.planRetired, AppColors.textDim)
+        ? (l.planRetired, const Color(0xFF4A4A4A))
         : plan.isRejected
             ? (l.planStatusRejected, AppColors.red)
             : plan.isPending
-                ? (l.planStatusPending, AppColors.gold)
-                : (l.planStatusApproved, AppColors.greenBright);
+                ? (l.planStatusPending, const Color(0xFFB8860B))
+                : (l.planStatusApproved, const Color(0xFF1F8A4C));
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.14),
-        borderRadius: BorderRadius.circular(7),
-        border: Border.all(color: color.withOpacity(0.5)),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      decoration:
+          BoxDecoration(color: color, borderRadius: BorderRadius.circular(20)),
       child: ScriptText(label,
-          style: AppTypography.caption.copyWith(
-              fontSize: 10, fontWeight: FontWeight.w600, color: color)),
+          style: const TextStyle(
+              fontSize: 9.5, fontWeight: FontWeight.w700, color: Colors.white)),
     );
   }
 
