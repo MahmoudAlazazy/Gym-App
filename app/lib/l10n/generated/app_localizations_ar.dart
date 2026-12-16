@@ -2420,4 +2420,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get targetsNoCoach => 'مفيش مدرب ليك، فاقتراح التطبيق ليك وانت اللي بتعتمده.';
+
+  @override
+  String get daySunFull => 'الأحد';
+
+  @override
+  String get dayMonFull => 'الاتنين';
+
+  @override
+  String get dayTueFull => 'التلات';
+
+  @override
+  String get dayWedFull => 'الأربعاء';
+
+  @override
+  String get dayThuFull => 'الخميس';
+
+  @override
+  String get dayFriFull => 'الجمعة';
+
+  @override
+  String get daySatFull => 'السبت';
 }

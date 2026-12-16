@@ -4594,6 +4594,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You have no coach, so the app\'s suggestion is yours to accept.'**
   String get targetsNoCoach;
+
+  /// No description provided for @daySunFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunday'**
+  String get daySunFull;
+
+  /// No description provided for @dayMonFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Monday'**
+  String get dayMonFull;
+
+  /// No description provided for @dayTueFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Tuesday'**
+  String get dayTueFull;
+
+  /// No description provided for @dayWedFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Wednesday'**
+  String get dayWedFull;
+
+  /// No description provided for @dayThuFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Thursday'**
+  String get dayThuFull;
+
+  /// No description provided for @dayFriFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday'**
+  String get dayFriFull;
+
+  /// No description provided for @daySatFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturday'**
+  String get daySatFull;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

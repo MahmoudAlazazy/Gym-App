@@ -108,7 +108,7 @@ class ClientPlanScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                      '${WeekDays.shortFor(AppLocalizations.of(context), s.scheduledFor)} '
+                      '${WeekDays.fullFor(AppLocalizations.of(context), s.scheduledFor)} '
                       '${s.scheduledFor.day} '
                       '${Formatters.monthName(s.scheduledFor, arabic: Localizations.localeOf(context).languageCode == 'ar')}',
                       style: AppTypography.label.copyWith(

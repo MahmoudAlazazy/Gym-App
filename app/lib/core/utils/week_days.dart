@@ -29,4 +29,17 @@ class WeekDays {
 
   /// The short Arabic name for a real date.
   static String shortFor(AppLocalizations l, DateTime date) => short(l, indexOf(date));
+
+  /// The full name, for a line that has room for it.
+  static String full(AppLocalizations l, int sundayIndex) => switch (sundayIndex) {
+        0 => l.daySunFull,
+        1 => l.dayMonFull,
+        2 => l.dayTueFull,
+        3 => l.dayWedFull,
+        4 => l.dayThuFull,
+        5 => l.dayFriFull,
+        _ => l.daySatFull,
+      };
+
+  static String fullFor(AppLocalizations l, DateTime date) => full(l, indexOf(date));
 }
