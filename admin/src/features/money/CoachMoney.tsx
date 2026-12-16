@@ -11,6 +11,7 @@ import { ScreenHeader } from '../../ui/ScreenHeader';
 import { StatCard, StatCardSkeleton } from '../../ui/StatCard';
 import { Skeleton } from '../../ui/Skeleton';
 import { t, tt } from '../../lib/copy';
+import { counted } from '../../lib/arabic';
 
 /**
  * A coach's money, read from the payments attached to his own subscriptions.
@@ -111,7 +112,7 @@ export default function CoachMoney() {
             </Card>
 
             <Card>
-              <CardHeader label={t('الدفعات')} action={<span className="num text-[11px] text-fg-dim">{payments.length} {' '}{t('دفعة')}</span>} />
+              <CardHeader label={t('الدفعات')} action={<span className="num text-[11px] text-fg-dim">{counted(payments.length, 'payment')}</span>} />
               <div className="px-5 pb-5 pt-3">
                 {money.isPending ? (
                   <Skeleton className="h-40 w-full rounded-inner" />
