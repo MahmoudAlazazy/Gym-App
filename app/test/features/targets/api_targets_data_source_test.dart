@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gym_app/core/error/app_exception.dart';
 import 'package:gym_app/core/network/api_client.dart';
 import 'package:gym_app/core/network/token_store.dart';
 import 'package:gym_app/features/targets/data/datasources/api_targets_data_source.dart';
