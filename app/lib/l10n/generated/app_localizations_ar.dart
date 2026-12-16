@@ -1758,10 +1758,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get checkoutParked => 'التطبيق مبني للدفع عن طريق فوري، والدفع متوقف دلوقتي. مفيش أي مبلغ بيتحسب ومفيش بيانات كارت بتتاخد هنا.';
-
-  @override
-  String get checkoutNotConnected => 'الدفع لسه مش متوصل';
+  String get checkoutParked => 'مفيش مزوّد دفع متوصل بالتطبيق دلوقتي. مفيش أي مبلغ بيتحسب ومفيش بيانات كارت بتتاخد هنا؛ الدفع المتاح هو تحويل وإرسال الإيصال لمدربك.';
 
   @override
   String get pickerBodyPart => 'عضو الجسم';

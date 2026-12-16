@@ -780,8 +780,7 @@
   "checkoutEveryMonths": "كل {months} شهور",
   "checkoutSessions": "الحصص",
   "checkoutSessionsAMonth": "{count} في الشهر",
-  "checkoutParked": "التطبيق مبني للدفع عن طريق فوري، والدفع متوقف دلوقتي. مفيش أي مبلغ بيتحسب ومفيش بيانات كارت بتتاخد هنا.",
-  "checkoutNotConnected": "الدفع لسه مش متوصل",
+  "checkoutParked": "مفيش مزوّد دفع متوصل بالتطبيق دلوقتي. مفيش أي مبلغ بيتحسب ومفيش بيانات كارت بتتاخد هنا؛ الدفع المتاح هو تحويل وإرسال الإيصال لمدربك.",
   "@checkoutPerMonths": {
     "placeholders": {
       "months": {

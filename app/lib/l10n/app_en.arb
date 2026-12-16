@@ -794,8 +794,7 @@
   "checkoutEveryMonths": "Every {months} months",
   "checkoutSessions": "Sessions",
   "checkoutSessionsAMonth": "{count} a month",
-  "checkoutParked": "The app is built to take payment through Fawry, and that is parked for now. Nothing is charged and no card details are collected here.",
-  "checkoutNotConnected": "Payments are not connected yet",
+  "checkoutParked": "No payment provider is connected to the app yet. Nothing is charged and no card details are collected here; the way to pay today is a transfer, with the receipt sent to your coach.",
   "@checkoutPerMonths": {
     "placeholders": {
       "months": {

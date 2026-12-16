@@ -3314,14 +3314,8 @@ abstract class AppLocalizations {
   /// No description provided for @checkoutParked.
   ///
   /// In en, this message translates to:
-  /// **'The app is built to take payment through Fawry, and that is parked for now. Nothing is charged and no card details are collected here.'**
+  /// **'No payment provider is connected to the app yet. Nothing is charged and no card details are collected here; the way to pay today is a transfer, with the receipt sent to your coach.'**
   String get checkoutParked;
-
-  /// No description provided for @checkoutNotConnected.
-  ///
-  /// In en, this message translates to:
-  /// **'Payments are not connected yet'**
-  String get checkoutNotConnected;
 
   /// No description provided for @pickerBodyPart.
   ///
