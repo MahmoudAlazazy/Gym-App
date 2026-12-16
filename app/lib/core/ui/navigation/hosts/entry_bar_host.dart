@@ -17,7 +17,7 @@ class NavEntry {
 ///
 /// The brief for the navigation work forbids editing any file under
 /// `presentation/screens/`, and several screens expose no callback for the next
-/// step in the graph (Home has no "workout home", Profile has no "credits",
+/// step in the graph (Home has no page above it any more, Profile has no "credits",
 /// Plan has no "client plan"). This host wraps such a screen and puts the entry
 /// in a slim bar above it, so the edge exists in the running app without the
 /// screen file changing by a byte.

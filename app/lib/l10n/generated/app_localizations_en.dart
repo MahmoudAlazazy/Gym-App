@@ -2090,9 +2090,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navAllScreens => 'All screens';
 
   @override
-  String get navWorkoutHome => 'Workout home';
-
-  @override
   String get navClientPlan => 'Client plan';
 
   @override
