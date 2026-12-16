@@ -152,6 +152,13 @@ class MembershipRemoteDataSource {
   /// Stores the transfer receipt in the private `receipts` bucket and returns its
   /// path. The first folder is the client id, which is what the bucket policy
   /// checks, so a path cannot be forged for someone else.
+  /// Cancelling is the API's: the Supabase build has no such call, and saying so
+  /// is better than a screen that pretends the membership ended.
+  @override
+  Future<void> cancel(String id) async {
+    throw UnsupportedError('Cancelling a membership needs the FIT CLUB API.');
+  }
+
   Future<String> uploadReceipt({
     required Uint8List bytes,
     required String extension,

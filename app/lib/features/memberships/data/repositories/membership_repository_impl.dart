@@ -44,4 +44,7 @@ class MembershipRepositoryImpl implements MembershipRepository {
       throw AppException(e.toString(), code: 'unknown');
     }
   }
+
+  @override
+  Future<void> cancel(String id) => _remote.cancel(id);
 }

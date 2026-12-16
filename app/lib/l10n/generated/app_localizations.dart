@@ -407,6 +407,48 @@ abstract class AppLocalizations {
   /// **'Follow the plan he sent you'**
   String get planMealsRowBody;
 
+  /// No description provided for @membershipHeldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your membership'**
+  String get membershipHeldTitle;
+
+  /// No description provided for @membershipRenewsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Renews on'**
+  String get membershipRenewsOn;
+
+  /// No description provided for @membershipCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel membership'**
+  String get membershipCancel;
+
+  /// No description provided for @membershipCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel your membership?'**
+  String get membershipCancelTitle;
+
+  /// No description provided for @membershipCancelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It ends now, not at the end of the period you paid for: the rest of your time with this coach is gone, and he stops seeing you as a client. To come back you subscribe again with a new receipt. There is no undo.'**
+  String get membershipCancelBody;
+
+  /// No description provided for @membershipCancelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel it'**
+  String get membershipCancelConfirm;
+
+  /// No description provided for @membershipCancelFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The membership could not be cancelled just now. Try again.'**
+  String get membershipCancelFailed;
+
   /// No description provided for @mealCheckIn.
   ///
   /// In en, this message translates to:

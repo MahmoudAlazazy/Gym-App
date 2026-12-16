@@ -507,6 +507,11 @@ abstract final class ServiceLocator {
     return source == null ? null : LoadCoachPlans(source);
   }
 
+  static CancelMembership? get cancelMembership {
+    final repo = _membershipRepository;
+    return repo == null ? null : CancelMembership(repo);
+  }
+
   static SubmitMembershipRequest? get submitMembershipRequest {
     final repo = _membershipRepository;
     return repo == null ? null : SubmitMembershipRequest(repo);

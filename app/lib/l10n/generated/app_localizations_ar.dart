@@ -173,6 +173,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get planMealsRowBody => 'امشي على الخطة اللي بعتهالك';
 
   @override
+  String get membershipHeldTitle => 'اشتراكك الحالي';
+
+  @override
+  String get membershipRenewsOn => 'بيتجدد في';
+
+  @override
+  String get membershipCancel => 'إلغاء الاشتراك';
+
+  @override
+  String get membershipCancelTitle => 'تلغي الاشتراك؟';
+
+  @override
+  String get membershipCancelBody => 'الاشتراك بيتقفل دلوقتي مش آخر المدة اللي دفعتها: باقي وقتك مع المدرب ده بيروح، وهو مش هيشوفك كعميل عنده. لو رجعت تاني بتشترك من جديد بإيصال جديد. مفيش رجوع في الخطوة دي.';
+
+  @override
+  String get membershipCancelConfirm => 'الغيه';
+
+  @override
+  String get membershipCancelFailed => 'مش قادرين نلغي الاشتراك دلوقتي. جرّب تاني.';
+
+  @override
   String get mealCheckIn => 'متابعة الأكل';
 
   @override

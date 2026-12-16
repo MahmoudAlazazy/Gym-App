@@ -32,6 +32,11 @@ Map<String, WidgetBuilder> get membershipsRoutes => {
           ? null
           : (plan, path) => submit(plan: plan, receiptPath: path),
       onSaved: submit == null ? null : ServiceLocator.notificationPresenter.ensurePermission,
+      // The way out of a membership he already holds: the server ends it now, so
+      // the screen confirms first.
+      onCancel: ServiceLocator.cancelMembership == null
+          ? null
+          : (id) => ServiceLocator.cancelMembership!(id),
     );
   },
   // This app makes clients: a coach registers in the coach app, so there

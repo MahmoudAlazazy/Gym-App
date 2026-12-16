@@ -46,6 +46,7 @@ class ActiveMembership {
     required this.status,
     this.renewsOn,
     this.coachName,
+    this.id,
     this.receiptPath,
   });
 
@@ -58,6 +59,9 @@ class ActiveMembership {
   final String status;
   final DateTime? renewsOn;
   final String? coachName;
+
+  /// The row's own id, which is what cancelling names.
+  final String? id;
 
   /// Set once a receipt was sent for review. Null before that.
   final String? receiptPath;

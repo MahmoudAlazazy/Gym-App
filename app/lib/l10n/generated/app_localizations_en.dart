@@ -173,6 +173,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planMealsRowBody => 'Follow the plan he sent you';
 
   @override
+  String get membershipHeldTitle => 'Your membership';
+
+  @override
+  String get membershipRenewsOn => 'Renews on';
+
+  @override
+  String get membershipCancel => 'Cancel membership';
+
+  @override
+  String get membershipCancelTitle => 'Cancel your membership?';
+
+  @override
+  String get membershipCancelBody => 'It ends now, not at the end of the period you paid for: the rest of your time with this coach is gone, and he stops seeing you as a client. To come back you subscribe again with a new receipt. There is no undo.';
+
+  @override
+  String get membershipCancelConfirm => 'Cancel it';
+
+  @override
+  String get membershipCancelFailed => 'The membership could not be cancelled just now. Try again.';
+
+  @override
   String get mealCheckIn => 'MEAL CHECK-IN';
 
   @override
