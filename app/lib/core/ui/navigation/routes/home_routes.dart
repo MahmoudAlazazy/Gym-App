@@ -12,16 +12,13 @@ Map<String, WidgetBuilder> get homeRoutes => {
         return AnimatedBuilder(
           animation: homeController,
           builder: (context, _) {
-            final noCoach = homeController.overview?.coach == null;
             return clientShell(
               context,
               bell: bell,
               home: clientHomeTab(context,
                   controller: homeController, bell: bell),
-              coaches: noCoach
-                  ? CoachesScreen(
-                      controller: CoachesController(ServiceLocator.loadCoaches))
-                  : null,
+              coaches: CoachesScreen(
+                  controller: CoachesController(ServiceLocator.loadCoaches)),
             );
           },
         );
