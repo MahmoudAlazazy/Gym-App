@@ -116,13 +116,23 @@ class SessionExerciseCard extends StatelessWidget {
               // Sets, reps and the load the coach prescribed: the client reads
               // "4 x 10 · 40 kg" before he touches the field, which already holds
               // that 40 for each set.
-              Text(
-                  e.targetWeightKg == null
-                      ? '${e.sets} x ${e.reps}'
-                      : '${e.sets} x ${e.reps} · '
-                          '${e.targetWeightKg == e.targetWeightKg!.roundToDouble() ? e.targetWeightKg!.round() : e.targetWeightKg} '
-                          '${l.kgUnit}',
-                  style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
+              // A numbers-and-symbols run in an Arabic paragraph reorders: it
+              // read "x 10 3" on his screen. The run is laid out left to right
+              // as one block, and the Arabic unit stays outside it.
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text(
+                    e.targetWeightKg == null
+                        ? '${e.sets} × ${e.reps}'
+                        : '${e.sets} × ${e.reps} · '
+                            '${e.targetWeightKg == e.targetWeightKg!.roundToDouble() ? e.targetWeightKg!.round() : e.targetWeightKg}',
+                    style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
+              ),
+              if (e.targetWeightKg != null) ...[
+                const SizedBox(width: 4),
+                Text(l.kgUnit,
+                    style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
+              ],
               const SizedBox(width: 8),
               // How many of the prescribed sets are ticked: 2 / 4, green once the
               // exercise is complete. A skipped exercise shows none.
@@ -202,10 +212,9 @@ class SessionExerciseCard extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          Text(l.kgUnit,
-                              style: AppTypography.subtitle
-                                  .copyWith(fontSize: 10.5)),
-                          const SizedBox(width: 6),
+                          // The unit is part of the field's own label now: a
+                          // separate «كجم» beside a hint that already said
+                          // «الوزن (كجم)» printed it twice.
                           Expanded(
                             child: TextFormField(
                               initialValue:
