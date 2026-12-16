@@ -393,9 +393,9 @@ abstract final class ServiceLocator {
     return repo == null ? null : SuggestTargets(repo);
   }
 
-  static ApproveTargets? get approveTargets {
+  static AcceptTargets? get acceptTargets {
     final repo = _targetsRepository;
-    return repo == null ? null : ApproveTargets(repo);
+    return repo == null ? null : AcceptTargets(repo);
   }
 
   static UploadFormCheckClip? get uploadFormCheckClip {

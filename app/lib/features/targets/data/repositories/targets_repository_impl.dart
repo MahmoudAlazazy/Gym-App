@@ -19,15 +19,13 @@ class TargetsRepositoryImpl implements TargetsRepository {
       _guard(() => _remote.suggest(clientId, suggestion));
 
   @override
-  Future<NutritionTarget> approve({
-    required String id,
+  Future<NutritionTarget> accept({
     required int energyKcal,
     required int proteinG,
     required int carbG,
     required int fatG,
   }) =>
-      _guard(() => _remote.approve(
-            id: id,
+      _guard(() => _remote.accept(
             energyKcal: energyKcal,
             proteinG: proteinG,
             carbG: carbG,

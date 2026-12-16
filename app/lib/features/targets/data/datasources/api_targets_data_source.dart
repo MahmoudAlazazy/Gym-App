@@ -1,4 +1,3 @@
-import '../../../../core/error/app_exception.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/json_number.dart';
 import '../../domain/entities/nutrition_target.dart';
@@ -66,19 +65,22 @@ class ApiTargetsDataSource implements TargetsRemoteDataSource {
   }
 
   @override
-  Future<NutritionTarget> approve({
-    required String id,
+  Future<NutritionTarget> accept({
     required int energyKcal,
     required int proteinG,
     required int carbG,
     required int fatG,
   }) async {
-    // Approval is a coach decision and lives in the coach app, which has its own
-    // repository for it. The client app must not be able to approve its own
-    // numbers, so this refuses rather than quietly writing an approved row.
-    throw const AppException(
-      'Approving a target is the coach\'s call, and happens in the coach app.',
-      code: 'coach_only',
-    );
+    final data = await _api.post('/api/v1/client/targets/accept', body: {
+      'energy_kcal': energyKcal,
+      'protein_g': proteinG,
+      'carb_g': carbG,
+      'fat_g': fatG,
+    });
+    final row = data is Map<String, dynamic> ? data['target'] : null;
+    if (row is! Map<String, dynamic>) {
+      throw StateError('The server saved the target but returned no row');
+    }
+    return _target(row, approved: true);
   }
 }
