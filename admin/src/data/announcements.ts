@@ -1,7 +1,11 @@
 import type { Recipient, RecipientRole, SentAnnouncement } from '../domain/announcement';
 import { api } from '../lib/api';
 
-const RECIPIENT_LIMIT = 500;
+// The users endpoint refuses more than 100 rows per request, so the list is
+// read a page at a time until every account is in: asking for 500 in one go
+// came back 400 and left the screen with nobody to send to.
+const RECIPIENT_PAGE = 100;
+const RECIPIENT_MAX_PAGES = 20;
 export const SENT_PAGE_SIZE = 20;
 /** Kept for the screen's own wording about how much of the history it read. */
 export const SENT_SCAN_LIMIT = 50;
@@ -27,11 +31,18 @@ interface ApiAccount {
  * Admins are dropped here: a message to an admin has no app to land in.
  */
 export async function listRecipients(search: string): Promise<RecipientList> {
-  const query = new URLSearchParams({ limit: String(RECIPIENT_LIMIT) });
-  if (search.trim() !== '') query.set('q', search.trim());
-  const page = await api.get<{ items: ApiAccount[]; total: number }>(`/api/v1/admin/users?${query.toString()}`);
+  const rows: ApiAccount[] = [];
+  let total = 0;
+  for (let index = 0; index < RECIPIENT_MAX_PAGES; index += 1) {
+    const query = new URLSearchParams({ limit: String(RECIPIENT_PAGE), page: String(index + 1) });
+    if (search.trim() !== '') query.set('q', search.trim());
+    const page = await api.get<{ items: ApiAccount[]; total: number }>(`/api/v1/admin/users?${query.toString()}`);
+    rows.push(...page.items);
+    total = page.total;
+    if (rows.length >= total || page.items.length === 0) break;
+  }
 
-  const recipients = page.items
+  const recipients = rows
     .filter((row) => row.role === 'coach' || row.role === 'client')
     .map<Recipient>((row) => ({
       id: row.id,
@@ -44,7 +55,7 @@ export async function listRecipients(search: string): Promise<RecipientList> {
   return {
     coaches: recipients.filter((row) => row.role === 'coach'),
     clients: recipients.filter((row) => row.role === 'client'),
-    total: page.total,
+    total,
   };
 }
 
