@@ -6,6 +6,7 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/utils/week_days.dart';
 import '../../../workouts/domain/repositories/session_repository.dart';
 import '../../../workouts/presentation/widgets/exercise_title.dart';
 
@@ -23,7 +24,7 @@ class ClientPlanScreen extends StatelessWidget {
   final String coachName;
   final void Function(AssignedSession session)? onOpenSession;
 
-  static const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
 
   @override
   Widget build(BuildContext context) {
@@ -84,7 +85,7 @@ class ClientPlanScreen extends StatelessWidget {
   Widget _card(BuildContext context, AssignedSession s) {
     final done = s.status == 'done';
     final skipped = s.status == 'skipped';
-    final day = _days[s.scheduledFor.weekday - 1];
+
     return GestureDetector(
       onTap: onOpenSession == null ? null : () => onOpenSession!(s),
       child: Container(
@@ -106,17 +107,18 @@ class ClientPlanScreen extends StatelessWidget {
                     color: const Color(0xFF1C1C1C),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Text('$day ${s.scheduledFor.day} '
+                  child: Text(
+                      '${WeekDays.shortFor(AppLocalizations.of(context), s.scheduledFor)} '
+                      '${s.scheduledFor.day} '
                       '${Formatters.monthName(s.scheduledFor, arabic: Localizations.localeOf(context).languageCode == 'ar')}',
                       style: AppTypography.label.copyWith(
                           fontSize: 11, color: AppColors.textSecondary)),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
+                  // Never an ellipsis: a session's name wraps and the row grows.
                   child: ScriptText(s.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.title.copyWith(fontSize: 16)),
+                      style: AppTypography.title.copyWith(fontSize: 16, height: 1.2)),
                 ),
                 if (done)
                   const Icon(Icons.check_circle_rounded, size: 20, color: AppColors.greenBright)
