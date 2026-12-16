@@ -24,7 +24,6 @@ class CoachCardData {
     this.roleRaw = '',
     required this.rating,
     required this.reviews,
-    required this.priceMinor,
     required this.photoAsset,
     this.photoUrl,
     this.coach,
@@ -39,7 +38,6 @@ class CoachCardData {
   final String roleRaw;
   final double rating;
   final String reviews;
-  final int priceMinor; // EGP, in minor units (piastres)
   final String photoAsset;
 
   /// The coach's own photo, when the directory carries one.
@@ -81,7 +79,6 @@ class CoachesScreen extends StatefulWidget {
           rating: rating,
           reviews: Formatters.compact(reviewsCount,
               arabic: l.localeName.startsWith('ar')),
-          priceMinor: 49900,
           photoAsset: asset,
           subscribed: subscribed,
           coach: Coach(
@@ -237,7 +234,6 @@ class _CoachesScreenState extends State<CoachesScreen> {
         rating: coach.rating,
         reviews:
             '(${Formatters.compact(coach.reviewsCount, arabic: l.localeName.startsWith('ar'))})',
-        priceMinor: coach.priceMinor ?? 0,
         photoAsset: '',
         // The directory is the only readable place for a browsing client: a
         // coach's profile row is not visible until he is subscribed to him.
@@ -507,26 +503,12 @@ class _CoachCard extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: 14),
+                          // The price lives on the coach's own page, with the
+                          // plans it belongs to: a directory is for choosing a
+                          // coach, and a number under every name turns it into
+                          // a price list.
                           Row(
                             children: [
-                              Expanded(
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  alignment: Alignment.centerLeft,
-                                  child: Text(
-                                    AppLocalizations.of(context).pricePerMonth(
-                                        Formatters.egp(coach.priceMinor,
-                                            arabic: AppLocalizations.of(context)
-                                                .localeName
-                                                .startsWith('ar'))),
-                                    style: AppTypography.label.copyWith(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
                               Container(
                                 width: 63,
                                 height: 34,
