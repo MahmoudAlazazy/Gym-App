@@ -1,6 +1,7 @@
 import '../../../../core/network/api_cache.dart';
 import '../../../../core/network/api_config.dart';
 import '../../domain/entities/catalogue_exercise.dart';
+import '../../../credits/domain/entities/exercise_attribution.dart';
 import 'catalogue_data_source.dart';
 
 /// The catalogue over the FIT CLUB API, read through the cache.
@@ -107,5 +108,23 @@ class ApiCatalogueDataSource implements CatalogueDataSource {
       isVariant: row['is_variant'] == true,
       category: row['category'] as String?,
     );
+  }
+
+  @override
+  Future<List<ExerciseAttribution>> attributions() async {
+    final data = await _api.get('/api/v1/catalogue/terms', ttl: ttl);
+    final items = data is Map<String, dynamic>
+        ? (data['items'] as List<dynamic>? ?? const <dynamic>[])
+        : const <dynamic>[];
+    return [
+      for (final row in items.whereType<Map<String, dynamic>>())
+        ExerciseAttribution(
+          source: '${row['source'] ?? ''}',
+          licence: '${row['source_license'] ?? ''}',
+          notice: (row['attribution'] as String?)?.trim().isEmpty ?? true
+              ? null
+              : (row['attribution'] as String).trim(),
+        ),
+    ];
   }
 }

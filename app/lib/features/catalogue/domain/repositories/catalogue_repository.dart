@@ -1,4 +1,5 @@
 import '../entities/catalogue_exercise.dart';
+import '../../../credits/domain/entities/exercise_attribution.dart';
 
 /// Read-only access to the shared catalogue.
 abstract interface class CatalogueRepository {
@@ -13,4 +14,7 @@ abstract interface class CatalogueRepository {
 
   /// One row by id, with its instructions.
   Future<CatalogueExercise?> byId(String id);
+
+  /// The licences the catalogue is published under.
+  Future<List<ExerciseAttribution>> attributions();
 }

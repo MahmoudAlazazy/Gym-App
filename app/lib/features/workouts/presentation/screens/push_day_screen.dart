@@ -47,7 +47,7 @@ class PushDayScreen extends StatelessWidget {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 44, 16, 12),
+                padding: const EdgeInsets.fromLTRB(16, 44, 16, 24),
                 child: Column(
                   children: [
                     Row(
@@ -226,8 +226,17 @@ class PushDayScreen extends StatelessWidget {
   String displayName(BuildContext context, WorkoutExercise exercise) {
     final ar = exercise.nameAr;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-    if (isArabic && ar != null && ar.trim().isNotEmpty) return ar;
-    return exercise.name;
+    final name = isArabic && ar != null && ar.trim().isNotEmpty ? ar : exercise.name;
+    return name;
+  }
+
+  /// The name as the row draws it: the whole thing, and when it is still too
+  /// long for two lines the parenthetical goes rather than the words being cut.
+  String rowTitle(BuildContext context, WorkoutExercise exercise) {
+    final name = displayName(context, exercise).trim();
+    if (name.length <= 24) return name;
+    final withoutParens = name.replaceAll(RegExp(r'\s*[\(\[][^\)\]]*[\)\]]'), '').trim();
+    return withoutParens.isEmpty ? name : withoutParens;
   }
 
   Widget _row({
@@ -239,10 +248,8 @@ class PushDayScreen extends StatelessWidget {
     // The session carries no picture per exercise, so the row shows the
     // exercise's own first letter rather than a photo of some other movement.
     final initial = exercise.name.trim().isEmpty ? '?' : exercise.name.trim()[0];
-    return SizedBox(
-      height: 66,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
         child: Row(
           children: [
             ClipRRect(
@@ -264,8 +271,9 @@ class PushDayScreen extends StatelessWidget {
                 children: [
                   // Never an ellipsis: an exercise name wraps to as many lines
                   // as it needs and the row grows.
-                  ScriptText(displayName(context, exercise),
-                      style: AppTypography.title.copyWith(fontSize: 14, letterSpacing: -0.2)),
+                  ScriptText(rowTitle(context, exercise),
+                      style: AppTypography.title.copyWith(fontSize: 14, letterSpacing: -0.2),
+                      maxLines: 2),
                   const SizedBox(height: 2),
                   Text(_setsLine(l, exercise),
                       style: AppTypography.subtitle.copyWith(fontSize: 12)),
@@ -275,7 +283,6 @@ class PushDayScreen extends StatelessWidget {
             const SizedBox(width: 8),
           ],
         ),
-      ),
     );
   }
 }
