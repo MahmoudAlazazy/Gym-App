@@ -9,6 +9,7 @@ import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../data/datasources/api_food_search.dart';
 import '../../domain/entities/meal_entry.dart';
+import '../../domain/food_category.dart';
 
 /// Adding something he ate, from the club's own food catalogue.
 ///
@@ -172,6 +173,43 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
     );
   }
 
+  /// The picture beside a food, from what the food is.
+  ///
+  /// The catalogue carries no image and no category (name and numbers only), so
+  /// the kind is read from the name and drawn as a symbol in its own colour: a
+  /// chicken reads as chicken, rice as rice, and anything unrecognised as a plain
+  /// plate rather than as a wrong picture.
+  Widget _categoryTile(FoodHit food) {
+    final category = categoryOf(food.name, nameAr: food.nameAr);
+    final (icon, color) = switch (category) {
+      FoodCategory.chicken => (Icons.tapas_rounded, const Color(0xFFD9A15B)),
+      FoodCategory.meat => (Icons.kebab_dining_rounded, const Color(0xFFC0574F)),
+      FoodCategory.fish => (Icons.set_meal_rounded, const Color(0xFF4C8FD1)),
+      FoodCategory.rice => (Icons.rice_bowl_rounded, const Color(0xFFCFC08A)),
+      FoodCategory.pasta => (Icons.dinner_dining_rounded, const Color(0xFFD8B26A)),
+      FoodCategory.bread => (Icons.bakery_dining_rounded, const Color(0xFFC99A63)),
+      FoodCategory.egg => (Icons.egg_rounded, const Color(0xFFE0C86A)),
+      FoodCategory.dairy => (Icons.local_drink_rounded, const Color(0xFFB9C6D6)),
+      FoodCategory.fruit => (Icons.apple, const Color(0xFFCE6B6B)),
+      FoodCategory.vegetable => (Icons.eco_rounded, const Color(0xFF5FAF72)),
+      FoodCategory.nuts => (Icons.spa_rounded, const Color(0xFFB08A5A)),
+      FoodCategory.oil => (Icons.water_drop_rounded, const Color(0xFFD2B24C)),
+      FoodCategory.sweets => (Icons.cake_rounded, const Color(0xFFD98BB0)),
+      FoodCategory.drink => (Icons.local_cafe_rounded, const Color(0xFF8AB6C9)),
+      FoodCategory.other => (Icons.restaurant_rounded, const Color(0xFF9AA0A6)),
+    };
+    return Container(
+      width: 46,
+      height: 46,
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.16),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withOpacity(0.35)),
+      ),
+      child: Icon(icon, size: 24, color: color),
+    );
+  }
+
   Widget _row(BuildContext context, AppLocalizations t, FoodHit food, bool arabic) {
     return InkWell(
       onTap: () => _pick(food),
@@ -179,6 +217,8 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
           children: [
+            _categoryTile(food),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
