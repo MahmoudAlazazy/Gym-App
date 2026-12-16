@@ -50,7 +50,8 @@ class _PlansScreenState extends State<PlansScreen> {
   Widget build(BuildContext context) {
     final controller = _controller;
     if (controller == null) return _body(context, null);
-    return AnimatedBuilder(animation: controller, builder: (_, __) => _body(context, controller));
+    return AnimatedBuilder(
+        animation: controller, builder: (_, __) => _body(context, controller));
   }
 
   Widget _body(BuildContext context, MembershipsController? controller) {
@@ -114,7 +115,8 @@ class _PlansScreenState extends State<PlansScreen> {
           action: TextButton(
             onPressed: () => _edit(context, controller, null),
             child: ScriptText(l.plansNew,
-                style: AppTypography.label.copyWith(fontSize: 13, color: AppColors.red)),
+                style: AppTypography.label
+                    .copyWith(fontSize: 13, color: AppColors.red)),
           ),
         ),
       );
@@ -123,7 +125,8 @@ class _PlansScreenState extends State<PlansScreen> {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 92),
       itemCount: plans.length,
       separatorBuilder: (_, __) => const SizedBox(height: 10),
-      itemBuilder: (context, index) => _card(context, l, controller, plans[index]),
+      itemBuilder: (context, index) =>
+          _card(context, l, controller, plans[index]),
     );
   }
 
@@ -141,7 +144,15 @@ class _PlansScreenState extends State<PlansScreen> {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: plan.isActive ? AppColors.hairline : AppColors.divider),
+          border: Border.all(
+            color: plan.isRejected
+                ? const Color(0x55E6171F)
+                : plan.isPending
+                    ? const Color(0x55FFC53D)
+                    : plan.isActive
+                        ? AppColors.hairline
+                        : AppColors.divider,
+          ),
         ),
         child: Row(
           children: [
@@ -152,27 +163,18 @@ class _PlansScreenState extends State<PlansScreen> {
                   Row(
                     children: [
                       Flexible(
-                        child: ScriptText(plan.name,
+                        child: ScriptText(_name(l, plan),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.title.copyWith(
                               fontSize: 15,
-                              color: plan.isActive ? Colors.white : AppColors.textDim,
+                              color: plan.isActive
+                                  ? Colors.white
+                                  : AppColors.textDim,
                             )),
                       ),
-                      if (!plan.isActive) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceRaised,
-                            borderRadius: BorderRadius.circular(7),
-                          ),
-                          child: ScriptText(l.planRetired,
-                              style: AppTypography.caption
-                                  .copyWith(fontSize: 10, color: AppColors.textDim)),
-                        ),
-                      ],
+                      const SizedBox(width: 8),
+                      _statusChip(l, plan),
                     ],
                   ),
                   const SizedBox(height: 4),
@@ -189,10 +191,43 @@ class _PlansScreenState extends State<PlansScreen> {
                       if (plan.sessionsPerMonth != null) ...[
                         const SizedBox(width: 8),
                         ScriptText(l.sessionsPerMonth(plan.sessionsPerMonth!),
-                            style: AppTypography.caption.copyWith(fontSize: 11)),
+                            style:
+                                AppTypography.caption.copyWith(fontSize: 11)),
                       ],
+                      const SizedBox(width: 8),
+                      Text(l.planFeaturesCount(plan.features.length),
+                          style: AppTypography.caption.copyWith(fontSize: 11)),
                     ],
                   ),
+                  // What the club wrote when it refused the tier, in its own
+                  // words: a refusal with no reason is a dead end.
+                  if (plan.isRejected &&
+                      (plan.reviewNote?.trim().isNotEmpty ?? false)) ...[
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                      decoration: BoxDecoration(
+                        color: const Color(0x14E6171F),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.info_outline_rounded,
+                              size: 14, color: AppColors.red),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: ScriptText(
+                                '${l.planReviewRefused} ${plan.reviewNote!.trim()}',
+                                style: AppTypography.caption.copyWith(
+                                    fontSize: 11.5,
+                                    height: 1.4,
+                                    color: AppColors.red)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -203,11 +238,42 @@ class _PlansScreenState extends State<PlansScreen> {
     );
   }
 
-  String _period(AppLocalizations l, int months) => months == 1
-      ? l.planPerMonth
-      : l.planPerMonths(months);
+  /// The tier's name in the reader's language, when the coach wrote both.
+  String _name(AppLocalizations l, CoachPlan plan) {
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    final nameAr = plan.nameAr?.trim() ?? '';
+    if (arabic && nameAr.isNotEmpty) return nameAr;
+    return plan.name;
+  }
 
-  Future<void> _edit(BuildContext context, MembershipsController controller, CoachPlan? plan) async {
+  /// Where the tier stands with the club. A retired tier says that first: it is
+  /// off sale whether or not it was ever approved.
+  Widget _statusChip(AppLocalizations l, CoachPlan plan) {
+    final (label, color) = !plan.isActive
+        ? (l.planRetired, AppColors.textDim)
+        : plan.isRejected
+            ? (l.planStatusRejected, AppColors.red)
+            : plan.isPending
+                ? (l.planStatusPending, AppColors.gold)
+                : (l.planStatusApproved, AppColors.greenBright);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.14),
+        borderRadius: BorderRadius.circular(7),
+        border: Border.all(color: color.withOpacity(0.5)),
+      ),
+      child: ScriptText(label,
+          style: AppTypography.caption.copyWith(
+              fontSize: 10, fontWeight: FontWeight.w600, color: color)),
+    );
+  }
+
+  String _period(AppLocalizations l, int months) =>
+      months == 1 ? l.planPerMonth : l.planPerMonths(months);
+
+  Future<void> _edit(BuildContext context, MembershipsController controller,
+      CoachPlan? plan) async {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -231,6 +297,8 @@ class _PlanEditor extends StatefulWidget {
 
 class _PlanEditorState extends State<_PlanEditor> {
   late final TextEditingController _name;
+  late final TextEditingController _nameAr;
+  late final TextEditingController _featuresAr;
   late final TextEditingController _price;
   late final TextEditingController _sessions;
   late final TextEditingController _features;
@@ -242,9 +310,13 @@ class _PlanEditorState extends State<_PlanEditor> {
     super.initState();
     final plan = widget.plan;
     _name = TextEditingController(text: plan?.name ?? '');
+    _nameAr = TextEditingController(text: plan?.nameAr ?? '');
+    _featuresAr =
+        TextEditingController(text: plan?.featuresAr.join('\n') ?? '');
     _price = TextEditingController(
         text: plan == null ? '' : (plan.priceCents ~/ 100).toString());
-    _sessions = TextEditingController(text: plan?.sessionsPerMonth?.toString() ?? '');
+    _sessions =
+        TextEditingController(text: plan?.sessionsPerMonth?.toString() ?? '');
     _features = TextEditingController(text: plan?.features.join('\n') ?? '');
     _interval = plan?.intervalMonths ?? 1;
   }
@@ -252,6 +324,8 @@ class _PlanEditorState extends State<_PlanEditor> {
   @override
   void dispose() {
     _name.dispose();
+    _nameAr.dispose();
+    _featuresAr.dispose();
     _price.dispose();
     _sessions.dispose();
     _features.dispose();
@@ -285,6 +359,12 @@ class _PlanEditorState extends State<_PlanEditor> {
             ),
             const SizedBox(height: 10),
             TextField(
+              controller: _nameAr,
+              style: AppTypography.bodyText.copyWith(fontSize: 13.5),
+              decoration: InputDecoration(labelText: l.planNameArLabel),
+            ),
+            const SizedBox(height: 10),
+            TextField(
               controller: _price,
               keyboardType: TextInputType.number,
               style: AppTypography.bodyText.copyWith(fontSize: 13.5),
@@ -309,7 +389,10 @@ class _PlanEditorState extends State<_PlanEditor> {
                 children: [
                   for (final months in const [1, 3, 6, 12])
                     ChoiceChip(
-                      label: ScriptText(months == 1 ? l.planPerMonth : l.planPerMonths(months),
+                      label: ScriptText(
+                          months == 1
+                              ? l.planPerMonth
+                              : l.planPerMonths(months),
                           style: AppTypography.label.copyWith(fontSize: 12)),
                       selected: _interval == months,
                       onSelected: (_) => setState(() => _interval = months),
@@ -329,9 +412,46 @@ class _PlanEditorState extends State<_PlanEditor> {
                 helperMaxLines: 2,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _featuresAr,
+              minLines: 2,
+              maxLines: 5,
+              style: AppTypography.bodyText.copyWith(fontSize: 13.5),
+              decoration: InputDecoration(
+                labelText: l.planFeaturesArLabel,
+                helperText: l.planFeaturesHelper,
+                helperMaxLines: 2,
+              ),
+            ),
+            const SizedBox(height: 12),
+            // What saving does, said before he presses it: a change is a review,
+            // not a price change that goes live on its own.
+            Container(
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.hairline),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.schedule_rounded,
+                      size: 14, color: AppColors.gold),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: ScriptText(l.planReviewNotice,
+                        style: AppTypography.caption.copyWith(
+                            fontSize: 11.5,
+                            color: AppColors.textDim,
+                            height: 1.35)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
             PrimaryButton(
-              label: controller.busy ? l.commonSaving : l.commonSave,
+              label: controller.busy ? l.commonSaving : l.planSaveForReview,
               onPressed: _canSave() ? _save : null,
             ),
             if (widget.plan != null && widget.plan!.isActive) ...[
@@ -349,13 +469,21 @@ class _PlanEditorState extends State<_PlanEditor> {
             if (controller.hasFailed) ...[
               const SizedBox(height: 8),
               ScriptText(l.saveFailed,
-                  style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.red)),
+                  style: AppTypography.caption
+                      .copyWith(fontSize: 12, color: AppColors.red)),
             ],
           ],
         ),
       ),
     );
   }
+
+  /// One feature per line, the same way the coach types them.
+  List<String> _lines(String text) => text
+      .split('\n')
+      .map((line) => line.trim())
+      .where((line) => line.isNotEmpty)
+      .toList();
 
   bool _canSave() {
     if (widget.controller.busy || _retired) return false;
@@ -367,11 +495,8 @@ class _PlanEditorState extends State<_PlanEditor> {
   Future<void> _save() async {
     final price = int.tryParse(_price.text.trim()) ?? 0;
     final sessions = int.tryParse(_sessions.text.trim());
-    final features = _features.text
-        .split('\n')
-        .map((line) => line.trim())
-        .where((line) => line.isNotEmpty)
-        .toList();
+    final features = _lines(_features.text);
+    final featuresAr = _lines(_featuresAr.text);
     final ok = await widget.controller.save(CoachPlanDraft(
       id: widget.plan?.id,
       name: _name.text.trim(),
@@ -379,6 +504,8 @@ class _PlanEditorState extends State<_PlanEditor> {
       intervalMonths: _interval,
       sessionsPerMonth: sessions,
       features: features,
+      nameAr: _nameAr.text.trim(),
+      featuresAr: featuresAr,
     ));
     if (!mounted) return;
     if (ok) await Navigator.of(context).maybePop();

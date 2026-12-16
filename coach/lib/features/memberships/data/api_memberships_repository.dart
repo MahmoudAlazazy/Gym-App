@@ -41,6 +41,12 @@ class ApiMembershipsRepository implements MembershipsRepository {
               .toList(),
           isActive: row['is_active'] as bool? ?? true,
           sortOrder: _int(row['sort_order']),
+          reviewStatus: row['review_status'] as String? ?? 'approved',
+          reviewNote: row['review_note'] as String?,
+          nameAr: row['name_ar'] as String?,
+          featuresAr: (row['features_ar'] as List<dynamic>? ?? const <dynamic>[])
+              .whereType<String>()
+              .toList(),
         ),
     ];
   }
@@ -55,6 +61,10 @@ class ApiMembershipsRepository implements MembershipsRepository {
         'description': draft.description!.trim(),
       if (draft.sessionsPerMonth != null) 'sessions_per_month': draft.sessionsPerMonth,
       'interval_months': draft.intervalMonths,
+      // The Arabic side of the same tier, so an Arabic client reads it in Arabic.
+      if (draft.nameAr != null && draft.nameAr!.trim().isNotEmpty)
+        'name_ar': draft.nameAr!.trim(),
+      'features_ar': draft.featuresAr,
     };
     if (draft.id == null) {
       await _api.post('/api/v1/coach/plans', body: body);
