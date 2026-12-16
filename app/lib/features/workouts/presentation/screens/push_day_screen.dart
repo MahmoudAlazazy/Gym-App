@@ -8,6 +8,7 @@ import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../home/domain/entities/home_overview.dart';
 import '../../../home/presentation/home_controller.dart';
+import '../../../catalogue/presentation/exercise_terms.dart';
 
 /// Reference: "PUSH DAY" session detail - centred title, coach line, muscle
 /// chips, the hero photo, the exercise rows, and the Start workout action
@@ -78,20 +79,54 @@ class PushDayScreen extends StatelessWidget {
                             for (var i = 0; i < today.focus.length; i++) ...[
                               // Muscle tags, not buttons: they name the session,
                               // they do not filter anything.
-                              AppChip(label: today.focus[i], accent: true),
+                              AppChip(label: muscleName(l, today.focus[i]), accent: true),
                               if (i != today.focus.length - 1) const SizedBox(width: 10),
                             ],
                           ],
                         ),
                       ),
                     if (today != null && today.focus.isNotEmpty) const SizedBox(height: 16),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(18),
-                      child: Image.asset(
-                        'assets/images/hero_push.jpg',
-                        width: double.infinity,
-                        height: 196,
-                        fit: BoxFit.cover,
+                    // The stock hero was a bench press whatever the session
+                    // was. The session card carries only what the session says:
+                    // its exercise count and the muscles it trains.
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: AppColors.hairline),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: const Color(0x29FF3B3B),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: const Icon(Icons.fitness_center_rounded,
+                                size: 21, color: AppColors.red),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(today == null
+                                        ? l.pushDayTitle
+                                        : l.homeExercisesOnly(today.exercises.length),
+                                    style: AppTypography.title.copyWith(fontSize: 15)),
+                                if (today?.durationMinutes != null) ...[
+                                  const SizedBox(height: 2),
+                                  Text(l.homeMinutesOnly(today!.durationMinutes!),
+                                      style: AppTypography.subtitle.copyWith(fontSize: 12)),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -178,6 +213,15 @@ class PushDayScreen extends StatelessWidget {
         : l.setsByReps(exercise.sets, n);
   }
 
+  /// The catalogue's Arabic name on an Arabic screen, the coach's own words
+  /// when there is no linked exercise, and never a machine translation of his.
+  String displayName(BuildContext context, WorkoutExercise exercise) {
+    final ar = exercise.nameAr;
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    if (isArabic && ar != null && ar.trim().isNotEmpty) return ar;
+    return exercise.name;
+  }
+
   Widget _row({
     required BuildContext context,
     required WorkoutExercise exercise,
@@ -212,7 +256,7 @@ class PushDayScreen extends StatelessWidget {
                 children: [
                   // Never an ellipsis: an exercise name wraps to as many lines
                   // as it needs and the row grows.
-                  ScriptText(exercise.name,
+                  ScriptText(displayName(context, exercise),
                       style: AppTypography.title.copyWith(fontSize: 14, letterSpacing: -0.2)),
                   const SizedBox(height: 2),
                   Text(_setsLine(l, exercise),

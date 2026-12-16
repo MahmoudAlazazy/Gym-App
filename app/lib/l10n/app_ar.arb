@@ -851,6 +851,12 @@
   "clientDetailNothingReported": "مفيش حاجة متبلغة.",
   "kcalOfTarget": "سعرة / {kcal}",
   "todayWorkoutCaps": "تمرين النهاردة",
+  "@setsByRepsText": {
+    "placeholders": {
+      "sets": {"type": "int"},
+      "reps": {"type": "String"}
+    }
+  },
   "setsByRepsText": "{sets} جولات × {reps} تكرار",
   "setsByReps": "{sets} جولات × {reps} تكرار",
   "@kcalOfTarget": {

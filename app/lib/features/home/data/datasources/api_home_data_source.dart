@@ -81,6 +81,9 @@ class ApiHomeDataSource implements HomeDataSource {
             sets: jsonInt(row['sets']) ?? 0,
             reps: '${row['reps'] ?? ''}',
             targetMuscle: row['target_muscle'] as String?,
+            nameAr: (row['name_ar'] as String?)?.trim().isEmpty ?? true
+                ? null
+                : (row['name_ar'] as String).trim(),
           ),
     ];
   }

@@ -29,9 +29,12 @@ const uuid = zod_1.z.string().uuid();
         // exercises and names the muscles they train. Both come from the workout the
         // coach assigned, so nothing on that screen is typed in the app.
         const todayExercises = todayWorkout
-            ? await (0, db_1.q)(`select id, name, sets, reps, target_muscle
-             from api.workout_exercises where workout_id = $1
-            order by position_index, created_at`, [todayWorkout.workout_id])
+            ? await (0, db_1.q)(`select we.id, we.name, we.sets, we.reps, we.target_muscle,
+                  ec.name_ar
+             from api.workout_exercises we
+             left join api.exercise_catalogue ec on ec.id::text = we.catalogue_id::text
+            where we.workout_id = $1
+            order by we.position_index, we.created_at`, [todayWorkout.workout_id])
             : [];
         const focus = [...new Set(todayExercises.map((e) => e.target_muscle).filter(Boolean))];
         // The dots under the hero count the sessions of this week and point at

@@ -38,9 +38,12 @@ route({
     // coach assigned, so nothing on that screen is typed in the app.
     const todayExercises = todayWorkout
       ? await q<any>(
-          `select id, name, sets, reps, target_muscle
-             from api.workout_exercises where workout_id = $1
-            order by position_index, created_at`,
+          `select we.id, we.name, we.sets, we.reps, we.target_muscle,
+                  ec.name_ar
+             from api.workout_exercises we
+             left join api.exercise_catalogue ec on ec.id::text = we.catalogue_id::text
+            where we.workout_id = $1
+            order by we.position_index, we.created_at`,
           [todayWorkout.workout_id],
         )
       : [];
