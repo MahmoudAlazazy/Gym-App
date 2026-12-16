@@ -851,6 +851,7 @@
   "clientDetailNothingReported": "مفيش حاجة متبلغة.",
   "kcalOfTarget": "سعرة / {kcal}",
   "todayWorkoutCaps": "تمرين النهاردة",
+  "setsByRepsText": "{sets} جولات × {reps} تكرار",
   "setsByReps": "{sets} جولات × {reps} تكرار",
   "@kcalOfTarget": {
     "placeholders": {
@@ -1031,5 +1032,9 @@
   "searchExercisesHint": "ابحث عن تمارين...",
   "filterFavourites": "المفضلة",
   "favouritesEmptyBody": "لسه مفيش تمارين محفوظة. دوس على النجمة في أي تمرين يتحفظ هنا.",
-  "navLibrary": "المكتبة"
+  "navLibrary": "المكتبة",
+  "pushDayNoSession": "مفيش تمرين النهارده",
+  "pushDayNoSessionBody": "اليوم يوم راحة، أو مدربك لسه مجدولش تمرين. أول ما يجدول هيظهر هنا.",
+  "pushDayNoExercises": "التمرين لسه فاضي",
+  "pushDayNoExercisesBody": "المدرب عمل التمرين ولسه محطش فيه تمارين. مش بنعرض تمارين مش بتاعته."
 }

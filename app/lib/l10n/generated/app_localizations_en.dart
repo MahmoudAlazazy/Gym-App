@@ -1845,6 +1845,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayWorkoutCaps => 'TODAY\'S WORKOUT';
 
   @override
+  String setsByRepsText(Object reps, Object sets) {
+    return '$sets SETS X $reps REPS';
+  }
+
+  @override
   String setsByReps(int sets, int reps) {
     return '$sets SETS X $reps REPS';
   }
@@ -2343,4 +2348,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navLibrary => 'Library';
+
+  @override
+  String get pushDayNoSession => 'No session today';
+
+  @override
+  String get pushDayNoSessionBody => 'A rest day, or your coach has not scheduled one yet. It will show here as soon as he does.';
+
+  @override
+  String get pushDayNoExercises => 'The session is still empty';
+
+  @override
+  String get pushDayNoExercisesBody => 'Your coach made the session and has not put exercises in it yet. We do not show exercises that are not his.';
 }

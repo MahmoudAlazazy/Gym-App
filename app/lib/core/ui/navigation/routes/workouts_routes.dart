@@ -97,12 +97,16 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
         },
         onSaved: (_) => Navigator.of(context).pop(true),
       ),
-  pushDay: (context) => EntryBarHost(
-        entries: [
-          NavEntry(AppLocalizations.of(context).navWorkoutPlan, () => Navigator.of(context).pushNamed(workoutPlan)),
-        ],
-        child: const PushDayScreen(),
-      ),
+  pushDay: (context) {
+    // The session the server holds for today, with the coach it belongs to and
+    // the exercises in it. Start opens that same assignment.
+    final controller = HomeController(ServiceLocator.loadHomeOverview)..load();
+    return PushDayScreen(
+      controller: controller,
+      onStart: (assignmentId) =>
+          Navigator.of(context).pushNamed(workoutDetail, arguments: assignmentId),
+    );
+  },
   workoutPlan: (_) => const WorkoutPlanScreen(),
   exerciseBrowse: (context) => ExerciseBrowseScreen(
         browse: ServiceLocator.browseCatalogue,

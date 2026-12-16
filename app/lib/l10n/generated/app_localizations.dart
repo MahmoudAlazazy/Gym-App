@@ -3527,6 +3527,12 @@ abstract class AppLocalizations {
   /// **'TODAY\'S WORKOUT'**
   String get todayWorkoutCaps;
 
+  /// No description provided for @setsByRepsText.
+  ///
+  /// In en, this message translates to:
+  /// **'{sets} SETS X {reps} REPS'**
+  String setsByRepsText(Object reps, Object sets);
+
   /// No description provided for @setsByReps.
   ///
   /// In en, this message translates to:
@@ -4510,6 +4516,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Library'**
   String get navLibrary;
+
+  /// No description provided for @pushDayNoSession.
+  ///
+  /// In en, this message translates to:
+  /// **'No session today'**
+  String get pushDayNoSession;
+
+  /// No description provided for @pushDayNoSessionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A rest day, or your coach has not scheduled one yet. It will show here as soon as he does.'**
+  String get pushDayNoSessionBody;
+
+  /// No description provided for @pushDayNoExercises.
+  ///
+  /// In en, this message translates to:
+  /// **'The session is still empty'**
+  String get pushDayNoExercises;
+
+  /// No description provided for @pushDayNoExercisesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach made the session and has not put exercises in it yet. We do not show exercises that are not his.'**
+  String get pushDayNoExercisesBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
