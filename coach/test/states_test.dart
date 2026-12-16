@@ -37,12 +37,12 @@ void main() {
     await tester.pumpWidget(_app(DemoBackend(instant: true, at: _now, empty: true)));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('مفيش جلسات متسندة النهاردة'), findsOneWidget);
-    expect(find.text('مفيش عملاء'), findsOneWidget);
+    expect(find.textContaining('لا توجد جلسات مسندة اليوم'), findsOneWidget);
+    expect(find.textContaining('لا يوجد عملاء'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey<String>('nav-1')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('مفيش عميل عنده اشتراك شغّال'), findsOneWidget);
+    expect(find.textContaining('لا يوجد عميل باشتراك شغّال'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey<String>('nav-2')));
     await tester.pumpAndSettle();
