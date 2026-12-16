@@ -105,7 +105,9 @@ class PlansCardPreview extends StatelessWidget {
                 children: [
                   Text(arabic ? 'حسابي' : 'Profile',
                       style: AppTypography.caption.copyWith(
-                          fontSize: 11, color: AppColors.textDim, letterSpacing: 0.4)),
+                          fontSize: 11,
+                          color: AppColors.textDim,
+                          letterSpacing: 0.4)),
                   const SizedBox(height: 2),
                   Text(arabic ? 'خططي' : 'My plans',
                       style: AppTypography.screenTitle.copyWith(fontSize: 28)),
@@ -114,8 +116,10 @@ class PlansCardPreview extends StatelessWidget {
                       arabic
                           ? 'أي إضافة أو تعديل بيتبعت للمراجعة، والعميل بيشوف الخطة بعد الموافقة.'
                           : 'A new or changed tier goes to review, and a client sees it once it is approved.',
-                      style: AppTypography.caption
-                          .copyWith(fontSize: 11.5, color: AppColors.textDim, height: 1.4)),
+                      style: AppTypography.caption.copyWith(
+                          fontSize: 11.5,
+                          color: AppColors.textDim,
+                          height: 1.4)),
                 ],
               ),
             ),
@@ -136,9 +140,12 @@ class PlansCardPreview extends StatelessWidget {
 
   IconData _iconFor(String feature) {
     final f = feature.toLowerCase();
-    if (f.contains('session') || f.contains('حصة')) return Icons.fitness_center_rounded;
-    if (f.contains('follow') || f.contains('متابعة')) return Icons.event_repeat_rounded;
-    if (f.contains('nutrition') || f.contains('أكل')) return Icons.restaurant_rounded;
+    if (f.contains('session') || f.contains('حصة'))
+      return Icons.fitness_center_rounded;
+    if (f.contains('follow') || f.contains('متابعة'))
+      return Icons.event_repeat_rounded;
+    if (f.contains('nutrition') || f.contains('أكل'))
+      return Icons.restaurant_rounded;
     return Icons.check_circle_outline_rounded;
   }
 
@@ -149,104 +156,122 @@ class PlansCardPreview extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-          decoration: BoxDecoration(
-            color: retired ? AppColors.surface : const Color(0xFF150E0F),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: rejected
-                  ? const Color(0x55E6171F)
-                  : tier.status == PreviewStatus.pending
-                      ? const Color(0x55FFC53D)
-                      : AppColors.hairlineStrong,
-            ),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(Icons.calendar_month_rounded,
-                  size: 18, color: retired ? AppColors.textDim : AppColors.red),
-              const SizedBox(width: 10),
-              SizedBox(
-                width: 134,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ScriptText(arabic ? tier.nameAr : tier.nameEn,
-                        maxLines: 2,
-                        style: AppTypography.title.copyWith(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w700,
-                            color: retired ? AppColors.textDim : Colors.white)),
-                    const SizedBox(height: 5),
-                    _chip(arabic, tier.status),
-                    const SizedBox(height: 6),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          Text(tier.price,
-                              style: TextStyle(
-                                  fontSize: 15.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: retired ? AppColors.textDim : AppColors.red)),
-                          const SizedBox(width: 4),
-                          ScriptText(arabic ? tier.periodAr : tier.periodEn,
-                              style: AppTypography.subtitle
-                                  .copyWith(fontSize: 10.5, color: AppColors.textDim)),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(children: [
-                      Flexible(
-                        child: ScriptText(arabic ? 'تعديل' : 'Edit',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.red)),
-                      ),
-                      const Icon(Icons.arrow_forward_rounded, size: 12, color: AppColors.red),
-                    ]),
-                  ],
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+              decoration: BoxDecoration(
+                color: retired ? AppColors.surface : const Color(0xFF150E0F),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: rejected
+                      ? const Color(0x55E6171F)
+                      : tier.status == PreviewStatus.pending
+                          ? const Color(0x55FFC53D)
+                          : AppColors.hairlineStrong,
                 ),
               ),
-              const SizedBox(width: 10),
-              Container(width: 1, height: 62, color: AppColors.hairline),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final feature in features)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 7),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(_iconFor(feature), size: 12, color: AppColors.textDim),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(feature,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.calendar_month_rounded,
+                      size: 18,
+                      color: retired ? AppColors.textDim : AppColors.red),
+                  const SizedBox(width: 10),
+                  SizedBox(
+                    width: 134,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ScriptText(arabic ? tier.nameAr : tier.nameEn,
+                            maxLines: 2,
+                            style: AppTypography.title.copyWith(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w700,
+                                color: retired
+                                    ? AppColors.textDim
+                                    : Colors.white)),
+                        const SizedBox(height: 6),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              Text(tier.price,
+                                  style: TextStyle(
+                                      fontSize: 15.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: retired
+                                          ? AppColors.textDim
+                                          : AppColors.red)),
+                              const SizedBox(width: 4),
+                              ScriptText(arabic ? tier.periodAr : tier.periodEn,
                                   style: AppTypography.subtitle.copyWith(
-                                      fontSize: 11,
-                                      height: 1.25,
-                                      color: AppColors.textSecondary)),
-                            ),
-                          ],
+                                      fontSize: 10.5,
+                                      color: AppColors.textDim)),
+                            ],
+                          ),
                         ),
-                      ),
-                  ],
-                ),
+                        const SizedBox(height: 8),
+                        Row(children: [
+                          Flexible(
+                            child: ScriptText(arabic ? 'تعديل' : 'Edit',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.red)),
+                          ),
+                          const Icon(Icons.arrow_forward_rounded,
+                              size: 12, color: AppColors.red),
+                        ]),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Container(width: 1, height: 62, color: AppColors.hairline),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final feature in features)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 7),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(_iconFor(feature),
+                                    size: 12, color: AppColors.textDim),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(feature,
+                                      style: AppTypography.subtitle.copyWith(
+                                          fontSize: 11,
+                                          height: 1.25,
+                                          color: AppColors.textSecondary)),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+            // The state rides the card's corner, the way "selected" rides the
+            // client's card, so it is read before anything inside the card.
+            Positioned(
+              top: -9,
+              right: 12,
+              child: _badge(arabic, tier.status),
+            ),
+          ],
         ),
         if (rejected && (tier.reasonAr != null || tier.reasonEn != null))
           Padding(
@@ -260,15 +285,16 @@ class PlansCardPreview extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.info_outline_rounded, size: 14, color: AppColors.red),
+                  const Icon(Icons.info_outline_rounded,
+                      size: 14, color: AppColors.red),
                   const SizedBox(width: 6),
                   Expanded(
                     child: ScriptText(
                         arabic
                             ? 'النادي رفض الخطة دي: ${tier.reasonAr}'
                             : 'The club refused this tier: ${tier.reasonEn}',
-                        style: AppTypography.caption
-                            .copyWith(fontSize: 11.5, height: 1.4, color: AppColors.red)),
+                        style: AppTypography.caption.copyWith(
+                            fontSize: 11.5, height: 1.4, color: AppColors.red)),
                   ),
                 ],
               ),
@@ -278,23 +304,29 @@ class PlansCardPreview extends StatelessWidget {
     );
   }
 
-  Widget _chip(bool arabic, PreviewStatus status) {
+  Widget _badge(bool arabic, PreviewStatus status) {
     final (label, color) = switch (status) {
-      PreviewStatus.approved => (arabic ? 'معتمدة' : 'Approved', AppColors.greenBright),
-      PreviewStatus.pending => (arabic ? 'قيد المراجعة' : 'In review', AppColors.gold),
+      PreviewStatus.approved => (
+          arabic ? 'معتمدة' : 'Approved',
+          const Color(0xFF1F8A4C)
+        ),
+      PreviewStatus.pending => (
+          arabic ? 'قيد المراجعة' : 'In review',
+          const Color(0xFFB8860B)
+        ),
       PreviewStatus.rejected => (arabic ? 'مرفوضة' : 'Refused', AppColors.red),
-      PreviewStatus.retired => (arabic ? 'متوقفة' : 'Retired', AppColors.textDim),
+      PreviewStatus.retired => (
+          arabic ? 'متوقفة' : 'Retired',
+          const Color(0xFF4A4A4A)
+        ),
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.14),
-        borderRadius: BorderRadius.circular(7),
-        border: Border.all(color: color.withOpacity(0.5)),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      decoration:
+          BoxDecoration(color: color, borderRadius: BorderRadius.circular(20)),
       child: Text(label,
-          style: AppTypography.caption.copyWith(
-              fontSize: 10, fontWeight: FontWeight.w600, color: color)),
+          style: const TextStyle(
+              fontSize: 9.5, fontWeight: FontWeight.w700, color: Colors.white)),
     );
   }
 }

@@ -10,7 +10,65 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 
+import 'package:fit_club_coach/features/memberships/data/memberships_repository.dart';
+import 'package:fit_club_coach/features/memberships/domain/coach_plan.dart';
+import 'package:fit_club_coach/features/memberships/domain/coach_subscription.dart';
+import 'package:fit_club_coach/features/memberships/presentation/memberships_controller.dart';
+import 'package:fit_club_coach/features/memberships/presentation/screens/plans_screen.dart';
+
 import 'plans_card_preview.dart';
+
+const _realPlans = <CoachPlan>[
+  CoachPlan(
+      id: 'p1',
+      name: '3 Months',
+      nameAr: '٣ شهور',
+      priceCents: 120000,
+      intervalMonths: 3,
+      sessionsPerMonth: 12,
+      features: ['12 sessions', 'Weekly follow-up'],
+      reviewStatus: 'approved'),
+  CoachPlan(
+      id: 'p2',
+      name: 'Monthly',
+      nameAr: 'شهري',
+      priceCents: 45000,
+      intervalMonths: 1,
+      sessionsPerMonth: 4,
+      features: ['4 sessions'],
+      reviewStatus: 'pending'),
+  CoachPlan(
+      id: 'p3',
+      name: '6 Months',
+      nameAr: '٦ شهور',
+      priceCents: 220000,
+      intervalMonths: 6,
+      features: ['60 sessions'],
+      reviewStatus: 'rejected',
+      reviewNote: 'السعر مش واضح، اكتب السعر النهائي بالجنيه.'),
+  CoachPlan(
+      id: 'p4',
+      name: '12 Months',
+      nameAr: '١٢ شهر',
+      priceCents: 400000,
+      intervalMonths: 12,
+      features: ['120 sessions'],
+      isActive: false),
+];
+
+class _Repo implements MembershipsRepository {
+  const _Repo();
+  @override
+  Future<List<CoachPlan>> plans() async => _realPlans;
+  @override
+  Future<void> savePlan(CoachPlanDraft draft) async {}
+  @override
+  Future<void> retirePlan(String id) async {}
+  @override
+  Future<List<CoachSubscription>> subscriptions() async => const [];
+  @override
+  Future<CoachEarnings> earnings() async => const CoachEarnings();
+}
 
 Future<void> _loadFonts() async {
   Future<void> load(String family, List<String> assets) async {
@@ -36,11 +94,12 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
-    await (FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(bytes.buffer))))
+    await (FontLoader('MaterialIcons')
+          ..addFont(Future.value(ByteData.view(bytes.buffer))))
         .load();
   }
 }
@@ -67,6 +126,29 @@ void main() {
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp),
           matchesGoldenFile('goldens/pv-plans-cards-$code.png'));
+    }
+  });
+
+  testWidgets('the coach plans screen as built', (tester) async {
+    tester.view.physicalSize = const Size(824, 1784);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+
+    for (final code in const ['ar', 'en']) {
+      final controller = MembershipsController(const _Repo());
+      await controller.loadPlans();
+      await tester.pumpWidget(MaterialApp(
+        key: ValueKey('live-$code'),
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.dark,
+        locale: Locale(code),
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: PlansScreen(controller: controller),
+      ));
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp),
+          matchesGoldenFile('goldens/pv-plans-live-$code.png'));
     }
   });
 }
