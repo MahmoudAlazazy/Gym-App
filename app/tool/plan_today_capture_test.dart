@@ -2,6 +2,7 @@
 // done, today's on the card and Friday's still ahead.
 //
 //   flutter test --no-pub tool/plan_today_capture_test.dart --update-goldens
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -19,6 +20,8 @@ import 'package:gym_app/core/network/token_store.dart';
 import 'package:gym_app/features/workouts/data/datasources/api_workout_detail_source.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_detail_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+
+import 'stills_overrides.dart';
 
 class _Week implements WeekPlanRepository {
   @override
@@ -166,6 +169,16 @@ void main() {
     final controller =
         WorkoutDetailController(ApiWorkoutDetailSource(api), id);
     await tester.runAsync(controller.load);
+    // The stills are webp on the API and this renderer does not decode webp, so
+    // the capture serves the same pictures from png copies on disk.
+    final stills =
+        jsonDecode(File('/tmp/stills2/map.json').readAsStringSync())
+            as Map<String, dynamic>;
+    HttpOverrides.global = StillsOverrides(StillsClient({
+      for (final e in stills.entries)
+        e.key: '/tmp/stills2/${e.value as String}'
+    }));
+    addTearDown(() => HttpOverrides.global = null);
     await tester.pumpWidget(MaterialApp(
       key: const ValueKey('detail'),
       debugShowCheckedModeBanner: false,
