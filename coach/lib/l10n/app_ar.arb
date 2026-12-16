@@ -398,9 +398,9 @@
       }
     }
   },
-  "macroProtein": "بروتين {value}",
-  "macroCarbs": "كارب {value}",
-  "macroFat": "دهون {value}",
+  "macroProtein": "بروتين {value} جم",
+  "macroCarbs": "كارب {value} جم",
+  "macroFat": "دهون {value} جم",
   "@macroProtein": {
     "placeholders": {
       "value": {
