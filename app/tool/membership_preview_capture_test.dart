@@ -59,10 +59,15 @@ void main() {
     await _loadFonts();
   });
 
-  testWidgets('the membership page, redesigned', (tester) async {
+  testWidgets('the memberships screen, redesigned', (tester) async {
     tester.view.physicalSize = const Size(672, 2200);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
+
+    // The coach's photo, read from disk: the test binding fakes HttpClient.
+    ImageProvider? avatar;
+    final photo = File('/tmp/coach-avatar.jpg');
+    if (photo.existsSync()) avatar = MemoryImage(photo.readAsBytesSync());
 
     Future<void> shot(Widget home, String name) async {
       await tester.pumpWidget(MaterialApp(
@@ -74,16 +79,22 @@ void main() {
         home: home,
       ));
       await tester.pumpAndSettle();
+      if (avatar != null) {
+        // The decode lands on a real frame, so it needs a real async turn.
+        await tester.runAsync(() async {
+          await precacheImage(avatar!, tester.element(find.byType(Scaffold)));
+        });
+        await tester.pumpAndSettle();
+      }
       await expectLater(
           find.byType(MaterialApp), matchesGoldenFile('goldens/$name'));
     }
 
     for (final code in const ['ar', 'en']) {
-      await shot(const MembershipListPreview(), 'pv-membership-list-$code.png');
-      await shot(
-          const MembershipDetailPreview(), 'pv-membership-detail-$code.png');
-      await shot(const MembershipDetailPreview(subscribed: true),
-          'pv-membership-detail-subscribed-$code.png');
+      await shot(MembershipPreview(coachAvatar: avatar),
+          'pv-membership-page-$code.png');
+      await shot(MembershipPreview(subscribed: true, coachAvatar: avatar),
+          'pv-membership-page-held-$code.png');
     }
   });
 }
