@@ -86,10 +86,12 @@ void main() {
       home: FoodSearchScreen(search: (_) async => rows, onLog: (_, __, ___) async {}),
     ));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, 'دجاج');
+    // The query and the answer come from the caller: one capture per search.
+    final query = Platform.environment['FOOD_QUERY'] ?? 'دجاج';
+    await tester.enterText(find.byType(TextField).first, query);
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     await expectLater(find.byType(MaterialApp),
-        matchesGoldenFile('goldens/food-search-ar.png'));
+        matchesGoldenFile('goldens/food-search-ar-${Platform.environment['FOOD_OUT'] ?? 'x'}.png'));
   });
 }
