@@ -237,6 +237,13 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
     );
   }
 
+  /// How many rows in this answer carry the same name. Two rows that read the
+  /// same leave him guessing, so a repeated name gets the English row under it.
+  int _sameName(FoodHit food, bool arabic) {
+    final mine = food.label(arabic: arabic).trim();
+    return _hits.where((h) => h.label(arabic: arabic).trim() == mine).length;
+  }
+
   Widget _row(
       BuildContext context, AppLocalizations t, FoodHit food, bool arabic) {
     return InkWell(
@@ -254,6 +261,16 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
                   ScriptText(food.label(arabic: arabic),
                       style: AppTypography.title
                           .copyWith(fontSize: 14, height: 1.25)),
+                  // Only when the name repeats: the row's own English words are
+                  // what tells the two apart, and nothing else does.
+                  if (arabic && _sameName(food, arabic) > 1) ...[
+                    const SizedBox(height: 2),
+                    Text(food.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.caption.copyWith(
+                            fontSize: 10.5, color: AppColors.textDim)),
+                  ],
                   const SizedBox(height: 3),
                   Text(
                     '${t.foodPer100(food.kcalPer100.round())} · '
