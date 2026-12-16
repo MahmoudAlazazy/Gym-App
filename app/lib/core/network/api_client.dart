@@ -28,6 +28,9 @@ class ApiClient {
     http.Client? httpClient,
     String? baseUrl,
     this.timeout = const Duration(seconds: 20),
+    // A video is not a JSON call: the same twenty seconds that suit a read
+    // would cut a phone's upload off halfway and leave him with nothing.
+    this.uploadTimeout = const Duration(minutes: 5),
     this.onTokensChanged,
     this.onSessionExpired,
   })  : _tokens = tokenStore,
@@ -38,6 +41,9 @@ class ApiClient {
   final http.Client _http;
   final String _baseUrl;
   final Duration timeout;
+
+  /// How long one file upload may take. Longer than [timeout] on purpose.
+  final Duration uploadTimeout;
 
   /// Called after a successful refresh so the session layer can keep the new
   /// pair where it keeps the signed-in user.
@@ -245,7 +251,7 @@ class ApiClient {
       contentType: contentType == null ? null : MediaType.parse(contentType),
     ));
     final response = await http.Response.fromStream(
-        await _http.send(request).timeout(timeout));
+        await _http.send(request).timeout(uploadTimeout));
     final decoded = _decode(response.body);
     if (response.statusCode >= 200 && response.statusCode < 300) {
       if (decoded is Map<String, dynamic> && decoded.containsKey('data'))

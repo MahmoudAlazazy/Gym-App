@@ -2939,6 +2939,12 @@ abstract class AppLocalizations {
   /// **'Ready to send'**
   String get formCheckReady;
 
+  /// No description provided for @formCheckUploadSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'The clip took too long to upload. Try again on a better connection, or send a shorter clip.'**
+  String get formCheckUploadSlow;
+
   /// No description provided for @formCheckPreviewFailed.
   ///
   /// In en, this message translates to:

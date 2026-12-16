@@ -1560,6 +1560,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get formCheckReady => 'جاهز للإرسال';
 
   @override
+  String get formCheckUploadSlow => 'الفيديو خد وقت طويل في الرفع. جرب تاني على شبكة أحسن، أو ابعت فيديو أقصر.';
+
+  @override
   String get formCheckPreviewFailed => 'الفيديو ده مش بيتشغل على الموبايل. تقدر تبعته للكوتش برضه.';
 
   @override

@@ -191,6 +191,10 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
   /// Turns a failure into something the client can act on. The three codes that
   /// have an action behind them get their own line; anything else shows what the
   /// server said, because inventing a friendlier reason would hide the truth.
+  /// "12.4 MB", so the wait has a reason on screen.
+  String _sizeLabel(int bytes) =>
+      '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+
   String _explain(Object? failure) {
     final l = AppLocalizations.of(context);
     if (failure is AppException) {
@@ -203,6 +207,8 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
           return l.formCheckDemo;
         case 'incomplete':
           return l.formCheckHelper;
+        case 'timeout':
+          return l.formCheckUploadSlow;
       }
     }
     return '${l.formCheckFailed} ${failure ?? ''}'.trim();
@@ -302,7 +308,10 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                                 strokeWidth: 2, color: AppColors.red),
                           ),
                           const SizedBox(width: 10),
-                          Text(l.formCheckSending,
+                          // The size is why it takes a while: saying it turns a
+                          // stalled button into an upload he can judge.
+                          Text(
+                              '${l.formCheckSending} · ${_sizeLabel(clip?.bytes.length ?? 0)}',
                               style: AppTypography.subtitle
                                   .copyWith(fontSize: 12.5)),
                         ],
