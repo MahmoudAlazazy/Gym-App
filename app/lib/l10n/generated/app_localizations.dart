@@ -4636,6 +4636,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saturday'**
   String get daySatFull;
+
+  /// No description provided for @profileTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'TRAINING'**
+  String get profileTraining;
+
+  /// No description provided for @profileAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'ACCOUNT'**
+  String get profileAccount;
+
+  /// No description provided for @profileTargets.
+  ///
+  /// In en, this message translates to:
+  /// **'Targets'**
+  String get profileTargets;
+
+  /// No description provided for @profilePushDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s session'**
+  String get profilePushDay;
+
+  /// No description provided for @profileWorkoutPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout plan'**
+  String get profileWorkoutPlan;
+
+  /// No description provided for @profileMeals.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals'**
+  String get profileMeals;
+
+  /// No description provided for @profileExerciseBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercises by muscle'**
+  String get profileExerciseBrowse;
+
+  /// No description provided for @profileCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo credits'**
+  String get profileCredits;
+
+  /// No description provided for @profileMessageCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'Message your coach'**
+  String get profileMessageCoach;
+
+  /// No description provided for @profileMembership.
+  ///
+  /// In en, this message translates to:
+  /// **'Membership'**
+  String get profileMembership;
+
+  /// No description provided for @profileNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get profileNotifications;
+
+  /// No description provided for @profileDanger.
+  ///
+  /// In en, this message translates to:
+  /// **'DANGER ZONE'**
+  String get profileDanger;
+
+  /// No description provided for @profileSignOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will need your password to come back in.'**
+  String get profileSignOutBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
