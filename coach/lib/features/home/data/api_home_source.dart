@@ -65,6 +65,7 @@ class ApiHomeSource {
       clientId: row['client_id'] as String? ?? '',
       clientName: row['client_name'] as String? ?? '',
       title: row['title'] as String? ?? '',
+      titleAr: row['title_ar'] as String?,
       scheduledFor: parse(row['starts_at']),
       status: row['status'] as String? ?? 'scheduled',
       programId: row['program_id'] as String?,

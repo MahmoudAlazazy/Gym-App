@@ -66,6 +66,7 @@ class Assignment {
     required this.clientId,
     required this.clientName,
     required this.title,
+    this.titleAr,
     required this.scheduledFor,
     required this.status,
     this.programId,
@@ -79,6 +80,17 @@ class Assignment {
 
   /// The session's title, which is what the client sees on his day.
   final String title;
+
+  /// The same title in Arabic, when the server has one. A title the coach
+  /// wrote himself has none, and stays exactly as he wrote it.
+  final String? titleAr;
+
+  /// The title in the language the screen is speaking.
+  String titleIn(bool arabic) {
+    final arabicTitle = titleAr?.trim() ?? '';
+    if (!arabic) return title;
+    return arabicTitle.isEmpty ? title : arabicTitle;
+  }
   final DateTime scheduledFor;
 
   /// 'scheduled', 'in_progress', 'done' or 'skipped'.
