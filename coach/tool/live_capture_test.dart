@@ -21,6 +21,15 @@ import 'package:fit_club_coach/features/chat/presentation/screens/conversations_
 import 'package:fit_club_coach/features/auth/data/api_coach_repository.dart';
 import 'package:fit_club_coach/features/auth/presentation/session_controller.dart';
 import 'package:fit_club_coach/features/clients/data/api_clients_repository.dart';
+import 'package:fit_club_coach/features/form_checks/data/api_form_checks_repository.dart';
+import 'package:fit_club_coach/features/form_checks/presentation/form_checks_controller.dart';
+import 'package:fit_club_coach/features/form_checks/presentation/screens/form_checks_screen.dart';
+import 'package:fit_club_coach/features/memberships/data/api_memberships_repository.dart';
+import 'package:fit_club_coach/features/memberships/presentation/memberships_controller.dart';
+import 'package:fit_club_coach/features/memberships/presentation/screens/memberships_screen.dart';
+import 'package:fit_club_coach/features/memberships/presentation/screens/plans_screen.dart';
+import 'package:fit_club_coach/features/profile/presentation/profile_controller.dart';
+import 'package:fit_club_coach/features/profile/presentation/screens/profile_screen.dart';
 import 'package:fit_club_coach/features/home/data/api_home_source.dart';
 import 'package:fit_club_coach/features/home/presentation/home_controller.dart';
 import 'package:fit_club_coach/features/home/presentation/screens/home_screen.dart';
@@ -148,8 +157,8 @@ void main() {
   });
 
   testWidgets('home, live', (tester) async {
-    final session = SessionController(ApiCoachRepository(api()));
-    await tester.runAsync(session.restore);
+    final session = SessionController(ApiCoachRepository(api: api(), tokens: _Store(token)));
+    await tester.runAsync(() => session.restore());
     expect(session.profile, isNotNull, reason: 'live profile came back');
     final home = HomeController(
       clients: ApiClientsRepository(api()),
@@ -157,7 +166,7 @@ void main() {
       meals: meals_repo.ApiMealsRepository(api()),
       apiHome: ApiHomeSource(api()),
     );
-    await tester.runAsync(home.load);
+    await tester.runAsync(() => home.load());
     await _shoot(tester, 'home',
         HomeScreen(controller: home, session: session));
   });
@@ -185,6 +194,34 @@ void main() {
             clientId: first.clientId,
             clientName: first.name,
             controller: thread));
+  });
+
+  testWidgets('plans, live', (tester) async {
+    final controller = MembershipsController(ApiMembershipsRepository(api()));
+    await tester.runAsync(() => controller.loadPlans());
+    await _shoot(tester, 'plans', PlansScreen(controller: controller));
+  });
+
+  testWidgets('memberships, live', (tester) async {
+    final controller = MembershipsController(ApiMembershipsRepository(api()));
+    await tester.runAsync(() => controller.loadMemberships());
+    await _shoot(
+        tester, 'memberships', MembershipsScreen(controller: controller));
+  });
+
+  testWidgets('form checks, live', (tester) async {
+    final controller = FormChecksController(ApiFormChecksRepository(api()));
+    await tester.runAsync(() => controller.load());
+    await _shoot(
+        tester, 'form-checks', FormChecksScreen(controller: controller));
+  });
+
+  testWidgets('profile, live', (tester) async {
+    final session = SessionController(ApiCoachRepository(api: api(), tokens: _Store(token)));
+    await tester.runAsync(() => session.restore());
+    expect(session.profile, isNotNull);
+    await _shoot(tester, 'profile',
+        ProfileScreen(controller: ProfileController(session), session: session));
   });
 
   testWidgets('meal library, live', (tester) async {

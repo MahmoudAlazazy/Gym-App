@@ -143,18 +143,18 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
               style: AppTypography.label.copyWith(
                   fontSize: 10.5, letterSpacing: 1.1, color: AppColors.textMuted)),
           const SizedBox(height: 8),
-          ScriptText(Formatters.egp(earnings.netCents),
+          ScriptText(Formatters.egp(earnings.netCents, arabic: l.localeName.startsWith('ar')),
               style: AppTypography.screenTitle.copyWith(
                   fontSize: 30, height: 1, fontStyle: FontStyle.normal)),
           const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
-                child: _figure(l, l.earningsGross, Formatters.egp(earnings.grossCents)),
+                child: _figure(l, l.earningsGross, Formatters.egp(earnings.grossCents, arabic: l.localeName.startsWith('ar'))),
               ),
               Expanded(
                 child: _figure(l, l.earningsCommission('${earnings.commissionPercent}%'),
-                    Formatters.egp(earnings.commissionCents)),
+                    Formatters.egp(earnings.commissionCents, arabic: l.localeName.startsWith('ar'))),
               ),
               Expanded(
                 child: _figure(l, l.earningsPayments, '${earnings.payments}'),
