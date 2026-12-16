@@ -1,7 +1,28 @@
 import nodemailer, { Transporter } from 'nodemailer';
 import { env } from './env';
 
-type Mode = 'smtp' | 'brevo' | 'mailjet' | 'elasticemail' | 'ethereal' | 'log';
+type Mode = 'smtp' | 'brevo' | 'mailjet' | 'elasticemail' | 'ethereal' | 'memory' | 'log';
+
+/** A message the memory transport kept instead of sending. */
+export interface CapturedMail {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+}
+
+/// MAIL_PROVIDER=memory keeps every message in this list and sends nothing.
+///
+/// It exists so a test can drive the real signup and reset code paths and read
+/// the message that would have gone out, including the six-digit code, without a
+/// provider account and without a single byte leaving the machine.
+const outbox: CapturedMail[] = [];
+export function mailOutbox(): CapturedMail[] {
+  return outbox;
+}
+export function clearMailOutbox(): void {
+  outbox.length = 0;
+}
 let transporter: Transporter | null = null;
 let mode: Mode = 'log';
 
@@ -23,6 +44,13 @@ export async function initMailer(): Promise<void> {
   // provider is the only transport that works there. A provider wins over SMTP when both
   // are configured; MAIL_PROVIDER forces one when several keys are present.
   const allows = (name: string) => env.mailProvider === '' || env.mailProvider === name;
+  // The memory transport is chosen explicitly, never by default: a missing key
+  // must not quietly turn into "pretend it was sent".
+  if (env.mailProvider === 'memory') {
+    mode = 'memory';
+    console.warn('[mail] MAIL_PROVIDER=memory: messages are kept in process, not sent');
+    return;
+  }
   if (allows('elasticemail') && env.elasticEmailApiKey) {
     mode = 'elasticemail';
     console.log('[mail] using the Elastic Email HTTPS API (no SMTP ports involved)');
@@ -210,6 +238,10 @@ async function sendViaElasticEmail(opts: { to: string; subject: string; text: st
 }
 
 export async function sendMail(opts: { to: string; subject: string; text: string; html: string }): Promise<SendResult> {
+  if (mode === 'memory') {
+    outbox.push({ ...opts });
+    return { delivered: true, transport: 'memory', message_id: `memory-${outbox.length}` };
+  }
   if (mode === 'elasticemail') {
     return sendViaElasticEmail(opts);
   }

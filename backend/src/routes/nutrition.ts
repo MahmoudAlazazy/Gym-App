@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { one, q, pool } from '../db';
 import { badRequest, notFound, today } from '../util';
 import { Ctx, route } from '../http';
-import { assertCoachOwnsClient } from '../domain';
+import { assertCoachOwnsClient, myCoachId } from '../domain';
 
 const uuid = z.string().uuid();
 
@@ -327,14 +327,21 @@ route({
   summary: 'The nutrition plan my coach sent me, meal by meal, with today\'s ticks',
   auth: 'client',
   handler: async ({ user }: Ctx) => {
+    // Which of the two meal screens he gets is the server's answer, not the
+    // app's guess: a client with a coach follows the plan he was sent, and a
+    // client without one searches the food catalogue.
+    const coachId = await myCoachId(user!.id);
+    const hasCoach = coachId != null;
     const plan = await one<any>(
       `select id from api.nutrition_plans
         where client_id = $1 and status = 'sent' order by sent_at desc nulls last limit 1`,
       [user!.id],
     );
-    if (!plan) return { plan: null, meals: [], totals: null };
+    if (!plan) return { plan: null, meals: [], totals: null, has_coach: hasCoach, has_plan: false };
     const tree = await planTree(plan.id, user!.id);
-    return tree ?? { plan: null, meals: [], totals: null };
+    return tree
+      ? { ...tree, has_coach: hasCoach, has_plan: true }
+      : { plan: null, meals: [], totals: null, has_coach: hasCoach, has_plan: false };
   },
 });
 
