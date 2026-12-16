@@ -399,7 +399,20 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
     ];
   }
 
+  /// The big card is the way into that session, not a picture of it: it opens the
+  /// same page the row below opens, from the same assignment.
   Widget _nextCard(PlanSession session) {
+    final open = session.assignmentId == null
+        ? null
+        : () => widget.onOpenSession?.call(session);
+    return GestureDetector(
+      onTap: open,
+      behavior: HitTestBehavior.opaque,
+      child: _nextCardBody(session),
+    );
+  }
+
+  Widget _nextCardBody(PlanSession session) {
     return Container(
       height: 104,
       width: double.infinity,
