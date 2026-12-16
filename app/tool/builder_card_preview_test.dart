@@ -426,22 +426,6 @@ class BuilderCardPreview extends StatelessWidget {
         ),
         child: const Icon(Icons.check_rounded, size: 19, color: AppColors.textDim),
       );
-
-  Widget _outlined(IconData icon, String label, Color color) => Container(
-        padding: const EdgeInsets.symmetric(vertical: 13),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.hairlineStrong),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 17, color: color),
-            const SizedBox(width: 8),
-            Text(label, style: AppTypography.label.copyWith(fontSize: 13, color: color)),
-          ],
-        ),
-      );
 }
 
 void main() {
