@@ -183,7 +183,7 @@ void main() {
         builder: (context) {
           final l = AppLocalizations.of(context);
           return RootShell(
-            floatingAction: ChatBubble(onTap: () {}),
+            floatingAction: ChatBubble(onTap: () {}, size: 44),
             tabs: clientTabs(
               l: l,
               home: clientHomeTab(context,

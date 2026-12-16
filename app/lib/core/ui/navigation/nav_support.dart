@@ -222,6 +222,7 @@ Widget clientShell(
     // The chat is one action, not a fifth place to be: it opens as a page
     // from the round button above the bar.
     floatingAction: ChatBubble(
+      size: 44,
       label: l.navChat,
       onTap: () => Navigator.of(context).pushNamed(chat),
     ),
