@@ -503,7 +503,12 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
       if (object is! RenderRepaintBoundary) {
         throw StateError('nothing to draw');
       }
-      final image = await object.toImage(pixelRatio: 3);
+      // The page is tall, and a picture of it at three times its size is
+      // tens of megabytes: on a phone that is the difference between a sheet
+      // and a failed share. The ratio drops until the whole page fits about
+      // 2600 pixels down, which is still sharper than the screen it is sent to.
+      final ratio = (2600 / object.size.height).clamp(1.0, 3.0);
+      final image = await object.toImage(pixelRatio: ratio);
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
       if (data == null) throw StateError('no pixels');
       final dir = await getTemporaryDirectory();
