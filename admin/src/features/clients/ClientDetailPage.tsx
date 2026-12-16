@@ -15,6 +15,7 @@ import { EmptyState } from '../../ui/EmptyState';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Skeleton } from '../../ui/Skeleton';
 import { t, tt } from '../../lib/copy';
+import { counted } from '../../lib/arabic';
 
 const GOAL_LABELS: Record<string, string> = {
   get lose_weight() {
@@ -223,7 +224,7 @@ export default function ClientDetailPage() {
             label={t('الاشتراك والمدفوعات')}
             action={
               <span className="num text-[11px] text-fg-dim">
-                {payments.length} {t('دفعة')}
+                {counted(payments.length, 'payment')}
               </span>
             }
           />

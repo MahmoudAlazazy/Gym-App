@@ -16,6 +16,7 @@ import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Skeleton } from '../../ui/Skeleton';
 import { StatCard } from '../../ui/StatCard';
 import { t, tt } from '../../lib/copy';
+import { counted } from '../../lib/arabic';
 
 /** One coach: his numbers, his plans, and the people under him. */
 export default function CoachDetailPage() {
@@ -141,7 +142,7 @@ export default function CoachDetailPage() {
             label={t('خططه')}
             action={
               <span className="num text-[11px] text-fg-dim">
-                {plans.length === 1 ? t('خطة واحدة') : tt`${plans.length} خطط`}
+                {counted(plans.length, 'plan')}
               </span>
             }
           />
@@ -182,7 +183,7 @@ export default function CoachDetailPage() {
       </div>
 
       <Card>
-        <CardHeader label={t('عملاؤه')} action={<span className="num text-[11px] text-fg-dim">{clients.length} {' '}{t('عميل')}</span>} />
+        <CardHeader label={t('عملاؤه')} action={<span className="num text-[11px] text-fg-dim">{counted(clients.length, 'client')}</span>} />
         <div className="px-5 pb-5 pt-3">
           {clients.length === 0 ? (
             <p className="rounded-inner border border-hairline px-4 py-6 text-center text-[12.5px] text-fg-dim">
