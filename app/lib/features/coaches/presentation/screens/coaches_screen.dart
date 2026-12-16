@@ -509,6 +509,11 @@ class _CoachCard extends StatelessWidget {
                           // a price list.
                           Row(
                             children: [
+                              // The slot the price used to fill is kept, so the
+                              // button stays where it was: the card is arranged
+                              // once, and taking something out does not move the
+                              // thing beside it.
+                              const Spacer(),
                               Container(
                                 width: 63,
                                 height: 34,
