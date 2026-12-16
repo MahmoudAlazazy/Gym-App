@@ -1037,6 +1037,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadErrorBody => 'Check your connection and try again. Nothing was lost.';
 
   @override
+  String get specialtyStrength => 'Strength';
+
+  @override
+  String get specialtyCardio => 'Cardio';
+
+  @override
+  String get specialtyYoga => 'Yoga';
+
+  @override
+  String get specialtyBoxing => 'Boxing';
+
+  @override
+  String get specialtyNutrition => 'Nutrition';
+
+  @override
+  String get specialtyRehab => 'Rehab';
+
+  @override
   String get loadSlowTitle => 'The server is taking a while';
 
   @override

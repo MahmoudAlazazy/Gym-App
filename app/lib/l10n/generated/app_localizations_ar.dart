@@ -1049,6 +1049,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loadErrorBody => 'اتأكد من النت وجرّب تاني. مفيش حاجة ضاعت.';
 
   @override
+  String get specialtyStrength => 'قوة';
+
+  @override
+  String get specialtyCardio => 'كارديو';
+
+  @override
+  String get specialtyYoga => 'يوجا';
+
+  @override
+  String get specialtyBoxing => 'ملاكمة';
+
+  @override
+  String get specialtyNutrition => 'تغذية';
+
+  @override
+  String get specialtyRehab => 'تأهيل';
+
+  @override
   String get loadSlowTitle => 'السيرفر بياخد وقت على ما يرد';
 
   @override
