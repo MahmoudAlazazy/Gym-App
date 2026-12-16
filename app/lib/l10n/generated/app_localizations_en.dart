@@ -1845,7 +1845,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayWorkoutCaps => 'TODAY\'S WORKOUT';
 
   @override
-  String setsByRepsText(Object reps, Object sets) {
+  String setsByRepsText(int sets, String reps) {
     return '$sets SETS X $reps REPS';
   }
 

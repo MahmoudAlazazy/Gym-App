@@ -81,9 +81,15 @@ class WorkoutExercise {
     required this.sets,
     required this.reps,
     this.targetMuscle,
+    this.nameAr,
   });
 
   final String name;
+
+  /// The catalogue's Arabic name for the same movement. Null when the coach
+  /// wrote his own exercise and it is not linked to the catalogue, and then the
+  /// screen shows his words rather than a translation of them.
+  final String? nameAr;
   final int sets;
   final String reps;
   final String? targetMuscle;

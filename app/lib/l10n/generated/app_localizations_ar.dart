@@ -1872,7 +1872,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get todayWorkoutCaps => 'تمرين النهاردة';
 
   @override
-  String setsByRepsText(Object reps, Object sets) {
+  String setsByRepsText(int sets, String reps) {
     return '$sets جولات × $reps تكرار';
   }
 

@@ -865,6 +865,12 @@
   "clientDetailNothingReported": "Nothing reported.",
   "kcalOfTarget": "kcal / {kcal}",
   "todayWorkoutCaps": "TODAY'S WORKOUT",
+  "@setsByRepsText": {
+    "placeholders": {
+      "sets": {"type": "int"},
+      "reps": {"type": "String"}
+    }
+  },
   "setsByRepsText": "{sets} SETS X {reps} REPS",
   "setsByReps": "{sets} SETS X {reps} REPS",
   "@kcalOfTarget": {

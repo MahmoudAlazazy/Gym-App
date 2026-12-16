@@ -3531,7 +3531,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{sets} SETS X {reps} REPS'**
-  String setsByRepsText(Object reps, Object sets);
+  String setsByRepsText(int sets, String reps);
 
   /// No description provided for @setsByReps.
   ///
