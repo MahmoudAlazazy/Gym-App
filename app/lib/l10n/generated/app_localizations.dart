@@ -4426,6 +4426,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save plan'**
   String get savePlan;
+
+  /// No description provided for @waterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get waterTitle;
+
+  /// No description provided for @waterCups.
+  ///
+  /// In en, this message translates to:
+  /// **'cups of water'**
+  String get waterCups;
+
+  /// No description provided for @waterGoalReached.
+  ///
+  /// In en, this message translates to:
+  /// **'goal reached'**
+  String get waterGoalReached;
+
+  /// No description provided for @waterSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your water. Check your connection and tap again.'**
+  String get waterSaveFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

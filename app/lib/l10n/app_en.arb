@@ -1058,5 +1058,9 @@
   "ownPlanNameHint": "Name your workout",
   "ownPlanEmptyBody": "Add the first exercise from the catalogue.",
   "saveWord": "Save",
-  "savePlan": "Save plan"
+  "savePlan": "Save plan",
+  "waterTitle": "Water",
+  "waterCups": "cups of water",
+  "waterGoalReached": "goal reached",
+  "waterSaveFailed": "Could not save your water. Check your connection and tap again."
 }
