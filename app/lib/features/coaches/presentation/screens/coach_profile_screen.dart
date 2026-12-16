@@ -365,10 +365,15 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                           style: AppTypography.sectionTitle
                               .copyWith(fontSize: 20, height: 1.25)),
                       const SizedBox(height: 7),
-                      Text(
-                        // His own words when he wrote any. A coach who left it
-                        // blank gets the reference sentence, not an invented
-                        // one, and never an empty gap under the heading.
+                      // His own words when he wrote any. A coach who left it
+                      // blank gets the reference sentence, not an invented one,
+                      // and never an empty gap under the heading.
+                      //
+                      // A paragraph in one script keeps that script's own
+                      // direction. A bio he wrote in English, laid out as an
+                      // Arabic paragraph, puts its full stop at the front of the
+                      // line; read as Latin it ends where he ended it.
+                      ScriptText(
                         (widget.coach?.bio?.trim().isNotEmpty ?? false)
                             ? widget.coach!.bio!.trim()
                             : AppLocalizations.of(context).demoCoachBio,
