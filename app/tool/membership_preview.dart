@@ -5,14 +5,17 @@ import '../lib/core/ui/theme/app_typography.dart';
 import '../lib/core/ui/widgets/script_text.dart';
 
 /// A preview of the membership page in the app's own language, not the shipped
-/// screen: big italic title, the membership he holds as a quiet row, tiers as
-/// bordered theme cards with the price beside the name and the features as a
-/// ticked list, the current tier marked "selected", and one fixed button.
+/// screen. One screen with two states: choosing a tier and sending the receipt
+/// when he holds nothing, and his own tier marked selected with the fixed button
+/// cancelling the membership when he does.
 ///
 /// Nothing here is wired to the app. It exists so the shape can be looked at and
 /// approved before the real screen is touched.
 class MembershipPreview extends StatelessWidget {
-  const MembershipPreview({super.key});
+  const MembershipPreview({super.key, this.subscribed = false});
+
+  /// Whether he already holds the three-month tier.
+  final bool subscribed;
 
   @override
   Widget build(BuildContext context) {
@@ -28,17 +31,22 @@ class MembershipPreview extends StatelessWidget {
               children: [
                 Expanded(
                   child: ScriptText(arabic ? 'العضويات' : 'Memberships',
-                      style: AppTypography.screenTitleFor(Directionality.of(context))),
+                      style: AppTypography.screenTitleFor(
+                          Directionality.of(context))),
                 ),
-                const Icon(Icons.receipt_long_outlined, size: 22, color: AppColors.textSecondary),
+                const Icon(Icons.receipt_long_outlined,
+                    size: 22, color: AppColors.textSecondary),
               ],
             ),
             const SizedBox(height: 2),
             ScriptText(arabic ? 'مع أحمد شوقي' : 'with Ahmed Shawky',
-                style: AppTypography.subtitle.copyWith(fontSize: 13, color: AppColors.textDim)),
+                style: AppTypography.subtitle
+                    .copyWith(fontSize: 13, color: AppColors.textDim)),
             const SizedBox(height: 16),
-            _heldRow(arabic),
-            const SizedBox(height: 20),
+            if (subscribed) ...[
+              _heldRow(arabic),
+              const SizedBox(height: 20),
+            ],
             ScriptText(arabic ? 'اختار باقتك' : 'Choose your tier',
                 style: AppTypography.title.copyWith(fontSize: 16)),
             const SizedBox(height: 10),
@@ -63,7 +71,7 @@ class MembershipPreview extends StatelessWidget {
                   ? ['٣٠ حصة', 'متابعة أسبوعية', 'خطة أكل']
                   : ['30 sessions', 'Weekly follow-up', 'Nutrition plan'],
               badge: arabic ? 'الأوفر' : 'Best value',
-              selected: true,
+              selected: subscribed,
             ),
             const SizedBox(height: 10),
             _tier(
@@ -76,43 +84,57 @@ class MembershipPreview extends StatelessWidget {
                   ? ['٦٠ حصة', 'متابعة أسبوعية', 'خطة أكل']
                   : ['60 sessions', 'Weekly follow-up', 'Nutrition plan'],
             ),
-            const SizedBox(height: 20),
-            ScriptText(arabic ? 'إيصال التحويل' : 'Transfer receipt',
-                style: AppTypography.title.copyWith(fontSize: 16)),
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.hairline),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.upload_file_rounded, size: 20, color: AppColors.red),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ScriptText(arabic ? 'ارفع صورة الإيصال' : 'Upload the receipt photo',
-                            style: AppTypography.label.copyWith(fontSize: 14)),
-                        const SizedBox(height: 3),
-                        Text(arabic ? 'صورة أو PDF للتحويل' : 'A photo or a PDF of the transfer',
-                            style: AppTypography.caption.copyWith(fontSize: 11)),
-                      ],
+            if (!subscribed) ...[
+              const SizedBox(height: 20),
+              ScriptText(arabic ? 'إيصال التحويل' : 'Transfer receipt',
+                  style: AppTypography.title.copyWith(fontSize: 16)),
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.hairline),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.upload_file_rounded,
+                        size: 20, color: AppColors.red),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ScriptText(
+                              arabic
+                                  ? 'ارفع صورة الإيصال'
+                                  : 'Upload the receipt photo',
+                              style:
+                                  AppTypography.label.copyWith(fontSize: 14)),
+                          const SizedBox(height: 3),
+                          Text(
+                              arabic
+                                  ? 'صورة أو PDF للتحويل'
+                                  : 'A photo or a PDF of the transfer',
+                              style:
+                                  AppTypography.caption.copyWith(fontSize: 11)),
+                        ],
+                      ),
                     ),
-                  ),
-                  Text(arabic ? 'اختار' : 'Choose',
-                      style: AppTypography.label.copyWith(fontSize: 12, color: AppColors.red)),
-                ],
+                    Text(arabic ? 'اختار' : 'Choose',
+                        style: AppTypography.label
+                            .copyWith(fontSize: 12, color: AppColors.red)),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 10),
-            Text(arabic
-                    ? 'حوّل على رقم الحساب وبعت صورة الإيصال، والمدرب يراجعه ويوافق.'
-                    : 'Transfer to the account, send the receipt, and the coach reviews it.',
-                style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.textDim)),
+              const SizedBox(height: 10),
+              Text(
+                  arabic
+                      ? 'حوّل على رقم الحساب وبعت صورة الإيصال، والمدرب يراجعه ويوافق.'
+                      : 'Transfer to the account, send the receipt, and the coach reviews it.',
+                  style: AppTypography.caption
+                      .copyWith(fontSize: 11, color: AppColors.textDim)),
+            ],
           ],
         ),
       ),
@@ -128,19 +150,27 @@ class MembershipPreview extends StatelessWidget {
             height: 52,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.red,
+              color: subscribed ? Colors.transparent : AppColors.red,
               borderRadius: BorderRadius.circular(14),
+              border: subscribed ? Border.all(color: AppColors.red) : null,
             ),
-            child: ScriptText(arabic ? 'كمل بالاشتراك' : 'Continue with the membership',
-                style: AppTypography.title.copyWith(fontSize: 16, color: Colors.white)),
+            child: ScriptText(
+                subscribed
+                    ? (arabic ? 'إلغاء الاشتراك' : 'Cancel membership')
+                    : (arabic
+                        ? 'كمل بالاشتراك'
+                        : 'Continue with the membership'),
+                style: AppTypography.title.copyWith(
+                    fontSize: 16,
+                    color: subscribed ? AppColors.red : Colors.white)),
           ),
         ),
       ),
     );
   }
 
-  /// The membership he holds: a quiet bordered row with the name, the renewal
-  /// date, and cancelling as a small text link under it.
+  /// The membership he holds: a quiet bordered row with the name and the renewal
+  /// date. Cancelling lives in the fixed button, not here.
   Widget _heldRow(bool arabic) {
     return Container(
       width: double.infinity,
@@ -155,28 +185,22 @@ class MembershipPreview extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.verified_outlined, size: 16, color: AppColors.textSecondary),
+              const Icon(Icons.verified_outlined,
+                  size: 16, color: AppColors.textSecondary),
               const SizedBox(width: 7),
               Text(arabic ? 'اشتراكك الحالي' : 'Your membership',
-                  style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.textSecondary)),
+                  style: AppTypography.caption
+                      .copyWith(fontSize: 12, color: AppColors.textSecondary)),
               const Spacer(),
               ScriptText(arabic ? '٣ شهور' : '3 Months',
                   style: AppTypography.label.copyWith(fontSize: 14)),
             ],
           ),
           const SizedBox(height: 6),
-          ScriptText(arabic ? 'بيتجدد في ١٥ مارس ٢٠٢٧' : 'Renews on 15 March 2027',
-              style: AppTypography.caption.copyWith(fontSize: 11.5, color: AppColors.textDim)),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              const Icon(Icons.person_off_outlined, size: 13, color: AppColors.textDim),
-              const SizedBox(width: 5),
-              Text(arabic ? 'إلغاء الاشتراك' : 'Cancel membership',
-                  style: AppTypography.caption.copyWith(
-                      fontSize: 11.5, color: AppColors.textDim, decoration: TextDecoration.underline)),
-            ],
-          ),
+          ScriptText(
+              arabic ? 'بيتجدد في ١٥ مارس ٢٠٢٧' : 'Renews on 15 March 2027',
+              style: AppTypography.caption
+                  .copyWith(fontSize: 11.5, color: AppColors.textDim)),
         ],
       ),
     );
@@ -196,7 +220,8 @@ class MembershipPreview extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: selected ? AppColors.red : AppColors.hairline),
+        border:
+            Border.all(color: selected ? AppColors.red : AppColors.hairline),
       ),
       child: Stack(
         clipBehavior: Clip.none,
@@ -208,42 +233,54 @@ class MembershipPreview extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(icon, size: 17, color: selected ? AppColors.red : AppColors.textSecondary),
+                    Icon(icon,
+                        size: 17,
+                        color:
+                            selected ? AppColors.red : AppColors.textSecondary),
                     const SizedBox(width: 7),
-                    ScriptText(title, style: AppTypography.title.copyWith(fontSize: 16)),
+                    ScriptText(title,
+                        style: AppTypography.title.copyWith(fontSize: 16)),
                     if (badge != null) ...[
                       const SizedBox(width: 7),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 7, vertical: 2),
                         decoration: BoxDecoration(
                           color: const Color(0x29FF3B3B),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(badge,
-                            style: AppTypography.label.copyWith(fontSize: 10, color: AppColors.red)),
+                            style: AppTypography.label
+                                .copyWith(fontSize: 10, color: AppColors.red)),
                       ),
                     ],
                     const Spacer(),
                     Text(price,
                         style: AppTypography.title.copyWith(
-                            fontSize: 16, color: selected ? AppColors.red : AppColors.textPrimary)),
+                            fontSize: 16,
+                            color: selected
+                                ? AppColors.red
+                                : AppColors.textPrimary)),
                   ],
                 ),
                 const SizedBox(height: 2),
                 ScriptText(under,
-                    style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.textDim)),
+                    style: AppTypography.caption
+                        .copyWith(fontSize: 11, color: AppColors.textDim)),
                 const SizedBox(height: 9),
                 for (final feature in features)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 5),
                     child: Row(
                       children: [
-                        const Icon(Icons.check, size: 14, color: AppColors.greenBright),
+                        const Icon(Icons.check,
+                            size: 14, color: AppColors.greenBright),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(feature,
-                              style: AppTypography.caption
-                                  .copyWith(fontSize: 12, color: AppColors.textSecondary)),
+                              style: AppTypography.caption.copyWith(
+                                  fontSize: 12,
+                                  color: AppColors.textSecondary)),
                         ),
                       ],
                     ),
@@ -257,10 +294,12 @@ class MembershipPreview extends StatelessWidget {
               left: 14,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
-                decoration:
-                    BoxDecoration(color: AppColors.red, borderRadius: BorderRadius.circular(7)),
+                decoration: BoxDecoration(
+                    color: AppColors.red,
+                    borderRadius: BorderRadius.circular(7)),
                 child: Text(arabic ? 'مختارة' : 'SELECTED',
-                    style: AppTypography.label.copyWith(fontSize: 10, fontWeight: FontWeight.w700)),
+                    style: AppTypography.label
+                        .copyWith(fontSize: 10, fontWeight: FontWeight.w700)),
               ),
             ),
         ],
