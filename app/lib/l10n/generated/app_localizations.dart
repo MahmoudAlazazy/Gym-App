@@ -323,6 +323,90 @@ abstract class AppLocalizations {
   /// **'Arabic'**
   String get languageArabic;
 
+  /// No description provided for @foodSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add from the food catalogue'**
+  String get foodSearchTitle;
+
+  /// No description provided for @foodSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a food'**
+  String get foodSearchHint;
+
+  /// No description provided for @foodSearchPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Type at least two letters: the search is the club\'s own food catalogue.'**
+  String get foodSearchPrompt;
+
+  /// No description provided for @foodSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in the catalogue matches that.'**
+  String get foodSearchEmpty;
+
+  /// No description provided for @foodSearchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The catalogue did not answer. Try again.'**
+  String get foodSearchFailed;
+
+  /// No description provided for @foodLogFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That could not be saved to your day. Try again.'**
+  String get foodLogFailed;
+
+  /// No description provided for @foodPer100.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal / 100 g'**
+  String foodPer100(int kcal);
+
+  /// No description provided for @foodMacros.
+  ///
+  /// In en, this message translates to:
+  /// **'P {protein} · C {carbs} · F {fat}'**
+  String foodMacros(int protein, int carbs, int fat);
+
+  /// No description provided for @foodGrams.
+  ///
+  /// In en, this message translates to:
+  /// **'Grams'**
+  String get foodGrams;
+
+  /// No description provided for @foodAddToDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to my day'**
+  String get foodAddToDay;
+
+  /// No description provided for @foodSearchRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Add from the food catalogue'**
+  String get foodSearchRow;
+
+  /// No description provided for @foodSearchRowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Real foods, with their calories and macros'**
+  String get foodSearchRowBody;
+
+  /// No description provided for @planMealsRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach\'s meals'**
+  String get planMealsRow;
+
+  /// No description provided for @planMealsRowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the plan he sent you'**
+  String get planMealsRowBody;
+
   /// No description provided for @mealCheckIn.
   ///
   /// In en, this message translates to:

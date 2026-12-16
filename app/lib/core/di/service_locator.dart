@@ -47,6 +47,7 @@ import '../../features/home/data/repositories/home_repository_impl.dart';
 import '../../features/home/domain/repositories/home_repository.dart';
 import '../../features/home/domain/usecases/load_home_overview.dart';
 import '../../features/meals/data/datasources/api_meal_data_source.dart';
+import '../../features/meals/data/datasources/api_food_search.dart';
 import '../../features/meals/data/datasources/meal_remote_data_source.dart';
 import '../../features/meals/data/repositories/meal_repository_impl.dart';
 import '../../features/home/data/api_water_repository.dart';
@@ -266,6 +267,13 @@ abstract final class ServiceLocator {
   static SaveMealCheckIn? get saveMealCheckIn {
     final repo = _mealRepository;
     return repo == null ? null : SaveMealCheckIn(repo);
+  }
+
+  /// The food catalogue search. Null with no backend: the add screen then says
+  /// the catalogue is not reachable instead of showing an empty list.
+  static ApiFoodSearch? get foodSearch {
+    final client = _apiClient;
+    return client == null ? null : ApiFoodSearch(client);
   }
 
   static LogMealEntry? get logMealEntry {

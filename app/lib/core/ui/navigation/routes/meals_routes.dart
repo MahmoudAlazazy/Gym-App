@@ -5,13 +5,55 @@
 
 
 import '../nav_support.dart';
+import '../../../../features/meals/domain/entities/meal_entry.dart';
+import '../../../../features/meals/presentation/screens/food_search_screen.dart';
+import '../../../../features/nutrition/presentation/nutrition_plan_screen.dart';
 import '../route_paths.dart';
 
 Map<String, WidgetBuilder> get mealsRoutes => {
+  // No coach, or no plan sent yet: the add button searches the food catalogue.
+  mealSearch: (context) {
+    final slot = ModalRoute.of(context)?.settings.arguments;
+    final entry = ServiceLocator.logMealEntry;
+    return FoodSearchScreen(
+      initialSlot: slot is MealSlot ? slot : MealSlot.lunch,
+      search: ServiceLocator.foodSearch?.call,
+      onLog: entry == null
+          ? null
+          : (food, grams, slot) {
+              final factor = grams / 100;
+              return entry(MealEntry(
+                id: '',
+                eatenOn: DateTime.now(),
+                slot: slot,
+                name: food.label(arabic: false),
+                amount: grams,
+                unit: 'g',
+                grams: grams,
+                energyKcal: food.kcalPer100 * factor,
+                proteinG: food.proteinPer100 * factor,
+                carbG: food.carbsPer100 * factor,
+                fatG: food.fatPer100 * factor,
+                foodId: food.id,
+                note: food.label(arabic: true) == food.label(arabic: false)
+                    ? null
+                    : food.label(arabic: true),
+              )).then((_) {});
+            },
+    );
+  },
   mealLog: (context) => MealLogHost(
         load: ServiceLocator.loadMealDay,
+        loadPlan: ServiceLocator.nutritionRepository?.plan,
+        onOpenPlan: () {
+          final repository = ServiceLocator.nutritionRepository;
+          if (repository == null) return;
+          Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => NutritionPlanScreen(repository: repository),
+          ));
+        },
         onAddEntry: (slot) => Navigator.of(context).pushNamed(
-          mealCheckIn,
+          mealSearch,
           arguments: slot,
         ),
         onAddPhoto: (slot) => Navigator.of(context).pushNamed(

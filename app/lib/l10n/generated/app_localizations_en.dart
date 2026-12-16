@@ -127,6 +127,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageArabic => 'Arabic';
 
   @override
+  String get foodSearchTitle => 'Add from the food catalogue';
+
+  @override
+  String get foodSearchHint => 'Search a food';
+
+  @override
+  String get foodSearchPrompt => 'Type at least two letters: the search is the club\'s own food catalogue.';
+
+  @override
+  String get foodSearchEmpty => 'Nothing in the catalogue matches that.';
+
+  @override
+  String get foodSearchFailed => 'The catalogue did not answer. Try again.';
+
+  @override
+  String get foodLogFailed => 'That could not be saved to your day. Try again.';
+
+  @override
+  String foodPer100(int kcal) {
+    return '$kcal kcal / 100 g';
+  }
+
+  @override
+  String foodMacros(int protein, int carbs, int fat) {
+    return 'P $protein · C $carbs · F $fat';
+  }
+
+  @override
+  String get foodGrams => 'Grams';
+
+  @override
+  String get foodAddToDay => 'Add to my day';
+
+  @override
+  String get foodSearchRow => 'Add from the food catalogue';
+
+  @override
+  String get foodSearchRowBody => 'Real foods, with their calories and macros';
+
+  @override
+  String get planMealsRow => 'Your coach\'s meals';
+
+  @override
+  String get planMealsRowBody => 'Follow the plan he sent you';
+
+  @override
   String get mealCheckIn => 'MEAL CHECK-IN';
 
   @override
