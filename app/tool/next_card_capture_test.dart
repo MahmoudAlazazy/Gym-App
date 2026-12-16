@@ -152,6 +152,16 @@ void main() {
           ),
         ));
         await Future<void>.delayed(const Duration(seconds: 4));
+        // The stills, fetched here: a widget test cannot pull a network image
+        // while it pumps, and a capture of empty squares is a capture that lies.
+        final context = tester.element(find.byType(WorkoutDetailScreen));
+        final urls = <String>{
+          for (final exercise in detail.detail?.exercises ?? const [])
+            if (exercise.mediaUrl != null) exercise.mediaUrl!,
+        };
+        for (final url in urls) {
+          await precacheImage(NetworkImage(url), context);
+        }
       });
       await tester.pumpAndSettle();
       expect(find.textContaining('مش قادرين'), findsNothing);
