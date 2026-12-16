@@ -31,6 +31,7 @@ class ProgramWeekScreen extends StatefulWidget {
     this.loadMyWorkouts,
     this.createProgram,
     this.onAssignRequested,
+    this.readOnly = false,
   });
 
   /// Null means the demo title, in the app's language.
@@ -44,6 +45,10 @@ class ProgramWeekScreen extends StatefulWidget {
   final LoadMyWorkouts? loadMyWorkouts;
   final CreateProgram? createProgram;
   final void Function(String programId)? onAssignRequested;
+
+  /// The client's copy: the coach set this week, so there is nothing to edit,
+  /// nothing to assign and no draft badge.
+  final bool readOnly;
 
   @override
   State<ProgramWeekScreen> createState() => _ProgramWeekScreenState();
@@ -66,10 +71,19 @@ class _ProgramWeekScreenState extends State<ProgramWeekScreen> {
       ProgramDay(dayOfWeek: 7),
     ];
   }
+
   late int _week = widget.week;
 
   static const _names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  static const _namesAr = ['اتنين', 'تلات', 'أربع', 'خميس', 'جمعة', 'سبت', 'حد'];
+  static const _namesAr = [
+    'اتنين',
+    'تلات',
+    'أربع',
+    'خميس',
+    'جمعة',
+    'سبت',
+    'حد'
+  ];
 
   List<String> _dayNames(BuildContext context) =>
       Localizations.localeOf(context).languageCode == 'ar' ? _namesAr : _names;
@@ -88,52 +102,58 @@ class _ProgramWeekScreenState extends State<ProgramWeekScreen> {
                 children: [
                   GestureDetector(
                     onTap: () => Navigator.of(context).maybePop(),
-                    child: const Icon(Icons.arrow_back, size: 22, color: Colors.white),
+                    child: const Icon(Icons.arrow_back,
+                        size: 22, color: Colors.white),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                        widget.programTitle ?? AppLocalizations.of(context).demoProgramTitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.title.copyWith(fontSize: 18, height: 1.05)),
+                        widget.programTitle ??
+                            AppLocalizations.of(context).demoProgramTitle,
+                        // Never an ellipsis: the programme's own name wraps.
+                        style: AppTypography.title
+                            .copyWith(fontSize: 18, height: 1.15)),
                   ),
-                  if (widget.createProgram == null) const DemoBadge(),
+                  if (!widget.readOnly && widget.createProgram == null)
+                    const DemoBadge(),
                 ],
               ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-              child: SizedBox(
-                height: 34,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.only(right: 24),
-                  clipBehavior: Clip.none,
-                  itemCount: widget.weeks,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
-                  itemBuilder: (context, i) {
-                    final w = i + 1;
-                    final active = w == _week;
-                    return GestureDetector(
-                      onTap: () => setState(() => _week = w),
+              // Wrapped, not scrolled: a week chip is never cut at the edge of
+              // the screen in either language.
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (var i = 0; i < widget.weeks; i++)
+                    GestureDetector(
+                      onTap: () => setState(() => _week = i + 1),
                       child: Container(
+                        height: 34,
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: active ? AppColors.wine : AppColors.surface,
+                          color: _week == i + 1
+                              ? AppColors.wine
+                              : AppColors.surface,
                           borderRadius: BorderRadius.circular(17),
                           border: Border.all(
-                              color: active ? AppColors.red : AppColors.hairlineStrong),
+                              color: _week == i + 1
+                                  ? AppColors.red
+                                  : AppColors.hairlineStrong),
                         ),
-                        child: Text(AppLocalizations.of(context).weekNumber(w),
+                        child: Text(
+                            AppLocalizations.of(context).weekNumber(i + 1),
                             style: AppTypography.label.copyWith(
                                 fontSize: 12.5,
-                                color: active ? AppColors.red : Colors.white)),
+                                color: _week == i + 1
+                                    ? AppColors.red
+                                    : Colors.white)),
                       ),
-                    );
-                  },
-                ),
+                    ),
+                ],
               ),
             ),
             const SizedBox(height: 14),
@@ -145,32 +165,42 @@ class _ProgramWeekScreenState extends State<ProgramWeekScreen> {
                 itemBuilder: (context, i) {
                   final d = _days[i];
                   return GestureDetector(
-                    onTap: () => _pickWorkout(i),
+                    onTap: widget.readOnly ? null : () => _pickWorkout(i),
                     child: Container(
                       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
                       decoration: BoxDecoration(
                         color: AppColors.surface,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                            color: d.isRest ? AppColors.hairline : const Color(0x33E6171F)),
+                            color: d.isRest
+                                ? AppColors.hairline
+                                : const Color(0x33E6171F)),
                       ),
                       child: Row(
                         children: [
                           SizedBox(
                             width: 44,
                             child: Text(_dayNames(context)[i],
-                                style: AppTypography.subtitle.copyWith(fontSize: 12)),
+                                style: AppTypography.subtitle
+                                    .copyWith(fontSize: 12)),
                           ),
                           const SizedBox(width: 6),
                           Expanded(
-                            child: Text(d.workoutTitle ?? AppLocalizations.of(context).demoRestDay,
+                            child: Text(
+                                d.workoutTitle ??
+                                    AppLocalizations.of(context).demoRestDay,
                                 style: AppTypography.label.copyWith(
                                     fontSize: 14,
-                                    color: d.isRest ? AppColors.textSecondary : Colors.white)),
+                                    color: d.isRest
+                                        ? AppColors.textSecondary
+                                        : Colors.white)),
                           ),
-                          Icon(d.isRest ? Icons.add : Icons.edit_outlined,
-                              size: 16,
-                              color: d.isRest ? AppColors.textDim : AppColors.textSecondary),
+                          if (!widget.readOnly)
+                            Icon(d.isRest ? Icons.add : Icons.edit_outlined,
+                                size: 16,
+                                color: d.isRest
+                                    ? AppColors.textDim
+                                    : AppColors.textSecondary),
                         ],
                       ),
                     ),
@@ -178,23 +208,26 @@ class _ProgramWeekScreenState extends State<ProgramWeekScreen> {
                 },
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: SizedBox(
-                height: 46,
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _assign,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.red,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            if (!widget.readOnly)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: SizedBox(
+                  height: 46,
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _assign,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.red,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                    ),
+                    child: Text(AppLocalizations.of(context).assignToClient,
+                        style: AppTypography.label.copyWith(
+                            fontSize: 14.5, fontWeight: FontWeight.w700)),
                   ),
-                  child: Text(AppLocalizations.of(context).assignToClient,
-                      style: AppTypography.label.copyWith(fontSize: 14.5, fontWeight: FontWeight.w700)),
                 ),
               ),
-            ),
           ],
         ),
       ),
@@ -237,13 +270,16 @@ class _ProgramWeekScreenState extends State<ProgramWeekScreen> {
       return;
     }
     final result = await createProgram(ProgramDraft(
-      title: widget.programTitle ?? AppLocalizations.of(context).demoProgramTitle,
+      title:
+          widget.programTitle ?? AppLocalizations.of(context).demoProgramTitle,
       weeks: widget.weeks,
       days: [
         for (final d in _days)
           if (d.workoutId != null)
             ProgramDayDraft(
-                dayOfWeek: d.dayOfWeek, workoutId: d.workoutId, label: d.workoutTitle),
+                dayOfWeek: d.dayOfWeek,
+                workoutId: d.workoutId,
+                label: d.workoutTitle),
       ],
     ));
     if (!mounted) return;

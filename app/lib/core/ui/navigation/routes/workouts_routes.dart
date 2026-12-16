@@ -4,6 +4,7 @@
 // The workouts routes.
 
 
+import '../../../../features/plan/presentation/program_week_host.dart';
 import '../nav_support.dart';
 import '../route_paths.dart';
 import '../../../../features/catalogue/domain/entities/catalogue_exercise.dart';
@@ -69,7 +70,8 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
           NavEntry(AppLocalizations.of(context).navWorkoutDetail,
               () => Navigator.of(context).pushNamed(workoutDetail)),
         ],
-        child: const ProgramWeekScreen(),
+        // The week the coach sent, read from the API, not the demo week.
+        child: ProgramWeekHost(source: ServiceLocator.programmeSource),
       ),
   workoutBuilder: (_) => const WorkoutBuilderScreen(),
   // His own workout, built by him: the card shape he approved, saved through the

@@ -2393,4 +2393,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get targetsNoCoach => 'You have no coach, so the app\'s suggestion is yours to accept.';
+
+  @override
+  String get daySunFull => 'Sunday';
+
+  @override
+  String get dayMonFull => 'Monday';
+
+  @override
+  String get dayTueFull => 'Tuesday';
+
+  @override
+  String get dayWedFull => 'Wednesday';
+
+  @override
+  String get dayThuFull => 'Thursday';
+
+  @override
+  String get dayFriFull => 'Friday';
+
+  @override
+  String get daySatFull => 'Saturday';
 }

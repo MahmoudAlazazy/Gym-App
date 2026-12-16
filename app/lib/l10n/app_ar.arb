@@ -1055,5 +1055,12 @@
   "targetsCoachSets": "مدربك هو اللي بيحدد الأرقام دي. بتقراها هنا.",
   "targetsSetBy": "حددها {name}",
   "targetsWaitingForCoach": "مدربك لسه محددش الأرقام بتاعتك.",
-  "targetsNoCoach": "مفيش مدرب ليك، فاقتراح التطبيق ليك وانت اللي بتعتمده."
+  "targetsNoCoach": "مفيش مدرب ليك، فاقتراح التطبيق ليك وانت اللي بتعتمده.",
+  "daySunFull": "الأحد",
+  "dayMonFull": "الاتنين",
+  "dayTueFull": "التلات",
+  "dayWedFull": "الأربعاء",
+  "dayThuFull": "الخميس",
+  "dayFriFull": "الجمعة",
+  "daySatFull": "السبت"
 }
