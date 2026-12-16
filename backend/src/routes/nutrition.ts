@@ -102,7 +102,8 @@ async function planTree(planId: string, clientId?: string) {
   const items = await q<any>(
     `select i.* from api.nutrition_plan_items i
        join api.nutrition_plan_meals m on m.id = i.meal_id
-      where m.plan_id = $1 order by i.position, i.created_at`,
+      where m.plan_id = $1 and i.replaced_at is null
+      order by i.position, i.created_at`,
     [planId],
   );
   const eaten = clientId
@@ -328,6 +329,17 @@ route({
 
 // --------------------------------------------------------------- client side
 
+/** The plan is his to eat, so a swap marks it as his own change and says when. */
+async function markClientEdited(planId: string) {
+  await q(`update api.nutrition_plans set client_edited_at = now() where id = $1`, [planId]);
+}
+
+/** One row of the food catalogue, with the numbers scaled to the amount. */
+async function swappedItem(foodId: string, amountG: number) {
+  const [item] = await resolveItems([{ food_id: foodId, amount_g: amountG }]);
+  return item;
+}
+
 route({
   method: 'get',
   path: '/api/client/nutrition-plan',
@@ -350,6 +362,78 @@ route({
     return tree
       ? { ...tree, has_coach: hasCoach, has_plan: true }
       : { plan: null, meals: [], totals: null, has_coach: hasCoach, has_plan: false };
+  },
+});
+
+route({
+  method: 'put',
+  path: '/api/client/nutrition-plan/items/:itemId',
+  tag: 'Client',
+  summary: 'Swap one item of my plan for a catalogue food at a weight I choose',
+  auth: 'client',
+  params: z.object({ itemId: uuid }),
+  body: z.object({ food_id: uuid, amount_g: z.coerce.number().min(1).max(5000) }),
+  handler: async ({ params, body, user }: Ctx) => {
+    // Ownership is the join, not the id: an item on somebody else's plan is
+    // not found here, the same answer as an id that does not exist.
+    const row = await one<any>(
+      `select i.id, p.id as plan_id
+         from api.nutrition_plan_items i
+         join api.nutrition_plan_meals m on m.id = i.meal_id
+         join api.nutrition_plans p on p.id = m.plan_id
+        where i.id = $1 and p.client_id = $2`,
+      [params.itemId, user!.id],
+    );
+    if (!row) throw notFound('That item is not on your plan.');
+    const item = await swappedItem(body.food_id, body.amount_g);
+    await q(
+      `update api.nutrition_plan_items
+          set food_id = $2, name = $3, name_ar = $4, amount_g = $5,
+              kcal = $6, protein_g = $7, carbs_g = $8, fat_g = $9,
+              fibre_g = $10, sugar_g = $11
+        where id = $1`,
+      [row.id, item.food_id, item.name, item.name_ar, item.amount_g, item.kcal,
+       item.protein_g, item.carbs_g, item.fat_g, item.fibre_g, item.sugar_g],
+    );
+    await markClientEdited(row.plan_id);
+    return planTree(row.plan_id, user!.id);
+  },
+});
+
+route({
+  method: 'put',
+  path: '/api/client/nutrition-plan/meals/:mealId',
+  tag: 'Client',
+  summary: 'Swap a whole meal of my plan for one catalogue food at a weight I choose',
+  auth: 'client',
+  params: z.object({ mealId: uuid }),
+  body: z.object({ food_id: uuid, amount_g: z.coerce.number().min(1).max(5000) }),
+  handler: async ({ params, body, user }: Ctx) => {
+    const row = await one<any>(
+      `select m.id, p.id as plan_id
+         from api.nutrition_plan_meals m
+         join api.nutrition_plans p on p.id = m.plan_id
+        where m.id = $1 and p.client_id = $2`,
+      [params.mealId, user!.id],
+    );
+    if (!row) throw notFound('That meal is not on your plan.');
+    const item = await swappedItem(body.food_id, body.amount_g);
+    // The coach's own items are set aside, not deleted: the row keeps what he
+    // wrote, and the plan the client reads is the one without them.
+    await q(
+      `update api.nutrition_plan_items set replaced_at = now()
+        where meal_id = $1 and replaced_at is null`,
+      [row.id],
+    );
+    await q(
+      `insert into api.nutrition_plan_items
+         (meal_id, food_id, name, name_ar, amount_g, kcal, protein_g, carbs_g, fat_g, fibre_g, sugar_g, position)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,0)`,
+      [row.id, item.food_id, item.name, item.name_ar, item.amount_g, item.kcal,
+       item.protein_g, item.carbs_g, item.fat_g, item.fibre_g, item.sugar_g],
+    );
+    await markClientEdited(row.plan_id);
+    return planTree(row.plan_id, user!.id);
   },
 });
 
