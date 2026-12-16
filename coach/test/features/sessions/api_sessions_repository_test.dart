@@ -11,6 +11,13 @@ import 'package:http/testing.dart';
 
 final List<String> _sent = <String>[];
 
+/// The API stores a plain day, and "sent" is "the day has arrived". The fixture
+/// days are counted from today so this file cannot start failing the morning
+/// the calendar reaches a date somebody typed once.
+final DateTime _today = DateTime.now();
+DateTime _dayFromToday(int offset) =>
+    DateTime(_today.year, _today.month, _today.day + offset);
+
 ApiClient _client() => ApiClient(
       tokenStore: InMemoryTokenStore(),
       baseUrl: 'https://api.example.test',
@@ -58,7 +65,7 @@ ApiClient _client() => ApiClient(
                 'client_id': 'c1',
                 'client_name': 'Mahmoud Live',
                 'title': 'Push day',
-                'scheduled_for': '2026-12-16T00:00:00.000Z',
+                'scheduled_for': _dayFromToday(1).toIso8601String(),
                 'status': 'scheduled',
                 'program_id': 'p1',
                 'program_title': 'Lean start',
@@ -69,7 +76,7 @@ ApiClient _client() => ApiClient(
                 'client_id': 'c1',
                 'client_name': 'Mahmoud Live',
                 'title': 'Pull day',
-                'scheduled_for': '2026-12-10T00:00:00.000Z',
+                'scheduled_for': _dayFromToday(-1).toIso8601String(),
                 'status': 'done',
                 'program_id': null,
                 'program_title': null,
@@ -143,7 +150,7 @@ void main() {
     expect(list.first.clientName, 'Mahmoud Live');
     expect(list.first.title, 'Push day');
     expect(list.first.programTitle, 'Lean start');
-    expect(list.first.scheduledFor, DateTime(2026, 12, 16));
+    expect(list.first.scheduledFor, _dayFromToday(1));
     expect(list.first.sent, isFalse);
     expect(list.last.sent, isTrue);
   });
