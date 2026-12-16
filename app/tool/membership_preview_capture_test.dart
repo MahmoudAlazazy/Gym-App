@@ -1,6 +1,6 @@
 // The membership page, redesigned in the app's own language. A preview only.
 //
-//   flutter test --no-pub tool/meals_capture_test.dart --update-goldens
+//   flutter test --no-pub tool/membership_preview_capture_test.dart --update-goldens
 import 'dart:io';
 
 import 'package:flutter/material.dart';
