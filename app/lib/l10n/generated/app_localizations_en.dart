@@ -1533,6 +1533,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formCheckReady => 'Ready to send';
 
   @override
+  String get formCheckUploadSlow => 'The clip took too long to upload. Try again on a better connection, or send a shorter clip.';
+
+  @override
   String get formCheckPreviewFailed => 'This clip cannot be played on this phone. You can still send it to your coach.';
 
   @override
