@@ -2328,4 +2328,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get savePlan => 'احفظ الخطة';
+
+  @override
+  String get waterTitle => 'الماء';
+
+  @override
+  String get waterCups => 'كوب مياه';
+
+  @override
+  String get waterGoalReached => 'وصلت لهدفك';
+
+  @override
+  String get waterSaveFailed => 'مش قادر أحفظ كبايات الماية. اتأكد من النت وجرب تاني.';
 }

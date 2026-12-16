@@ -67,6 +67,9 @@ class ApiClient {
   Future<Object?> post(String path, {Object? body, Map<String, dynamic>? query, bool authenticated = true}) =>
       _send('POST', path, body: body, query: query, authenticated: authenticated);
 
+  Future<Object?> put(String path, {Object? body, Map<String, dynamic>? query, bool authenticated = true}) =>
+      _send('PUT', path, body: body, query: query, authenticated: authenticated);
+
   Future<Object?> patch(String path, {Object? body, bool authenticated = true}) =>
       _send('PATCH', path, body: body, authenticated: authenticated);
 

@@ -2301,4 +2301,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get savePlan => 'Save plan';
+
+  @override
+  String get waterTitle => 'Water';
+
+  @override
+  String get waterCups => 'cups of water';
+
+  @override
+  String get waterGoalReached => 'goal reached';
+
+  @override
+  String get waterSaveFailed => 'Could not save your water. Check your connection and tap again.';
 }

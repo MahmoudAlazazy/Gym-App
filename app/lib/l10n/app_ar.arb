@@ -1017,5 +1017,9 @@
   "ownPlanNameHint": "سمّي خطتك",
   "ownPlanEmptyBody": "ضيف أول تمرين من الكتالوج.",
   "saveWord": "حفظ",
-  "savePlan": "احفظ الخطة"
+  "savePlan": "احفظ الخطة",
+  "waterTitle": "الماء",
+  "waterCups": "كوب مياه",
+  "waterGoalReached": "وصلت لهدفك",
+  "waterSaveFailed": "مش قادر أحفظ كبايات الماية. اتأكد من النت وجرب تاني."
 }

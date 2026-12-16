@@ -1116,3 +1116,37 @@ async function myOwnWorkout(workoutId, userId) {
         return { archived: true };
     },
 });
+/* ------------------------------ water ------------------------------ */
+/// The client's own day. Cairo, not UTC: the count has to turn over at his
+/// midnight, and a cup drunk at 1am belongs to that day.
+const CAIRO_DAY = `(now() at time zone 'Africa/Cairo')::date`;
+/// Eight cups, the goal the card draws.
+const WATER_GOAL = 8;
+(0, http_1.route)({
+    method: 'get',
+    path: '/api/client/water',
+    tag: 'Client',
+    summary: 'Cups of water I have drunk today',
+    description: "Today on the Africa/Cairo calendar, with the goal the card draws.",
+    auth: 'client',
+    handler: async ({ user }) => {
+        const row = await (0, db_1.one)(`select to_char(${CAIRO_DAY}, 'YYYY-MM-DD') as day,
+              coalesce((select cups from api.water_log where client_id = $1 and day = ${CAIRO_DAY}), 0)::int as cups`, [user.id]);
+        return { day: row.day, cups: row.cups, goal: WATER_GOAL };
+    },
+});
+(0, http_1.route)({
+    method: 'put',
+    path: '/api/client/water',
+    tag: 'Client',
+    summary: 'Set how many cups I have drunk today',
+    description: 'Upserts today\'s row, so a tap is one write and a day can never have two rows.',
+    auth: 'client',
+    body: zod_1.z.object({ cups: zod_1.z.coerce.number().int().min(0).max(40) }),
+    handler: async ({ body, user }) => {
+        const row = await (0, db_1.one)(`insert into api.water_log (client_id, day, cups) values ($1, ${CAIRO_DAY}, $2)
+       on conflict (client_id, day) do update set cups = excluded.cups, updated_at = now()
+       returning to_char(day, 'YYYY-MM-DD') as day, cups`, [user.id, body.cups]);
+        return { day: row.day, cups: Number(row.cups), goal: WATER_GOAL };
+    },
+});

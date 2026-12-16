@@ -9,6 +9,8 @@ import '../../../../core/ui/widgets/forward_arrow.dart';
 import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/widgets/user_avatar.dart';
+import '../../data/api_water_repository.dart';
+import '../widgets/water_tracker.dart';
 import '../../../notifications/presentation/notifications_controller.dart';
 import '../../../notifications/presentation/widgets/notification_bell.dart';
 import '../../domain/energy_estimate.dart';
@@ -36,6 +38,7 @@ class HomeScreen extends StatefulWidget {
     this.onMessageCoach,
     this.onOpenCoaches,
     this.nutritionRepository,
+    this.waterRepository,
   });
 
   final HomeController? controller;
@@ -58,6 +61,10 @@ class HomeScreen extends StatefulWidget {
   /// The nutrition plan read, so a capture or a test can hand the screen the
   /// plan without the app's locator. Null means the app's own repository.
   final ApiNutritionRepository? nutritionRepository;
+
+  /// Today's water, so a capture or a test can hand the card its own read and
+  /// write. Null means the app's own repository.
+  final ApiWaterRepository? waterRepository;
 
   /// Opens the conversation with the coach. Null in a golden.
   final VoidCallback? onMessageCoach;
@@ -203,6 +210,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       AppLocalizations.of(context).homeWeeklyProgress),
                   const SizedBox(height: 14),
                   _progressRow(),
+                  const SizedBox(height: 26),
+                  _sectionTitle(AppLocalizations.of(context).waterTitle),
+                  const SizedBox(height: 14),
+                  WaterTrackerCard(
+                      repository: widget.waterRepository ??
+                          ServiceLocator.waterRepository),
                 ],
               ),
             ),
