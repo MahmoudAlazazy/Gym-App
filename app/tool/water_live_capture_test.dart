@@ -117,6 +117,14 @@ void main() {
     });
     expect(saved, 3, reason: 'the taps have to be on the server, not only on the screen');
 
+    // The coach's own avatar is a dead URL: the card falls back to the bundled
+    // artwork, and that fallback needs the failed request plus a frame to
+    // decode. Without these pumps the capture catches the empty instant.
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 60));
+    }
+    await tester.pumpAndSettle();
+
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('goldens/pv-water-live-account.png'));
 
