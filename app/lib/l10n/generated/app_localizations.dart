@@ -5212,6 +5212,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This page has not been published yet.'**
   String get contentNotPublished;
+
+  /// No description provided for @restMinus.
+  ///
+  /// In en, this message translates to:
+  /// **'-15'**
+  String get restMinus;
+
+  /// No description provided for @restPlus.
+  ///
+  /// In en, this message translates to:
+  /// **'+15'**
+  String get restPlus;
+
+  /// No description provided for @restPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the rest length'**
+  String get restPick;
+
+  /// No description provided for @restFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest is over'**
+  String get restFinished;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -39,6 +41,7 @@ class ExerciseDetailScreen extends StatefulWidget {
     this.restSeconds = 90,
     this.sessionSource,
     this.onFinished,
+    this.clock,
   });
 
   final String name;
@@ -68,6 +71,10 @@ class ExerciseDetailScreen extends StatefulWidget {
   /// network, where the page shows its state and claims nothing was logged.
   final ApiSessionSource? sessionSource;
 
+  /// The wall clock, replaceable so a test can move time forward instead of
+  /// waiting two minutes for a rest to end.
+  final DateTime Function()? clock;
+
   /// What the coach prescribed. Zero sets means "no prescription here".
   final int sets;
   final String reps;
@@ -84,8 +91,21 @@ class ExerciseDetailScreen extends StatefulWidget {
 class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   LoggedExercise? _exercise;
   Timer? _rest;
+
+  /// When this rest ends, on the wall clock. The countdown is read from this,
+  /// never from the number of ticks that have fired: a locked screen, a trip to
+  /// another app or a dropped frame all leave the number correct.
+  DateTime? _restEndsAt;
   int _restLeft = 0;
+
+  /// The length this rest was started with, which is what the buttons adjust.
+  int _restTotal = 0;
   bool _started = false;
+
+  /// A rest length he chose for this exercise, kept on the device so the next
+  /// set rests for it too. The coach's prescription on the server is his own and
+  /// is not rewritten from here.
+  static const String _restKeyPrefix = 'rest_seconds:';
 
   bool get _inSession =>
       widget.assignmentId != null && widget.assignmentId!.isNotEmpty;
@@ -108,6 +128,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
         restSeconds: widget.restSeconds,
         targetWeightKg: widget.targetWeightKg,
       );
+      unawaited(_loadSavedRest());
     }
   }
 
@@ -178,15 +199,97 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   }
 
   void _startRest(LoggedExercise exercise) {
+    _beginRest(exercise.restSeconds);
+  }
+
+  DateTime _now() => (widget.clock ?? DateTime.now)();
+
+  void _beginRest(int seconds) {
+    if (seconds <= 0) return;
     _rest?.cancel();
-    setState(() => _restLeft = exercise.restSeconds);
-    _rest = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (!mounted) {
-        timer.cancel();
-        return;
+    _restTotal = seconds;
+    _restEndsAt = _now().add(Duration(seconds: seconds));
+    setState(() => _restLeft = seconds);
+    _rest = Timer.periodic(const Duration(milliseconds: 500), (_) => _tickRest());
+  }
+
+  void _tickRest() {
+    if (!mounted) {
+      _rest?.cancel();
+      return;
+    }
+    final endsAt = _restEndsAt;
+    if (endsAt == null) return;
+    final left = endsAt.difference(_now()).inMilliseconds;
+    if (left <= 0) {
+      _rest?.cancel();
+      setState(() {
+        _restLeft = 0;
+        _restEndsAt = null;
+      });
+      _ring();
+      return;
+    }
+    final seconds = (left / 1000).ceil();
+    if (seconds != _restLeft) setState(() => _restLeft = seconds);
+  }
+
+  void _skipRest() {
+    _rest?.cancel();
+    setState(() {
+      _restLeft = 0;
+      _restEndsAt = null;
+    });
+  }
+
+  /// The bell at the end of a rest: a sound, a buzz, and a line in the log so
+  /// the fact that it rang is a record rather than a guess.
+  void _ring() {
+    debugPrint('[rest] finished after ${_restTotal}s');
+    unawaited(SystemSound.play(SystemSoundType.alert));
+    unawaited(HapticFeedback.vibrate());
+    unawaited(Future<void>.delayed(const Duration(milliseconds: 350), () {
+      if (mounted) unawaited(HapticFeedback.heavyImpact());
+    }));
+  }
+
+  /// A rest length he picks replaces the one running, and is remembered for the
+  /// next set of this exercise.
+  void _setRestLength(int seconds) {
+    final length = seconds.clamp(15, 600);
+    final exercise = _exercise;
+    if (exercise != null) {
+      setState(() => exercise.restSeconds = length);
+      final id = exercise.workoutExerciseId;
+      if (id != null && id.isNotEmpty) {
+        unawaited(SharedPreferences.getInstance()
+            .then((prefs) => prefs.setInt('$_restKeyPrefix$id', length)));
       }
-      setState(() => _restLeft--);
-      if (_restLeft <= 0) timer.cancel();
+    }
+    if (_restEndsAt != null) {
+      _beginRest(length);
+    } else {
+      setState(() {
+        _restTotal = length;
+        _restLeft = 0;
+      });
+    }
+  }
+
+  void _nudgeRest(int delta) {
+    final base = _restEndsAt != null ? _restLeft : (_restTotal == 0 ? widget.restSeconds : _restTotal);
+    _setRestLength(base + delta);
+  }
+
+  Future<void> _loadSavedRest() async {
+    final id = _exercise?.workoutExerciseId;
+    if (id == null || id.isEmpty) return;
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getInt('$_restKeyPrefix$id');
+    if (saved == null || !mounted) return;
+    setState(() {
+      _exercise?.restSeconds = saved;
+      _restTotal = saved;
     });
   }
 
@@ -352,11 +455,29 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
     );
   }
 
+  /// The two buttons that move the rest by a quarter of a minute.
+  Widget _adjustButton(String label, VoidCallback onTap) => GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceRaised,
+            borderRadius: BorderRadius.circular(7),
+          ),
+          child: Text(label,
+              style: AppTypography.label.copyWith(fontSize: 11)),
+        ),
+      );
+
+  static String _clockOf(int seconds) =>
+      '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
+
   Widget _bottomBar(AppLocalizations l) {
     final running = _restLeft > 0;
-    final minutes = (running ? _restLeft : widget.restSeconds) ~/ 60;
-    final seconds = (running ? _restLeft : widget.restSeconds) % 60;
-    final clock = '$minutes:${seconds.toString().padLeft(2, '0')}';
+    final shown = running
+        ? _restLeft
+        : (_restTotal == 0 ? widget.restSeconds : _restTotal);
+    final clock = _clockOf(shown);
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
       decoration: const BoxDecoration(
@@ -372,24 +493,84 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: AppColors.hairline),
             ),
-            child: Row(
+            child: Column(
               children: [
-                const Icon(Icons.timer_outlined,
-                    size: 18, color: AppColors.red),
-                const SizedBox(width: 10),
-                Text(l.restLabel,
-                    style: AppTypography.title.copyWith(fontSize: 14)),
-                const SizedBox(width: 6),
-                Text(clock, style: AppTypography.title.copyWith(fontSize: 14)),
-                const Spacer(),
-                GestureDetector(
-                  onTap: () {
-                    _rest?.cancel();
-                    setState(() => _restLeft = 0);
-                  },
-                  child: Text(l.skipRest,
-                      style: AppTypography.label
-                          .copyWith(fontSize: 12, color: AppColors.red)),
+                // The timer itself is the button: tap it to start the rest, and
+                // tap it again to stop. A rest that only starts when a set is
+                // ticked is a rest he cannot use on his own terms.
+                Row(
+                  children: [
+                    Flexible(
+                      // A narrow phone shrinks this group instead of pushing
+                      // the clock off the bar.
+                      child: GestureDetector(
+                        onTap: running
+                            ? _skipRest
+                            : () => _beginRest(_restTotal == 0
+                                ? widget.restSeconds
+                                : _restTotal),
+                        behavior: HitTestBehavior.opaque,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(running ? Icons.timer : Icons.timer_outlined,
+                                  size: 18, color: AppColors.red),
+                              const SizedBox(width: 10),
+                              Text(l.restLabel,
+                                  style: AppTypography.title
+                                      .copyWith(fontSize: 14)),
+                              const SizedBox(width: 6),
+                              Text(clock,
+                                  key: const ValueKey('rest-clock'),
+                                  style: AppTypography.title
+                                      .copyWith(fontSize: 14)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    GestureDetector(
+                      onTap: _skipRest,
+                      child: Text(l.skipRest,
+                          style: AppTypography.label
+                              .copyWith(fontSize: 12, color: AppColors.red)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    _adjustButton(l.restMinus, () => _nudgeRest(-15)),
+                    const SizedBox(width: 6),
+                    _adjustButton(l.restPlus, () => _nudgeRest(15)),
+                    const SizedBox(width: 6),
+                    PopupMenuButton<int>(
+                      tooltip: l.restPick,
+                      color: AppColors.surfaceCard,
+                      onSelected: _setRestLength,
+                      itemBuilder: (context) => [
+                        for (final seconds in const [30, 45, 60, 90, 120, 180])
+                          PopupMenuItem<int>(
+                            value: seconds,
+                            child: Text(_clockOf(seconds),
+                                style:
+                                    AppTypography.label.copyWith(fontSize: 13)),
+                          ),
+                      ],
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        // The chevron alone: a narrow phone has no room for a
+                        // second label beside the two buttons, and the tooltip
+                        // carries the name for anyone who needs it.
+                        child: Icon(Icons.expand_more_rounded,
+                            size: 18, color: AppColors.textDim),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

@@ -2716,4 +2716,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contentNotPublished => 'This page has not been published yet.';
+
+  @override
+  String get restMinus => '-15';
+
+  @override
+  String get restPlus => '+15';
+
+  @override
+  String get restPick => 'Pick the rest length';
+
+  @override
+  String get restFinished => 'Rest is over';
 }

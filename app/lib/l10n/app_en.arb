@@ -59,9 +59,27 @@
   "foodSearchFailed": "The catalogue did not answer. Try again.",
   "foodLogFailed": "That could not be saved to your day. Try again.",
   "foodPer100": "{kcal} kcal / 100 g",
-  "@foodPer100": {"placeholders": {"kcal": {"type": "int"}}},
+  "@foodPer100": {
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
   "foodMacros": "P {protein} · C {carbs} · F {fat}",
-  "@foodMacros": {"placeholders": {"protein": {"type": "int"}, "carbs": {"type": "int"}, "fat": {"type": "int"}}},
+  "@foodMacros": {
+    "placeholders": {
+      "protein": {
+        "type": "int"
+      },
+      "carbs": {
+        "type": "int"
+      },
+      "fat": {
+        "type": "int"
+      }
+    }
+  },
   "foodGrams": "Grams",
   "foodAddToDay": "Add to my day",
   "foodSearchRow": "Add from the food catalogue",
@@ -1204,5 +1222,9 @@
   "clearDataBody": "This clears from this device: your session, so you are signed out; the language you chose; and any cached data. Nothing on the server is deleted: your workouts, meals, targets and membership stay exactly as they are.",
   "clearDataConfirm": "Clear this device",
   "cancel": "Cancel",
-  "contentNotPublished": "This page has not been published yet."
+  "contentNotPublished": "This page has not been published yet.",
+  "restMinus": "-15",
+  "restPlus": "+15",
+  "restPick": "Pick the rest length",
+  "restFinished": "Rest is over"
 }

@@ -29,7 +29,10 @@ class LoggedExercise {
   final String reps;
 
   /// The rest the coach set between sets, counted down after each tick.
-  final int restSeconds;
+  /// The rest this exercise takes. The coach's prescription on the server is
+  /// his; the client may shorten or lengthen it for himself, and this holds the
+  /// length he chose.
+  int restSeconds;
 
   /// What the coach prescribed for the bar, shown beside every set so the client
   /// is not guessing. Each set starts with it in the field; what he types is his
@@ -228,6 +231,8 @@ class SessionExerciseCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   GestureDetector(
+                    // Named so a test can tick a set the way he does.
+                    key: ValueKey('set-tick-${entry.setNumber}'),
                     onTap: () => onSetTapped(entry),
                     child: Container(
                       width: 34,
