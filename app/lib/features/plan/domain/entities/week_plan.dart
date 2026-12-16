@@ -48,6 +48,7 @@ class PlanSession {
     this.done = false,
     this.assignmentId,
     this.mine = false,
+    this.muscles = const [],
   });
 
   final DateTime date;
@@ -74,9 +75,13 @@ class PlanSession {
   /// True for a workout he built himself rather than one the coach sent.
   final bool mine;
 
+  /// The muscles the session's exercises train, in the order they appear and
+  /// without repeats. Empty when the session carries no exercises to read.
+  final List<String> muscles;
+
   bool get isRestDay => workoutId == null;
 
   /// True when there is anything to say about the session beyond its title.
   /// The words themselves belong to the language, so the screen writes them.
-  bool get hasDetails => durationMinutes != null || exerciseCount > 0;
+  bool get hasDetails => durationMinutes != null || exerciseCount > 0 || muscles.isNotEmpty;
 }
