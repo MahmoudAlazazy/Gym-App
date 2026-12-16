@@ -9,8 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_app/core/ui/theme/app_colors.dart';
-import 'package:gym_app/core/ui/theme/app_typography.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
+import 'package:gym_app/core/ui/theme/app_typography.dart';
 import 'package:gym_app/core/ui/widgets/script_text.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -48,8 +48,8 @@ Future<void> _loadFonts() async {
   }
 }
 
-/// The proposal, in one widget: a picture or an icon on the side, the name, a
-/// line that says what it is, a line of numbers, and the action on the corner.
+/// The proposal in one widget: a picture or an icon on the side, the name, the
+/// line that says what it is, the line of numbers, and the action on the corner.
 class PreviewCard extends StatelessWidget {
   const PreviewCard({
     super.key,
@@ -70,6 +70,17 @@ class PreviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final side = SizedBox(
+      width: 104,
+      height: 140,
+      child: asset != null
+          ? Image.asset(asset!, fit: BoxFit.cover)
+          : ColoredBox(
+              color: AppColors.surfaceAlt,
+              child: Center(
+                  child: Icon(icon, size: 30, color: AppColors.textSecondary)),
+            ),
+    );
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -77,70 +88,54 @@ class PreviewCard extends StatelessWidget {
         border: Border.all(color: AppColors.hairline),
       ),
       clipBehavior: Clip.antiAlias,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 136),
-        child: IntrinsicHeight(
-          child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              width: 104,
-              child: asset != null
-                  ? Image.asset(asset!, fit: BoxFit.cover)
-                  : ColoredBox(
-                      color: AppColors.surfaceAlt,
-                      child: Center(
-                          child: Icon(icon,
-                              size: 30, color: AppColors.textSecondary)),
-                    ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    ScriptText(title,
-                        maxLines: 2,
-                        style: AppTypography.title.copyWith(
-                            fontSize: 17, fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 5),
-                    ScriptText(line,
-                        maxLines: 2,
-                        style: AppTypography.subtitle
-                            .copyWith(fontSize: 12.5)),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ScriptText(numbers,
-                              maxLines: 2,
-                              style: AppTypography.title.copyWith(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700)),
+      child: Row(
+        children: [
+          side,
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ScriptText(title,
+                      maxLines: 2,
+                      style: AppTypography.title
+                          .copyWith(fontSize: 17, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 4),
+                  ScriptText(line,
+                      maxLines: 1,
+                      style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ScriptText(numbers,
+                            maxLines: 2,
+                            style: AppTypography.title.copyWith(
+                                fontSize: 14.5, fontWeight: FontWeight.w700)),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: AppColors.red,
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 18, vertical: 9),
-                          decoration: BoxDecoration(
-                            color: AppColors.red,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(action,
-                              style: AppTypography.label.copyWith(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white)),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                        child: Text(action,
+                            style: AppTypography.label.copyWith(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white)),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -169,7 +164,6 @@ void main() {
         home: KeyedSubtree(key: ValueKey('$name-$locale'), child: screen),
       ));
       await tester.pumpAndSettle();
-      // The stills are decoded off the test clock, so warm them and pump again.
       final context = tester.element(find.byType(Scaffold));
       for (final asset in ['ex1.jpg', 'ex2.jpg', 'ex3.jpg']) {
         await tester.runAsync(
@@ -200,53 +194,49 @@ void main() {
       final ar = locale == 'ar';
       await shoot(
           'pv-cards-library',
-          page(
-            ar ? 'المكتبة' : 'LIBRARY',
-            [
-              PreviewCard(
-                  asset: 'assets/images/ex1.jpg',
-                  title: ar ? 'بنش برس بالدمبل' : 'Dumbbell bench press',
-                  line: ar ? 'الصدر · دمبل' : 'Chest · Dumbbell',
-                  numbers: ar ? '4 مجموعات، 12 عدة' : '4 sets, 12 reps',
-                  action: ar ? 'عرض' : 'View'),
-              PreviewCard(
-                  asset: 'assets/images/ex2.jpg',
-                  title: ar ? 'سكوات بالبار' : 'Barbell squat',
-                  line: ar ? 'الأرجل · بار' : 'Legs · Barbell',
-                  numbers: ar ? '3 مجموعات، 10 عدة' : '3 sets, 10 reps',
-                  action: ar ? 'عرض' : 'View'),
-              PreviewCard(
-                  asset: 'assets/images/ex3.jpg',
-                  title: ar ? 'سحب علوي' : 'Lat pulldown',
-                  line: ar ? 'الظهر · كابل' : 'Back · Cable',
-                  numbers: ar ? '4 مجموعات، 12 عدة' : '4 sets, 12 reps',
-                  action: ar ? 'عرض' : 'View'),
-            ],
-          ),
+          page(ar ? 'المكتبة' : 'LIBRARY', [
+            PreviewCard(
+                asset: 'assets/images/ex1.jpg',
+                title: ar ? 'بنش برس بالدمبل' : 'Dumbbell bench press',
+                line: ar ? 'الصدر · دمبل' : 'Chest · Dumbbell',
+                numbers: ar ? '4 مجموعات، 12 عدة' : '4 sets, 12 reps',
+                action: ar ? 'عرض' : 'View'),
+            PreviewCard(
+                asset: 'assets/images/ex2.jpg',
+                title: ar ? 'سكوات بالبار' : 'Barbell squat',
+                line: ar ? 'الأرجل · بار' : 'Legs · Barbell',
+                numbers: ar ? '3 مجموعات، 10 عدة' : '3 sets, 10 reps',
+                action: ar ? 'عرض' : 'View'),
+            PreviewCard(
+                asset: 'assets/images/ex3.jpg',
+                title: ar ? 'سحب علوي' : 'Lat pulldown',
+                line: ar ? 'الظهر · كابل' : 'Back · Cable',
+                numbers: ar ? '4 مجموعات، 12 عدة' : '4 sets, 12 reps',
+                action: ar ? 'عرض' : 'View'),
+          ]),
           locale);
       await shoot(
           'pv-cards-notifications',
-          page(
-            ar ? 'الإشعارات' : 'NOTIFICATIONS',
-            [
-              PreviewCard(
-                  icon: Icons.assignment_turned_in_outlined,
-                  title: ar ? 'خطة جديدة من أحمد شوقي' : 'New plan from Ahmed Shawky',
-                  line: ar
-                      ? 'خطة الأسبوع جاهزة، ابدأ من يوم النهاردة'
-                      : 'Your week is ready, start with today',
-                  numbers: ar ? 'من ٣ ساعات' : '3 hours ago',
-                  action: ar ? 'عرض' : 'View'),
-              PreviewCard(
-                  icon: Icons.verified_outlined,
-                  title: ar ? 'تم اعتماد باقتك' : 'Your tier was approved',
-                  line: ar
-                      ? 'الباقة الشهرية بقت متاحة للعملاء'
-                      : 'The monthly tier is live for clients',
-                  numbers: ar ? 'امبارح' : 'Yesterday',
-                  action: ar ? 'عرض' : 'View'),
-            ],
-          ),
+          page(ar ? 'الإشعارات' : 'NOTIFICATIONS', [
+            PreviewCard(
+                icon: Icons.assignment_turned_in_outlined,
+                title: ar
+                    ? 'خطة جديدة من أحمد شوقي'
+                    : 'New plan from Ahmed Shawky',
+                line: ar
+                    ? 'خطة الأسبوع جاهزة، ابدأ من يوم النهاردة'
+                    : 'Your week is ready, start with today',
+                numbers: ar ? 'من 3 ساعات' : '3 hours ago',
+                action: ar ? 'عرض' : 'View'),
+            PreviewCard(
+                icon: Icons.verified_outlined,
+                title: ar ? 'تم اعتماد باقتك' : 'Your tier was approved',
+                line: ar
+                    ? 'الباقة الشهرية بقت متاحة للعملاء'
+                    : 'The monthly tier is live for clients',
+                numbers: ar ? 'امبارح' : 'Yesterday',
+                action: ar ? 'عرض' : 'View'),
+          ]),
           locale);
     }
   });
