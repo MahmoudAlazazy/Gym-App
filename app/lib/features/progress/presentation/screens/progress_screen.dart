@@ -54,7 +54,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(12, 34, 12, 20),
+          padding: const EdgeInsets.fromLTRB(12, 34, 12, 84),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
