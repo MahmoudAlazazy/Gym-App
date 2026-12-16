@@ -4,6 +4,7 @@ const zod_1 = require("zod");
 const db_1 = require("../db");
 const util_1 = require("../util");
 const http_1 = require("../http");
+const notify_1 = require("../notify");
 const domain_1 = require("../domain");
 const uuid = zod_1.z.string().uuid();
 /* ------------------------------ profile + application (pending coaches allowed) ------------------------------ */
@@ -1196,6 +1197,13 @@ const uuid = zod_1.z.string().uuid();
         await (0, domain_1.assertCoachOwnsClient)(user.id, params.clientId);
         const row = await (0, db_1.one)(`insert into api.chat_messages (client_id, coach_id, sender_id, body, attachment_url, attachment_type)
        values ($1,$2,$3,$4,$5,$6) returning *`, [params.clientId, user.id, user.id, body.body, body.attachment_url ?? null, body.attachment_type ?? null]);
+        await (0, notify_1.notify)({
+            userId: params.clientId,
+            kind: 'chat.message',
+            title: 'رسالة جديدة من مدربك',
+            body: body.body.slice(0, 140),
+            data: { coach_id: user.id, message_id: row.id },
+        });
         return { message: row };
     },
 });

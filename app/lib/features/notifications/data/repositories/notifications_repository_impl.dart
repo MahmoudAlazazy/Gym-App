@@ -33,6 +33,17 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
       (rows) => [for (final row in rows) notificationFromRow(row)]);
 
   @override
+  Future<int?> unreadCount() async {
+    try {
+      return await _gateway.unreadCount();
+    } catch (_) {
+      // A count is a badge, not a fact the screen depends on: no answer leaves
+      // the badge counting the rows it has.
+      return null;
+    }
+  }
+
+  @override
   Future<void> markRead(String id) async {
     try {
       await _gateway.updateReadAt(id, DateTime.now());

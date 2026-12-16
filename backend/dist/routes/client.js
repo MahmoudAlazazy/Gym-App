@@ -5,6 +5,7 @@ const db_1 = require("../db");
 const util_1 = require("../util");
 const http_1 = require("../http");
 const domain_1 = require("../domain");
+const notify_1 = require("../notify");
 const uuid = zod_1.z.string().uuid();
 /* ------------------------------ home ------------------------------ */
 (0, http_1.route)({
@@ -932,6 +933,14 @@ const uuid = zod_1.z.string().uuid();
         try {
             const row = await (0, db_1.one)(`insert into api.chat_messages (client_id, coach_id, sender_id, body, attachment_url, attachment_type, client_token)
          values ($1,$2,$3,$4,$5,$6,$7) returning *`, [user.id, coachId, user.id, body.body, body.attachment_url ?? null, body.attachment_type ?? null, token]);
+            // The row is the record; the notification is what tells him it arrived.
+            await (0, notify_1.notify)({
+                userId: coachId,
+                kind: 'chat.message',
+                title: 'رسالة جديدة من عميل',
+                body: body.body.slice(0, 140),
+                data: { client_id: user.id, message_id: row.id },
+            });
             return { message: row, duplicate: false };
         }
         catch (err) {

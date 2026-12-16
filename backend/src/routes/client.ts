@@ -4,6 +4,7 @@ import { ApiError, audit, badRequest, conflict, forbidden, list, notFound, pagin
 import { Ctx, route } from '../http';
 import { addMonths, commission, myCoachId, recordPayment } from '../domain';
 import { env } from '../env';
+import { notify } from '../notify';
 
 const uuid = z.string().uuid();
 
@@ -1120,6 +1121,14 @@ route({
          values ($1,$2,$3,$4,$5,$6,$7) returning *`,
         [user!.id, coachId, user!.id, body.body, body.attachment_url ?? null, body.attachment_type ?? null, token],
       );
+      // The row is the record; the notification is what tells him it arrived.
+      await notify({
+        userId: coachId,
+        kind: 'chat.message',
+        title: 'رسالة جديدة من عميل',
+        body: body.body.slice(0, 140),
+        data: { client_id: user!.id, message_id: row.id },
+      });
       return { message: row, duplicate: false };
     } catch (err: any) {
       // 23505 on the (sender, token) index: this exact send already landed.

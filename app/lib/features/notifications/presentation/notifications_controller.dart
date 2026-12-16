@@ -28,8 +28,13 @@ class NotificationsController extends Controller {
 
   List<AppNotification> get items => _items;
 
-  /// Unread rows in the list the badge is drawn from.
-  int get unreadCount => _items.where((n) => n.isUnread).length;
+  /// The server's own unread count, once it has been asked.
+  int? _serverUnread;
+
+  /// The badge: the server's number when it has one, so unread rows past the
+  /// first page still count, and the rows in hand otherwise.
+  int get unreadCount =>
+      _serverUnread ?? _items.where((n) => n.isUnread).length;
 
   bool get isDemo => repository == null;
 
@@ -40,6 +45,7 @@ class NotificationsController extends Controller {
     if (repo == null) return;
     await run(() async {
       _items = await repo.list();
+      _serverUnread = await repo.unreadCount();
     });
   }
 
@@ -71,6 +77,12 @@ class NotificationsController extends Controller {
         _sawFirstSnapshot = true;
         _items = rows;
         notifyListeners();
+        // The list is a page; the badge is the whole account.
+        unawaited(repo.unreadCount().then((value) {
+          if (value == null) return;
+          _serverUnread = value;
+          notifyListeners();
+        }));
       },
       // A dropped socket is not a failed read: the list he already has stays,
       // and the next load or reopen catches up. The error is kept for the

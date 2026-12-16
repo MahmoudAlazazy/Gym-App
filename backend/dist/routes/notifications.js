@@ -25,6 +25,17 @@ const http_1 = require("../http");
     },
 });
 (0, http_1.route)({
+    method: 'get',
+    path: '/api/notifications/unread-count',
+    tag: 'Notifications',
+    summary: 'How many notifications I have not read',
+    auth: 'any',
+    handler: async ({ user }) => {
+        const row = await (0, db_1.one)(`select count(*)::text as count from api.notifications where user_id = $1 and read_at is null`, [user.id]);
+        return { unread: Number(row?.count ?? 0) };
+    },
+});
+(0, http_1.route)({
     method: 'post',
     path: '/api/notifications/:id/read',
     tag: 'Notifications',

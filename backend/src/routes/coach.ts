@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { one, q, tx } from '../db';
 import { ApiError, badRequest, conflict, forbidden, idempotent, list, notFound, pagination, requestKey, today } from '../util';
 import { Ctx, route } from '../http';
+import { notify } from '../notify';
 import { assertCoachOwnsClient, clientOfCoach, commission, coachPlanOwned, recordPayment, workoutOwned } from '../domain';
 
 const uuid = z.string().uuid();
@@ -1380,6 +1381,13 @@ route({
        values ($1,$2,$3,$4,$5,$6) returning *`,
       [params.clientId, user!.id, user!.id, body.body, body.attachment_url ?? null, body.attachment_type ?? null],
     );
+    await notify({
+      userId: params.clientId,
+      kind: 'chat.message',
+      title: 'رسالة جديدة من مدربك',
+      body: body.body.slice(0, 140),
+      data: { coach_id: user!.id, message_id: row.id },
+    });
     return { message: row };
   },
 });

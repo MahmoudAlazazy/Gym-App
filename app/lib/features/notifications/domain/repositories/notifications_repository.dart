@@ -10,6 +10,9 @@ abstract interface class NotificationsRepository {
   /// Live rows while the app is open, newest first.
   Stream<List<AppNotification>> watch();
 
+  /// The server's unread count, or null when it cannot be asked.
+  Future<int?> unreadCount();
+
   /// Marks one read. Only read_at is written: the row is not the client's to
   /// rewrite, and the database refuses a full-row update.
   Future<void> markRead(String id);

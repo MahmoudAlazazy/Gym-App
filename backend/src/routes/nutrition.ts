@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { one, q, pool } from '../db';
 import { badRequest, notFound, today } from '../util';
 import { Ctx, route } from '../http';
+import { notify } from '../notify';
 import { assertCoachOwnsClient, myCoachId } from '../domain';
 
 const uuid = z.string().uuid();
@@ -314,6 +315,13 @@ route({
         where id = $1 returning *`,
       [params.id],
     );
+    await notify({
+      userId: row.client_id,
+      kind: 'plan.sent',
+      title: 'خطة أكل جديدة من مدربك',
+      body: row.title ?? null,
+      data: { plan_id: row.id },
+    });
     return { plan: row };
   },
 });

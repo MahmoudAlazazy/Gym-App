@@ -32,6 +32,11 @@ class NotificationsSupabaseGateway implements NotificationsGateway {
       .order('created_at', ascending: false)
       .map((rows) => rows.cast<Map<String, dynamic>>());
 
+  /// The Supabase build counts from the rows it reads; there is no count
+  /// endpoint on that path, and a null says so rather than inventing one.
+  @override
+  Future<int?> unreadCount() async => null;
+
   @override
   Future<void> updateReadAt(String id, DateTime at) async {
     final rows = await _client

@@ -8,6 +8,11 @@ abstract interface class NotificationsGateway {
 
   Stream<List<Map<String, dynamic>>> watchRows();
 
+  /// The number of unread rows the server counts for this account, or null when
+  /// the backend cannot answer it. A badge for more rows than the list holds has
+  /// to come from the server, not from counting one page of it.
+  Future<int?> unreadCount() async => null;
+
   /// Writes read_at, and nothing else.
   Future<void> updateReadAt(String id, DateTime at);
 

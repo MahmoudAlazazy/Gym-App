@@ -69,6 +69,10 @@ exports.env = {
     // Empty picks the first provider that has credentials, so a key in the
     // environment is enough.
     mailProvider: str('MAIL_PROVIDER', '').toLowerCase(),
+    // Firebase Cloud Messaging. Empty until a project exists: with no service
+    // account every push is skipped and the in-app list carries the notification.
+    fcmProjectId: str('FCM_PROJECT_ID', ''),
+    fcmServiceAccount: str('FCM_SERVICE_ACCOUNT', ''),
     // Google Sign-In: comma-separated OAuth client ids the ID token may be issued for
     // (the Web/Server client id is the one Android and iOS apps receive).
     googleClientIds: str('GOOGLE_CLIENT_IDS')
