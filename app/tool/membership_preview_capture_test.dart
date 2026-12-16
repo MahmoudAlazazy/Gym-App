@@ -43,11 +43,12 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
-    final loader = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(bytes.buffer)));
+    final loader = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.view(bytes.buffer)));
     await loader.load();
   }
 }
@@ -63,22 +64,26 @@ void main() {
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
 
-    for (final locale in const [Locale('ar'), Locale('en')]) {
-      for (final subscribed in const [false, true]) {
-        await tester.pumpWidget(MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.dark,
-          locale: locale,
-          supportedLocales: const [Locale('en'), Locale('ar')],
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          home: MembershipPreview(subscribed: subscribed),
-        ));
-        await tester.pumpAndSettle();
-        final name = subscribed
-            ? 'pv-membership-subscribed-${locale.languageCode}.png'
-            : 'pv-membership-preview-${locale.languageCode}.png';
-        await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name'));
-      }
+    Future<void> shot(Widget home, String name) async {
+      await tester.pumpWidget(MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.dark,
+        locale: Locale(name.endsWith('-en.png') ? 'en' : 'ar'),
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: home,
+      ));
+      await tester.pumpAndSettle();
+      await expectLater(
+          find.byType(MaterialApp), matchesGoldenFile('goldens/$name'));
+    }
+
+    for (final code in const ['ar', 'en']) {
+      await shot(const MembershipListPreview(), 'pv-membership-list-$code.png');
+      await shot(
+          const MembershipDetailPreview(), 'pv-membership-detail-$code.png');
+      await shot(const MembershipDetailPreview(subscribed: true),
+          'pv-membership-detail-subscribed-$code.png');
     }
   });
 }
