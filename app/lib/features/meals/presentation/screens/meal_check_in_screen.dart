@@ -83,7 +83,12 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
                 children: [
                   IconButton(
                     onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.arrow_back_ios_new, size: 18),
+                    icon: Icon(
+                      Directionality.of(context) == TextDirection.rtl
+                          ? Icons.arrow_forward_ios
+                          : Icons.arrow_back_ios_new,
+                      size: 18,
+                    ),
                     color: AppColors.textPrimary,
                   ),
                   Expanded(

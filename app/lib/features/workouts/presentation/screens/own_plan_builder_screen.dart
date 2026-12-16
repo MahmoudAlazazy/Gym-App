@@ -112,7 +112,12 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
                 children: [
                   GestureDetector(
                     onTap: () => Navigator.of(context).maybePop(),
-                    child: const Icon(Icons.chevron_left, size: 26, color: Colors.white),
+                    child: Icon(
+                      Directionality.of(context) == TextDirection.rtl
+                          ? Icons.chevron_right
+                          : Icons.chevron_left,
+                      size: 26,
+                      color: Colors.white),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
