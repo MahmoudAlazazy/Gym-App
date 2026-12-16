@@ -35,7 +35,9 @@ route({
         avatar_url: profile?.avatar_url ?? null,
       },
       coach,
-      application: application ? { ...application, submitted_at: application.created_at } : null,
+      // The row carries its own submitted_at now: a draft has never been sent,
+      // so it stays null instead of borrowing created_at.
+      application: application ?? null,
       approved: coach?.approval_status === 'approved',
       plans,
       message:
@@ -191,8 +193,8 @@ route({
         if (open) throw conflict('You already have an application waiting for review.', 'application_pending');
         const row = await one<any>(
           `insert into api.coach_applications
-             (coach_id, full_name, email, phone, date_of_birth, country, specialities, years_experience, certifications, bio, verification_url)
-           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning *`,
+             (coach_id, full_name, email, phone, date_of_birth, country, specialities, years_experience, certifications, bio, verification_url, submitted_at)
+           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11, now()) returning *`,
           [
             user!.id,
             body.full_name,

@@ -31,7 +31,9 @@ const uuid = zod_1.z.string().uuid();
                 avatar_url: profile?.avatar_url ?? null,
             },
             coach,
-            application: application ? { ...application, submitted_at: application.created_at } : null,
+            // The row carries its own submitted_at now: a draft has never been sent,
+            // so it stays null instead of borrowing created_at.
+            application: application ?? null,
             approved: coach?.approval_status === 'approved',
             plans,
             message: coach?.approval_status === 'approved'
@@ -166,8 +168,8 @@ const uuid = zod_1.z.string().uuid();
             if (open)
                 throw (0, util_1.conflict)('You already have an application waiting for review.', 'application_pending');
             const row = await (0, db_1.one)(`insert into api.coach_applications
-             (coach_id, full_name, email, phone, date_of_birth, country, specialities, years_experience, certifications, bio, verification_url)
-           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning *`, [
+             (coach_id, full_name, email, phone, date_of_birth, country, specialities, years_experience, certifications, bio, verification_url, submitted_at)
+           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11, now()) returning *`, [
                 user.id,
                 body.full_name,
                 body.email,
@@ -253,9 +255,12 @@ const uuid = zod_1.z.string().uuid();
                 order by m.created_at desc limit 1) as last_message,
               (select count(*)::int from api.chat_messages m
                 where m.client_id = u.id and m.coach_id = $1 and m.sender_id = u.id and m.read_at is null) as unread_messages,
-              tp.id as program_id, tp.title as program_title, tp.weeks as program_weeks,
+              p.name as plan_name, p.name_ar as plan_name_ar,
+              tp.id as program_id, tp.title as program_title, tp.title_ar as program_title_ar,
+              tp.weeks as program_weeks,
               tp.created_at as program_started_at,
               nx.scheduled_for as next_session_on, nx.title as next_session_title,
+              nx.title_ar as next_session_title_ar,
               gp.goal, gp.weight_kg, gp.height_cm, gp.age, gp.experience_level,
               gp.days_per_week, gp.place, gp.injuries, gp.notes,
               gp.created_at as answers_at
@@ -264,7 +269,7 @@ const uuid = zod_1.z.string().uuid();
          left join lateral (select t.* from api.training_programs t
                              where t.client_id = u.id and t.coach_id = $1 and t.is_active
                              order by t.created_at desc limit 1) tp on true
-         left join lateral (select a.scheduled_for, w.title from api.workout_assignments a
+         left join lateral (select a.scheduled_for, w.title, w.name_ar as title_ar from api.workout_assignments a
                              join api.workouts w on w.id = a.workout_id
                             where a.client_id = u.id and a.coach_id = $1
                               and a.status in ('scheduled','in_progress')
@@ -289,7 +294,7 @@ const uuid = zod_1.z.string().uuid();
         const targets = await (0, db_1.q)(`select * from api.nutrition_targets where client_id = $1 order by effective_from desc, created_at desc limit 5`, [params.id]);
         const program = await (0, db_1.one)(`select * from api.training_programs where client_id = $1 and coach_id = $2 and is_active order by created_at desc limit 1`, [params.id, user.id]);
         const assignments = await (0, db_1.q)(`select a.id, a.scheduled_for, a.status, a.program_id, a.created_at,
-              w.title, tp.title as program_title,
+              w.title, w.name_ar as title_ar, tp.title as program_title, tp.title_ar as program_title_ar,
               (a.status <> 'scheduled' or a.scheduled_for <= current_date) as sent
          from api.workout_assignments a
          join api.workouts w on w.id = a.workout_id
@@ -755,7 +760,8 @@ const uuid = zod_1.z.string().uuid();
             where.push(`a.scheduled_for <= $${params.length}`);
         }
         const order = query.sort === 'asc' ? 'asc' : 'desc';
-        const items = await (0, db_1.q)(`select a.*, w.title, u.full_name as client_name, tp.title as program_title,
+        const items = await (0, db_1.q)(`select a.*, w.title, w.name_ar as title_ar, u.full_name as client_name,
+              tp.title as program_title, tp.title_ar as program_title_ar,
               w.duration_minutes
          from api.workout_assignments a
          join api.workouts w on w.id = a.workout_id
@@ -776,8 +782,8 @@ const uuid = zod_1.z.string().uuid();
               (select count(distinct a.client_id)::int from api.workout_assignments a where a.program_id = p.id) as assigned_clients
          from api.training_programs p left join api.users u on u.id = p.client_id
         where p.coach_id = $1 order by p.created_at desc`, [user.id]);
-        const days = await (0, db_1.q)(`select d.program_id, d.week_index, d.day_of_week, d.workout_id, d.label,
-              w.title as workout_title,
+        const days = await (0, db_1.q)(`select d.program_id, d.week_index, d.day_of_week, d.workout_id, d.label, d.label_ar,
+              w.title as workout_title, w.name_ar as workout_title_ar,
               (select count(*)::int from api.workout_exercises e where e.workout_id = d.workout_id) as exercise_count,
               (select coalesce(sum(e.sets),0)::int from api.workout_exercises e where e.workout_id = d.workout_id) as total_sets
          from api.program_days d

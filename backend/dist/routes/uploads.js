@@ -61,8 +61,15 @@ const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'video/m
         const file = req.file;
         if (!file)
             throw (0, util_1.badRequest)('Send the file in a multipart field named "file"');
+        // A client that sends application/octet-stream (or nothing) is not sending
+        // a type we cannot accept: it is not sending a type at all. The bytes are
+        // read instead, and the name is the last word.
         if (!ALLOWED.includes(file.mimetype)) {
-            throw (0, util_1.badRequest)(`Unsupported file type ${file.mimetype}. Allowed: ${ALLOWED.join(', ')}`);
+            const detected = (0, files_1.detectMime)(file.buffer, file.originalname);
+            if (detected == null) {
+                throw (0, util_1.badRequest)(`Unsupported file type ${file.mimetype}. Allowed: ${ALLOWED.join(', ')}`);
+            }
+            file.mimetype = detected;
         }
         const isVideo = file.mimetype === 'video/mp4' || file.mimetype === 'video/quicktime';
         const cap = isVideo ? MAX_VIDEO_BYTES : MAX_OTHER_BYTES;

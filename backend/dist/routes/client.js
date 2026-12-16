@@ -21,7 +21,8 @@ const uuid = zod_1.z.string().uuid();
              from api.subscriptions s join api.users u on u.id = s.coach_id join api.plans p on p.id = s.plan_id
             where s.client_id = $1 and s.status in ('active','past_due','pending') order by s.created_at desc limit 1`, [user.id])
             : null;
-        const todayWorkout = await (0, db_1.one)(`select a.id, a.status, a.scheduled_for, w.id as workout_id, w.title, w.duration_minutes, w.level,
+        const todayWorkout = await (0, db_1.one)(`select a.id, a.status, a.scheduled_for, w.id as workout_id, w.title, w.name_ar as title_ar,
+              w.duration_minutes, w.level,
               (select count(*)::int from api.workout_exercises we where we.workout_id = w.id) as exercise_count
          from api.workout_assignments a join api.workouts w on w.id = a.workout_id
         where a.client_id = $1 and a.scheduled_for = current_date
@@ -40,7 +41,7 @@ const uuid = zod_1.z.string().uuid();
         const focus = [...new Set(todayExercises.map((e) => e.target_muscle).filter(Boolean))];
         // The dots under the hero count the sessions of this week and point at
         // today's, so they are the week's real assignments rather than decoration.
-        const weekWorkouts = await (0, db_1.q)(`select a.id, a.scheduled_for, a.status, w.title
+        const weekWorkouts = await (0, db_1.q)(`select a.id, a.scheduled_for, a.status, w.title, w.name_ar as title_ar
          from api.workout_assignments a join api.workouts w on w.id = a.workout_id
         where a.client_id = $1
           and a.scheduled_for >= date_trunc('week', current_date)::date
@@ -501,10 +502,10 @@ const uuid = zod_1.z.string().uuid();
         // Fall back to the client's own active programme: assignments created before
         // program_id existed carry no link, and the plan screen still has to open.
         const program = assignment
-            ? await (0, db_1.one)(`select p.id, p.title, p.weeks, p.coach_id, p.created_at, u.full_name as coach_name
+            ? await (0, db_1.one)(`select p.id, p.title, p.title_ar, p.weeks, p.coach_id, p.created_at, u.full_name as coach_name
              from api.training_programs p left join api.users u on u.id = p.coach_id
             where p.id = $1`, [assignment.program_id])
-            : await (0, db_1.one)(`select p.id, p.title, p.weeks, p.coach_id, p.created_at, u.full_name as coach_name
+            : await (0, db_1.one)(`select p.id, p.title, p.title_ar, p.weeks, p.coach_id, p.created_at, u.full_name as coach_name
              from api.training_programs p left join api.users u on u.id = p.coach_id
             where p.client_id = $1 and p.is_active order by p.created_at desc limit 1`, [user.id]);
         // His own workouts for this week, the ones he built himself. They sit on the
@@ -512,7 +513,8 @@ const uuid = zod_1.z.string().uuid();
         // and the screen decides how to draw them.
         const ownDays = await (0, db_1.q)(`select a.id as assignment_id, to_char(a.scheduled_for, 'YYYY-MM-DD') as scheduled_for,
               a.status as assignment_status,
-              w.id as workout_id, w.title as workout_title, w.level, w.duration_minutes,
+              w.id as workout_id, w.title as workout_title, w.name_ar as workout_title_ar,
+              w.level, w.duration_minutes,
               (select count(*)::int from api.workout_exercises we where we.workout_id = w.id) as exercise_count
          from api.workout_assignments a join api.workouts w on w.id = a.workout_id
         where a.client_id = $1 and w.created_by = $1 and w.archived_at is null
@@ -529,8 +531,8 @@ const uuid = zod_1.z.string().uuid();
         const sentAt = sentAtRaw ? new Date(sentAtRaw).getTime() : Number.NaN;
         const elapsedDays = Number.isFinite(sentAt) ? Math.floor((Date.now() - sentAt) / 86_400_000) : 0;
         const weekIndex = Math.min(weeks, Math.max(1, Math.floor(elapsedDays / 7) + 1));
-        const days = await (0, db_1.q)(`select d.id, d.day_of_week, d.label, d.workout_id,
-              w.title as workout_title, w.level, w.duration_minutes,
+        const days = await (0, db_1.q)(`select d.id, d.day_of_week, d.label, d.label_ar, d.workout_id,
+              w.title as workout_title, w.name_ar as workout_title_ar, w.level, w.duration_minutes,
               (select count(*)::int from api.workout_exercises we where we.workout_id = d.workout_id) as exercise_count,
               a.id as assignment_id, a.status as assignment_status, a.scheduled_for
          from api.program_days d
@@ -558,7 +560,13 @@ const uuid = zod_1.z.string().uuid();
             byWorkout.set(exercise.workout_id, list);
         }
         return {
-            program: { id: program.id, title: program.title, weeks, coach_name: program.coach_name ?? null },
+            program: {
+                id: program.id,
+                title: program.title,
+                title_ar: program.title_ar ?? null,
+                weeks,
+                coach_name: program.coach_name ?? null,
+            },
             week_index: weekIndex,
             own: false,
             days: days.map((day) => ({ ...day, exercises: day.workout_id ? byWorkout.get(day.workout_id) ?? [] : [] })),
@@ -594,7 +602,7 @@ const uuid = zod_1.z.string().uuid();
             where.push(`a.status = $${params.length}`);
         }
         const items = await (0, db_1.q)(`select a.id, a.scheduled_for, a.status, a.started_at, a.completed_at,
-              w.id as workout_id, w.title, w.level, w.duration_minutes,
+              w.id as workout_id, w.title, w.name_ar as title_ar, w.level, w.duration_minutes,
               (select count(*)::int from api.workout_exercises e where e.workout_id = w.id) as exercise_count
          from api.workout_assignments a join api.workouts w on w.id = a.workout_id
         where ${where.join(' and ')} and w.archived_at is null
@@ -609,7 +617,7 @@ const uuid = zod_1.z.string().uuid();
     summary: 'One assigned workout with its exercises and my logged sets',
     auth: 'client',
     handler: async ({ params, user }) => {
-        const assignment = await (0, db_1.one)(`select a.*, w.title, w.level, w.duration_minutes, w.description,
+        const assignment = await (0, db_1.one)(`select a.*, w.title, w.name_ar as title_ar, w.level, w.duration_minutes, w.description,
               u.full_name as coach_name
          from api.workout_assignments a
          join api.workouts w on w.id = a.workout_id
@@ -728,7 +736,7 @@ const uuid = zod_1.z.string().uuid();
         // reads the first ten characters of it, and a date serialised to JSON picks
         // up the server's offset, which shifted every row a day back for anyone east
         // of UTC.
-        const sessions = await (0, db_1.q)(`select coalesce(w.title, 'Workout') as title,
+        const sessions = await (0, db_1.q)(`select coalesce(w.title, 'Workout') as title, w.name_ar as title_ar,
               to_char(date_trunc('day', l.completed_at), 'YYYY-MM-DD') as day,
               count(*)::int as sets,
               coalesce(sum(coalesce(l.weight_kg,0) * coalesce(l.reps,0)),0)::float as volume_kg
