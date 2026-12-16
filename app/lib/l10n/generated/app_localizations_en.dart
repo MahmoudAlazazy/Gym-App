@@ -2456,4 +2456,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileFormCheck => 'Form check';
+
+  @override
+  String get profileMyInfo => 'MY INFO';
+
+  @override
+  String get profileMyInfoRow => 'My details';
 }

@@ -2483,4 +2483,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profileFormCheck => 'مراجعة الأداء';
+
+  @override
+  String get profileMyInfo => 'معلوماتي';
+
+  @override
+  String get profileMyInfoRow => 'بياناتي';
 }

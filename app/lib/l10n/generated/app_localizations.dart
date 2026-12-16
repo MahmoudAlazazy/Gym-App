@@ -4720,6 +4720,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Form check'**
   String get profileFormCheck;
+
+  /// No description provided for @profileMyInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'MY INFO'**
+  String get profileMyInfo;
+
+  /// No description provided for @profileMyInfoRow.
+  ///
+  /// In en, this message translates to:
+  /// **'My details'**
+  String get profileMyInfoRow;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
