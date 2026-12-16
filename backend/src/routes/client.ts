@@ -39,7 +39,7 @@ route({
     const todayExercises = todayWorkout
       ? await q<any>(
           `select we.id, we.name, we.sets, we.reps, we.target_muscle,
-                  ec.name_ar
+                  ec.name_ar, ec.media_path, ec.media_clip_path
              from api.workout_exercises we
              left join api.exercise_catalogue ec on ec.id::text = we.catalogue_id::text
             where we.workout_id = $1
