@@ -4,18 +4,89 @@ import '../lib/core/ui/theme/app_colors.dart';
 import '../lib/core/ui/theme/app_typography.dart';
 import '../lib/core/ui/widgets/script_text.dart';
 
-/// A preview of the membership page in the app's own language, not the shipped
-/// screen. One screen with two states: choosing a tier and sending the receipt
-/// when he holds nothing, and his own tier marked selected with the fixed button
-/// cancelling the membership when he does.
+/// A tier as the coach sells it: name, price, what it gives, and the period.
+class PreviewTier {
+  const PreviewTier({
+    required this.icon,
+    required this.nameAr,
+    required this.nameEn,
+    required this.price,
+    required this.periodAr,
+    required this.periodEn,
+    required this.featuresAr,
+    required this.featuresEn,
+    this.badgeAr,
+    this.badgeEn,
+  });
+
+  final IconData icon;
+  final String nameAr;
+  final String nameEn;
+  final String price;
+  final String periodAr;
+  final String periodEn;
+  final List<String> featuresAr;
+  final List<String> featuresEn;
+  final String? badgeAr;
+  final String? badgeEn;
+}
+
+const previewTiers = <PreviewTier>[
+  PreviewTier(
+    icon: Icons.calendar_month_outlined,
+    nameAr: 'شهري',
+    nameEn: 'Monthly',
+    price: 'EGP 450',
+    periodAr: 'كل شهر',
+    periodEn: 'per month',
+    featuresAr: ['٤ حصص', 'متابعة أسبوعية'],
+    featuresEn: ['4 sessions', 'Weekly follow-up'],
+  ),
+  PreviewTier(
+    icon: Icons.workspace_premium_outlined,
+    nameAr: '٣ شهور',
+    nameEn: '3 Months',
+    price: 'EGP 1,200',
+    periodAr: 'كل ٣ شهور',
+    periodEn: 'every 3 months',
+    featuresAr: ['٣٠ حصة', 'متابعة أسبوعية', 'خطة أكل', 'متابعة الوزن'],
+    featuresEn: [
+      '30 sessions',
+      'Weekly follow-up',
+      'Nutrition plan',
+      'Weight tracking'
+    ],
+    badgeAr: 'الأوفر',
+    badgeEn: 'Best value',
+  ),
+  PreviewTier(
+    icon: Icons.diamond_outlined,
+    nameAr: '٦ شهور',
+    nameEn: '6 Months',
+    price: 'EGP 2,200',
+    periodAr: 'كل ٦ شهور',
+    periodEn: 'every 6 months',
+    featuresAr: ['٦٠ حصة', 'متابعة أسبوعية', 'خطة أكل', 'متابعة الوزن'],
+    featuresEn: [
+      '60 sessions',
+      'Weekly follow-up',
+      'Nutrition plan',
+      'Weight tracking'
+    ],
+  ),
+];
+
+/// The memberships screen: the tiers as rows, each with its price, its features
+/// in two columns and a way into its details, and the tier he holds marked
+/// selected.
 ///
 /// Nothing here is wired to the app. It exists so the shape can be looked at and
 /// approved before the real screen is touched.
-class MembershipPreview extends StatelessWidget {
-  const MembershipPreview({super.key, this.subscribed = false});
+class MembershipListPreview extends StatelessWidget {
+  const MembershipListPreview({super.key, this.heldIndex = 1});
 
-  /// Whether he already holds the three-month tier.
-  final bool subscribed;
+  /// The tier he already holds, or null when he holds none.
+  final int? heldIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -23,9 +94,8 @@ class MembershipPreview extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             Row(
               children: [
@@ -43,46 +113,275 @@ class MembershipPreview extends StatelessWidget {
                 style: AppTypography.subtitle
                     .copyWith(fontSize: 13, color: AppColors.textDim)),
             const SizedBox(height: 16),
-            if (subscribed) ...[
-              _heldRow(arabic),
-              const SizedBox(height: 20),
+            for (var i = 0; i < previewTiers.length; i++) ...[
+              _tierRow(arabic, previewTiers[i], i == heldIndex),
+              const SizedBox(height: 10),
             ],
-            ScriptText(arabic ? 'اختار باقتك' : 'Choose your tier',
-                style: AppTypography.title.copyWith(fontSize: 16)),
-            const SizedBox(height: 10),
-            _tier(
-              arabic: arabic,
-              icon: Icons.calendar_month_outlined,
-              title: arabic ? 'شهري' : 'Monthly',
-              price: 'EGP 450',
-              under: arabic ? 'كل شهر' : 'per month',
-              features: arabic
-                  ? ['٤ حصص', 'متابعة أسبوعية']
-                  : ['4 sessions', 'Weekly follow-up'],
+            const SizedBox(height: 4),
+            Text(
+                arabic
+                    ? 'اختار باقة تشوف تفاصيلها، وبعدها ارفع إيصال التحويل.'
+                    : 'Pick a tier to see its details, then upload the transfer receipt.',
+                style: AppTypography.caption
+                    .copyWith(fontSize: 11, color: AppColors.textDim)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _tierRow(bool arabic, PreviewTier tier, bool held) {
+    final features = arabic ? tier.featuresAr : tier.featuresEn;
+    final badge = arabic ? tier.badgeAr : tier.badgeEn;
+    final name = arabic ? tier.nameAr : tier.nameEn;
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: held ? AppColors.red : AppColors.hairline),
+      ),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 13, 14, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 30,
+                      height: 30,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceAlt,
+                        borderRadius: BorderRadius.circular(9),
+                        border: Border.all(color: AppColors.hairline),
+                      ),
+                      child: Icon(tier.icon,
+                          size: 16,
+                          color:
+                              held ? AppColors.red : AppColors.textSecondary),
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              ScriptText(name,
+                                  style: AppTypography.title
+                                      .copyWith(fontSize: 16)),
+                              if (badge != null) ...[
+                                const SizedBox(width: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 6, vertical: 1),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0x29FF3B3B),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(badge,
+                                      style: AppTypography.label.copyWith(
+                                          fontSize: 9.5, color: AppColors.red)),
+                                ),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 1),
+                          ScriptText(arabic ? tier.periodAr : tier.periodEn,
+                              style: AppTypography.caption.copyWith(
+                                  fontSize: 11, color: AppColors.textDim)),
+                        ],
+                      ),
+                    ),
+                    Text(tier.price,
+                        style: AppTypography.title.copyWith(
+                            fontSize: 15.5,
+                            color:
+                                held ? AppColors.red : AppColors.textPrimary)),
+                  ],
+                ),
+                const SizedBox(height: 9),
+                _featureGrid(arabic, features),
+                const SizedBox(height: 10),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(9),
+                      border: Border.all(color: AppColors.hairlineStrong),
+                    ),
+                    child: Text(arabic ? 'تفاصيل' : 'Details',
+                        style: AppTypography.label.copyWith(fontSize: 12)),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 10),
-            _tier(
-              arabic: arabic,
-              icon: Icons.workspace_premium_outlined,
-              title: arabic ? '٣ شهور' : '3 Months',
-              price: 'EGP 1,200',
-              under: arabic ? 'كل ٣ شهور' : 'every 3 months',
-              features: arabic
-                  ? ['٣٠ حصة', 'متابعة أسبوعية', 'خطة أكل']
-                  : ['30 sessions', 'Weekly follow-up', 'Nutrition plan'],
-              badge: arabic ? 'الأوفر' : 'Best value',
-              selected: subscribed,
+          ),
+          if (held)
+            Positioned(
+              top: -9,
+              left: 14,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
+                decoration: BoxDecoration(
+                    color: AppColors.red,
+                    borderRadius: BorderRadius.circular(7)),
+                child: Text(arabic ? 'مختارة' : 'SELECTED',
+                    style: AppTypography.label
+                        .copyWith(fontSize: 10, fontWeight: FontWeight.w700)),
+              ),
             ),
-            const SizedBox(height: 10),
-            _tier(
-              arabic: arabic,
-              icon: Icons.diamond_outlined,
-              title: arabic ? '٦ شهور' : '6 Months',
-              price: 'EGP 2,200',
-              under: arabic ? 'كل ٦ شهور' : 'every 6 months',
-              features: arabic
-                  ? ['٦٠ حصة', 'متابعة أسبوعية', 'خطة أكل']
-                  : ['60 sessions', 'Weekly follow-up', 'Nutrition plan'],
+        ],
+      ),
+    );
+  }
+
+  /// The features in two columns, each with its tick.
+  Widget _featureGrid(bool arabic, List<String> features) {
+    final rows = <Widget>[];
+    for (var i = 0; i < features.length; i += 2) {
+      rows.add(Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Row(
+          children: [
+            Expanded(child: _feature(features[i])),
+            const SizedBox(width: 10),
+            Expanded(
+                child: i + 1 < features.length
+                    ? _feature(features[i + 1])
+                    : const SizedBox()),
+          ],
+        ),
+      ));
+    }
+    return Column(children: rows);
+  }
+
+  Widget _feature(String text) {
+    return Row(
+      children: [
+        const Icon(Icons.check, size: 13, color: AppColors.greenBright),
+        const SizedBox(width: 5),
+        Expanded(
+          child: Text(text,
+              style: AppTypography.caption
+                  .copyWith(fontSize: 11.5, color: AppColors.textSecondary)),
+        ),
+      ],
+    );
+  }
+}
+
+/// One tier's details: what it gives, the transfer receipt, and one button. When
+/// he already holds it the receipt goes away and the button cancels instead.
+class MembershipDetailPreview extends StatelessWidget {
+  const MembershipDetailPreview(
+      {super.key, this.tierIndex = 1, this.subscribed = false});
+
+  final int tierIndex;
+  final bool subscribed;
+
+  @override
+  Widget build(BuildContext context) {
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    final tier = previewTiers[tierIndex];
+    final features = arabic ? tier.featuresAr : tier.featuresEn;
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
+          children: [
+            Row(
+              children: [
+                Icon(arabic ? Icons.arrow_forward : Icons.arrow_back,
+                    size: 20, color: AppColors.textSecondary),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ScriptText(arabic ? 'تفاصيل الباقة' : 'Tier details',
+                      style: AppTypography.title.copyWith(fontSize: 17)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                    color: subscribed ? AppColors.red : AppColors.hairline),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(tier.icon,
+                          size: 18,
+                          color: subscribed
+                              ? AppColors.red
+                              : AppColors.textSecondary),
+                      const SizedBox(width: 8),
+                      ScriptText(arabic ? tier.nameAr : tier.nameEn,
+                          style: AppTypography.title.copyWith(fontSize: 18)),
+                      const Spacer(),
+                      Text(tier.price,
+                          style: AppTypography.title.copyWith(
+                              fontSize: 18,
+                              color: subscribed
+                                  ? AppColors.red
+                                  : AppColors.textPrimary)),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  ScriptText(arabic ? tier.periodAr : tier.periodEn,
+                      style: AppTypography.caption
+                          .copyWith(fontSize: 11.5, color: AppColors.textDim)),
+                  if (subscribed) ...[
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        const Icon(Icons.verified_outlined,
+                            size: 14, color: AppColors.textSecondary),
+                        const SizedBox(width: 6),
+                        ScriptText(
+                            arabic
+                                ? 'بيتجدد في ١٥ مارس ٢٠٢٧'
+                                : 'Renews on 15 March 2027',
+                            style: AppTypography.caption.copyWith(
+                                fontSize: 11.5,
+                                color: AppColors.textSecondary)),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  for (final feature in features)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.check,
+                              size: 14, color: AppColors.greenBright),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(feature,
+                                style: AppTypography.caption.copyWith(
+                                    fontSize: 12,
+                                    color: AppColors.textSecondary)),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
             ),
             if (!subscribed) ...[
               const SizedBox(height: 20),
@@ -157,152 +456,12 @@ class MembershipPreview extends StatelessWidget {
             child: ScriptText(
                 subscribed
                     ? (arabic ? 'إلغاء الاشتراك' : 'Cancel membership')
-                    : (arabic
-                        ? 'كمل بالاشتراك'
-                        : 'Continue with the membership'),
+                    : (arabic ? 'ابعت الطلب' : 'Send the request'),
                 style: AppTypography.title.copyWith(
                     fontSize: 16,
                     color: subscribed ? AppColors.red : Colors.white)),
           ),
         ),
-      ),
-    );
-  }
-
-  /// The membership he holds: a quiet bordered row with the name and the renewal
-  /// date. Cancelling lives in the fixed button, not here.
-  Widget _heldRow(bool arabic) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.hairline),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.verified_outlined,
-                  size: 16, color: AppColors.textSecondary),
-              const SizedBox(width: 7),
-              Text(arabic ? 'اشتراكك الحالي' : 'Your membership',
-                  style: AppTypography.caption
-                      .copyWith(fontSize: 12, color: AppColors.textSecondary)),
-              const Spacer(),
-              ScriptText(arabic ? '٣ شهور' : '3 Months',
-                  style: AppTypography.label.copyWith(fontSize: 14)),
-            ],
-          ),
-          const SizedBox(height: 6),
-          ScriptText(
-              arabic ? 'بيتجدد في ١٥ مارس ٢٠٢٧' : 'Renews on 15 March 2027',
-              style: AppTypography.caption
-                  .copyWith(fontSize: 11.5, color: AppColors.textDim)),
-        ],
-      ),
-    );
-  }
-
-  Widget _tier({
-    required bool arabic,
-    required IconData icon,
-    required String title,
-    required String price,
-    required String under,
-    required List<String> features,
-    bool selected = false,
-    String? badge,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border:
-            Border.all(color: selected ? AppColors.red : AppColors.hairline),
-      ),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(icon,
-                        size: 17,
-                        color:
-                            selected ? AppColors.red : AppColors.textSecondary),
-                    const SizedBox(width: 7),
-                    ScriptText(title,
-                        style: AppTypography.title.copyWith(fontSize: 16)),
-                    if (badge != null) ...[
-                      const SizedBox(width: 7),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 7, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: const Color(0x29FF3B3B),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(badge,
-                            style: AppTypography.label
-                                .copyWith(fontSize: 10, color: AppColors.red)),
-                      ),
-                    ],
-                    const Spacer(),
-                    Text(price,
-                        style: AppTypography.title.copyWith(
-                            fontSize: 16,
-                            color: selected
-                                ? AppColors.red
-                                : AppColors.textPrimary)),
-                  ],
-                ),
-                const SizedBox(height: 2),
-                ScriptText(under,
-                    style: AppTypography.caption
-                        .copyWith(fontSize: 11, color: AppColors.textDim)),
-                const SizedBox(height: 9),
-                for (final feature in features)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 5),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.check,
-                            size: 14, color: AppColors.greenBright),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(feature,
-                              style: AppTypography.caption.copyWith(
-                                  fontSize: 12,
-                                  color: AppColors.textSecondary)),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          if (selected)
-            Positioned(
-              top: -9,
-              left: 14,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
-                decoration: BoxDecoration(
-                    color: AppColors.red,
-                    borderRadius: BorderRadius.circular(7)),
-                child: Text(arabic ? 'مختارة' : 'SELECTED',
-                    style: AppTypography.label
-                        .copyWith(fontSize: 10, fontWeight: FontWeight.w700)),
-              ),
-            ),
-        ],
       ),
     );
   }
