@@ -40,6 +40,27 @@ export function RevenueChart({ rows }: { rows: Point[] }) {
   const area = `${line} L${x(ordered.length - 1).toFixed(1)},${(PAD.top + innerH).toFixed(1)} L${x(0).toFixed(1)},${(PAD.top + innerH).toFixed(1)} Z`;
   const currency = ordered[ordered.length - 1]?.currency ?? 'EGP';
 
+  // One month is a single point, and an area needs two points to have any width:
+  // the card states that month's total instead of drawing a dot on an empty grid.
+  if (ordered.length === 1) {
+    const only = ordered[0];
+    return (
+      <div className="mt-3 rounded-[20px] border border-hairline bg-surface px-4 py-4">
+        <div className="flex items-baseline justify-between px-1">
+          <p className="text-[11px] text-fg-dim">{t('الإجمالي قبل العمولة، الدفعات المدفوعة')}</p>
+          <p className="text-[11px] text-fg-dim">
+            {t('الأعلى')}{' '}<span className="num text-fg-secondary">{formatCents(max, currency)}</span>
+          </p>
+        </div>
+        <div className="mt-4 rounded-2xl border border-hairline bg-surface-2 px-4 py-6 text-center">
+          <p className="num text-[26px] text-fg">{formatCents(only.grossCents, only.currency)}</p>
+          <p className="mt-1 text-[12px] text-fg-dim">{formatMonthName(only.month)}</p>
+          <p className="mt-3 text-[12px] text-fg-secondary">{tt`شهر واحد مسجّل حتى الآن، فلا يوجد خط يُرسم بعد.`}</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="mt-3 rounded-[20px] border border-hairline bg-surface px-4 py-4">
       <div className="flex items-baseline justify-between px-1">

@@ -56,6 +56,8 @@ const uuid = zod_1.z.string().uuid();
         q: zod_1.z.string().trim().max(80).optional(),
         role: zod_1.z.enum(['client', 'coach', 'admin']).optional(),
         status: zod_1.z.enum(['active', 'suspended']).optional(),
+        // One coach's clients: the people whose subscription with him is on the row.
+        coach_id: zod_1.z.string().uuid().optional(),
         page: zod_1.z.coerce.number().int().min(1).default(1),
         limit: zod_1.z.coerce.number().int().min(1).max(100).default(20),
     }),
@@ -76,6 +78,10 @@ const uuid = zod_1.z.string().uuid();
         if (query.status) {
             params.push(query.status);
             where.push(`status = $${params.length}`);
+        }
+        if (query.coach_id) {
+            params.push(query.coach_id);
+            where.push(`exists (select 1 from api.subscriptions s where s.client_id = u.id and s.coach_id = $${params.length})`);
         }
         const clause = `where ${where.join(' and ')}`;
         const total = await (0, db_1.one)(`select count(*)::text as count from api.users u ${clause}`, params);
@@ -217,7 +223,8 @@ const uuid = zod_1.z.string().uuid();
             clause = `where u.deleted_at is null and c.approval_status = $1`;
         }
         const items = await (0, db_1.q)(`select c.*, u.email, u.full_name, u.avatar_url, u.status as account_status,
-              (select count(*)::int from api.subscriptions s where s.coach_id = c.user_id and s.status = 'active') as active_clients
+              (select count(*)::int from api.subscriptions s join api.users cu on cu.id = s.client_id
+                where s.coach_id = c.user_id and s.status = 'active' and cu.deleted_at is null) as active_clients
          from api.coaches c join api.users u on u.id = c.user_id ${clause} order by c.created_at desc`, params);
         return { items };
     },
@@ -698,7 +705,7 @@ async function lastActivityFor(ids) {
            from api.subscriptions s
            join api.users cu on cu.id = s.client_id
            join api.plans p on p.id = s.plan_id
-          where s.coach_id = $1 order by s.created_at desc`, [params.id]),
+          where s.coach_id = $1 and cu.deleted_at is null order by s.created_at desc`, [params.id]),
             (0, db_1.one)(`select coalesce(sum(amount_cents),0)::bigint as gross_cents, count(*)::int as payments,
                 coalesce(min(currency),'EGP') as currency
            from api.payments where coach_id = $1 and status = 'paid'`, [params.id]),
@@ -823,9 +830,9 @@ async function lastActivityFor(ids) {
               count(*) filter (where role = 'client')::int as clients,
               count(*) filter (where role = 'coach')::int as coaches,
               count(*) filter (where status = 'suspended')::int as suspended
-         from api.users`);
+         from api.users where deleted_at is null`);
         const signups = await (0, db_1.q)(`select to_char(date_trunc('week', created_at), 'YYYY-MM-DD') as week, count(*)::int as total
-         from api.users where created_at >= now() - interval '8 weeks' group by 1 order by 1`);
+         from api.users where deleted_at is null and created_at >= now() - interval '8 weeks' group by 1 order by 1`);
         const revenue = await (0, db_1.q)(`select to_char(date_trunc('month', created_at), 'YYYY-MM') as month,
               coalesce(sum(amount_cents),0)::bigint as gross_cents, count(*)::int as payments
          from api.payments where status = 'paid' group by 1 order by 1 desc limit 6`);

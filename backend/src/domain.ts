@@ -1,12 +1,24 @@
 import { one, q } from './db';
 import { ApiError, forbidden, notFound } from './util';
 
-export async function commission(): Promise<{ coach_subscription_percent: number; client_payment_percent: number }> {
+export type CommissionBasis = 'coach_subscription' | 'client_payment' | 'both';
+
+export async function commission(): Promise<{
+  coach_subscription_percent: number;
+  client_payment_percent: number;
+  basis: CommissionBasis | null;
+}> {
   const row = await one<{ value: any }>(`select value from api.settings where key = 'commission'`);
   const v = row?.value ?? {};
+  // The basis is which kind of money the platform takes its cut from. It is
+  // stored with the rates and null until an admin picks one, so nothing is
+  // deducted on a guess.
+  const basis: CommissionBasis | null =
+    v.basis === 'coach_subscription' || v.basis === 'client_payment' || v.basis === 'both' ? v.basis : null;
   return {
     coach_subscription_percent: Number(v.coach_subscription_percent ?? 10),
     client_payment_percent: Number(v.client_payment_percent ?? 10),
+    basis,
   };
 }
 

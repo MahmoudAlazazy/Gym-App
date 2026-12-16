@@ -653,4 +653,5 @@ export const EN: Record<string, string> = {
   "الحساب موقوف": "Account suspended",
   "حتى ذلك الحين يُترك هذا الجدول خارج الشاشة بدلًا من عرضه فارغًا.": "Until then this table is left off the screen rather than shown empty.",
   " ثم أعد المحاولة.": " then try again.",
+  "شهر واحد مسجّل حتى الآن، فلا يوجد خط يُرسم بعد.": "One month recorded so far, so there is no line to draw yet.",
 };
