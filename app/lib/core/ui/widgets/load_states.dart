@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gym_app/core/error/app_exception.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../theme/app_colors.dart';
@@ -127,5 +128,23 @@ class EmptyState extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// The two lines a failed read shows, picked by what actually went wrong.
+///
+/// "Check your connection" is wrong when the connection is fine and a sleeping
+/// server took forty seconds: it sends him to fix the one thing that is not
+/// broken. Timeout, no network, and a server error each say their own thing.
+({String title, String message}) loadFailureText(
+    AppLocalizations l, Object? failure) {
+  final code = failure is AppException ? failure.code : null;
+  switch (code) {
+    case 'timeout':
+      return (title: l.loadSlowTitle, message: l.loadSlowBody);
+    case 'network':
+      return (title: l.loadErrorTitle, message: l.loadErrorBody);
+    default:
+      return (title: l.loadServerTitle, message: l.loadServerBody);
   }
 }

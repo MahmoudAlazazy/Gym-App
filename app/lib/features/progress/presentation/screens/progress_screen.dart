@@ -72,7 +72,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               ),
               const SizedBox(height: 18),
               if (controller?.failure != null)
-                _error(l, '${l.progressFailed} ${controller!.failure}')
+                _error(l, loadFailureText(l, controller!.failure).message)
               else if (_view.isEmpty)
                 _empty(l)
               else ...[

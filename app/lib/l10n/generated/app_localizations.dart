@@ -2003,6 +2003,30 @@ abstract class AppLocalizations {
   /// **'Check your connection and try again. Nothing was lost.'**
   String get loadErrorBody;
 
+  /// No description provided for @loadSlowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is taking a while'**
+  String get loadSlowTitle;
+
+  /// No description provided for @loadSlowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The request took longer than expected. Try again in a moment. Nothing was lost.'**
+  String get loadSlowBody;
+
+  /// No description provided for @loadServerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong on our side'**
+  String get loadServerTitle;
+
+  /// No description provided for @loadServerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The server returned an error. Try again shortly. Nothing was lost.'**
+  String get loadServerBody;
+
   /// No description provided for @retry.
   ///
   /// In en, this message translates to:
