@@ -92,6 +92,9 @@ Map<String, WidgetBuilder> get mealsRoutes => {
                   unawaited(save(
                     slot: draft.slot,
                     calories: draft.calories ?? 0,
+                    // The name a meal gets when he wrote no note is the app's
+                    // own words, so it comes from the app's own language.
+                    defaultName: l.mealCheckIn,
                     note: draft.note.trim().isEmpty ? null : draft.note.trim(),
                     photoBytes: draft.photoBytes,
                     libraryMealId: draft.libraryMealId,

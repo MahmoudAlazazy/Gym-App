@@ -18,7 +18,14 @@ import 'package:fit_club_coach/features/chat/data/api_chat_repository.dart';
 import 'package:fit_club_coach/features/chat/presentation/chat_controllers.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/chat_thread_screen.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/conversations_screen.dart';
+import 'package:fit_club_coach/features/auth/data/api_coach_repository.dart';
+import 'package:fit_club_coach/features/auth/presentation/session_controller.dart';
 import 'package:fit_club_coach/features/clients/data/api_clients_repository.dart';
+import 'package:fit_club_coach/features/home/data/api_home_source.dart';
+import 'package:fit_club_coach/features/home/presentation/home_controller.dart';
+import 'package:fit_club_coach/features/home/presentation/screens/home_screen.dart';
+import 'package:fit_club_coach/features/meals/data/api_meals_repository.dart' as meals_repo;
+import 'package:fit_club_coach/features/sessions/data/api_assignments_repository.dart';
 import 'package:fit_club_coach/features/clients/presentation/clients_controller.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/client_detail_screen.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/clients_screen.dart';
@@ -138,6 +145,21 @@ void main() {
     expect(detail.detail, isNotNull, reason: 'live detail came back');
     await _shoot(tester, 'client-detail',
         ClientDetailScreen(clientId: id, controller: detail));
+  });
+
+  testWidgets('home, live', (tester) async {
+    final session = SessionController(ApiCoachRepository(api()));
+    await tester.runAsync(session.restore);
+    expect(session.profile, isNotNull, reason: 'live profile came back');
+    final home = HomeController(
+      clients: ApiClientsRepository(api()),
+      assignments: ApiAssignmentsRepository(api()),
+      meals: meals_repo.ApiMealsRepository(api()),
+      apiHome: ApiHomeSource(api()),
+    );
+    await tester.runAsync(home.load);
+    await _shoot(tester, 'home',
+        HomeScreen(controller: home, session: session));
   });
 
   testWidgets('conversations, live', (tester) async {

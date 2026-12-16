@@ -114,6 +114,9 @@ class MealRemoteDataSource {
   Future<String> saveCheckIn({
     required MealSlot slot,
     required int calories,
+    /// What to call the entry when he wrote no note: the app's own words, in
+    /// the app's language, never an English literal.
+    String? defaultName,
     String? note,
     List<int>? photoBytes,
     String? libraryMealId,
