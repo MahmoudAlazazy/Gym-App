@@ -2374,4 +2374,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String targetsNotApproved(Object reason) {
     return 'Not approved: $reason';
   }
+
+  @override
+  String targetsMacroLine(Object carb, Object fat, Object kcal, Object protein) {
+    return '$kcal kcal · $protein g protein · $carb g carbs · $fat g fat';
+  }
+
+  @override
+  String get targetsCoachSets => 'Your coach sets these numbers. You read them here.';
+
+  @override
+  String targetsSetBy(Object name) {
+    return 'Set by $name';
+  }
+
+  @override
+  String get targetsWaitingForCoach => 'Your coach has not set your numbers yet.';
+
+  @override
+  String get targetsNoCoach => 'You have no coach, so the app\'s suggestion is yours to accept.';
 }

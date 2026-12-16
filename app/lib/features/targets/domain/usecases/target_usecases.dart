@@ -1,4 +1,5 @@
 import '../entities/nutrition_target.dart';
+import '../entities/targets_view.dart';
 import '../entities/target_suggestion.dart';
 import '../repositories/targets_repository.dart';
 
@@ -7,7 +8,7 @@ class LoadCurrentTarget {
 
   final TargetsRepository _repository;
 
-  Future<NutritionTarget?> call(String clientId) => _repository.current(clientId);
+  Future<TargetsView> call(String clientId) => _repository.current(clientId);
 }
 
 class SuggestTargets {

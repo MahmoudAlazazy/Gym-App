@@ -426,8 +426,22 @@ route({
   summary: 'My approved nutrition targets',
   auth: 'client',
   handler: async ({ user }: Ctx) => {
+    // With a coach, the numbers are his: the client reads them and nothing else.
+    // Without one, the client is on his own and the app's suggestion is his to
+    // accept, so only a target he accepted himself counts.
+    const coachId = await myCoachId(user!.id);
     const approved = await one<any>(
-      `select * from api.nutrition_targets where client_id = $1 and approved_at is not null order by effective_from desc, created_at desc limit 1`,
+      coachId
+        ? `select t.*, u.full_name as set_by_name
+             from api.nutrition_targets t
+             left join api.users u on u.id = t.approved_by
+            where t.client_id = $1 and t.approved_at is not null and t.source = 'coach'
+            order by t.effective_from desc, t.created_at desc limit 1`
+        : `select t.*, u.full_name as set_by_name
+             from api.nutrition_targets t
+             left join api.users u on u.id = t.approved_by
+            where t.client_id = $1 and t.approved_at is not null and t.source = 'client'
+            order by t.effective_from desc, t.created_at desc limit 1`,
       [user!.id],
     );
     const suggested = await one<any>(
@@ -437,7 +451,16 @@ route({
         order by created_at desc limit 1`,
       [user!.id, approved?.created_at ?? null],
     );
-    return { approved, waiting_for_coach: suggested };
+    const coach = coachId
+      ? await one<any>(`select u.full_name from api.coaches c join api.users u on u.id = c.user_id where c.user_id = $1`, [coachId])
+      : null;
+    return {
+      has_coach: Boolean(coachId),
+      coach_name: coach?.full_name ?? null,
+      approved,
+      waiting_for_coach: suggested,
+      can_set_own: !coachId,
+    };
   },
 });
 
@@ -514,13 +537,15 @@ route({
       .optional(),
   }),
   handler: async ({ body, user }: Ctx) => {
+    const coachId = await myCoachId(user!.id);
+    if (coachId) throw badRequest('Your coach sets your targets. Accepting your own is only for a client with no coach.');
     const row = await one<any>(
       `insert into api.nutrition_targets
          (client_id, coach_id, effective_from, energy_kcal, protein_g, carb_g, fat_g, fibre_g, source, approved_at, approved_by, inputs)
        values ($1,$2,$3,$4,$5,$6,$7,$8,'client',now(),$1,$9) returning *`,
       [
         user!.id,
-        await myCoachId(user!.id),
+        null,
         today(),
         body.energy_kcal,
         body.protein_g,

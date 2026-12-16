@@ -4564,6 +4564,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not approved: {reason}'**
   String targetsNotApproved(Object reason);
+
+  /// No description provided for @targetsMacroLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal · {protein} g protein · {carb} g carbs · {fat} g fat'**
+  String targetsMacroLine(Object carb, Object fat, Object kcal, Object protein);
+
+  /// No description provided for @targetsCoachSets.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach sets these numbers. You read them here.'**
+  String get targetsCoachSets;
+
+  /// No description provided for @targetsSetBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Set by {name}'**
+  String targetsSetBy(Object name);
+
+  /// No description provided for @targetsWaitingForCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach has not set your numbers yet.'**
+  String get targetsWaitingForCoach;
+
+  /// No description provided for @targetsNoCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no coach, so the app\'s suggestion is yours to accept.'**
+  String get targetsNoCoach;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

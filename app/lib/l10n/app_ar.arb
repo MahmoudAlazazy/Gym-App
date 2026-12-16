@@ -1050,5 +1050,10 @@
   "targetsProtein": "البروتين (جم)",
   "targetsApproveNew": "اعتمد نسخة جديدة",
   "targetsApproving": "بيتعتمد...",
-  "targetsNotApproved": "ماعتمدش: {reason}"
+  "targetsNotApproved": "ماعتمدش: {reason}",
+  "targetsMacroLine": "{kcal} سعرة · بروتين {protein} جم · كارب {carb} جم · دهون {fat} جم",
+  "targetsCoachSets": "مدربك هو اللي بيحدد الأرقام دي. بتقراها هنا.",
+  "targetsSetBy": "حددها {name}",
+  "targetsWaitingForCoach": "مدربك لسه محددش الأرقام بتاعتك.",
+  "targetsNoCoach": "مفيش مدرب ليك، فاقتراح التطبيق ليك وانت اللي بتعتمده."
 }

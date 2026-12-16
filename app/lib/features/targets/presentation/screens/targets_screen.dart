@@ -15,14 +15,27 @@ class TargetsScreen extends StatefulWidget {
     required this.clientName,
     required this.suggestion,
     this.current,
+    this.readOnly = false,
+    this.setByName,
+    this.waitingForCoach = false,
     this.onApprove,
   });
 
   final String clientName;
   final TargetSuggestion suggestion;
 
-  /// The approved target the client is on now, when there is one.
+  /// The target the client is on now, when there is one.
   final NutritionTarget? current;
+
+  /// True when a coach sets the numbers: the client reads them and changes
+  /// nothing, so there are no steppers and no action.
+  final bool readOnly;
+
+  /// Who set the numbers, when the server says.
+  final String? setByName;
+
+  /// With a coach and no target from him yet.
+  final bool waitingForCoach;
 
   /// Null means demo: approving does nothing and the screen says so.
   final Future<NutritionTarget> Function(int kcal, int protein, int carb, int fat)? onApprove;
@@ -109,6 +122,14 @@ class _TargetsScreenState extends State<TargetsScreen> {
                 padding: const EdgeInsets.fromLTRB(12, 18, 12, 12),
                 children: [
                   if (active != null) _activeCard(active),
+                  if (widget.waitingForCoach)
+                    _card(
+                      title: AppLocalizations.of(context).currentTargetTitle,
+                      child: Text(
+                        AppLocalizations.of(context).targetsWaitingForCoach,
+                        style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.4),
+                      ),
+                    ),
                   _card(
                     title: AppLocalizations.of(context).whySuggested,
                     child: Column(
@@ -139,11 +160,18 @@ class _TargetsScreenState extends State<TargetsScreen> {
                         : AppLocalizations.of(context).targetsSuggestion,
                     child: Column(
                       children: [
-                        _numberField(AppLocalizations.of(context).targetsCalories, _kcal, (v) => setState(() => _kcal = v)),
-                        _numberField(AppLocalizations.of(context).targetsProtein, _protein,
-                            (v) => setState(() => _protein = v)),
-                        _numberField(AppLocalizations.of(context).targetsCarbs, _carb, (v) => setState(() => _carb = v)),
-                        _numberField(AppLocalizations.of(context).targetsFat, _fat, (v) => setState(() => _fat = v)),
+                        if (widget.readOnly) ...[
+                          _input(AppLocalizations.of(context).targetsCalories, '$_kcal'),
+                          _input(AppLocalizations.of(context).targetsProtein, '$_protein'),
+                          _input(AppLocalizations.of(context).targetsCarbs, '$_carb'),
+                          _input(AppLocalizations.of(context).targetsFat, '$_fat'),
+                        ] else ...[
+                          _numberField(AppLocalizations.of(context).targetsCalories, _kcal, (v) => setState(() => _kcal = v)),
+                          _numberField(AppLocalizations.of(context).targetsProtein, _protein,
+                              (v) => setState(() => _protein = v)),
+                          _numberField(AppLocalizations.of(context).targetsCarbs, _carb, (v) => setState(() => _carb = v)),
+                          _numberField(AppLocalizations.of(context).targetsFat, _fat, (v) => setState(() => _fat = v)),
+                        ],
                       ],
                     ),
                   ),
@@ -155,6 +183,7 @@ class _TargetsScreenState extends State<TargetsScreen> {
                 ],
               ),
             ),
+            if (!widget.readOnly)
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
               child: SizedBox(
@@ -208,10 +237,20 @@ class _TargetsScreenState extends State<TargetsScreen> {
                 style: AppTypography.label
                     .copyWith(fontSize: 10.5, letterSpacing: 1.2, color: AppColors.textMuted)),
             const SizedBox(height: 8),
+            // One line, in the language's own units: Latin letters and slashes
+            // inside an Arabic sentence come out in the wrong order.
             Text(
-              '${target.energyKcal} kcal - ${target.proteinG}P / ${target.carbG}C / ${target.fatG}F',
-              style: AppTypography.title.copyWith(fontSize: 16),
+              AppLocalizations.of(context).targetsMacroLine(
+                  target.energyKcal, target.proteinG, target.carbG, target.fatG),
+              style: AppTypography.title.copyWith(fontSize: 15, height: 1.3),
             ),
+            if (widget.setByName != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                AppLocalizations.of(context).targetsSetBy(widget.setByName!),
+                style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.textMuted),
+              ),
+            ],
           ],
         ),
       );
