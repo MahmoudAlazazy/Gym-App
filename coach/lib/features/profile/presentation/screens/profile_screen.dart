@@ -358,7 +358,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ),
                               child: ScriptText(l.coachRole,
                                   style: AppTypography.caption.copyWith(
-                                      fontSize: 9.5,
+                                      fontSize: 11,
                                       color: Colors.white,
                                       fontWeight: FontWeight.w700)),
                             ),
