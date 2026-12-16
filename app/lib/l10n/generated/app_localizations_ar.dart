@@ -1301,6 +1301,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chatImageUnavailable => 'الصورة مش ظاهرة';
 
   @override
+  String get chatPlayVideo => 'شغّل الفيديو';
+
+  @override
+  String get chatVideoUnavailable => 'الفيديو مش ظاهر';
+
+  @override
   String get injuryLabelShort => 'إصابة أو حالة طبية';
 
   @override

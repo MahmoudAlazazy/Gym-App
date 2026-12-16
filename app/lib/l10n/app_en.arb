@@ -590,6 +590,8 @@
   "attachVideo": "Video",
   "chatAttachmentFailed": "The photo did not send.",
   "chatImageUnavailable": "The photo could not be loaded",
+  "chatPlayVideo": "Play the clip",
+  "chatVideoUnavailable": "The clip is not showing",
   "injuryLabelShort": "Injury or condition",
   "demoCoachHeadline": "Strength coach",
   "demoClientsCount": "{count}k clients",

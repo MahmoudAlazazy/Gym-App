@@ -51,6 +51,7 @@ class ChatMessage {
 
   bool get hasAttachment => attachmentPath != null;
   bool get isImage => attachmentType == 'image';
+  bool get isVideo => attachmentType == 'video';
 
   ChatMessage copyWith({
     String? id,

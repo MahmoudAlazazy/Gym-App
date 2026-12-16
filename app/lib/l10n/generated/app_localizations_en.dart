@@ -1274,6 +1274,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatImageUnavailable => 'The photo could not be loaded';
 
   @override
+  String get chatPlayVideo => 'Play the clip';
+
+  @override
+  String get chatVideoUnavailable => 'The clip is not showing';
+
+  @override
   String get injuryLabelShort => 'Injury or condition';
 
   @override
