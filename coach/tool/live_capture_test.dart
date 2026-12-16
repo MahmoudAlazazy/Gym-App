@@ -41,6 +41,13 @@ import 'package:fit_club_coach/features/clients/presentation/screens/clients_scr
 import 'package:fit_club_coach/features/meals/data/api_meals_repository.dart';
 import 'package:fit_club_coach/features/meals/presentation/meals_controller.dart';
 import 'package:fit_club_coach/features/meals/presentation/screens/meal_library_screen.dart';
+import 'package:fit_club_coach/core/di/app_scope.dart';
+import 'package:fit_club_coach/features/auth/presentation/screens/awaiting_approval_screen.dart';
+import 'package:fit_club_coach/features/auth/presentation/screens/splash_screen.dart';
+import 'package:fit_club_coach/features/coach_onboarding/presentation/screens/coach_registration_screen.dart';
+import 'package:fit_club_coach/features/nutrition/api_nutrition_repository.dart';
+import 'package:fit_club_coach/features/nutrition/nutrition_plan.dart';
+import 'package:fit_club_coach/features/nutrition/nutrition_plan_screen.dart';
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 
 import '../test/support/material_icon_font.dart';
@@ -121,6 +128,15 @@ Future<void> _shoot(WidgetTester tester, String name, Widget screen) async {
   await tester.pump(const Duration(minutes: 2));
 }
 
+Future<List<dynamic>> liveClientsFor(WidgetTester tester) async {
+  final token = File('/tmp/coach_tok.txt').readAsStringSync().trim();
+  final controller = ClientsController(
+      ApiClientsRepository(ApiClient(tokenStore: _Store(token), baseUrl: _base)));
+  await tester.runAsync(() => controller.load());
+  expect(controller.clients, isNotEmpty, reason: 'live directory came back');
+  return controller.clients;
+}
+
 void main() {
   late String token;
 
@@ -167,8 +183,14 @@ void main() {
       apiHome: ApiHomeSource(api()),
     );
     await tester.runAsync(() => home.load());
-    await _shoot(tester, 'home',
-        HomeScreen(controller: home, session: session));
+    // The dashboard's shortcuts read the scope for the routes they push, so it
+    // needs one above it. Nothing is fetched through it here: the rows in the
+    // picture came from the controller above.
+    await _shoot(
+        tester,
+        'home',
+        AppScope.live(null,
+            child: HomeScreen(controller: home, session: session)));
   });
 
   testWidgets('conversations, live', (tester) async {
@@ -224,9 +246,59 @@ void main() {
         ProfileScreen(controller: ProfileController(session), session: session));
   });
 
+  testWidgets('nutrition plan, live', (tester) async {
+    final clients = await liveClientsFor(tester);
+    final first = clients.first;
+    // The screen fetches in initState, and a widget test's clock is fake: a real
+    // socket never finishes there, so the screen would be photographed showing
+    // its retry state. The plan is read from the live API here, inside
+    // runAsync, and handed to the screen through the repository it already
+    // takes - the same rows, the same screen, one fetch earlier.
+    final live = ApiNutritionRepository(api());
+    final plan = await tester.runAsync(() => live.forClient(first.id));
+    expect(plan, isNotNull, reason: 'the live API returned a plan for this client');
+    await _shoot(
+        tester,
+        'nutrition-plan',
+        NutritionPlanScreen(
+          clientId: first.id,
+          clientName: first.fullName ?? '',
+          repository: _LoadedNutrition(api(), plan),
+        ));
+  });
+
+  testWidgets('splash, live', (tester) async {
+    await _shoot(tester, 'splash', const SplashScreen());
+  });
+
+  testWidgets('registration, live', (tester) async {
+    await _shoot(tester, 'registration', const CoachRegistrationScreen());
+  });
+
+  testWidgets('awaiting approval, live', (tester) async {
+    final session = SessionController(
+        ApiCoachRepository(api: api(), tokens: _Store(token)));
+    await tester.runAsync(() => session.restore());
+    await _shoot(tester, 'awaiting', AwaitingApprovalScreen(session: session));
+  });
+
   testWidgets('meal library, live', (tester) async {
     final controller = MealsController(ApiMealsRepository(api()));
     await tester.runAsync(() => controller.load());
     await _shoot(tester, 'meal-library', MealLibraryScreen(controller: controller));
   });
+}
+
+/// The live repository with one plan already in hand.
+///
+/// Only [ApiNutritionRepository.forClient] is answered from the plan read
+/// before the widget was built; everything else still goes to the live API, so
+/// a food search in the screen is the real one.
+class _LoadedNutrition extends ApiNutritionRepository {
+  _LoadedNutrition(super.api, this.plan);
+
+  final NutritionPlan? plan;
+
+  @override
+  Future<NutritionPlan?> forClient(String clientId) async => plan;
 }

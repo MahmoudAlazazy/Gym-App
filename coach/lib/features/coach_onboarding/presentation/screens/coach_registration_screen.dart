@@ -327,7 +327,6 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
           label: t.dateOfBirth,
           value: _dobLabel,
           onTap: _pickDate,
-          trailingIcon: Icons.calendar_month_outlined,
         ),
         const SizedBox(height: 12),
         CoachPickerField(
