@@ -14,6 +14,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fit_club_coach/core/network/api_client.dart';
 import 'package:fit_club_coach/core/network/token_store.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
+import 'package:fit_club_coach/features/chat/data/api_chat_repository.dart';
+import 'package:fit_club_coach/features/chat/presentation/chat_controllers.dart';
+import 'package:fit_club_coach/features/chat/presentation/screens/chat_thread_screen.dart';
+import 'package:fit_club_coach/features/chat/presentation/screens/conversations_screen.dart';
 import 'package:fit_club_coach/features/clients/data/api_clients_repository.dart';
 import 'package:fit_club_coach/features/clients/presentation/clients_controller.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/client_detail_screen.dart';
@@ -134,6 +138,31 @@ void main() {
     expect(detail.detail, isNotNull, reason: 'live detail came back');
     await _shoot(tester, 'client-detail',
         ClientDetailScreen(clientId: id, controller: detail));
+  });
+
+  testWidgets('conversations, live', (tester) async {
+    final controller = ConversationsController(ApiChatRepository(api()));
+    await tester.runAsync(() => controller.load());
+    await _shoot(
+        tester, 'conversations', ConversationsScreen(controller: controller));
+  });
+
+  testWidgets('chat thread, live', (tester) async {
+    final repo = ApiChatRepository(api());
+    final list = ConversationsController(repo);
+    await tester.runAsync(() => list.load());
+    expect(list.conversations, isNotEmpty, reason: 'live threads came back');
+    final first = list.conversations.first;
+    final thread = ChatThreadController(repo,
+        clientId: first.clientId, clientName: first.name);
+    await tester.runAsync(() => thread.load());
+    await _shoot(
+        tester,
+        'chat-thread',
+        ChatThreadScreen(
+            clientId: first.clientId,
+            clientName: first.name,
+            controller: thread));
   });
 
   testWidgets('meal library, live', (tester) async {
