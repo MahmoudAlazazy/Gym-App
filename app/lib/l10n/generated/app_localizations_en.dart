@@ -1262,6 +1262,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatAttachPhoto => 'Attach a photo';
 
   @override
+  String get attachPhoto => 'Photo';
+
+  @override
+  String get attachVideo => 'Video';
+
+  @override
   String get chatAttachmentFailed => 'The photo did not send.';
 
   @override

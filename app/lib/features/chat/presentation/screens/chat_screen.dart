@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:gym_app/core/error/app_exception.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../core/services/document_picker.dart';
+import '../../../../core/services/media_shrink.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/demo_badge.dart';
@@ -112,7 +115,8 @@ class _ChatScreenState extends State<ChatScreen> {
       imageQuality: 85,
     );
     if (picked == null) return null; // cancelled is a normal outcome
-    final bytes = await picked.readAsBytes();
+    // A photo leaves the phone small: the same resize the meal check-in uses.
+    final bytes = MediaShrink.photo(await picked.readAsBytes());
     final name = picked.name;
     final extension =
         name.contains('.') ? name.split('.').last.toLowerCase() : 'jpg';
@@ -129,6 +133,74 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
+  /// What he is attaching: a photo of his plate, or a clip of a set. Both go up
+  /// the same way, and the server already carries both kinds.
+  Future<ChatAttachment?> _chooseAttachment() async {
+    final l = AppLocalizations.of(context);
+    final video = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.image_outlined, color: Colors.white),
+              title: Text(l.attachPhoto,
+                  style: AppTypography.title.copyWith(fontSize: 15)),
+              onTap: () => Navigator.of(sheet).pop(false),
+            ),
+            ListTile(
+              leading: const Icon(Icons.videocam_outlined, color: Colors.white),
+              title: Text(l.attachVideo,
+                  style: AppTypography.title.copyWith(fontSize: 15)),
+              onTap: () => Navigator.of(sheet).pop(true),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (video == null || !mounted) return null;
+    return video ? _pickVideo() : _pickFromGallery();
+  }
+
+  /// A clip, held to the same ten megabytes the form check uses: a chat
+  /// attachment must not fill the database one tap at a time.
+  Future<ChatAttachment?> _pickVideo() async {
+    final XFile? picked;
+    try {
+      picked = await ImagePicker().pickVideo(
+          source: ImageSource.gallery,
+          maxDuration: const Duration(minutes: 3));
+    } on PlatformException {
+      return null;
+    }
+    if (picked == null) return null;
+    final bytes = await picked.readAsBytes();
+    if (bytes.length > DocumentPicker.maxVideoBytes) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(AppLocalizations.of(context).formCheckTooBig)));
+      }
+      return null;
+    }
+    final name = picked.name.isEmpty ? 'clip.mp4' : picked.name;
+    final extension =
+        name.contains('.') ? name.split('.').last.toLowerCase() : 'mp4';
+    return ChatAttachment(
+      name: name,
+      bytes: bytes,
+      mime: switch (extension) {
+        'mov' => 'video/quicktime',
+        'm4v' => 'video/x-m4v',
+        _ => 'video/mp4',
+      },
+      type: 'video',
+    );
+  }
+
   Future<void> _attach() async {
     final controller = widget.controller;
     final l = AppLocalizations.of(context);
@@ -137,7 +209,7 @@ class _ChatScreenState extends State<ChatScreen> {
           .showSnackBar(SnackBar(content: Text(l.demoNothingSaved)));
       return;
     }
-    final attachment = await (widget.pickImage ?? _pickFromGallery)();
+    final attachment = await (widget.pickImage ?? _chooseAttachment)();
     if (attachment == null || !mounted) return;
     final ok = await controller.sendAttachment(attachment);
     if (!mounted) return;

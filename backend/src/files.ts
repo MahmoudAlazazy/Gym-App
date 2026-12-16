@@ -6,6 +6,55 @@
  * starts with; a file whose header disagrees with its label is refused rather
  * than stored and served back under the wrong type.
  */
+/**
+ * The type of a file, read from its own bytes.
+ *
+ * A phone does not always label what it sends: Flutter's multipart writer
+ * defaults to application/octet-stream, and some pickers send no type at all.
+ * Refusing those files because the label is missing is refusing the file the
+ * client actually has, so the bytes decide, and the extension is the last word
+ * when even they are ambiguous.
+ */
+export function detectMime(buffer: Buffer, filename?: string): string | null {
+  if (!buffer || buffer.length < 4) return null;
+  const head = buffer.subarray(0, 32);
+  const isoBmff = isIsoBmff(head);
+  const brand = head.toString('latin1', 8, 12);
+  if (head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff) return 'image/jpeg';
+  if (
+    head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47 &&
+    head[4] === 0x0d && head[5] === 0x0a && head[6] === 0x1a && head[7] === 0x0a
+  ) return 'image/png';
+  if (head.toString('latin1', 0, 4) === 'RIFF' && head.toString('latin1', 8, 12) === 'WEBP') return 'image/webp';
+  if (head.toString('latin1', 0, 5) === '%PDF-') return 'application/pdf';
+  if (isoBmff && /heic|heix|hevc|hevx|mif1|msf1/.test(brand)) return 'image/heic';
+  if (isoBmff && /isom|iso2|mp41|mp42|avc1|qt {2}|M4V|mmp4/.test(brand)) {
+    return /qt {2}/.test(brand) ? 'video/quicktime' : 'video/mp4';
+  }
+  // Last word: what the name says, for the containers the bytes do not name.
+  const ext = (filename ?? '').toLowerCase().split('.').pop() ?? '';
+  switch (ext) {
+    case 'jpg':
+    case 'jpeg':
+      return 'image/jpeg';
+    case 'png':
+      return 'image/png';
+    case 'webp':
+      return 'image/webp';
+    case 'heic':
+      return 'image/heic';
+    case 'mp4':
+    case 'm4v':
+      return 'video/mp4';
+    case 'mov':
+      return 'video/quicktime';
+    case 'pdf':
+      return 'application/pdf';
+    default:
+      return null;
+  }
+}
+
 export function sniffMatches(mime: string, buffer: Buffer): boolean {
   if (!buffer || buffer.length < 4) return false;
   const head = buffer.subarray(0, 32);

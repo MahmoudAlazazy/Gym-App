@@ -1289,6 +1289,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chatAttachPhoto => 'إرفاق صورة';
 
   @override
+  String get attachPhoto => 'صورة';
+
+  @override
+  String get attachVideo => 'فيديو';
+
+  @override
   String get chatAttachmentFailed => 'الصورة لم تُرسل.';
 
   @override

@@ -2405,6 +2405,18 @@ abstract class AppLocalizations {
   /// **'Attach a photo'**
   String get chatAttachPhoto;
 
+  /// No description provided for @attachPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get attachPhoto;
+
+  /// No description provided for @attachVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get attachVideo;
+
   /// No description provided for @chatAttachmentFailed.
   ///
   /// In en, this message translates to:
