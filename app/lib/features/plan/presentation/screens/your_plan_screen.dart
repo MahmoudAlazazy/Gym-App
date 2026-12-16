@@ -18,7 +18,15 @@ import '../week_plan_controller.dart';
 /// [_demoWeek], which is the reference's own week.
 class YourPlanScreen extends StatefulWidget {
   const YourPlanScreen(
-      {super.key, this.controller, this.onOpenSession, this.onBuildOwn});
+      {super.key,
+      this.controller,
+      this.onOpenSession,
+      this.onBuildOwn,
+      this.clock});
+
+  /// Today, as the screen reads it. Null uses the device clock; a test passes a
+  /// fixed day so the strip can be checked against a known date.
+  final DateTime Function()? clock;
 
   final WeekPlanController? controller;
 
@@ -82,7 +90,29 @@ WeekPlan _demoWeek(AppLocalizations l) => WeekPlan(
     );
 
 class _YourPlanScreenState extends State<YourPlanScreen> {
-  int _day = 1;
+  /// The day he tapped, as the strip's own index. Null means today, which is
+  /// where the strip opens: a page that highlights Monday on a Wednesday is
+  /// telling him the wrong day.
+  int? _day;
+
+  /// Today, at midnight, from the screen's clock.
+  DateTime get _today {
+    final now = (widget.clock ?? DateTime.now)();
+    return DateTime(now.year, now.month, now.day);
+  }
+
+  /// The strip's selected column: the day he tapped, else today's own column.
+  /// Null when today is not in the week this page is showing, so no column is
+  /// marked as today when today is not there.
+  int? get _selectedIndex {
+    final tapped = _day;
+    if (tapped != null) return tapped;
+    final today = _today;
+    for (var i = 0; i < 7; i++) {
+      if (_weekDates[i] == today) return i;
+    }
+    return null;
+  }
 
   @override
   void initState() {
@@ -113,8 +143,17 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
   /// the two are read one above the other, so they have to agree on which day
   /// is the first column.
   DateTime get _weekStart {
-    final first =
-        _view.sessions.isEmpty ? DateTime.now() : _view.sessions.first.date;
+    final today = _today;
+    final thisWeek = today.subtract(Duration(days: WeekDays.indexOf(today)));
+    final sessions = _view.sessions;
+    if (sessions.isEmpty) return thisWeek;
+    // Today's week when the plan reaches into it; otherwise the week the plan
+    // itself starts in, so a week of sessions is never left off the strip.
+    final end = thisWeek.add(const Duration(days: 7));
+    final reaches =
+        sessions.any((s) => !s.date.isBefore(thisWeek) && s.date.isBefore(end));
+    if (reaches) return thisWeek;
+    final first = sessions.first.date;
     final day = DateTime(first.year, first.month, first.day);
     return day.subtract(Duration(days: WeekDays.indexOf(day)));
   }
@@ -229,7 +268,7 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                                 AppLocalizations.of(context), _weekDates[i]),
                             style: AppTypography.subtitle.copyWith(
                               fontSize: 12,
-                              color: i == _day
+                              color: i == _selectedIndex
                                   ? Colors.white
                                   : AppColors.textSecondary,
                             ),
@@ -242,12 +281,12 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                               height: 44,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                color: i == _day
+                                color: i == _selectedIndex
                                     ? AppColors.red
                                     : AppColors.surface,
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: i == _day
+                                  color: i == _selectedIndex
                                       ? AppColors.red
                                       : AppColors.hairline,
                                 ),
@@ -256,7 +295,7 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                                 '${dates[i].day}',
                                 style: AppTypography.title.copyWith(
                                   fontSize: 17,
-                                  color: i == _day
+                                  color: i == _selectedIndex
                                       ? Colors.white
                                       : AppColors.textSecondary,
                                 ),
@@ -340,9 +379,16 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
     final l = AppLocalizations.of(context);
     // The big card is the coach's next session. His own always sit in the panel
     // below, where their tag and their tap are, done or not.
-    final next = _view.sessions
+    // Today's own session, then the first one still ahead, and only then
+    // whatever is left: the card is the next thing he trains, not the first row
+    // of the list.
+    final today = _today;
+    final open = _view.sessions
         .where((s) => !s.done && s.workoutId != null && !s.mine)
-        .firstOrNull;
+        .toList(growable: false);
+    final next = open.where((s) => s.date == today).firstOrNull ??
+        open.where((s) => s.date.isAfter(today)).firstOrNull ??
+        open.firstOrNull;
     final done = _view.sessions
         .where((s) => s.done && s.workoutId != null && !s.mine)
         .toList(growable: false);
@@ -387,6 +433,7 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                           : Icons.accessibility_new_rounded,
                   grouped[i].title ?? grouped[i].label ?? 'Session',
                   _summary(grouped[i], l),
+                  day: _dayLine(grouped[i].date, l),
                   done: false,
                   mine: grouped[i].mine,
                   onTap: grouped[i].assignmentId == null
@@ -565,8 +612,15 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
     );
   }
 
+  /// The real day a row falls on, in the client's language: "الأربع 16".
+  String _dayLine(DateTime date, AppLocalizations l) =>
+      '${WeekDays.shortFor(l, date)} ${date.day}';
+
   Widget _groupRow(IconData icon, String title, String? meta,
-      {required bool done, bool mine = false, VoidCallback? onTap}) {
+      {required bool done,
+      bool mine = false,
+      String? day,
+      VoidCallback? onTap}) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -584,10 +638,22 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                 children: [
                   ScriptText(title,
                       style: AppTypography.title.copyWith(fontSize: 16)),
-                  if (meta != null) ...[
+                  if (meta != null || day != null) ...[
                     const SizedBox(height: 2),
-                    ScriptText(meta,
-                        style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
+                    Row(
+                      children: [
+                        if (day != null) ...[
+                          Text(day,
+                              style: AppTypography.subtitle.copyWith(
+                                  fontSize: 11.5, color: AppColors.textDim)),
+                          if (meta != null) const SizedBox(width: 8),
+                        ],
+                        if (meta != null)
+                          ScriptText(meta,
+                              style: AppTypography.subtitle
+                                  .copyWith(fontSize: 12.5)),
+                      ],
+                    ),
                   ],
                 ],
               ),
