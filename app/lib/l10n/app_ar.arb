@@ -1182,7 +1182,7 @@
   "clearDataConfirm": "امسح الجهاز ده",
   "cancel": "إلغاء",
   "contentNotPublished": "الصفحة دي لسه ماتنشرتش.",
-  "restMinus": "-15",
+  "restMinus": "−15",
   "restPlus": "+15",
   "restPick": "اختر وقت الراحة",
   "restFinished": "خلص وقت الراحة"

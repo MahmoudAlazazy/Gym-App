@@ -196,10 +196,18 @@ class SessionExerciseCard extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 6),
               child: Row(
                 children: [
+                  // One line, never two: «مجموعة 1» broke into "مجموعة" over
+                  // "1" at this width. It is a number and a word, so it stays
+                  // whole and the row gives it the space it needs.
                   SizedBox(
-                    width: 44,
-                    child: Text(l.setNumber(entry.setNumber),
-                        style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
+                    width: 58,
+                    child: Text(
+                      l.setNumber(entry.setNumber),
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.visible,
+                      style: AppTypography.subtitle.copyWith(fontSize: 11.5),
+                    ),
                   ),
                   Expanded(
                     child: Container(

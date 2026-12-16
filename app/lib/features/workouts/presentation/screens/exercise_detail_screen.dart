@@ -12,6 +12,7 @@ import '../widgets/exercise_clip_player.dart';
 import '../widgets/exercise_title.dart';
 import '../widgets/muscle_map_body.dart';
 import '../widgets/muscle_slug_mapper.dart';
+import '../../data/rest_alarm.dart';
 import '../widgets/session_exercise_card.dart';
 
 /// Exercise detail — the video, the coach's sets for it, the muscles it works
@@ -42,6 +43,7 @@ class ExerciseDetailScreen extends StatefulWidget {
     this.sessionSource,
     this.onFinished,
     this.clock,
+    this.restAlarm,
   });
 
   final String name;
@@ -74,6 +76,9 @@ class ExerciseDetailScreen extends StatefulWidget {
   /// The wall clock, replaceable so a test can move time forward instead of
   /// waiting two minutes for a rest to end.
   final DateTime Function()? clock;
+
+  /// The notification that ends the rest when the app is in the background.
+  final RestAlarm? restAlarm;
 
   /// What the coach prescribed. Zero sets means "no prescription here".
   final int sets;
@@ -135,6 +140,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   @override
   void dispose() {
     _rest?.cancel();
+    unawaited(widget.restAlarm?.cancel() ?? Future<void>.value());
     super.dispose();
   }
 
@@ -209,6 +215,11 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
     _rest?.cancel();
     _restTotal = seconds;
     _restEndsAt = _now().add(Duration(seconds: seconds));
+    final alarm = widget.restAlarm;
+    if (alarm != null && _restEndsAt != null) {
+      unawaited(alarm.schedule(_restEndsAt!,
+          title: 'خلص وقت الراحة', body: 'كمّل التمرينة.'));
+    }
     setState(() => _restLeft = seconds);
     _rest = Timer.periodic(const Duration(milliseconds: 500), (_) => _tickRest());
   }
@@ -236,6 +247,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
 
   void _skipRest() {
     _rest?.cancel();
+    unawaited(widget.restAlarm?.cancel() ?? Future<void>.value());
     setState(() {
       _restLeft = 0;
       _restEndsAt = null;
@@ -246,6 +258,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   /// the fact that it rang is a record rather than a guess.
   void _ring() {
     debugPrint('[rest] finished after ${_restTotal}s');
+    unawaited(widget.restAlarm?.cancel() ?? Future<void>.value());
     unawaited(SystemSound.play(SystemSoundType.alert));
     unawaited(HapticFeedback.vibrate());
     unawaited(Future<void>.delayed(const Duration(milliseconds: 350), () {
@@ -464,8 +477,11 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
             color: AppColors.surfaceRaised,
             borderRadius: BorderRadius.circular(7),
           ),
-          child: Text(label,
-              style: AppTypography.label.copyWith(fontSize: 11)),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Text(label,
+                style: AppTypography.label.copyWith(fontSize: 11)),
+          ),
         ),
       );
 
