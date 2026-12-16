@@ -160,7 +160,7 @@ class _RootShellState extends State<RootShell> {
   }
 }
 
-/// The client's five tabs.
+/// The client's five tabs: the first one, plan, progress, library, profile.
 List<RootTab> clientTabs({
   required Widget home,
   String? firstTabLabel,
@@ -168,7 +168,7 @@ List<RootTab> clientTabs({
   VoidCallback? firstTabOnTap,
   required Widget plan,
   required Widget progress,
-  required Widget chat,
+  required Widget library,
   required Widget profile,
   required AppLocalizations l,
 }) =>
@@ -181,7 +181,9 @@ List<RootTab> clientTabs({
       ),
       RootTab(icon: Icons.assignment_outlined, label: l.navPlans, screen: plan),
       RootTab(icon: Icons.bar_chart_rounded, label: l.navProgress, screen: progress),
-      RootTab(icon: Icons.chat_bubble_outline_rounded, label: l.navChat, screen: chat),
+      // The library sits where the chat tab used to: the chat is one action,
+      // and it lives on the round button above the bar.
+      RootTab(icon: Icons.fitness_center_rounded, label: l.navLibrary, screen: library),
       RootTab(icon: Icons.person_outline_rounded, label: l.navProfile, screen: profile),
     ];
 

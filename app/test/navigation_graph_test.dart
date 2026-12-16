@@ -41,7 +41,8 @@ void main() {
     final sources = {for (final f in lib) f.path: f.readAsStringSync()};
 
     final screens = lib.where((f) => f.path.contains('/presentation/screens/')).toList();
-    expect(screens.length, 40);
+    // The guard against a silently empty scan: raise it when a screen lands.
+    expect(screens.length, 41);
 
     final missing = <String>[];
     for (final file in screens) {
