@@ -21,6 +21,12 @@ class UserAvatar extends StatelessWidget {
     this.showChangeBadge = false,
   });
 
+  /// Photos are off until the owner decides how coach and client photos work.
+  /// Every avatar therefore shows the name's initial, the same circle the
+  /// memberships screen has always drawn. Flip this to true in one place when
+  /// that decision lands; nothing else has to change.
+  static bool photosEnabled = false;
+
   final String? name;
   final String? photoUrl;
   final double size;
@@ -39,7 +45,7 @@ class UserAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final url = photoUrl;
+    final url = photosEnabled ? photoUrl : null;
     final badge = showChangeBadge ? size * 0.34 : 0.0;
     final circle = Container(
       width: size,
