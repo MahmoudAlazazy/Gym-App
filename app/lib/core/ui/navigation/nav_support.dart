@@ -178,8 +178,7 @@ Widget clientShell(
           entries: [
             NavEntry(
                 AppLocalizations.of(context).navClientPlan,
-                () => Navigator.of(context).pushNamed(clientPlan,
-                    arguments: const ClientPlanArgs(sessions: []))),
+                () => Navigator.of(context).pushNamed(clientPlan)),
           ],
           child: YourPlanScreen(controller: WeekPlanController(ServiceLocator.loadWeekPlan)),
         ),

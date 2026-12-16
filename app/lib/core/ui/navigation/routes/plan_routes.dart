@@ -4,6 +4,8 @@
 // The plan routes.
 
 
+import '../../../di/service_locator.dart';
+import '../../../../features/plan/presentation/client_plan_host.dart';
 import '../nav_support.dart';
 import '../route_paths.dart';
 
@@ -21,19 +23,20 @@ Map<String, WidgetBuilder> get planRoutes => {
   programme: (context) => ProgrammeScreen(
         controller: ProgrammeController(ServiceLocator.programmeSource),
       ),
-  clientPlan: (context) {
-    final args =
-        RouteArgs.require<ClientPlanArgs>(ModalRoute.of(context)?.settings.arguments);
-    return EntryBarHost(
-      entries: [
-        NavEntry(AppLocalizations.of(context).navProgramWeek, () => Navigator.of(context).pushNamed(programWeek)),
-      ],
-      child: ClientPlanScreen(
-        sessions: args?.sessions ?? const [],
-        coachName: args?.coachName ?? 'Ahmed Khaled',
-        onOpenSession: (session) => Navigator.of(context)
-            .pushNamed(workoutDetail, arguments: WorkoutArgs(session.assignmentId)),
+  clientPlan: (context) => EntryBarHost(
+        entries: [
+          NavEntry(AppLocalizations.of(context).navProgramWeek,
+              () => Navigator.of(context).pushNamed(programWeek)),
+        ],
+        // The week the coach sent, read from the API: the screen no longer
+        // carries its own copy of the plan or a name it made up.
+        child: ClientPlanHost(
+          loadWeek: ServiceLocator.loadWeekPlan,
+          onOpenSession: (session) {
+            if (session.assignmentId.isEmpty) return;
+            Navigator.of(context)
+                .pushNamed(workoutDetail, arguments: WorkoutArgs(session.assignmentId));
+          },
+        ),
       ),
-    );
-  },
 };
