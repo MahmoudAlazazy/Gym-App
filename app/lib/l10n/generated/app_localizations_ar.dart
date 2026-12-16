@@ -2340,4 +2340,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get waterSaveFailed => 'مش قادر أحفظ كبايات الماية. اتأكد من النت وجرب تاني.';
+
+  @override
+  String get allExercises => 'كل التمارين';
+
+  @override
+  String get seeAll => 'شوف الكل';
+
+  @override
+  String get bpUpperArms => 'ذراعين';
+
+  @override
+  String get bpLowerArms => 'ساعد';
+
+  @override
+  String get bpCardio => 'كارديو';
+
+  @override
+  String get exerciseLibrary => 'مكتبة التمارين';
+
+  @override
+  String get searchExercisesHint => 'ابحث عن تمارين...';
+
+  @override
+  String get filterFavourites => 'المفضلة';
+
+  @override
+  String get favouritesEmptyBody => 'لسه مفيش تمارين محفوظة. دوس على النجمة في أي تمرين يتحفظ هنا.';
+
+  @override
+  String get navLibrary => 'المكتبة';
 }

@@ -43,10 +43,19 @@ class RootTabScope extends InheritedWidget {
 /// back arrow, so tapping a tab and going back landed on home instead of
 /// moving between tabs.
 class RootShell extends StatefulWidget {
-  const RootShell({super.key, required this.tabs, this.initialIndex = 0});
+  const RootShell({
+    super.key,
+    required this.tabs,
+    this.initialIndex = 0,
+    this.floatingAction,
+  });
 
   final List<RootTab> tabs;
   final int initialIndex;
+
+  /// A button that floats above the bar rather than sitting in it: the way to
+  /// the coach's chat, which is one action and not a fifth place to be.
+  final Widget? floatingAction;
 
   @override
   State<RootShell> createState() => _RootShellState();
@@ -72,6 +81,12 @@ class _RootShellState extends State<RootShell> {
             children: [for (final tab in widget.tabs) tab.screen],
           ),
         ),
+        floatingActionButton: widget.floatingAction,
+        // On the right in both languages, which is where he pointed: the end of
+        // the row in English, the start of it in Arabic.
+        floatingActionButtonLocation: Directionality.of(context) == TextDirection.rtl
+            ? FloatingActionButtonLocation.startFloat
+            : FloatingActionButtonLocation.endFloat,
         bottomNavigationBar: _bar(context),
       ),
     );

@@ -2313,4 +2313,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waterSaveFailed => 'Could not save your water. Check your connection and tap again.';
+
+  @override
+  String get allExercises => 'All exercises';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get bpUpperArms => 'Upper arms';
+
+  @override
+  String get bpLowerArms => 'Lower arms';
+
+  @override
+  String get bpCardio => 'Cardio';
+
+  @override
+  String get exerciseLibrary => 'Exercise library';
+
+  @override
+  String get searchExercisesHint => 'Search exercises...';
+
+  @override
+  String get filterFavourites => 'Favourites';
+
+  @override
+  String get favouritesEmptyBody => 'Nothing saved yet. Tap the star on an exercise to keep it here.';
+
+  @override
+  String get navLibrary => 'Library';
 }
