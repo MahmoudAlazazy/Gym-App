@@ -576,6 +576,8 @@
   "attachVideo": "فيديو",
   "chatAttachmentFailed": "الصورة لم تُرسل.",
   "chatImageUnavailable": "الصورة مش ظاهرة",
+  "chatPlayVideo": "شغّل الفيديو",
+  "chatVideoUnavailable": "الفيديو مش ظاهر",
   "injuryLabelShort": "إصابة أو حالة طبية",
   "demoCoachHeadline": "مدرب قوة",
   "demoClientsCount": "{count} ألف عميل",

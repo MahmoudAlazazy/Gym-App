@@ -2429,6 +2429,18 @@ abstract class AppLocalizations {
   /// **'The photo could not be loaded'**
   String get chatImageUnavailable;
 
+  /// No description provided for @chatPlayVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the clip'**
+  String get chatPlayVideo;
+
+  /// No description provided for @chatVideoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The clip is not showing'**
+  String get chatVideoUnavailable;
+
   /// No description provided for @injuryLabelShort.
   ///
   /// In en, this message translates to:

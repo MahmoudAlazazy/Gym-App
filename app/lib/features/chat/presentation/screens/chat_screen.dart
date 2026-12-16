@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
 import 'package:flutter/services.dart';
 import 'package:gym_app/core/error/app_exception.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
@@ -442,15 +443,27 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
+  /// True when the bubble is a picture or a clip rather than words around a
+  /// file name.
+  bool _showsMedia(ChatMessage message) =>
+      message.hasAttachment &&
+      message.mediaUrl != null &&
+      (message.isImage || message.isVideo);
+
   Widget _bubble(ChatMessage message, {required bool showReceipts}) {
     final mine = message.fromMe;
+    final media = _showsMedia(message);
     return Align(
       alignment: mine
           ? AlignmentDirectional.centerEnd
           : AlignmentDirectional.centerStart,
       child: Container(
         constraints: const BoxConstraints(maxWidth: 280),
-        padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
+        // A photo or a clip is the bubble: no frame of padding on its sides or
+        // above it, only the strip under it that the words and the tick sit in.
+        padding:
+            media ? EdgeInsets.zero : const EdgeInsets.fromLTRB(12, 9, 12, 9),
+        clipBehavior: media ? Clip.antiAlias : Clip.none,
         decoration: BoxDecoration(
           color: mine ? AppColors.red : AppColors.surfaceRaised,
           borderRadius: BorderRadius.circular(14),
@@ -462,53 +475,82 @@ class _ChatScreenState extends State<ChatScreen> {
           crossAxisAlignment: CrossAxisAlignment.end,
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (message.hasAttachment) ...[
-              _attachment(message),
-              if (message.body.isNotEmpty) const SizedBox(height: 6),
-            ],
-            if (message.body.isNotEmpty)
-              ScriptText(message.body,
-                  style: AppTypography.subtitle.copyWith(
-                    fontSize: 13,
-                    height: 1.4,
-                    color: mine ? Colors.white : const Color(0xFFDCDCDE),
-                  )),
-            // The sender's tick reads the row's own timestamps, so it can only
-            // say what actually happened to that message. Demo bubbles carry no
-            // tick at all: nothing was sent, so there is nothing to report.
-            if (mine && showReceipts) ...[
-              const SizedBox(height: 3),
-              _tick(message.receipt),
-            ],
+            if (message.hasAttachment)
+              media ? _media(message) : _attachment(message),
+            if (message.body.isNotEmpty || (mine && showReceipts))
+              Padding(
+                padding: media
+                    // Under a clip with no words there is only the tick: it gets
+                    // a thin strip, not a band of bubble colour under the picture.
+                    ? (message.body.isEmpty
+                        ? const EdgeInsets.fromLTRB(10, 4, 10, 6)
+                        : const EdgeInsets.fromLTRB(12, 6, 12, 8))
+                    : EdgeInsets.zero,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (message.body.isNotEmpty)
+                      ScriptText(message.body,
+                          style: AppTypography.subtitle.copyWith(
+                            fontSize: 13,
+                            height: 1.4,
+                            color:
+                                mine ? Colors.white : const Color(0xFFDCDCDE),
+                          )),
+                    // The sender's tick reads the row's own timestamps, so it can
+                    // only say what actually happened to that message. Demo
+                    // bubbles carry no tick at all: nothing was sent, so there is
+                    // nothing to report.
+                    if (mine && showReceipts) ...[
+                      const SizedBox(height: 3),
+                      _tick(message.receipt),
+                    ],
+                  ],
+                ),
+              ),
           ],
         ),
       ),
     );
   }
 
-  /// A picture when the file can be shown, and a named row when it cannot: an
-  /// attachment that failed to load still has to say what was sent.
-  Widget _attachment(ChatMessage message) {
+  /// The picture or the clip itself, edge to edge in the bubble.
+  Widget _media(ChatMessage message) {
     final l = AppLocalizations.of(context);
-    final url = message.mediaUrl;
-    if (message.isImage && url != null) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(10),
-        child: Image.network(
-          url,
-          width: 220,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => _fileRow(
-              l.chatImageUnavailable, Icons.broken_image_outlined,
-              mine: message.fromMe),
+    final url = message.mediaUrl!;
+    if (message.isImage) {
+      return Image.network(
+        url,
+        width: 240,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => SizedBox(
+          width: 240,
+          height: 140,
+          child: Center(
+              child: _fileRow(
+                  l.chatImageUnavailable, Icons.broken_image_outlined,
+                  mine: message.fromMe)),
         ),
       );
     }
-    return _fileRow(
-      message.attachmentName ?? message.body,
-      message.isImage ? Icons.image_outlined : Icons.attach_file,
-      mine: message.fromMe,
-    );
+    return _ClipBubble(url: url, mine: message.fromMe);
+  }
+
+  /// A file that has no picture to show, and a picture that failed to load: a
+  /// named row, because what was sent still has to be readable.
+  Widget _attachment(ChatMessage message) {
+    final l = AppLocalizations.of(context);
+    if (message.isImage) {
+      return _fileRow(l.chatImageUnavailable, Icons.broken_image_outlined,
+          mine: message.fromMe);
+    }
+    if (message.isVideo) {
+      return _fileRow(l.chatVideoUnavailable, Icons.videocam_outlined,
+          mine: message.fromMe);
+    }
+    return _fileRow(message.attachmentName ?? message.body,
+        Icons.attach_file, mine: message.fromMe);
   }
 
   Widget _fileRow(String name, IconData icon, {required bool mine}) {
@@ -611,3 +653,201 @@ final _demoMessages = [
     fromMe: true,
   ),
 ];
+
+/// A clip in the thread: the first frame as its own picture, a play badge on
+/// it, and a tap that opens it in a player. A clip that will not decode keeps
+/// the badge and the tap, so it is never a file name in a bubble.
+class _ClipBubble extends StatefulWidget {
+  const _ClipBubble({required this.url, required this.mine});
+
+  final String url;
+  final bool mine;
+
+  @override
+  State<_ClipBubble> createState() => _ClipBubbleState();
+}
+
+class _ClipBubbleState extends State<_ClipBubble> {
+  late final VideoPlayerController _controller =
+      VideoPlayerController.networkUrl(Uri.parse(widget.url));
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  Future<void> _start() async {
+    try {
+      await _controller.initialize();
+      // The first frame, held: the bubble is a still until he taps it.
+      await _controller.seekTo(Duration.zero);
+      if (!mounted) return;
+      setState(() => _ready = true);
+    } catch (_) {
+      // Not decodable here: the play badge still opens the player, which gets
+      // its own chance with the same file.
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final ratio = _ready && _controller.value.aspectRatio > 0
+        ? _controller.value.aspectRatio
+        : 16 / 9;
+    return Semantics(
+      button: true,
+      label: l.chatPlayVideo,
+      child: GestureDetector(
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => _ClipPage(url: widget.url))),
+        child: SizedBox(
+          width: 240,
+          child: AspectRatio(
+            aspectRatio: ratio,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (_ready)
+                  FittedBox(
+                    fit: BoxFit.cover,
+                    child: SizedBox(
+                      width: _controller.value.size.width,
+                      height: _controller.value.size.height,
+                      child: VideoPlayer(_controller),
+                    ),
+                  )
+                else
+                  const ColoredBox(color: Color(0xFF141414)),
+                Center(
+                  child: Container(
+                    width: 46,
+                    height: 46,
+                    decoration: const BoxDecoration(
+                        color: Colors.black54, shape: BoxShape.circle),
+                    child: const Icon(Icons.play_arrow_rounded,
+                        color: Colors.white, size: 30),
+                  ),
+                ),
+                // The camera in the corner: the badge says "play me", this says
+                // "this is a clip" before he looks at the picture at all.
+                PositionedDirectional(
+                  top: 8,
+                  start: 8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 6, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: Colors.black54,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Icon(Icons.videocam_rounded,
+                        size: 13, color: Colors.white),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The clip on its own, over black, with the bar under it and one tap to stop
+/// or start.
+class _ClipPage extends StatefulWidget {
+  const _ClipPage({required this.url});
+
+  final String url;
+
+  @override
+  State<_ClipPage> createState() => _ClipPageState();
+}
+
+class _ClipPageState extends State<_ClipPage> {
+  late final VideoPlayerController _controller =
+      VideoPlayerController.networkUrl(Uri.parse(widget.url));
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  Future<void> _start() async {
+    try {
+      await _controller.initialize();
+      if (!mounted) return;
+      setState(() => _ready = true);
+      await _controller.play();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _ready = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: SafeArea(
+        child: Stack(
+          children: [
+            Center(
+              child: _ready
+                  ? GestureDetector(
+                      onTap: () => setState(() {
+                        _controller.value.isPlaying
+                            ? _controller.pause()
+                            : _controller.play();
+                      }),
+                      child: AspectRatio(
+                        aspectRatio: _controller.value.aspectRatio,
+                        child: VideoPlayer(_controller),
+                      ),
+                    )
+                  : Text(l.chatVideoUnavailable,
+                      style: AppTypography.subtitle
+                          .copyWith(color: Colors.white70, fontSize: 14)),
+            ),
+            PositionedDirectional(
+              top: 4,
+              end: 4,
+              child: IconButton(
+                icon: const Icon(Icons.close, color: Colors.white),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+            if (_ready)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: VideoProgressIndicator(_controller,
+                    allowScrubbing: true,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 8)),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
