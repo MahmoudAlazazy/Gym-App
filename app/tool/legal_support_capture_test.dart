@@ -6,8 +6,17 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gym_app/core/network/api_client.dart';
+import 'package:gym_app/core/network/token_store.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
+import 'package:gym_app/features/auth/data/datasources/auth_api_data_source.dart';
+import 'package:gym_app/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:gym_app/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:gym_app/features/legal/presentation/screens/legal_document_screen.dart';
+import 'package:gym_app/features/memberships/data/datasources/api_membership_data_source.dart';
+import 'package:gym_app/features/memberships/data/repositories/membership_repository_impl.dart';
+import 'package:gym_app/features/memberships/domain/usecases/load_membership_offers.dart';
+import 'package:gym_app/features/profile/presentation/profile_controller.dart';
 import 'package:gym_app/features/profile/presentation/screens/profile_menu_screen.dart';
 import 'package:gym_app/features/support/presentation/screens/support_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
@@ -46,6 +55,33 @@ Future<void> _loadFonts() async {
   }
 }
 
+/// The real account, loaded from the live API, retried across a cold start: a
+/// header with no name in it is a capture that lies about the screen.
+Future<ProfileController> _liveProfile(WidgetTester tester) async {
+  final tokens = InMemoryTokenStore();
+  final api =
+      ApiClient(tokenStore: tokens, baseUrl: 'https://fitclub-api-9nnt.onrender.com');
+  await tester.runAsync(() async {
+    await tokens.save(
+        accessToken: File('/tmp/prod_tok.txt').readAsStringSync().trim(),
+        refreshToken: 'unused');
+  });
+  final controller = ProfileController(
+    loadCurrentUser: LoadCurrentUser(AuthRepositoryImpl(AuthApiDataSource(api, tokens))),
+    loadOffers: LoadMembershipOffers(MembershipRepositoryImpl(ApiMembershipDataSource(api))),
+  );
+  await tester.runAsync(() async {
+    for (var attempt = 0; attempt < 5 && (controller.name ?? '').isEmpty; attempt++) {
+      if (attempt > 0) await Future<void>.delayed(const Duration(seconds: 4));
+      await controller.load();
+    }
+  });
+  expect(controller.name, isNotNull);
+  expect(controller.name, isNotEmpty,
+      reason: 'the live profile did not load; the header would be blank');
+  return controller;
+}
+
 Widget _app(Locale locale, Widget home) => MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: AppTheme.dark,
@@ -58,6 +94,8 @@ Widget _app(Locale locale, Widget home) => MaterialApp(
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
+    // The real API, not the test binding's blanket 400.
+    HttpOverrides.global = null;
     await _loadFonts();
   });
 
@@ -66,6 +104,8 @@ void main() {
     tester.view.physicalSize = const Size(672, 2300);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
+
+    final controller = await _liveProfile(tester);
 
     for (final locale in const [Locale('ar'), Locale('en')]) {
       final code = locale.languageCode;
@@ -93,6 +133,7 @@ void main() {
       await tester.pumpWidget(_app(
         locale,
         ProfileMenuScreen(
+          controller: controller,
           onOpenInfo: () {},
           onOpenTargets: () {},
           onOpenPushDay: () {},
@@ -115,7 +156,7 @@ void main() {
       await tester.pumpAndSettle();
       // The whole page, so the new section and the danger zone are both in it.
       await expectLater(find.byType(MaterialApp),
-          matchesGoldenFile('goldens/pv-profile-menu-$code.png'));
+          matchesGoldenFile('goldens/pv-profile-full-$code.png'));
       await tester.ensureVisible(find.text(t.profileClearData));
       await tester.pumpAndSettle();
       await tester.tap(find.text(t.profileClearData));
