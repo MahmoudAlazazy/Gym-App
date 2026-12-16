@@ -40,6 +40,10 @@ class ProfilePreview extends StatelessWidget {
               const SizedBox(height: 18),
               _header(context, t),
               const SizedBox(height: 22),
+              _section(t.profileMyInfo, [
+                _row(t.profileMyInfoRow, Icons.badge_outlined),
+              ]),
+              const SizedBox(height: 18),
               _section(t.profileTraining, [
                 _row(t.profileTargets, Icons.flag_outlined),
                 _row(t.profilePushDay, Icons.fitness_center_rounded),

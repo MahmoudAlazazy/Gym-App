@@ -1076,5 +1076,7 @@
   "profileNotifications": "الإشعارات",
   "profileDanger": "منطقة الخطر",
   "profileSignOutBody": "هتحتاج الباسورد بتاعك عشان تدخل تاني.",
-  "profileFormCheck": "مراجعة الأداء"
+  "profileFormCheck": "مراجعة الأداء",
+  "profileMyInfo": "معلوماتي",
+  "profileMyInfoRow": "بياناتي"
 }
