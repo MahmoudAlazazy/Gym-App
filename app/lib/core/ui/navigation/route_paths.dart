@@ -33,6 +33,7 @@ const String workoutBuilder = '/coach/workout';
 const String ownPlanBuilder = '/workouts/own';
 const String mealLog = '/meals';
 const String mealCheckIn = '/meals/check-in';
+const String mealSearch = '/meals/search';
 const String missingSchema = '/setup';
 const String journeyIntro = '/journey-intro';
 const String registrationSuccess = '/registration-success';

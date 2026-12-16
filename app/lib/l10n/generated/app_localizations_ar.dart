@@ -127,6 +127,52 @@ class AppLocalizationsAr extends AppLocalizations {
   String get languageArabic => 'العربية';
 
   @override
+  String get foodSearchTitle => 'أضف من كتالوج الأكل';
+
+  @override
+  String get foodSearchHint => 'دوّر على أكل';
+
+  @override
+  String get foodSearchPrompt => 'اكتب حرفين على الأقل: البحث في كتالوج الأكل بتاع النادي.';
+
+  @override
+  String get foodSearchEmpty => 'مفيش في الكتالوج حاجة بالاسم ده.';
+
+  @override
+  String get foodSearchFailed => 'الكتالوج مردّش. جرّب تاني.';
+
+  @override
+  String get foodLogFailed => 'مش قادرين نحفظها في يومك. جرّب تاني.';
+
+  @override
+  String foodPer100(int kcal) {
+    return '$kcal سعرة / 100 جم';
+  }
+
+  @override
+  String foodMacros(int protein, int carbs, int fat) {
+    return 'بروتين $protein · كارب $carbs · دهون $fat';
+  }
+
+  @override
+  String get foodGrams => 'الوزن بالجرام';
+
+  @override
+  String get foodAddToDay => 'ضيفه ليومي';
+
+  @override
+  String get foodSearchRow => 'أضف من كتالوج الأكل';
+
+  @override
+  String get foodSearchRowBody => 'أكل حقيقي بسعراته وماكروزه';
+
+  @override
+  String get planMealsRow => 'وجبات مدربك';
+
+  @override
+  String get planMealsRowBody => 'امشي على الخطة اللي بعتهالك';
+
+  @override
   String get mealCheckIn => 'متابعة الأكل';
 
   @override
