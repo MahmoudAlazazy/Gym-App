@@ -14,6 +14,7 @@ class Coach {
     this.reviewsCount = 0,
     this.clientsCount = 0,
     this.sessionsPerWeek,
+    this.avatarUrl,
     this.coverUrl,
     this.priceMinor,
     this.isSubscribed = false,
@@ -38,6 +39,11 @@ class Coach {
   final double rating;
   final int reviewsCount;
   final int clientsCount;
+  /// The coach's own photo, the one he uploaded to his account. This is what
+  /// every card and his page show; there is no cover picture.
+  final String? avatarUrl;
+
+  /// Kept because the directory still carries the column. Nothing draws it.
   final String? coverUrl;
 
   /// The cheapest active plan for this coach, in piastres. Null when he has no

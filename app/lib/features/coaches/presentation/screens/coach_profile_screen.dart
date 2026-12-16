@@ -92,7 +92,11 @@ class CoachProfileScreen extends StatefulWidget {
   final int? initialSelected;
   final ActiveMembership? initialActive;
 
-  String? get _photo => coach?.coverUrl ?? photoUrl;
+  String? get _photo {
+    final own = coach?.avatarUrl ?? photoUrl;
+    // A placeholder link is no photo at all: the default artwork draws instead.
+    return CoachDefaults.isDefault(own) ? null : own;
+  }
 
   String get _name => coach?.displayName ?? name ?? 'Ahmed Khaled';
 
