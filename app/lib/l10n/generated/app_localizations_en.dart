@@ -1533,6 +1533,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formCheckReady => 'Ready to send';
 
   @override
+  String get formCheckPreviewFailed => 'This clip cannot be played on this phone. You can still send it to your coach.';
+
+  @override
   String get formCheckTooBig => 'That clip is larger than 60 MB.';
 
   @override

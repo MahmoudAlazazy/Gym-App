@@ -2939,6 +2939,12 @@ abstract class AppLocalizations {
   /// **'Ready to send'**
   String get formCheckReady;
 
+  /// No description provided for @formCheckPreviewFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This clip cannot be played on this phone. You can still send it to your coach.'**
+  String get formCheckPreviewFailed;
+
   /// No description provided for @formCheckTooBig.
   ///
   /// In en, this message translates to:

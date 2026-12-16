@@ -1,5 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/services/document_picker.dart';
@@ -48,6 +52,10 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
   String? _message;
   bool _messageIsError = false;
 
+  /// The clip he chose, playing in his frame in place of the still. Null until
+  /// he records or picks one, and null again if the file cannot be played.
+  VideoPlayerController? _video;
+
   @override
   void initState() {
     super.initState();
@@ -58,6 +66,7 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
 
   @override
   void dispose() {
+    _video?.dispose();
     _controller.removeListener(_rebuild);
     if (widget.controller == null) _controller.dispose();
     _exercise.dispose();
@@ -87,6 +96,7 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
       }
       _controller.chooseClip(picked.document,
           durationSeconds: picked.durationSeconds);
+      await _playClip(picked.document);
     } on AppPickerException catch (e) {
       if (!mounted) return;
       setState(() {
@@ -99,6 +109,57 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
         _messageIsError = true;
       });
     }
+  }
+
+  /// Puts the clip he chose into the frame and starts it, so he sees the set he
+  /// is about to send rather than a stock photo of somebody else lifting.
+  Future<void> _playClip(PickedDocument clip) async {
+    final previous = _video;
+    setState(() => _video = null);
+    await previous?.dispose();
+    VideoPlayerController next;
+    try {
+      // The picker hands back bytes, and the player reads a file: the clip is
+      // written once to the cache so it can be seen before it is sent.
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/formcheck-preview.${clip.extension}');
+      await file.writeAsBytes(clip.bytes, flush: true);
+      next = VideoPlayerController.file(file);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _message = AppLocalizations.of(context).formCheckPreviewFailed;
+        _messageIsError = true;
+      });
+      return;
+    }
+    try {
+      await next.initialize();
+      await next.setLooping(true);
+      await next.play();
+      if (!mounted) {
+        await next.dispose();
+        return;
+      }
+      setState(() => _video = next);
+    } catch (_) {
+      // A clip the phone cannot decode leaves the still in place; the send
+      // still carries the file itself, so nothing is lost.
+      await next.dispose();
+      if (!mounted) return;
+      setState(() {
+        _message = AppLocalizations.of(context).formCheckPreviewFailed;
+        _messageIsError = true;
+      });
+    }
+  }
+
+  void _togglePlayback() {
+    final video = _video;
+    if (video == null || !video.value.isInitialized) return;
+    setState(() {
+      video.value.isPlaying ? video.pause() : video.play();
+    });
   }
 
   Future<void> _send() async {
@@ -371,7 +432,7 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset('assets/images/formcheck.jpg', fit: BoxFit.cover),
+            _framePicture(),
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -410,6 +471,38 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// What fills the frame: his own clip once he has one, the gym still before
+  /// that. A tap on the clip pauses and resumes it.
+  Widget _framePicture() {
+    final video = _video;
+    if (video == null || !video.value.isInitialized) {
+      return Image.asset('assets/images/formcheck.jpg', fit: BoxFit.cover);
+    }
+    final size = video.value.size;
+    return GestureDetector(
+      onTap: _togglePlayback,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          FittedBox(
+            fit: BoxFit.cover,
+            clipBehavior: Clip.hardEdge,
+            child: SizedBox(
+              width: size.width == 0 ? 1 : size.width,
+              height: size.height == 0 ? 1 : size.height,
+              child: VideoPlayer(video),
+            ),
+          ),
+          if (!video.value.isPlaying)
+            const Center(
+              child: Icon(Icons.play_circle_fill_rounded,
+                  size: 56, color: Color(0xE6FFFFFF)),
+            ),
+        ],
       ),
     );
   }

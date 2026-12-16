@@ -696,6 +696,7 @@
   "formCheckNoteHint": "What should he look at?",
   "formCheckHelper": "Record the set or pick a clip you already filmed. Your coach checks the form and replies in chat.",
   "formCheckReady": "Ready to send",
+  "formCheckPreviewFailed": "This clip cannot be played on this phone. You can still send it to your coach.",
   "formCheckTooBig": "That clip is larger than 60 MB.",
   "formCheckCameraDenied": "Allow the camera for this app from the phone settings, then try again.",
   "formCheckMissingBucket": "The clips bucket is not on this project yet. Run supabase/19-form-check-clips.sql, then try again.",
