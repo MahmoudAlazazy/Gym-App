@@ -81,6 +81,8 @@
   "slotDinner": "Dinner",
   "slotSnack": "Snack",
   "nothingLogged": "Nothing logged yet",
+  "swapFood": "Swap",
+  "gramsUnit": "g",
   "addFood": "Add food",
   "addPhoto": "Add a photo",
   "ownNumbers": "your own numbers",

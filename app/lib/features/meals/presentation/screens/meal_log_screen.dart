@@ -7,6 +7,7 @@ import '../../../../core/ui/widgets/demo_badge.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../domain/entities/meal_entry.dart';
 import '../../domain/entities/nutrition_target.dart';
+import '../../../nutrition/domain/nutrition_plan.dart';
 
 /// The client's day, by meal slot. Every entry shows the numbers it was logged
 /// with; a free-text meal shows its own, never a zero.
@@ -19,6 +20,8 @@ class MealLogScreen extends StatelessWidget {
     this.day,
     this.entries = const [],
     this.target,
+    this.plan,
+    this.onSwapFood,
     this.photos = const {},
     this.onAddEntry,
     this.onAddPhoto,
@@ -30,6 +33,13 @@ class MealLogScreen extends StatelessWidget {
 
   /// The coach's approved target. Null means he has not set one yet.
   final NutritionTarget? target;
+
+  /// The plan the coach sent. Its meals are what each slot is meant to hold,
+  /// and its day totals are the target when no separate target is set.
+  final NutritionPlan? plan;
+
+  /// Replaces one food of the plan with something he would rather eat.
+  final void Function(PlanFood food)? onSwapFood;
 
   /// Meal slot -> number of photos the client sent for it.
   final Map<MealSlot, int> photos;
@@ -85,8 +95,41 @@ class MealLogScreen extends StatelessWidget {
     return DateFormat.yMMMMd(locale).format(_day);
   }
 
+  /// The plan's own meal for a slot, by the name the coach gave it, and by the
+  /// order it was written in when the names are his own words.
+  PlanMeal? mealFor(MealSlot slot) {
+    final plan = this.plan;
+    if (plan == null || plan.meals.isEmpty) return null;
+    bool named(PlanMeal m, List<String> words) =>
+        words.any((w) => m.name.toLowerCase().contains(w));
+    for (final m in plan.meals) {
+      final hit = switch (slot) {
+        MealSlot.breakfast => named(m, ['فطار', 'إفطار', 'breakfast']),
+        MealSlot.lunch => named(m, ['غدا', 'غداء', 'lunch']),
+        MealSlot.dinner => named(m, ['عشا', 'عشاء', 'dinner']),
+        MealSlot.snack => named(m, ['سناك', 'snack', 'وجبة خفيفة']),
+      };
+      if (hit) return m;
+    }
+    const order = [MealSlot.breakfast, MealSlot.lunch, MealSlot.snack, MealSlot.dinner];
+    final i = order.indexOf(slot);
+    return i >= 0 && i < plan.meals.length ? plan.meals[i] : null;
+  }
+
   Widget _summary(BuildContext context, DailyTotals totals) {
-    final t = target;
+    final plan = this.plan;
+    // With a plan and no separate target, the plan's own day totals are the
+    // target: the server worked them out from the foods he was sent.
+    final t = target ??
+        (plan == null || plan.kcal <= 0
+            ? null
+            : NutritionTarget(
+                effectiveFrom: _day,
+                energyKcal: plan.kcal,
+                proteinG: plan.protein,
+                carbG: plan.carbs,
+                fatG: plan.fat,
+              ));
     final pct = (t == null || t.energyKcal <= 0)
         ? null
         : (totals.energyKcal / t.energyKcal).clamp(0.0, 1.4);
@@ -215,6 +258,55 @@ class MealLogScreen extends StatelessWidget {
               ),
             ],
           ),
+          // What the coach put in this meal, before what he actually ate: the
+          // plan is the reference the rest of the card is read against.
+          if (mealFor(slot)?.foods.isNotEmpty ?? false) ...[
+            const SizedBox(height: 4),
+            for (final food in mealFor(slot)!.foods)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: ScriptText(
+                          food.nameAr?.trim().isNotEmpty == true
+                              ? food.nameAr!
+                              : food.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.bodyText.copyWith(
+                              fontSize: 12.5,
+                              color: AppColors.textSecondary)),
+                    ),
+                    const SizedBox(width: 8),
+                    Text('${food.amountG.round()} ${t.gramsUnit}',
+                        style: AppTypography.caption.copyWith(
+                            fontSize: 11, color: AppColors.textDim)),
+                    const SizedBox(width: 8),
+                    SizedBox(
+                      width: 46,
+                      child: Text('${(food.kcal ?? 0).round()}',
+                          textAlign: TextAlign.end,
+                          style: AppTypography.caption.copyWith(
+                              fontSize: 11, color: AppColors.textDim)),
+                    ),
+                    if (onSwapFood != null && food.id != null)
+                      SizedBox(
+                        width: 42,
+                        child: TextButton(
+                          onPressed: () => onSwapFood!(food),
+                          style: TextButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              minimumSize: const Size(0, 26)),
+                          child: Text(t.swapFood,
+                              style: AppTypography.label.copyWith(
+                                  fontSize: 11, color: AppColors.red)),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+          ],
           if (slotEntries.isEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 2, bottom: 2),

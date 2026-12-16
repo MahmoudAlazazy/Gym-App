@@ -212,6 +212,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nothingLogged => 'مفيش حاجة متسجلة';
 
   @override
+  String get swapFood => 'بدّل';
+
+  @override
+  String get gramsUnit => 'جم';
+
+  @override
   String get addFood => 'أضف أكل';
 
   @override

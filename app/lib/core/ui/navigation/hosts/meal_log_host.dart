@@ -21,6 +21,7 @@ class MealLogHost extends StatefulWidget {
     this.onOpenPlan,
     this.onAddEntry,
     this.onAddPhoto,
+    this.onSwapFood,
   });
 
   final LoadMealDay? load;
@@ -32,6 +33,10 @@ class MealLogHost extends StatefulWidget {
   final VoidCallback? onOpenPlan;
   final void Function(MealSlot slot)? onAddEntry;
   final void Function(MealSlot slot)? onAddPhoto;
+
+  /// Replaces one food of the plan with something he would rather eat, then
+  /// re-reads the plan so the numbers on the screen are the server's.
+  final Future<void> Function(PlanFood food)? onSwapFood;
 
   @override
   State<MealLogHost> createState() => _MealLogHostState();
@@ -87,6 +92,13 @@ class _MealLogHostState extends State<MealLogHost> {
       day: _day,
       entries: _entries,
       target: _target,
+      plan: _plan,
+      onSwapFood: widget.onSwapFood == null
+          ? null
+          : (food) async {
+              await widget.onSwapFood!(food);
+              await _loadPlan();
+            },
       onAddEntry: followPlan ? (_) => widget.onOpenPlan!() : widget.onAddEntry,
       onAddPhoto: widget.onAddPhoto,
     );
