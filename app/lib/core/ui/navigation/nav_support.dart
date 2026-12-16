@@ -78,7 +78,11 @@ export '../../../features/plan/presentation/screens/programme_screen.dart';
 export '../../../features/plan/presentation/screens/your_plan_screen.dart';
 export '../../../features/plan/presentation/week_plan_controller.dart';
 export '../../../features/profile/presentation/profile_controller.dart';
+export '../../../features/content/data/datasources/api_content_source.dart';
+export '../../../features/content/presentation/screens/content_page_screen.dart';
+export '../../../features/legal/presentation/screens/legal_document_screen.dart';
 export '../../../features/profile/presentation/screens/profile_menu_screen.dart';
+export '../../../features/support/presentation/screens/support_screen.dart';
 export '../../../features/profile/presentation/screens/profile_screen.dart';
 export '../../../features/progress/presentation/progress_controller.dart';
 export '../../../features/progress/presentation/screens/progress_screen.dart';
@@ -148,6 +152,18 @@ Widget profileMenuScreen(BuildContext context) => ProfileMenuScreen(
       onOpenCoachChat: () => Navigator.of(context).pushNamed(chat),
       onOpenMembership: () => Navigator.of(context).pushNamed(coaches),
       onOpenNotifications: () => Navigator.of(context).pushNamed(notifications),
+      onOpenSupport: () => Navigator.of(context).pushNamed(support),
+      onOpenTerms: () => Navigator.of(context).pushNamed(terms),
+      onOpenPrivacy: () => Navigator.of(context).pushNamed(privacy),
+      onOpenLicenses: () => Navigator.of(context).pushNamed(licenses),
+      onClearData: () async {
+        // This device only: the session, the local choices and the cache. No
+        // request goes to the server, because nothing there is his to wipe.
+        await ServiceLocator.clearDeviceData();
+        if (context.mounted) {
+          unawaited(Navigator.of(context).pushNamedAndRemoveUntil(onboarding, (_) => false));
+        }
+      },
       onSignOut: () async {
         await AuthController(signOut: ServiceLocator.signOut).signOut();
         if (context.mounted) {

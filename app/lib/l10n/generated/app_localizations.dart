@@ -4732,6 +4732,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'My details'**
   String get profileMyInfoRow;
+
+  /// No description provided for @profileSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'SUPPORT AND LEGAL'**
+  String get profileSupport;
+
+  /// No description provided for @profileSupportFaq.
+  ///
+  /// In en, this message translates to:
+  /// **'Support and questions'**
+  String get profileSupportFaq;
+
+  /// No description provided for @profileTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms and conditions'**
+  String get profileTerms;
+
+  /// No description provided for @profilePrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get profilePrivacy;
+
+  /// No description provided for @profileLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal licences'**
+  String get profileLicenses;
+
+  /// No description provided for @profileClearData.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all data'**
+  String get profileClearData;
+
+  /// No description provided for @profileClearDataBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This device only'**
+  String get profileClearDataBody;
+
+  /// No description provided for @legalDraftBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft - needs review before release'**
+  String get legalDraftBanner;
+
+  /// No description provided for @termsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms and conditions'**
+  String get termsTitle;
+
+  /// No description provided for @termsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'FIT CLUB connects you with your coach. He sets the training and the numbers; the app carries them to you.\nYour membership is paid to your coach or the gym. The app records the membership, it does not take the money.\nCalories and macros are the app\'s suggestion until your coach approves them.\nTraining is your responsibility: stop if something hurts, and the app is not a substitute for a doctor.\nRefunds are agreed with your coach, not handled by the app.'**
+  String get termsBody;
+
+  /// No description provided for @privacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyTitle;
+
+  /// No description provided for @privacyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We keep what you give us: your name, your phone, your questionnaire answers, and what you log in training and meals.\nYour data lives on the app\'s server, tied to your account. Your coach sees the part that belongs to your training.\nWe do not sell your data and we do not share it with anyone else.\nPhotos and clips you send for a form check are seen by your coach.\nYou can ask your coach or support to delete your account.'**
+  String get privacyBody;
+
+  /// No description provided for @supportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Support and questions'**
+  String get supportTitle;
+
+  /// No description provided for @supportCoachRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Message your coach'**
+  String get supportCoachRow;
+
+  /// No description provided for @faqRenewQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How does my membership renew?'**
+  String get faqRenewQ;
+
+  /// No description provided for @faqRenewA.
+  ///
+  /// In en, this message translates to:
+  /// **'You renew from the memberships list. Payment is with your coach or the gym; the app only records the state.'**
+  String get faqRenewA;
+
+  /// No description provided for @faqCreditQ.
+  ///
+  /// In en, this message translates to:
+  /// **'What is a credit?'**
+  String get faqCreditQ;
+
+  /// No description provided for @faqCreditA.
+  ///
+  /// In en, this message translates to:
+  /// **'A credit is a session you hold with your coach. It shows on your membership.'**
+  String get faqCreditA;
+
+  /// No description provided for @faqLanguageQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Where do I change the language?'**
+  String get faqLanguageQ;
+
+  /// No description provided for @faqLanguageA.
+  ///
+  /// In en, this message translates to:
+  /// **'In My details, under preferences. The choice is kept on this device.'**
+  String get faqLanguageA;
+
+  /// No description provided for @faqLibraryQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Something looks wrong in the exercise library'**
+  String get faqLibraryQ;
+
+  /// No description provided for @faqLibraryA.
+  ///
+  /// In en, this message translates to:
+  /// **'Send your coach a message with the exercise\'s name and what is wrong with it.'**
+  String get faqLibraryA;
+
+  /// No description provided for @clearDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear this device\'s data'**
+  String get clearDataTitle;
+
+  /// No description provided for @clearDataBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This clears from this device: your session, so you are signed out; the language you chose; and any cached data. Nothing on the server is deleted: your workouts, meals, targets and membership stay exactly as they are.'**
+  String get clearDataBody;
+
+  /// No description provided for @clearDataConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear this device'**
+  String get clearDataConfirm;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @contentNotPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'This page has not been published yet.'**
+  String get contentNotPublished;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

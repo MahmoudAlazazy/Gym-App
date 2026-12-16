@@ -6,6 +6,8 @@ import '../../features/workouts/data/datasources/api_own_workout_source.dart';
 import '../../features/workouts/data/datasources/api_session_source.dart';
 import '../../core/network/api_config.dart';
 import '../../core/network/secure_token_store.dart';
+import '../../core/network/token_store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../features/auth/data/datasources/auth_api_data_source.dart';
 import '../../features/workouts/data/datasources/api_workout_detail_source.dart';
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
@@ -107,6 +109,7 @@ import '../session/session_gate.dart';
 /// Screens take what they need through their constructor, so tests pass fakes
 /// and the goldens never touch the network.
 abstract final class ServiceLocator {
+  static TokenStore? _tokenStore;
   static CatalogueRepository? _catalogueRepository;
   static MealRepository? _mealRepository;
   static ApiNutritionRepository? _nutritionRepository;
@@ -143,6 +146,7 @@ abstract final class ServiceLocator {
     if (!ApiConfig.isConfigured && !AppConfig.isBackendConfigured) return;
     final client = AppConfig.isBackendConfigured ? Supabase.instance.client : null;
     final tokenStore = SecureTokenStore();
+    _tokenStore = tokenStore;
     final apiClient = ApiClient(tokenStore: tokenStore);
     _apiClient = apiClient;
     _catalogueRepository = CatalogueRepositoryImpl(
@@ -309,6 +313,19 @@ abstract final class ServiceLocator {
   static UpdateProfile? get updateProfile {
     final repo = _authRepository;
     return repo == null ? null : UpdateProfile(repo);
+  }
+
+  /// Wipes what lives on this device and nothing else: the session, the
+  /// choices kept locally, and the cached reads. No request goes to the server,
+  /// so a workout, a meal or a membership cannot be lost this way.
+  /// The one API client the app talks through, for the few screens that build
+  /// their own read.
+  static ApiClient? get apiClient => _apiClient;
+
+  static Future<void> clearDeviceData() async {
+    await _tokenStore?.clear();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.clear();
   }
 
   static SignOut? get signOut {

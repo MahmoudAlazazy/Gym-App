@@ -2489,4 +2489,85 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profileMyInfoRow => 'بياناتي';
+
+  @override
+  String get profileSupport => 'الدعم والقانون';
+
+  @override
+  String get profileSupportFaq => 'الدعم والأسئلة';
+
+  @override
+  String get profileTerms => 'الشروط والأحكام';
+
+  @override
+  String get profilePrivacy => 'سياسة الخصوصية';
+
+  @override
+  String get profileLicenses => 'التراخيص القانونية';
+
+  @override
+  String get profileClearData => 'مسح جميع البيانات';
+
+  @override
+  String get profileClearDataBody => 'هذا الجهاز فقط';
+
+  @override
+  String get legalDraftBanner => 'مسودة - محتاجة مراجعة قبل النشر';
+
+  @override
+  String get termsTitle => 'الشروط والأحكام';
+
+  @override
+  String get termsBody => 'التطبيق بيوصلك بمدربك. المدرب هو اللي بيحدد التمرين والأرقام، والتطبيق بيوصّلها لك.\nالاشتراك بيتدفع للمدرب أو للجيم. التطبيق بيسجل حالة الاشتراك، مش بيحصّل الفلوس.\nالسعرات والماكروز اقتراح من التطبيق لحد ما مدربك يعتمدها.\nالتمرين مسؤوليتك: وقّف لو حسيت بألم، والتطبيق مش بديل عن الدكتور.\nأي استرجاع بيتفق عليه مع مدربك، والتطبيق مش بيتعامل فيه.';
+
+  @override
+  String get privacyTitle => 'سياسة الخصوصية';
+
+  @override
+  String get privacyBody => 'بنحفظ اللي انت بتديه: اسمك، موبايلك، إجابات الاستبيان، واللي بتسجله في التمرين والأكل.\nبياناتك على سيرفر التطبيق ومربوطة بحسابك، ومدربك بيشوف الجزء اللي يخص تمرينك.\nمش بنبيع بياناتك ومش بنشاركها مع حد تاني.\nالصور والفيديوهات اللي بتبعتها لمراجعة الأداء بيشوفها مدربك.\nتقدر تطلب من مدربك أو الدعم مسح حسابك.';
+
+  @override
+  String get supportTitle => 'الدعم والأسئلة';
+
+  @override
+  String get supportCoachRow => 'كلّم مدربك';
+
+  @override
+  String get faqRenewQ => 'الاشتراك بيتجدد إزاي؟';
+
+  @override
+  String get faqRenewA => 'بتجدد من صفحة العضويات. الدفع بيتم مع مدربك أو الجيم، والتطبيق بيسجل الحالة بس.';
+
+  @override
+  String get faqCreditQ => 'الكريدت إيه؟';
+
+  @override
+  String get faqCreditA => 'الكريدت هو جلسة عند مدربك، وبيظهر في صفحة اشتراكك.';
+
+  @override
+  String get faqLanguageQ => 'أغيّر اللغة منين؟';
+
+  @override
+  String get faqLanguageA => 'من بياناتي ← التفضيلات. الاختيار بيتخزن على الجهاز ده.';
+
+  @override
+  String get faqLibraryQ => 'فيه حاجة غلط في مكتبة التمارين';
+
+  @override
+  String get faqLibraryA => 'ابعت لمدربك رسالة فيها اسم التمرين والغلط اللي فيه.';
+
+  @override
+  String get clearDataTitle => 'مسح بيانات الجهاز';
+
+  @override
+  String get clearDataBody => 'هيتمسح من الجهاز ده: الجلسة (وهتخرج من الحساب)، اللغة اللي اخترتها، وأي بيانات متخزنة مؤقتًا. مفيش أي حاجة على السيرفر هتتمسح: تمارينك وأكلك وأهدافك واشتراكك هتفضل زي ما هي.';
+
+  @override
+  String get clearDataConfirm => 'امسح الجهاز ده';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get contentNotPublished => 'الصفحة دي لسه ماتنشرتش.';
 }

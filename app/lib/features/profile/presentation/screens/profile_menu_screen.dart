@@ -29,6 +29,11 @@ class ProfileMenuScreen extends StatelessWidget {
     this.onOpenCoachChat,
     this.onOpenMembership,
     this.onOpenNotifications,
+    this.onOpenSupport,
+    this.onOpenTerms,
+    this.onOpenPrivacy,
+    this.onOpenLicenses,
+    this.onClearData,
     this.onSignOut,
   });
 
@@ -44,6 +49,13 @@ class ProfileMenuScreen extends StatelessWidget {
   final VoidCallback? onOpenCoachChat;
   final VoidCallback? onOpenMembership;
   final VoidCallback? onOpenNotifications;
+  final VoidCallback? onOpenSupport;
+  final VoidCallback? onOpenTerms;
+  final VoidCallback? onOpenPrivacy;
+  final VoidCallback? onOpenLicenses;
+
+  /// Clears this device only: the session, the local choices and the cache.
+  final Future<void> Function()? onClearData;
   final Future<void> Function()? onSignOut;
 
   @override
@@ -93,11 +105,57 @@ class ProfileMenuScreen extends StatelessWidget {
                 _row(t.profileNotifications, Icons.notifications_none_rounded,
                     onOpenNotifications),
               ]),
+              const SizedBox(height: 18),
+              _section(t.profileSupport, [
+                _row(t.profileSupportFaq, Icons.help_outline_rounded, onOpenSupport),
+                _row(t.profileTerms, Icons.description_outlined, onOpenTerms),
+                _row(t.profilePrivacy, Icons.privacy_tip_outlined, onOpenPrivacy),
+                _row(t.profileLicenses, Icons.workspace_premium_outlined, onOpenLicenses),
+              ]),
               const SizedBox(height: 24),
               Text(t.profileDanger,
                   style: AppTypography.label.copyWith(
                       fontSize: 10.5, letterSpacing: 1.2, color: AppColors.red)),
               const SizedBox(height: 10),
+              if (onClearData != null) ...[
+                GestureDetector(
+                  onTap: () => _confirmClear(context, t),
+                  behavior: HitTestBehavior.opaque,
+                  child: Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(bottom: 10),
+                    decoration: BoxDecoration(
+                      color: const Color(0x14E6171F),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: const Color(0x55E6171F)),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.delete_outline_rounded,
+                              size: 20, color: AppColors.red),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                ScriptText(t.profileClearData,
+                                    style: AppTypography.label
+                                        .copyWith(fontSize: 14, color: AppColors.red)),
+                                const SizedBox(height: 3),
+                                Text(t.profileClearDataBody,
+                                    style: AppTypography.caption.copyWith(fontSize: 11)),
+                              ],
+                            ),
+                          ),
+                          const ForwardArrow(size: 18, color: AppColors.red),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
               Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
@@ -138,6 +196,34 @@ class ProfileMenuScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// The confirmation names exactly what goes and what stays, because a wipe
+  /// that is vague is a wipe nobody can agree to.
+  Future<void> _confirmClear(BuildContext context, AppLocalizations t) async {
+    final clear = onClearData;
+    if (clear == null) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: Text(t.clearDataTitle, style: AppTypography.label.copyWith(fontSize: 16)),
+        content: Text(t.clearDataBody,
+            style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(t.cancel, style: AppTypography.label.copyWith(fontSize: 13)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(t.clearDataConfirm,
+                style: AppTypography.label.copyWith(fontSize: 13, color: AppColors.red)),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) await clear();
   }
 
   Widget _header(BuildContext context, AppLocalizations t, ProfileController? controller) {
