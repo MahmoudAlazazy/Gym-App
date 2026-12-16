@@ -2453,4 +2453,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileSignOutBody => 'You will need your password to come back in.';
+
+  @override
+  String get profileFormCheck => 'Form check';
 }

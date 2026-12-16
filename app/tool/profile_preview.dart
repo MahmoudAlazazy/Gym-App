@@ -49,7 +49,7 @@ class ProfilePreview extends StatelessWidget {
               ]),
               const SizedBox(height: 18),
               _section(t.profileAccount, [
-                _row(t.formCheckTitle, Icons.videocam_outlined),
+                _row(t.profileFormCheck, Icons.videocam_outlined),
                 _row(t.profileCredits, Icons.photo_library_outlined),
                 _row(t.profileMessageCoach, Icons.chat_bubble_outline_rounded),
                 _row(t.profileMembership, Icons.card_membership_outlined),

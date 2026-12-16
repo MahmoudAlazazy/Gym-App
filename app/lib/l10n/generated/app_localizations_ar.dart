@@ -2480,4 +2480,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profileSignOutBody => 'هتحتاج الباسورد بتاعك عشان تدخل تاني.';
+
+  @override
+  String get profileFormCheck => 'مراجعة الأداء';
 }
