@@ -29,7 +29,6 @@ import '../../../features/progress/presentation/screens/progress_screen.dart';
 import '../../di/service_locator.dart';
 import '../../session/session_gate.dart';
 import 'args.dart';
-import 'hosts/entry_bar_host.dart';
 import 'root_shell.dart';
 import '../widgets/chat_bubble.dart';
 import 'route_paths.dart';
@@ -236,13 +235,16 @@ Widget clientShell(
         child: home,
       ),
       coaches: coaches,
-      plan: EntryBarHost(
-        entries: [
-          NavEntry(AppLocalizations.of(context).navClientPlan,
-              () => Navigator.of(context).pushNamed(clientPlan)),
-        ],
-        child: YourPlanScreen(
-            controller: WeekPlanController(ServiceLocator.loadWeekPlan)),
+      // The plan is the page itself: no bar over it, and every card on it
+      // opens the session it names.
+      plan: YourPlanScreen(
+        controller: WeekPlanController(ServiceLocator.loadWeekPlan),
+        onOpenSession: (session) {
+          final id = session.assignmentId;
+          if (id == null || id.isEmpty) return;
+          Navigator.of(context).pushNamed(workoutDetail, arguments: WorkoutArgs(id));
+        },
+        onBuildOwn: () => Navigator.of(context).pushNamed(ownPlanBuilder),
       ),
       progress: ProgressScreen(
           controller: ProgressController(ServiceLocator.loadProgress)),

@@ -2093,9 +2093,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navAllScreens => 'All screens';
 
   @override
-  String get navClientPlan => 'Client plan';
-
-  @override
   String get navCredits => 'Credits';
 
   @override

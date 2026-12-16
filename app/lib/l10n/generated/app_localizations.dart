@@ -3995,12 +3995,6 @@ abstract class AppLocalizations {
   /// **'All screens'**
   String get navAllScreens;
 
-  /// No description provided for @navClientPlan.
-  ///
-  /// In en, this message translates to:
-  /// **'Client plan'**
-  String get navClientPlan;
-
   /// No description provided for @navCredits.
   ///
   /// In en, this message translates to:
