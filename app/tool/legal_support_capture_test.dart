@@ -63,7 +63,7 @@ void main() {
 
   testWidgets('support, the legal drafts and the clear-data confirmation',
       (tester) async {
-    tester.view.physicalSize = const Size(672, 1500);
+    tester.view.physicalSize = const Size(672, 2300);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
 
@@ -113,10 +113,11 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
-      if (code == 'ar') {
-        await expectLater(find.byType(MaterialApp),
-            matchesGoldenFile('goldens/pv-profile-menu-$code.png'));
-      }
+      // The whole page, so the new section and the danger zone are both in it.
+      await expectLater(find.byType(MaterialApp),
+          matchesGoldenFile('goldens/pv-profile-menu-$code.png'));
+      await tester.ensureVisible(find.text(t.profileClearData));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(t.profileClearData));
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp),
