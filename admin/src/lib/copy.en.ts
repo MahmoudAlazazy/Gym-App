@@ -596,4 +596,5 @@ export const EN: Record<string, string> = {
   "أساس العمولة مش متحدد": "Commission basis not set",
   "مفيش عمولة على النوع ده": "No commission on this kind",
   "لا توجد تسجيلات بعد.": "No sign-ups yet.",
+  "{0} في أسبوع {1}. مفيش أسابيع أقدم في السجل، فالرسم يبدأ من هنا.": "{0} in the week of {1}. There are no older weeks on record yet, so the chart starts here.",
 };
