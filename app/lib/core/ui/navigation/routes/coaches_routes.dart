@@ -11,7 +11,7 @@ Map<String, WidgetBuilder> get coachesRoutes => {
           bell: bell,
           // Opened from the profile menu, so the coaches list is the tab he is
           // on, with Home still in the bar beside it.
-          initialIndex: 0,
+          initialIndex: 1,
           home: clientHomeTab(context,
               controller: HomeController(ServiceLocator.loadHomeOverview),
               bell: bell),
