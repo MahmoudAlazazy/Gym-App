@@ -25,6 +25,7 @@ require("./routes/client");
 require("./routes/coach");
 require("./routes/nutrition");
 require("./routes/admin");
+require("./routes/content");
 function createApp() {
     const app = (0, express_1.default)();
     // Render puts exactly one proxy in front of the app. Trusting an unbounded

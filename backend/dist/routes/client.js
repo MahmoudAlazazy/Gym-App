@@ -348,12 +348,35 @@ const uuid = zod_1.z.string().uuid();
     summary: 'My approved nutrition targets',
     auth: 'client',
     handler: async ({ user }) => {
-        const approved = await (0, db_1.one)(`select * from api.nutrition_targets where client_id = $1 and approved_at is not null order by effective_from desc, created_at desc limit 1`, [user.id]);
+        // With a coach, the numbers are his: the client reads them and nothing else.
+        // Without one, the client is on his own and the app's suggestion is his to
+        // accept, so only a target he accepted himself counts.
+        const coachId = await (0, domain_1.myCoachId)(user.id);
+        const approved = await (0, db_1.one)(coachId
+            ? `select t.*, u.full_name as set_by_name
+             from api.nutrition_targets t
+             left join api.users u on u.id = t.approved_by
+            where t.client_id = $1 and t.approved_at is not null and t.source = 'coach'
+            order by t.effective_from desc, t.created_at desc limit 1`
+            : `select t.*, u.full_name as set_by_name
+             from api.nutrition_targets t
+             left join api.users u on u.id = t.approved_by
+            where t.client_id = $1 and t.approved_at is not null and t.source = 'client'
+            order by t.effective_from desc, t.created_at desc limit 1`, [user.id]);
         const suggested = await (0, db_1.one)(`select * from api.nutrition_targets
         where client_id = $1 and approved_at is null
           and ($2::timestamptz is null or created_at > $2::timestamptz)
         order by created_at desc limit 1`, [user.id, approved?.created_at ?? null]);
-        return { approved, waiting_for_coach: suggested };
+        const coach = coachId
+            ? await (0, db_1.one)(`select u.full_name from api.coaches c join api.users u on u.id = c.user_id where c.user_id = $1`, [coachId])
+            : null;
+        return {
+            has_coach: Boolean(coachId),
+            coach_name: coach?.full_name ?? null,
+            approved,
+            waiting_for_coach: suggested,
+            can_set_own: !coachId,
+        };
     },
 });
 (0, http_1.route)({
@@ -398,6 +421,58 @@ const uuid = zod_1.z.string().uuid();
             body.inputs ? JSON.stringify(body.inputs) : null,
         ]);
         return { target: row, message: 'Suggestion sent. It becomes your target when your coach approves it.' };
+    },
+});
+(0, http_1.route)({
+    method: 'post',
+    path: '/api/client/targets/accept',
+    tag: 'Client',
+    summary: 'Accept these numbers as my target',
+    description: 'The client accepts the numbers on his screen, the suggested ones or the ones he adjusted. The row is approved for him and marked source client, so the coach can see this was not his approval; a later change from the coach replaces it.',
+    auth: 'client',
+    body: zod_1.z.object({
+        energy_kcal: zod_1.z.coerce.number().min(500).max(8000),
+        protein_g: zod_1.z.coerce.number().min(0).max(500),
+        carb_g: zod_1.z.coerce.number().min(0).max(1000),
+        fat_g: zod_1.z.coerce.number().min(0).max(400),
+        fibre_g: zod_1.z.coerce.number().min(0).max(200).optional(),
+        inputs: zod_1.z
+            .object({
+            weight_kg: zod_1.z.coerce.number().min(20).max(400).optional(),
+            goal: zod_1.z.string().trim().max(40).optional(),
+            days_per_week: zod_1.z.coerce.number().int().min(0).max(7).optional(),
+            height_cm: zod_1.z.coerce.number().min(80).max(260).optional(),
+            age: zod_1.z.coerce.number().int().min(10).max(100).optional(),
+            used_fallback_weight: zod_1.z.boolean().optional(),
+        })
+            .optional(),
+    }),
+    handler: async ({ body, user }) => {
+        const coachId = await (0, domain_1.myCoachId)(user.id);
+        if (coachId)
+            throw (0, util_1.badRequest)('Your coach sets your targets. Accepting your own is only for a client with no coach.');
+        const row = await (0, db_1.one)(`insert into api.nutrition_targets
+         (client_id, coach_id, effective_from, energy_kcal, protein_g, carb_g, fat_g, fibre_g, source, approved_at, approved_by, inputs)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,'client',now(),$1,$9) returning *`, [
+            user.id,
+            null,
+            (0, util_1.today)(),
+            body.energy_kcal,
+            body.protein_g,
+            body.carb_g,
+            body.fat_g,
+            body.fibre_g ?? null,
+            body.inputs ? JSON.stringify(body.inputs) : null,
+        ]);
+        await (0, util_1.audit)({
+            actorId: user.id,
+            actorEmail: user.email,
+            action: 'target.accept',
+            entity: 'nutrition_target',
+            entityId: row.id,
+            details: { energy_kcal: body.energy_kcal, protein_g: body.protein_g, carb_g: body.carb_g, fat_g: body.fat_g },
+        });
+        return { target: row, message: 'Saved as your target.' };
     },
 });
 /* ------------------------------ programme + workouts ------------------------------ */

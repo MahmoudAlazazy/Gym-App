@@ -12,7 +12,7 @@ exports.parsePagination = parsePagination;
 const env_1 = require("./env");
 const util_1 = require("./util");
 const auth_1 = require("./auth");
-exports.TAG_ORDER = ['Auth', 'Catalogue', 'Uploads', 'Notifications', 'Client', 'Coach', 'Super Admin'];
+exports.TAG_ORDER = ['Auth', 'Catalogue', 'Uploads', 'Notifications', 'Content', 'Client', 'Coach', 'Super Admin'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 exports.routes = [];
 /** Every route is versioned: /api/client/... is served at /api/v1/client/... */

@@ -20,6 +20,7 @@ import './routes/client';
 import './routes/coach';
 import './routes/nutrition';
 import './routes/admin';
+import './routes/content';
 
 export function createApp() {
   const app = express();

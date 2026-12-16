@@ -4,8 +4,8 @@ import { env } from './env';
 import { ApiError, pagination } from './util';
 import { AuthUser, Role, userFromRequest } from './auth';
 
-export type Tag = 'Auth' | 'Catalogue' | 'Uploads' | 'Notifications' | 'Client' | 'Coach' | 'Super Admin';
-export const TAG_ORDER: Tag[] = ['Auth', 'Catalogue', 'Uploads', 'Notifications', 'Client', 'Coach', 'Super Admin'];
+export type Tag = 'Auth' | 'Catalogue' | 'Uploads' | 'Notifications' | 'Content' | 'Client' | 'Coach' | 'Super Admin';
+export const TAG_ORDER: Tag[] = ['Auth', 'Catalogue', 'Uploads', 'Notifications', 'Content', 'Client', 'Coach', 'Super Admin'];
 
 export type AuthLevel = 'public' | 'any' | 'client' | 'coach' | 'coach-approved' | 'admin';
 
