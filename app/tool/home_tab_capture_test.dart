@@ -159,8 +159,6 @@ void main() {
     // The bar the shell builds, with the real tab order and labels.
     Widget shell(BuildContext context, AppLocalizations l) => RootShell(
           floatingAction: ChatBubble(onTap: () {}),
-          // The shell opens on Home, which is the second tab now.
-          initialIndex: 1,
           tabs: clientTabs(
             l: l,
             // The real Home tab, so the capture shows what the bar draws now

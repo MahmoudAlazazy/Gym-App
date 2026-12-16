@@ -112,15 +112,15 @@ String routeForDecision(SessionDecision decision) =>
     switch (decision.destination) {
       SessionDestination.onboarding => onboarding,
       SessionDestination.clientQuestionnaire => questionnaire,
-      SessionDestination.clientStart => coaches,
+      SessionDestination.clientStart => home,
       SessionDestination.missingSchema => missingSchema,
     };
 
 Future<void> afterSignIn(BuildContext context) async {
   final decision = await ServiceLocator.sessionGate.decide();
   if (!context.mounted) return;
-  // Nothing signed-out stays in the stack: back from the coach list closes the
-  // app, it does not return to the sign-in form.
+  // Nothing signed-out stays in the stack: back from the first screen closes
+  // the app, it does not return to the sign-in form.
   await Navigator.of(context).pushNamedAndRemoveUntil(
       routeForDecision(decision), (_) => false,
       arguments: decision);
@@ -209,13 +209,12 @@ Widget profileScreen(BuildContext context) => ProfileScreen(
       },
     );
 
-/// The client's shell: six tabs, the coaches directory first and Home second,
-/// and it opens on Home.
+/// The client's shell: six tabs, Home first, and it opens on Home.
 Widget clientShell(
   BuildContext context, {
   required Widget home,
   required Widget coaches,
-  int initialIndex = 1,
+  int initialIndex = 0,
   required NotificationsController bell,
 }) {
   final l = AppLocalizations.of(context);

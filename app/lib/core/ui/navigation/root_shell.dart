@@ -168,9 +168,9 @@ class _RootShellState extends State<RootShell> {
   }
 }
 
-/// The client's six tabs, in the order he set: the coaches directory, Home, the
-/// plan, progress, the library, his profile. The coaches list is a tab of its
-/// own, so it never takes Home's place, and the app opens on Home.
+/// The client's six tabs, in the order he set: Home, the coaches directory, the
+/// plan, progress, the library, his profile. Home is the first tab and the one
+/// the app opens on.
 List<RootTab> clientTabs({
   required Widget home,
   required Widget coaches,
@@ -181,11 +181,11 @@ List<RootTab> clientTabs({
   required AppLocalizations l,
 }) =>
     [
+      RootTab(icon: Icons.home_rounded, label: l.navHome, screen: home),
       RootTab(
           icon: Icons.people_outline_rounded,
           label: l.allCoaches,
           screen: coaches),
-      RootTab(icon: Icons.home_rounded, label: l.navHome, screen: home),
       RootTab(icon: Icons.assignment_outlined, label: l.navPlans, screen: plan),
       RootTab(
           icon: Icons.bar_chart_rounded,
