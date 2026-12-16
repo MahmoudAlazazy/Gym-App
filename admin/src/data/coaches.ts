@@ -83,3 +83,25 @@ export async function listCoaches(params: { search: string; page: number }): Pro
   const from = params.page * COACHES_PAGE_SIZE;
   return { rows: rows.slice(from, from + COACHES_PAGE_SIZE), total: rows.length, earningsUnavailable };
 }
+
+/** The coaches as a picker needs them: an id and the name a person reads. */
+export interface CoachOption {
+  id: string;
+  name: string;
+}
+
+/**
+ * Every coach, for a filter's options.
+ *
+ * Same read as the list, without the earnings call: a filter needs names, not
+ * money, and one failing money read must not empty the picker.
+ */
+export async function listCoachOptions(): Promise<CoachOption[]> {
+  const coaches = await api.get<{ items: ApiCoach[] }>('/api/v1/admin/coaches');
+  return coaches.items
+    .map((row) => ({
+      id: row.user_id,
+      name: row.display_name?.trim() || row.full_name?.trim() || 'Unnamed coach',
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+}

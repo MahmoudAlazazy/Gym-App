@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { CLIENTS_PAGE_SIZE, listClients } from '../../data/clients';
+import { listCoachOptions } from '../../data/coaches';
 import { GOAL_LABELS, STATUS_LABELS } from '../../domain/client';
 import { formatDay } from '../../lib/format';
 import { counted } from '../../lib/arabic';
@@ -16,6 +17,7 @@ import { SearchInput } from '../../ui/SearchInput';
 import { RowsSkeleton } from '../../ui/Skeleton';
 import { t, tt } from '../../lib/copy';
 import { Avatar } from '../../ui/Avatar';
+import { Field, Select } from '../../ui/Field';
 
 const STATUS_TONE = {
   active: 'green',
@@ -29,11 +31,20 @@ const STATUS_TONE = {
 export default function ClientsPage() {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(0);
+  // One coach's clients: the question the admin actually asks when he opens a
+  // coach, answered over the whole roster instead of inside that coach's page.
+  const [coachId, setCoachId] = useState('');
   const debounced = useDebounced(search);
 
+  const coaches = useQuery({
+    queryKey: ['coach-options'],
+    queryFn: listCoachOptions,
+    staleTime: 5 * 60_000,
+  });
+
   const clients = useQuery({
-    queryKey: ['clients', debounced, page],
-    queryFn: () => listClients({ search: debounced, page }),
+    queryKey: ['clients', debounced, coachId, page],
+    queryFn: () => listClients({ search: debounced, page, coachId: coachId || null }),
     placeholderData: keepPreviousData,
   });
 
@@ -49,16 +60,37 @@ export default function ClientsPage() {
         }
       />
 
-      <div className="max-w-sm">
-        <SearchInput
-          label={t('ابحث باسم العميل')}
-          value={search}
-          onChange={(value) => {
-            setSearch(value);
-            setPage(0);
-          }}
-          placeholder={t('ابحث بالاسم')}
-        />
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="w-full max-w-sm">
+          <SearchInput
+            label={t('ابحث باسم العميل')}
+            value={search}
+            onChange={(value) => {
+              setSearch(value);
+              setPage(0);
+            }}
+            placeholder={t('ابحث بالاسم')}
+          />
+        </div>
+        <div className="w-full max-w-[16rem]">
+          <Field label={t('المدرب')} htmlFor="coach-filter">
+            <Select
+              id="coach-filter"
+              value={coachId}
+              onChange={(event) => {
+                setCoachId(event.target.value);
+                setPage(0);
+              }}
+            >
+              <option value="">{t('كل المدربين')}</option>
+              {(coaches.data ?? []).map((coach) => (
+                <option key={coach.id} value={coach.id}>
+                  {coach.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </div>
       </div>
 
       {clients.data?.subscriptionsLookBlocked ? (
@@ -78,9 +110,17 @@ export default function ClientsPage() {
         <RowsSkeleton />
       ) : clients.data.rows.length === 0 ? (
         <EmptyState
-          title={debounced ? t('لا يوجد عميل بهذا الاسم') : t('لا يوجد عملاء بعد')}
+          title={
+            coachId
+              ? t('لا يوجد عملاء لهذا المدرب')
+              : debounced
+                ? t('لا يوجد عميل بهذا الاسم')
+                : t('لا يوجد عملاء بعد')
+          }
           body={
-            debounced
+            coachId
+              ? t('كل حسابات هذه القائمة بلا اشتراك مع المدرب المختار. اختر مدربًا آخر أو اعرض الكل.')
+              : debounced
               ? tt`لا يوجد حساب بهذا الاسم "${debounced}".`
               : t('كل حساب يبدأ عميلًا: التطبيق ينشئ صف الملف الشخصي عند التسجيل. إذا وُجدت حسابات وهذه القائمة فارغة، فسياسة قراءة الأدمن ناقصة.')
           }

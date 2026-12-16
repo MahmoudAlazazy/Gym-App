@@ -67,6 +67,8 @@ route({
     q: z.string().trim().max(80).optional(),
     role: z.enum(['client', 'coach', 'admin']).optional(),
     status: z.enum(['active', 'suspended']).optional(),
+    // One coach's clients: the people whose subscription with him is on the row.
+    coach_id: z.string().uuid().optional(),
     page: z.coerce.number().int().min(1).default(1),
     limit: z.coerce.number().int().min(1).max(100).default(20),
   }),
@@ -87,6 +89,12 @@ route({
     if (query.status) {
       params.push(query.status);
       where.push(`status = $${params.length}`);
+    }
+    if (query.coach_id) {
+      params.push(query.coach_id);
+      where.push(
+        `exists (select 1 from api.subscriptions s where s.client_id = u.id and s.coach_id = $${params.length})`,
+      );
     }
     const clause = `where ${where.join(' and ')}`;
     const total = await one<{ count: string }>(`select count(*)::text as count from api.users u ${clause}`, params);
