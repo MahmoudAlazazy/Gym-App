@@ -64,6 +64,15 @@ Map<String, WidgetBuilder> get mealsRoutes => {
               mealCheckIn,
               arguments: slot,
             ),
+            // Swapping one food of the coach's plan from the day screen: the
+            // same catalogue and the same endpoint the plan screen uses.
+            onSwapFood: (food) async {
+              final repository = ServiceLocator.nutritionRepository;
+              if (repository == null || food.id == null) return;
+              final pick = await pickFoodReplacement(context);
+              if (pick == null) return;
+              await repository.swapItem(food.id!, pick.foodId, pick.grams);
+            },
           ),
       // The send writes through the same use case the rest of the app uses.
       // With no backend there is no use case, so onSend stays null and the

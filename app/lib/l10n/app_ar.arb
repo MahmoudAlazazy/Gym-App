@@ -81,6 +81,8 @@
   "slotDinner": "العشاء",
   "slotSnack": "سناك",
   "nothingLogged": "مفيش حاجة متسجلة",
+  "swapFood": "بدّل",
+  "gramsUnit": "جم",
   "addFood": "أضف أكل",
   "addPhoto": "أضف صورة",
   "ownNumbers": "أرقامك أنت",

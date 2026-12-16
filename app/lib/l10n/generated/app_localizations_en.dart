@@ -212,6 +212,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nothingLogged => 'Nothing logged yet';
 
   @override
+  String get swapFood => 'Swap';
+
+  @override
+  String get gramsUnit => 'g';
+
+  @override
   String get addFood => 'Add food';
 
   @override

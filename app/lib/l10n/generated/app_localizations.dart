@@ -485,6 +485,18 @@ abstract class AppLocalizations {
   /// **'Nothing logged yet'**
   String get nothingLogged;
 
+  /// No description provided for @swapFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap'**
+  String get swapFood;
+
+  /// No description provided for @gramsUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'g'**
+  String get gramsUnit;
+
   /// No description provided for @addFood.
   ///
   /// In en, this message translates to:
