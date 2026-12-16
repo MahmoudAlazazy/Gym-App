@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../lib/core/ui/theme/app_colors.dart';
 import '../lib/core/ui/theme/app_typography.dart';
+import '../lib/core/ui/widgets/screen_header.dart';
 import '../lib/core/ui/widgets/script_text.dart';
 
-/// A tier as the coach sells it: name, price, what it gives, and the period.
+/// A tier as the coach sells it.
 class PreviewTier {
   const PreviewTier({
     required this.icon,
@@ -76,57 +77,205 @@ const previewTiers = <PreviewTier>[
   ),
 ];
 
-/// The memberships screen: the tiers as rows, each with its price, its features
-/// in two columns and a way into its details, and the tier he holds marked
-/// selected.
+/// The memberships screen he already has, in the app's own language: the coach
+/// at the top with the fields we really store, his tiers as rows with their
+/// price and features, the tier he holds carrying the way out of it, and the
+/// receipt and the send button when he holds nothing.
 ///
-/// Nothing here is wired to the app. It exists so the shape can be looked at and
-/// approved before the real screen is touched.
-class MembershipListPreview extends StatelessWidget {
-  const MembershipListPreview({super.key, this.heldIndex = 1});
+/// One screen, no new route. Nothing here is wired to the app: it exists so the
+/// shape can be looked at and approved before the real screen is touched.
+class MembershipPreview extends StatelessWidget {
+  const MembershipPreview(
+      {super.key, this.subscribed = false, this.coachAvatar});
 
-  /// The tier he already holds, or null when he holds none.
-  final int? heldIndex;
+  /// Whether he holds the three-month tier.
+  final bool subscribed;
+
+  /// The coach's photo, when he has one.
+  final ImageProvider? coachAvatar;
 
   @override
   Widget build(BuildContext context) {
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    final heldIndex = subscribed ? 1 : -1;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        bottom: false,
+        child: Column(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: ScriptText(arabic ? 'العضويات' : 'Memberships',
-                      style: AppTypography.screenTitleFor(
-                          Directionality.of(context))),
-                ),
-                const Icon(Icons.receipt_long_outlined,
-                    size: 22, color: AppColors.textSecondary),
-              ],
+            _header(arabic),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
+                children: [
+                  _coach(arabic),
+                  const SizedBox(height: 18),
+                  ScriptText(arabic ? 'اختار باقتك' : 'Choose your tier',
+                      style: AppTypography.title.copyWith(fontSize: 15)),
+                  const SizedBox(height: 10),
+                  for (var i = 0; i < previewTiers.length; i++) ...[
+                    _tierRow(arabic, previewTiers[i], i == heldIndex),
+                    const SizedBox(height: 10),
+                  ],
+                  if (!subscribed) ...[
+                    const SizedBox(height: 8),
+                    ScriptText(arabic ? 'إيصال التحويل' : 'Transfer receipt',
+                        style: AppTypography.title.copyWith(fontSize: 15)),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.hairline),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.upload_file_rounded,
+                              size: 20, color: AppColors.red),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                ScriptText(
+                                    arabic
+                                        ? 'ارفع صورة الإيصال'
+                                        : 'Upload the receipt photo',
+                                    style: AppTypography.label
+                                        .copyWith(fontSize: 14)),
+                                const SizedBox(height: 3),
+                                Text(
+                                    arabic
+                                        ? 'صورة أو PDF للتحويل'
+                                        : 'A photo or a PDF of the transfer',
+                                    style: AppTypography.caption
+                                        .copyWith(fontSize: 11)),
+                              ],
+                            ),
+                          ),
+                          Text(arabic ? 'اختار ملف' : 'Choose file',
+                              style: AppTypography.label.copyWith(
+                                  fontSize: 12, color: AppColors.red)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                        arabic
+                            ? 'حوّل على رقم الحساب وبعت صورة الإيصال، والمدرب يراجعه ويوافق.'
+                            : 'Transfer to the account, send the receipt, and the coach reviews it.',
+                        style: AppTypography.caption
+                            .copyWith(fontSize: 11, color: AppColors.textDim)),
+                  ],
+                ],
+              ),
             ),
-            const SizedBox(height: 2),
-            ScriptText(arabic ? 'مع أحمد شوقي' : 'with Ahmed Shawky',
-                style: AppTypography.subtitle
-                    .copyWith(fontSize: 13, color: AppColors.textDim)),
-            const SizedBox(height: 16),
-            for (var i = 0; i < previewTiers.length; i++) ...[
-              _tierRow(arabic, previewTiers[i], i == heldIndex),
-              const SizedBox(height: 10),
-            ],
-            const SizedBox(height: 4),
-            Text(
-                arabic
-                    ? 'اختار باقة تشوف تفاصيلها، وبعدها ارفع إيصال التحويل.'
-                    : 'Pick a tier to see its details, then upload the transfer receipt.',
-                style: AppTypography.caption
-                    .copyWith(fontSize: 11, color: AppColors.textDim)),
           ],
         ),
       ),
+      bottomNavigationBar: subscribed
+          ? null
+          : SafeArea(
+              top: false,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                decoration: const BoxDecoration(
+                  color: AppColors.navBackground,
+                  border: Border(top: BorderSide(color: AppColors.hairline)),
+                ),
+                child: Container(
+                  height: 52,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: AppColors.red,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: ScriptText(arabic ? 'ابعت الطلب' : 'Send the request',
+                      style: AppTypography.title
+                          .copyWith(fontSize: 16, color: Colors.white)),
+                ),
+              ),
+            ),
+    );
+  }
+
+  Widget _header(bool arabic) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 32, 10, 10),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.hairline)),
+      ),
+      child: Row(
+        children: [
+          const SizedBox(
+            width: 44,
+            child: Icon(Icons.arrow_forward,
+                size: 20, color: AppColors.textSecondary),
+          ),
+          Expanded(
+            child: Text(arabic ? 'العضويات' : 'Memberships',
+                textAlign: TextAlign.center,
+                style: AppTypography.title.copyWith(fontSize: 17)),
+          ),
+          const SizedBox(width: 44),
+        ],
+      ),
+    );
+  }
+
+  /// The coach as we store him: his photo, his name, and the two things we hold
+  /// beside them. Nothing here is a number we do not have.
+  Widget _coach(bool arabic) {
+    return Row(
+      children: [
+        Container(
+          width: 52,
+          height: 52,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: AppColors.surfaceAlt,
+            border: Border.all(color: AppColors.hairlineStrong),
+            image: coachAvatar == null
+                ? null
+                : DecorationImage(image: coachAvatar!, fit: BoxFit.cover),
+          ),
+          child: coachAvatar != null
+              ? null
+              : const Icon(Icons.person_outline,
+                  size: 24, color: AppColors.textSecondary),
+        ),
+        const SizedBox(width: 11),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ScriptText(arabic ? 'أحمد شوقي' : 'Ahmed Shawky',
+                  style: AppTypography.title.copyWith(fontSize: 17)),
+              const SizedBox(height: 3),
+              Row(
+                children: [
+                  ScriptText(arabic ? 'قوة وتضخيم' : 'Strength & Muscle',
+                      style: AppTypography.caption
+                          .copyWith(fontSize: 11.5, color: AppColors.textDim)),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.star_rounded,
+                      size: 13, color: AppColors.gold),
+                  const SizedBox(width: 3),
+                  Text('4.6',
+                      style: AppTypography.caption.copyWith(
+                          fontSize: 11.5, color: AppColors.textSecondary)),
+                  const SizedBox(width: 3),
+                  Text(arabic ? '(١٧ مراجعة)' : '(17 reviews)',
+                      style: AppTypography.caption
+                          .copyWith(fontSize: 11, color: AppColors.textDim)),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -204,8 +353,24 @@ class MembershipListPreview extends StatelessWidget {
                                 held ? AppColors.red : AppColors.textPrimary)),
                   ],
                 ),
+                if (held) ...[
+                  const SizedBox(height: 7),
+                  Row(
+                    children: [
+                      const Icon(Icons.verified_outlined,
+                          size: 13, color: AppColors.textSecondary),
+                      const SizedBox(width: 6),
+                      ScriptText(
+                          arabic
+                              ? 'بيتجدد في ١٥ مارس ٢٠٢٧'
+                              : 'Renews on 15 March 2027',
+                          style: AppTypography.caption.copyWith(
+                              fontSize: 11.5, color: AppColors.textSecondary)),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 9),
-                _featureGrid(arabic, features),
+                _featureGrid(features),
                 const SizedBox(height: 10),
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
@@ -214,10 +379,19 @@ class MembershipListPreview extends StatelessWidget {
                         const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(9),
-                      border: Border.all(color: AppColors.hairlineStrong),
+                      border: Border.all(
+                          color: held
+                              ? const Color(0x66E6171F)
+                              : AppColors.hairlineStrong),
                     ),
-                    child: Text(arabic ? 'تفاصيل' : 'Details',
-                        style: AppTypography.label.copyWith(fontSize: 12)),
+                    child: Text(
+                        held
+                            ? (arabic ? 'إلغاء الاشتراك' : 'Cancel membership')
+                            : (arabic ? 'اختار الباقة' : 'Choose this tier'),
+                        style: AppTypography.label.copyWith(
+                            fontSize: 12,
+                            color:
+                                held ? AppColors.red : AppColors.textPrimary)),
                   ),
                 ),
               ],
@@ -243,7 +417,7 @@ class MembershipListPreview extends StatelessWidget {
   }
 
   /// The features in two columns, each with its tick.
-  Widget _featureGrid(bool arabic, List<String> features) {
+  Widget _featureGrid(List<String> features) {
     final rows = <Widget>[];
     for (var i = 0; i < features.length; i += 2) {
       rows.add(Padding(
@@ -274,195 +448,6 @@ class MembershipListPreview extends StatelessWidget {
                   .copyWith(fontSize: 11.5, color: AppColors.textSecondary)),
         ),
       ],
-    );
-  }
-}
-
-/// One tier's details: what it gives, the transfer receipt, and one button. When
-/// he already holds it the receipt goes away and the button cancels instead.
-class MembershipDetailPreview extends StatelessWidget {
-  const MembershipDetailPreview(
-      {super.key, this.tierIndex = 1, this.subscribed = false});
-
-  final int tierIndex;
-  final bool subscribed;
-
-  @override
-  Widget build(BuildContext context) {
-    final arabic = Localizations.localeOf(context).languageCode == 'ar';
-    final tier = previewTiers[tierIndex];
-    final features = arabic ? tier.featuresAr : tier.featuresEn;
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
-          children: [
-            Row(
-              children: [
-                Icon(arabic ? Icons.arrow_forward : Icons.arrow_back,
-                    size: 20, color: AppColors.textSecondary),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: ScriptText(arabic ? 'تفاصيل الباقة' : 'Tier details',
-                      style: AppTypography.title.copyWith(fontSize: 17)),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                    color: subscribed ? AppColors.red : AppColors.hairline),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(tier.icon,
-                          size: 18,
-                          color: subscribed
-                              ? AppColors.red
-                              : AppColors.textSecondary),
-                      const SizedBox(width: 8),
-                      ScriptText(arabic ? tier.nameAr : tier.nameEn,
-                          style: AppTypography.title.copyWith(fontSize: 18)),
-                      const Spacer(),
-                      Text(tier.price,
-                          style: AppTypography.title.copyWith(
-                              fontSize: 18,
-                              color: subscribed
-                                  ? AppColors.red
-                                  : AppColors.textPrimary)),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  ScriptText(arabic ? tier.periodAr : tier.periodEn,
-                      style: AppTypography.caption
-                          .copyWith(fontSize: 11.5, color: AppColors.textDim)),
-                  if (subscribed) ...[
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        const Icon(Icons.verified_outlined,
-                            size: 14, color: AppColors.textSecondary),
-                        const SizedBox(width: 6),
-                        ScriptText(
-                            arabic
-                                ? 'بيتجدد في ١٥ مارس ٢٠٢٧'
-                                : 'Renews on 15 March 2027',
-                            style: AppTypography.caption.copyWith(
-                                fontSize: 11.5,
-                                color: AppColors.textSecondary)),
-                      ],
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  for (final feature in features)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.check,
-                              size: 14, color: AppColors.greenBright),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(feature,
-                                style: AppTypography.caption.copyWith(
-                                    fontSize: 12,
-                                    color: AppColors.textSecondary)),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            if (!subscribed) ...[
-              const SizedBox(height: 20),
-              ScriptText(arabic ? 'إيصال التحويل' : 'Transfer receipt',
-                  style: AppTypography.title.copyWith(fontSize: 16)),
-              const SizedBox(height: 10),
-              Container(
-                padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.hairline),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.upload_file_rounded,
-                        size: 20, color: AppColors.red),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ScriptText(
-                              arabic
-                                  ? 'ارفع صورة الإيصال'
-                                  : 'Upload the receipt photo',
-                              style:
-                                  AppTypography.label.copyWith(fontSize: 14)),
-                          const SizedBox(height: 3),
-                          Text(
-                              arabic
-                                  ? 'صورة أو PDF للتحويل'
-                                  : 'A photo or a PDF of the transfer',
-                              style:
-                                  AppTypography.caption.copyWith(fontSize: 11)),
-                        ],
-                      ),
-                    ),
-                    Text(arabic ? 'اختار' : 'Choose',
-                        style: AppTypography.label
-                            .copyWith(fontSize: 12, color: AppColors.red)),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                  arabic
-                      ? 'حوّل على رقم الحساب وبعت صورة الإيصال، والمدرب يراجعه ويوافق.'
-                      : 'Transfer to the account, send the receipt, and the coach reviews it.',
-                  style: AppTypography.caption
-                      .copyWith(fontSize: 11, color: AppColors.textDim)),
-            ],
-          ],
-        ),
-      ),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-          decoration: const BoxDecoration(
-            color: AppColors.navBackground,
-            border: Border(top: BorderSide(color: AppColors.hairline)),
-          ),
-          child: Container(
-            height: 52,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: subscribed ? Colors.transparent : AppColors.red,
-              borderRadius: BorderRadius.circular(14),
-              border: subscribed ? Border.all(color: AppColors.red) : null,
-            ),
-            child: ScriptText(
-                subscribed
-                    ? (arabic ? 'إلغاء الاشتراك' : 'Cancel membership')
-                    : (arabic ? 'ابعت الطلب' : 'Send the request'),
-                style: AppTypography.title.copyWith(
-                    fontSize: 16,
-                    color: subscribed ? AppColors.red : Colors.white)),
-          ),
-        ),
-      ),
     );
   }
 }
