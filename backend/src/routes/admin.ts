@@ -101,7 +101,8 @@ route({
     const items = await q<any>(
       `select u.id, u.email, u.role, u.full_name, u.phone, u.avatar_url, u.status, u.email_verified_at, u.created_at,
               c.approval_status as coach_status, c.is_listed as coach_listed,
-              (select count(*)::int from api.subscriptions s where s.coach_id = u.id and s.status = 'active') as active_subscriptions,
+              (select count(*)::int from api.subscriptions s join api.users cu on cu.id = s.client_id
+                where s.coach_id = u.id and s.status = 'active' and cu.deleted_at is null) as active_subscriptions,
               (select s.status from api.subscriptions s where s.client_id = u.id
                 order by (s.status = 'active') desc, s.created_at desc limit 1) as subscription_status,
               (select p.name from api.subscriptions s join api.plans p on p.id = s.plan_id where s.client_id = u.id
@@ -315,12 +316,15 @@ route({
   body: z.object({
     coach_subscription_percent: z.coerce.number().min(0).max(100).optional(),
     client_payment_percent: z.coerce.number().min(0).max(100).optional(),
+    basis: z.enum(['coach_subscription', 'client_payment', 'both']).nullable().optional(),
   }),
   handler: async ({ body, user }: Ctx) => {
     const current = await commission();
     const next = {
       coach_subscription_percent: body.coach_subscription_percent ?? current.coach_subscription_percent,
       client_payment_percent: body.client_payment_percent ?? current.client_payment_percent,
+      // An explicit null clears the basis; leaving it out keeps the stored one.
+      basis: body.basis === undefined ? current.basis : body.basis,
     };
     await q(
       `insert into api.settings (key, value, updated_by, updated_at) values ('commission', $1::jsonb, $2, now())
