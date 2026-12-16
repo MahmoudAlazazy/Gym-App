@@ -184,12 +184,16 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
         body: SafeArea(
           child: Center(
             child: failed
-                ? LoadErrorState(
-                    title: AppLocalizations.of(context).loadErrorTitle,
-                    message: AppLocalizations.of(context).loadErrorBody,
-                    retryLabel: AppLocalizations.of(context).retry,
-                    onRetry: controller.busy ? null : controller.load,
-                  )
+                ? Builder(builder: (context) {
+                    final l = AppLocalizations.of(context);
+                    final text = loadFailureText(l, controller.failure);
+                    return LoadErrorState(
+                      title: text.title,
+                      message: text.message,
+                      retryLabel: l.retry,
+                      onRetry: controller.busy ? null : controller.load,
+                    );
+                  })
                 : controller.busy
                     // A read that is still running is a spinner. A read that
                     // finished with nothing is not: it is a client whose coach

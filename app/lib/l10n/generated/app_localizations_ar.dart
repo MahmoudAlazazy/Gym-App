@@ -1049,6 +1049,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loadErrorBody => 'اتأكد من النت وجرّب تاني. مفيش حاجة ضاعت.';
 
   @override
+  String get loadSlowTitle => 'السيرفر بياخد وقت على ما يرد';
+
+  @override
+  String get loadSlowBody => 'الطلب اتأخر أكتر من المتوقع. جرّب تاني بعد لحظة. مفيش حاجة ضاعت.';
+
+  @override
+  String get loadServerTitle => 'حصلت مشكلة عندنا';
+
+  @override
+  String get loadServerBody => 'السيرفر رد بخطأ. جرّب تاني بعد شوية. مفيش حاجة ضاعت.';
+
+  @override
   String get retry => 'جرّب تاني';
 
   @override

@@ -1037,6 +1037,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadErrorBody => 'Check your connection and try again. Nothing was lost.';
 
   @override
+  String get loadSlowTitle => 'The server is taking a while';
+
+  @override
+  String get loadSlowBody => 'The request took longer than expected. Try again in a moment. Nothing was lost.';
+
+  @override
+  String get loadServerTitle => 'Something went wrong on our side';
+
+  @override
+  String get loadServerBody => 'The server returned an error. Try again shortly. Nothing was lost.';
+
+  @override
   String get retry => 'Try again';
 
   @override

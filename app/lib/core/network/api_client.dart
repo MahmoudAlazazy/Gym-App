@@ -27,7 +27,9 @@ class ApiClient {
     required TokenStore tokenStore,
     http.Client? httpClient,
     String? baseUrl,
-    this.timeout = const Duration(seconds: 20),
+    // A free instance that has gone to sleep takes tens of seconds to wake: a
+    // read that gives up at twenty reads as "no data" on the screen.
+    this.timeout = const Duration(seconds: 35),
     // A video is not a JSON call: the same twenty seconds that suit a read
     // would cut a phone's upload off halfway and leave him with nothing.
     this.uploadTimeout = const Duration(minutes: 5),
@@ -109,20 +111,40 @@ class ApiClient {
         headers['Authorization'] = 'Bearer $token';
     }
 
-    final request = http.Request(method, _uri(path, query));
-    request.headers.addAll(headers);
-    if (body != null) request.body = jsonEncode(body);
-
+    // A read is safe to repeat: a wake-up that timed out, a dropped socket or a
+    // 502 from a cold instance is worth one more try before the screen is told
+    // there is nothing there.
+    final attempts = method == 'GET' ? 3 : 1;
     http.StreamedResponse streamed;
-    try {
-      streamed = await _http.send(request).timeout(timeout);
-    } on TimeoutException {
-      throw const AppException('The server took too long to answer.',
-          code: 'timeout');
-    } catch (_) {
-      throw const AppException(
-          'No connection. Check your internet and try again.',
-          code: 'network');
+    var attempt = 0;
+    while (true) {
+      attempt++;
+      final request = http.Request(method, _uri(path, query));
+      request.headers.addAll(headers);
+      if (body != null) request.body = jsonEncode(body);
+      try {
+        streamed = await _http.send(request).timeout(timeout);
+        if (streamed.statusCode >= 500 && attempt < attempts) {
+          await Future<void>.delayed(Duration(milliseconds: 400 * attempt));
+          continue;
+        }
+        break;
+      } on TimeoutException {
+        if (attempt < attempts) {
+          await Future<void>.delayed(Duration(milliseconds: 400 * attempt));
+          continue;
+        }
+        throw const AppException('The server took too long to answer.',
+            code: 'timeout');
+      } catch (_) {
+        if (attempt < attempts) {
+          await Future<void>.delayed(Duration(milliseconds: 400 * attempt));
+          continue;
+        }
+        throw const AppException(
+            'No connection. Check your internet and try again.',
+            code: 'network');
+      }
     }
 
     final response = await http.Response.fromStream(streamed);
