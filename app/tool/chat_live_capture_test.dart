@@ -1,9 +1,4 @@
-// What the "message" button on the home coach card opens: the ChatScreen the
-// /chat route builds, reading the owner's own thread off the live API.
-//
-// The thread is fetched for real, then handed to the screen as the answer it
-// would have got: a golden has no clock for a socket, so the render starts from
-// the same list the phone shows once the read lands.
+// The chat with his real coach in the header, from the live API.
 //
 //   flutter test --no-pub tool/chat_live_capture_test.dart --update-goldens
 import 'dart:io';
@@ -11,16 +6,18 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gym_app/core/network/api_cache.dart';
 import 'package:gym_app/core/network/api_client.dart';
 import 'package:gym_app/core/network/token_store.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/features/chat/data/datasources/api_chat_source.dart';
-import 'package:gym_app/features/chat/domain/entities/chat_attachment.dart';
-import 'package:gym_app/features/chat/domain/entities/chat_message.dart';
-import 'package:gym_app/features/chat/domain/repositories/chat_repository.dart';
+import 'package:gym_app/features/chat/data/repositories/chat_repository_impl.dart';
 import 'package:gym_app/features/chat/domain/usecases/chat_usecases.dart';
 import 'package:gym_app/features/chat/presentation/chat_controller.dart';
-import 'package:gym_app/features/chat/presentation/screens/chat_screen.dart';
+import 'package:gym_app/features/chat/presentation/chat_host.dart';
+import 'package:gym_app/features/home/data/datasources/api_home_data_source.dart';
+import 'package:gym_app/features/home/data/repositories/home_repository_impl.dart';
+import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 Future<void> _loadFonts() async {
@@ -51,35 +48,10 @@ Future<void> _loadFonts() async {
       File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
-    final loader = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(bytes.buffer)));
+    final loader = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.view(bytes.buffer)));
     await loader.load();
   }
-}
-
-/// The conversation the API answered with, standing in for the network once it
-/// has already answered.
-class _Answered implements ChatRepository {
-  const _Answered(this.messages);
-
-  final List<ChatMessage> messages;
-
-  @override
-  Future<List<ChatMessage>> conversation() async => messages;
-
-  @override
-  Stream<List<ChatMessage>> watch() => Stream<List<ChatMessage>>.value(messages);
-
-  @override
-  Future<void> send(String body, {String? clientToken}) async {}
-
-  @override
-  Future<void> sendAttachment(ChatAttachment attachment, {String? clientToken}) async {}
-
-  @override
-  Stream<bool> peerTyping() => const Stream<bool>.empty();
-
-  @override
-  Future<void> setTyping(bool typing) async {}
 }
 
 void main() {
@@ -89,48 +61,44 @@ void main() {
     await _loadFonts();
   });
 
-  testWidgets('the coach thread the message button opens', (tester) async {
+  testWidgets('chat with the real coach in the header', (tester) async {
     final tokens = InMemoryTokenStore();
     final api = ApiClient(tokenStore: tokens, baseUrl: 'https://fitclub-api-9nnt.onrender.com');
-    late List<ChatMessage> thread;
     await tester.runAsync(() async {
       await tokens.save(
           accessToken: File('/tmp/prod_tok.txt').readAsStringSync().trim(),
           refreshToken: 'unused');
-      thread = await ApiChatSource(api).conversation();
     });
-    expect(thread, isNotEmpty, reason: 'the capture is of a thread that exists');
+    final chat = ChatRepositoryImpl(ApiChatSource(api));
+    final controller = ChatController(
+      load: LoadConversation(chat),
+      send: SendChatMessage(chat),
+    );
+    final loadOverview = LoadHomeOverview(HomeRepositoryImpl(ApiHomeDataSource(CachedApiClient(api))));
 
-    tester.view.physicalSize = const Size(672, 1400);
+    tester.view.physicalSize = const Size(672, 1500);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
 
     for (final locale in const ['ar', 'en']) {
-      final repo = _Answered(thread);
-      final controller = ChatController(
-        load: LoadConversation(repo),
-        send: SendChatMessage(repo),
-        watch: WatchConversation(repo),
-        sendAttachment: SendChatAttachment(repo),
-        watchTyping: WatchPeerTyping(repo),
-        setTyping: SetChatTyping(repo),
-      );
-      await tester.pumpWidget(MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.dark,
-        locale: Locale(locale),
-        supportedLocales: const [Locale('en'), Locale('ar')],
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        // Exactly what the /chat route hands the screen: the controller and the
-        // meal check-in, and no coach name, so the header reads as it does.
-        home: ChatScreen(controller: controller, onCheckInMeal: () {}),
-      ));
+      await tester.runAsync(() async {
+        await controller.load();
+        await tester.pumpWidget(MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.dark,
+          locale: Locale(locale),
+          supportedLocales: const [Locale('en'), Locale('ar')],
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: ChatHost(controller: controller, loadOverview: loadOverview),
+        ));
+        await Future<void>.delayed(const Duration(seconds: 3));
+      });
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp),
-          matchesGoldenFile('goldens/pv-chat-live-$locale.png'));
-      controller.dispose();
+          matchesGoldenFile('goldens/pv-chat-header-$locale.png'));
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
     }
+    await tester.pump(const Duration(seconds: 21));
   });
 }
