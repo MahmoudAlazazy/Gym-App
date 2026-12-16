@@ -143,12 +143,14 @@ void main() {
     }
 
     // The bar the shell builds, with the real tab order and labels.
-    Widget shell(AppLocalizations l, {required bool hasCoach}) => RootShell(
+    Widget shell(AppLocalizations l) => RootShell(
           floatingAction: ChatBubble(onTap: () {}),
+          // The shell opens on Home, which is the second tab now.
+          initialIndex: 1,
           tabs: clientTabs(
             l: l,
             home: HomeScreen(controller: home, showTabBar: false),
-            coaches: hasCoach ? null : CoachesScreen(controller: coaches),
+            coaches: CoachesScreen(controller: coaches),
             plan: const SizedBox.shrink(),
             progress: const SizedBox.shrink(),
             library: const SizedBox.shrink(),
@@ -157,21 +159,11 @@ void main() {
         );
 
     for (final locale in ['ar', 'en']) {
-      // With a coach: five tabs, Home first and open.
-      await shoot(
-          'home-tab-with-coach',
-          Builder(
-              builder: (context) =>
-                  shell(AppLocalizations.of(context), hasCoach: true)),
+      // The bar as he ordered it, with Home open.
+      await shoot('home-tab-bar',
+          Builder(builder: (context) => shell(AppLocalizations.of(context))),
           locale);
-      // Before he picks a coach: Home still first, the coaches list beside it.
-      await shoot(
-          'home-tab-no-coach',
-          Builder(
-              builder: (context) =>
-                  shell(AppLocalizations.of(context), hasCoach: false)),
-          locale);
-      // On the coaches tab, Home is still in the bar and still first.
+      // On the coaches tab the bar keeps the same six, in the same order.
       await tester.tap(find.byIcon(Icons.people_outline_rounded));
       await tester.pumpAndSettle();
       await tester.pumpAndSettle();

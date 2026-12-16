@@ -9,7 +9,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_app/core/network/api_client.dart';
 import 'package:gym_app/core/network/token_store.dart';
+import 'package:gym_app/core/ui/navigation/root_shell.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
+import 'package:gym_app/core/ui/widgets/chat_bubble.dart';
+import 'package:gym_app/features/home/domain/entities/home_overview.dart';
+import 'package:gym_app/features/home/domain/repositories/home_repository.dart';
+import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
+import 'package:gym_app/features/home/presentation/home_controller.dart';
+import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
 import 'package:gym_app/features/coaches/data/datasources/api_coach_data_source.dart';
 import 'package:gym_app/features/coaches/data/repositories/coach_directory_repository_impl.dart';
 import 'package:gym_app/features/coaches/domain/entities/coach.dart';
@@ -51,6 +58,25 @@ Future<void> _loadFonts() async {
       ..addFont(Future.value(ByteData.view(bytes.buffer)));
     await loader.load();
   }
+}
+
+class _Home implements HomeRepository {
+  @override
+  Future<HomeOverview> load({required DateTime today}) async =>
+      const HomeOverview(
+        firstName: 'Mahmoud',
+        coach: CoachSummary(
+            id: 'coach-1', name: 'Ahmed Shawky', headline: 'Strength & Muscle'),
+        today: TodayWorkout(
+          assignmentId: 'a1',
+          workoutId: 'w1',
+          title: 'Upper Body — Strength',
+          durationMinutes: 60,
+          exerciseCount: 6,
+        ),
+        progress: WeeklyProgress(
+            completedDays: 3, targetDays: 4, streakDays: 12, caloriesKcal: 420),
+      );
 }
 
 void main() {
@@ -109,7 +135,36 @@ void main() {
     await shoot('coach-photos-profile',
         CoachProfileScreen(coach: first, capture: false), 'ar');
 
+    // The same list inside the client's shell, so the bar is in the picture:
+    // the coaches route keeps Home first and the coaches tab selected.
+    final home = HomeController(LoadHomeOverview(_Home()));
+    await tester.runAsync(home.load);
+    for (final locale in ['ar', 'en']) {
+      await shoot(
+          'coach-photos-in-shell',
+          Builder(
+            builder: (context) {
+              final l = AppLocalizations.of(context);
+              return RootShell(
+                floatingAction: ChatBubble(onTap: () {}),
+                initialIndex: 0,
+                tabs: clientTabs(
+                  l: l,
+                  home: HomeScreen(controller: home, showTabBar: false),
+                  coaches: CoachesScreen(controller: controller),
+                  plan: const SizedBox.shrink(),
+                  progress: const SizedBox.shrink(),
+                  library: const SizedBox.shrink(),
+                  profile: const SizedBox.shrink(),
+                ),
+              );
+            },
+          ),
+          locale);
+    }
+
     // Let the list's search debounce fire before the tree goes away.
-    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
   });
 }

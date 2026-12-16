@@ -168,12 +168,12 @@ class _RootShellState extends State<RootShell> {
   }
 }
 
-/// The client's tabs. Home is always the first one: a client who has not picked
-/// a coach yet gets the coaches list beside it, not in its place, so Home never
-/// disappears from the bar.
+/// The client's six tabs, in the order he set: the coaches directory, Home, the
+/// plan, progress, the library, his profile. The coaches list is a tab of its
+/// own, so it never takes Home's place, and the app opens on Home.
 List<RootTab> clientTabs({
   required Widget home,
-  Widget? coaches,
+  required Widget coaches,
   required Widget plan,
   required Widget progress,
   required Widget library,
@@ -181,12 +181,11 @@ List<RootTab> clientTabs({
   required AppLocalizations l,
 }) =>
     [
+      RootTab(
+          icon: Icons.people_outline_rounded,
+          label: l.allCoaches,
+          screen: coaches),
       RootTab(icon: Icons.home_rounded, label: l.navHome, screen: home),
-      if (coaches != null)
-        RootTab(
-            icon: Icons.people_outline_rounded,
-            label: l.allCoaches,
-            screen: coaches),
       RootTab(icon: Icons.assignment_outlined, label: l.navPlans, screen: plan),
       RootTab(
           icon: Icons.bar_chart_rounded,

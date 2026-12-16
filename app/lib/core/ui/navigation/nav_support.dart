@@ -211,14 +211,13 @@ Widget profileScreen(BuildContext context) => ProfileScreen(
       },
     );
 
-/// The client's shell. Home is the first tab, always; the coaches list is a tab
-/// of its own next to it until he has a coach, so nothing takes Home's place in
-/// the bar.
+/// The client's shell: six tabs, the coaches directory first and Home second,
+/// and it opens on Home.
 Widget clientShell(
   BuildContext context, {
   required Widget home,
-  Widget? coaches,
-  int initialIndex = 0,
+  required Widget coaches,
+  int initialIndex = 1,
   required NotificationsController bell,
 }) {
   final l = AppLocalizations.of(context);
