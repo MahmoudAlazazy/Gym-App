@@ -64,17 +64,21 @@ void main() {
     addTearDown(tester.view.reset);
 
     for (final locale in const [Locale('ar'), Locale('en')]) {
-      await tester.pumpWidget(MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.dark,
-        locale: locale,
-        supportedLocales: const [Locale('en'), Locale('ar')],
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: const MembershipPreview(),
-      ));
-      await tester.pumpAndSettle();
-      await expectLater(find.byType(MaterialApp),
-          matchesGoldenFile('goldens/pv-membership-preview-${locale.languageCode}.png'));
+      for (final subscribed in const [false, true]) {
+        await tester.pumpWidget(MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.dark,
+          locale: locale,
+          supportedLocales: const [Locale('en'), Locale('ar')],
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: MembershipPreview(subscribed: subscribed),
+        ));
+        await tester.pumpAndSettle();
+        final name = subscribed
+            ? 'pv-membership-subscribed-${locale.languageCode}.png'
+            : 'pv-membership-preview-${locale.languageCode}.png';
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name'));
+      }
     }
   });
 }
