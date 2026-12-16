@@ -1,14 +1,8 @@
-
-
-
 // The builders the route table shares: the shell, the controllers, the gate
 // decisions, and a re-export of every screen a route module needs.
 //
 // A route module imports this one file and gets the screens, the entities and
 // the helpers together, so a module carries no import list of its own.
-
-
-
 
 // The route each session decision opens on. One place, so the gate and the
 // table cannot drift apart.
@@ -25,6 +19,7 @@ import '../../../features/notifications/presentation/widgets/notification_announ
 import '../../../features/plan/presentation/screens/your_plan_screen.dart';
 import '../../../features/plan/presentation/week_plan_controller.dart';
 import '../../../features/profile/presentation/profile_controller.dart';
+import '../../../features/profile/presentation/screens/profile_menu_screen.dart';
 import '../../../features/profile/presentation/screens/profile_screen.dart';
 import '../../../features/progress/presentation/progress_controller.dart';
 import '../../../features/progress/presentation/screens/progress_screen.dart';
@@ -83,6 +78,7 @@ export '../../../features/plan/presentation/screens/programme_screen.dart';
 export '../../../features/plan/presentation/screens/your_plan_screen.dart';
 export '../../../features/plan/presentation/week_plan_controller.dart';
 export '../../../features/profile/presentation/profile_controller.dart';
+export '../../../features/profile/presentation/screens/profile_menu_screen.dart';
 export '../../../features/profile/presentation/screens/profile_screen.dart';
 export '../../../features/progress/presentation/progress_controller.dart';
 export '../../../features/progress/presentation/screens/progress_screen.dart';
@@ -110,7 +106,8 @@ export 'root_shell.dart';
 export 'route_error_screen.dart';
 export 'screen_index_screen.dart';
 
-String routeForDecision(SessionDecision decision) => switch (decision.destination) {
+String routeForDecision(SessionDecision decision) =>
+    switch (decision.destination) {
       SessionDestination.onboarding => onboarding,
       SessionDestination.clientQuestionnaire => questionnaire,
       SessionDestination.clientStart => coaches,
@@ -118,111 +115,140 @@ String routeForDecision(SessionDecision decision) => switch (decision.destinatio
     };
 
 Future<void> afterSignIn(BuildContext context) async {
-    final decision = await ServiceLocator.sessionGate.decide();
-    if (!context.mounted) return;
-    // Nothing signed-out stays in the stack: back from the coach list closes the
-    // app, it does not return to the sign-in form.
-    await Navigator.of(context)
-        .pushNamedAndRemoveUntil(routeForDecision(decision), (_) => false, arguments: decision);
-  }
+  final decision = await ServiceLocator.sessionGate.decide();
+  if (!context.mounted) return;
+  // Nothing signed-out stays in the stack: back from the coach list closes the
+  // app, it does not return to the sign-in form.
+  await Navigator.of(context).pushNamedAndRemoveUntil(
+      routeForDecision(decision), (_) => false,
+      arguments: decision);
+}
 
-  /// The bell and the list share one controller per screen, built from the
-  /// locator, so the badge and the rows cannot disagree.
+/// The bell and the list share one controller per screen, built from the
+/// locator, so the badge and the rows cannot disagree.
+/// The grouped page the profile tab shows: who he is, the training screens,
+/// the account screens, and the one row that ends the session. Every row opens
+/// a screen the app ships.
+Widget profileMenuScreen(BuildContext context) => ProfileMenuScreen(
+      controller: ProfileController(
+        loadCurrentUser: ServiceLocator.loadCurrentUser,
+        loadOffers: ServiceLocator.loadMembershipOffers,
+        avatarRepository: ServiceLocator.avatarRepository,
+        updateProfile: ServiceLocator.updateProfile,
+      )..load(),
+      onOpenInfo: () => Navigator.of(context).pushNamed(profileInfo),
+      onOpenTargets: () => Navigator.of(context).pushNamed(targets),
+      onOpenPushDay: () => Navigator.of(context).pushNamed(pushDay),
+      onOpenWorkoutPlan: () => Navigator.of(context).pushNamed(workoutPlan),
+      onOpenMeals: () => Navigator.of(context).pushNamed(mealLog),
+      onOpenExerciseBrowse: () =>
+          Navigator.of(context).pushNamed(exerciseBrowse),
+      onOpenFormCheck: () => Navigator.of(context).pushNamed(formCheck),
+      onOpenCredits: () => Navigator.of(context).pushNamed(credits),
+      onOpenCoachChat: () => Navigator.of(context).pushNamed(chat),
+      onOpenMembership: () => Navigator.of(context).pushNamed(coaches),
+      onOpenNotifications: () => Navigator.of(context).pushNamed(notifications),
+      onSignOut: () async {
+        await AuthController(signOut: ServiceLocator.signOut).signOut();
+        if (context.mounted) {
+          unawaited(Navigator.of(context)
+              .pushNamedAndRemoveUntil(onboarding, (_) => false));
+        }
+      },
+    );
+
 Widget profileScreen(BuildContext context) => ProfileScreen(
-        controller: ProfileController(
-          loadCurrentUser: ServiceLocator.loadCurrentUser,
-          loadOffers: ServiceLocator.loadMembershipOffers,
-          avatarRepository: ServiceLocator.avatarRepository,
-          updateProfile: ServiceLocator.updateProfile,
-        ),
-        onOpenFormCheck: () => Navigator.of(context).pushNamed(formCheck),
-        onSignOut: () async {
-          await AuthController(signOut: ServiceLocator.signOut).signOut();
-          if (context.mounted) {
-            unawaited(Navigator.of(context)
-                .pushNamedAndRemoveUntil(onboarding, (_) => false));
-          }
-        },
-      );
-
-  /// The client's five-tab shell. The first tab is passed in because it is the
-  /// coaches list before he has a coach and Home after, and both of them are a
-  /// tab inside the bar, never a page on top of it.
-Widget clientShell(
-    BuildContext context, {
-    required Widget first,
-    required String firstLabel,
-    required IconData firstIcon,
-    required NotificationsController bell,
-    VoidCallback? firstOnTap,
-  }) {
-    final l = AppLocalizations.of(context);
-    return RootShell(
-      // The chat is one action, not a fifth place to be: it opens as a page
-      // from the round button above the bar.
-      floatingAction: ChatBubble(
-        label: l.navChat,
-        onTap: () => Navigator.of(context).pushNamed(chat),
+      controller: ProfileController(
+        loadCurrentUser: ServiceLocator.loadCurrentUser,
+        loadOffers: ServiceLocator.loadMembershipOffers,
+        avatarRepository: ServiceLocator.avatarRepository,
+        updateProfile: ServiceLocator.updateProfile,
       ),
-      tabs: clientTabs(
-        l: l,
-        firstTabLabel: firstLabel,
-        firstTabIcon: firstIcon,
-        firstTabOnTap: firstOnTap,
-        home: NotificationAnnouncer(
-          controller: bell,
-          presenter: ServiceLocator.notificationPresenter,
-          child: first,
-        ),
-        plan: EntryBarHost(
-          entries: [
-            NavEntry(
-                AppLocalizations.of(context).navClientPlan,
-                () => Navigator.of(context).pushNamed(clientPlan)),
-          ],
-          child: YourPlanScreen(controller: WeekPlanController(ServiceLocator.loadWeekPlan)),
-        ),
-        progress: ProgressScreen(controller: ProgressController(ServiceLocator.loadProgress)),
-        // The library is the fourth tab, where the chat tab used to be, and it
-        // reads the catalogue the same way its own route does.
-        library: AllExercisesScreen(
-          browse: ServiceLocator.browseCatalogue,
-          onOpen: (exercise) => Navigator.of(context).pushNamed(
-            exerciseDetail,
-            arguments: ExerciseArgs(
-              name: exercise.name,
-              targetMuscle: exercise.targetMuscle,
-              secondaryMuscles: exercise.secondaryMuscles,
-              bodyPart: exercise.bodyPart,
-              equipment: exercise.equipment,
-              instructions: exercise.instructions,
-              mediaUrl: exercise.mediaUrl,
-              mediaClipUrl: exercise.mediaClipUrl,
-            ),
+      onOpenFormCheck: () => Navigator.of(context).pushNamed(formCheck),
+      onSignOut: () async {
+        await AuthController(signOut: ServiceLocator.signOut).signOut();
+        if (context.mounted) {
+          unawaited(Navigator.of(context)
+              .pushNamedAndRemoveUntil(onboarding, (_) => false));
+        }
+      },
+    );
+
+/// The client's five-tab shell. The first tab is passed in because it is the
+/// coaches list before he has a coach and Home after, and both of them are a
+/// tab inside the bar, never a page on top of it.
+Widget clientShell(
+  BuildContext context, {
+  required Widget first,
+  required String firstLabel,
+  required IconData firstIcon,
+  required NotificationsController bell,
+  VoidCallback? firstOnTap,
+}) {
+  final l = AppLocalizations.of(context);
+  return RootShell(
+    // The chat is one action, not a fifth place to be: it opens as a page
+    // from the round button above the bar.
+    floatingAction: ChatBubble(
+      label: l.navChat,
+      onTap: () => Navigator.of(context).pushNamed(chat),
+    ),
+    tabs: clientTabs(
+      l: l,
+      firstTabLabel: firstLabel,
+      firstTabIcon: firstIcon,
+      firstTabOnTap: firstOnTap,
+      home: NotificationAnnouncer(
+        controller: bell,
+        presenter: ServiceLocator.notificationPresenter,
+        child: first,
+      ),
+      plan: EntryBarHost(
+        entries: [
+          NavEntry(AppLocalizations.of(context).navClientPlan,
+              () => Navigator.of(context).pushNamed(clientPlan)),
+        ],
+        child: YourPlanScreen(
+            controller: WeekPlanController(ServiceLocator.loadWeekPlan)),
+      ),
+      progress: ProgressScreen(
+          controller: ProgressController(ServiceLocator.loadProgress)),
+      // The library is the fourth tab, where the chat tab used to be, and it
+      // reads the catalogue the same way its own route does.
+      library: AllExercisesScreen(
+        browse: ServiceLocator.browseCatalogue,
+        onOpen: (exercise) => Navigator.of(context).pushNamed(
+          exerciseDetail,
+          arguments: ExerciseArgs(
+            name: exercise.name,
+            targetMuscle: exercise.targetMuscle,
+            secondaryMuscles: exercise.secondaryMuscles,
+            bodyPart: exercise.bodyPart,
+            equipment: exercise.equipment,
+            instructions: exercise.instructions,
+            mediaUrl: exercise.mediaUrl,
+            mediaClipUrl: exercise.mediaClipUrl,
           ),
         ),
-        profile: EntryBarHost(
-          entries: [
-            NavEntry(AppLocalizations.of(context).navCredits, () => Navigator.of(context).pushNamed(credits)),
-            NavEntry(AppLocalizations.of(context).navAllScreens, () => Navigator.of(context).pushNamed(screenIndex)),
-          ],
-          child: profileScreen(context),
-        ),
       ),
-    );
-  }
+      // The profile tab is the grouped page; the details page sits behind
+      // its first row.
+      profile: profileMenuScreen(context),
+    ),
+  );
+}
 
 NotificationsController notificationsController() =>
-      NotificationsController(repository: ServiceLocator.notificationsRepository);
+    NotificationsController(repository: ServiceLocator.notificationsRepository);
 
-  /// One controller for the auth routes, built from the locator.
+/// One controller for the auth routes, built from the locator.
 AuthController authController() => AuthController(
-        loadCurrentUser: ServiceLocator.loadCurrentUser,
-        signIn: ServiceLocator.signIn,
-        signUp: ServiceLocator.signUp,
-        signOut: ServiceLocator.signOut,
-        verifyEmail: ServiceLocator.verifyEmail,
-        resendVerification: ServiceLocator.resendVerification,
-        forgotPassword: ServiceLocator.forgotPassword,
-        resetPassword: ServiceLocator.resetPassword,
-      );
+      loadCurrentUser: ServiceLocator.loadCurrentUser,
+      signIn: ServiceLocator.signIn,
+      signUp: ServiceLocator.signUp,
+      signOut: ServiceLocator.signOut,
+      verifyEmail: ServiceLocator.verifyEmail,
+      resendVerification: ServiceLocator.resendVerification,
+      forgotPassword: ServiceLocator.forgotPassword,
+      resetPassword: ServiceLocator.resetPassword,
+    );
