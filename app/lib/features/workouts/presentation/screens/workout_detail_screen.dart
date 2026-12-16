@@ -209,7 +209,12 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
           padding: const EdgeInsets.only(top: 6),
           child: GestureDetector(
             onTap: () => Navigator.of(context).maybePop(),
-            child: const Icon(Icons.chevron_left, size: 26, color: Colors.white),
+            child: Icon(
+              Directionality.of(context) == TextDirection.rtl
+                  ? Icons.chevron_right
+                  : Icons.chevron_left,
+              size: 26,
+              color: Colors.white),
           ),
         ),
         const SizedBox(width: 10),

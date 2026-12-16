@@ -31,8 +31,11 @@ class BackChevron extends StatelessWidget {
           // The chevron points at the edge the back control lives on: right in
           // Arabic, left in English. One widget, both directions.
           child: Transform.rotate(
+            // The corner points at the back edge: left in English, right in
+            // Arabic. A quarter turn the other way is what mirrors it; half a
+            // turn less than that leaves it pointing at the floor.
             angle: Directionality.of(context) == TextDirection.rtl
-                ? -0.785398
+                ? -2.356194
                 : 0.785398,
             child: Container(
               width: 11,
