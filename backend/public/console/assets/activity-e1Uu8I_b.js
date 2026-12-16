@@ -1,0 +1,1 @@
+import{o as e}from"./copy-2wjzowIl.js";var t={get workout(){return e(`تمرين مسجّل`)},get meal(){return e(`صورة أكل`)},get clip(){return e(`فيديو مراجعة`)},get message(){return e(`رسالة`)},get seen(){return e(`فتح التطبيق`)}};function n(e){var n;return(n=t[e.what])==null?t.seen:n}export{n as t};
