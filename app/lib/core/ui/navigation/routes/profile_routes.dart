@@ -22,6 +22,6 @@ Map<String, WidgetBuilder> get profileRoutes => {
       ),
   // The coaches list is the first screen after signing in, so it lives in
   // the shell with the bar under it like any other first tab.
-  credits: (_) => const CreditsScreen(),
+  credits: (_) => CreditsScreen(load: ServiceLocator.loadAttributions),
   screenIndex: (_) => const ScreenIndexScreen(),
 };
