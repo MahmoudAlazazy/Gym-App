@@ -40,7 +40,10 @@ String equipmentName(AppLocalizations l, String code) => switch (code) {
 /// The muscles a session names, as the catalogue spells them in English, in the
 /// words an Arabic gym uses. The fallback is the English word itself, so a
 /// muscle the map has not met shows up rather than vanishing.
-String muscleName(AppLocalizations l, String code) => switch (code.trim().toLowerCase()) {
+String muscleName(AppLocalizations l, String code, {bool arabic = true}) =>
+    !arabic
+        ? code
+        : switch (code.trim().toLowerCase()) {
       'pectorals' || 'chest' => 'الصدر',
       'lats' || 'latissimus dorsi' => 'الظهر العريض',
       'upper back' => 'أعلى الظهر',

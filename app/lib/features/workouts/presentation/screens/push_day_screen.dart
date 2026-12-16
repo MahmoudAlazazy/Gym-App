@@ -72,18 +72,21 @@ class PushDayScreen extends StatelessWidget {
                       // The chips scroll sideways rather than squeezing: a
                       // session can train four muscles and a label never gets
                       // cut to fit.
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            for (var i = 0; i < today.focus.length; i++) ...[
-                              // Muscle tags, not buttons: they name the session,
-                              // they do not filter anything.
-                              AppChip(label: muscleName(l, today.focus[i]), accent: true),
-                              if (i != today.focus.length - 1) const SizedBox(width: 10),
-                            ],
-                          ],
-                        ),
+                      // Wrapped, not scrolled: a chip is never cut at the edge
+                      // of the screen in either language.
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 8,
+                        children: [
+                          for (final code in today.focus)
+                            // Muscle tags, not buttons: they name the session,
+                            // they do not filter anything.
+                            AppChip(
+                                label: muscleName(l, code,
+                                    arabic:
+                                        Localizations.localeOf(context).languageCode == 'ar'),
+                                accent: true),
+                        ],
                       ),
                     if (today != null && today.focus.isNotEmpty) const SizedBox(height: 16),
                     // The stock hero was a bench press whatever the session
@@ -209,7 +212,12 @@ class PushDayScreen extends StatelessWidget {
   String _setsLine(AppLocalizations l, WorkoutExercise exercise) {
     final n = int.tryParse(exercise.reps.trim());
     return n == null
-        ? l.setsByRepsText(exercise.sets, exercise.reps.trim().isEmpty ? '-' : exercise.reps.trim())
+        // The range is two numbers with a dash: in an Arabic line the bidi
+        // algorithm swaps them unless they are isolated, so 6-8 stays 6-8.
+        ? l.setsByRepsText(
+            exercise.sets,
+            '\u200E${exercise.reps.trim().isEmpty ? '-' : exercise.reps.trim()}\u200E',
+          )
         : l.setsByReps(exercise.sets, n);
   }
 
