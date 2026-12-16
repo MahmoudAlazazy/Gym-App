@@ -19,6 +19,29 @@ class ApiNutritionRepository {
   /// The newest plan the coach sent, or null when he has not sent one.
   Future<NutritionPlan?> plan() async {
     final data = await _api.get('/api/v1/client/nutrition-plan');
+    return _parse(data);
+  }
+
+  /// One item of his plan, replaced with a catalogue food at his own weight.
+  /// The answer is the whole plan again, already recomputed by the server.
+  Future<NutritionPlan?> swapItem(String itemId, String foodId, double grams) async {
+    final data = await _api.put(
+      '/api/v1/client/nutrition-plan/items/$itemId',
+      body: {'food_id': foodId, 'amount_g': grams},
+    );
+    return _parse(data);
+  }
+
+  /// A whole meal replaced with one catalogue food at his own weight.
+  Future<NutritionPlan?> swapMeal(String mealId, String foodId, double grams) async {
+    final data = await _api.put(
+      '/api/v1/client/nutrition-plan/meals/$mealId',
+      body: {'food_id': foodId, 'amount_g': grams},
+    );
+    return _parse(data);
+  }
+
+  NutritionPlan? _parse(Object? data) {
     if (data is! Map<String, dynamic>) return null;
     final plan = data['plan'] as Map<String, dynamic>?;
     if (plan == null) return null;
@@ -41,6 +64,7 @@ class ApiNutritionRepository {
               in (raw['items'] as List<dynamic>? ?? const <dynamic>[])
                   .whereType<Map<String, dynamic>>())
             PlanFood(
+              id: item['id'] as String?,
               foodId: item['food_id'] as String?,
               name: item['name'] as String? ?? '',
               nameAr: item['name_ar'] as String?,

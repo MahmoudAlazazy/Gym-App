@@ -6,6 +6,7 @@
 /// the arithmetic the coach saw.
 class PlanFood {
   const PlanFood({
+    this.id,
     this.foodId,
     required this.name,
     this.nameAr,
@@ -16,6 +17,9 @@ class PlanFood {
     this.fat,
   });
 
+  /// The row on the plan, which is what a swap replaces. Null on a row the
+  /// server did not send one for.
+  final String? id;
   final String? foodId;
   final String name;
   final String? nameAr;
