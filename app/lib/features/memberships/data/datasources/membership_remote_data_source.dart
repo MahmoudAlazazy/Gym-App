@@ -138,6 +138,11 @@ class MembershipRemoteDataSource {
             for (final f in row['features'] as List<dynamic>? ?? const [])
               f.toString(),
           ],
+          nameAr: row['name_ar'] as String?,
+          featuresAr: [
+            for (final f in row['features_ar'] as List<dynamic>? ?? const [])
+              f.toString(),
+          ],
         ),
     ];
   }

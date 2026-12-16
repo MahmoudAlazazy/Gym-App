@@ -56,7 +56,10 @@ class CheckoutScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ScriptText(plan.name,
+                        ScriptText(
+                            plan.nameFor(
+                                Localizations.localeOf(context).languageCode ==
+                                    'ar'),
                             style: AppTypography.title
                                 .copyWith(fontSize: 18, letterSpacing: -0.2)),
                         if (coachName != null) ...[
