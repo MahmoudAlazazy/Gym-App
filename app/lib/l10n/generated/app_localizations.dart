@@ -611,6 +611,12 @@ abstract class AppLocalizations {
   /// **'Post-workout lunch - 550 kcal'**
   String get notesHint;
 
+  /// No description provided for @mealCheckInChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal check-in · {slot}\n{calories} kcal\n{note}'**
+  String mealCheckInChat(Object calories, Object note, Object slot);
+
   /// No description provided for @sendMealToCoach.
   ///
   /// In en, this message translates to:

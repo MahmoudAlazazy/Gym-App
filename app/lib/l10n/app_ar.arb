@@ -102,6 +102,7 @@
   "retake": "غيّر الصورة",
   "notes": "ملاحظات",
   "notesHint": "غدًا بعد التمرين - 550 كالوري",
+  "mealCheckInChat": "تسجيل وجبة · {slot}\n{calories} سعرة\n{note}",
   "sendMealToCoach": "ابعت الأكلة للمدرب",
   "addPhotoPrompt": "ضيف صورة للأكلة",
   "changePhoto": "غيّر الصورة",

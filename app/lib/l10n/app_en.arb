@@ -102,6 +102,7 @@
   "retake": "Retake",
   "notes": "Notes",
   "notesHint": "Post-workout lunch - 550 kcal",
+  "mealCheckInChat": "Meal check-in · {slot}\n{calories} kcal\n{note}",
   "sendMealToCoach": "Send Meal to Coach",
   "addPhotoPrompt": "Add a photo of the meal",
   "changePhoto": "Change photo",

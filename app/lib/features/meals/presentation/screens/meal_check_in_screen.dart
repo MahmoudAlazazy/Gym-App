@@ -3,6 +3,9 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
+import '../../../../core/services/document_picker.dart';
+import '../../../../core/services/media_shrink.dart';
+import '../../../../core/services/video_picker.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/demo_badge.dart';
@@ -25,6 +28,7 @@ class MealCheckInScreen extends StatefulWidget {
     this.initialNote,
     this.photoBytes,
     this.onPickPhoto,
+    this.picker = const DocumentPicker(),
     this.onSend,
     this.library = const [],
   });
@@ -36,6 +40,10 @@ class MealCheckInScreen extends StatefulWidget {
   final Uint8List? photoBytes;
   final VoidCallback? onPickPhoto;
 
+  /// The camera and the library, as the screen itself uses them: the photo has
+  /// to land on this page, so the page is what asks for it.
+  final DocumentPicker picker;
+
   /// His coach's meal library. Picking one fills the name and the calories, and
   /// the client can still adjust both before sending.
   final List<CoachMeal> library;
@@ -46,6 +54,29 @@ class MealCheckInScreen extends StatefulWidget {
 }
 
 class _MealCheckInScreenState extends State<MealCheckInScreen> {
+  /// The photo he just took or chose, on top of any handed in with the route.
+  Uint8List? _photo;
+
+  Uint8List? get _bytes => _photo ?? widget.photoBytes;
+
+  /// Opens the phone's own chooser and puts what came back in the frame.
+  Future<void> _pickPhoto() async {
+    widget.onPickPhoto?.call();
+    try {
+      final picked = await widget.picker.pick();
+      if (!mounted || picked == null) return;
+      // A plate does not need five megabytes: the photo is resized and
+      // re-encoded here, so the upload is the seconds he asked for.
+      setState(() => _photo = MediaShrink.photo(picked.bytes));
+    } on AppPickerException catch (e) {
+      if (!mounted) return;
+      setState(() => _photoError = e.code);
+    }
+  }
+
+  /// What the chooser said when it refused a file, so the screen can say it.
+  String? _photoError;
+
   late MealSlot _slot = widget.initialSlot;
   late final _note = TextEditingController(text: widget.initialNote ?? '');
   final _calories = TextEditingController();
@@ -121,7 +152,20 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
                   children: [
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-                      child: _photoCard(t),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _photoCard(t),
+                          if (_photoError != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6, left: 4),
+                              child: Text(_photoError!,
+                                  style: AppTypography.caption.copyWith(
+                                      fontSize: 11.5,
+                                      color: AppColors.textSecondary)),
+                            ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 20),
                     Padding(
@@ -305,7 +349,7 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
                                   slot: _slot,
                                   note: _note.text,
                                   calories: int.tryParse(_calories.text.trim()),
-                                  photoBytes: widget.photoBytes,
+                                  photoBytes: _bytes,
                                   libraryMealId: _picked?.id,
                                   mealName: _picked?.displayName,
                                 )),
@@ -347,7 +391,7 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
   }
 
   Widget _photoCard(AppLocalizations t) {
-    final bytes = widget.photoBytes;
+    final bytes = _bytes;
     // A short phone gets a shorter card, so the fields below it still fit on
     // screen instead of ending under the send button.
     final short = MediaQuery.of(context).size.height < 780;
@@ -391,7 +435,7 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
               bottom: 14,
               child: Center(
                 child: GestureDetector(
-                  onTap: widget.onPickPhoto,
+                  onTap: _pickPhoto,
                   child: Container(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
@@ -418,7 +462,7 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
               right: 12,
               bottom: 10,
               child: GestureDetector(
-                onTap: widget.onPickPhoto,
+                onTap: _pickPhoto,
                 child: Container(
                   width: 46,
                   height: 46,
