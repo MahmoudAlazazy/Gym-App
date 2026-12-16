@@ -591,4 +591,9 @@ export const EN: Record<string, string> = {
   "لا يوجد نسبة محددة، فلا يُخصم شيء. من {0} مدفوعات العملاء في {1}، تحتفظ المنصة بها كلها.": "No rate is set, so nothing is taken. Of the {0} in client payments in {1}, the platform keeps all of it.",
   "بنسبة {0}% كان سيُخصم {1} من {2} في {3}، لكن {4}، فلا يُخصم شيء الآن.": "At {0}%, {1} would be taken from the {2} in {3}, but {4}, so nothing is taken yet.",
   "من {0} مدفوعات العملاء في {1}، نسبة {2}% تخصم {3} وتترك {4}.": "Of the {0} in client payments in {1}, {2}% takes {3} and leaves {4}.",
+  "مفيش تقييمات بعد": "No reviews yet",
+  "النسبة مش متحددة": "Rate not set",
+  "أساس العمولة مش متحدد": "Commission basis not set",
+  "مفيش عمولة على النوع ده": "No commission on this kind",
+  "لا توجد تسجيلات بعد.": "No sign-ups yet.",
 };

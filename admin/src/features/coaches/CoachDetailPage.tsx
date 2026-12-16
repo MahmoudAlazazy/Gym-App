@@ -102,7 +102,12 @@ export default function CoachDetailPage() {
           tone={earnings === null ? 'muted' : 'default'}
           hint={earnings === null ? t('قراءة الإيرادات غير مسموحة للحساب ده') : tt`${earnings.paymentCount} دفعة مسجّلة`}
         />
-        <StatCard label={t('التقييم')} value={`${coach.rating} / 5`} hint={tt`${coach.reviewsCount} تقييم`} />
+        {coach.reviewsCount > 0 ? (
+          <StatCard label={t('التقييم')} value={`${coach.rating} / 5`} hint={tt`${coach.reviewsCount} تقييم`} />
+        ) : (
+          // No reviews means no rating: a number nobody gave is not shown.
+          <StatCard label={t('التقييم')} value="—" hint={t('مفيش تقييمات بعد')} />
+        )}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">

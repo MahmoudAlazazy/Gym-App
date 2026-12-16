@@ -13,6 +13,20 @@ import { t, tt } from '../../lib/copy';
 export function SignupChart({ weeks, truncated }: { weeks: SignupWeek[]; truncated: boolean }) {
   const max = Math.max(1, ...weeks.map((week) => week.count));
 
+  // One week is not a trend: a single bar stretches to the full width and reads
+  // as a solid block, and both ends of the axis carry the same date. Say the
+  // number instead of drawing a shape that means nothing.
+  if (weeks.length <= 1) {
+    const only = weeks[0];
+    return (
+      <div className="mt-4 rounded-xl border border-hairline bg-surface px-4 py-5 text-sm leading-relaxed text-fg-secondary">
+        {only
+          ? tt`${counted(only.count, 'account')} في أسبوع ${formatDay(only.weekStart)}. مفيش أسابيع أقدم في السجل، فالرسم يبدأ من هنا.`
+          : t('لا توجد تسجيلات بعد.')}
+      </div>
+    );
+  }
+
   return (
     <div className="mt-4">
       <div className="flex h-36 items-end gap-1.5">
