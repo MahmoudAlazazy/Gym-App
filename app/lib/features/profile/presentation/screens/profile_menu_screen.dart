@@ -34,6 +34,8 @@ class ProfileMenuScreen extends StatelessWidget {
     this.onOpenPrivacy,
     this.onOpenLicenses,
     this.onClearData,
+    this.onDeleteAccount,
+    this.onAccountDeleted,
     this.onSignOut,
   });
 
@@ -56,6 +58,15 @@ class ProfileMenuScreen extends StatelessWidget {
 
   /// Clears this device only: the session, the local choices and the cache.
   final Future<void> Function()? onClearData;
+
+  /// Deletes the account on the server, with the password he typed. Null when
+  /// there is no backend, which is also what hides the row. It answers with the
+  /// server's failure code, or null when the account is gone.
+  final Future<String?> Function(String password)? onDeleteAccount;
+
+  /// Runs after the account is gone, so the caller can clear the device and put
+  /// the walkthrough back. The dialog has already closed by then.
+  final VoidCallback? onAccountDeleted;
   final Future<void> Function()? onSignOut;
 
   @override
@@ -117,85 +128,171 @@ class ProfileMenuScreen extends StatelessWidget {
                   style: AppTypography.label.copyWith(
                       fontSize: 10.5, letterSpacing: 1.2, color: AppColors.red)),
               const SizedBox(height: 10),
-              if (onClearData != null) ...[
-                GestureDetector(
+              if (onClearData != null)
+                _dangerCard(
+                  label: t.profileClearData,
+                  body: t.profileClearDataBody,
+                  icon: Icons.delete_outline_rounded,
                   onTap: () => _confirmClear(context, t),
-                  behavior: HitTestBehavior.opaque,
-                  child: Container(
-                    width: double.infinity,
-                    margin: const EdgeInsets.only(bottom: 10),
-                    decoration: BoxDecoration(
-                      color: const Color(0x14E6171F),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0x55E6171F)),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.delete_outline_rounded,
-                              size: 20, color: AppColors.red),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                ScriptText(t.profileClearData,
-                                    style: AppTypography.label
-                                        .copyWith(fontSize: 14, color: AppColors.red)),
-                                const SizedBox(height: 3),
-                                Text(t.profileClearDataBody,
-                                    style: AppTypography.caption.copyWith(fontSize: 11)),
-                              ],
-                            ),
-                          ),
-                          const ForwardArrow(size: 18, color: AppColors.red),
-                        ],
-                      ),
-                    ),
-                  ),
                 ),
-              ],
-              Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: const Color(0x14E6171F),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0x55E6171F)),
+              if (onDeleteAccount != null)
+                _dangerCard(
+                  label: t.profileDeleteAccount,
+                  body: t.profileDeleteAccountBody,
+                  icon: Icons.person_off_outlined,
+                  onTap: () => _confirmDelete(context, t),
                 ),
-                child: GestureDetector(
-                  onTap: onSignOut == null ? null : () => onSignOut!(),
-                  behavior: HitTestBehavior.opaque,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.logout_rounded, size: 20, color: AppColors.red),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ScriptText(t.signOut,
-                                  style: AppTypography.label
-                                      .copyWith(fontSize: 14, color: AppColors.red)),
-                              const SizedBox(height: 3),
-                              Text(t.profileSignOutBody,
-                                  style: AppTypography.caption.copyWith(fontSize: 11)),
-                            ],
-                          ),
-                        ),
-                        const ForwardArrow(size: 18, color: AppColors.red),
-                      ],
-                    ),
-                  ),
-                ),
+              _dangerCard(
+                label: t.signOut,
+                body: t.profileSignOutBody,
+                icon: Icons.logout_rounded,
+                onTap: onSignOut == null ? null : () => onSignOut!(),
+                spaced: false,
               ),
             ],
           ),
         ),
       ),
     );
+  }
+
+  /// One red row in the danger zone. All three read the same way, so the card is
+  /// built once rather than copied with the labels swapped.
+  Widget _dangerCard({
+    required String label,
+    required String body,
+    required IconData icon,
+    required VoidCallback? onTap,
+    bool spaced = true,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        width: double.infinity,
+        margin: spaced ? const EdgeInsets.only(bottom: 10) : null,
+        decoration: BoxDecoration(
+          color: const Color(0x14E6171F),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0x55E6171F)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          child: Row(
+            children: [
+              Icon(icon, size: 20, color: AppColors.red),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ScriptText(label,
+                        style: AppTypography.label.copyWith(fontSize: 14, color: AppColors.red)),
+                    const SizedBox(height: 3),
+                    Text(body, style: AppTypography.caption.copyWith(fontSize: 11)),
+                  ],
+                ),
+              ),
+              const ForwardArrow(size: 18, color: AppColors.red),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Deleting the account: the password is the confirmation the server asks for,
+  /// and the dialog says what is lost before it asks for it.
+  Future<void> _confirmDelete(BuildContext context, AppLocalizations t) async {
+    final delete = onDeleteAccount;
+    if (delete == null) return;
+    final password = TextEditingController();
+    String? problem;
+    var busy = false;
+    final gone = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setLocal) => AlertDialog(
+          backgroundColor: AppColors.surface,
+          title: Text(t.deleteAccountTitle, style: AppTypography.label.copyWith(fontSize: 16)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(t.deleteAccountBody,
+                  style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5)),
+              const SizedBox(height: 14),
+              TextField(
+                controller: password,
+                obscureText: true,
+                enabled: !busy,
+                style: AppTypography.subtitle.copyWith(fontSize: 13),
+                decoration: InputDecoration(
+                  labelText: t.deleteAccountPassword,
+                  labelStyle: AppTypography.caption.copyWith(fontSize: 12),
+                ),
+                onSubmitted: (_) {},
+              ),
+              if (problem != null) ...[
+                const SizedBox(height: 10),
+                Text(problem!,
+                    style: AppTypography.caption.copyWith(fontSize: 11.5, color: AppColors.red)),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: busy ? null : () => Navigator.of(dialogContext).pop(false),
+              child: Text(t.cancel, style: AppTypography.label.copyWith(fontSize: 13)),
+            ),
+            TextButton(
+              onPressed: busy
+                  ? null
+                  : () async {
+                      if (password.text.trim().isEmpty) {
+                        setLocal(() => problem = t.deleteAccountPasswordNeeded);
+                        return;
+                      }
+                      setLocal(() {
+                        busy = true;
+                        problem = null;
+                      });
+                      final code = await delete(password.text);
+                      if (code == null) {
+                        if (dialogContext.mounted) Navigator.of(dialogContext).pop(true);
+                        return;
+                      }
+                      if (!dialogContext.mounted) return;
+                      setLocal(() {
+                        busy = false;
+                        problem = _deleteProblem(code, t);
+                      });
+                    },
+              child: Text(t.deleteAccountConfirm,
+                  style: AppTypography.label.copyWith(fontSize: 13, color: AppColors.red)),
+            ),
+          ],
+        ),
+      ),
+    );
+    password.dispose();
+    if (gone == true) onAccountDeleted?.call();
+  }
+
+  /// What the server refused, in his language. A code nobody here knows says the
+  /// honest thing rather than showing a raw error.
+  String _deleteProblem(String code, AppLocalizations t) {
+    switch (code) {
+      case 'wrong_password':
+        return t.deleteAccountWrongPassword;
+      case 'coach_has_active_clients':
+        return t.deleteAccountCoachClients;
+      case 'already_deleted':
+        return t.deleteAccountAlready;
+      default:
+        return t.deleteAccountFailed;
+    }
   }
 
   /// The confirmation names exactly what goes and what stays, because a wipe

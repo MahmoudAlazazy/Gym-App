@@ -333,6 +333,13 @@ abstract final class ServiceLocator {
     return repo == null ? null : SignOut(repo);
   }
 
+  /// Null in a build with no backend: the profile then has no delete row rather
+  /// than a row that cannot do what it says.
+  static DeleteAccount? get deleteAccount {
+    final repo = _authRepository;
+    return repo == null ? null : DeleteAccount(repo);
+  }
+
   static VerifyEmail? get verifyEmail {
     final repo = _authRepository;
     return repo == null ? null : VerifyEmail(repo);

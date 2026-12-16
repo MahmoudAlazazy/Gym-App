@@ -37,6 +37,9 @@ abstract class AuthDataSource {
     required String newPassword,
   });
 
+  /// Deletes the account, with the password as the confirmation.
+  Future<void> deleteAccount({required String password});
+
   /// Saves the parts of the account the person owns. A null argument leaves
   /// that field as it was; an empty phone clears the number on file.
   Future<AppUser> updateProfile({String? fullName, String? phone});

@@ -59,6 +59,10 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> signOut() => _guard(_remote.signOut);
 
+  @override
+  Future<void> deleteAccount({required String password}) =>
+      _guard(() => _remote.deleteAccount(password: password));
+
   Future<T> _guard<T>(Future<T> Function() run) async {
     try {
       return await run();

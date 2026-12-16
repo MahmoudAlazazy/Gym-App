@@ -2560,6 +2560,39 @@ class AppLocalizationsAr extends AppLocalizations {
   String get clearDataTitle => 'مسح بيانات الجهاز';
 
   @override
+  String get profileDeleteAccount => 'حذف الحساب';
+
+  @override
+  String get profileDeleteAccountBody => 'نهائي، ومفيش رجوع';
+
+  @override
+  String get deleteAccountTitle => 'حذف الحساب نهائيًا';
+
+  @override
+  String get deleteAccountBody => 'هيتحذف حسابك على السيرفر ومش هتقدر تدخل بيه تاني، وكل الأجهزة اللي داخلة عليه هتخرج في الحال. اسمك ورقمك وبياناتك هتختفي من عند مدربك ومن أي بحث. الإيميل والموبايل هيفضلوا مربوطين بالحساب المحذوف، فمش هينفع تعمل حساب جديد بنفس الإيميل. مفيش رجوع في الخطوة دي.';
+
+  @override
+  String get deleteAccountPassword => 'الباسورد';
+
+  @override
+  String get deleteAccountPasswordNeeded => 'اكتب الباسورد عشان نأكد إنه إنت.';
+
+  @override
+  String get deleteAccountConfirm => 'احذف الحساب';
+
+  @override
+  String get deleteAccountWrongPassword => 'الباسورد غلط. الحساب زي ما هو.';
+
+  @override
+  String get deleteAccountCoachClients => 'عندك عملاء على اشتراك شغّال. اطلب من الإدارة تنقلهم لكوتش تاني، وبعدها احذف حسابك.';
+
+  @override
+  String get deleteAccountAlready => 'الحساب ده محذوف بالفعل.';
+
+  @override
+  String get deleteAccountFailed => 'مش عارفين نحذف الحساب دلوقتي. جرّب تاني بعد شوية.';
+
+  @override
   String get clearDataBody => 'هيتمسح من الجهاز ده: الجلسة (وهتخرج من الحساب)، اللغة اللي اخترتها، وأي بيانات متخزنة مؤقتًا. مفيش أي حاجة على السيرفر هتتمسح: تمارينك وأكلك وأهدافك واشتراكك هتفضل زي ما هي.';
 
   @override

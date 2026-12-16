@@ -72,7 +72,9 @@ route({
   }),
   handler: async ({ query }: Ctx) => {
     const { page, limit, offset } = pagination(query);
-    const where: string[] = ['1=1'];
+    // A deleted account is not an account: it stays in the audit trail, not in
+    // the list of people the club is looking after.
+    const where: string[] = ['u.deleted_at is null'];
     const params: unknown[] = [];
     if (query.q) {
       params.push(`%${query.q}%`);
@@ -87,7 +89,7 @@ route({
       where.push(`status = $${params.length}`);
     }
     const clause = `where ${where.join(' and ')}`;
-    const total = await one<{ count: string }>(`select count(*)::text as count from api.users ${clause}`, params);
+    const total = await one<{ count: string }>(`select count(*)::text as count from api.users u ${clause}`, params);
     const items = await q<any>(
       `select u.id, u.email, u.role, u.full_name, u.phone, u.avatar_url, u.status, u.email_verified_at, u.created_at,
               c.approval_status as coach_status, c.is_listed as coach_listed,
@@ -236,10 +238,10 @@ route({
   query: z.object({ status: z.enum(['pending', 'approved', 'rejected']).optional() }),
   handler: async ({ query }: Ctx) => {
     const params: unknown[] = [];
-    let clause = '';
+    let clause = 'where u.deleted_at is null';
     if (query.status) {
       params.push(query.status);
-      clause = `where c.approval_status = $1`;
+      clause = `where u.deleted_at is null and c.approval_status = $1`;
     }
     const items = await q<any>(
       `select c.*, u.email, u.full_name, u.avatar_url, u.status as account_status,

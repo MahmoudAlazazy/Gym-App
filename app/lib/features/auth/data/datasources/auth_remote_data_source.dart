@@ -135,6 +135,17 @@ class AuthRemoteDataSource implements AuthDataSource {
   @override
   Future<void> signOut() => _client.auth.signOut();
 
+  /// Deleting an account is the FIT CLUB server's job: it is the only place that
+  /// can end every session and keep the address bound to the deleted row. A
+  /// build with no server says so rather than pretending it worked.
+  @override
+  Future<void> deleteAccount({required String password}) async {
+    throw const AppException(
+      'Deleting an account needs the FIT CLUB server.',
+      code: 'not_supported',
+    );
+  }
+
   Future<AppUser?> _profileOf(String id) async {
     final List<Map<String, dynamic>> rows =
         await _client.from('profiles').select(_columns).eq('id', id).limit(1);
