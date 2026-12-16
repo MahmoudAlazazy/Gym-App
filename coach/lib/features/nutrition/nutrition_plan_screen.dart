@@ -130,7 +130,9 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = error.toString();
+        // His words, not the exception's: a stack trace on screen is not a
+        // message, and the retry beside it is the action that fixes it.
+        _error = NutritionCopy.of(context).loadFailed;
         _loading = false;
       });
     }
@@ -159,7 +161,9 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = error.toString();
+        // His words, not the exception's: a stack trace on screen is not a
+        // message, and the retry beside it is the action that fixes it.
+        _error = NutritionCopy.of(context).loadFailed;
         _busy = false;
       });
     }
@@ -575,7 +579,9 @@ class _FoodSearchSheetState extends State<FoodSearchSheet> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = error.toString();
+        // His words, not the exception's: a stack trace on screen is not a
+        // message, and the retry beside it is the action that fixes it.
+        _error = NutritionCopy.of(context).loadFailed;
         _loading = false;
       });
     }
