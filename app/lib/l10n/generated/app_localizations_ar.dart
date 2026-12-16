@@ -1872,6 +1872,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get todayWorkoutCaps => 'تمرين النهاردة';
 
   @override
+  String setsByRepsText(Object reps, Object sets) {
+    return '$sets جولات × $reps تكرار';
+  }
+
+  @override
   String setsByReps(int sets, int reps) {
     return '$sets جولات × $reps تكرار';
   }
@@ -2370,4 +2375,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get navLibrary => 'المكتبة';
+
+  @override
+  String get pushDayNoSession => 'مفيش تمرين النهارده';
+
+  @override
+  String get pushDayNoSessionBody => 'اليوم يوم راحة، أو مدربك لسه مجدولش تمرين. أول ما يجدول هيظهر هنا.';
+
+  @override
+  String get pushDayNoExercises => 'التمرين لسه فاضي';
+
+  @override
+  String get pushDayNoExercisesBody => 'المدرب عمل التمرين ولسه محطش فيه تمارين. مش بنعرض تمارين مش بتاعته.';
 }
