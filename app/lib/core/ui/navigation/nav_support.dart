@@ -254,6 +254,7 @@ Widget clientShell(
       // reads the catalogue the same way its own route does.
       library: AllExercisesScreen(
         browse: ServiceLocator.browseCatalogue,
+        favourites: ServiceLocator.favourites,
         onOpen: (exercise) => Navigator.of(context).pushNamed(
           exerciseDetail,
           arguments: ExerciseArgs(

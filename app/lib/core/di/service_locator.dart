@@ -47,6 +47,7 @@ import '../../features/home/data/repositories/home_repository_impl.dart';
 import '../../features/home/domain/repositories/home_repository.dart';
 import '../../features/home/domain/usecases/load_home_overview.dart';
 import '../../features/meals/data/datasources/api_meal_data_source.dart';
+import '../../features/catalogue/data/datasources/api_favourites_source.dart';
 import '../../features/meals/data/datasources/api_food_search.dart';
 import '../../features/meals/data/datasources/meal_remote_data_source.dart';
 import '../../features/meals/data/repositories/meal_repository_impl.dart';
@@ -274,6 +275,13 @@ abstract final class ServiceLocator {
   static ApiFoodSearch? get foodSearch {
     final client = _apiClient;
     return client == null ? null : ApiFoodSearch(client);
+  }
+
+  /// The saved exercises. Null with no backend: the heart is then absent rather
+  /// than a button that cannot save anything.
+  static ApiFavouritesSource? get favourites {
+    final client = _apiClient;
+    return client == null ? null : ApiFavouritesSource(client);
   }
 
   static LogMealEntry? get logMealEntry {

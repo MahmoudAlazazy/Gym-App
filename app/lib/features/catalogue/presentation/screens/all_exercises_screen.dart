@@ -7,6 +7,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/catalogue_exercise.dart';
 import '../../domain/usecases/browse_catalogue.dart';
 import '../exercise_terms.dart';
+import '../../data/datasources/api_favourites_source.dart';
 import '../widgets/exercise_row.dart';
 
 /// The muscle chips, in the order the page shows them. Arms and legs are one
@@ -32,6 +33,7 @@ class AllExercisesScreen extends StatefulWidget {
     this.exercises = const [],
     this.onOpen,
     this.pageSize = 40,
+    this.favourites,
   });
 
   final BrowseCatalogue? browse;
@@ -41,6 +43,10 @@ class AllExercisesScreen extends StatefulWidget {
   final List<CatalogueExercise> exercises;
   final void Function(CatalogueExercise exercise)? onOpen;
   final int pageSize;
+
+  /// The saved list, on the server. Null with no backend, which is also what
+  /// hides the heart.
+  final ApiFavouritesSource? favourites;
 
   static const List<MuscleFilter> filters = [
     MuscleFilter(['chest']),
@@ -65,12 +71,14 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
   int _chip = 0; // 0 all, 1 favourites, then the muscle filters
   bool _loading = false;
   bool _failed = false;
+  Set<String> _saved = const {};
 
   @override
   void initState() {
     super.initState();
     _search.addListener(_reload);
     _load();
+    _loadSaved();
   }
 
   @override
@@ -84,6 +92,40 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
       _chip >= 2 ? AllExercisesScreen.filters[_chip - 2] : null;
 
   Future<void> _reload() => _load();
+
+  Future<void> _loadSaved() async {
+    final source = widget.favourites;
+    if (source == null) return;
+    try {
+      final ids = await source.ids();
+      if (mounted) setState(() => _saved = ids);
+    } catch (_) {
+      // A list that could not be read leaves the hearts empty rather than
+      // claiming an exercise is not saved when it is.
+    }
+  }
+
+  /// Saving is one tap and one row: shown at once, put back if the server says no.
+  Future<void> _toggleSaved(String id) async {
+    final source = widget.favourites;
+    if (source == null) return;
+    final wasSaved = _saved.contains(id);
+    setState(() {
+      _saved = wasSaved ? ({..._saved}..remove(id)) : {..._saved, id};
+    });
+    try {
+      if (wasSaved) {
+        await source.remove(id);
+      } else {
+        await source.add(id);
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _saved = wasSaved ? {..._saved, id} : ({..._saved}..remove(id));
+      });
+    }
+  }
 
   /// Filtering the list it was handed: the same rules the server applies.
   void _loadLocal() {
@@ -115,12 +157,19 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
       _failed = false;
     });
     try {
-      // Favourites has no store behind it yet: the chip is drawn, and the list
-      // under it says so rather than pretending it is empty because he has none.
+      // Favourites is a filter over the catalogue he can see: the saved ids come
+      // from the server and the rows are the same rows.
       if (_chip == 1) {
+        final lists = await Future.wait([
+          browse(query: query, limit: widget.pageSize),
+        ]);
         if (!mounted) return;
         setState(() {
-          _rows = const [];
+          _rows = [
+            for (final list in lists)
+              for (final row in list)
+                if (_saved.contains(row.id)) row,
+          ];
           _loading = false;
         });
         return;
@@ -295,7 +344,7 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
             style: AppTypography.bodyText.copyWith(color: AppColors.textSecondary)),
       );
     }
-    if (_chip == 1) {
+    if (_chip == 1 && _saved.isEmpty) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
         child: ScriptText(l.favouritesEmptyBody,
@@ -328,6 +377,9 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
       itemBuilder: (context, i) => ExerciseRow(
         exercise: _rows[i],
         showBodyPart: false,
+        saved: _saved.contains(_rows[i].id),
+        onToggleSaved:
+            widget.favourites == null ? null : () => _toggleSaved(_rows[i].id),
         onTap: widget.onOpen == null ? null : () => widget.onOpen!(_rows[i]),
       ),
     );
