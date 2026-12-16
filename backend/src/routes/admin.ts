@@ -968,11 +968,11 @@ route({
               count(*) filter (where role = 'client')::int as clients,
               count(*) filter (where role = 'coach')::int as coaches,
               count(*) filter (where status = 'suspended')::int as suspended
-         from api.users`,
+         from api.users where deleted_at is null`,
     );
     const signups = await q<any>(
       `select to_char(date_trunc('week', created_at), 'YYYY-MM-DD') as week, count(*)::int as total
-         from api.users where created_at >= now() - interval '8 weeks' group by 1 order by 1`,
+         from api.users where deleted_at is null and created_at >= now() - interval '8 weeks' group by 1 order by 1`,
     );
     const revenue = await q<any>(
       `select to_char(date_trunc('month', created_at), 'YYYY-MM') as month,
