@@ -143,7 +143,11 @@ export default function CoachesPage() {
                           <span className="text-fg">{formatCents(split.netCents, coach.currency)}</span>
                         ) : (
                           <span className="text-[11px] text-fg-dim">
-                            {split?.reason === 'no-rate' ? 'rate not set' : split?.reason === 'no-basis' ? 'basis not set' : 'basis does not cover it'}
+                            {split?.reason === 'no-rate'
+                              ? t('النسبة مش متحددة')
+                              : split?.reason === 'no-basis'
+                                ? t('أساس العمولة مش متحدد')
+                                : t('مفيش عمولة على النوع ده')}
                           </span>
                         )}
                       </td>
