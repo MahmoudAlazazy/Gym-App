@@ -1,0 +1,10 @@
+const fs=require('fs');const {Client}=require('pg');
+const url=fs.readFileSync('/tmp/prodsecrets.txt','utf8').split('\n').find(l=>l.startsWith('DATABASE_URL|')).slice(13).trim().replace(/[?&]sslmode=[^&]*/g,'');
+(async()=>{const c=new Client({connectionString:url,ssl:{rejectUnauthorized:false}});await c.connect();
+const a=await c.query(`select count(*)::int total, count(*) filter (where name_ar is not null and name_ar<>'')::int ar, count(*) filter (where is_visible)::int visible from api.exercise_catalogue`);
+console.log('CATALOGUE:',JSON.stringify(a.rows[0]));
+const v=await c.query(`select count(*)::int visible_with_ar from api.exercise_catalogue where is_visible and name_ar is not null and name_ar<>''`);
+console.log('visible with ar:',JSON.stringify(v.rows[0]));
+const s=await c.query(`select name,name_ar from api.exercise_catalogue where is_visible order by name limit 15`);
+console.log(JSON.stringify(s.rows));
+await c.end();})().catch(e=>{console.error('ERR',e.message);process.exit(1)});
