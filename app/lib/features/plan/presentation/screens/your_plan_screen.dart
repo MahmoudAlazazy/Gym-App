@@ -411,6 +411,7 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
           _summary(done[i], l) ?? '',
           done: true,
           height: i == 0 ? 73 : 65,
+          session: done[i],
         ),
         const SizedBox(height: 11),
       ],
@@ -571,8 +572,8 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
   }
 
   Widget _sessionCard(String title, String meta,
-      {required bool done, double height = 73}) {
-    return Container(
+      {required bool done, double height = 73, PlanSession? session}) {
+    final card = Container(
       height: height,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
@@ -609,6 +610,15 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
             ),
         ],
       ),
+    );
+    // A card with a session behind it opens that session; a row with no
+    // assignment has nothing to open and stays a plain card.
+    final id = session?.assignmentId;
+    if (id == null || id.isEmpty || widget.onOpenSession == null) return card;
+    return GestureDetector(
+      onTap: () => widget.onOpenSession!(session!),
+      behavior: HitTestBehavior.opaque,
+      child: card,
     );
   }
 

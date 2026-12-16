@@ -2120,9 +2120,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navAllScreens => 'كل الشاشات';
 
   @override
-  String get navClientPlan => 'خطة العميل';
-
-  @override
   String get navCredits => 'الحقوق والمصادر';
 
   @override
