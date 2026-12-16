@@ -16,6 +16,7 @@ class UserAvatar extends StatelessWidget {
     super.key,
     required this.name,
     this.photoUrl,
+    this.image,
     this.size = 44,
     this.onTap,
     this.showChangeBadge = false,
@@ -23,6 +24,11 @@ class UserAvatar extends StatelessWidget {
 
   final String? name;
   final String? photoUrl;
+
+  /// A picture that is not fetched by URL, such as the artwork bundled for a
+  /// coach who has no photo of his own. Takes precedence over [photoUrl].
+  final ImageProvider? image;
+
   final double size;
   final VoidCallback? onTap;
 
@@ -40,6 +46,7 @@ class UserAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final url = photoUrl;
+    final provider = image ?? (url == null || url.isEmpty ? null : NetworkImage(url));
     final badge = showChangeBadge ? size * 0.34 : 0.0;
     final circle = Container(
       width: size,
@@ -48,19 +55,22 @@ class UserAvatar extends StatelessWidget {
           const BoxDecoration(color: AppColors.surfaceRaised, shape: BoxShape.circle),
       clipBehavior: Clip.antiAlias,
       alignment: Alignment.center,
-      child: url == null || url.isEmpty
+      child: provider == null
           ? _initials()
-          : Image.network(
-              url,
+          : Image(
+              // Decoded at the drawn size, not at the size it was uploaded.
+              image: ResizeImage.resizeIfNeeded(
+                (size * MediaQuery.of(context).devicePixelRatio).round(),
+                null,
+                provider,
+              ),
               width: size,
               height: size,
               fit: BoxFit.cover,
-              // Decoded at the drawn size, not at the size it was uploaded.
-              cacheWidth: (size * MediaQuery.of(context).devicePixelRatio).round(),
-              // A photo that fails to load is the same case as no photo.
+              // A picture that fails to load is the same case as none at all.
               errorBuilder: (_, __, ___) => _initials(),
-              loadingBuilder: (context, child, progress) =>
-                  progress == null ? child : _initials(),
+              frameBuilder: (context, child, frame, wasSync) =>
+                  wasSync || frame != null ? child : _initials(),
             ),
     );
     final content = badge == 0

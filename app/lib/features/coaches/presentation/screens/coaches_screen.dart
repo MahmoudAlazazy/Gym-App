@@ -363,18 +363,38 @@ class _CoachCard extends StatelessWidget {
     if (coach.photoAsset.isNotEmpty) {
       return Image.asset(coach.photoAsset, fit: BoxFit.cover);
     }
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surfaceAlt,
-        image: DecorationImage(
-          image: NetworkImage(CoachDefaults.photoOrDefault(coach.photoUrl)),
-          fit: BoxFit.cover,
-          // The artwork is a tall portrait; this keeps his face in the frame
-          // rather than the top of his head.
-          alignment: const Alignment(0, -0.35),
-          onError: (_, __) {},
+    // The artwork is a tall portrait; this keeps his face in the frame rather
+    // than the top of his head.
+    const alignment = Alignment(0, -0.35);
+    final own = coach.photoUrl?.trim() ?? '';
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // The bundled artwork is painted first, so a coach with no photo of his
+        // own never waits on the network, and one whose photo cannot be fetched
+        // shows the artwork instead of an empty frame.
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.surfaceAlt,
+            image: DecorationImage(
+              image: CoachDefaults.defaultPhoto,
+              fit: BoxFit.cover,
+              alignment: alignment,
+            ),
+          ),
         ),
-      ),
+        if (own.isNotEmpty)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              image: DecorationImage(
+                image: NetworkImage(own),
+                fit: BoxFit.cover,
+                alignment: alignment,
+                onError: (_, __) {},
+              ),
+            ),
+          ),
+      ],
     );
   }
 

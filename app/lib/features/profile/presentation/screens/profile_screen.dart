@@ -383,7 +383,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               name: coachName,
               // A coach with no photo of his own shows the default artwork; with
               // no coach at all the row keeps the initial-only circle.
-              photoUrl: coachName == null ? null : CoachDefaults.photoUrl,
+              image: coachName == null ? null : CoachDefaults.defaultPhoto,
               size: 34,
             ),
             const SizedBox(width: 12),
