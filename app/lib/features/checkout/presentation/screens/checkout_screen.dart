@@ -73,7 +73,10 @@ class CheckoutScreen extends StatelessWidget {
                         const SizedBox(height: 10),
                         _row(
                             AppLocalizations.of(context).checkoutPrice,
-                            Formatters.egp(plan.priceMinor) +
+                            Formatters.egp(plan.priceMinor,
+                                    arabic: AppLocalizations.of(context)
+                                        .localeName
+                                        .startsWith('ar')) +
                                 (plan.isMonthly
                                     ? ' ${AppLocalizations.of(context).checkoutPerMonth}'
                                     : ' ${AppLocalizations.of(context).checkoutPerMonths(plan.intervalMonths)}')),
