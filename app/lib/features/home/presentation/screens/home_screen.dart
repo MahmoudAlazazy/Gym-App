@@ -193,8 +193,9 @@ class _HomeScreenState extends State<HomeScreen> {
             child: SingleChildScrollView(
               // The status bar plus the design's own gap, with a floor so a
               // render with no inset still shows the breathing room he drew.
+              // The last 84 is the floating button's room at the end of the list.
               padding: EdgeInsets.fromLTRB(12,
-                  math.max(44, MediaQuery.of(context).padding.top + 8), 12, 16),
+                  math.max(44, MediaQuery.of(context).padding.top + 8), 12, 84),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

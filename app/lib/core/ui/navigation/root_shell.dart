@@ -64,6 +64,15 @@ class RootShell extends StatefulWidget {
 class _RootShellState extends State<RootShell> {
   late int _index = widget.initialIndex.clamp(0, widget.tabs.length - 1);
 
+  /// True while a page is moving under the button: it hides for that moment and
+  /// comes back when the page stops.
+  bool _scrolling = false;
+
+  void _setScrolling(bool value) {
+    if (_scrolling == value) return;
+    setState(() => _scrolling = value);
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -75,14 +84,45 @@ class _RootShellState extends State<RootShell> {
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
-        // The page runs all the way down to the bar. The round chat button is
-        // the bar's last cell, not a strip above it and not a thing floating
-        // over the last card.
-        body: RootTabScope(
-          child: IndexedStack(
-            index: _index,
-            children: [for (final tab in widget.tabs) tab.screen],
-          ),
+        // The page runs all the way down to the bar, and the round chat button
+        // floats over it. It takes no strip of its own, and it steps out of the
+        // way while the page is moving, so it never sits on a card that is
+        // being read.
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (notification) {
+                  if (notification is ScrollStartNotification) _setScrolling(true);
+                  if (notification is ScrollEndNotification) _setScrolling(false);
+                  return false;
+                },
+                child: RootTabScope(
+                  child: IndexedStack(
+                    index: _index,
+                    children: [for (final tab in widget.tabs) tab.screen],
+                  ),
+                ),
+              ),
+            ),
+            if (widget.floatingAction != null)
+              PositionedDirectional(
+                end: 16,
+                bottom: 12,
+                child: IgnorePointer(
+                  ignoring: _scrolling,
+                  child: AnimatedSlide(
+                    duration: const Duration(milliseconds: 180),
+                    offset: _scrolling ? const Offset(0, 0.4) : Offset.zero,
+                    child: AnimatedOpacity(
+                      duration: const Duration(milliseconds: 180),
+                      opacity: _scrolling ? 0 : 1,
+                      child: widget.floatingAction,
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
         bottomNavigationBar: _bar(context),
       ),
@@ -147,19 +187,6 @@ class _RootShellState extends State<RootShell> {
                       ],
                     ),
                   ),
-                ),
-              ),
-            ),
-          // The chat, at the end of the bar: one more thing to tap, and it
-          // takes nothing from the page above it.
-          if (widget.floatingAction != null)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 10, start: 2),
-              child: Center(
-                child: SizedBox(
-                  width: 44,
-                  height: 56,
-                  child: Center(child: widget.floatingAction),
                 ),
               ),
             ),
