@@ -201,12 +201,6 @@ class MealLibraryScreen extends StatelessWidget {
         style: AppTypography.caption.copyWith(fontSize: 10.5),
       );
 
-  Widget _dot() => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 5),
-        child: Text('·',
-            style: AppTypography.caption.copyWith(fontSize: 10.5, color: AppColors.textDim)),
-      );
-
   Future<void> _openEditor(BuildContext context, {CoachMeal? meal}) async {
     final controller = this.controller;
     final repository = AppScope.of(context).meals;
