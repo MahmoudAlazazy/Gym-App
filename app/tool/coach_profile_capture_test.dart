@@ -140,7 +140,9 @@ void main() {
   setUpAll(_loadFonts);
 
   testWidgets('the coach page and a tier page, both languages', (tester) async {
-    tester.view.physicalSize = const Size(824, 1784);
+    // Tall enough for the whole page: the fixed button sits at the bottom of the
+    // frame and no tier is cut off behind it.
+    tester.view.physicalSize = const Size(824, 2440);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
 
@@ -188,6 +190,24 @@ void main() {
           onUploadReceipt: (picked) async => 'x',
           onSubmit: (plan, path) async {},
         );
+
+    // The picture the share button hands out: the whole page, drawn off screen
+    // at its own height. This is the same widget the share reads.
+    tester.view.physicalSize = const Size(780, 3000);
+    for (final code in const ['ar', 'en']) {
+      await shot(
+        'pv-coach-share-$code.png',
+        CoachProfileScreen(
+          coach: _coach,
+          photoAsset: 'assets/images/coach1.jpg',
+          capture: true,
+          captureKey: GlobalKey(),
+          initialPlans: _plans,
+          initialSelected: 1,
+        ),
+      );
+    }
+    tester.view.physicalSize = const Size(824, 2440);
 
     for (final code in const ['ar', 'en']) {
       await shot('pv-coach-memberships-$code.png', profile());

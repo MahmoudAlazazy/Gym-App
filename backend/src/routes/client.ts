@@ -247,8 +247,11 @@ route({
     );
     if (!row) throw notFound('No such coach');
     const plans = await q<any>(
-      `select id, name, description, price_cents, currency, interval_months, sessions_per_month, features
-         from api.plans where coach_id = $1 and is_active order by sort_order, price_cents`,
+      // On sale means approved and active: a tier the admin has not passed yet is
+      // not something a client can buy.
+      `select id, name, name_ar, description, price_cents, currency, interval_months, sessions_per_month, features, features_ar
+         from api.plans where coach_id = $1 and is_active and review_status = 'approved'
+        order by sort_order, price_cents`,
       [params.id],
     );
     return { coach: row, plans };
@@ -263,8 +266,11 @@ route({
   auth: 'client',
   handler: async ({ params }: Ctx) => {
     const items = await q<any>(
-      `select id, name, description, price_cents, currency, interval_months, sessions_per_month, features
-         from api.plans where coach_id = $1 and is_active order by sort_order, price_cents`,
+      // On sale means approved and active, in both places this list is served
+      // from: a tier the admin has not passed is not something a client can buy.
+      `select id, name, name_ar, description, price_cents, currency, interval_months, sessions_per_month, features, features_ar
+         from api.plans where coach_id = $1 and is_active and review_status = 'approved'
+        order by sort_order, price_cents`,
       [params.id],
     );
     return { items };
@@ -283,7 +289,10 @@ route({
   body: z.object({ plan_id: uuid, receipt_url: z.string().trim().max(500).optional() }),
   responses: { '409': 'Already subscribed or waiting for review' },
   handler: async ({ body, user }: Ctx) => {
-    const plan = await one<any>(`select * from api.plans where id = $1 and is_active`, [body.plan_id]);
+    const plan = await one<any>(
+      `select * from api.plans where id = $1 and is_active and review_status = 'approved'`,
+      [body.plan_id],
+    );
     if (!plan) throw notFound('No such active plan');
     const open = await one<any>(
       `select id, status from api.subscriptions where client_id = $1 and status in ('pending','active','past_due') limit 1`,

@@ -1024,6 +1024,7 @@
   "@membershipReviews": {
     "description": "How many reviews a coach's rating is built from"
   },
+  "shareFailed": "الصورة ما اتعملتش. جرّب تاني.",
   "membershipSelected": "مختارة",
   "membershipViewDetails": "شوف التفاصيل",
   "membershipSelect": "اختار",

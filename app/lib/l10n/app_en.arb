@@ -1065,6 +1065,7 @@
   "@membershipReviews": {
     "description": "How many reviews a coach's rating is built from"
   },
+  "shareFailed": "The picture could not be made. Try again.",
   "membershipSelected": "Selected",
   "membershipViewDetails": "View details",
   "membershipSelect": "Select",
