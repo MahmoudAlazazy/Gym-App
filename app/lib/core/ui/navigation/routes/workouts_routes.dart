@@ -101,10 +101,24 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
     // The session the server holds for today, with the coach it belongs to and
     // the exercises in it. Start opens that same assignment.
     final controller = HomeController(ServiceLocator.loadHomeOverview)..load();
+    final overview = controller.overview;
     return PushDayScreen(
       controller: controller,
-      onStart: (assignmentId) =>
-          Navigator.of(context).pushNamed(workoutDetail, arguments: assignmentId),
+      // The play button opens the exercise itself, with the session it belongs
+      // to, so the page can write the ticks for this assignment.
+      onOpenExercise: (exercise) => Navigator.of(context).pushNamed(
+        exerciseDetail,
+        arguments: ExerciseArgs(
+          name: exercise.name,
+          mediaUrl: exercise.mediaUrl,
+          mediaClipUrl: exercise.clipUrl,
+          targetMuscle: exercise.targetMuscle,
+          assignmentId: overview?.today?.assignmentId,
+          workoutExerciseId: exercise.id,
+          sets: exercise.sets,
+          reps: exercise.reps,
+        ),
+      ),
     );
   },
   workoutPlan: (_) => const WorkoutPlanScreen(),

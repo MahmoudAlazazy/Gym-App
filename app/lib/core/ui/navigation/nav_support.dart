@@ -88,6 +88,7 @@ export '../../../features/progress/presentation/progress_controller.dart';
 export '../../../features/progress/presentation/screens/progress_screen.dart';
 export '../../../features/targets/domain/target_calculator.dart';
 export '../../../features/targets/presentation/screens/targets_screen.dart';
+export '../../../features/targets/presentation/targets_host.dart';
 export '../../../features/catalogue/domain/entities/catalogue_exercise.dart';
 export '../../../features/workouts/presentation/screens/exercise_picker_screen.dart';
 export '../../../features/workouts/presentation/screens/own_plan_builder_screen.dart';

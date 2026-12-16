@@ -82,6 +82,9 @@ class WorkoutExercise {
     required this.reps,
     this.targetMuscle,
     this.nameAr,
+    this.id,
+    this.mediaUrl,
+    this.clipUrl,
   });
 
   final String name;
@@ -90,6 +93,14 @@ class WorkoutExercise {
   /// wrote his own exercise and it is not linked to the catalogue, and then the
   /// screen shows his words rather than a translation of them.
   final String? nameAr;
+
+  /// The row's own id in the session, so the exercise page can write to it.
+  final String? id;
+
+  /// The catalogue's picture and clip for this movement. Null when the exercise
+  /// is the coach's own and is not linked to the catalogue.
+  final String? mediaUrl;
+  final String? clipUrl;
   final int sets;
   final String reps;
   final String? targetMuscle;
