@@ -1,7 +1,7 @@
 name: gym_app
 description: Coach app, client side. Flutter + Supabase.
 publish_to: 'none'
-version: 0.1.1+2
+version: 0.1.2+3
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -34,6 +34,9 @@ dependencies:
   # Pinned to the 18 line: 19 compiles against Android SDK 35 and this project
   # builds with 34, which is what the Flutter release he is on provides.
   flutter_local_notifications: ^18.0.0
+  # The reminder's clock is Cairo's, and a scheduled notification needs a real
+  # timezone rather than the device's offset.
+  timezone: ^0.9.4
 
 dev_dependencies:
   flutter_test:

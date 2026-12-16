@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../data/api_water_repository.dart';
+import '../../data/water_reminder.dart';
 import '../../domain/water_day.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
@@ -288,10 +289,14 @@ class _GlassPainter extends CustomPainter {
 /// The card as the home screen uses it: it reads today's count, writes every
 /// tap, and never shows a number it has not heard back from the server.
 class WaterTrackerCard extends StatefulWidget {
-  const WaterTrackerCard({super.key, this.repository});
+  const WaterTrackerCard({super.key, this.repository, this.reminder});
 
   /// Null in the demo build, where there is no API to read or write.
   final ApiWaterRepository? repository;
+
+  /// The phone's own water reminders, re-armed with every count that comes back
+  /// from the server so a finished day drops the rest of its nudges.
+  final WaterReminder? reminder;
 
   @override
   State<WaterTrackerCard> createState() => _WaterTrackerCardState();
@@ -318,6 +323,7 @@ class _WaterTrackerCardState extends State<WaterTrackerCard> {
         _day = day;
         _failed = false;
       });
+      _arm(day);
     } catch (_) {
       if (!mounted) return;
       setState(() => _failed = true);
@@ -345,6 +351,7 @@ class _WaterTrackerCardState extends State<WaterTrackerCard> {
         _day = saved;
         _saving = false;
       });
+      _arm(saved, ask: true);
     } catch (_) {
       if (!mounted) return;
       // The number goes back to what the server last said: a cup that was never
@@ -355,6 +362,22 @@ class _WaterTrackerCardState extends State<WaterTrackerCard> {
         _failed = true;
       });
     }
+  }
+
+  /// Re-arms the reminders for this count. A failure here is not a reason to
+  /// take the card down: the water is already saved, and the reminders are the
+  /// phone's own business.
+  void _arm(WaterDay day, {bool ask = false}) {
+    final reminder = widget.reminder;
+    if (reminder == null) return;
+    Future<void> run() async {
+      // The permission is asked for on his first cup, not while the screen is
+      // opening: the moment he uses the feature is the moment it makes sense.
+      if (ask && !await reminder.ensurePermission()) return;
+      await reminder.sync(cups: day.cups, goal: day.goal);
+    }
+
+    run().catchError((Object _) {});
   }
 
   @override

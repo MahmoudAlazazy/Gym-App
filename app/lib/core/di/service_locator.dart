@@ -47,6 +47,7 @@ import '../../features/meals/data/datasources/api_meal_data_source.dart';
 import '../../features/meals/data/datasources/meal_remote_data_source.dart';
 import '../../features/meals/data/repositories/meal_repository_impl.dart';
 import '../../features/home/data/api_water_repository.dart';
+import '../../features/home/data/water_reminder.dart';
 import '../../features/nutrition/data/api_nutrition_repository.dart';
 import '../../features/meals/domain/repositories/meal_repository.dart';
 import '../../features/meals/domain/usecases/meal_usecases.dart';
@@ -155,6 +156,7 @@ abstract final class ServiceLocator {
     // account: there is no local copy of it to fall back to.
     _nutritionRepository = ApiConfig.isConfigured ? ApiNutritionRepository(apiClient) : null;
     _waterRepository = ApiConfig.isConfigured ? ApiWaterRepository(apiClient) : null;
+    _waterReminder = WaterReminder();
     // The workout library, the sessions and the attribution read the old project
     // directly and have no API source yet: they are built only where those
     // credentials exist, and the screens that need them say so when they do not.
@@ -238,6 +240,10 @@ abstract final class ServiceLocator {
 
   /// Today's water. Null without a configured API, which is the demo build.
   static ApiWaterRepository? get waterRepository => _waterRepository;
+
+  /// The phone's water reminders. They need no API, only the phone.
+  static WaterReminder? get waterReminder => _waterReminder;
+  static WaterReminder? _waterReminder;
   static ExerciseRepository? get exerciseRepository => _exerciseRepository;
 
   static BrowseCatalogue? get browseCatalogue {
