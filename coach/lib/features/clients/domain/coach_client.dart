@@ -11,6 +11,7 @@ class CoachClient {
     this.avatarUrl,
     this.planName,
     this.programTitle,
+    this.programTitleAr,
     this.programWeek,
     this.programWeeks,
     this.sessionsThisWeek = 0,
@@ -34,6 +35,17 @@ class CoachClient {
   final String? planName;
 
   final String? programTitle;
+
+  /// The same programme name in Arabic, when the server has one.
+  final String? programTitleAr;
+
+  /// The programme's name in the language the screen is speaking. A programme
+  /// the coach named himself has no Arabic twin and stays as he wrote it.
+  String? programTitleIn(bool arabic) {
+    final arabicTitle = programTitleAr?.trim() ?? '';
+    if (!arabic) return programTitle;
+    return arabicTitle.isEmpty ? programTitle : arabicTitle;
+  }
   final int? programWeek;
   final int? programWeeks;
 

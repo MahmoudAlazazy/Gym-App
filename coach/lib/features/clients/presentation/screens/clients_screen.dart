@@ -179,7 +179,10 @@ class ClientsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   ScriptText(
-                    client.hasProgram ? client.programTitle! : l.noProgramYet,
+                    client.hasProgram
+                        ? (client.programTitleIn(l.localeName.startsWith('ar')) ??
+                            l.noProgramYet)
+                        : l.noProgramYet,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.subtitle.copyWith(
