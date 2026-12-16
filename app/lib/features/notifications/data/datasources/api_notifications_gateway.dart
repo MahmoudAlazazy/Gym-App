@@ -54,6 +54,14 @@ class ApiNotificationsGateway implements NotificationsGateway {
   }
 
   @override
+  Future<int?> unreadCount() async {
+    final data = await _api.get('/api/v1/notifications/unread-count');
+    if (data is! Map<String, dynamic>) return null;
+    final unread = data['unread'];
+    return unread is num ? unread.toInt() : int.tryParse('$unread');
+  }
+
+  @override
   Future<void> updateReadAt(String id, DateTime at) async {
     await _api.post('/api/v1/notifications/$id/read');
   }

@@ -31,6 +31,21 @@ route({
 });
 
 route({
+  method: 'get',
+  path: '/api/notifications/unread-count',
+  tag: 'Notifications',
+  summary: 'How many notifications I have not read',
+  auth: 'any',
+  handler: async ({ user }: Ctx) => {
+    const row = await one<{ count: string }>(
+      `select count(*)::text as count from api.notifications where user_id = $1 and read_at is null`,
+      [user!.id],
+    );
+    return { unread: Number(row?.count ?? 0) };
+  },
+});
+
+route({
   method: 'post',
   path: '/api/notifications/:id/read',
   tag: 'Notifications',
