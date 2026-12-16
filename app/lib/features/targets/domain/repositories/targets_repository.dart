@@ -9,9 +9,10 @@ abstract interface class TargetsRepository {
   /// Stores a suggestion. It is not a target until a coach approves it.
   Future<NutritionTarget> suggest(String clientId, TargetSuggestion suggestion);
 
-  /// The coach's decision, with his own numbers if he changed any.
-  Future<NutritionTarget> approve({
-    required String id,
+  /// The client accepts the numbers on his screen, suggested or adjusted. The
+  /// row comes back approved for him and marked as his own acceptance, so the
+  /// coach can still see it was not his decision.
+  Future<NutritionTarget> accept({
     required int energyKcal,
     required int proteinG,
     required int carbG,

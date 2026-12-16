@@ -19,20 +19,18 @@ class SuggestTargets {
       _repository.suggest(clientId, suggestion);
 }
 
-class ApproveTargets {
-  const ApproveTargets(this._repository);
+class AcceptTargets {
+  const AcceptTargets(this._repository);
 
   final TargetsRepository _repository;
 
   Future<NutritionTarget> call({
-    required String id,
     required int energyKcal,
     required int proteinG,
     required int carbG,
     required int fatG,
   }) =>
-      _repository.approve(
-        id: id,
+      _repository.accept(
         energyKcal: energyKcal,
         proteinG: proteinG,
         carbG: carbG,

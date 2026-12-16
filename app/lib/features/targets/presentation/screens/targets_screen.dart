@@ -69,6 +69,13 @@ class _TargetsScreenState extends State<TargetsScreen> {
   Widget build(BuildContext context) {
     final inputs = widget.suggestion.inputs;
     final active = _approved ?? widget.current;
+    // Nothing to accept when the numbers on screen are the target he is on.
+    final pending =
+        active == null ||
+        active.energyKcal != _kcal ||
+        active.proteinG != _protein ||
+        active.carbG != _carb ||
+        active.fatG != _fat;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -156,7 +163,7 @@ class _TargetsScreenState extends State<TargetsScreen> {
                 child: ElevatedButton(
                   // No action wired means nothing to press: a button that
                   // only reports its own absence is not a button.
-                  onPressed: _saving || widget.onApprove == null ? null : _approve,
+                  onPressed: _saving || widget.onApprove == null || !pending ? null : _approve,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.red,
                     disabledBackgroundColor: AppColors.surfaceRaised,

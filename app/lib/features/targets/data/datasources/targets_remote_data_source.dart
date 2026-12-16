@@ -50,8 +50,7 @@ class TargetsRemoteDataSource {
     return _map(rows.first);
   }
 
-  Future<NutritionTarget> approve({
-    required String id,
+  Future<NutritionTarget> accept({
     required int energyKcal,
     required int proteinG,
     required int carbG,
@@ -59,20 +58,20 @@ class TargetsRemoteDataSource {
   }) async {
     final List<Map<String, dynamic>> rows = await _client
         .from('nutrition_targets')
-        .update({
+        .insert({
+          'client_id': _client.auth.currentUser?.id,
           'energy_kcal': energyKcal,
           'protein_g': proteinG,
           'carb_g': carbG,
           'fat_g': fatG,
-          'source': 'coach',
+          'source': 'client',
           'approved_at': DateTime.now().toUtc().toIso8601String(),
           'approved_by': _client.auth.currentUser?.id,
         })
-        .eq('id', id)
         .select(_columns)
         .limit(1);
     if (rows.isEmpty) {
-      throw StateError('The target was not updated: no row came back.');
+      throw StateError('The target was not saved: no row came back.');
     }
     return _map(rows.first);
   }

@@ -10,7 +10,6 @@ import '../../auth/domain/usecases/auth_usecases.dart';
 import '../../onboarding/domain/entities/goal_profile.dart';
 import '../../onboarding/domain/usecases/goal_usecases.dart';
 import '../domain/entities/nutrition_target.dart';
-import '../domain/entities/target_suggestion.dart';
 import '../domain/target_calculator.dart';
 import '../domain/usecases/target_usecases.dart';
 import 'screens/targets_screen.dart';
@@ -25,12 +24,14 @@ class TargetsHost extends StatefulWidget {
     this.loadGoal,
     this.loadCurrent,
     this.suggest,
+    this.accept,
   });
 
   final LoadCurrentUser? loadUser;
   final LoadGoalProfile? loadGoal;
   final LoadCurrentTarget? loadCurrent;
   final SuggestTargets? suggest;
+  final AcceptTargets? accept;
 
   @override
   State<TargetsHost> createState() => _TargetsHostState();
@@ -138,17 +139,15 @@ class _TargetsHostState extends State<TargetsHost> {
       clientName: _user?.fullName ?? '',
       suggestion: suggestion,
       current: _current,
-      onApprove: widget.suggest == null
+      // The button writes the numbers on the screen, the suggested ones or the
+      // ones he moved, and the screen then shows the target he is on.
+      onApprove: widget.accept == null
           ? null
-          : (kcal, protein, carb, fat) => widget.suggest!(
-                '',
-                TargetSuggestion(
-                  energyKcal: kcal,
-                  proteinG: protein,
-                  carbG: carb,
-                  fatG: fat,
-                  inputs: suggestion.inputs,
-                ),
+          : (kcal, protein, carb, fat) => widget.accept!(
+                energyKcal: kcal,
+                proteinG: protein,
+                carbG: carb,
+                fatG: fat,
               ),
     );
   }

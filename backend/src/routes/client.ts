@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { one, q } from '../db';
-import { ApiError, badRequest, conflict, forbidden, list, notFound, pagination, today } from '../util';
+import { ApiError, audit, badRequest, conflict, forbidden, list, notFound, pagination, today } from '../util';
 import { Ctx, route } from '../http';
 import { addMonths, commission, myCoachId, recordPayment } from '../domain';
 import { env } from '../env';
@@ -485,6 +485,60 @@ route({
       ],
     );
     return { target: row, message: 'Suggestion sent. It becomes your target when your coach approves it.' };
+  },
+});
+
+route({
+  method: 'post',
+  path: '/api/client/targets/accept',
+  tag: 'Client',
+  summary: 'Accept these numbers as my target',
+  description:
+    'The client accepts the numbers on his screen, the suggested ones or the ones he adjusted. The row is approved for him and marked source client, so the coach can see this was not his approval; a later change from the coach replaces it.',
+  auth: 'client',
+  body: z.object({
+    energy_kcal: z.coerce.number().min(500).max(8000),
+    protein_g: z.coerce.number().min(0).max(500),
+    carb_g: z.coerce.number().min(0).max(1000),
+    fat_g: z.coerce.number().min(0).max(400),
+    fibre_g: z.coerce.number().min(0).max(200).optional(),
+    inputs: z
+      .object({
+        weight_kg: z.coerce.number().min(20).max(400).optional(),
+        goal: z.string().trim().max(40).optional(),
+        days_per_week: z.coerce.number().int().min(0).max(7).optional(),
+        height_cm: z.coerce.number().min(80).max(260).optional(),
+        age: z.coerce.number().int().min(10).max(100).optional(),
+        used_fallback_weight: z.boolean().optional(),
+      })
+      .optional(),
+  }),
+  handler: async ({ body, user }: Ctx) => {
+    const row = await one<any>(
+      `insert into api.nutrition_targets
+         (client_id, coach_id, effective_from, energy_kcal, protein_g, carb_g, fat_g, fibre_g, source, approved_at, approved_by, inputs)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,'client',now(),$1,$9) returning *`,
+      [
+        user!.id,
+        await myCoachId(user!.id),
+        today(),
+        body.energy_kcal,
+        body.protein_g,
+        body.carb_g,
+        body.fat_g,
+        body.fibre_g ?? null,
+        body.inputs ? JSON.stringify(body.inputs) : null,
+      ],
+    );
+    await audit({
+      actorId: user!.id,
+      actorEmail: user!.email,
+      action: 'target.accept',
+      entity: 'nutrition_target',
+      entityId: row.id,
+      details: { energy_kcal: body.energy_kcal, protein_g: body.protein_g, carb_g: body.carb_g, fat_g: body.fat_g },
+    });
+    return { target: row, message: 'Saved as your target.' };
   },
 });
 
