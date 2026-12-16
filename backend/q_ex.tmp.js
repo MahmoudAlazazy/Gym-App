@@ -1,0 +1,10 @@
+const fs=require('fs');const {Client}=require('pg');
+const url=fs.readFileSync('/tmp/prodsecrets.txt','utf8').split('\n').find(l=>l.startsWith('DATABASE_URL|')).slice(13).trim().replace(/[?&]sslmode=[^&]*/g,'');
+(async()=>{const c=new Client({connectionString:url,ssl:{rejectUnauthorized:false}});await c.connect();
+const cols=await c.query(`select column_name,data_type from information_schema.columns where table_schema='api' and table_name='exercises' order by ordinal_position`);
+console.log('COLS:',cols.rows.map(r=>r.column_name).join(', '));
+const n=await c.query(`select count(*)::int n, count(*) filter (where name_ar is not null and name_ar<>'')::int ar from api.exercises`).catch(e=>({rows:[{n:'?',ar:'?'}]}));
+console.log('COUNT:',JSON.stringify(n.rows[0]));
+const s=await c.query(`select name, body_part, equipment from api.exercises order by name limit 12`);
+console.log(JSON.stringify(s.rows));
+await c.end();})().catch(e=>{console.error('ERR',e.message);process.exit(1)});

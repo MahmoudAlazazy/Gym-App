@@ -15,6 +15,7 @@ import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../memberships/domain/entities/membership_plan.dart';
+import '../specialty_labels.dart';
 import '../../../memberships/domain/usecases/load_membership_offers.dart';
 import '../../../memberships/presentation/widgets/membership_card.dart';
 import '../../../memberships/domain/usecases/load_coach_plans.dart';
@@ -100,7 +101,14 @@ class CoachProfileScreen extends StatefulWidget {
 
   String get _name => coach?.displayName ?? name ?? 'Ahmed Khaled';
 
-  String? get _headline => coach?.headline ?? coach?.specialty;
+  /// His own headline when he wrote one, otherwise the specialty in the
+  /// page's language rather than the directory's English key.
+  String? _headlineIn(AppLocalizations l) {
+    final headline = coach?.headline?.trim();
+    if (headline != null && headline.isNotEmpty) return headline;
+    final specialty = specialtyLabel(l, coach?.specialty);
+    return specialty.isEmpty ? null : specialty;
+  }
 
   @override
   State<CoachProfileScreen> createState() => _CoachProfileScreenState();
@@ -292,7 +300,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                 children: [
                   Flexible(
                     child: Text(
-                        widget._headline ??
+                        widget._headlineIn(AppLocalizations.of(context)) ??
                             AppLocalizations.of(context).demoCoachHeadline,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.subtitle

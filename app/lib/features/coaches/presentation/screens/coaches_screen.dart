@@ -12,6 +12,7 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../domain/entities/coach.dart';
 import '../coaches_controller.dart';
+import '../specialty_labels.dart';
 import 'coach_profile_screen.dart';
 
 /// One row of the coaches list. The presentation layer owns this shape; the
@@ -20,6 +21,7 @@ class CoachCardData {
   const CoachCardData({
     required this.name,
     required this.role,
+    this.roleRaw = '',
     required this.rating,
     required this.reviews,
     required this.priceMinor,
@@ -31,6 +33,10 @@ class CoachCardData {
 
   final String name;
   final String role;
+
+  /// The specialty exactly as the directory stores it, so a search for
+  /// "strength" still finds a card that reads «قوة».
+  final String roleRaw;
   final double rating;
   final String reviews;
   final int priceMinor; // EGP, in minor units (piastres)
@@ -174,6 +180,8 @@ class _CoachesScreenState extends State<CoachesScreen> {
       final words =
           value.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
       if (words > 3 || value.length > 26) continue;
+      // The label is already in the page's language; capitalising it is only
+      // for the Latin keys that came through unchanged.
       final label = value[0].toUpperCase() + value.substring(1);
       final key = label.toLowerCase();
       if (seen.any((s) => s.toLowerCase() == key)) continue;
@@ -186,7 +194,8 @@ class _CoachesScreenState extends State<CoachesScreen> {
     if (query.trim().isEmpty) return true;
     final needle = query.trim().toLowerCase();
     return card.name.toLowerCase().contains(needle) ||
-        card.role.toLowerCase().contains(needle);
+        card.role.toLowerCase().contains(needle) ||
+        card.roleRaw.toLowerCase().contains(needle);
   }
 
   /// What the list shows: the loaded directory when there is one, otherwise the
@@ -221,7 +230,10 @@ class _CoachesScreenState extends State<CoachesScreen> {
 
   CoachCardData _card(Coach coach, AppLocalizations l) => CoachCardData(
         name: coach.displayName ?? l.coachFallbackName,
-        role: coach.specialty ?? coach.headline ?? '',
+        role: specialtyLabel(l, coach.specialty ?? coach.headline) == ''
+            ? (coach.headline ?? '')
+            : specialtyLabel(l, coach.specialty ?? coach.headline),
+        roleRaw: coach.specialty ?? coach.headline ?? '',
         rating: coach.rating,
         reviews:
             '(${Formatters.compact(coach.reviewsCount, arabic: l.localeName.startsWith('ar'))})',

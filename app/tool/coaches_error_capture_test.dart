@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gym_app/core/constants/coach_defaults.dart';
 import 'package:gym_app/core/error/app_exception.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/features/coaches/domain/entities/coach.dart';
@@ -82,6 +83,17 @@ class _Flaky implements CoachDirectoryRepository {
   Future<Coach?> byId(String id) async => _coaches.first;
 }
 
+/// The card paints the bundled coach artwork as a background image, and a test
+/// renderer decodes no image it was not asked to. Without this the card's photo
+/// half comes out empty and the capture lies about the screen.
+Future<void> _settleWithArtwork(WidgetTester tester) async {
+  await tester.runAsync(() async {
+    await precacheImage(
+        CoachDefaults.defaultPhoto, tester.element(find.byType(CoachesScreen)));
+  });
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -107,6 +119,7 @@ void main() {
       home: CoachesScreen(controller: controller),
     ));
     await tester.pumpAndSettle();
+    await _settleWithArtwork(tester);
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('goldens/coaches-error-ar.png'));
 
@@ -114,6 +127,7 @@ void main() {
             tester.element(find.byType(CoachesScreen)))
         .retry));
     await tester.pumpAndSettle();
+    await _settleWithArtwork(tester);
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('goldens/coaches-retried-ar.png'));
   });

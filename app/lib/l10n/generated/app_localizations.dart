@@ -2003,6 +2003,42 @@ abstract class AppLocalizations {
   /// **'Check your connection and try again. Nothing was lost.'**
   String get loadErrorBody;
 
+  /// No description provided for @specialtyStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get specialtyStrength;
+
+  /// No description provided for @specialtyCardio.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardio'**
+  String get specialtyCardio;
+
+  /// No description provided for @specialtyYoga.
+  ///
+  /// In en, this message translates to:
+  /// **'Yoga'**
+  String get specialtyYoga;
+
+  /// No description provided for @specialtyBoxing.
+  ///
+  /// In en, this message translates to:
+  /// **'Boxing'**
+  String get specialtyBoxing;
+
+  /// No description provided for @specialtyNutrition.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition'**
+  String get specialtyNutrition;
+
+  /// No description provided for @specialtyRehab.
+  ///
+  /// In en, this message translates to:
+  /// **'Rehab'**
+  String get specialtyRehab;
+
   /// No description provided for @loadSlowTitle.
   ///
   /// In en, this message translates to:
