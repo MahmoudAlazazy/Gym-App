@@ -19,8 +19,7 @@ import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../features/auth/presentation/auth_controller.dart';
-import '../../../features/chat/presentation/chat_controller.dart';
-import '../../../features/chat/presentation/screens/chat_screen.dart';
+import '../../../features/catalogue/presentation/screens/all_exercises_screen.dart';
 import '../../../features/notifications/presentation/notifications_controller.dart';
 import '../../../features/notifications/presentation/widgets/notification_announcer.dart';
 import '../../../features/plan/presentation/screens/your_plan_screen.dart';
@@ -34,6 +33,7 @@ import '../../session/session_gate.dart';
 import 'args.dart';
 import 'hosts/entry_bar_host.dart';
 import 'root_shell.dart';
+import '../widgets/chat_bubble.dart';
 import 'route_paths.dart';
 
 export 'dart:async';
@@ -157,6 +157,12 @@ Widget clientShell(
   }) {
     final l = AppLocalizations.of(context);
     return RootShell(
+      // The chat is one action, not a fifth place to be: it opens as a page
+      // from the round button above the bar.
+      floatingAction: ChatBubble(
+        label: l.navChat,
+        onTap: () => Navigator.of(context).pushNamed(chat),
+      ),
       tabs: clientTabs(
         l: l,
         firstTabLabel: firstLabel,
@@ -177,16 +183,23 @@ Widget clientShell(
           child: YourPlanScreen(controller: WeekPlanController(ServiceLocator.loadWeekPlan)),
         ),
         progress: ProgressScreen(controller: ProgressController(ServiceLocator.loadProgress)),
-        chat: ChatScreen(
-          controller: ChatController(
-            load: ServiceLocator.loadConversation,
-            send: ServiceLocator.sendChatMessage,
-            watch: ServiceLocator.watchConversation,
-            sendAttachment: ServiceLocator.sendChatAttachment,
-            watchTyping: ServiceLocator.watchPeerTyping,
-            setTyping: ServiceLocator.setChatTyping,
+        // The library is the fourth tab, where the chat tab used to be, and it
+        // reads the catalogue the same way its own route does.
+        library: AllExercisesScreen(
+          browse: ServiceLocator.browseCatalogue,
+          onOpen: (exercise) => Navigator.of(context).pushNamed(
+            exerciseDetail,
+            arguments: ExerciseArgs(
+              name: exercise.name,
+              targetMuscle: exercise.targetMuscle,
+              secondaryMuscles: exercise.secondaryMuscles,
+              bodyPart: exercise.bodyPart,
+              equipment: exercise.equipment,
+              instructions: exercise.instructions,
+              mediaUrl: exercise.mediaUrl,
+              mediaClipUrl: exercise.mediaClipUrl,
+            ),
           ),
-          onCheckInMeal: () => Navigator.of(context).pushNamed(mealCheckIn),
         ),
         profile: EntryBarHost(
           entries: [

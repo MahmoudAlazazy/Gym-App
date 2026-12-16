@@ -18,7 +18,6 @@ import 'package:gym_app/core/network/api_client.dart';
 import 'package:gym_app/core/network/token_store.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/features/catalogue/data/datasources/api_catalogue_data_source.dart';
-import 'package:gym_app/features/catalogue/data/repositories/catalogue_repository_impl.dart';
 import 'package:gym_app/features/catalogue/domain/entities/catalogue_exercise.dart';
 import 'package:gym_app/features/catalogue/domain/repositories/catalogue_repository.dart';
 import 'package:gym_app/features/catalogue/domain/usecases/browse_catalogue.dart';

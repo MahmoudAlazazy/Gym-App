@@ -16,7 +16,7 @@ import 'package:gym_app/core/network/api_cache.dart';
 import 'package:gym_app/core/network/api_client.dart';
 import 'package:gym_app/core/network/token_store.dart';
 import 'package:gym_app/core/ui/navigation/root_shell.dart';
-import 'package:gym_app/core/ui/theme/app_colors.dart';
+import 'package:gym_app/core/ui/widgets/chat_bubble.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/features/catalogue/data/datasources/api_catalogue_data_source.dart';
 import 'package:gym_app/features/catalogue/data/repositories/catalogue_repository_impl.dart';
@@ -81,31 +81,6 @@ class _Home implements HomeRepository {
 }
 
 /// The chat, off the bar: one round red button over the bar, bottom right.
-class ChatBubble extends StatelessWidget {
-  const ChatBubble({super.key, this.onTap});
-
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 56,
-        height: 56,
-        decoration: BoxDecoration(
-          color: AppColors.red,
-          shape: BoxShape.circle,
-          boxShadow: const [
-            BoxShadow(color: Color(0x66000000), blurRadius: 14, offset: Offset(0, 6)),
-          ],
-        ),
-        child: const Icon(Icons.chat_bubble_rounded, color: Colors.white, size: 25),
-      ),
-    );
-  }
-}
-
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -115,12 +90,12 @@ void main() {
 
   testWidgets('chat on a floating button and the all-exercises tab', (tester) async {
     final tokens = InMemoryTokenStore();
-    final api = ApiClient(tokenStore: tokens, baseUrl: 'http://localhost:8099');
+    final api = ApiClient(tokenStore: tokens, baseUrl: 'https://fitclub-api-9nnt.onrender.com');
     final browse = BrowseCatalogue(
         CatalogueRepositoryImpl(ApiCatalogueDataSource(CachedApiClient(api))));
     await tester.runAsync(() async {
       await tokens.save(
-          accessToken: File('/tmp/real_tok.txt').readAsStringSync().trim(),
+          accessToken: File('/tmp/prod_tok.txt').readAsStringSync().trim(),
           refreshToken: 'unused');
     });
     final home = HomeController(LoadHomeOverview(_Home()));

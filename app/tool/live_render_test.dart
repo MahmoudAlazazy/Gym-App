@@ -333,7 +333,7 @@ class _CoachesInShell extends StatelessWidget {
         home: CoachesScreen(controller: controller),
         plan: const SizedBox.shrink(),
         progress: const SizedBox.shrink(),
-        chat: const SizedBox.shrink(),
+        library: const SizedBox.shrink(),
         profile: const SizedBox.shrink(),
       ),
     );

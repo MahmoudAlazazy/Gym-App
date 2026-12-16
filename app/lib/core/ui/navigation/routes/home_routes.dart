@@ -53,14 +53,10 @@ Map<String, WidgetBuilder> get homeRoutes => {
     );
   },
   notifications: (_) => NotificationsScreen(controller: notificationsController()..load()),
-  workoutHome: (context) => EntryBarHost(
-        entries: [
-          NavEntry(AppLocalizations.of(context).navWorkoutBrowse,
-              () => Navigator.of(context).pushNamed(library)),
-        ],
-        child: WorkoutHomeScreen(
-          controller: HomeController(ServiceLocator.loadHomeOverview),
-          onViewPlan: () => Navigator.of(context).pushNamed(programme),
-        ),
+  // The library has its own tab in the bar now, so this page carries no entry
+  // bar of its own.
+  workoutHome: (context) => WorkoutHomeScreen(
+        controller: HomeController(ServiceLocator.loadHomeOverview),
+        onViewPlan: () => Navigator.of(context).pushNamed(programme),
       ),
 };
