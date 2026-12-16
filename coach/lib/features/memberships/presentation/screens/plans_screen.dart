@@ -195,7 +195,7 @@ class _PlansScreenState extends State<PlansScreen> {
                               crossAxisAlignment: CrossAxisAlignment.baseline,
                               textBaseline: TextBaseline.alphabetic,
                               children: [
-                                ScriptText(Formatters.egp(plan.priceCents),
+                                ScriptText(Formatters.egp(plan.priceCents, arabic: l.localeName.startsWith('ar')),
                                     style: TextStyle(
                                         fontSize: 15.5,
                                         fontWeight: FontWeight.w700,
