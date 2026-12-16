@@ -80,7 +80,10 @@ void main() {
 
     for (final locale in const ['ar', 'en']) {
       await tester.runAsync(() async {
-        await controller.load();
+        for (var attempt = 0; attempt < 5 && (controller.name ?? '').isEmpty; attempt++) {
+          if (attempt > 0) await Future<void>.delayed(const Duration(seconds: 4));
+          await controller.load();
+        }
         await tester.pumpWidget(MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: AppTheme.dark,
@@ -114,6 +117,12 @@ void main() {
         await Future<void>.delayed(const Duration(seconds: 2));
       });
       await tester.pumpAndSettle();
+      // Never capture a header with no name in it: that is a capture that
+      // failed to load, not the screen.
+      expect(controller.name, isNotEmpty,
+          reason: 'the live profile did not load; the header would be blank');
+      expect(controller.coachName, isNotEmpty,
+          reason: 'the live membership did not load; the coach line would be missing');
       await expectLater(find.byType(MaterialApp),
           matchesGoldenFile('goldens/pv-profile-menu-$locale.png'));
 
