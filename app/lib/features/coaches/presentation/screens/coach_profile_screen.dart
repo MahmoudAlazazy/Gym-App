@@ -4,6 +4,7 @@ import '../../../../core/constants/coach_defaults.dart';
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/coach_photo.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/utils/formatters.dart';
@@ -155,11 +156,8 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                         Image.asset(widget.photoAsset!,
                             fit: BoxFit.cover, alignment: Alignment.topCenter)
                       else
-                        Image.network(
-                          // The coach's own photo, or the default coach artwork
-                          // when he has not uploaded one.
-                          CoachDefaults.photoOrDefault(widget._photo),
-                          fit: BoxFit.cover,
+                        CoachPhoto(
+                          url: widget._photo,
                           // The default artwork is a tall portrait with his face
                           // a third of the way down: pinned to the top edge this
                           // wide hero would show only the top of his head, so it
@@ -167,14 +165,12 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                           alignment: CoachDefaults.isDefault(widget._photo)
                               ? const Alignment(0, -0.55)
                               : Alignment.topCenter,
-                          // Until the photo is decoded, and if it never loads,
-                          // the hero shows his initial: a deliberate fallback,
-                          // never a black rectangle.
-                          frameBuilder: (context, child, frame, wasSync) {
-                            if (wasSync || frame != null) return child;
-                            return _heroFallback();
-                          },
-                          errorBuilder: (_, __, ___) => _heroFallback(),
+                          // Until the photo is decoded the hero shows his
+                          // initial, and it stays as the last resort if even the
+                          // bundled artwork cannot be decoded: never a black
+                          // rectangle.
+                          placeholder: _heroFallback(),
+                          fallback: _heroFallback(),
                         ),
                       const DecoratedBox(
                         decoration: BoxDecoration(

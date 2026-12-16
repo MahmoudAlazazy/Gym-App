@@ -67,23 +67,12 @@ Future<void> _loadFonts() async {
   }
 }
 
-/// The bytes the live server returns for the default coach picture.
-Future<List<int>> _fetchDefaultPhoto() async {
-  final client = HttpClient();
-  try {
-    final request = await client.getUrl(Uri.parse(CoachDefaults.photoUrl));
-    final response = await request.close();
-    final bytes = <int>[];
-    await for (final chunk in response) {
-      bytes.addAll(chunk);
-    }
-    if (response.statusCode != 200 || bytes.isEmpty) {
-      throw StateError('the default picture did not come back: ${response.statusCode}');
-    }
-    return bytes;
-  } finally {
-    client.close(force: true);
-  }
+/// The bundled artwork's bytes, read from the app itself. Nothing here goes
+/// near the network: the point of the capture is that the default draws with no
+/// connection at all.
+Future<List<int>> _bundledDefaultPhoto() async {
+  final data = await rootBundle.load(CoachDefaults.assetPath);
+  return data.buffer.asUint8List();
 }
 
 Future<void> _shoot(WidgetTester tester, String name, Widget screen,
@@ -105,7 +94,7 @@ Future<void> _shoot(WidgetTester tester, String name, Widget screen,
   // decoded by hand here; the cache then serves it to the card.
   await tester.runAsync(() async {
     final anchor = tester.element(find.byType(MaterialApp));
-    await precacheImage(NetworkImage(CoachDefaults.photoUrl), anchor,
+    await precacheImage(CoachDefaults.defaultPhoto, anchor,
         onError: (Object _, StackTrace? __) {});
     for (final element in find.byType(Image).evaluate()) {
       await precacheImage((element.widget as Image).image, element,
@@ -162,9 +151,30 @@ class _HomeWithCoach implements HomeRepository {
       );
 }
 
-/// The default artwork's bytes, fetched once before any test runs: a real
-/// HttpClient started inside a test body leaves a connection timer behind.
-late List<int> _photoBytes;
+/// Every provider painted as a picture on the frame, whether it is an image
+/// widget or a decoration behind a card.
+Iterable<ImageProvider> _paintedPictures(WidgetTester tester) sync* {
+  for (final element in find.byType(Image).evaluate()) {
+    yield (element.widget as Image).image;
+  }
+  for (final element in find.byType(DecoratedBox).evaluate()) {
+    final decoration = (element.widget as DecoratedBox).decoration;
+    if (decoration is BoxDecoration && decoration.image != null) {
+      yield decoration.image!.image;
+    }
+  }
+}
+
+/// Fails unless the frame is drawing the artwork that ships in the app, so a
+/// capture that quietly fell back to an initial cannot pass as the default.
+void _expectBundledArtwork(WidgetTester tester, String surface) {
+  final bundled = _paintedPictures(tester).where((provider) {
+    final resolved = provider is ResizeImage ? provider.imageProvider : provider;
+    return resolved is AssetImage && resolved.assetName == CoachDefaults.assetPath;
+  });
+  expect(bundled, isNotEmpty,
+      reason: '$surface is not drawing the bundled default artwork');
+}
 
 void main() {
   setUpAll(() async {
@@ -173,12 +183,13 @@ void main() {
     // fakes every HttpClient, so the real one goes back for this file only.
     HttpOverrides.global = null;
     await _loadFonts();
-    _photoBytes = await _fetchDefaultPhoto();
+    // The artwork really is in the bundle: the captures below would otherwise
+    // prove nothing about what a phone without a connection draws.
+    final bytes = await _bundledDefaultPhoto();
+    expect(bytes.length, greaterThan(1024));
   });
 
   testWidgets('the default coach picture on every surface that shows one', (tester) async {
-    debugNetworkImageHttpClientProvider = () => _FakeImageHttpClient(_photoBytes);
-
     // The coaches list, signed in as the demo client. Three of the nine coaches
     // in the directory have no photo of their own.
     final tokens = InMemoryTokenStore();
@@ -192,6 +203,7 @@ void main() {
         CoachesController(LoadCoaches(CoachDirectoryRepositoryImpl(ApiCoachDataSource(api))));
     await tester.runAsync(controller.load);
     await _shoot(tester, 'pv-coach-default-list', _CoachesInShell(controller), settle: false);
+    _expectBundledArtwork(tester, 'the coaches list');
 
     // His page, for a coach with no photo of his own: the hero is the default.
     final bare = coaches.firstWhere((c) => (c.coverUrl ?? '').isEmpty,
@@ -205,78 +217,25 @@ void main() {
       'pv-coach-default-profile',
       CoachProfileScreen(coach: bare, onContinue: (_, __) {}),
     );
+    _expectBundledArtwork(tester, "the coach's page");
 
     // The home card, for a client whose coach has no photo.
     final home = HomeController(LoadHomeOverview(_HomeWithCoach()));
     await tester.runAsync(home.load);
     await _shoot(tester, 'pv-coach-default-home', HomeScreen(controller: home, showTabBar: false));
+    _expectBundledArtwork(tester, 'the home card');
 
     // The same picture on the client's own language, where the card layout is
     // mirrored.
     await _shoot(tester, 'pv-coach-default-list-ar', _CoachesInShell(controller),
         locale: 'ar', settle: false);
+    _expectBundledArtwork(tester, 'the coaches list in Arabic');
 
-    // The list's search field keeps a debounce timer; let it fire so the test
-    // ends with nothing pending.
+    // The list's search field keeps a debounce timer, and the live API client
+    // parks its connection for fifteen seconds; let both fire so the test ends
+    // with nothing pending.
     await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 16));
 
-    // Reset inside the body: the framework checks the painting debug variables
-    // before it runs teardowns.
-    debugNetworkImageHttpClientProvider = null;
   });
-}
-
-/// Makes every network image paint in a widget test: the binding blocks real
-/// HTTP, so without this the cards would paint their fallback instead.
-class _FakeImageHttpClient implements HttpClient {
-  _FakeImageHttpClient(this.bytes);
-
-  final List<int> bytes;
-
-  @override
-  Future<HttpClientRequest> getUrl(Uri url) async => _FakeImageRequest(bytes);
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => null;
-}
-
-class _FakeImageRequest implements HttpClientRequest {
-  _FakeImageRequest(this.bytes);
-
-  final List<int> bytes;
-
-  @override
-  Future<HttpClientResponse> close() async => _FakeImageResponse(bytes);
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => null;
-}
-
-class _FakeImageResponse extends Stream<List<int>> implements HttpClientResponse {
-  _FakeImageResponse(this.bytes);
-
-  final List<int> bytes;
-
-  @override
-  int get statusCode => 200;
-
-  @override
-  int get contentLength => bytes.length;
-
-  @override
-  HttpClientResponseCompressionState get compressionState =>
-      HttpClientResponseCompressionState.notCompressed;
-
-  @override
-  StreamSubscription<List<int>> listen(
-    void Function(List<int> event)? onData, {
-    Function? onError,
-    void Function()? onDone,
-    bool? cancelOnError,
-  }) =>
-      Stream<List<int>>.value(bytes).listen(onData,
-          onError: onError, onDone: onDone, cancelOnError: cancelOnError);
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => null;
 }
