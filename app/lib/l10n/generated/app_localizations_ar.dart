@@ -394,6 +394,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get orContinueWith => 'أو كمّل بـ';
 
   @override
+  String get checkoutPayByReceipt => 'الدفع بتحويل وإرسال الإيصال';
+
+  @override
   String get checkoutTitle => 'الدفع';
 
   @override

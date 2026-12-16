@@ -13,10 +13,19 @@ import '../../../memberships/domain/entities/membership_plan.dart';
 /// bought and exactly what is missing: no card field pretends to work, and the
 /// button says payments are not connected. Nothing here charges anything.
 class CheckoutScreen extends StatelessWidget {
-  const CheckoutScreen({super.key, required this.plan, this.coachName});
+  const CheckoutScreen({
+    super.key,
+    required this.plan,
+    this.coachName,
+    this.onPayByReceipt,
+  });
 
   final MembershipPlan plan;
   final String? coachName;
+
+  /// Opens the transfer-receipt step, which is how a client pays today. Null
+  /// when there is no way to send a receipt, and then the button is off.
+  final VoidCallback? onPayByReceipt;
 
   @override
   Widget build(BuildContext context) {
@@ -99,6 +108,25 @@ class CheckoutScreen extends StatelessWidget {
                 ],
               ),
             ),
+            if (onPayByReceipt != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
+                child: SizedBox(
+                  height: 48,
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: onPayByReceipt,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.red,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    child: Text(AppLocalizations.of(context).checkoutPayByReceipt,
+                        style: AppTypography.label
+                            .copyWith(fontSize: 14, fontWeight: FontWeight.w700)),
+                  ),
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
               child: SizedBox(

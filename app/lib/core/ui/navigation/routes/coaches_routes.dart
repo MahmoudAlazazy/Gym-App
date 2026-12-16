@@ -24,11 +24,11 @@ Map<String, WidgetBuilder> get coachesRoutes => {
     // He picks a tier on the profile; Continue takes him to the receipt step
     // for that tier, which is where the request is sent.
     void continueWith(Coach coach, MembershipPlan plan) => Navigator.of(context).pushNamed(
-          membershipDetail,
-          arguments: MembershipDetailArgs(
-            coachId: coach.id,
+          checkout,
+          arguments: CheckoutArgs(
+            plan: plan,
             coachName: coach.displayName,
-            planId: plan.id,
+            coachId: coach.id,
           ),
         );
     if (args is CoachProfileArgs) {
