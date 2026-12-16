@@ -33,6 +33,9 @@ const String mealLog = '/meals';
 const String mealCheckIn = '/meals/check-in';
 const String mealSearch = '/meals/search';
 const String missingSchema = '/setup';
+
+/// The server did not answer while the app was deciding where to open.
+const String unreachable = '/unreachable';
 const String journeyIntro = '/journey-intro';
 const String registrationSuccess = '/registration-success';
 const String verifyEmail = '/verify-email';

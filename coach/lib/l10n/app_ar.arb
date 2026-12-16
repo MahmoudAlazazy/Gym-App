@@ -21,6 +21,8 @@
   "loadErrorTitle": "مقدرتش أحمّل",
   "loadErrorBody": "القراءة مجتش. جرّب تاني.",
   "retry": "جرّب تاني",
+  "sessionUnreachableTitle": "مش قادرين نوصل للسيرفر",
+  "sessionUnreachableBody": "جلستك زي ما هي. اتأكد من النت وجرّب تاني.",
   "commonCancel": "إلغاء",
   "commonSave": "حفظ",
   "commonDelete": "امسح",

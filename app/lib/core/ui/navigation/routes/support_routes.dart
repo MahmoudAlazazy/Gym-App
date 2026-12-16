@@ -1,5 +1,6 @@
 // The support routes.
 
+import '../../../session/session_unreachable_screen.dart';
 import '../nav_support.dart';
 import '../route_paths.dart';
 
@@ -12,4 +13,5 @@ Map<String, WidgetBuilder> get supportRoutes => {
           detail: decision?.detail,
         );
       },
+      unreachable: (_) => const SessionUnreachableScreen(),
     };

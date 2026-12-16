@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../error/app_exception.dart';
 import '../../features/auth/domain/entities/app_user.dart';
 import '../../features/auth/domain/usecases/auth_usecases.dart';
 import '../../features/onboarding/domain/usecases/goal_usecases.dart';
@@ -25,6 +26,11 @@ enum SessionDestination {
   /// The database is missing a file that has not been run. The screen names it
   /// instead of showing an empty state that looks like "no data".
   missingSchema,
+
+  /// The server did not answer at all. Nothing is known about the account, so
+  /// the screen says that and offers the retry: it must never be reported as a
+  /// missing database file, and never as a signed-out session.
+  unreachable,
 }
 
 /// The decision, with the reason when it is a missing file.
@@ -64,6 +70,13 @@ class SessionGate {
     final AppUser? user;
     try {
       user = await readUser();
+    } on AppException catch (e) {
+      // A request that timed out or never left says nothing about the schema,
+      // and it says nothing about his session either.
+      if (e.isNetwork || e.code == 'timeout') {
+        return const SessionDecision(SessionDestination.unreachable);
+      }
+      return SessionDecision.missing('supabase/schema.sql', detail: '$e');
     } catch (e) {
       return SessionDecision.missing('supabase/schema.sql', detail: '$e');
     }

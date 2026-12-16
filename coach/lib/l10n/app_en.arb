@@ -21,6 +21,8 @@
   "loadErrorTitle": "Couldn't load",
   "loadErrorBody": "The read did not come back. Try again.",
   "retry": "Try again",
+  "sessionUnreachableTitle": "Could not reach the server",
+  "sessionUnreachableBody": "Your session is still here. Check your connection and try again.",
   "commonCancel": "Cancel",
   "commonSave": "Save",
   "commonDelete": "Delete",
