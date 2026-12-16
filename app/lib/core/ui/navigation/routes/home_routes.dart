@@ -56,7 +56,7 @@ Map<String, WidgetBuilder> get homeRoutes => {
   workoutHome: (context) => EntryBarHost(
         entries: [
           NavEntry(AppLocalizations.of(context).navWorkoutBrowse,
-              () => Navigator.of(context).pushNamed(exerciseBrowse)),
+              () => Navigator.of(context).pushNamed(library)),
         ],
         child: WorkoutHomeScreen(
           controller: HomeController(ServiceLocator.loadHomeOverview),
