@@ -127,26 +127,6 @@ class CheckoutScreen extends StatelessWidget {
                   ),
                 ),
               ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
-              child: SizedBox(
-                height: 48,
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: null,
-                  style: ElevatedButton.styleFrom(
-                    disabledBackgroundColor: AppColors.surfaceRaised,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                  child: Text(
-                    AppLocalizations.of(context).checkoutNotConnected,
-                    style: AppTypography.label.copyWith(
-                        fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textMuted),
-                  ),
-                ),
-              ),
-            ),
           ],
         ),
       ),

@@ -1731,10 +1731,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get checkoutParked => 'The app is built to take payment through Fawry, and that is parked for now. Nothing is charged and no card details are collected here.';
-
-  @override
-  String get checkoutNotConnected => 'Payments are not connected yet';
+  String get checkoutParked => 'No payment provider is connected to the app yet. Nothing is charged and no card details are collected here; the way to pay today is a transfer, with the receipt sent to your coach.';
 
   @override
   String get pickerBodyPart => 'Body part';
