@@ -2414,4 +2414,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get daySatFull => 'Saturday';
+
+  @override
+  String get profileTraining => 'TRAINING';
+
+  @override
+  String get profileAccount => 'ACCOUNT';
+
+  @override
+  String get profileTargets => 'Targets';
+
+  @override
+  String get profilePushDay => 'Today\'s session';
+
+  @override
+  String get profileWorkoutPlan => 'Workout plan';
+
+  @override
+  String get profileMeals => 'Meals';
+
+  @override
+  String get profileExerciseBrowse => 'Exercises by muscle';
+
+  @override
+  String get profileCredits => 'Photo credits';
+
+  @override
+  String get profileMessageCoach => 'Message your coach';
+
+  @override
+  String get profileMembership => 'Membership';
+
+  @override
+  String get profileNotifications => 'Notifications';
+
+  @override
+  String get profileDanger => 'DANGER ZONE';
+
+  @override
+  String get profileSignOutBody => 'You will need your password to come back in.';
 }

@@ -2441,4 +2441,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get daySatFull => 'السبت';
+
+  @override
+  String get profileTraining => 'التدريب';
+
+  @override
+  String get profileAccount => 'الحساب';
+
+  @override
+  String get profileTargets => 'الأهداف';
+
+  @override
+  String get profilePushDay => 'تمرين النهاردة';
+
+  @override
+  String get profileWorkoutPlan => 'خطة التمرين';
+
+  @override
+  String get profileMeals => 'الأكل';
+
+  @override
+  String get profileExerciseBrowse => 'التمارين بالمستهدف';
+
+  @override
+  String get profileCredits => 'مصادر الصور';
+
+  @override
+  String get profileMessageCoach => 'كلّم مدربك';
+
+  @override
+  String get profileMembership => 'الاشتراك';
+
+  @override
+  String get profileNotifications => 'الإشعارات';
+
+  @override
+  String get profileDanger => 'منطقة الخطر';
+
+  @override
+  String get profileSignOutBody => 'هتحتاج الباسورد بتاعك عشان تدخل تاني.';
 }

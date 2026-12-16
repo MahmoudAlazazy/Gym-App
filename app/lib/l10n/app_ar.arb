@@ -1062,5 +1062,18 @@
   "dayWedFull": "الأربعاء",
   "dayThuFull": "الخميس",
   "dayFriFull": "الجمعة",
-  "daySatFull": "السبت"
+  "daySatFull": "السبت",
+  "profileTraining": "التدريب",
+  "profileAccount": "الحساب",
+  "profileTargets": "الأهداف",
+  "profilePushDay": "تمرين النهاردة",
+  "profileWorkoutPlan": "خطة التمرين",
+  "profileMeals": "الأكل",
+  "profileExerciseBrowse": "التمارين بالمستهدف",
+  "profileCredits": "مصادر الصور",
+  "profileMessageCoach": "كلّم مدربك",
+  "profileMembership": "الاشتراك",
+  "profileNotifications": "الإشعارات",
+  "profileDanger": "منطقة الخطر",
+  "profileSignOutBody": "هتحتاج الباسورد بتاعك عشان تدخل تاني."
 }

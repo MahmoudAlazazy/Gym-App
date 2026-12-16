@@ -1103,5 +1103,18 @@
   "dayWedFull": "Wednesday",
   "dayThuFull": "Thursday",
   "dayFriFull": "Friday",
-  "daySatFull": "Saturday"
+  "daySatFull": "Saturday",
+  "profileTraining": "TRAINING",
+  "profileAccount": "ACCOUNT",
+  "profileTargets": "Targets",
+  "profilePushDay": "Today's session",
+  "profileWorkoutPlan": "Workout plan",
+  "profileMeals": "Meals",
+  "profileExerciseBrowse": "Exercises by muscle",
+  "profileCredits": "Photo credits",
+  "profileMessageCoach": "Message your coach",
+  "profileMembership": "Membership",
+  "profileNotifications": "Notifications",
+  "profileDanger": "DANGER ZONE",
+  "profileSignOutBody": "You will need your password to come back in."
 }
