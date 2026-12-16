@@ -38,7 +38,8 @@ class TargetsScreen extends StatefulWidget {
   final bool waitingForCoach;
 
   /// Null means demo: approving does nothing and the screen says so.
-  final Future<NutritionTarget> Function(int kcal, int protein, int carb, int fat)? onApprove;
+  final Future<NutritionTarget> Function(
+      int kcal, int protein, int carb, int fat)? onApprove;
 
   @override
   State<TargetsScreen> createState() => _TargetsScreenState();
@@ -72,7 +73,8 @@ class _TargetsScreenState extends State<TargetsScreen> {
       setState(() => _approved = saved);
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = AppLocalizations.of(context).targetsNotApproved('$e'));
+      setState(
+          () => _error = AppLocalizations.of(context).targetsNotApproved('$e'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -83,8 +85,7 @@ class _TargetsScreenState extends State<TargetsScreen> {
     final inputs = widget.suggestion.inputs;
     final active = _approved ?? widget.current;
     // Nothing to accept when the numbers on screen are the target he is on.
-    final pending =
-        active == null ||
+    final pending = active == null ||
         active.energyKcal != _kcal ||
         active.proteinG != _protein ||
         active.carbG != _carb ||
@@ -106,11 +107,12 @@ class _TargetsScreenState extends State<TargetsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(AppLocalizations.of(context).targetsTitle,
-                            style:
-                                AppTypography.screenTitle.copyWith(fontSize: 26, height: 0.95)),
+                            style: AppTypography.screenTitle
+                                .copyWith(fontSize: 26, height: 0.95)),
                         const SizedBox(height: 4),
                         Text(widget.clientName,
-                            style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
+                            style: AppTypography.subtitle
+                                .copyWith(fontSize: 12.5)),
                       ],
                     ),
                   ),
@@ -127,7 +129,8 @@ class _TargetsScreenState extends State<TargetsScreen> {
                       title: AppLocalizations.of(context).currentTargetTitle,
                       child: Text(
                         AppLocalizations.of(context).targetsWaitingForCoach,
-                        style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.4),
+                        style: AppTypography.subtitle
+                            .copyWith(fontSize: 13, height: 1.4),
                       ),
                     ),
                   _card(
@@ -135,81 +138,114 @@ class _TargetsScreenState extends State<TargetsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _input(AppLocalizations.of(context).targetsWeight,
+                        _input(
+                            AppLocalizations.of(context).targetsWeight,
                             inputs.usedFallbackWeight
                                 ? AppLocalizations.of(context)
-                                    .targetsWeightFallback(inputs.weightKg.round())
-                                : AppLocalizations.of(context).targetsWeightKg('${inputs.weightKg.round()}')),
-                        _input(AppLocalizations.of(context).targetsGoal, _goalLabel(inputs.goal, AppLocalizations.of(context))),
-                        _input(AppLocalizations.of(context).targetsTrainingDays,
+                                    .targetsWeightFallback(
+                                        inputs.weightKg.round())
+                                : AppLocalizations.of(context).targetsWeightKg(
+                                    '${inputs.weightKg.round()}')),
+                        _input(
+                            AppLocalizations.of(context).targetsGoal,
+                            _goalLabel(
+                                inputs.goal, AppLocalizations.of(context))),
+                        _input(
+                            AppLocalizations.of(context).targetsTrainingDays,
                             inputs.daysPerWeek == null
                                 ? AppLocalizations.of(context).notAnswered
-                                : AppLocalizations.of(context).targetsDaysAWeek(inputs.daysPerWeek!)),
+                                : AppLocalizations.of(context)
+                                    .targetsDaysAWeek(inputs.daysPerWeek!)),
                         const SizedBox(height: 6),
                         Text(
                           AppLocalizations.of(context).targetsWhyBody,
-                          style: AppTypography.subtitle.copyWith(fontSize: 12, height: 1.5),
+                          style: AppTypography.subtitle
+                              .copyWith(fontSize: 12, height: 1.5),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  _card(
-                    title: _changed
-                        ? AppLocalizations.of(context).targetsChanged
-                        : AppLocalizations.of(context).targetsSuggestion,
-                    child: Column(
-                      children: [
-                        if (widget.readOnly) ...[
-                          _input(AppLocalizations.of(context).targetsCalories, '$_kcal'),
-                          _input(AppLocalizations.of(context).targetsProtein, '$_protein'),
-                          _input(AppLocalizations.of(context).targetsCarbs, '$_carb'),
-                          _input(AppLocalizations.of(context).targetsFat, '$_fat'),
-                        ] else ...[
-                          _numberField(AppLocalizations.of(context).targetsCalories, _kcal, (v) => setState(() => _kcal = v)),
-                          _numberField(AppLocalizations.of(context).targetsProtein, _protein,
-                              (v) => setState(() => _protein = v)),
-                          _numberField(AppLocalizations.of(context).targetsCarbs, _carb, (v) => setState(() => _carb = v)),
-                          _numberField(AppLocalizations.of(context).targetsFat, _fat, (v) => setState(() => _fat = v)),
+                  // With a coach the numbers are his, so the app's own numbers
+                  // have no business standing next to them.
+                  if (!widget.readOnly) ...[
+                    const SizedBox(height: 12),
+                    _card(
+                      title: _changed
+                          ? AppLocalizations.of(context).targetsChanged
+                          : AppLocalizations.of(context).targetsSuggestion,
+                      child: Column(
+                        children: [
+                          if (widget.readOnly) ...[
+                            _input(AppLocalizations.of(context).targetsCalories,
+                                '$_kcal'),
+                            _input(AppLocalizations.of(context).targetsProtein,
+                                '$_protein'),
+                            _input(AppLocalizations.of(context).targetsCarbs,
+                                '$_carb'),
+                            _input(AppLocalizations.of(context).targetsFat,
+                                '$_fat'),
+                          ] else ...[
+                            _numberField(
+                                AppLocalizations.of(context).targetsCalories,
+                                _kcal,
+                                (v) => setState(() => _kcal = v)),
+                            _numberField(
+                                AppLocalizations.of(context).targetsProtein,
+                                _protein,
+                                (v) => setState(() => _protein = v)),
+                            _numberField(
+                                AppLocalizations.of(context).targetsCarbs,
+                                _carb,
+                                (v) => setState(() => _carb = v)),
+                            _numberField(
+                                AppLocalizations.of(context).targetsFat,
+                                _fat,
+                                (v) => setState(() => _fat = v)),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
+                  ],
                   if (_error != null) ...[
                     const SizedBox(height: 10),
                     Text(_error!,
-                        style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.red)),
+                        style: AppTypography.caption
+                            .copyWith(fontSize: 12, color: AppColors.red)),
                   ],
                 ],
               ),
             ),
             if (!widget.readOnly)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
-              child: SizedBox(
-                height: 48,
-                width: double.infinity,
-                child: ElevatedButton(
-                  // No action wired means nothing to press: a button that
-                  // only reports its own absence is not a button.
-                  onPressed: _saving || widget.onApprove == null || !pending ? null : _approve,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.red,
-                    disabledBackgroundColor: AppColors.surfaceRaised,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                  child: Text(
-                    _saving
-                        ? AppLocalizations.of(context).targetsApproving
-                        : active == null
-                            ? AppLocalizations.of(context).targetsApprove
-                            : AppLocalizations.of(context).targetsApproveNew,
-                    style: AppTypography.label.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
+                child: SizedBox(
+                  height: 48,
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    // No action wired means nothing to press: a button that
+                    // only reports its own absence is not a button.
+                    onPressed: _saving || widget.onApprove == null || !pending
+                        ? null
+                        : _approve,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.red,
+                      disabledBackgroundColor: AppColors.surfaceRaised,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                    ),
+                    child: Text(
+                      _saving
+                          ? AppLocalizations.of(context).targetsApproving
+                          : active == null
+                              ? AppLocalizations.of(context).targetsApprove
+                              : AppLocalizations.of(context).targetsApproveNew,
+                      style: AppTypography.label
+                          .copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                    ),
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),
@@ -234,21 +270,24 @@ class _TargetsScreenState extends State<TargetsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(AppLocalizations.of(context).currentTargetTitle,
-                style: AppTypography.label
-                    .copyWith(fontSize: 10.5, letterSpacing: 1.2, color: AppColors.textMuted)),
+                style: AppTypography.label.copyWith(
+                    fontSize: 10.5,
+                    letterSpacing: 1.2,
+                    color: AppColors.textMuted)),
             const SizedBox(height: 8),
             // One line, in the language's own units: Latin letters and slashes
             // inside an Arabic sentence come out in the wrong order.
             Text(
-              AppLocalizations.of(context).targetsMacroLine(
-                  target.energyKcal, target.proteinG, target.carbG, target.fatG),
+              AppLocalizations.of(context).targetsMacroLine(target.energyKcal,
+                  target.proteinG, target.carbG, target.fatG),
               style: AppTypography.title.copyWith(fontSize: 15, height: 1.3),
             ),
             if (widget.setByName != null) ...[
               const SizedBox(height: 4),
               Text(
                 AppLocalizations.of(context).targetsSetBy(widget.setByName!),
-                style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.textMuted),
+                style: AppTypography.caption
+                    .copyWith(fontSize: 11, color: AppColors.textMuted),
               ),
             ],
           ],
@@ -268,7 +307,9 @@ class _TargetsScreenState extends State<TargetsScreen> {
           children: [
             Text(title,
                 style: AppTypography.label.copyWith(
-                    fontSize: 10.5, letterSpacing: 1.2, color: AppColors.textDim)),
+                    fontSize: 10.5,
+                    letterSpacing: 1.2,
+                    color: AppColors.textDim)),
             const SizedBox(height: 10),
             child,
           ],
@@ -281,26 +322,31 @@ class _TargetsScreenState extends State<TargetsScreen> {
           children: [
             SizedBox(
               width: 118,
-              child: Text(label, style: AppTypography.subtitle.copyWith(fontSize: 12)),
+              child: Text(label,
+                  style: AppTypography.subtitle.copyWith(fontSize: 12)),
             ),
             Expanded(
               child: Text(value,
-                  style: AppTypography.label.copyWith(fontSize: 13.5, fontWeight: FontWeight.w600)),
+                  style: AppTypography.label
+                      .copyWith(fontSize: 13.5, fontWeight: FontWeight.w600)),
             ),
           ],
         ),
       );
 
-  Widget _numberField(String label, int value, ValueChanged<int> onChanged) => Padding(
+  Widget _numberField(String label, int value, ValueChanged<int> onChanged) =>
+      Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Row(
           children: [
             SizedBox(
               width: 110,
-              child: Text(label, style: AppTypography.subtitle.copyWith(fontSize: 12)),
+              child: Text(label,
+                  style: AppTypography.subtitle.copyWith(fontSize: 12)),
             ),
             const Spacer(),
-            _stepper(Icons.remove, () => onChanged((value - 10).clamp(0, 10000))),
+            _stepper(
+                Icons.remove, () => onChanged((value - 10).clamp(0, 10000))),
             SizedBox(
               width: 62,
               child: Text('$value',
@@ -326,7 +372,8 @@ class _TargetsScreenState extends State<TargetsScreen> {
         ),
       );
 
-  static String _goalLabel(FitnessGoal? goal, AppLocalizations l) => switch (goal) {
+  static String _goalLabel(FitnessGoal? goal, AppLocalizations l) =>
+      switch (goal) {
         null => l.notAnswered,
         FitnessGoal.loseWeight => l.goalLoseWeightLower,
         FitnessGoal.buildMuscle => l.goalBuildMuscleLower,

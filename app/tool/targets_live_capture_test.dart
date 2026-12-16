@@ -45,8 +45,8 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
     final loader = FontLoader('MaterialIcons')
@@ -62,51 +62,59 @@ void main() {
     await _loadFonts();
   });
 
-  testWidgets('targets on his account, from the live API', (tester) async {
-    final tokens = InMemoryTokenStore();
-    final api = ApiClient(
-        tokenStore: tokens, baseUrl: 'https://fitclub-api-9nnt.onrender.com');
-    await tester.runAsync(() async {
-      await tokens.save(
-          accessToken: File('/tmp/prod_tok.txt').readAsStringSync().trim(),
-          refreshToken: 'unused');
-    });
-    final auth = AuthRepositoryImpl(AuthApiDataSource(api, tokens));
-    final goals = ApiGoalProfileDataSource(api);
-    final targets = TargetsRepositoryImpl(ApiTargetsDataSource(api));
-
-    tester.view.physicalSize = const Size(672, 1500);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(tester.view.reset);
-
-    for (final locale in const ['ar', 'en']) {
-      // The reads are real HTTP, so the frame that starts them has to run in
-      // real time: in the test's own clock the client's timeout would fire
-      // before the socket could answer.
+  // Two states, two accounts: his, which has a coach, and the trial client,
+  // which has none.
+  for (final state in const [
+    (token: '/tmp/prod_tok.txt', prefix: 'pv-targets-live'),
+    (token: '/tmp/trial_tok.txt', prefix: 'pv-targets-nocoach'),
+  ]) {
+    testWidgets('targets on ${state.prefix}, from the live API',
+        (tester) async {
+      final tokens = InMemoryTokenStore();
+      final api = ApiClient(
+          tokenStore: tokens, baseUrl: 'https://fitclub-api-9nnt.onrender.com');
       await tester.runAsync(() async {
-        await tester.pumpWidget(MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.dark,
-          locale: Locale(locale),
-          supportedLocales: const [Locale('en'), Locale('ar')],
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          home: TargetsHost(
-            loadUser: LoadCurrentUser(auth),
-            loadGoal: LoadGoalProfile(goals),
-            loadCurrent: LoadCurrentTarget(targets),
-            // The action is not tapped in a capture: it would put a request in
-            // the coach's queue.
-            suggest: null,
-          ),
-        ));
-        await Future<void>.delayed(const Duration(seconds: 3));
+        await tokens.save(
+            accessToken: File(state.token).readAsStringSync().trim(),
+            refreshToken: 'unused');
       });
-      await tester.pumpAndSettle();
-      await expectLater(find.byType(MaterialApp),
-          matchesGoldenFile('goldens/pv-targets-live-$locale.png'));
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
-    }
-    await tester.pump(const Duration(seconds: 21));
-  });
+      final auth = AuthRepositoryImpl(AuthApiDataSource(api, tokens));
+      final goals = ApiGoalProfileDataSource(api);
+      final targets = TargetsRepositoryImpl(ApiTargetsDataSource(api));
+
+      tester.view.physicalSize = const Size(672, 1500);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(tester.view.reset);
+
+      for (final locale in const ['ar', 'en']) {
+        // The reads are real HTTP, so the frame that starts them has to run in
+        // real time: in the test's own clock the client's timeout would fire
+        // before the socket could answer.
+        await tester.runAsync(() async {
+          await tester.pumpWidget(MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.dark,
+            locale: Locale(locale),
+            supportedLocales: const [Locale('en'), Locale('ar')],
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: TargetsHost(
+              loadUser: LoadCurrentUser(auth),
+              loadGoal: LoadGoalProfile(goals),
+              loadCurrent: LoadCurrentTarget(targets),
+              // The action is not tapped in a capture: it would put a request in
+              // the coach's queue.
+              suggest: null,
+            ),
+          ));
+          await Future<void>.delayed(const Duration(seconds: 3));
+        });
+        await tester.pumpAndSettle();
+        await expectLater(find.byType(MaterialApp),
+            matchesGoldenFile('goldens/${state.prefix}-$locale.png'));
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
+      }
+      await tester.pump(const Duration(seconds: 21));
+    });
+  }
 }
