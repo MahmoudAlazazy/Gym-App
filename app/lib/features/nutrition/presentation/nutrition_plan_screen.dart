@@ -6,6 +6,7 @@ import '../../../core/ui/widgets/primary_button.dart';
 import '../../../core/ui/widgets/screen_header.dart';
 import '../../../core/ui/widgets/script_text.dart';
 import '../data/api_nutrition_repository.dart';
+import 'food_pick.dart';
 import '../domain/nutrition_plan.dart';
 
 /// The words this screen adds, in both languages, so neither build shows the
@@ -34,6 +35,10 @@ class PlanCopy {
   String get eatenOf => ar ? 'وجبات اتاكلت' : 'meals eaten';
   String get noFoods =>
       ar ? 'مفيش أكل مسجل في الوجبة دي' : 'No foods listed in this meal';
+  String get swap => ar ? 'بدّل' : 'Swap';
+  String get swapMeal => ar ? 'بدّل الوجبة' : 'Swap the meal';
+  String get swapDone => ar ? 'اتغيّرت' : 'Swapped';
+  String get swapFailed => ar ? 'مقدرتش أستبدلها' : 'The swap did not go through';
 
   static PlanCopy of(BuildContext context) =>
       PlanCopy(Localizations.localeOf(context).languageCode == 'ar');
@@ -45,9 +50,18 @@ class PlanCopy {
 /// Read-only by design: the plan belongs to the coach, and the only thing the
 /// client writes is his own tick, which is one row per meal per day.
 class NutritionPlanScreen extends StatefulWidget {
-  const NutritionPlanScreen({super.key, required this.repository});
+  const NutritionPlanScreen({
+    super.key,
+    required this.repository,
+    this.pickReplacement,
+  });
 
   final ApiNutritionRepository repository;
+
+  /// Asks him for a catalogue food and a weight, then hands back what he chose.
+  /// Null where there is no catalogue to ask (a golden, or no backend), and the
+  /// swap buttons are not drawn at all.
+  final Future<FoodPick?> Function()? pickReplacement;
 
   @override
   State<NutritionPlanScreen> createState() => _NutritionPlanScreenState();
@@ -58,6 +72,7 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
   bool _loading = true;
   bool _failed = false;
   String? _busyMealId;
+  String? _busyItemId;
 
   @override
   void initState() {
@@ -255,6 +270,54 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
     );
   }
 
+  /// One item replaced, then the whole plan redrawn from the server's answer:
+  /// the calories are the server's arithmetic, not the screen's.
+  Future<void> _swapItem(PlanFood food) async {
+    final pick = widget.pickReplacement;
+    if (pick == null || food.id == null || _busyItemId != null) return;
+    final chosen = await pick();
+    if (chosen == null || !mounted) return;
+    setState(() => _busyItemId = food.id);
+    try {
+      final plan =
+          await widget.repository.swapItem(food.id!, chosen.foodId, chosen.grams);
+      if (!mounted) return;
+      setState(() {
+        if (plan != null) _plan = plan;
+        _busyItemId = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _busyItemId = null);
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(PlanCopy.of(context).swapFailed)));
+    }
+  }
+
+  /// A whole meal replaced with one food: the coach's items are set aside on
+  /// the server, never deleted.
+  Future<void> _swapMeal(PlanMeal meal) async {
+    final pick = widget.pickReplacement;
+    if (pick == null || _busyMealId != null) return;
+    final chosen = await pick();
+    if (chosen == null || !mounted) return;
+    setState(() => _busyMealId = meal.id);
+    try {
+      final plan =
+          await widget.repository.swapMeal(meal.id, chosen.foodId, chosen.grams);
+      if (!mounted) return;
+      setState(() {
+        if (plan != null) _plan = plan;
+        _busyMealId = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _busyMealId = null);
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(PlanCopy.of(context).swapFailed)));
+    }
+  }
+
   Widget _mealCard(PlanMeal meal, PlanCopy copy) {
     final busy = _busyMealId == meal.id;
     return Container(
@@ -319,10 +382,37 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
                         style: AppTypography.caption
                             .copyWith(color: AppColors.textDim)),
                   ),
+                  if (widget.pickReplacement != null && food.id != null)
+                    SizedBox(
+                      width: 46,
+                      child: TextButton(
+                        onPressed:
+                            _busyItemId == null ? () => _swapItem(food) : null,
+                        style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size(0, 30)),
+                        child: Text(
+                            _busyItemId == food.id ? '...' : copy.swap,
+                            style: AppTypography.label.copyWith(
+                                fontSize: 11.5, color: AppColors.red)),
+                      ),
+                    ),
                 ],
               ),
             ),
           const SizedBox(height: 10),
+          Row(
+            children: [
+              if (widget.pickReplacement != null)
+                TextButton(
+                  onPressed: busy ? null : () => _swapMeal(meal),
+                  child: Text(copy.swapMeal,
+                      style: AppTypography.label
+                          .copyWith(fontSize: 12, color: AppColors.red)),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
           SizedBox(
             height: 38,
             child: OutlinedButton.icon(

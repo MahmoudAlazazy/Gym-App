@@ -7,6 +7,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../nav_support.dart';
 import '../../../../features/meals/domain/entities/meal_entry.dart';
 import '../../../../features/meals/presentation/screens/food_search_screen.dart';
+import '../../../../features/nutrition/presentation/food_pick.dart';
 import '../../../../features/nutrition/presentation/nutrition_plan_screen.dart';
 import '../route_paths.dart';
 
@@ -49,7 +50,10 @@ Map<String, WidgetBuilder> get mealsRoutes => {
               final repository = ServiceLocator.nutritionRepository;
               if (repository == null) return;
               Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => NutritionPlanScreen(repository: repository),
+                builder: (_) => NutritionPlanScreen(
+                  repository: repository,
+                  pickReplacement: () => pickFoodReplacement(context),
+                ),
               ));
             },
             onAddEntry: (slot) => Navigator.of(context).pushNamed(

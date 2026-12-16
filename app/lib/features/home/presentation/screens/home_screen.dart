@@ -17,6 +17,7 @@ import '../../../notifications/presentation/widgets/notification_bell.dart';
 import '../../domain/energy_estimate.dart';
 import '../../../nutrition/data/api_nutrition_repository.dart';
 import '../../../nutrition/domain/nutrition_plan.dart';
+import '../../../nutrition/presentation/food_pick.dart';
 import '../../../nutrition/presentation/nutrition_plan_screen.dart';
 import '../../domain/entities/home_overview.dart';
 import '../home_controller.dart';
@@ -352,7 +353,10 @@ class _HomeScreenState extends State<HomeScreen> {
             behavior: HitTestBehavior.opaque,
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => NutritionPlanScreen(repository: repository),
+                builder: (_) => NutritionPlanScreen(
+                  repository: repository,
+                  pickReplacement: () => pickFoodReplacement(context),
+                ),
               ),
             ),
             child: Container(
