@@ -298,7 +298,7 @@ route({
          left join lateral (select t.* from api.training_programs t
                              where t.client_id = u.id and t.coach_id = $1 and t.is_active
                              order by t.created_at desc limit 1) tp on true
-         left join lateral (select a.scheduled_for, w.title from api.workout_assignments a
+         left join lateral (select a.scheduled_for, w.title, w.name_ar as title_ar from api.workout_assignments a
                              join api.workouts w on w.id = a.workout_id
                             where a.client_id = u.id and a.coach_id = $1
                               and a.status in ('scheduled','in_progress')
@@ -333,7 +333,7 @@ route({
     );
     const assignments = await q<any>(
       `select a.id, a.scheduled_for, a.status, a.program_id, a.created_at,
-              w.title, tp.title as program_title,
+              w.title, w.name_ar as title_ar, tp.title as program_title, tp.title_ar as program_title_ar,
               (a.status <> 'scheduled' or a.scheduled_for <= current_date) as sent
          from api.workout_assignments a
          join api.workouts w on w.id = a.workout_id
@@ -869,7 +869,8 @@ route({
     }
     const order = query.sort === 'asc' ? 'asc' : 'desc';
     const items = await q<any>(
-      `select a.*, w.title, u.full_name as client_name, tp.title as program_title,
+      `select a.*, w.title, w.name_ar as title_ar, u.full_name as client_name,
+              tp.title as program_title, tp.title_ar as program_title_ar,
               w.duration_minutes
          from api.workout_assignments a
          join api.workouts w on w.id = a.workout_id
@@ -897,8 +898,8 @@ route({
       [user!.id],
     );
     const days = await q<any>(
-      `select d.program_id, d.week_index, d.day_of_week, d.workout_id, d.label,
-              w.title as workout_title,
+      `select d.program_id, d.week_index, d.day_of_week, d.workout_id, d.label, d.label_ar,
+              w.title as workout_title, w.name_ar as workout_title_ar, w.name_ar as workout_title_ar,
               (select count(*)::int from api.workout_exercises e where e.workout_id = d.workout_id) as exercise_count,
               (select coalesce(sum(e.sets),0)::int from api.workout_exercises e where e.workout_id = d.workout_id) as total_sets
          from api.program_days d
