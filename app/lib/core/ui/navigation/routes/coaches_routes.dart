@@ -4,15 +4,22 @@ import '../nav_support.dart';
 import '../route_paths.dart';
 
 Map<String, WidgetBuilder> get coachesRoutes => {
-      coaches: (context) => clientShell(
-            context,
-            bell: notificationsController()..load(),
-            firstLabel: AppLocalizations.of(context).allCoaches,
-            firstIcon: Icons.people_outline_rounded,
-            first: CoachesScreen(
-              controller: CoachesController(ServiceLocator.loadCoaches),
-            ),
+      coaches: (context) {
+        final bell = notificationsController()..load();
+        return clientShell(
+          context,
+          bell: bell,
+          // Opened from the profile menu, so the coaches list is the tab he is
+          // on, with Home still in the bar beside it.
+          initialIndex: 1,
+          home: clientHomeTab(context,
+              controller: HomeController(ServiceLocator.loadHomeOverview),
+              bell: bell),
+          coaches: CoachesScreen(
+            controller: CoachesController(ServiceLocator.loadCoaches),
           ),
+        );
+      },
       // The card passes the coach it was built from, so his page shows him
       // and not the reference coach.
       coachProfile: (context) {

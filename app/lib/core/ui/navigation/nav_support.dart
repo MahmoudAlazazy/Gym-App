@@ -15,6 +15,8 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../core/error/app_exception.dart';
 import '../../../features/auth/presentation/auth_controller.dart';
 import '../../../features/catalogue/presentation/screens/all_exercises_screen.dart';
+import '../../../features/home/presentation/home_controller.dart';
+import '../../../features/home/presentation/screens/home_screen.dart';
 import '../../../features/notifications/presentation/notifications_controller.dart';
 import '../../../features/notifications/presentation/widgets/notification_announcer.dart';
 import '../../../features/plan/presentation/screens/your_plan_screen.dart';
@@ -209,16 +211,15 @@ Widget profileScreen(BuildContext context) => ProfileScreen(
       },
     );
 
-/// The client's five-tab shell. The first tab is passed in because it is the
-/// coaches list before he has a coach and Home after, and both of them are a
-/// tab inside the bar, never a page on top of it.
+/// The client's shell. Home is the first tab, always; the coaches list is a tab
+/// of its own next to it until he has a coach, so nothing takes Home's place in
+/// the bar.
 Widget clientShell(
   BuildContext context, {
-  required Widget first,
-  required String firstLabel,
-  required IconData firstIcon,
+  required Widget home,
+  Widget? coaches,
+  int initialIndex = 0,
   required NotificationsController bell,
-  VoidCallback? firstOnTap,
 }) {
   final l = AppLocalizations.of(context);
   return RootShell(
@@ -228,16 +229,15 @@ Widget clientShell(
       label: l.navChat,
       onTap: () => Navigator.of(context).pushNamed(chat),
     ),
+    initialIndex: initialIndex,
     tabs: clientTabs(
       l: l,
-      firstTabLabel: firstLabel,
-      firstTabIcon: firstIcon,
-      firstTabOnTap: firstOnTap,
       home: NotificationAnnouncer(
         controller: bell,
         presenter: ServiceLocator.notificationPresenter,
-        child: first,
+        child: home,
       ),
+      coaches: coaches,
       plan: EntryBarHost(
         entries: [
           NavEntry(AppLocalizations.of(context).navClientPlan,
@@ -273,6 +273,38 @@ Widget clientShell(
     ),
   );
 }
+
+/// The Home tab itself: the dashboard, with the workout entries above it. Both
+/// the home route and the coaches route put this in the bar, so Home looks and
+/// behaves the same wherever the shell is built.
+Widget clientHomeTab(
+  BuildContext context, {
+  required HomeController controller,
+  required NotificationsController bell,
+}) =>
+    EntryBarHost(
+      entries: [
+        NavEntry(AppLocalizations.of(context).navWorkoutHome,
+            () => Navigator.of(context).pushNamed(workoutHome)),
+      ],
+      child: HomeScreen(
+        controller: controller,
+        notifications: bell,
+        showTabBar: false,
+        onNotifications: () => Navigator.of(context).pushNamed(notifications),
+        onMessageCoach: () => Navigator.of(context).pushNamed(chat),
+        onOpenToday: (String assignmentId) async {
+          await Navigator.of(context)
+              .pushNamed(workoutDetail, arguments: assignmentId);
+          // A finished session changes the ring and the streak.
+          await controller.load();
+        },
+        onOpenCoaches: () async {
+          await Navigator.of(context).pushNamed(coaches);
+          await controller.load();
+        },
+      ),
+    );
 
 NotificationsController notificationsController() =>
     NotificationsController(repository: ServiceLocator.notificationsRepository);
