@@ -253,7 +253,8 @@ route({
     }
     const items = await q<any>(
       `select c.*, u.email, u.full_name, u.avatar_url, u.status as account_status,
-              (select count(*)::int from api.subscriptions s where s.coach_id = c.user_id and s.status = 'active') as active_clients
+              (select count(*)::int from api.subscriptions s join api.users cu on cu.id = s.client_id
+                where s.coach_id = c.user_id and s.status = 'active' and cu.deleted_at is null) as active_clients
          from api.coaches c join api.users u on u.id = c.user_id ${clause} order by c.created_at desc`,
       params,
     );
@@ -805,7 +806,7 @@ route({
            from api.subscriptions s
            join api.users cu on cu.id = s.client_id
            join api.plans p on p.id = s.plan_id
-          where s.coach_id = $1 order by s.created_at desc`,
+          where s.coach_id = $1 and cu.deleted_at is null order by s.created_at desc`,
         [params.id],
       ),
       one<any>(
