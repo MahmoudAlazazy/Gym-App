@@ -88,6 +88,11 @@ class ApiMembershipDataSource implements MembershipRemoteDataSource {
             features: (row['features'] as List<dynamic>? ?? const <dynamic>[])
                 .whereType<String>()
                 .toList(),
+            nameAr: row['name_ar'] as String?,
+            featuresAr:
+                (row['features_ar'] as List<dynamic>? ?? const <dynamic>[])
+                    .whereType<String>()
+                    .toList(),
           ),
       ],
       coachName: coachName,

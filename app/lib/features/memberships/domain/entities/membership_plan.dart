@@ -14,6 +14,8 @@ class MembershipPlan {
     this.description,
     this.sessionsPerMonth,
     this.features = const [],
+    this.nameAr,
+    this.featuresAr = const [],
   });
 
   final String id;
@@ -29,6 +31,27 @@ class MembershipPlan {
   final String? description;
   final int? sessionsPerMonth;
   final List<String> features;
+
+  /// What the coach wrote in Arabic, when he wrote it. Empty means the English
+  /// is all there is, and then the Arabic build shows that rather than nothing.
+  final String? nameAr;
+  final List<String> featuresAr;
+
+  /// The name to draw in this language.
+  String nameFor(bool arabic) {
+    final own = nameAr?.trim();
+    return arabic && own != null && own.isNotEmpty ? own : name;
+  }
+
+  /// The feature lines to draw in this language: the coach's own Arabic list
+  /// when he wrote one, the English list otherwise. Never a half-translated mix.
+  List<String> featuresFor(bool arabic) {
+    final own = [
+      for (final f in featuresAr)
+        if (f.trim().isNotEmpty) f.trim(),
+    ];
+    return arabic && own.isNotEmpty ? own : features;
+  }
 
   bool get isMonthly => intervalMonths == 1;
 

@@ -659,6 +659,8 @@ class _TierCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    // The tier's name and features in the language this build speaks.
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
     final renews = renewsOn;
     return Container(
       decoration: BoxDecoration(
@@ -706,7 +708,7 @@ class _TierCard extends StatelessWidget {
                           Row(
                             children: [
                               Flexible(
-                                child: Text(plan.name,
+                                child: Text(plan.nameFor(arabic),
                                     maxLines: 2,
                                     style: AppTypography.title
                                         .copyWith(fontSize: 16)),
@@ -756,9 +758,9 @@ class _TierCard extends StatelessWidget {
                     ],
                   ),
                 ],
-                if (plan.features.isNotEmpty) ...[
+                if (plan.featuresFor(arabic).isNotEmpty) ...[
                   const SizedBox(height: 9),
-                  _FeatureGrid(features: plan.features),
+                  _FeatureGrid(features: plan.featuresFor(arabic)),
                 ],
                 if (actionLabel != null) ...[
                   const SizedBox(height: 10),

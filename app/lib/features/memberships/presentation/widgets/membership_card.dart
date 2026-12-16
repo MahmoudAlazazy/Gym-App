@@ -55,6 +55,9 @@ class MembershipCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    // The coach writes the tier's name and features in both languages; the
+    // card draws the ones this build speaks.
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -82,7 +85,7 @@ class MembershipCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ScriptText(plan.name,
+                      ScriptText(plan.nameFor(arabic),
                           maxLines: 2,
                           style: AppTypography.title.copyWith(
                               fontSize: 14.5, fontWeight: FontWeight.w700)),
@@ -141,7 +144,7 @@ class MembershipCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      for (final feature in plan.features)
+                      for (final feature in plan.featuresFor(arabic))
                         Padding(
                           padding: const EdgeInsets.only(bottom: 7),
                           child: Row(
