@@ -208,6 +208,15 @@ class AuthApiDataSource implements AuthDataSource {
     return user;
   }
 
+  /// DELETE `/account`. The server takes the password as the confirmation, ends
+  /// every session and soft deletes the row; the token pair on this device is
+  /// cleared here so nothing keeps trying to use a dead session.
+  @override
+  Future<void> deleteAccount({required String password}) async {
+    await _api.delete('/api/v1/account', body: {'password': password});
+    await _tokens.clear();
+  }
+
   Map<String, dynamic> _asMap(Object? data) {
     if (data is Map<String, dynamic>) return data;
     if (data is Map) return data.map((key, value) => MapEntry('$key', value));

@@ -4871,6 +4871,72 @@ abstract class AppLocalizations {
   /// **'Clear this device\'s data'**
   String get clearDataTitle;
 
+  /// No description provided for @profileDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get profileDeleteAccount;
+
+  /// No description provided for @profileDeleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanent, and there is no undo'**
+  String get profileDeleteAccountBody;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is deleted on the server and cannot be used to sign in again, and every device signed into it is signed out at once. Your name, number and data disappear from your coach and from every search. The email and the phone stay bound to the deleted account, so you cannot open a new one with the same address. There is no undo.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deleteAccountPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get deleteAccountPassword;
+
+  /// No description provided for @deleteAccountPasswordNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your password so we know it is you.'**
+  String get deleteAccountPasswordNeeded;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @deleteAccountWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'That password is wrong. Nothing was deleted.'**
+  String get deleteAccountWrongPassword;
+
+  /// No description provided for @deleteAccountCoachClients.
+  ///
+  /// In en, this message translates to:
+  /// **'You still have clients on an active subscription. Ask the admin to move them to another coach, then delete your account.'**
+  String get deleteAccountCoachClients;
+
+  /// No description provided for @deleteAccountAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is already deleted.'**
+  String get deleteAccountAlready;
+
+  /// No description provided for @deleteAccountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The account could not be deleted just now. Try again in a moment.'**
+  String get deleteAccountFailed;
+
   /// No description provided for @clearDataBody.
   ///
   /// In en, this message translates to:

@@ -57,6 +57,17 @@ class SignOut {
 }
 
 /// Finish the signup with the code from the email.
+/// Deletes the signed-in account. The password is the confirmation the server
+/// asks for, so a stolen phone cannot end the account on its own.
+class DeleteAccount {
+  const DeleteAccount(this._repository);
+
+  final AuthRepository _repository;
+
+  Future<void> call({required String password}) =>
+      _repository.deleteAccount(password: password);
+}
+
 class VerifyEmail {
   const VerifyEmail(this._repository);
 

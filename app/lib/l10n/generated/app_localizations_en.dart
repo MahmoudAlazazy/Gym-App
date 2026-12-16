@@ -2533,6 +2533,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearDataTitle => 'Clear this device\'s data';
 
   @override
+  String get profileDeleteAccount => 'Delete account';
+
+  @override
+  String get profileDeleteAccountBody => 'Permanent, and there is no undo';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account';
+
+  @override
+  String get deleteAccountBody => 'Your account is deleted on the server and cannot be used to sign in again, and every device signed into it is signed out at once. Your name, number and data disappear from your coach and from every search. The email and the phone stay bound to the deleted account, so you cannot open a new one with the same address. There is no undo.';
+
+  @override
+  String get deleteAccountPassword => 'Password';
+
+  @override
+  String get deleteAccountPasswordNeeded => 'Type your password so we know it is you.';
+
+  @override
+  String get deleteAccountConfirm => 'Delete account';
+
+  @override
+  String get deleteAccountWrongPassword => 'That password is wrong. Nothing was deleted.';
+
+  @override
+  String get deleteAccountCoachClients => 'You still have clients on an active subscription. Ask the admin to move them to another coach, then delete your account.';
+
+  @override
+  String get deleteAccountAlready => 'This account is already deleted.';
+
+  @override
+  String get deleteAccountFailed => 'The account could not be deleted just now. Try again in a moment.';
+
+  @override
   String get clearDataBody => 'This clears from this device: your session, so you are signed out; the language you chose; and any cached data. Nothing on the server is deleted: your workouts, meals, targets and membership stay exactly as they are.';
 
   @override

@@ -12,6 +12,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
+import '../../../core/error/app_exception.dart';
 import '../../../features/auth/presentation/auth_controller.dart';
 import '../../../features/catalogue/presentation/screens/all_exercises_screen.dart';
 import '../../../features/notifications/presentation/notifications_controller.dart';
@@ -163,6 +164,26 @@ Widget profileMenuScreen(BuildContext context) => ProfileMenuScreen(
         if (context.mounted) {
           unawaited(Navigator.of(context).pushNamedAndRemoveUntil(onboarding, (_) => false));
         }
+      },
+      onDeleteAccount: ServiceLocator.deleteAccount == null
+          ? null
+          : (password) async {
+              try {
+                await ServiceLocator.deleteAccount!(password: password);
+                return null;
+              } on AppException catch (error) {
+                return error.code ?? 'failed';
+              } catch (_) {
+                return 'failed';
+              }
+            },
+      onAccountDeleted: () {
+        // The account is gone, so there is nothing left to sign out of: drop
+        // what the device kept and put the walkthrough back.
+        unawaited(ServiceLocator.clearDeviceData().then((_) {
+          if (!context.mounted) return;
+          unawaited(Navigator.of(context).pushNamedAndRemoveUntil(onboarding, (_) => false));
+        }));
       },
       onSignOut: () async {
         await AuthController(signOut: ServiceLocator.signOut).signOut();

@@ -35,4 +35,8 @@ abstract interface class AuthRepository {
   Future<AppUser> updateProfile({String? fullName, String? phone});
 
   Future<void> signOut();
+
+  /// Deletes the account on the server, with the password as the confirmation.
+  /// The session ends with it, so there is nothing left to sign out of.
+  Future<void> deleteAccount({required String password});
 }

@@ -170,7 +170,7 @@ route({
   }),
   handler: async ({ query, user }: Ctx) => {
     const { page, limit, offset } = pagination(query);
-    const where = [`c.is_listed`, `c.approval_status = 'approved'`, `u.status = 'active'`];
+    const where = [`c.is_listed`, `c.approval_status = 'approved'`, `u.status = 'active'`, `u.deleted_at is null`];
     const params: unknown[] = [];
     if (query.q) {
       params.push(`%${query.q}%`);

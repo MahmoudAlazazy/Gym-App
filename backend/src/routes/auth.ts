@@ -134,7 +134,7 @@ route({
     // second signup for the same address reach the insert and come back as a
     // database error instead of an honest answer.
     const existing = await one<{ id: string; email_verified_at: string | null; status: string }>(
-      `select id, email_verified_at, status from api.users where lower(email) = $1`,
+      `select id, email_verified_at, status from api.users where lower(email) = $1 and deleted_at is null`,
       [body.email],
     );
     if (existing) {
@@ -407,7 +407,7 @@ route({
     rateLimit(`login:${clientIp(req)}`, 25, 15 * 60_000);
     rateLimit(`login:${body.email}`, 10, 15 * 60_000);
     const row = await one<any>(
-      `select id, email, role, password_hash, email_verified_at, status,
+      `select id, email, role, password_hash, email_verified_at, status, deleted_at,
               coalesce(failed_login_count, 0) as failed_login_count, locked_until
          from api.users where lower(email) = $1`,
       [body.email],
@@ -431,6 +431,11 @@ route({
     }
     if (!row.email_verified_at && env.requireEmailVerification) {
       throw new ApiError(403, 'email_not_verified', 'Confirm your email first. Use the code from the email or ask for a new one.');
+    }
+    if (row.deleted_at) {
+      // The password was right, so naming the state tells the owner something a
+      // stranger could not have learned from this answer.
+      throw new ApiError(403, 'account_deleted', 'This account was deleted and cannot be used again.');
     }
     if (row.status !== 'active') throw new ApiError(403, 'account_suspended', 'This account is suspended.');
     const tokens = await issueTokens({ id: row.id, role: row.role, email: row.email }, req.headers['user-agent']);

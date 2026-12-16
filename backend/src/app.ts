@@ -12,6 +12,7 @@ import { mailMode } from './mailer';
 import { ZodError } from 'zod';
 
 import './routes/auth';
+import './routes/account';
 import './routes/google';
 import './routes/catalogue';
 import './routes/uploads';

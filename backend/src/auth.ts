@@ -125,7 +125,7 @@ export async function getUserById(id: string): Promise<AuthUser | null> {
             c.approval_status as coach_status
        from api.users u
        left join api.coaches c on c.user_id = u.id
-      where u.id = $1`,
+      where u.id = $1 and u.deleted_at is null`,
     [id],
   );
   if (!row) return null;
