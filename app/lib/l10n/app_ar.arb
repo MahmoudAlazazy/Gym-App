@@ -572,6 +572,8 @@
     }
   },
   "chatAttachPhoto": "إرفاق صورة",
+  "attachPhoto": "صورة",
+  "attachVideo": "فيديو",
   "chatAttachmentFailed": "الصورة لم تُرسل.",
   "chatImageUnavailable": "الصورة مش ظاهرة",
   "injuryLabelShort": "إصابة أو حالة طبية",

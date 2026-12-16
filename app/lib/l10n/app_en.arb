@@ -586,6 +586,8 @@
     }
   },
   "chatAttachPhoto": "Attach a photo",
+  "attachPhoto": "Photo",
+  "attachVideo": "Video",
   "chatAttachmentFailed": "The photo did not send.",
   "chatImageUnavailable": "The photo could not be loaded",
   "injuryLabelShort": "Injury or condition",

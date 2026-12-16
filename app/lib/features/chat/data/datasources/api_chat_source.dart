@@ -75,10 +75,13 @@ class ApiChatSource implements ChatSource {
       throw UnsupportedError(
           'The chat endpoint takes images and videos; a "$kind" file has no field yet.');
     }
+    // The type travels with the bytes: a multipart part with no type is sent as
+    // application/octet-stream, and a server that filters on type refuses it.
     final uploaded = await _api.uploadFile(
       '/api/v1/uploads',
       bytes: attachment.bytes,
       filename: attachment.name,
+      contentType: attachment.mime,
     );
     final url =
         uploaded is Map<String, dynamic> ? uploaded['url'] as String? : null;

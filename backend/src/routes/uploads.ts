@@ -6,7 +6,7 @@ import { ApiError, badRequest, notFound } from '../util';
 import type { Response } from 'express';
 import { API_VERSION, Ctx, route } from '../http';
 import { fileCsp } from '../security';
-import { sniffMatches } from '../files';
+import { detectMime, sniffMatches } from '../files';
 import { clientIp, rateLimit } from '../ratelimit';
 
 /// A phone video is not a receipt. The cap the request may carry is the video
@@ -60,10 +60,19 @@ route({
     await new Promise<void>((resolve, reject) => {
       upload.single('file')(req as any, res as any, (err: any) => (err ? reject(err) : resolve()));
     });
-    const file = (req as any).file as { mimetype: string; size: number; buffer: Buffer } | undefined;
+    const file = (req as any).file as
+      | { mimetype: string; size: number; buffer: Buffer; originalname?: string }
+      | undefined;
     if (!file) throw badRequest('Send the file in a multipart field named "file"');
+    // A client that sends application/octet-stream (or nothing) is not sending
+    // a type we cannot accept: it is not sending a type at all. The bytes are
+    // read instead, and the name is the last word.
     if (!ALLOWED.includes(file.mimetype)) {
-      throw badRequest(`Unsupported file type ${file.mimetype}. Allowed: ${ALLOWED.join(', ')}`);
+      const detected = detectMime(file.buffer, file.originalname);
+      if (detected == null) {
+        throw badRequest(`Unsupported file type ${file.mimetype}. Allowed: ${ALLOWED.join(', ')}`);
+      }
+      file.mimetype = detected;
     }
     const isVideo = file.mimetype === 'video/mp4' || file.mimetype === 'video/quicktime';
     const cap = isVideo ? MAX_VIDEO_BYTES : MAX_OTHER_BYTES;
