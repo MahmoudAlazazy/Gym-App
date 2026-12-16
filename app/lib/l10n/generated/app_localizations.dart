@@ -4540,6 +4540,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your coach made the session and has not put exercises in it yet. We do not show exercises that are not his.'**
   String get pushDayNoExercisesBody;
+
+  /// No description provided for @targetsProtein.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein (g)'**
+  String get targetsProtein;
+
+  /// No description provided for @targetsApproveNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve a new version'**
+  String get targetsApproveNew;
+
+  /// No description provided for @targetsApproving.
+  ///
+  /// In en, this message translates to:
+  /// **'Approving...'**
+  String get targetsApproving;
+
+  /// No description provided for @targetsNotApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not approved: {reason}'**
+  String targetsNotApproved(Object reason);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

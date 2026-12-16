@@ -867,8 +867,12 @@
   "todayWorkoutCaps": "TODAY'S WORKOUT",
   "@setsByRepsText": {
     "placeholders": {
-      "sets": {"type": "int"},
-      "reps": {"type": "String"}
+      "sets": {
+        "type": "int"
+      },
+      "reps": {
+        "type": "String"
+      }
     }
   },
   "setsByRepsText": "{sets} SETS X {reps} REPS",
@@ -1083,5 +1087,9 @@
   "pushDayNoSession": "No session today",
   "pushDayNoSessionBody": "A rest day, or your coach has not scheduled one yet. It will show here as soon as he does.",
   "pushDayNoExercises": "The session is still empty",
-  "pushDayNoExercisesBody": "Your coach made the session and has not put exercises in it yet. We do not show exercises that are not his."
+  "pushDayNoExercisesBody": "Your coach made the session and has not put exercises in it yet. We do not show exercises that are not his.",
+  "targetsProtein": "Protein (g)",
+  "targetsApproveNew": "Approve a new version",
+  "targetsApproving": "Approving...",
+  "targetsNotApproved": "Not approved: {reason}"
 }

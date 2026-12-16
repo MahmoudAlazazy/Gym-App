@@ -2387,4 +2387,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pushDayNoExercisesBody => 'المدرب عمل التمرين ولسه محطش فيه تمارين. مش بنعرض تمارين مش بتاعته.';
+
+  @override
+  String get targetsProtein => 'البروتين (جم)';
+
+  @override
+  String get targetsApproveNew => 'اعتمد نسخة جديدة';
+
+  @override
+  String get targetsApproving => 'بيتعتمد...';
+
+  @override
+  String targetsNotApproved(Object reason) {
+    return 'ماعتمدش: $reason';
+  }
 }

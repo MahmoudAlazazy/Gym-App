@@ -853,8 +853,12 @@
   "todayWorkoutCaps": "تمرين النهاردة",
   "@setsByRepsText": {
     "placeholders": {
-      "sets": {"type": "int"},
-      "reps": {"type": "String"}
+      "sets": {
+        "type": "int"
+      },
+      "reps": {
+        "type": "String"
+      }
     }
   },
   "setsByRepsText": "{sets} جولات × {reps} تكرار",
@@ -1042,5 +1046,9 @@
   "pushDayNoSession": "مفيش تمرين النهارده",
   "pushDayNoSessionBody": "اليوم يوم راحة، أو مدربك لسه مجدولش تمرين. أول ما يجدول هيظهر هنا.",
   "pushDayNoExercises": "التمرين لسه فاضي",
-  "pushDayNoExercisesBody": "المدرب عمل التمرين ولسه محطش فيه تمارين. مش بنعرض تمارين مش بتاعته."
+  "pushDayNoExercisesBody": "المدرب عمل التمرين ولسه محطش فيه تمارين. مش بنعرض تمارين مش بتاعته.",
+  "targetsProtein": "البروتين (جم)",
+  "targetsApproveNew": "اعتمد نسخة جديدة",
+  "targetsApproving": "بيتعتمد...",
+  "targetsNotApproved": "ماعتمدش: {reason}"
 }

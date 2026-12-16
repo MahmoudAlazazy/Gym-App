@@ -2360,4 +2360,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pushDayNoExercisesBody => 'Your coach made the session and has not put exercises in it yet. We do not show exercises that are not his.';
+
+  @override
+  String get targetsProtein => 'Protein (g)';
+
+  @override
+  String get targetsApproveNew => 'Approve a new version';
+
+  @override
+  String get targetsApproving => 'Approving...';
+
+  @override
+  String targetsNotApproved(Object reason) {
+    return 'Not approved: $reason';
+  }
 }
