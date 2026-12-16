@@ -1223,7 +1223,7 @@
   "clearDataConfirm": "Clear this device",
   "cancel": "Cancel",
   "contentNotPublished": "This page has not been published yet.",
-  "restMinus": "-15",
+  "restMinus": "−15",
   "restPlus": "+15",
   "restPick": "Pick the rest length",
   "restFinished": "Rest is over"

@@ -2718,7 +2718,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contentNotPublished => 'This page has not been published yet.';
 
   @override
-  String get restMinus => '-15';
+  String get restMinus => '−15';
 
   @override
   String get restPlus => '+15';

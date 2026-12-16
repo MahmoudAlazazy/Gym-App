@@ -2745,7 +2745,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get contentNotPublished => 'الصفحة دي لسه ماتنشرتش.';
 
   @override
-  String get restMinus => '-15';
+  String get restMinus => '−15';
 
   @override
   String get restPlus => '+15';

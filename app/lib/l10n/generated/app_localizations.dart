@@ -5216,7 +5216,7 @@ abstract class AppLocalizations {
   /// No description provided for @restMinus.
   ///
   /// In en, this message translates to:
-  /// **'-15'**
+  /// **'−15'**
   String get restMinus;
 
   /// No description provided for @restPlus.
