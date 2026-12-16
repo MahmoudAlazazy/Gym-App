@@ -73,6 +73,7 @@ class ApiClientsRepository implements ClientsRepository {
       phone: row['phone'] as String?,
       planName: row['plan_name'] as String?,
       programTitle: row['program_title'] as String?,
+      programTitleAr: row['program_title_ar'] as String?,
       programWeek: _weekOf(started, weeks),
       programWeeks: weeks,
       sessionsThisWeek: _int(row['sessions_this_week']) ?? 0,
@@ -138,6 +139,7 @@ class ApiClientsRepository implements ClientsRepository {
         status: row['status'] as String? ?? 'scheduled',
         programId: row['program_id'] as String?,
         programTitle: row['program_title'] as String?,
+        programTitleAr: row['program_title_ar'] as String?,
         sent: row['sent'] as bool? ?? false,
       );
       if (assignment.done) {

@@ -71,6 +71,7 @@ class Assignment {
     required this.status,
     this.programId,
     this.programTitle,
+    this.programTitleAr,
     this.sent = false,
   });
 
@@ -97,6 +98,9 @@ class Assignment {
   final String status;
   final String? programId;
   final String? programTitle;
+
+  /// The programme's name in Arabic, when the server has one.
+  final String? programTitleAr;
   final bool sent;
 
   bool get done => status == 'done';

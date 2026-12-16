@@ -287,9 +287,11 @@ route({
                 order by m.created_at desc limit 1) as last_message,
               (select count(*)::int from api.chat_messages m
                 where m.client_id = u.id and m.coach_id = $1 and m.sender_id = u.id and m.read_at is null) as unread_messages,
-              tp.id as program_id, tp.title as program_title, tp.weeks as program_weeks,
+              tp.id as program_id, tp.title as program_title, tp.title_ar as program_title_ar,
+              tp.weeks as program_weeks,
               tp.created_at as program_started_at,
               nx.scheduled_for as next_session_on, nx.title as next_session_title,
+              nx.title_ar as next_session_title_ar,
               gp.goal, gp.weight_kg, gp.height_cm, gp.age, gp.experience_level,
               gp.days_per_week, gp.place, gp.injuries, gp.notes,
               gp.created_at as answers_at
