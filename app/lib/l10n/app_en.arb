@@ -1116,5 +1116,6 @@
   "profileMembership": "Membership",
   "profileNotifications": "Notifications",
   "profileDanger": "DANGER ZONE",
-  "profileSignOutBody": "You will need your password to come back in."
+  "profileSignOutBody": "You will need your password to come back in.",
+  "profileFormCheck": "Form check"
 }

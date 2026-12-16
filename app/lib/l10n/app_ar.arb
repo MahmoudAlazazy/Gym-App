@@ -1075,5 +1075,6 @@
   "profileMembership": "الاشتراك",
   "profileNotifications": "الإشعارات",
   "profileDanger": "منطقة الخطر",
-  "profileSignOutBody": "هتحتاج الباسورد بتاعك عشان تدخل تاني."
+  "profileSignOutBody": "هتحتاج الباسورد بتاعك عشان تدخل تاني.",
+  "profileFormCheck": "مراجعة الأداء"
 }

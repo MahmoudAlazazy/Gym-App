@@ -4714,6 +4714,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You will need your password to come back in.'**
   String get profileSignOutBody;
+
+  /// No description provided for @profileFormCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Form check'**
+  String get profileFormCheck;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
