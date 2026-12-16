@@ -25,14 +25,12 @@ class WorkoutDetailScreen extends StatefulWidget {
     super.key,
     required this.assignmentId,
     this.controller,
-    this.onViewPlan,
     this.onOpenExercise,
     this.photoAsset,
   });
 
   final String assignmentId;
   final WorkoutDetailController? controller;
-  final VoidCallback? onViewPlan;
 
   /// Opens one movement's own page, with what the coach prescribed for it.
   final void Function(DetailExercise exercise)? onOpenExercise;
@@ -75,7 +73,8 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
   Widget build(BuildContext context) {
     final controller = widget.controller;
     if (controller == null) return _body();
-    return AnimatedBuilder(animation: controller, builder: (context, _) => _body());
+    return AnimatedBuilder(
+        animation: controller, builder: (context, _) => _body());
   }
 
   WorkoutDetail? get _detail => widget.controller?.detail;
@@ -95,11 +94,13 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.cloud_off_rounded, size: 34, color: AppColors.red),
+                    const Icon(Icons.cloud_off_rounded,
+                        size: 34, color: AppColors.red),
                     const SizedBox(height: 12),
                     Text(l.workoutFailed, textAlign: TextAlign.center),
                     const SizedBox(height: 14),
-                    TextButton(onPressed: controller.load, child: Text(l.retry)),
+                    TextButton(
+                        onPressed: controller.load, child: Text(l.retry)),
                   ],
                 ),
               ),
@@ -127,7 +128,8 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
               action: TextButton(
                 onPressed: controller.load,
                 child: Text(l.retry,
-                    style: AppTypography.label.copyWith(fontSize: 13, color: AppColors.red)),
+                    style: AppTypography.label
+                        .copyWith(fontSize: 13, color: AppColors.red)),
               ),
             ),
           ),
@@ -153,7 +155,8 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        for (final part in _bodyParts(detail)) _outlinePill(part),
+                        for (final part in _bodyParts(detail))
+                          _outlinePill(part),
                       ],
                     ),
                   const SizedBox(height: 16),
@@ -169,7 +172,8 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
                         border: Border.all(color: AppColors.hairline),
                       ),
                       child: Text(l.sessionEmptyBody,
-                          style: AppTypography.subtitle.copyWith(fontSize: 12.5, height: 1.4)),
+                          style: AppTypography.subtitle
+                              .copyWith(fontSize: 12.5, height: 1.4)),
                     )
                   else
                     Container(
@@ -183,7 +187,10 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
                           for (var i = 0; i < exercises.length; i++) ...[
                             _row(exercises[i]),
                             if (i != exercises.length - 1)
-                              const Divider(height: 1, thickness: 1, color: AppColors.hairline),
+                              const Divider(
+                                  height: 1,
+                                  thickness: 1,
+                                  color: AppColors.hairline),
                           ],
                         ],
                       ),
@@ -210,11 +217,11 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
           child: GestureDetector(
             onTap: () => Navigator.of(context).maybePop(),
             child: Icon(
-              Directionality.of(context) == TextDirection.rtl
-                  ? Icons.chevron_right
-                  : Icons.chevron_left,
-              size: 26,
-              color: Colors.white),
+                Directionality.of(context) == TextDirection.rtl
+                    ? Icons.chevron_right
+                    : Icons.chevron_left,
+                size: 26,
+                color: Colors.white),
           ),
         ),
         const SizedBox(width: 10),
@@ -226,13 +233,14 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
                 // The reference sets the name in caps: Latin only, since Arabic
                 // has no case and upper-casing it changes nothing but the join.
                 ScriptText.isLatin(title) ? title.toUpperCase() : title,
-                style: AppTypography.heroTitle.copyWith(fontSize: 34, height: 1.0, letterSpacing: -0.5),
+                style: AppTypography.heroTitle
+                    .copyWith(fontSize: 34, height: 1.0, letterSpacing: -0.5),
               ),
               if (coach != null && coach.isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Text(l.coachLine(coach),
-                    style: AppTypography.subtitle
-                        .copyWith(fontSize: 13.5, color: AppColors.textSecondary)),
+                    style: AppTypography.subtitle.copyWith(
+                        fontSize: 13.5, color: AppColors.textSecondary)),
               ],
             ],
           ),
@@ -275,7 +283,8 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
                     progress == null ? child : _heroFallback())
             : widget.photoAsset != null
                 ? Image.asset(widget.photoAsset!, fit: BoxFit.cover)
-                : Image.asset('assets/images/hero_workout_plan.jpg', fit: BoxFit.cover),
+                : Image.asset('assets/images/hero_workout_plan.jpg',
+                    fit: BoxFit.cover),
       ),
     );
   }
@@ -291,7 +300,8 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
           ),
         ),
         alignment: Alignment.center,
-        child: const Icon(Icons.fitness_center_rounded, size: 34, color: Color(0x66FFFFFF)),
+        child: const Icon(Icons.fitness_center_rounded,
+            size: 34, color: Color(0x66FFFFFF)),
       );
 
   Widget _row(DetailExercise exercise) {
@@ -320,8 +330,10 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
                         fit: BoxFit.cover,
                         // A still that fails falls back to the symbol instead of
                         // an empty dark square next to the movement.
-                        errorBuilder: (_, __, ___) => const Icon(Icons.fitness_center_rounded,
-                            size: 20, color: AppColors.textDim),
+                        errorBuilder: (_, __, ___) => const Icon(
+                            Icons.fitness_center_rounded,
+                            size: 20,
+                            color: AppColors.textDim),
                         loadingBuilder: (context, child, progress) =>
                             progress == null
                                 ? child
@@ -353,8 +365,10 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
               child: Container(
                 width: 42,
                 height: 42,
-                decoration: const BoxDecoration(color: AppColors.red, shape: BoxShape.circle),
-                child: const Icon(Icons.play_arrow_rounded, size: 26, color: Colors.white),
+                decoration: const BoxDecoration(
+                    color: AppColors.red, shape: BoxShape.circle),
+                child: const Icon(Icons.play_arrow_rounded,
+                    size: 26, color: Colors.white),
               ),
             ),
           ],
@@ -363,22 +377,20 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
     );
   }
 
-  /// The eyebrow over the title. It opens the week's plan, the way the accent
-  /// button on the old page did.
+  /// The eyebrow over the title.
   Widget _labelPill(String label) {
-    return GestureDetector(
-      onTap: widget.onViewPlan,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.hairline),
-        ),
-        child: Text(label,
-            style: AppTypography.label
-                .copyWith(fontSize: 10.5, color: AppColors.textSecondary, letterSpacing: 0.4)),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.hairline),
       ),
+      child: Text(label,
+          style: AppTypography.label.copyWith(
+              fontSize: 10.5,
+              color: AppColors.textSecondary,
+              letterSpacing: 0.4)),
     );
   }
 
@@ -389,7 +401,9 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.red, width: 1.2),
       ),
-      child: ScriptText(label, style: AppTypography.label.copyWith(fontSize: 12, color: AppColors.red)),
+      child: ScriptText(label,
+          style:
+              AppTypography.label.copyWith(fontSize: 12, color: AppColors.red)),
     );
   }
 }

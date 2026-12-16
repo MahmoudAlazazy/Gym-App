@@ -16,22 +16,25 @@ class TargetsRemoteDataSource {
   Future<TargetsView> current(String clientId) async {
     final List<Map<String, dynamic>> rows = await _client
         .from('current_nutrition_target')
-        .select('client_id, effective_from, energy_kcal, protein_g, carb_g, fat_g')
+        .select(
+            'client_id, effective_from, energy_kcal, protein_g, carb_g, fat_g')
         .eq('client_id', clientId)
         .limit(1);
     if (rows.isEmpty) return TargetsView.empty;
     final row = rows.first;
-    return TargetsView(hasCoach: false, target: NutritionTarget(
-      id: clientId,
-      energyKcal: (row['energy_kcal'] as num?)?.round() ?? 0,
-      proteinG: (row['protein_g'] as num?)?.round() ?? 0,
-      carbG: (row['carb_g'] as num?)?.round() ?? 0,
-      fatG: (row['fat_g'] as num?)?.round() ?? 0,
-      source: 'coach',
-      effectiveFrom: row['effective_from'] == null
-          ? null
-          : DateTime.parse(row['effective_from'] as String),
-    ));
+    return TargetsView(
+        hasCoach: false,
+        target: NutritionTarget(
+          id: clientId,
+          energyKcal: (row['energy_kcal'] as num?)?.round() ?? 0,
+          proteinG: (row['protein_g'] as num?)?.round() ?? 0,
+          carbG: (row['carb_g'] as num?)?.round() ?? 0,
+          fatG: (row['fat_g'] as num?)?.round() ?? 0,
+          source: 'coach',
+          effectiveFrom: row['effective_from'] == null
+              ? null
+              : DateTime.parse(row['effective_from'] as String),
+        ));
   }
 
   Future<NutritionTarget> suggest(String clientId, TargetSuggestion s) async {

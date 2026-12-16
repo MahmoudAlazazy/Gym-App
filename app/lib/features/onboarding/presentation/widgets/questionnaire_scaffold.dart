@@ -46,74 +46,83 @@ class QuestionnaireScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final surface = SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  SizedBox(
-                    width: 34,
-                    child: showBack
-                        ? GestureDetector(
-                            onTap: () => Navigator.of(context).maybePop(),
-                            child: const Icon(Icons.arrow_back, size: 22, color: Colors.white),
-                          )
-                        : null,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                      child: showSteps
-                          ? SegmentedProgress(step: step)
-                          : const SizedBox.shrink()),
-                ],
-              ),
-              const SizedBox(height: 22),
-              Text(title,
-                  style: AppTypography.title.copyWith(fontSize: 26, letterSpacing: -0.5, height: 1.15)),
-              if (subtitle != null) ...[
-                const SizedBox(height: 6),
-                Text(subtitle!, style: AppTypography.subtitle.copyWith(fontSize: 13)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                SizedBox(
+                  width: 34,
+                  child: showBack
+                      ? GestureDetector(
+                          onTap: () => Navigator.of(context).maybePop(),
+                          child: const Icon(Icons.arrow_back,
+                              size: 22, color: Colors.white),
+                        )
+                      : null,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                    child: showSteps
+                        ? SegmentedProgress(step: step)
+                        : const SizedBox.shrink()),
               ],
-              const SizedBox(height: 20),
-              // The content block and the button travel together, centred in
-              // the space under the title. Pinning the button to the bottom
-              // edge left a void between a short form and its own submit, which
-              // read as an unfinished screen.
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) => SingleChildScrollView(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          child,
-                          const SizedBox(height: 20),
-                          _action(context),
-                          if (footer != null) ...[const SizedBox(height: 12), footer!],
-                          if (showSteps) ...[
-                            const SizedBox(height: 10),
-                            Center(child: DotsProgress(step: step)),
-                          ],
+            ),
+            const SizedBox(height: 22),
+            Text(title,
+                style: AppTypography.title
+                    .copyWith(fontSize: 26, letterSpacing: -0.5, height: 1.15)),
+            if (subtitle != null) ...[
+              const SizedBox(height: 6),
+              Text(subtitle!,
+                  style: AppTypography.subtitle.copyWith(fontSize: 13)),
+            ],
+            const SizedBox(height: 20),
+            // The content block and the button travel together, centred in
+            // the space under the title. Pinning the button to the bottom
+            // edge left a void between a short form and its own submit, which
+            // read as an unfinished screen.
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints:
+                        BoxConstraints(minHeight: constraints.maxHeight),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        child,
+                        const SizedBox(height: 20),
+                        _action(context),
+                        if (footer != null) ...[
+                          const SizedBox(height: 12),
+                          footer!
                         ],
-                      ),
+                        if (showSteps) ...[
+                          const SizedBox(height: 10),
+                          Center(child: DotsProgress(step: step)),
+                        ],
+                      ],
                     ),
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-      );
+      ),
+    );
 
     return Scaffold(
       backgroundColor: AppColors.background,
       body: backdrop == null
           ? surface
-          : Stack(fit: StackFit.expand, children: [AuthBackdrop(asset: backdrop!), surface]),
+          : Stack(
+              fit: StackFit.expand,
+              children: [AuthBackdrop(asset: backdrop!), surface]),
     );
   }
 
@@ -126,16 +135,18 @@ class QuestionnaireScaffold extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.red,
           elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(actionLabel,
-                style: AppTypography.label.copyWith(fontSize: 15.5, fontWeight: FontWeight.w700)),
+                style: AppTypography.label
+                    .copyWith(fontSize: 15.5, fontWeight: FontWeight.w700)),
             if (showArrow) ...[
               const SizedBox(width: 8),
-              const ForwardArrow( size: 18, color: Colors.white),
+              const ForwardArrow(size: 18, color: Colors.white),
             ],
           ],
         ),
@@ -242,8 +253,8 @@ class QField extends StatelessWidget {
                 isDense: true,
                 border: InputBorder.none,
                 hintText: hint,
-                hintStyle:
-                    AppTypography.subtitle.copyWith(fontSize: 13.5, color: const Color(0xFF6E6E6E)),
+                hintStyle: AppTypography.subtitle
+                    .copyWith(fontSize: 13.5, color: const Color(0xFF6E6E6E)),
               ),
             ),
           ),
@@ -296,7 +307,9 @@ class ChoiceTile extends StatelessWidget {
                   ? Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(icon, size: 28, color: selected ? AppColors.red : Colors.white),
+                        Icon(icon,
+                            size: 28,
+                            color: selected ? AppColors.red : Colors.white),
                         const SizedBox(height: 10),
                         Text(label,
                             textAlign: TextAlign.center,
@@ -305,22 +318,27 @@ class ChoiceTile extends StatelessWidget {
                           const SizedBox(height: 3),
                           Text(subLabel!,
                               textAlign: TextAlign.center,
-                              style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
+                              style: AppTypography.subtitle
+                                  .copyWith(fontSize: 11.5)),
                         ],
                       ],
                     )
                   : Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(icon, size: 24, color: selected ? AppColors.red : Colors.white),
+                        Icon(icon,
+                            size: 24,
+                            color: selected ? AppColors.red : Colors.white),
                         const SizedBox(height: 8),
                         Text(label,
                             textAlign: TextAlign.center,
-                            style: AppTypography.title.copyWith(fontSize: 15, height: 1.2)),
+                            style: AppTypography.title
+                                .copyWith(fontSize: 15, height: 1.2)),
                         if (subLabel != null) ...[
                           const SizedBox(height: 2),
                           Text(subLabel!,
-                              style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
+                              style: AppTypography.subtitle
+                                  .copyWith(fontSize: 11.5)),
                         ],
                       ],
                     ),
@@ -332,7 +350,8 @@ class ChoiceTile extends StatelessWidget {
                 child: Container(
                   width: 18,
                   height: 18,
-                  decoration: const BoxDecoration(color: AppColors.red, shape: BoxShape.circle),
+                  decoration: const BoxDecoration(
+                      color: AppColors.red, shape: BoxShape.circle),
                   child: const Icon(Icons.check, size: 12, color: Colors.white),
                 ),
               ),

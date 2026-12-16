@@ -44,8 +44,8 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
     final loader = FontLoader('MaterialIcons')
@@ -63,7 +63,8 @@ void main() {
 
   testWidgets('chat with the real coach in the header', (tester) async {
     final tokens = InMemoryTokenStore();
-    final api = ApiClient(tokenStore: tokens, baseUrl: 'https://fitclub-api-9nnt.onrender.com');
+    final api = ApiClient(
+        tokenStore: tokens, baseUrl: 'https://fitclub-api-9nnt.onrender.com');
     await tester.runAsync(() async {
       await tokens.save(
           accessToken: File('/tmp/prod_tok.txt').readAsStringSync().trim(),
@@ -74,7 +75,8 @@ void main() {
       load: LoadConversation(chat),
       send: SendChatMessage(chat),
     );
-    final loadOverview = LoadHomeOverview(HomeRepositoryImpl(ApiHomeDataSource(CachedApiClient(api))));
+    final loadOverview = LoadHomeOverview(
+        HomeRepositoryImpl(ApiHomeDataSource(CachedApiClient(api))));
 
     tester.view.physicalSize = const Size(672, 1500);
     tester.view.devicePixelRatio = 2.0;

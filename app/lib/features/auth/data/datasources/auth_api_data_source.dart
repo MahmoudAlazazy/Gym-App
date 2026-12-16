@@ -41,7 +41,8 @@ class AuthApiDataSource implements AuthDataSource {
   }
 
   @override
-  Future<AppUser> signIn({required String email, required String password}) async {
+  Future<AppUser> signIn(
+      {required String email, required String password}) async {
     final data = await _api.post(
       _loginPath,
       body: {'email': email.trim(), 'password': password},
@@ -75,7 +76,8 @@ class AuthApiDataSource implements AuthDataSource {
       body: {
         'email': email.trim(),
         'password': password,
-        if (fullName != null && fullName.trim().isNotEmpty) 'full_name': fullName.trim(),
+        if (fullName != null && fullName.trim().isNotEmpty)
+          'full_name': fullName.trim(),
         if (phone != null && phone.trim().isNotEmpty) 'phone': phone.trim(),
         'role': role == UserRole.coach ? 'coach' : 'client',
       },
@@ -90,7 +92,8 @@ class AuthApiDataSource implements AuthDataSource {
 
   /// Finishes a signup with the 6-digit code. Returns the signed-in account.
   @override
-  Future<AppUser> verifyEmail({required String email, required String code}) async {
+  Future<AppUser> verifyEmail(
+      {required String email, required String code}) async {
     final data = await _api.post(
       _verifyPath,
       body: {'email': email.trim(), 'code': code.trim()},
@@ -136,7 +139,11 @@ class AuthApiDataSource implements AuthDataSource {
   }) async {
     await _api.post(
       '/api/v1/auth/reset-password',
-      body: {'email': email.trim(), 'code': code.trim(), 'password': newPassword},
+      body: {
+        'email': email.trim(),
+        'code': code.trim(),
+        'password': newPassword
+      },
       authenticated: false,
     );
   }
@@ -166,7 +173,10 @@ class AuthApiDataSource implements AuthDataSource {
     final map = _asMap(data);
     final access = map['access_token'];
     final refresh = map['refresh_token'];
-    if (access is String && refresh is String && access.isNotEmpty && refresh.isNotEmpty) {
+    if (access is String &&
+        refresh is String &&
+        access.isNotEmpty &&
+        refresh.isNotEmpty) {
       await _tokens.save(accessToken: access, refreshToken: refresh);
     }
     return _userOf(data);

@@ -29,8 +29,9 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
   }
 
   @override
-  Stream<List<AppNotification>> watch() => _gateway.watchRows().map(
-      (rows) => [for (final row in rows) notificationFromRow(row)]);
+  Stream<List<AppNotification>> watch() => _gateway
+      .watchRows()
+      .map((rows) => [for (final row in rows) notificationFromRow(row)]);
 
   @override
   Future<int?> unreadCount() async {

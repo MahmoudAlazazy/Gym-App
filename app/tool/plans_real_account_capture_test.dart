@@ -44,11 +44,12 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
-    final loader = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(bytes.buffer)));
+    final loader = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.view(bytes.buffer)));
     await loader.load();
   }
 }
@@ -88,8 +89,8 @@ void main() {
     expect(real, isNotNull);
     expect(real!.sessions.length, 4,
         reason: 'the programme has four sessions this week');
-    expect(real!.sessions.map((s) => s.title).join(' | '),
-        contains('Upper Body'));
+    expect(
+        real!.sessions.map((s) => s.title).join(' | '), contains('Upper Body'));
 
     final controller = WeekPlanController(LoadWeekPlan(_Fixed(real)));
     await tester.runAsync(() async {
@@ -99,13 +100,14 @@ void main() {
         locale: const Locale('en'),
         supportedLocales: const [Locale('en'), Locale('ar')],
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: YourPlanScreen(controller: controller, onBuildOwn: () {}, onOpenSession: (_) {}),
+        home: YourPlanScreen(
+            controller: controller, onBuildOwn: () {}, onOpenSession: (_) {}),
       ));
       await controller.load();
       await tester.pumpAndSettle();
     });
     await tester.pumpAndSettle();
-    await expectLater(
-        find.byType(MaterialApp), matchesGoldenFile('goldens/pv-plans-real-account.png'));
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('goldens/pv-plans-real-account.png'));
   });
 }

@@ -51,11 +51,12 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
-    final loader = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(bytes.buffer)));
+    final loader = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.view(bytes.buffer)));
     await loader.load();
   }
 }
@@ -94,9 +95,11 @@ void main() {
     await _loadFonts();
   });
 
-  testWidgets('the library reads the catalogue from the live API', (tester) async {
+  testWidgets('the library reads the catalogue from the live API',
+      (tester) async {
     final tokens = InMemoryTokenStore();
-    final api = ApiClient(tokenStore: tokens, baseUrl: 'https://fitclub-api-9nnt.onrender.com');
+    final api = ApiClient(
+        tokenStore: tokens, baseUrl: 'https://fitclub-api-9nnt.onrender.com');
     final stills = jsonDecode(File('/tmp/stills/index.json').readAsStringSync())
         as Map<String, dynamic>;
     late List<CatalogueExercise> first, back, press;
@@ -110,21 +113,24 @@ void main() {
       // not be what the phone shows.
       List<CatalogueExercise> withStills(List<CatalogueExercise> rows) => [
             for (final e in rows)
-              if (stills.containsKey(Uri.parse(e.mediaUrl ?? '').pathSegments.last)) e,
+              if (stills
+                  .containsKey(Uri.parse(e.mediaUrl ?? '').pathSegments.last))
+                e,
           ];
       first = withStills(await source.browse(limit: 100)).take(40).toList();
       back = withStills(await source.browse(bodyPart: 'back', limit: 100));
       press = withStills(await source.browse(query: 'press', limit: 100));
     });
-    expect(first, isNotEmpty, reason: 'the catalogue has to answer before it can be drawn');
+    expect(first, isNotEmpty,
+        reason: 'the catalogue has to answer before it can be drawn');
     expect(back, isNotEmpty);
     expect(press, isNotEmpty);
     expect(first.length, greaterThan(8));
 
     // The rows' thumbnails are webp on the API: serve the png copies so the
     // capture shows the picture the phone draws.
-    HttpOverrides.global = StillsOverrides(
-        StillsClient({for (final e in stills.entries) e.key: e.value as String}));
+    HttpOverrides.global = StillsOverrides(StillsClient(
+        {for (final e in stills.entries) e.key: e.value as String}));
     addTearDown(() => HttpOverrides.global = null);
 
     final repo = _Answered({
@@ -170,7 +176,8 @@ void main() {
           matchesGoldenFile('goldens/pv-library-live-$locale.png'));
 
       // A muscle chip is a server question, not a local filter.
-      final l = AppLocalizations.of(tester.element(find.byType(AllExercisesScreen)));
+      final l =
+          AppLocalizations.of(tester.element(find.byType(AllExercisesScreen)));
       final chip = AllExercisesScreen.filters[1].label(l);
       await tester.tap(find.text(chip).first);
       await tester.pumpAndSettle();

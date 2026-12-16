@@ -1,5 +1,3 @@
-
-
 // One entry the host adds around a screen it may not edit.
 
 import 'package:flutter/material.dart';
@@ -64,7 +62,8 @@ class EntryBarHost extends StatelessWidget {
                     onTap: entry.onTap,
                     behavior: HitTestBehavior.opaque,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
                         color: AppColors.surface,
                         borderRadius: BorderRadius.circular(20),
@@ -74,12 +73,14 @@ class EntryBarHost extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (entry.icon != null) ...[
-                            Icon(entry.icon, size: 12, color: AppColors.textDim),
+                            Icon(entry.icon,
+                                size: 12, color: AppColors.textDim),
                             const SizedBox(width: 5),
                           ],
                           Text(entry.label,
                               style: AppTypography.label.copyWith(
-                                  fontSize: 10.5, color: AppColors.textSecondary)),
+                                  fontSize: 10.5,
+                                  color: AppColors.textSecondary)),
                         ],
                       ),
                     ),

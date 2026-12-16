@@ -44,11 +44,12 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
-    final loader = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(bytes.buffer)));
+    final loader = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.view(bytes.buffer)));
     await loader.load();
   }
 }
@@ -57,9 +58,11 @@ Future<void> _loadFonts() async {
 /// really sit: under the donut and the streak.
 class _Home implements HomeRepository {
   @override
-  Future<HomeOverview> load({required DateTime today}) async => const HomeOverview(
+  Future<HomeOverview> load({required DateTime today}) async =>
+      const HomeOverview(
         firstName: 'Mahmoud',
-        coach: CoachSummary(id: 'coach-1', name: 'Ahmed Shawky', headline: 'Strength & Muscle'),
+        coach: CoachSummary(
+            id: 'coach-1', name: 'Ahmed Shawky', headline: 'Strength & Muscle'),
         today: TodayWorkout(
           assignmentId: 'a1',
           workoutId: 'w1',
@@ -67,8 +70,8 @@ class _Home implements HomeRepository {
           durationMinutes: 60,
           exerciseCount: 6,
         ),
-        progress:
-            WeeklyProgress(completedDays: 3, targetDays: 4, streakDays: 12, caloriesKcal: 420),
+        progress: WeeklyProgress(
+            completedDays: 3, targetDays: 4, streakDays: 12, caloriesKcal: 420),
       );
 }
 
@@ -79,7 +82,8 @@ class _Water implements ApiWaterRepository {
   int cups;
 
   @override
-  Future<WaterDay> read() async => WaterDay(day: '2026-12-16', cups: cups, goal: 8);
+  Future<WaterDay> read() async =>
+      WaterDay(day: '2026-12-16', cups: cups, goal: 8);
 
   @override
   Future<WaterDay> setCups(int value) async {
@@ -149,8 +153,10 @@ void main() {
     await tester.pump();
     for (var i = 0; i < 25; i++) {
       await tester.pump(const Duration(milliseconds: 34));
-      await expectLater(find.byType(MaterialApp),
-          matchesGoldenFile('goldens/water-frame-${i.toString().padLeft(2, '0')}.png'));
+      await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(
+              'goldens/water-frame-${i.toString().padLeft(2, '0')}.png'));
     }
     await tester.pumpAndSettle();
   });

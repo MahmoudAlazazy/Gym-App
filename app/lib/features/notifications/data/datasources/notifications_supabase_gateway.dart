@@ -19,7 +19,8 @@ class NotificationsSupabaseGateway implements NotificationsGateway {
   Future<List<Map<String, dynamic>>> selectRows() async {
     final rows = await _client
         .from(_table)
-        .select('id, kind, title, body, application_id, subscription_id, read_at, created_at')
+        .select(
+            'id, kind, title, body, application_id, subscription_id, read_at, created_at')
         .order('created_at', ascending: false)
         .limit(50);
     return rows.cast<Map<String, dynamic>>();

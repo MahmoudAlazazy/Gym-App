@@ -28,9 +28,10 @@ class AuthRemoteDataSource implements AuthDataSource {
   }
 
   @override
-  Future<AppUser> signIn({required String email, required String password}) async {
-    final response =
-        await _client.auth.signInWithPassword(email: email.trim(), password: password);
+  Future<AppUser> signIn(
+      {required String email, required String password}) async {
+    final response = await _client.auth
+        .signInWithPassword(email: email.trim(), password: password);
     final user = response.user;
     if (user == null) {
       throw const AppException('Sign in returned no user.', code: 'auth');
@@ -59,7 +60,8 @@ class AuthRemoteDataSource implements AuthDataSource {
       // confirmation link opens.
       emailRedirectTo: confirmRedirect,
       data: <String, dynamic>{
-        if (fullName != null && fullName.trim().isNotEmpty) 'full_name': fullName.trim(),
+        if (fullName != null && fullName.trim().isNotEmpty)
+          'full_name': fullName.trim(),
         if (phone != null && phone.trim().isNotEmpty) 'phone': phone.trim(),
       },
     );
@@ -75,7 +77,8 @@ class AuthRemoteDataSource implements AuthDataSource {
   }
 
   @override
-  Future<AppUser> verifyEmail({required String email, required String code}) async {
+  Future<AppUser> verifyEmail(
+      {required String email, required String code}) async {
     final response = await _client.auth.verifyOTP(
       type: OtpType.signup,
       email: email.trim(),
@@ -83,11 +86,14 @@ class AuthRemoteDataSource implements AuthDataSource {
     );
     final user = response.user;
     if (user == null) {
-      throw const AppException('The code was accepted but no session came back.', code: 'no-user');
+      throw const AppException(
+          'The code was accepted but no session came back.',
+          code: 'no-user');
     }
     final profile = await _profileOf(user.id);
     if (profile == null) {
-      throw const AppException('Confirmed, but the profile row is missing.', code: 'no-profile');
+      throw const AppException('Confirmed, but the profile row is missing.',
+          code: 'no-profile');
     }
     return profile;
   }
@@ -106,7 +112,8 @@ class AuthRemoteDataSource implements AuthDataSource {
     required String code,
     required String newPassword,
   }) async {
-    await _client.auth.verifyOTP(type: OtpType.recovery, email: email.trim(), token: code.trim());
+    await _client.auth.verifyOTP(
+        type: OtpType.recovery, email: email.trim(), token: code.trim());
     await _client.auth.updateUser(UserAttributes(password: newPassword));
   }
 
@@ -121,8 +128,11 @@ class AuthRemoteDataSource implements AuthDataSource {
       // An empty field is "no number on file", which is null, not ''.
       if (phone != null) 'phone': phone.isEmpty ? null : phone,
     };
-    final List<Map<String, dynamic>> rows =
-        await _client.from('profiles').update(patch).eq('id', current.id).select(_columns);
+    final List<Map<String, dynamic>> rows = await _client
+        .from('profiles')
+        .update(patch)
+        .eq('id', current.id)
+        .select(_columns);
     if (rows.isEmpty) {
       throw const AppException(
         'Saved, but the profile row did not come back.',

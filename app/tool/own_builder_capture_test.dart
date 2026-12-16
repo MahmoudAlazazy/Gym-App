@@ -41,11 +41,12 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
-    final loader = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(bytes.buffer)));
+    final loader = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.view(bytes.buffer)));
     await loader.load();
   }
 }
@@ -67,7 +68,8 @@ void main() {
           refreshToken: 'unused');
       final catalogue = ApiCatalogueDataSource(CachedApiClient(api));
       items = [];
-      final bench = await catalogue.byId('6b0700a2-0675-5a1e-b1f7-36a4935a5839');
+      final bench =
+          await catalogue.byId('6b0700a2-0675-5a1e-b1f7-36a4935a5839');
       if (bench != null) {
         items.add(OwnWorkoutItem(
           name: bench.name,
@@ -81,7 +83,8 @@ void main() {
           weightKg: 40,
         ));
       }
-      final shoulder = await catalogue.byId('e0a81442-1d59-58b3-ae4f-b6e90676c487');
+      final shoulder =
+          await catalogue.byId('e0a81442-1d59-58b3-ae4f-b6e90676c487');
       if (shoulder != null) {
         items.add(OwnWorkoutItem(
           name: shoulder.name,
@@ -128,7 +131,8 @@ void main() {
       await tester.pumpAndSettle();
       await expectLater(
         find.byType(MaterialApp),
-        matchesGoldenFile('goldens/shipped-own-builder-${locale.languageCode}.png'),
+        matchesGoldenFile(
+            'goldens/shipped-own-builder-${locale.languageCode}.png'),
       );
     }
   });

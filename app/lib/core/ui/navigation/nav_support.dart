@@ -75,7 +75,6 @@ export '../../../features/onboarding/presentation/screens/journey_screens.dart';
 export '../../../features/onboarding/presentation/screens/onboarding_screen.dart';
 export '../../../features/onboarding/presentation/screens/splash_screen.dart';
 export '../../../features/plan/presentation/screens/client_plan_screen.dart';
-export '../../../features/plan/presentation/screens/programme_screen.dart';
 export '../../../features/plan/presentation/screens/your_plan_screen.dart';
 export '../../../features/plan/presentation/week_plan_controller.dart';
 export '../../../features/profile/presentation/profile_controller.dart';
@@ -95,11 +94,9 @@ export '../../../features/workouts/presentation/screens/exercise_picker_screen.d
 export '../../../features/workouts/presentation/screens/own_plan_builder_screen.dart';
 export '../../../features/workouts/presentation/screens/exercise_detail_screen.dart';
 export '../../../features/workouts/presentation/screens/muscle_map_screen.dart';
-export '../../../features/workouts/presentation/screens/program_week_screen.dart';
 export '../../../features/workouts/presentation/screens/push_day_screen.dart';
 export '../../../features/workouts/presentation/screens/workout_builder_screen.dart';
 export '../../../features/workouts/presentation/screens/workout_detail_screen.dart';
-export '../../../features/workouts/presentation/screens/workout_plan_screen.dart';
 export '../../di/service_locator.dart';
 export '../../session/session_gate.dart';
 export '../navigation/session_screens.dart';
@@ -144,7 +141,6 @@ Widget profileMenuScreen(BuildContext context) => ProfileMenuScreen(
       onOpenInfo: () => Navigator.of(context).pushNamed(profileInfo),
       onOpenTargets: () => Navigator.of(context).pushNamed(targets),
       onOpenPushDay: () => Navigator.of(context).pushNamed(pushDay),
-      onOpenWorkoutPlan: () => Navigator.of(context).pushNamed(workoutPlan),
       onOpenMeals: () => Navigator.of(context).pushNamed(mealLog),
       onOpenExerciseBrowse: () =>
           Navigator.of(context).pushNamed(exerciseBrowse),
@@ -162,7 +158,8 @@ Widget profileMenuScreen(BuildContext context) => ProfileMenuScreen(
         // request goes to the server, because nothing there is his to wipe.
         await ServiceLocator.clearDeviceData();
         if (context.mounted) {
-          unawaited(Navigator.of(context).pushNamedAndRemoveUntil(onboarding, (_) => false));
+          unawaited(Navigator.of(context)
+              .pushNamedAndRemoveUntil(onboarding, (_) => false));
         }
       },
       onDeleteAccount: ServiceLocator.deleteAccount == null
@@ -182,7 +179,8 @@ Widget profileMenuScreen(BuildContext context) => ProfileMenuScreen(
         // what the device kept and put the walkthrough back.
         unawaited(ServiceLocator.clearDeviceData().then((_) {
           if (!context.mounted) return;
-          unawaited(Navigator.of(context).pushNamedAndRemoveUntil(onboarding, (_) => false));
+          unawaited(Navigator.of(context)
+              .pushNamedAndRemoveUntil(onboarding, (_) => false));
         }));
       },
       onSignOut: () async {

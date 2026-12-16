@@ -24,7 +24,9 @@ class WorkoutPickerSheet extends StatefulWidget {
 }
 
 class _WorkoutPickerSheetState extends State<WorkoutPickerSheet> {
-  late List<({String id, String title, int exerciseCount})> _items = [...widget.workouts];
+  late List<({String id, String title, int exerciseCount})> _items = [
+    ...widget.workouts
+  ];
   bool _loading = false;
   String? _error;
 
@@ -38,7 +40,8 @@ class _WorkoutPickerSheetState extends State<WorkoutPickerSheet> {
         if (!mounted) return;
         setState(() {
           _loading = false;
-          result.fold((rows) => _items = rows, (error) => _error = error.message);
+          result.fold(
+              (rows) => _items = rows, (error) => _error = error.message);
         });
       });
     }
@@ -53,13 +56,16 @@ class _WorkoutPickerSheetState extends State<WorkoutPickerSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(AppLocalizations.of(context).pickWorkout, style: AppTypography.title.copyWith(fontSize: 17)),
+            Text(AppLocalizations.of(context).pickWorkout,
+                style: AppTypography.title.copyWith(fontSize: 17)),
             const SizedBox(height: 10),
             if (_loading)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 16),
                 child: LinearProgressIndicator(
-                    minHeight: 2, backgroundColor: AppColors.surfaceDeep, color: AppColors.red),
+                    minHeight: 2,
+                    backgroundColor: AppColors.surfaceDeep,
+                    color: AppColors.red),
               ),
             if (_error != null)
               Padding(
@@ -70,16 +76,22 @@ class _WorkoutPickerSheetState extends State<WorkoutPickerSheet> {
             for (final w in _items)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: ScriptText(w.title, style: AppTypography.label.copyWith(fontSize: 14)),
-                subtitle: Text(AppLocalizations.of(context).exerciseCount(w.exerciseCount),
+                title: ScriptText(w.title,
+                    style: AppTypography.label.copyWith(fontSize: 14)),
+                subtitle: Text(
+                    AppLocalizations.of(context).exerciseCount(w.exerciseCount),
                     style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
-                onTap: () => Navigator.of(context).pop((id: w.id, label: w.title)),
+                onTap: () =>
+                    Navigator.of(context).pop((id: w.id, label: w.title)),
               ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.hotel, size: 18, color: AppColors.textSecondary),
-              title: Text(AppLocalizations.of(context).restDay, style: AppTypography.label.copyWith(fontSize: 14)),
-              onTap: () => Navigator.of(context).pop((id: null, label: AppLocalizations.of(context).restDay)),
+              leading: const Icon(Icons.hotel,
+                  size: 18, color: AppColors.textSecondary),
+              title: Text(AppLocalizations.of(context).restDay,
+                  style: AppTypography.label.copyWith(fontSize: 14)),
+              onTap: () => Navigator.of(context)
+                  .pop((id: null, label: AppLocalizations.of(context).restDay)),
             ),
           ],
         ),

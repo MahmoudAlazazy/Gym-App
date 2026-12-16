@@ -9,7 +9,6 @@ import 'dart:io';
 
 import 'package:supabase/supabase.dart';
 
-
 const _coachEmail = 'coach1@demo.local';
 
 Future<void> main(List<String> args) async {
@@ -19,7 +18,8 @@ Future<void> main(List<String> args) async {
     final eq = a.indexOf('=');
     if (eq > 0) flags[a.substring(2, eq)] = a.substring(eq + 1);
   }
-  final url = (flags['url'] ?? Platform.environment['SUPABASE_URL'] ?? '').trim();
+  final url =
+      (flags['url'] ?? Platform.environment['SUPABASE_URL'] ?? '').trim();
   final anon =
       (flags['anon'] ?? Platform.environment['SUPABASE_ANON_KEY'] ?? '').trim();
   final password =
@@ -30,10 +30,9 @@ Future<void> main(List<String> args) async {
     exit(2);
   }
 
-  final expected = _parseExpected(
-      File('supabase/schema.sql').existsSync()
-          ? File('supabase/schema.sql').readAsStringSync()
-          : File('../supabase/schema.sql').readAsStringSync());
+  final expected = _parseExpected(File('supabase/schema.sql').existsSync()
+      ? File('supabase/schema.sql').readAsStringSync()
+      : File('../supabase/schema.sql').readAsStringSync());
 
   final client = SupabaseClient(url, anon);
   await client.auth.signInWithPassword(email: _coachEmail, password: password);
@@ -77,9 +76,9 @@ Future<void> main(List<String> args) async {
 /// `alter table ... add column if not exists` lines.
 Map<String, List<String>> _parseExpected(String schema) {
   final out = <String, List<String>>{};
-  final tableRe =
-      RegExp(r'create table if not exists public\.(\w+)\s*\((.*?)\n\);',
-          dotAll: true);
+  final tableRe = RegExp(
+      r'create table if not exists public\.(\w+)\s*\((.*?)\n\);',
+      dotAll: true);
   for (final m in tableRe.allMatches(schema)) {
     final table = m.group(1)!;
     final cols = <String>[];

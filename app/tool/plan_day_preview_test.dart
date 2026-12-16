@@ -52,8 +52,8 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
     final loader = FontLoader('MaterialIcons')
@@ -65,7 +65,8 @@ Future<void> _loadFonts() async {
 /// The proposed screen. Preview only: it draws the design, it does not replace
 /// the shipped plan screen, and its tick is local to the preview.
 class PlanDayPreview extends StatefulWidget {
-  const PlanDayPreview({super.key, required this.rows, required this.coachName});
+  const PlanDayPreview(
+      {super.key, required this.rows, required this.coachName});
 
   final List<_Row> rows;
   final String coachName;
@@ -102,7 +103,8 @@ class _PlanDayPreviewState extends State<PlanDayPreview> {
                     children: [
                       const Padding(
                         padding: EdgeInsets.only(top: 8),
-                        child: Icon(Icons.chevron_left, size: 26, color: Colors.white),
+                        child: Icon(Icons.chevron_left,
+                            size: 26, color: Colors.white),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -111,11 +113,14 @@ class _PlanDayPreviewState extends State<PlanDayPreview> {
                           children: [
                             Text('PUSH DAY',
                                 style: AppTypography.heroTitle.copyWith(
-                                    fontSize: 34, height: 1.0, letterSpacing: -0.5)),
+                                    fontSize: 34,
+                                    height: 1.0,
+                                    letterSpacing: -0.5)),
                             const SizedBox(height: 6),
                             Text('Coach: ${widget.coachName}',
-                                style: AppTypography.subtitle
-                                    .copyWith(fontSize: 13.5, color: AppColors.textSecondary)),
+                                style: AppTypography.subtitle.copyWith(
+                                    fontSize: 13.5,
+                                    color: AppColors.textSecondary)),
                           ],
                         ),
                       ),
@@ -126,7 +131,8 @@ class _PlanDayPreviewState extends State<PlanDayPreview> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      for (final muscle in muscles.take(4)) _outline(_title(muscle)),
+                      for (final muscle in muscles.take(4))
+                        _outline(_title(muscle)),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -134,9 +140,11 @@ class _PlanDayPreviewState extends State<PlanDayPreview> {
                     borderRadius: BorderRadius.circular(18),
                     child: AspectRatio(
                       aspectRatio: 16 / 10,
-                      child: widget.rows.isEmpty || widget.rows.first.exercise.mediaUrl == null
+                      child: widget.rows.isEmpty ||
+                              widget.rows.first.exercise.mediaUrl == null
                           ? const ColoredBox(color: AppColors.surface)
-                          : Image.network(widget.rows.first.exercise.mediaUrl!, fit: BoxFit.cover),
+                          : Image.network(widget.rows.first.exercise.mediaUrl!,
+                              fit: BoxFit.cover),
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -151,7 +159,10 @@ class _PlanDayPreviewState extends State<PlanDayPreview> {
                         for (var i = 0; i < widget.rows.length; i++) ...[
                           _row(context, i),
                           if (i != widget.rows.length - 1)
-                            const Divider(height: 1, thickness: 1, color: AppColors.hairline),
+                            const Divider(
+                                height: 1,
+                                thickness: 1,
+                                color: AppColors.hairline),
                         ],
                       ],
                     ),
@@ -167,11 +178,13 @@ class _PlanDayPreviewState extends State<PlanDayPreview> {
                 child: FilledButton(
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.red,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14)),
                   ),
                   onPressed: () {},
                   child: Text(l.startWorkout,
-                      style: AppTypography.title.copyWith(fontSize: 17, color: Colors.white)),
+                      style: AppTypography.title
+                          .copyWith(fontSize: 17, color: Colors.white)),
                 ),
               ),
             ),
@@ -185,7 +198,8 @@ class _PlanDayPreviewState extends State<PlanDayPreview> {
     final row = widget.rows[index];
     final done = _done.contains(index);
     return InkWell(
-      onTap: () => setState(() => done ? _done.remove(index) : _done.add(index)),
+      onTap: () =>
+          setState(() => done ? _done.remove(index) : _done.add(index)),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         child: Row(
@@ -212,7 +226,8 @@ class _PlanDayPreviewState extends State<PlanDayPreview> {
                       style: AppTypography.title.copyWith(
                           fontSize: 16,
                           color: done ? AppColors.textDim : Colors.white,
-                          decoration: done ? TextDecoration.lineThrough : null)),
+                          decoration:
+                              done ? TextDecoration.lineThrough : null)),
                   const SizedBox(height: 4),
                   Text('${row.sets} SETS X ${row.reps} REPS',
                       style: AppTypography.caption.copyWith(
@@ -233,8 +248,10 @@ class _PlanDayPreviewState extends State<PlanDayPreview> {
             Container(
               width: 42,
               height: 42,
-              decoration: const BoxDecoration(color: AppColors.red, shape: BoxShape.circle),
-              child: const Icon(Icons.play_arrow_rounded, size: 26, color: Colors.white),
+              decoration: const BoxDecoration(
+                  color: AppColors.red, shape: BoxShape.circle),
+              child: const Icon(Icons.play_arrow_rounded,
+                  size: 26, color: Colors.white),
             ),
           ],
         ),
@@ -250,8 +267,10 @@ class _PlanDayPreviewState extends State<PlanDayPreview> {
           border: Border.all(color: AppColors.hairline),
         ),
         child: Text(label,
-            style: AppTypography.label
-                .copyWith(fontSize: 10.5, color: AppColors.textSecondary, letterSpacing: 0.4)),
+            style: AppTypography.label.copyWith(
+                fontSize: 10.5,
+                color: AppColors.textSecondary,
+                letterSpacing: 0.4)),
       );
 
   Widget _outline(String label) => Container(
@@ -261,7 +280,8 @@ class _PlanDayPreviewState extends State<PlanDayPreview> {
           border: Border.all(color: AppColors.red, width: 1.2),
         ),
         child: Text(label,
-            style: AppTypography.label.copyWith(fontSize: 12, color: AppColors.red)),
+            style: AppTypography.label
+                .copyWith(fontSize: 12, color: AppColors.red)),
       );
 
   String _title(String raw) {
@@ -286,19 +306,22 @@ void main() {
     late List<_Row> rows;
     await tester.runAsync(() async {
       await tokens.save(
-          accessToken: File('/tmp/progress_token.txt').readAsStringSync().trim(),
+          accessToken:
+              File('/tmp/progress_token.txt').readAsStringSync().trim(),
           refreshToken: 'unused');
       final source = ApiCatalogueDataSource(CachedApiClient(api));
       Future<CatalogueExercise?> find(String name) async {
         // Search the API by the first word, then match the rest of the name
         // locally: the search is a substring match, the row we want is exact.
-        final found = await source.browse(query: name.split(' ').first, limit: 50);
+        final found =
+            await source.browse(query: name.split(' ').first, limit: 50);
         if (found.isEmpty) return null;
         for (final e in found) {
           if (e.name.toLowerCase() == name && e.mediaUrl != null) return e;
         }
         for (final e in found) {
-          if (e.name.toLowerCase().contains(name) && e.mediaUrl != null) return e;
+          if (e.name.toLowerCase().contains(name) && e.mediaUrl != null)
+            return e;
         }
         return null;
       }

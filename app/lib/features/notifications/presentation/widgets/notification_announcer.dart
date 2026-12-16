@@ -67,7 +67,8 @@ class _NotificationAnnouncerState extends State<NotificationAnnouncer> {
     final l = AppLocalizations.of(context);
     for (final n in arrivals) {
       final copy = NotificationCopy.of(l, n);
-      unawaited(presenter.present(id: n.id, title: copy.title, body: copy.body));
+      unawaited(
+          presenter.present(id: n.id, title: copy.title, body: copy.body));
     }
   }
 

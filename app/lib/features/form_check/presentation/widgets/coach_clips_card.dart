@@ -69,16 +69,17 @@ class _CoachClipsCardState extends State<CoachClipsCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(l.formCheckClipsTitle,
-              style: AppTypography.label.copyWith(fontSize: 12.5, color: AppColors.textMuted)),
+              style: AppTypography.label
+                  .copyWith(fontSize: 12.5, color: AppColors.textMuted)),
           const SizedBox(height: 8),
           if (controller == null)
             Text(l.formCheckNoBackend,
-                style: AppTypography.subtitle
-                    .copyWith(fontSize: 12.5, height: 1.45, color: AppColors.textDim))
+                style: AppTypography.subtitle.copyWith(
+                    fontSize: 12.5, height: 1.45, color: AppColors.textDim))
           else if (clips.isEmpty)
             Text(l.formCheckNoClips,
-                style: AppTypography.subtitle
-                    .copyWith(fontSize: 12.5, height: 1.45, color: AppColors.textDim))
+                style: AppTypography.subtitle.copyWith(
+                    fontSize: 12.5, height: 1.45, color: AppColors.textDim))
           else
             for (final clip in clips) _row(clip, l, controller),
         ],
@@ -86,7 +87,8 @@ class _CoachClipsCardState extends State<CoachClipsCard> {
     );
   }
 
-  Widget _row(CoachClip clip, AppLocalizations l, CoachClipsController controller) {
+  Widget _row(
+      CoachClip clip, AppLocalizations l, CoachClipsController controller) {
     final missing = controller.playbackFailurePath == clip.storagePath;
     final opening = _opening == clip.id;
     final parts = <String>[
@@ -107,9 +109,12 @@ class _CoachClipsCardState extends State<CoachClipsCard> {
                 width: 22,
                 height: 22,
                 child: opening
-                    ? const CircularProgressIndicator(strokeWidth: 2, color: AppColors.red)
+                    ? const CircularProgressIndicator(
+                        strokeWidth: 2, color: AppColors.red)
                     : Icon(
-                        missing ? Icons.error_outline : Icons.play_circle_outline,
+                        missing
+                            ? Icons.error_outline
+                            : Icons.play_circle_outline,
                         size: 22,
                         color: missing ? AppColors.red : Colors.white,
                       ),
@@ -191,7 +196,8 @@ class _ClipPlayerDialogState extends State<_ClipPlayerDialog> {
             const SizedBox(height: 10),
             if (!ready)
               const SizedBox(
-                  height: 160, child: Center(child: CircularProgressIndicator()))
+                  height: 160,
+                  child: Center(child: CircularProgressIndicator()))
             else
               AspectRatio(
                 aspectRatio: _player.value.aspectRatio,
@@ -201,7 +207,9 @@ class _ClipPlayerDialogState extends State<_ClipPlayerDialog> {
                     VideoPlayer(_player),
                     GestureDetector(
                       onTap: () => setState(() {
-                        _player.value.isPlaying ? _player.pause() : _player.play();
+                        _player.value.isPlaying
+                            ? _player.pause()
+                            : _player.play();
                       }),
                       child: Icon(
                         _player.value.isPlaying

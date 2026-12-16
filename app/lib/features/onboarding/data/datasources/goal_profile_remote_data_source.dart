@@ -33,11 +33,13 @@ class GoalProfileRemoteDataSource {
   Future<GoalProfile> save(GoalAnswers answers) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
-      throw const AppException('Sign in before answering the questionnaire.', code: 'auth');
+      throw const AppException('Sign in before answering the questionnaire.',
+          code: 'auth');
     }
     final goal = answers.goal;
     if (goal == null) {
-      throw const AppException('A goal is needed before the answers can be saved.',
+      throw const AppException(
+          'A goal is needed before the answers can be saved.',
           code: 'incomplete');
     }
     final payload = <String, dynamic>{
@@ -48,10 +50,13 @@ class GoalProfileRemoteDataSource {
       if (answers.age != null) 'age': answers.age,
       if (answers.experience != null) 'experience': answers.experience!.dbValue,
       if (answers.daysPerWeek != null) 'days_per_week': answers.daysPerWeek,
-      if (answers.environment != null) 'environment': answers.environment!.dbValue,
+      if (answers.environment != null)
+        'environment': answers.environment!.dbValue,
       if (answers.injuries != null) 'injuries': answers.injuries,
-      if (answers.preferredTime != null) 'preferred_time': answers.preferredTime,
-      if (answers.complete) 'completed_at': DateTime.now().toUtc().toIso8601String(),
+      if (answers.preferredTime != null)
+        'preferred_time': answers.preferredTime,
+      if (answers.complete)
+        'completed_at': DateTime.now().toUtc().toIso8601String(),
     };
 
     final List<Map<String, dynamic>> rows = await _client

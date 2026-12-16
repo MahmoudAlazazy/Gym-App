@@ -29,9 +29,11 @@ class FormCheckRepositoryImpl implements FormCheckRepository {
     if (userId == null) {
       throw const AppException('No signed-in user.', code: notSignedIn);
     }
-    final path = '$userId/${DateTime.now().millisecondsSinceEpoch}.${clip.extension}';
+    final path =
+        '$userId/${DateTime.now().millisecondsSinceEpoch}.${clip.extension}';
     try {
-      await _gateway.uploadBytes(path: path, bytes: clip.bytes, extension: clip.extension);
+      await _gateway.uploadBytes(
+          path: path, bytes: clip.bytes, extension: clip.extension);
       return path;
     } on StorageException catch (e) {
       throw AppException(e.message, code: _code(e));

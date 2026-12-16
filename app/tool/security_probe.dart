@@ -15,23 +15,28 @@ Future<void> main(List<String> args) async {
     final eq = a.indexOf('=');
     if (eq > 0) flags[a.substring(2, eq)] = a.substring(eq + 1);
   }
-  final url = (flags['url'] ?? Platform.environment['SUPABASE_URL'] ?? '').trim();
-final anon = (flags['anon'] ?? Platform.environment['SUPABASE_ANON_KEY'] ?? '').trim();
+  final url =
+      (flags['url'] ?? Platform.environment['SUPABASE_URL'] ?? '').trim();
+  final anon =
+      (flags['anon'] ?? Platform.environment['SUPABASE_ANON_KEY'] ?? '').trim();
   final password =
       (flags['password'] ?? Platform.environment['DEMO_PASSWORD'] ?? '').trim();
   if (password.isEmpty) {
-    stderr.writeln('usage: dart run tool/security_probe.dart --url=... --anon=... --password=...');
+    stderr.writeln(
+        'usage: dart run tool/security_probe.dart --url=... --anon=... --password=...');
     exit(2);
   }
   if (url.isEmpty || anon.isEmpty) {
-    stderr.writeln('usage: dart run tool/security_probe.dart --url=... --anon=...');
+    stderr.writeln(
+        'usage: dart run tool/security_probe.dart --url=... --anon=...');
     exit(2);
   }
 
   final client = SupabaseClient(url, anon);
   var holes = 0;
 
-  void pass(String what, String detail) => stdout.writeln('PASS  $what\n      $detail');
+  void pass(String what, String detail) =>
+      stdout.writeln('PASS  $what\n      $detail');
   void hole(String what, String detail) {
     holes++;
     stdout.writeln('HOLE  $what\n      $detail');
@@ -50,18 +55,22 @@ final anon = (flags['anon'] ?? Platform.environment['SUPABASE_ANON_KEY'] ?? '').
   }
 
   // --- as the demo client --------------------------------------------------
-  await client.auth.signInWithPassword(email: 'client@demo.local', password: password);
+  await client.auth
+      .signInWithPassword(email: 'client@demo.local', password: password);
   final me = client.auth.currentUser!.id;
   stdout.writeln('\nsigned in as demo client $me');
 
   // 1. Can he read any row that is not his?
   try {
-    final rows = await client.from('workout_logs').select('id, client_id').limit(50);
+    final rows =
+        await client.from('workout_logs').select('id, client_id').limit(50);
     final foreign = rows.where((r) => r['client_id'] != me).toList();
     if (foreign.isEmpty) {
-      pass('client reads only his own workout_logs', '${rows.length} rows, all his');
+      pass('client reads only his own workout_logs',
+          '${rows.length} rows, all his');
     } else {
-      hole('client can read other clients\' logs', '${foreign.length} foreign rows');
+      hole('client can read other clients\' logs',
+          '${foreign.length} foreign rows');
     }
   } on PostgrestException catch (e) {
     pass('client reads only his own workout_logs', '${e.code} ${e.message}');
@@ -78,7 +87,6 @@ final anon = (flags['anon'] ?? Platform.environment['SUPABASE_ANON_KEY'] ?? '').
     pass('client cannot insert a workout', '${e.code} ${e.message}');
   }
 
-
   // 2b. The same insert, but pointing at a real coach: this is the version that
   //     would actually pass the foreign key, so it is the real test of the policy.
   try {
@@ -86,9 +94,11 @@ final anon = (flags['anon'] ?? Platform.environment['SUPABASE_ANON_KEY'] ?? '').
       'coach_id': '11111111-1111-1111-1111-111111111101',
       'title': 'client writing into a coach\'s library',
     }).select('id');
-    hole('client can write into a coach\'s workout library', 'insert succeeded');
+    hole(
+        'client can write into a coach\'s workout library', 'insert succeeded');
   } on PostgrestException catch (e) {
-    pass('client cannot write into a coach\'s library', '${e.code} ${e.message}');
+    pass('client cannot write into a coach\'s library',
+        '${e.code} ${e.message}');
   }
 
   // 2c. Targets are the coach's to set.
@@ -108,12 +118,15 @@ final anon = (flags['anon'] ?? Platform.environment['SUPABASE_ANON_KEY'] ?? '').
 
   // 2d. Meal entries of anybody but him.
   try {
-    final rows = await client.from('meal_entries').select('id, client_id').limit(50);
+    final rows =
+        await client.from('meal_entries').select('id, client_id').limit(50);
     final foreign = rows.where((r) => r['client_id'] != me).toList();
     if (foreign.isEmpty) {
-      pass('client reads only his own meal entries', '${rows.length} rows, all his');
+      pass('client reads only his own meal entries',
+          '${rows.length} rows, all his');
     } else {
-      hole('client can read other clients\' meal entries', '${foreign.length} foreign rows');
+      hole('client can read other clients\' meal entries',
+          '${foreign.length} foreign rows');
     }
   } on PostgrestException catch (e) {
     pass('client reads only his own meal entries', '${e.code} ${e.message}');
@@ -122,7 +135,8 @@ final anon = (flags['anon'] ?? Platform.environment['SUPABASE_ANON_KEY'] ?? '').
   // 3. Can he promote himself?
   try {
     await client.from('profiles').update({'role': 'coach'}).eq('id', me);
-    final row = await client.from('profiles').select('role').eq('id', me).single();
+    final row =
+        await client.from('profiles').select('role').eq('id', me).single();
     if (row['role'] == 'coach') {
       hole('client can promote himself to coach', 'profiles.role is now coach');
     } else {
@@ -134,11 +148,13 @@ final anon = (flags['anon'] ?? Platform.environment['SUPABASE_ANON_KEY'] ?? '').
 
   // 4. Can he read a program he was not assigned?
   try {
-    final rows = await client.from('training_programs').select('id, title').limit(20);
+    final rows =
+        await client.from('training_programs').select('id, title').limit(20);
     if (rows.isEmpty) {
       pass('client cannot read unassigned programs', '0 rows');
     } else {
-      hole('client can read programs', '${rows.length} rows: ${rows.map((r) => r['title'])}');
+      hole('client can read programs',
+          '${rows.length} rows: ${rows.map((r) => r['title'])}');
     }
   } on PostgrestException catch (e) {
     pass('client cannot read unassigned programs', '${e.code} ${e.message}');
@@ -151,10 +167,12 @@ final anon = (flags['anon'] ?? Platform.environment['SUPABASE_ANON_KEY'] ?? '').
     if (res == true) {
       hole('client_has_program returns true for a random program', '$res');
     } else {
-      pass('client_has_program refuses a program that is not his', 'returned $res');
+      pass('client_has_program refuses a program that is not his',
+          'returned $res');
     }
   } on PostgrestException catch (e) {
-    pass('client_has_program is not callable with a foreign id', '${e.code} ${e.message}');
+    pass('client_has_program is not callable with a foreign id',
+        '${e.code} ${e.message}');
   }
 
   // 6. Storage: another client's meal photo path.

@@ -14,7 +14,8 @@ import 'api_client.dart';
 /// invalidation by path prefix when something is written. No background
 /// isolate, no database, nothing that has to be migrated later.
 class ApiCache {
-  ApiCache({this.defaultTtl = const Duration(minutes: 2), this.maxEntries = 200});
+  ApiCache(
+      {this.defaultTtl = const Duration(minutes: 2), this.maxEntries = 200});
 
   final Duration defaultTtl;
   final int maxEntries;
@@ -93,7 +94,8 @@ class CachedApiClient {
       final hit = _cache.read(key, ttl: ttl);
       if (hit != null) return hit;
     }
-    final data = await _api.get(path, query: query, authenticated: authenticated);
+    final data =
+        await _api.get(path, query: query, authenticated: authenticated);
     _cache.write(key, data);
     return data;
   }
@@ -113,14 +115,16 @@ class CachedApiClient {
     final key = _key(path, query);
     final hit = _cache.read(key, ttl: ttl);
     if (hit == null) {
-      final data = await _api.get(path, query: query, authenticated: authenticated);
+      final data =
+          await _api.get(path, query: query, authenticated: authenticated);
       _cache.write(key, data);
       return data;
     }
     // Deliberately not awaited: the caller already has an answer to paint.
     unawaited(() async {
       try {
-        final fresh = await _api.get(path, query: query, authenticated: authenticated);
+        final fresh =
+            await _api.get(path, query: query, authenticated: authenticated);
         _cache.write(key, fresh);
         onRefreshed?.call(fresh);
       } catch (_) {
@@ -138,19 +142,28 @@ class CachedApiClient {
     bool authenticated = true,
     List<String> invalidates = const <String>[],
   }) async {
-    final data = await _api.post(path, body: body, query: query, authenticated: authenticated);
+    final data = await _api.post(path,
+        body: body, query: query, authenticated: authenticated);
     _invalidateAll(path, invalidates);
     return data;
   }
 
-  Future<Object?> patch(String path, {Object? body, bool authenticated = true, List<String> invalidates = const <String>[]}) async {
-    final data = await _api.patch(path, body: body, authenticated: authenticated);
+  Future<Object?> patch(String path,
+      {Object? body,
+      bool authenticated = true,
+      List<String> invalidates = const <String>[]}) async {
+    final data =
+        await _api.patch(path, body: body, authenticated: authenticated);
     _invalidateAll(path, invalidates);
     return data;
   }
 
-  Future<Object?> delete(String path, {Object? body, bool authenticated = true, List<String> invalidates = const <String>[]}) async {
-    final data = await _api.delete(path, body: body, authenticated: authenticated);
+  Future<Object?> delete(String path,
+      {Object? body,
+      bool authenticated = true,
+      List<String> invalidates = const <String>[]}) async {
+    final data =
+        await _api.delete(path, body: body, authenticated: authenticated);
     _invalidateAll(path, invalidates);
     return data;
   }

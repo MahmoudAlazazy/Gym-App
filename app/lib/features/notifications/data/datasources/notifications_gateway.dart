@@ -26,7 +26,8 @@ abstract interface class NotificationsGateway {
 }
 
 /// Maps one row, in one place, so the read and the live stream cannot drift.
-AppNotification notificationFromRow(Map<String, dynamic> row) => AppNotification(
+AppNotification notificationFromRow(Map<String, dynamic> row) =>
+    AppNotification(
       id: row['id'] as String,
       kind: NotificationKind.parse(row['kind'] as String?),
       title: (row['title'] as String?) ?? '',
@@ -40,4 +41,5 @@ AppNotification notificationFromRow(Map<String, dynamic> row) => AppNotification
     );
 
 /// The exact body of the mark-read update. One key, by design.
-Map<String, dynamic> readAtPayload(DateTime at) => {'read_at': at.toUtc().toIso8601String()};
+Map<String, dynamic> readAtPayload(DateTime at) =>
+    {'read_at': at.toUtc().toIso8601String()};

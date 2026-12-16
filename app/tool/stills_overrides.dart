@@ -69,8 +69,8 @@ class _StillResponse extends Stream<List<int>> implements HttpClientResponse {
     void Function()? onDone,
     bool? cancelOnError,
   }) =>
-      Stream<List<int>>.value(bytes)
-          .listen(onData, onError: onError, onDone: onDone, cancelOnError: cancelOnError);
+      Stream<List<int>>.value(bytes).listen(onData,
+          onError: onError, onDone: onDone, cancelOnError: cancelOnError);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;

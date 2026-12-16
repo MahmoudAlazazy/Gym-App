@@ -42,7 +42,8 @@ class CheckoutScreen extends StatelessWidget {
                   BackChevron(onTap: () => Navigator.of(context).maybePop()),
                   const SizedBox(width: 8),
                   Text(AppLocalizations.of(context).checkoutTitle,
-                      style: AppTypography.screenTitle.copyWith(fontSize: 26, height: 0.95)),
+                      style: AppTypography.screenTitle
+                          .copyWith(fontSize: 26, height: 0.95)),
                 ],
               ),
             ),
@@ -56,11 +57,15 @@ class CheckoutScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         ScriptText(plan.name,
-                            style: AppTypography.title.copyWith(fontSize: 18, letterSpacing: -0.2)),
+                            style: AppTypography.title
+                                .copyWith(fontSize: 18, letterSpacing: -0.2)),
                         if (coachName != null) ...[
                           const SizedBox(height: 3),
-                          Text(AppLocalizations.of(context).withCoach(coachName!),
-                              style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
+                          Text(
+                              AppLocalizations.of(context)
+                                  .withCoach(coachName!),
+                              style: AppTypography.subtitle
+                                  .copyWith(fontSize: 12.5)),
                         ],
                         const SizedBox(height: 10),
                         _row(
@@ -73,10 +78,15 @@ class CheckoutScreen extends StatelessWidget {
                             AppLocalizations.of(context).checkoutBilled,
                             plan.isMonthly
                                 ? AppLocalizations.of(context).checkoutMonthly
-                                : AppLocalizations.of(context).checkoutEveryMonths(plan.intervalMonths)),
-                        if (plan.sessionsPerMonth != null && plan.sessionsPerMonth! > 0)
-                          _row(AppLocalizations.of(context).checkoutSessions,
-                              AppLocalizations.of(context).checkoutSessionsAMonth(plan.sessionsPerMonth!)),
+                                : AppLocalizations.of(context)
+                                    .checkoutEveryMonths(plan.intervalMonths)),
+                        if (plan.sessionsPerMonth != null &&
+                            plan.sessionsPerMonth! > 0)
+                          _row(
+                              AppLocalizations.of(context).checkoutSessions,
+                              AppLocalizations.of(context)
+                                  .checkoutSessionsAMonth(
+                                      plan.sessionsPerMonth!)),
                       ],
                     ),
                   ),
@@ -92,15 +102,18 @@ class CheckoutScreen extends StatelessWidget {
                                 size: 18, color: AppColors.textMuted),
                             const SizedBox(width: 10),
                             Expanded(
-                              child: Text(AppLocalizations.of(context).cardNotConnected,
-                                  style: AppTypography.label.copyWith(fontSize: 13.5)),
+                              child: Text(
+                                  AppLocalizations.of(context).cardNotConnected,
+                                  style: AppTypography.label
+                                      .copyWith(fontSize: 13.5)),
                             ),
                           ],
                         ),
                         const SizedBox(height: 8),
                         Text(
                           AppLocalizations.of(context).checkoutParked,
-                          style: AppTypography.subtitle.copyWith(fontSize: 12.5, height: 1.5),
+                          style: AppTypography.subtitle
+                              .copyWith(fontSize: 12.5, height: 1.5),
                         ),
                       ],
                     ),
@@ -119,11 +132,13 @@ class CheckoutScreen extends StatelessWidget {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.red,
                       elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
                     ),
-                    child: Text(AppLocalizations.of(context).checkoutPayByReceipt,
-                        style: AppTypography.label
-                            .copyWith(fontSize: 14, fontWeight: FontWeight.w700)),
+                    child: Text(
+                        AppLocalizations.of(context).checkoutPayByReceipt,
+                        style: AppTypography.label.copyWith(
+                            fontSize: 14, fontWeight: FontWeight.w700)),
                   ),
                 ),
               ),
@@ -147,7 +162,9 @@ class CheckoutScreen extends StatelessWidget {
         children: [
           Text(title,
               style: AppTypography.label.copyWith(
-                  fontSize: 10.5, letterSpacing: 1.2, color: AppColors.textDim)),
+                  fontSize: 10.5,
+                  letterSpacing: 1.2,
+                  color: AppColors.textDim)),
           const SizedBox(height: 10),
           child,
         ],
@@ -161,11 +178,13 @@ class CheckoutScreen extends StatelessWidget {
           children: [
             SizedBox(
               width: 110,
-              child: Text(label, style: AppTypography.subtitle.copyWith(fontSize: 12)),
+              child: Text(label,
+                  style: AppTypography.subtitle.copyWith(fontSize: 12)),
             ),
             Expanded(
               child: Text(value,
-                  style: AppTypography.label.copyWith(fontSize: 13.5, fontWeight: FontWeight.w600)),
+                  style: AppTypography.label
+                      .copyWith(fontSize: 13.5, fontWeight: FontWeight.w600)),
             ),
           ],
         ),

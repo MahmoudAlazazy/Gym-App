@@ -16,7 +16,9 @@ class ApiMealDataSource implements MealRemoteDataSource {
 
   final ApiClient _api;
 
-  double _num(Object? v, [double fallback = 0]) => v is num ? v.toDouble() : (v is String ? double.tryParse(v) ?? fallback : fallback);
+  double _num(Object? v, [double fallback = 0]) => v is num
+      ? v.toDouble()
+      : (v is String ? double.tryParse(v) ?? fallback : fallback);
 
   String _day(DateTime day) =>
       '${day.year.toString().padLeft(4, '0')}-${day.month.toString().padLeft(2, '0')}-'
@@ -24,7 +26,8 @@ class ApiMealDataSource implements MealRemoteDataSource {
 
   DateTime _date(Object? raw) {
     final text = raw as String? ?? '';
-    final parsed = text.length >= 10 ? DateTime.tryParse(text.substring(0, 10)) : null;
+    final parsed =
+        text.length >= 10 ? DateTime.tryParse(text.substring(0, 10)) : null;
     final date = parsed ?? DateTime.now();
     return DateTime(date.year, date.month, date.day);
   }
@@ -52,13 +55,18 @@ class ApiMealDataSource implements MealRemoteDataSource {
     );
   }
 
-  List<Map<String, dynamic>> _items(Object? data) => data is Map<String, dynamic>
-      ? (data['items'] as List<dynamic>? ?? const <dynamic>[]).whereType<Map<String, dynamic>>().toList()
-      : const <Map<String, dynamic>>[];
+  List<Map<String, dynamic>> _items(Object? data) =>
+      data is Map<String, dynamic>
+          ? (data['items'] as List<dynamic>? ?? const <dynamic>[])
+              .whereType<Map<String, dynamic>>()
+              .toList()
+          : const <Map<String, dynamic>>[];
 
   @override
-  Future<List<MealEntry>> entriesForDay(DateTime day, {String? clientId}) async {
-    final data = await _api.get('/api/v1/client/meals', query: {'date': _day(day)});
+  Future<List<MealEntry>> entriesForDay(DateTime day,
+      {String? clientId}) async {
+    final data =
+        await _api.get('/api/v1/client/meals', query: {'date': _day(day)});
     final entries = [for (final row in _items(data)) _entry(row)];
     entries.sort((a, b) => a.slot.index.compareTo(b.slot.index));
     return entries;
@@ -84,7 +92,8 @@ class ApiMealDataSource implements MealRemoteDataSource {
       if (entry.note != null) 'note': entry.note,
     });
     final row = data is Map<String, dynamic> ? data['entry'] : null;
-    if (row is! Map<String, dynamic>) throw StateError('the server saved the meal but returned no row');
+    if (row is! Map<String, dynamic>)
+      throw StateError('the server saved the meal but returned no row');
     return _entry(row);
   }
 
@@ -94,7 +103,10 @@ class ApiMealDataSource implements MealRemoteDataSource {
   }
 
   Future<String> _upload(List<int> bytes, String extension) async {
-    final data = await _api.uploadFile('/api/v1/uploads', bytes: bytes, filename: 'meal.$extension', contentType: mimeForExtension(extension));
+    final data = await _api.uploadFile('/api/v1/uploads',
+        bytes: bytes,
+        filename: 'meal.$extension',
+        contentType: mimeForExtension(extension));
     final url = data is Map<String, dynamic> ? data['url'] as String? : null;
     if (url == null) throw StateError('the upload returned no URL');
     return url;
@@ -112,7 +124,9 @@ class ApiMealDataSource implements MealRemoteDataSource {
   }) async {
     final url = await _upload(bytes, extension);
     final data = await _api.post('/api/v1/client/meals', body: {
-      'name': caption == null || caption.trim().isEmpty ? 'Meal photo' : caption.trim(),
+      'name': caption == null || caption.trim().isEmpty
+          ? 'Meal photo'
+          : caption.trim(),
       'meal_slot': slot.wire,
       'eaten_on': _day(day),
       'photo_url': url,
@@ -120,7 +134,8 @@ class ApiMealDataSource implements MealRemoteDataSource {
     });
     final row = data is Map<String, dynamic> ? data['entry'] : null;
     final id = row is Map<String, dynamic> ? row['id'] as String? : null;
-    if (id == null) throw StateError('the server saved the photo but returned no row');
+    if (id == null)
+      throw StateError('the server saved the photo but returned no row');
     return id;
   }
 
@@ -138,7 +153,8 @@ class ApiMealDataSource implements MealRemoteDataSource {
       url = await _upload(photoBytes, 'jpg');
     }
     final data = await _api.post('/api/v1/client/meals', body: {
-      'name': note == null || note.trim().isEmpty ? 'Meal check-in' : note.trim(),
+      'name':
+          note == null || note.trim().isEmpty ? 'Meal check-in' : note.trim(),
       'meal_slot': slot.wire,
       'eaten_on': _day(day ?? DateTime.now()),
       'energy_kcal': calories,
@@ -148,7 +164,8 @@ class ApiMealDataSource implements MealRemoteDataSource {
     });
     final row = data is Map<String, dynamic> ? data['entry'] : null;
     final id = row is Map<String, dynamic> ? row['id'] as String? : null;
-    if (id == null) throw StateError('the server saved the check-in but returned no row');
+    if (id == null)
+      throw StateError('the server saved the check-in but returned no row');
     return id;
   }
 

@@ -24,8 +24,6 @@ class ClientPlanScreen extends StatelessWidget {
   final String coachName;
   final void Function(AssignedSession session)? onOpenSession;
 
-
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -40,14 +38,16 @@ class ClientPlanScreen extends StatelessWidget {
                 children: [
                   GestureDetector(
                     onTap: () => Navigator.of(context).maybePop(),
-                    child: const Icon(Icons.arrow_back, size: 22, color: Colors.white),
+                    child: const Icon(Icons.arrow_back,
+                        size: 22, color: Colors.white),
                   ),
                   const SizedBox(width: 12),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(AppLocalizations.of(context).yourPlanTitle,
-                          style: AppTypography.screenTitle.copyWith(fontSize: 26, height: 0.95)),
+                          style: AppTypography.screenTitle
+                              .copyWith(fontSize: 26, height: 0.95)),
                       const SizedBox(height: 5),
                       Text(AppLocalizations.of(context).coachLine(coachName),
                           style: AppTypography.subtitle.copyWith(fontSize: 12)),
@@ -65,7 +65,8 @@ class ClientPlanScreen extends StatelessWidget {
                         child: Text(
                           AppLocalizations.of(context).clientPlanEmpty,
                           textAlign: TextAlign.center,
-                          style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5),
+                          style: AppTypography.subtitle
+                              .copyWith(fontSize: 13, height: 1.5),
                         ),
                       ),
                     )
@@ -102,7 +103,8 @@ class ClientPlanScreen extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(
                     color: const Color(0xFF1C1C1C),
                     borderRadius: BorderRadius.circular(8),
@@ -118,24 +120,33 @@ class ClientPlanScreen extends StatelessWidget {
                 Expanded(
                   // Never an ellipsis: a session's name wraps and the row grows.
                   child: ScriptText(s.title,
-                      style: AppTypography.title.copyWith(fontSize: 16, height: 1.2)),
+                      style: AppTypography.title
+                          .copyWith(fontSize: 16, height: 1.2)),
                 ),
                 if (done)
-                  const Icon(Icons.check_circle_rounded, size: 20, color: AppColors.greenBright)
+                  const Icon(Icons.check_circle_rounded,
+                      size: 20, color: AppColors.greenBright)
                 else if (skipped)
-                  const Icon(Icons.remove_circle_outline, size: 20, color: AppColors.textDim)
+                  const Icon(Icons.remove_circle_outline,
+                      size: 20, color: AppColors.textDim)
                 else
-                  const DrillChevron( size: 20, color: AppColors.textDim),
+                  const DrillChevron(size: 20, color: AppColors.textDim),
               ],
             ),
             if (s.exercises.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
-                s.exercises.map((e) => displayExerciseName(e.name)).take(3).join(' · ') +
-                    (s.exercises.length > 3 ? ' +${s.exercises.length - 3}' : ''),
+                s.exercises
+                        .map((e) => displayExerciseName(e.name))
+                        .take(3)
+                        .join(' · ') +
+                    (s.exercises.length > 3
+                        ? ' +${s.exercises.length - 3}'
+                        : ''),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.subtitle.copyWith(fontSize: 12, height: 1.4),
+                style:
+                    AppTypography.subtitle.copyWith(fontSize: 12, height: 1.4),
               ),
             ],
           ],

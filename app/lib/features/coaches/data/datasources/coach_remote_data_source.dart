@@ -24,9 +24,11 @@ class CoachRemoteDataSource {
       'id, headline, specialty, years_experience, rating, reviews_count, '
       'clients_count, cover_url';
 
-  Future<List<Coach>> listed({String? query, String? specialty, int limit = 50}) async {
+  Future<List<Coach>> listed(
+      {String? query, String? specialty, int limit = 50}) async {
     Future<List<Map<String, dynamic>>> run(String columns) {
-      var request = _client.from('coaches').select(columns).eq('is_listed', true);
+      var request =
+          _client.from('coaches').select(columns).eq('is_listed', true);
       if (specialty != null && specialty.isNotEmpty) {
         request = request.eq('specialty', specialty);
       }

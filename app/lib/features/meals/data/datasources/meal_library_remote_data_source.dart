@@ -21,11 +21,13 @@ class MealLibraryRemoteDataSource {
   static const _userAgent =
       'GymApp/1.0 (Flutter; meal library barcode lookup; contact: support@gymapp.example)';
 
-  static const _catalogueColumns = 'fdc_id, name_en, name_ar, kcal, protein_g, carbs_g, fat_g';
+  static const _catalogueColumns =
+      'fdc_id, name_en, name_ar, kcal, protein_g, carbs_g, fat_g';
   static const _mealColumns =
       'id, coach_id, name_en, name_ar, kcal, protein_g, carbs_g, fat_g, photo_path, barcode, source_fdc_id';
 
-  Future<List<CatalogueFood>> searchCatalogue(String query, {int limit = 40}) async {
+  Future<List<CatalogueFood>> searchCatalogue(String query,
+      {int limit = 40}) async {
     final trimmed = query.trim();
     var request = _client.from('food_catalogue').select(_catalogueColumns);
     if (trimmed.isNotEmpty) {
@@ -89,9 +91,9 @@ class MealLibraryRemoteDataSource {
   /// A live lookup. Nothing is written here: the coach decides what to save.
   Future<BarcodeProduct?> lookupBarcode(String barcode) async {
     final client = _http ?? http.Client();
-    final uri = Uri.parse(
-        'https://world.openfoodfacts.org/api/v2/product/$barcode.json'
-        '?fields=product_name,brands,nutriments');
+    final uri =
+        Uri.parse('https://world.openfoodfacts.org/api/v2/product/$barcode.json'
+            '?fields=product_name,brands,nutriments');
     final response = await client.get(uri, headers: {'User-Agent': _userAgent});
     if (response.statusCode == 429) {
       throw const BarcodeLookupError('rateLimited');
@@ -102,7 +104,8 @@ class MealLibraryRemoteDataSource {
     final body = jsonDecode(response.body) as Map<String, dynamic>;
     if (body['status'] == 0 || body['product'] == null) return null;
     final product = body['product'] as Map<String, dynamic>;
-    final nutriments = (product['nutriments'] as Map?)?.cast<String, dynamic>() ?? {};
+    final nutriments =
+        (product['nutriments'] as Map?)?.cast<String, dynamic>() ?? {};
     double? per100(String key) {
       final value = nutriments[key];
       return value is num ? value.toDouble() : null;

@@ -39,12 +39,12 @@ class AppChip extends StatelessWidget {
           widthFactor: 1.0,
           heightFactor: 1.0,
           child: Text(
-          label,
-          style: AppTypography.label.copyWith(
-            fontSize: 12,
-            color: selected ? Colors.white : text,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-          ),
+            label,
+            style: AppTypography.label.copyWith(
+              fontSize: 12,
+              color: selected ? Colors.white : text,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            ),
           ),
         ),
       ),

@@ -61,11 +61,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 children: [
                   GestureDetector(
                     onTap: () => Navigator.of(context).maybePop(),
-                    child: const Icon(Icons.arrow_back, size: 22, color: Colors.white),
+                    child: const Icon(Icons.arrow_back,
+                        size: 22, color: Colors.white),
                   ),
                   const SizedBox(width: 12),
                   Text(l.notificationsTitle,
-                      style: AppTypography.screenTitle.copyWith(fontSize: 24, height: 1.0)),
+                      style: AppTypography.screenTitle
+                          .copyWith(fontSize: 24, height: 1.0)),
                   const Spacer(),
                   if (controller?.isDemo ?? true) const DemoBadge(),
                 ],
@@ -74,7 +76,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             if (controller != null && controller.hasUnread)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-                child: Text('${controller.unreadCount} ${l.notificationsUnread}',
+                child: Text(
+                    '${controller.unreadCount} ${l.notificationsUnread}',
                     style: AppTypography.caption
                         .copyWith(fontSize: 11.5, color: AppColors.textDim)),
               ),
@@ -104,12 +107,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               ),
                             )
                           : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                          itemCount: items.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 10),
-                          itemBuilder: (context, i) =>
-                              _tile(l, controller, items[i]),
-                        ),
+                              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                              itemCount: items.length,
+                              separatorBuilder: (_, __) =>
+                                  const SizedBox(height: 10),
+                              itemBuilder: (context, i) =>
+                                  _tile(l, controller, items[i]),
+                            ),
             ),
             if (controller != null && controller.hasUnread)
               Padding(
@@ -121,14 +125,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     onPressed: controller.busy
                         ? null
                         : () async {
-                            for (final n in items.where((n) => n.isUnread).toList()) {
+                            for (final n
+                                in items.where((n) => n.isUnread).toList()) {
                               await controller.markRead(n.id);
                             }
                           },
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: AppColors.border),
-                      shape:
-                          RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
                     ),
                     child: Text(l.notificationsMarkAllRead,
                         style: AppTypography.label.copyWith(fontSize: 13)),
@@ -165,7 +170,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         NotificationKind.unknown => AppColors.textDim,
       };
 
-  Widget _tile(AppLocalizations l, NotificationsController controller, AppNotification n) {
+  Widget _tile(AppLocalizations l, NotificationsController controller,
+      AppNotification n) {
     final copy = NotificationCopy.of(l, n);
     final unread = n.isUnread;
     return GestureDetector(
@@ -175,7 +181,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         decoration: BoxDecoration(
           color: unread ? AppColors.surfaceRaised : AppColors.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: unread ? AppColors.red : AppColors.hairline),
+          border:
+              Border.all(color: unread ? AppColors.red : AppColors.hairline),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -187,7 +194,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 width: 8,
                 height: 8,
                 margin: const EdgeInsets.only(top: 5, left: 8),
-                decoration: const BoxDecoration(color: AppColors.red, shape: BoxShape.circle),
+                decoration: const BoxDecoration(
+                    color: AppColors.red, shape: BoxShape.circle),
               ),
             Icon(_iconFor(n.kind), size: 20, color: _toneFor(n.kind)),
             const SizedBox(width: 10),
@@ -215,8 +223,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     if (copy.body != null) ...[
                       const SizedBox(height: 3),
                       Text(copy.body!,
-                          style: AppTypography.subtitle
-                              .copyWith(fontSize: 12, height: 1.45, color: AppColors.textDim)),
+                          style: AppTypography.subtitle.copyWith(
+                              fontSize: 12,
+                              height: 1.45,
+                              color: AppColors.textDim)),
                     ],
                   ],
                   const SizedBox(height: 4),
@@ -231,5 +241,4 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       ),
     );
   }
-
 }

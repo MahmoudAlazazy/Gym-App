@@ -13,8 +13,8 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
       Result.guard(() => _remote.createWorkout(draft));
 
   @override
-  Future<Result<List<({String id, String title, int exerciseCount})>>> myWorkouts() =>
-      Result.guard(_remote.myWorkouts);
+  Future<Result<List<({String id, String title, int exerciseCount})>>>
+      myWorkouts() => Result.guard(_remote.myWorkouts);
 
   @override
   Future<Result<String>> createProgram(ProgramDraft draft) =>

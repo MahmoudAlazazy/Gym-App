@@ -26,7 +26,8 @@ class AuthScreen extends StatefulWidget {
 
   /// Called with a valid registration form: the details are held by the caller
   /// and the journey continues to the questionnaire. Nothing is created yet.
-  final void Function(String fullName, String email, String password)? onSignedUp;
+  final void Function(String fullName, String email, String password)?
+      onSignedUp;
 
   /// Called after a successful sign-in. The caller decides the destination from
   /// the session, not from the tap.
@@ -54,25 +55,25 @@ class _AuthScreenState extends State<AuthScreen> {
       child: SafeArea(
         bottom: false,
         child: Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-          child: _switch(t),
-        ),
-        Expanded(
-          child: _signIn
-              ? SignInScreen(
-                  controller: widget.controller,
-                  onSignedIn: widget.onSignedIn,
-                  onRegister: () => setState(() => _signIn = false),
-                )
-              : RegisterScreen(
-                  controller: widget.controller,
-                  onContinue: widget.onSignedUp,
-                  onGoToSignIn: () => setState(() => _signIn = true),
-                ),
-        ),
-      ],
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+              child: _switch(t),
+            ),
+            Expanded(
+              child: _signIn
+                  ? SignInScreen(
+                      controller: widget.controller,
+                      onSignedIn: widget.onSignedIn,
+                      onRegister: () => setState(() => _signIn = false),
+                    )
+                  : RegisterScreen(
+                      controller: widget.controller,
+                      onContinue: widget.onSignedUp,
+                      onGoToSignIn: () => setState(() => _signIn = true),
+                    ),
+            ),
+          ],
         ),
       ),
     );
@@ -90,14 +91,19 @@ class _AuthScreenState extends State<AuthScreen> {
       ),
       child: Row(
         children: [
-          Expanded(child: _pill(t.registerTab, !_signIn, () => setState(() => _signIn = false))),
-          Expanded(child: _pill(t.signInTab, _signIn, () => setState(() => _signIn = true))),
+          Expanded(
+              child: _pill(t.registerTab, !_signIn,
+                  () => setState(() => _signIn = false))),
+          Expanded(
+              child: _pill(
+                  t.signInTab, _signIn, () => setState(() => _signIn = true))),
         ],
       ),
     );
   }
 
-  Widget _pill(String label, bool active, VoidCallback onTap) => GestureDetector(
+  Widget _pill(String label, bool active, VoidCallback onTap) =>
+      GestureDetector(
         onTap: onTap,
         child: Container(
           alignment: Alignment.center,
@@ -106,7 +112,8 @@ class _AuthScreenState extends State<AuthScreen> {
             borderRadius: BorderRadius.circular(9),
           ),
           child: Text(label,
-              style: AppTypography.label.copyWith(fontSize: 12.5, fontWeight: FontWeight.w700)),
+              style: AppTypography.label
+                  .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700)),
         ),
       );
 }

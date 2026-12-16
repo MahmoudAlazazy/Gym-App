@@ -102,9 +102,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    for (var i = 0; i < OnboardingScreen.slides.length; i++) ...[
+                    for (var i = 0;
+                        i < OnboardingScreen.slides.length;
+                        i++) ...[
                       _dot(i == _index),
-                      if (i < OnboardingScreen.slides.length - 1) const SizedBox(width: 9),
+                      if (i < OnboardingScreen.slides.length - 1)
+                        const SizedBox(width: 9),
                     ],
                   ],
                 ),
@@ -134,18 +137,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   /// The headline for a slide: one entry per line, and the line marked accent
   /// is the red one, set larger than the others.
   List<_Headline> _headlines(int i, AppLocalizations l) => [
-        [_Headline(l.onboardingTitleOne), _Headline(l.slideOneTitleAccent, accent: true)],
+        [
+          _Headline(l.onboardingTitleOne),
+          _Headline(l.slideOneTitleAccent, accent: true)
+        ],
         [
           _Headline(l.onboardingTitleTwoA),
           _Headline(l.onboardingTitleTwoB, accent: true),
           _Headline(l.onboardingTitleTwoC),
         ],
-        [_Headline(l.onboardingTitleThreeA), _Headline(l.onboardingTitleThreeB, accent: true)],
+        [
+          _Headline(l.onboardingTitleThreeA),
+          _Headline(l.onboardingTitleThreeB, accent: true)
+        ],
       ][i];
 
   Widget _slide(int i, AppLocalizations l) {
     final lines = _headlines(i, l);
-    final body = [l.onboardingBodyOne, l.onboardingBodyTwo, l.onboardingBodyThree][i];
+    final body =
+        [l.onboardingBodyOne, l.onboardingBodyTwo, l.onboardingBodyThree][i];
     return Stack(
       fit: StackFit.expand,
       children: [

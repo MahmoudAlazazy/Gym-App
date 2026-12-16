@@ -65,7 +65,8 @@ class OwnWorkoutItem {
 
 /// A workout he built himself, on its way to the API.
 class OwnWorkoutDraft {
-  const OwnWorkoutDraft({required this.title, required this.items, this.scheduledFor});
+  const OwnWorkoutDraft(
+      {required this.title, required this.items, this.scheduledFor});
 
   final String title;
   final List<OwnWorkoutItem> items;
@@ -91,12 +92,14 @@ class ApiOwnWorkoutSource {
   final ApiClient _api;
 
   Future<Map<String, dynamic>> create(OwnWorkoutDraft draft) async {
-    final data = await _api.post('/api/v1/client/workouts', body: draft.toJson());
+    final data =
+        await _api.post('/api/v1/client/workouts', body: draft.toJson());
     return _map(data);
   }
 
   Future<Map<String, dynamic>> rename(String workoutId, String title) async {
-    final data = await _api.patch('/api/v1/client/workouts/$workoutId', body: {'title': title});
+    final data = await _api
+        .patch('/api/v1/client/workouts/$workoutId', body: {'title': title});
     return _map(data);
   }
 
@@ -120,7 +123,8 @@ class ApiOwnWorkoutSource {
     return _map(data);
   }
 
-  Future<Map<String, dynamic>> addExercise(String workoutId, OwnWorkoutItem item) async {
+  Future<Map<String, dynamic>> addExercise(
+      String workoutId, OwnWorkoutItem item) async {
     final data = await _api.post(
       '/api/v1/client/workouts/$workoutId/exercises',
       body: item.toJson(),
@@ -133,8 +137,10 @@ class ApiOwnWorkoutSource {
 
   /// Archives it: the assignments and the sets he logged behind it stay in his
   /// history.
-  Future<void> delete(String workoutId) => _api.delete('/api/v1/client/workouts/$workoutId');
+  Future<void> delete(String workoutId) =>
+      _api.delete('/api/v1/client/workouts/$workoutId');
 
-  Map<String, dynamic> _map(Object? data) =>
-      data is Map ? data.map((key, value) => MapEntry('$key', value)) : const {};
+  Map<String, dynamic> _map(Object? data) => data is Map
+      ? data.map((key, value) => MapEntry('$key', value))
+      : const {};
 }

@@ -51,7 +51,8 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.exerciseName.isNotEmpty) _controller.setExerciseName(widget.exerciseName);
+    if (widget.exerciseName.isNotEmpty)
+      _controller.setExerciseName(widget.exerciseName);
     _controller.addListener(_rebuild);
   }
 
@@ -74,7 +75,8 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
       _messageIsError = false;
     });
     try {
-      final picked = camera ? await widget.picker.record() : await widget.picker.browse();
+      final picked =
+          camera ? await widget.picker.record() : await widget.picker.browse();
       if (!mounted || picked == null) return; // cancelled
       if (picked.document.bytes.length > DocumentPicker.maxVideoBytes) {
         setState(() {
@@ -83,12 +85,14 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
         });
         return;
       }
-      _controller.chooseClip(picked.document, durationSeconds: picked.durationSeconds);
+      _controller.chooseClip(picked.document,
+          durationSeconds: picked.durationSeconds);
     } on AppPickerException catch (e) {
       if (!mounted) return;
       setState(() {
         _message = switch (e.code) {
-          VideoPicker.cameraDenied => AppLocalizations.of(context).formCheckCameraDenied,
+          VideoPicker.cameraDenied =>
+            AppLocalizations.of(context).formCheckCameraDenied,
           VideoPicker.tooBig => AppLocalizations.of(context).formCheckTooBig,
           _ => e.code,
         };
@@ -160,11 +164,13 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                 children: [
                   GestureDetector(
                     onTap: () => Navigator.of(context).maybePop(),
-                    child: const Icon(Icons.arrow_back, size: 22, color: Colors.white),
+                    child: const Icon(Icons.arrow_back,
+                        size: 22, color: Colors.white),
                   ),
                   const SizedBox(width: 12),
                   Text(l.formCheckTitle,
-                      style: AppTypography.screenTitle.copyWith(fontSize: 26, height: 0.95)),
+                      style: AppTypography.screenTitle
+                          .copyWith(fontSize: 26, height: 0.95)),
                   const Spacer(),
                   if (_controller.isDemo) const DemoBadge(),
                 ],
@@ -179,7 +185,8 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                     _framingGuide(clip != null, l),
                     const SizedBox(height: 14),
                     Text(l.exerciseWord,
-                        style: AppTypography.label.copyWith(fontSize: 12, color: AppColors.textMuted)),
+                        style: AppTypography.label.copyWith(
+                            fontSize: 12, color: AppColors.textMuted)),
                     const SizedBox(height: 6),
                     _field(
                       child: TextField(
@@ -190,13 +197,15 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                           isDense: true,
                           border: InputBorder.none,
                           hintText: l.formCheckExerciseHint,
-                          hintStyle: AppTypography.subtitle.copyWith(fontSize: 13),
+                          hintStyle:
+                              AppTypography.subtitle.copyWith(fontSize: 13),
                         ),
                       ),
                     ),
                     const SizedBox(height: 12),
                     Text(l.formCheckNoteLabel,
-                        style: AppTypography.label.copyWith(fontSize: 12, color: AppColors.textMuted)),
+                        style: AppTypography.label.copyWith(
+                            fontSize: 12, color: AppColors.textMuted)),
                     const SizedBox(height: 6),
                     _field(
                       child: TextField(
@@ -208,7 +217,8 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                           isDense: true,
                           border: InputBorder.none,
                           hintText: l.formCheckNoteHint,
-                          hintStyle: AppTypography.subtitle.copyWith(fontSize: 13),
+                          hintStyle:
+                              AppTypography.subtitle.copyWith(fontSize: 13),
                         ),
                       ),
                     ),
@@ -217,7 +227,8 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                       clip == null
                           ? l.formCheckHelper
                           : '${clip.name} - ${l.formCheckReady}',
-                      style: AppTypography.subtitle.copyWith(fontSize: 12.5, height: 1.5),
+                      style: AppTypography.subtitle
+                          .copyWith(fontSize: 12.5, height: 1.5),
                     ),
                     if (_controller.busy) ...[
                       const SizedBox(height: 12),
@@ -226,26 +237,30 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                           const SizedBox(
                             width: 16,
                             height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.red),
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: AppColors.red),
                           ),
                           const SizedBox(width: 10),
                           Text(l.formCheckSending,
-                              style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
+                              style: AppTypography.subtitle
+                                  .copyWith(fontSize: 12.5)),
                         ],
                       ),
                     ],
                     if (sent != null) ...[
                       const SizedBox(height: 10),
                       Text(l.sentToCoach(sent.exerciseName),
-                          style: AppTypography.subtitle
-                              .copyWith(fontSize: 12.5, color: AppColors.green)),
+                          style: AppTypography.subtitle.copyWith(
+                              fontSize: 12.5, color: AppColors.green)),
                     ],
                     if (_message != null) ...[
                       const SizedBox(height: 10),
                       Text(_message!,
                           style: AppTypography.caption.copyWith(
                               fontSize: 12,
-                              color: _messageIsError ? AppColors.red : AppColors.textMuted)),
+                              color: _messageIsError
+                                  ? AppColors.red
+                                  : AppColors.textMuted)),
                     ],
                   ],
                 ),
@@ -261,10 +276,13 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                         child: SizedBox(
                           height: 44,
                           child: OutlinedButton.icon(
-                            onPressed: _controller.busy ? null : () => _pick(camera: true),
+                            onPressed: _controller.busy
+                                ? null
+                                : () => _pick(camera: true),
                             icon: const Icon(Icons.videocam_outlined, size: 18),
                             label: Text(l.formCheckRecord,
-                                style: AppTypography.label.copyWith(fontSize: 12.5)),
+                                style: AppTypography.label
+                                    .copyWith(fontSize: 12.5)),
                             style: OutlinedButton.styleFrom(
                               side: const BorderSide(color: AppColors.border),
                               shape: RoundedRectangleBorder(
@@ -278,11 +296,17 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                         child: SizedBox(
                           height: 44,
                           child: OutlinedButton.icon(
-                            onPressed: _controller.busy ? null : () => _pick(camera: false),
-                            icon: const Icon(Icons.photo_library_outlined, size: 18),
+                            onPressed: _controller.busy
+                                ? null
+                                : () => _pick(camera: false),
+                            icon: const Icon(Icons.photo_library_outlined,
+                                size: 18),
                             label: Text(
-                                clip == null ? l.formCheckPickClip : l.formCheckChangeClip,
-                                style: AppTypography.label.copyWith(fontSize: 12.5)),
+                                clip == null
+                                    ? l.formCheckPickClip
+                                    : l.formCheckChangeClip,
+                                style: AppTypography.label
+                                    .copyWith(fontSize: 12.5)),
                             style: OutlinedButton.styleFrom(
                               side: const BorderSide(color: AppColors.border),
                               shape: RoundedRectangleBorder(
@@ -298,19 +322,22 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                     height: 48,
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: _controller.canSend && !_controller.busy ? _send : null,
+                      onPressed: _controller.canSend && !_controller.busy
+                          ? _send
+                          : null,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.red,
                         disabledBackgroundColor: AppColors.surfaceRaised,
                         elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
                       ),
                       child: Text(
                         _controller.failure != null && _controller.fileIsStored
                             ? l.formCheckRetry
                             : l.formCheckSend,
-                        style: AppTypography.label
-                            .copyWith(fontSize: 13.5, fontWeight: FontWeight.w700),
+                        style: AppTypography.label.copyWith(
+                            fontSize: 13.5, fontWeight: FontWeight.w700),
                       ),
                     ),
                   ),
@@ -359,7 +386,8 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
               left: 14,
               top: 14,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   color: const Color(0xCC050505),
                   borderRadius: BorderRadius.circular(9),
@@ -370,8 +398,8 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                     Container(
                       width: 7,
                       height: 7,
-                      decoration:
-                          const BoxDecoration(color: AppColors.red, shape: BoxShape.circle),
+                      decoration: const BoxDecoration(
+                          color: AppColors.red, shape: BoxShape.circle),
                     ),
                     const SizedBox(width: 7),
                     Text(hasClip ? l.formCheckReady : '00:00',

@@ -47,11 +47,12 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
-    final loader = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(bytes.buffer)));
+    final loader = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.view(bytes.buffer)));
     await loader.load();
   }
 }
@@ -66,8 +67,10 @@ void main() {
   testWidgets('the coach flow and the client-made flow', (tester) async {
     final tokens = InMemoryTokenStore();
     final api = ApiClient(tokenStore: tokens, baseUrl: 'http://localhost:8099');
-    final coachAssignment = File('/tmp/plan_assignment.txt').readAsStringSync().trim();
-    final ownAssignment = File('/tmp/self_assignment.txt').readAsStringSync().trim();
+    final coachAssignment =
+        File('/tmp/plan_assignment.txt').readAsStringSync().trim();
+    final ownAssignment =
+        File('/tmp/self_assignment.txt').readAsStringSync().trim();
     final detailSource = ApiWorkoutDetailSource(api);
 
     late WorkoutDetail coachPlan;
@@ -89,7 +92,8 @@ void main() {
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
 
-    Future<void> shoot(String name, Widget home, {List<String?> precache = const []}) async {
+    Future<void> shoot(String name, Widget home,
+        {List<String?> precache = const []}) async {
       await tester.runAsync(() async {
         await tester.pumpWidget(MaterialApp(
           debugShowCheckedModeBanner: false,
@@ -110,20 +114,23 @@ void main() {
         await tester.pumpAndSettle();
       });
       await tester.pumpAndSettle();
-      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
+      await expectLater(
+          find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
     }
 
     // The plans screen, as the app opens it: the week the coach sent.
-    final week = WeekPlanController(
-        LoadWeekPlan(WeekPlanRepositoryImpl(ApiWeekPlanDataSource(CachedApiClient(api)))));
+    final week = WeekPlanController(LoadWeekPlan(
+        WeekPlanRepositoryImpl(ApiWeekPlanDataSource(CachedApiClient(api)))));
     await tester.runAsync(week.load);
     await shoot('flow-coach-1-plans', YourPlanScreen(controller: week));
 
-    final coachController = WorkoutDetailController(detailSource, coachAssignment);
+    final coachController =
+        WorkoutDetailController(detailSource, coachAssignment);
     await tester.runAsync(coachController.load);
     await shoot(
       'flow-coach-2-plan',
-      WorkoutDetailScreen(assignmentId: coachAssignment, controller: coachController),
+      WorkoutDetailScreen(
+          assignmentId: coachAssignment, controller: coachController),
       precache: [for (final e in coachPlan.exercises) e.mediaUrl],
     );
 
@@ -131,7 +138,9 @@ void main() {
     await shoot(
       'flow-coach-3-exercise',
       ExerciseDetailScreen(
-        name: coachRow.nameAr?.trim().isNotEmpty == true ? coachRow.nameAr!.trim() : coachRow.name,
+        name: coachRow.nameAr?.trim().isNotEmpty == true
+            ? coachRow.nameAr!.trim()
+            : coachRow.name,
         mediaUrl: coachRow.mediaUrl,
         mediaClipUrl: coachRow.mediaClipUrl,
         instructions: coachRow.instructionsAr.isNotEmpty
@@ -154,7 +163,8 @@ void main() {
     await tester.runAsync(ownController.load);
     await shoot(
       'flow-mine-1-plan',
-      WorkoutDetailScreen(assignmentId: ownAssignment, controller: ownController),
+      WorkoutDetailScreen(
+          assignmentId: ownAssignment, controller: ownController),
       precache: [for (final e in ownPlan.exercises) e.mediaUrl],
     );
 
@@ -162,7 +172,9 @@ void main() {
     await shoot(
       'flow-mine-2-exercise',
       ExerciseDetailScreen(
-        name: ownRow.nameAr?.trim().isNotEmpty == true ? ownRow.nameAr!.trim() : ownRow.name,
+        name: ownRow.nameAr?.trim().isNotEmpty == true
+            ? ownRow.nameAr!.trim()
+            : ownRow.name,
         mediaUrl: ownRow.mediaUrl,
         mediaClipUrl: ownRow.mediaClipUrl,
         instructions: ownRow.instructionsAr.isNotEmpty

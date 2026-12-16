@@ -13,10 +13,12 @@ class TargetsRepositoryImpl implements TargetsRepository {
   final TargetsRemoteDataSource _remote;
 
   @override
-  Future<TargetsView> current(String clientId) => _guard(() => _remote.current(clientId));
+  Future<TargetsView> current(String clientId) =>
+      _guard(() => _remote.current(clientId));
 
   @override
-  Future<NutritionTarget> suggest(String clientId, TargetSuggestion suggestion) =>
+  Future<NutritionTarget> suggest(
+          String clientId, TargetSuggestion suggestion) =>
       _guard(() => _remote.suggest(clientId, suggestion));
 
   @override

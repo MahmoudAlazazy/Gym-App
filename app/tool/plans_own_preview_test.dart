@@ -44,17 +44,19 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
-    final loader = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(bytes.buffer)));
+    final loader = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.view(bytes.buffer)));
     await loader.load();
   }
 }
 
 class _Session {
-  const _Session(this.title, this.meta, {this.done = false, this.next = false, this.mine = false});
+  const _Session(this.title, this.meta,
+      {this.done = false, this.next = false, this.mine = false});
   final String title;
   final String meta;
   final bool done;
@@ -64,7 +66,8 @@ class _Session {
 
 /// The Plans screen as I would build it with his own workouts on it.
 class PlansOwnPreview extends StatelessWidget {
-  const PlansOwnPreview({super.key, required this.coachName, required this.sessions});
+  const PlansOwnPreview(
+      {super.key, required this.coachName, required this.sessions});
 
   final String? coachName;
   final List<_Session> sessions;
@@ -84,22 +87,26 @@ class PlansOwnPreview extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
               child: Row(
                 children: [
-                  const Icon(Icons.calendar_month_outlined, size: 22, color: Colors.white),
+                  const Icon(Icons.calendar_month_outlined,
+                      size: 22, color: Colors.white),
                   const Spacer(),
                   Column(
                     children: [
                       Row(
                         children: [
                           Text(l.yourPlanTitle,
-                              style: AppTypography.screenTitle.copyWith(fontSize: 26, height: 0.95)),
+                              style: AppTypography.screenTitle
+                                  .copyWith(fontSize: 26, height: 0.95)),
                           const SizedBox(width: 4),
-                          const Icon(Icons.keyboard_arrow_down_rounded, size: 22, color: Colors.white),
+                          const Icon(Icons.keyboard_arrow_down_rounded,
+                              size: 22, color: Colors.white),
                         ],
                       ),
                       const SizedBox(height: 4),
                       if (coachName != null)
                         Text(l.coachLine(coachName!),
-                            style: AppTypography.subtitle.copyWith(fontSize: 12)),
+                            style:
+                                AppTypography.subtitle.copyWith(fontSize: 12)),
                     ],
                   ),
                   const Spacer(),
@@ -117,8 +124,8 @@ class PlansOwnPreview extends StatelessWidget {
                     Column(
                       children: [
                         Text(_days[i],
-                            style: AppTypography.caption
-                                .copyWith(fontSize: 10.5, color: AppColors.textDim)),
+                            style: AppTypography.caption.copyWith(
+                                fontSize: 10.5, color: AppColors.textDim)),
                         const SizedBox(height: 5),
                         Container(
                           width: 38,
@@ -132,7 +139,9 @@ class PlansOwnPreview extends StatelessWidget {
                           child: Text('${13 + i}',
                               style: AppTypography.title.copyWith(
                                   fontSize: 14,
-                                  color: i == 1 ? Colors.white : AppColors.textSecondary)),
+                                  color: i == 1
+                                      ? Colors.white
+                                      : AppColors.textSecondary)),
                         ),
                       ],
                     ),
@@ -175,17 +184,19 @@ class PlansOwnPreview extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.hairline),
               ),
-              child: const Icon(Icons.fitness_center_rounded, size: 28, color: AppColors.red),
+              child: const Icon(Icons.fitness_center_rounded,
+                  size: 28, color: AppColors.red),
             ),
             const SizedBox(height: 16),
             Text('معندكش خطة من المدرب',
                 textAlign: TextAlign.center,
                 style: AppTypography.title.copyWith(fontSize: 18)),
             const SizedBox(height: 8),
-            Text('اعمل خطتك بنفسك: اختار التمارين، حدد المجموعات والتكرارات والوزن، واحفظها وابدأ التمرين.',
+            Text(
+                'اعمل خطتك بنفسك: اختار التمارين، حدد المجموعات والتكرارات والوزن، واحفظها وابدأ التمرين.',
                 textAlign: TextAlign.center,
-                style: AppTypography.subtitle
-                    .copyWith(fontSize: 13, height: 1.6, color: AppColors.textSecondary)),
+                style: AppTypography.subtitle.copyWith(
+                    fontSize: 13, height: 1.6, color: AppColors.textSecondary)),
             const SizedBox(height: 20),
             SizedBox(
               height: 52,
@@ -193,12 +204,15 @@ class PlansOwnPreview extends StatelessWidget {
               child: FilledButton.icon(
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.red,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
                 ),
                 onPressed: () {},
-                icon: const Icon(Icons.add_rounded, size: 20, color: Colors.white),
+                icon: const Icon(Icons.add_rounded,
+                    size: 20, color: Colors.white),
                 label: Text('اعمل خطة بنفسك',
-                    style: AppTypography.title.copyWith(fontSize: 16, color: Colors.white)),
+                    style: AppTypography.title
+                        .copyWith(fontSize: 16, color: Colors.white)),
               ),
             ),
           ],
@@ -221,7 +235,8 @@ class PlansOwnPreview extends StatelessWidget {
           const Icon(Icons.add_rounded, size: 19, color: AppColors.red),
           const SizedBox(width: 8),
           Text('اعمل خطة بنفسك',
-              style: AppTypography.label.copyWith(fontSize: 13.5, color: AppColors.red)),
+              style: AppTypography.label
+                  .copyWith(fontSize: 13.5, color: AppColors.red)),
         ],
       ),
     );
@@ -233,12 +248,14 @@ class PlansOwnPreview extends StatelessWidget {
       decoration: BoxDecoration(
         color: session.next ? const Color(0xFF3A1414) : AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: session.next ? AppColors.red : AppColors.hairline),
+        border: Border.all(
+            color: session.next ? AppColors.red : AppColors.hairline),
       ),
       child: Row(
         children: [
           if (session.done)
-            const Icon(Icons.check_circle_rounded, size: 26, color: AppColors.greenBright)
+            const Icon(Icons.check_circle_rounded,
+                size: 26, color: AppColors.greenBright)
           else if (session.mine)
             const Icon(Icons.person_rounded, size: 24, color: AppColors.red)
           else
@@ -250,11 +267,12 @@ class PlansOwnPreview extends StatelessWidget {
               children: [
                 ScriptText(session.title,
                     softWrap: true,
-                    style: AppTypography.title.copyWith(fontSize: 17, height: 1.2)),
+                    style: AppTypography.title
+                        .copyWith(fontSize: 17, height: 1.2)),
                 const SizedBox(height: 5),
                 Text(session.meta,
-                    style: AppTypography.caption
-                        .copyWith(fontSize: 11.5, color: AppColors.textSecondary)),
+                    style: AppTypography.caption.copyWith(
+                        fontSize: 11.5, color: AppColors.textSecondary)),
               ],
             ),
           ),
@@ -266,7 +284,8 @@ class PlansOwnPreview extends StatelessWidget {
                 border: Border.all(color: AppColors.red),
               ),
               child: Text('تمرينتي',
-                  style: AppTypography.caption.copyWith(fontSize: 10, color: AppColors.red)),
+                  style: AppTypography.caption
+                      .copyWith(fontSize: 10, color: AppColors.red)),
             ),
         ],
       ),
@@ -281,7 +300,8 @@ void main() {
     await _loadFonts();
   });
 
-  testWidgets('the plans screen with his own workout, and with nothing', (tester) async {
+  testWidgets('the plans screen with his own workout, and with nothing',
+      (tester) async {
     final tokens = InMemoryTokenStore();
     final api = ApiClient(tokenStore: tokens, baseUrl: 'http://localhost:8099');
     late List<_Session> sessions;
@@ -330,7 +350,8 @@ void main() {
         ));
         await tester.pumpAndSettle();
       });
-      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
+      await expectLater(
+          find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
     }
 
     await shoot('pv-plans-own', sessions, 'Ahmed Shawky');

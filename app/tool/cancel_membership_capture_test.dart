@@ -51,11 +51,12 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
-    final loader = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(bytes.buffer)));
+    final loader = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.view(bytes.buffer)));
     await loader.load();
   }
 }
@@ -67,7 +68,8 @@ void main() {
     await _loadFonts();
   });
 
-  testWidgets('the membership he holds, and the cancel confirmation', (tester) async {
+  testWidgets('the membership he holds, and the cancel confirmation',
+      (tester) async {
     final tokens = InMemoryTokenStore();
     final api = ApiClient(
         tokenStore: tokens, baseUrl: 'https://fitclub-api-9nnt.onrender.com');
@@ -97,7 +99,8 @@ void main() {
     });
     // ignore: avoid_print
     print('DIAG active=$loaded');
-    expect(loaded?['id'], isNotNull, reason: 'the account holds a membership with an id');
+    expect(loaded?['id'], isNotNull,
+        reason: 'the account holds a membership with an id');
 
     await tester.runAsync(() async {
       await tester.pumpWidget(MaterialApp(
@@ -121,7 +124,8 @@ void main() {
     });
     await tester.pumpAndSettle();
     // ignore: avoid_print
-    print('DIAG card=${find.text('اشتراكك الحالي').evaluate().length} plans=${find.text('3 Months').evaluate().length}');
+    print(
+        'DIAG card=${find.text('اشتراكك الحالي').evaluate().length} plans=${find.text('3 Months').evaluate().length}');
     expect(find.text('اشتراكك الحالي'), findsOneWidget,
         reason: 'the membership he holds is on the page');
     await expectLater(find.byType(MaterialApp),
@@ -148,8 +152,11 @@ class _FixedOffers implements MembershipRepository {
   Future<void> cancel(String id) async {}
 
   @override
-  Future<void> submit({required MembershipPlan plan, required String receiptPath}) async {}
+  Future<void> submit(
+      {required MembershipPlan plan, required String receiptPath}) async {}
 
   @override
-  Future<String> uploadReceipt({required Uint8List bytes, required String extension}) async => 'x';
+  Future<String> uploadReceipt(
+          {required Uint8List bytes, required String extension}) async =>
+      'x';
 }

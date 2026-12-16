@@ -93,7 +93,8 @@ class ForgotPassword {
 
   final AuthRepository _repository;
 
-  Future<void> call({required String email}) => _repository.forgotPassword(email: email);
+  Future<void> call({required String email}) =>
+      _repository.forgotPassword(email: email);
 }
 
 /// Set a new password with the emailed code.
@@ -107,5 +108,6 @@ class ResetPassword {
     required String code,
     required String newPassword,
   }) =>
-      _repository.resetPassword(email: email, code: code, newPassword: newPassword);
+      _repository.resetPassword(
+          email: email, code: code, newPassword: newPassword);
 }

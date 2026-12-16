@@ -39,6 +39,7 @@ class NotificationCopy {
             title: l.notifSubscriptionRejectedTitle,
             body: n.body ?? l.notifSubscriptionRejectedBody,
           ),
-        NotificationKind.unknown => NotificationCopy(title: n.title, body: n.body),
+        NotificationKind.unknown =>
+          NotificationCopy(title: n.title, body: n.body),
       };
 }

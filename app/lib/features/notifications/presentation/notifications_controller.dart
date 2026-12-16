@@ -71,7 +71,8 @@ class NotificationsController extends Controller {
         if (_sawFirstSnapshot) {
           final known = {for (final n in _items) n.id};
           _arrivals.addAll([
-            for (final n in rows) if (!known.contains(n.id) && n.isUnread) n,
+            for (final n in rows)
+              if (!known.contains(n.id) && n.isUnread) n,
           ]);
         }
         _sawFirstSnapshot = true;
@@ -104,7 +105,8 @@ class NotificationsController extends Controller {
     // and a badge that lags a tap reads as a broken button. A failure puts it
     // back rather than leaving a lie on screen.
     _items = [
-      for (final n in _items) n.id == id ? n.copyWith(readAt: DateTime.now()) : n,
+      for (final n in _items)
+        n.id == id ? n.copyWith(readAt: DateTime.now()) : n,
     ];
     notifyListeners();
     final ok = await run(() => repo.markRead(id));

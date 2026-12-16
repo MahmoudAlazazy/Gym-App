@@ -83,5 +83,6 @@ class PlanSession {
 
   /// True when there is anything to say about the session beyond its title.
   /// The words themselves belong to the language, so the screen writes them.
-  bool get hasDetails => durationMinutes != null || exerciseCount > 0 || muscles.isNotEmpty;
+  bool get hasDetails =>
+      durationMinutes != null || exerciseCount > 0 || muscles.isNotEmpty;
 }

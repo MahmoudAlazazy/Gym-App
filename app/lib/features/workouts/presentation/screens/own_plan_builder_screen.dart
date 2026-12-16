@@ -54,7 +54,8 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
     super.dispose();
   }
 
-  bool get _canSave => _title.text.trim().length >= 2 && _items.isNotEmpty && !_saving;
+  bool get _canSave =>
+      _title.text.trim().length >= 2 && _items.isNotEmpty && !_saving;
 
   Future<void> _addExercises() async {
     final pick = widget.pickExercises;
@@ -82,7 +83,8 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
       _error = null;
     });
     try {
-      final data = await source.create(OwnWorkoutDraft(title: _title.text.trim(), items: _items));
+      final data = await source
+          .create(OwnWorkoutDraft(title: _title.text.trim(), items: _items));
       final assignment = data['assignment'];
       final id = assignment is Map ? '${assignment['id'] ?? ''}' : '';
       if (!mounted) return;
@@ -113,11 +115,11 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
                   GestureDetector(
                     onTap: () => Navigator.of(context).maybePop(),
                     child: Icon(
-                      Directionality.of(context) == TextDirection.rtl
-                          ? Icons.chevron_right
-                          : Icons.chevron_left,
-                      size: 26,
-                      color: Colors.white),
+                        Directionality.of(context) == TextDirection.rtl
+                            ? Icons.chevron_right
+                            : Icons.chevron_left,
+                        size: 26,
+                        color: Colors.white),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -131,7 +133,8 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
                         hintStyle: AppTypography.title
                             .copyWith(fontSize: 18, color: AppColors.textDim),
                         isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                        contentPadding:
+                            const EdgeInsets.symmetric(vertical: 10),
                         border: const UnderlineInputBorder(
                           borderSide: BorderSide(color: AppColors.hairline),
                         ),
@@ -145,7 +148,8 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.red,
                         disabledBackgroundColor: AppColors.surfaceAlt,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
                         padding: const EdgeInsets.symmetric(horizontal: 18),
                       ),
                       onPressed: _canSave ? _save : null,
@@ -153,10 +157,12 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
                           ? const SizedBox(
                               width: 16,
                               height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2, color: Colors.white),
                             )
                           : Text(l.savePlan,
-                              style: AppTypography.label.copyWith(fontSize: 13, color: Colors.white)),
+                              style: AppTypography.label
+                                  .copyWith(fontSize: 13, color: Colors.white)),
                     ),
                   ),
                 ],
@@ -167,7 +173,8 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                 child: Text(_error!,
-                    style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.red)),
+                    style: AppTypography.caption
+                        .copyWith(fontSize: 12, color: AppColors.red)),
               ),
             Expanded(
               child: _items.isEmpty
@@ -176,8 +183,10 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 32),
                         child: Text(l.ownPlanEmptyBody,
                             textAlign: TextAlign.center,
-                            style: AppTypography.subtitle
-                                .copyWith(fontSize: 13, height: 1.6, color: AppColors.textSecondary)),
+                            style: AppTypography.subtitle.copyWith(
+                                fontSize: 13,
+                                height: 1.6,
+                                color: AppColors.textSecondary)),
                       ),
                     )
                   : ListView.separated(
@@ -200,10 +209,12 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.add_rounded, size: 20, color: AppColors.red),
+                      const Icon(Icons.add_rounded,
+                          size: 20, color: AppColors.red),
                       const SizedBox(width: 8),
                       Text(l.addExercise,
-                          style: AppTypography.label.copyWith(fontSize: 14, color: AppColors.red)),
+                          style: AppTypography.label
+                              .copyWith(fontSize: 14, color: AppColors.red)),
                     ],
                   ),
                 ),
@@ -218,7 +229,9 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
   Widget _card(BuildContext context, int index, bool arabic) {
     final l = AppLocalizations.of(context);
     final item = _items[index];
-    final raw = arabic && (item.nameAr?.trim().isNotEmpty ?? false) ? item.nameAr!.trim() : item.name;
+    final raw = arabic && (item.nameAr?.trim().isNotEmpty ?? false)
+        ? item.nameAr!.trim()
+        : item.name;
     final name = ScriptText.isLatin(raw) ? displayExerciseName(raw) : raw;
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
@@ -238,29 +251,36 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
                   height: 46,
                   color: Colors.white,
                   child: item.stillUrl == null
-                      ? const Icon(Icons.fitness_center_rounded, size: 18, color: AppColors.textDim)
+                      ? const Icon(Icons.fitness_center_rounded,
+                          size: 18, color: AppColors.textDim)
                       : Image.network(item.stillUrl!, fit: BoxFit.cover),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
-                  crossAxisAlignment: arabic ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                  crossAxisAlignment: arabic
+                      ? CrossAxisAlignment.end
+                      : CrossAxisAlignment.start,
                   children: [
                     ScriptText(name,
                         textAlign: arabic ? TextAlign.right : TextAlign.left,
                         softWrap: true,
-                        style: AppTypography.title.copyWith(fontSize: 16, height: 1.2)),
+                        style: AppTypography.title
+                            .copyWith(fontSize: 16, height: 1.2)),
                     const SizedBox(height: 6),
                     Row(
-                      mainAxisAlignment:
-                          arabic ? MainAxisAlignment.end : MainAxisAlignment.start,
+                      mainAxisAlignment: arabic
+                          ? MainAxisAlignment.end
+                          : MainAxisAlignment.start,
                       children: [
                         _fact(l.setsWord, '${item.sets}'),
                         const SizedBox(width: 8),
-                        _fact(l.repsWord, arabic
-                            ? '${item.repHigh}–${item.repLow}'
-                            : '${item.repLow}–${item.repHigh}'),
+                        _fact(
+                            l.repsWord,
+                            arabic
+                                ? '${item.repHigh}–${item.repLow}'
+                                : '${item.repLow}–${item.repHigh}'),
                       ],
                     ),
                   ],
@@ -271,7 +291,8 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
                 onTap: () => setState(() => _items.removeAt(index)),
                 child: const Padding(
                   padding: EdgeInsets.all(4),
-                  child: Icon(Icons.close_rounded, size: 18, color: AppColors.textDim),
+                  child: Icon(Icons.close_rounded,
+                      size: 18, color: AppColors.textDim),
                 ),
               ),
             ],
@@ -280,13 +301,16 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
           _restRow(l, index, item),
           const SizedBox(height: 8),
           _tableHeader(l, arabic),
-          for (var set = 1; set <= item.sets; set++) _setRow(set, item, index, arabic),
+          for (var set = 1; set <= item.sets; set++)
+            _setRow(set, item, index, arabic),
           TextButton.icon(
-            onPressed: () => setState(() => _items[index] =
-                item.copyWith(sets: item.sets >= 20 ? item.sets : item.sets + 1)),
-            icon: const Icon(Icons.add_rounded, size: 16, color: AppColors.textSecondary),
+            onPressed: () => setState(() => _items[index] = item.copyWith(
+                sets: item.sets >= 20 ? item.sets : item.sets + 1)),
+            icon: const Icon(Icons.add_rounded,
+                size: 16, color: AppColors.textSecondary),
             label: Text(l.addSet,
-                style: AppTypography.label.copyWith(fontSize: 12, color: AppColors.textSecondary)),
+                style: AppTypography.label
+                    .copyWith(fontSize: 12, color: AppColors.textSecondary)),
           ),
         ],
       ),
@@ -303,7 +327,8 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
         child: Row(
           children: [
             Text(label,
-                style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.textDim)),
+                style: AppTypography.caption
+                    .copyWith(fontSize: 11, color: AppColors.textDim)),
             const SizedBox(width: 6),
             Text(value, style: AppTypography.title.copyWith(fontSize: 15)),
           ],
@@ -322,22 +347,25 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
           const Icon(Icons.timer_outlined, size: 15, color: AppColors.red),
           const SizedBox(width: 6),
           Text(l.restLabel,
-              style: AppTypography.label.copyWith(fontSize: 12, color: AppColors.textSecondary)),
+              style: AppTypography.label
+                  .copyWith(fontSize: 12, color: AppColors.textSecondary)),
           const Spacer(),
           _step(Icons.remove_rounded, () {
             if (item.restSeconds <= 0) return;
-            setState(() => _items[index] =
-                item.copyWith(restSeconds: (item.restSeconds - 15).clamp(0, 600)));
+            setState(() => _items[index] = item.copyWith(
+                restSeconds: (item.restSeconds - 15).clamp(0, 600)));
           }),
           SizedBox(
             width: 62,
-            child: Text('${item.restSeconds ~/ 60}:${(item.restSeconds % 60).toString().padLeft(2, '0')}',
-                textAlign: TextAlign.center, style: AppTypography.title.copyWith(fontSize: 14)),
+            child: Text(
+                '${item.restSeconds ~/ 60}:${(item.restSeconds % 60).toString().padLeft(2, '0')}',
+                textAlign: TextAlign.center,
+                style: AppTypography.title.copyWith(fontSize: 14)),
           ),
           _step(Icons.add_rounded, () {
             if (item.restSeconds >= 600) return;
-            setState(() => _items[index] =
-                item.copyWith(restSeconds: (item.restSeconds + 15).clamp(0, 600)));
+            setState(() => _items[index] = item.copyWith(
+                restSeconds: (item.restSeconds + 15).clamp(0, 600)));
           }),
         ],
       ),
@@ -358,14 +386,16 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
       );
 
   Widget _tableHeader(AppLocalizations l, bool arabic) {
-    final style = AppTypography.caption.copyWith(fontSize: 9.5, color: AppColors.textDim);
+    final style =
+        AppTypography.caption.copyWith(fontSize: 9.5, color: AppColors.textDim);
     return Padding(
       padding: const EdgeInsets.only(bottom: 6, top: 2),
       child: Row(
         children: [
           SizedBox(
               width: 58,
-              child: Text(l.setColumnWord, style: style, textAlign: TextAlign.center)),
+              child: Text(l.setColumnWord,
+                  style: style, textAlign: TextAlign.center)),
           const SizedBox(width: 5),
           Expanded(
             flex: 2,
@@ -384,7 +414,8 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
                 children: [
                   Text(l.rangeColumnWord, style: style),
                   const SizedBox(width: 3),
-                  const Icon(Icons.swap_horiz_rounded, size: 11, color: AppColors.red),
+                  const Icon(Icons.swap_horiz_rounded,
+                      size: 11, color: AppColors.red),
                 ],
               ),
             ),
@@ -399,7 +430,8 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
                 children: [
                   Text(l.kgColumnWord, style: style),
                   const SizedBox(width: 3),
-                  const Icon(Icons.unfold_more_rounded, size: 11, color: AppColors.red),
+                  const Icon(Icons.unfold_more_rounded,
+                      size: 11, color: AppColors.red),
                 ],
               ),
             ),
@@ -420,7 +452,8 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
             width: 58,
             child: Text('$set',
                 textAlign: TextAlign.center,
-                style: AppTypography.title.copyWith(fontSize: 14, color: AppColors.textSecondary)),
+                style: AppTypography.title
+                    .copyWith(fontSize: 14, color: AppColors.textSecondary)),
           ),
           const SizedBox(width: 5),
           // What he lifted last time: nothing to show until the card reads the
@@ -429,7 +462,8 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
             flex: 2,
             child: Text('-',
                 textAlign: TextAlign.center,
-                style: AppTypography.title.copyWith(fontSize: 14, color: AppColors.textDim)),
+                style: AppTypography.title
+                    .copyWith(fontSize: 14, color: AppColors.textDim)),
           ),
           const SizedBox(width: 5),
           Expanded(
@@ -460,19 +494,22 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: AppColors.hairline),
             ),
-            child: const Icon(Icons.check_rounded, size: 19, color: AppColors.textDim),
+            child: const Icon(Icons.check_rounded,
+                size: 19, color: AppColors.textDim),
           ),
         ],
       ),
     );
   }
 
-  static String _kg(double kg) => kg == kg.roundToDouble() ? '${kg.round()}' : kg.toStringAsFixed(1);
+  static String _kg(double kg) =>
+      kg == kg.roundToDouble() ? '${kg.round()}' : kg.toStringAsFixed(1);
 
   /// The weight he types, one dialog per set row's value: the same number is the
   /// plan's target for that exercise.
   Future<void> _editWeight(int index, OwnWorkoutItem item) async {
-    final controller = TextEditingController(text: item.weightKg == null ? '' : _kg(item.weightKg!));
+    final controller = TextEditingController(
+        text: item.weightKg == null ? '' : _kg(item.weightKg!));
     final value = await showDialog<double?>(
       context: context,
       builder: (context) => AlertDialog(
@@ -490,18 +527,22 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: Text(AppLocalizations.of(context).doneWord,
-                style: AppTypography.label.copyWith(fontSize: 13, color: AppColors.textSecondary)),
+                style: AppTypography.label
+                    .copyWith(fontSize: 13, color: AppColors.textSecondary)),
           ),
           TextButton(
-            onPressed: () => Navigator.of(context).pop(double.tryParse(controller.text.trim())),
+            onPressed: () => Navigator.of(context)
+                .pop(double.tryParse(controller.text.trim())),
             child: Text(AppLocalizations.of(context).saveWord,
-                style: AppTypography.label.copyWith(fontSize: 13, color: AppColors.red)),
+                style: AppTypography.label
+                    .copyWith(fontSize: 13, color: AppColors.red)),
           ),
         ],
       ),
     );
     if (!mounted || value == null) return;
-    setState(() => _items[index] = item.copyWith(weightKg: value.clamp(0, 1000)));
+    setState(
+        () => _items[index] = item.copyWith(weightKg: value.clamp(0, 1000)));
   }
 
   Widget _box(String value, {bool alignEnd = false, IconData? trailing}) {
@@ -516,11 +557,14 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Row(
-          mainAxisAlignment: alignEnd ? MainAxisAlignment.spaceBetween : MainAxisAlignment.center,
+          mainAxisAlignment: alignEnd
+              ? MainAxisAlignment.spaceBetween
+              : MainAxisAlignment.center,
           children: [
             Text(value,
                 style: AppTypography.title.copyWith(
-                    fontSize: 18, color: value.isEmpty ? AppColors.textDim : Colors.white)),
+                    fontSize: 18,
+                    color: value.isEmpty ? AppColors.textDim : Colors.white)),
             if (trailing != null) ...[
               const SizedBox(width: 6),
               Icon(trailing, size: 12, color: AppColors.textDim),

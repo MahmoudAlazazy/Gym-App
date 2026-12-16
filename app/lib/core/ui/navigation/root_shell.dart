@@ -134,7 +134,9 @@ class _RootShellState extends State<RootShell> {
                       Icon(
                         widget.tabs[i].icon,
                         size: 23,
-                        color: i == _index ? AppColors.red : AppColors.textSecondary,
+                        color: i == _index
+                            ? AppColors.red
+                            : AppColors.textSecondary,
                       ),
                       const SizedBox(height: 4),
                       // Two lines, never an ellipsis: "All Coaches" is a tab
@@ -146,7 +148,9 @@ class _RootShellState extends State<RootShell> {
                         style: AppTypography.navLabel.copyWith(
                           fontSize: 10.5,
                           height: 1.05,
-                          color: i == _index ? AppColors.red : AppColors.textSecondary,
+                          color: i == _index
+                              ? AppColors.red
+                              : AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -180,11 +184,20 @@ List<RootTab> clientTabs({
         onTap: firstTabOnTap,
       ),
       RootTab(icon: Icons.assignment_outlined, label: l.navPlans, screen: plan),
-      RootTab(icon: Icons.bar_chart_rounded, label: l.navProgress, screen: progress),
+      RootTab(
+          icon: Icons.bar_chart_rounded,
+          label: l.navProgress,
+          screen: progress),
       // The library sits where the chat tab used to: the chat is one action,
       // and it lives on the round button above the bar.
-      RootTab(icon: Icons.fitness_center_rounded, label: l.navLibrary, screen: library),
-      RootTab(icon: Icons.person_outline_rounded, label: l.navProfile, screen: profile),
+      RootTab(
+          icon: Icons.fitness_center_rounded,
+          label: l.navLibrary,
+          screen: library),
+      RootTab(
+          icon: Icons.person_outline_rounded,
+          label: l.navProfile,
+          screen: profile),
     ];
 
 /// The coach's four tabs. Plans is left out until he asks for it.
@@ -197,7 +210,16 @@ List<RootTab> coachTabs({
 }) =>
     [
       RootTab(icon: Icons.home_rounded, label: l.navHome, screen: home),
-      RootTab(icon: Icons.people_outline_rounded, label: l.navClients, screen: clients),
-      RootTab(icon: Icons.chat_bubble_outline_rounded, label: l.navChat, screen: chat),
-      RootTab(icon: Icons.person_outline_rounded, label: l.navProfile, screen: profile),
+      RootTab(
+          icon: Icons.people_outline_rounded,
+          label: l.navClients,
+          screen: clients),
+      RootTab(
+          icon: Icons.chat_bubble_outline_rounded,
+          label: l.navChat,
+          screen: chat),
+      RootTab(
+          icon: Icons.person_outline_rounded,
+          label: l.navProfile,
+          screen: profile),
     ];

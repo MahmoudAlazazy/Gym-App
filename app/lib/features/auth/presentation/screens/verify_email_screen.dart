@@ -58,7 +58,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     setState(() => _busy = false);
     if (!ok || controller.user == null) {
       final failure = controller.failure;
-      setState(() => _problem = failure is AppException ? failure.message : t.codeRejected);
+      setState(() => _problem =
+          failure is AppException ? failure.message : t.codeRejected);
       return;
     }
     widget.onVerified?.call();
@@ -94,7 +95,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       backdrop: 'assets/images/gym_bg.jpg',
       step: 1,
       title: t.verifyEmailTitle,
-      subtitle: email == null ? t.verifyEmailBody : '${t.verifyEmailBody}\n$email',
+      subtitle:
+          email == null ? t.verifyEmailBody : '${t.verifyEmailBody}\n$email',
       actionLabel: t.verifyAction,
       onAction: _busy ? null : _submit,
       showArrow: false,
@@ -104,19 +106,22 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
             const SizedBox(height: 4),
             Text(_notice!,
                 textAlign: TextAlign.center,
-                style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.green)),
+                style: AppTypography.caption
+                    .copyWith(fontSize: 12, color: AppColors.green)),
           ],
           if (_problem != null) ...[
             const SizedBox(height: 4),
             Text(_problem!,
                 textAlign: TextAlign.center,
-                style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.red)),
+                style: AppTypography.caption
+                    .copyWith(fontSize: 12, color: AppColors.red)),
           ],
           const SizedBox(height: 6),
           TextButton(
             onPressed: _busy ? null : _resend,
             child: Text(t.resendCode,
-                style: AppTypography.label.copyWith(fontSize: 12.5, color: AppColors.red)),
+                style: AppTypography.label
+                    .copyWith(fontSize: 12.5, color: AppColors.red)),
           ),
         ],
       ),

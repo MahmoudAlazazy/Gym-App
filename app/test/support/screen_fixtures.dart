@@ -72,10 +72,8 @@ import 'package:gym_app/features/targets/presentation/screens/targets_screen.dar
 import 'package:gym_app/features/workouts/presentation/screens/exercise_detail_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/exercise_picker_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/muscle_map_screen.dart';
-import 'package:gym_app/features/workouts/presentation/screens/program_week_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/push_day_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_builder_screen.dart';
-import 'package:gym_app/features/workouts/presentation/screens/workout_plan_screen.dart';
 
 // ---------------------------------------------------------------- fixtures
 
@@ -403,12 +401,7 @@ Map<String, Widget Function(BuildContext)> allScreens() => {
           ExercisePickerScreen(onDone: (_) => _open(c, 'picked')),
       'muscle-map': (_) => const MuscleMapScreen(
           exerciseName: 'Bench Press', targetMuscle: 'Chest'),
-      'program-week': (c) => ProgramWeekScreen(
-            onAssign: () => _open(c, 'assign'),
-            onAssignRequested: (_) => _open(c, 'assign-requested'),
-          ),
       'push-day': (_) => const PushDayScreen(),
-      'workout-plan': (_) => const WorkoutPlanScreen(),
       'workout-builder': (c) => WorkoutBuilderScreen(
             onAddExercises: () => _open(c, 'add-exercises'),
             onSave: (_, __) => _open(c, 'saved'),

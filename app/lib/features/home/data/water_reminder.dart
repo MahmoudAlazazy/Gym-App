@@ -28,7 +28,8 @@ class WaterReminder {
   static const String _icon = 'ic_notification';
   static const String _channelId = 'fit_club_water';
   static const String _channelName = 'Water reminders';
-  static const String _channelDescription = 'A nudge to drink, every two hours from 9am to 11pm.';
+  static const String _channelDescription =
+      'A nudge to drink, every two hours from 9am to 11pm.';
 
   static const String zone = 'Africa/Cairo';
 
@@ -69,11 +70,14 @@ class WaterReminder {
     await _prepare();
     final android = _plugin.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
-    if (android != null) return await android.requestNotificationsPermission() ?? true;
+    if (android != null)
+      return await android.requestNotificationsPermission() ?? true;
     final ios = _plugin.resolvePlatformSpecificImplementation<
         IOSFlutterLocalNotificationsPlugin>();
     if (ios != null) {
-      return await ios.requestPermissions(alert: true, badge: true, sound: true) ?? false;
+      return await ios.requestPermissions(
+              alert: true, badge: true, sound: true) ??
+          false;
     }
     return false;
   }
@@ -89,7 +93,8 @@ class WaterReminder {
     final out = <DateTime>[];
     final reachedToday = cups >= goal;
     for (var day = 0; day < horizonDays; day++) {
-      final date = DateTime(now.year, now.month, now.day).add(Duration(days: day));
+      final date =
+          DateTime(now.year, now.month, now.day).add(Duration(days: day));
       if (day == 0 && reachedToday) continue;
       for (final hour in hours) {
         final at = DateTime(date.year, date.month, date.day, hour);
@@ -128,7 +133,8 @@ class WaterReminder {
             enableVibration: true,
             playSound: false,
           ),
-          iOS: DarwinNotificationDetails(presentSound: false, presentBanner: true),
+          iOS: DarwinNotificationDetails(
+              presentSound: false, presentBanner: true),
         ),
         // Inexact on purpose: an exact alarm needs the special permission on
         // Android 12 and later, and a nudge that lands a few minutes late is

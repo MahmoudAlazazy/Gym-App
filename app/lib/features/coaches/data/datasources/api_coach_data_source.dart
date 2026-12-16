@@ -14,14 +14,19 @@ class ApiCoachDataSource implements CoachRemoteDataSource {
 
   final ApiClient _api;
 
-  double _num(Object? v, [double fallback = 0]) => v is num ? v.toDouble() : (v is String ? double.tryParse(v) ?? fallback : fallback);
+  double _num(Object? v, [double fallback = 0]) => v is num
+      ? v.toDouble()
+      : (v is String ? double.tryParse(v) ?? fallback : fallback);
 
-  int? _int(Object? v) => v is num ? v.toInt() : (v is String ? int.tryParse(v) : null);
+  int? _int(Object? v) =>
+      v is num ? v.toInt() : (v is String ? int.tryParse(v) : null);
 
   Coach _coach(Map<String, dynamic> row) => Coach(
         id: row['id'] as String,
         headline: row['headline'] as String? ?? '',
-        bio: (row['bio'] as String?)?.trim().isEmpty == true ? null : row['bio'] as String?,
+        bio: (row['bio'] as String?)?.trim().isEmpty == true
+            ? null
+            : row['bio'] as String?,
         displayName: row['full_name'] as String?,
         specialty: row['specialty'] as String?,
         yearsExperience: _int(row['years_experience']),
@@ -35,7 +40,8 @@ class ApiCoachDataSource implements CoachRemoteDataSource {
       );
 
   @override
-  Future<List<Coach>> listed({String? query, String? specialty, int limit = 50}) async {
+  Future<List<Coach>> listed(
+      {String? query, String? specialty, int limit = 50}) async {
     final data = await _api.get('/api/v1/client/coaches', query: {
       if (query != null && query.trim().isNotEmpty) 'q': query.trim(),
       if (specialty != null && specialty.isNotEmpty) 'specialty': specialty,
@@ -43,7 +49,9 @@ class ApiCoachDataSource implements CoachRemoteDataSource {
     });
     final items = data is Map<String, dynamic> ? data['items'] : null;
     return [
-      for (final row in (items as List<dynamic>? ?? const <dynamic>[]).whereType<Map<String, dynamic>>()) _coach(row),
+      for (final row in (items as List<dynamic>? ?? const <dynamic>[])
+          .whereType<Map<String, dynamic>>())
+        _coach(row),
     ];
   }
 
@@ -66,7 +74,8 @@ class ApiCoachDataSource implements CoachRemoteDataSource {
         .whereType<Map<String, dynamic>>()
         .map((p) => _int(p['price_cents']))
         .whereType<int>()
-        .fold<int?>(null, (best, price) => best == null || price < best ? price : best);
+        .fold<int?>(
+            null, (best, price) => best == null || price < best ? price : best);
     return _coach({...coach, 'from_price_cents': cheapest});
   }
 }

@@ -7,7 +7,8 @@ class LoadCoaches {
 
   final CoachDirectoryRepository _repository;
 
-  Future<List<Coach>> call({String? query, String? specialty, int limit = 50}) =>
+  Future<List<Coach>> call(
+          {String? query, String? specialty, int limit = 50}) =>
       _repository.listed(query: query, specialty: specialty, limit: limit);
 }
 

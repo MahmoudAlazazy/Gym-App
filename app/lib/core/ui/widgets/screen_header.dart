@@ -83,7 +83,10 @@ class ScreenTitleBar extends StatelessWidget {
           Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(title, style: upright ? AppTypography.screenTitleUpright : AppTypography.screenTitle.copyWith(fontSize: 26)),
+              Text(title,
+                  style: upright
+                      ? AppTypography.screenTitleUpright
+                      : AppTypography.screenTitle.copyWith(fontSize: 26)),
               if (subtitle != null) ...[
                 const SizedBox(height: 5),
                 Text(subtitle!, style: AppTypography.subtitle),
@@ -112,7 +115,9 @@ class SectionTitle extends StatelessWidget {
         if (trailing != null)
           trailing!
         else
-          const Expanded(child: Divider(color: AppColors.hairlineStrong, height: 1, thickness: 1)),
+          const Expanded(
+              child: Divider(
+                  color: AppColors.hairlineStrong, height: 1, thickness: 1)),
       ],
     );
   }

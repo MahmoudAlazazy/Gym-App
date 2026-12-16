@@ -93,7 +93,10 @@ class ReceiptPicker extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                 ] else ...[
-                  Icon(picked ? Icons.check_circle_outline : Icons.upload_file_outlined,
+                  Icon(
+                      picked
+                          ? Icons.check_circle_outline
+                          : Icons.upload_file_outlined,
                       size: 18,
                       color: picked ? AppColors.green : AppColors.textMuted),
                   const SizedBox(width: 12),
@@ -111,18 +114,20 @@ class ReceiptPicker extends StatelessWidget {
                                   : pickLabel,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.bodyText.copyWith(fontSize: 13.5)),
+                          style:
+                              AppTypography.bodyText.copyWith(fontSize: 13.5)),
                       if (picked) ...[
                         const SizedBox(height: 4),
                         Text(readyLabel,
-                            style: AppTypography.caption
-                                .copyWith(fontSize: 11.5, color: AppColors.green)),
+                            style: AppTypography.caption.copyWith(
+                                fontSize: 11.5, color: AppColors.green)),
                       ] else if (hint != null) ...[
                         const SizedBox(height: 3),
                         Text(hint!,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.caption.copyWith(fontSize: 11.5)),
+                            style:
+                                AppTypography.caption.copyWith(fontSize: 11.5)),
                       ],
                     ],
                   ),
@@ -142,7 +147,8 @@ class ReceiptPicker extends StatelessWidget {
         if (error != null) ...[
           const SizedBox(height: 10),
           Text(error!,
-              style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.red)),
+              style: AppTypography.caption
+                  .copyWith(fontSize: 12, color: AppColors.red)),
         ],
       ],
     );

@@ -22,10 +22,11 @@ class ChatRemoteDataSource implements ChatSource {
   /// two people in the conversation, and write only under the sender's folder.
   static const mediaBucket = 'chat-media';
 
-  static const _columns = 'id, body, sender_id, created_at, delivered_at, read_at, '
+  static const _columns =
+      'id, body, sender_id, created_at, delivered_at, read_at, '
       'client_token, attachment_path, attachment_type, attachment_name, attachment_bytes';
 
-@override
+  @override
   Future<List<ChatMessage>> conversation() async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) throw StateError('No signed-in user; chat needs one.');
@@ -48,7 +49,8 @@ class ChatRemoteDataSource implements ChatSource {
       final path = messages[i].attachmentPath;
       if (path == null) continue;
       try {
-        final url = await _client.storage.from(mediaBucket).createSignedUrl(path, 3600);
+        final url =
+            await _client.storage.from(mediaBucket).createSignedUrl(path, 3600);
         messages[i] = messages[i].copyWith(mediaUrl: url);
       } catch (_) {
         // Left unsigned on purpose; the bubble draws the file, not a broken image.
@@ -82,7 +84,7 @@ class ChatRemoteDataSource implements ChatSource {
   /// column filters, so the thread is narrowed in Dart. RLS already limits the
   /// rows this client can receive to his own conversation, so the filter is a
   /// belt on top of that, not the only guard.
-@override
+  @override
   Stream<List<ChatMessage>> watch() async* {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) throw StateError('No signed-in user; chat needs one.');
@@ -106,13 +108,14 @@ class ChatRemoteDataSource implements ChatSource {
             ]);
   }
 
-@override
+  @override
   Future<void> send(String body, {String? clientToken}) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) throw StateError('No signed-in user; chat needs one.');
     final coachId = await _coachId(userId);
     if (coachId == null) {
-      throw StateError('No coach yet: a client can only message his own coach.');
+      throw StateError(
+          'No coach yet: a client can only message his own coach.');
     }
     await _client.from('chat_messages').insert({
       'client_id': userId,
@@ -123,19 +126,23 @@ class ChatRemoteDataSource implements ChatSource {
     });
   }
 
-@override
-  Future<void> sendAttachment(ChatAttachment attachment, {String? clientToken}) async {
+  @override
+  Future<void> sendAttachment(ChatAttachment attachment,
+      {String? clientToken}) async {
     final userId = _client.auth.currentUser?.id;
-    if (userId == null) throw StateError('No signed-in user; a file needs one.');
+    if (userId == null)
+      throw StateError('No signed-in user; a file needs one.');
     final coachId = await _coachId(userId);
     if (coachId == null) {
-      throw StateError('No coach yet: a client can only message his own coach.');
+      throw StateError(
+          'No coach yet: a client can only message his own coach.');
     }
 
     // Under the sender's own folder: the write policy checks that first segment
     // against auth.uid(), and the name is stripped of anything a path cannot
     // carry so a phone's file name cannot decide where the file lands.
-    final safeName = attachment.name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+    final safeName =
+        attachment.name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
     final path = '$userId/${_uuid()}_$safeName';
     final bucket = _client.storage.from(mediaBucket);
     await bucket.uploadBinary(
@@ -171,7 +178,7 @@ class ChatRemoteDataSource implements ChatSource {
 
   /// Typing is presence on the conversation's channel: it exists only while a
   /// screen is open, and nothing is written to the database for it.
-@override
+  @override
   Stream<bool> peerTyping() {
     final controller = StreamController<bool>();
     var closed = false;
@@ -182,7 +189,8 @@ class ChatRemoteDataSource implements ChatSource {
       final userId = _client.auth.currentUser?.id;
       final typing = channel.presenceState().any((state) =>
           state.key != userId &&
-          state.presences.any((presence) => presence.payload['typing'] == true));
+          state.presences
+              .any((presence) => presence.payload['typing'] == true));
       controller.add(typing);
     }
 
@@ -221,7 +229,7 @@ class ChatRemoteDataSource implements ChatSource {
     return controller.stream;
   }
 
-@override
+  @override
   Future<void> setTyping(bool typing) async {
     final channel = _presence;
     if (channel == null) return;
@@ -240,8 +248,7 @@ class ChatRemoteDataSource implements ChatSource {
         .from('subscriptions')
         .select('coach_id')
         .eq('client_id', userId)
-        .inFilter('status', ['active', 'past_due', 'pending'])
-        .limit(1);
+        .inFilter('status', ['active', 'past_due', 'pending']).limit(1);
     if (subs.isNotEmpty) return subs.first['coach_id'] as String?;
 
     final List<Map<String, dynamic>> assigned = await _client
@@ -260,7 +267,8 @@ class ChatRemoteDataSource implements ChatSource {
     final bytes = List<int>.generate(16, (_) => random.nextInt(256));
     bytes[6] = (bytes[6] & 0x0f) | 0x40;
     bytes[8] = (bytes[8] & 0x3f) | 0x80;
-    final hex = [for (final b in bytes) b.toRadixString(16).padLeft(2, '0')].join();
+    final hex =
+        [for (final b in bytes) b.toRadixString(16).padLeft(2, '0')].join();
     return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
         '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
   }

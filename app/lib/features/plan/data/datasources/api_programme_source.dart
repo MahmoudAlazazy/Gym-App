@@ -61,24 +61,30 @@ class ApiProgrammeSource {
 
   final ApiClient _api;
 
-  int? _int(Object? v) => v is num ? v.toInt() : (v is String ? int.tryParse(v) : null);
+  int? _int(Object? v) =>
+      v is num ? v.toInt() : (v is String ? int.tryParse(v) : null);
 
   Future<Programme?> load() async {
     final data = await _api.get('/api/v1/client/program');
-    final map = data is Map ? data.map((k, v) => MapEntry('$k', v)) : const <String, dynamic>{};
+    final map = data is Map
+        ? data.map((k, v) => MapEntry('$k', v))
+        : const <String, dynamic>{};
     final program = map['program'] is Map
         ? (map['program'] as Map).map((k, v) => MapEntry('$k', v))
         : const <String, dynamic>{};
     if (program.isEmpty) return null;
 
     final days = <ProgrammeDay>[];
-    final rows = map['days'] is List ? (map['days'] as List) : const <dynamic>[];
+    final rows =
+        map['days'] is List ? (map['days'] as List) : const <dynamic>[];
     for (final row in rows) {
       if (row is! Map) continue;
       final dayOfWeek = _int(row['day_of_week']);
       if (dayOfWeek == null) continue;
       final exercises = <ProgrammeExercise>[];
-      final exerciseRows = row['exercises'] is List ? (row['exercises'] as List) : const <dynamic>[];
+      final exerciseRows = row['exercises'] is List
+          ? (row['exercises'] as List)
+          : const <dynamic>[];
       for (final e in exerciseRows) {
         if (e is! Map) continue;
         exercises.add(

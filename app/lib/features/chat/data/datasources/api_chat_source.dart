@@ -37,7 +37,9 @@ class ApiChatSource implements ChatSource {
   Future<List<ChatMessage>> conversation() async {
     final me = await _me();
     final data = await _api.get('/api/v1/client/chat', query: {'limit': 100});
-    final items = data is Map<String, dynamic> ? (data['items'] as List<dynamic>?) ?? const [] : const <dynamic>[];
+    final items = data is Map<String, dynamic>
+        ? (data['items'] as List<dynamic>?) ?? const []
+        : const <dynamic>[];
     return [
       for (final row in items.whereType<Map<String, dynamic>>()) _map(row, me),
     ];
@@ -66,7 +68,8 @@ class ApiChatSource implements ChatSource {
   }
 
   @override
-  Future<void> sendAttachment(ChatAttachment attachment, {String? clientToken}) async {
+  Future<void> sendAttachment(ChatAttachment attachment,
+      {String? clientToken}) async {
     final kind = attachment.type;
     if (kind != 'image' && kind != 'video') {
       throw UnsupportedError(
@@ -77,7 +80,8 @@ class ApiChatSource implements ChatSource {
       bytes: attachment.bytes,
       filename: attachment.name,
     );
-    final url = uploaded is Map<String, dynamic> ? uploaded['url'] as String? : null;
+    final url =
+        uploaded is Map<String, dynamic> ? uploaded['url'] as String? : null;
     if (url == null) throw StateError('The upload returned no URL.');
     await _api.post('/api/v1/client/chat', body: {
       'body': attachment.name,

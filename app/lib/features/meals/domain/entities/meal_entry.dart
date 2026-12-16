@@ -54,8 +54,8 @@ enum MealSlot {
   const MealSlot(this.wire);
   final String wire;
 
-  static MealSlot fromWire(String value) =>
-      MealSlot.values.firstWhere((s) => s.wire == value, orElse: () => MealSlot.snack);
+  static MealSlot fromWire(String value) => MealSlot.values
+      .firstWhere((s) => s.wire == value, orElse: () => MealSlot.snack);
 }
 
 /// A day's totals, summed from the entries themselves - never from a target.
@@ -84,6 +84,7 @@ class DailyTotals {
       f += entry.fatG;
       n++;
     }
-    return DailyTotals(energyKcal: e, proteinG: p, carbG: c, fatG: f, entryCount: n);
+    return DailyTotals(
+        energyKcal: e, proteinG: p, carbG: c, fatG: f, entryCount: n);
   }
 }

@@ -46,8 +46,8 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
     final loader = FontLoader('MaterialIcons')
@@ -63,13 +63,15 @@ void main() {
     await _loadFonts();
   });
 
-  testWidgets('the exercise detail page from the live catalogue', (tester) async {
+  testWidgets('the exercise detail page from the live catalogue',
+      (tester) async {
     final tokens = InMemoryTokenStore();
     final api = ApiClient(tokenStore: tokens, baseUrl: 'http://localhost:8099');
     late CatalogueExercise exercise;
     await tester.runAsync(() async {
       await tokens.save(
-          accessToken: File('/tmp/progress_token.txt').readAsStringSync().trim(),
+          accessToken:
+              File('/tmp/progress_token.txt').readAsStringSync().trim(),
           refreshToken: 'unused');
       final source = ApiCatalogueDataSource(CachedApiClient(api));
       final rows = await source.browse(query: 'bench press', limit: 5);

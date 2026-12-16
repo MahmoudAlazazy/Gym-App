@@ -42,7 +42,8 @@ class _GoalScreenState extends State<GoalScreen> {
     }
   }
 
-  static String _trim(double v) => v == v.roundToDouble() ? '${v.toInt()}' : '$v';
+  static String _trim(double v) =>
+      v == v.roundToDouble() ? '${v.toInt()}' : '$v';
 
   static const _goalValues = <FitnessGoal>[
     FitnessGoal.loseWeight,
@@ -128,7 +129,8 @@ class _GoalScreenState extends State<GoalScreen> {
                 for (var col = 0; col < 2; col++) ...[
                   Expanded(
                     child: ChoiceTile(
-                      label: _goalLabels(AppLocalizations.of(context))[row * 2 + col],
+                      label: _goalLabels(
+                          AppLocalizations.of(context))[row * 2 + col],
                       icon: _goalIcons[row * 2 + col],
                       selected: _selected == row * 2 + col,
                       onTap: () => setState(() => _selected = row * 2 + col),
@@ -143,7 +145,8 @@ class _GoalScreenState extends State<GoalScreen> {
           if (_problem != null) ...[
             const SizedBox(height: 10),
             Text(_problem!,
-                style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.red)),
+                style: AppTypography.caption
+                    .copyWith(fontSize: 12, color: AppColors.red)),
           ],
           const SizedBox(height: 22),
           QField(
@@ -151,7 +154,8 @@ class _GoalScreenState extends State<GoalScreen> {
             hint: AppLocalizations.of(context).weightKgLabel,
             keyboard: TextInputType.number,
             controller: _weight,
-            trailing: Text(AppLocalizations.of(context).egWeight, style: const TextStyle(fontSize: 12, color: AppColors.textDim)),
+            trailing: Text(AppLocalizations.of(context).egWeight,
+                style: const TextStyle(fontSize: 12, color: AppColors.textDim)),
           ),
           const SizedBox(height: 12),
           QField(
@@ -159,7 +163,8 @@ class _GoalScreenState extends State<GoalScreen> {
             hint: AppLocalizations.of(context).heightCmLabel,
             keyboard: TextInputType.number,
             controller: _height,
-            trailing: Text(AppLocalizations.of(context).egHeight, style: const TextStyle(fontSize: 12, color: AppColors.textDim)),
+            trailing: Text(AppLocalizations.of(context).egHeight,
+                style: const TextStyle(fontSize: 12, color: AppColors.textDim)),
           ),
           const SizedBox(height: 12),
           QField(
@@ -167,7 +172,8 @@ class _GoalScreenState extends State<GoalScreen> {
             hint: AppLocalizations.of(context).ageLabel,
             keyboard: TextInputType.number,
             controller: _age,
-            trailing: Text(AppLocalizations.of(context).egAge, style: const TextStyle(fontSize: 12, color: AppColors.textDim)),
+            trailing: Text(AppLocalizations.of(context).egAge,
+                style: const TextStyle(fontSize: 12, color: AppColors.textDim)),
           ),
         ],
       ),

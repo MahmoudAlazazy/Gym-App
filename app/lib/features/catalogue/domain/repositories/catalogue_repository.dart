@@ -13,5 +13,4 @@ abstract interface class CatalogueRepository {
 
   /// One row by id, with its instructions.
   Future<CatalogueExercise?> byId(String id);
-
 }

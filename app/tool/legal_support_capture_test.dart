@@ -59,19 +59,23 @@ Future<void> _loadFonts() async {
 /// header with no name in it is a capture that lies about the screen.
 Future<ProfileController> _liveProfile(WidgetTester tester) async {
   final tokens = InMemoryTokenStore();
-  final api =
-      ApiClient(tokenStore: tokens, baseUrl: 'https://fitclub-api-9nnt.onrender.com');
+  final api = ApiClient(
+      tokenStore: tokens, baseUrl: 'https://fitclub-api-9nnt.onrender.com');
   await tester.runAsync(() async {
     await tokens.save(
         accessToken: File('/tmp/prod_tok.txt').readAsStringSync().trim(),
         refreshToken: 'unused');
   });
   final controller = ProfileController(
-    loadCurrentUser: LoadCurrentUser(AuthRepositoryImpl(AuthApiDataSource(api, tokens))),
-    loadOffers: LoadMembershipOffers(MembershipRepositoryImpl(ApiMembershipDataSource(api))),
+    loadCurrentUser:
+        LoadCurrentUser(AuthRepositoryImpl(AuthApiDataSource(api, tokens))),
+    loadOffers: LoadMembershipOffers(
+        MembershipRepositoryImpl(ApiMembershipDataSource(api))),
   );
   await tester.runAsync(() async {
-    for (var attempt = 0; attempt < 5 && (controller.name ?? '').isEmpty; attempt++) {
+    for (var attempt = 0;
+        attempt < 5 && (controller.name ?? '').isEmpty;
+        attempt++) {
       if (attempt > 0) await Future<void>.delayed(const Duration(seconds: 4));
       await controller.load();
     }
@@ -160,7 +164,9 @@ void main() {
       // The row itself, so the tap cannot land on the label and miss the
       // gesture that opens the confirmation.
       final clearRow = find
-          .ancestor(of: find.text(t.profileClearData), matching: find.byType(GestureDetector))
+          .ancestor(
+              of: find.text(t.profileClearData),
+              matching: find.byType(GestureDetector))
           .first;
       await tester.ensureVisible(clearRow);
       await tester.pumpAndSettle();

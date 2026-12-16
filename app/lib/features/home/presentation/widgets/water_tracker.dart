@@ -215,8 +215,8 @@ class _GlassPainter extends CustomPainter {
       final amplitude = 1.6 * (1 - curve) + 0.5;
       final phase = curve * math.pi * 3;
       for (var x = 0.0; x <= rim; x += 2) {
-        water.lineTo(
-            left + x, surface + math.sin((x / rim) * math.pi * 2 + phase) * amplitude);
+        water.lineTo(left + x,
+            surface + math.sin((x / rim) * math.pi * 2 + phase) * amplitude);
       }
       water
         ..lineTo(left + rim, bottom)

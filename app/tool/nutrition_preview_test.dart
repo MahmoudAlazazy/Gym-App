@@ -65,8 +65,8 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
     final loader = FontLoader('MaterialIcons')
@@ -89,7 +89,8 @@ Future<void> _shoot(WidgetTester tester, String name, Widget screen,
     home: KeyedSubtree(key: ValueKey('$name-$locale'), child: screen),
   ));
   await tester.pumpAndSettle();
-  await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
+  await expectLater(
+      find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
 }
 
 void main() {
@@ -105,17 +106,25 @@ void main() {
     late NutritionPlan? plan;
     late HomeController home;
     await tester.runAsync(() async {
-      await AuthApiDataSource(api, tokens).signIn(email: _email, password: _password);
+      await AuthApiDataSource(api, tokens)
+          .signIn(email: _email, password: _password);
       plan = await ApiNutritionRepository(api).plan();
-      home = HomeController(LoadHomeOverview(HomeRepositoryImpl(ApiHomeDataSource(CachedApiClient(api)))));
+      home = HomeController(LoadHomeOverview(
+          HomeRepositoryImpl(ApiHomeDataSource(CachedApiClient(api)))));
       await home.load();
     });
-    expect(plan, isNotNull, reason: 'the live plan must exist for a real capture');
+    expect(plan, isNotNull,
+        reason: 'the live plan must exist for a real capture');
     final repository = _Preloaded(plan, api);
 
     // 1. The dashboard, with the nutrition card in place.
-    await _shoot(tester, 'pv-client-dashboard-nutrition',
-        HomeScreen(controller: home, showTabBar: true, nutritionRepository: repository));
+    await _shoot(
+        tester,
+        'pv-client-dashboard-nutrition',
+        HomeScreen(
+            controller: home,
+            showTabBar: true,
+            nutritionRepository: repository));
 
     // 2. The plan itself, meal by meal.
     await _shoot(tester, 'pv-client-nutrition-plan',
@@ -123,6 +132,7 @@ void main() {
 
     // 3. The same plan in Arabic, where the card and the rows mirror.
     await _shoot(tester, 'pv-client-nutrition-plan-ar',
-        NutritionPlanScreen(repository: repository), locale: 'ar');
+        NutritionPlanScreen(repository: repository),
+        locale: 'ar');
   });
 }

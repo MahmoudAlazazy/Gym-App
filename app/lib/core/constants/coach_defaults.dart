@@ -26,6 +26,8 @@ abstract final class CoachDefaults {
   /// otherwise. Nothing here reaches the network for the default.
   static ImageProvider photoOrDefault(String? url) {
     final trimmed = url?.trim();
-    return trimmed == null || trimmed.isEmpty ? defaultPhoto : NetworkImage(trimmed);
+    return trimmed == null || trimmed.isEmpty
+        ? defaultPhoto
+        : NetworkImage(trimmed);
   }
 }

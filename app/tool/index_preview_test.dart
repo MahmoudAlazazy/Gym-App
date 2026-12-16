@@ -37,8 +37,8 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
     final loader = FontLoader('MaterialIcons')
@@ -61,7 +61,8 @@ Future<void> _shoot(WidgetTester tester, String name, Widget screen,
     home: KeyedSubtree(key: ValueKey('$name-$locale'), child: screen),
   ));
   await tester.pumpAndSettle();
-  await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
+  await expectLater(
+      find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
 }
 
 void main() {
@@ -72,7 +73,8 @@ void main() {
   });
 
   testWidgets('the All screens index, client screens only', (tester) async {
-    await _shoot(tester, 'pv-index-ar', const ScreenIndexScreen(), locale: 'ar');
+    await _shoot(tester, 'pv-index-ar', const ScreenIndexScreen(),
+        locale: 'ar');
     await _shoot(tester, 'pv-index-en', const ScreenIndexScreen());
   });
 

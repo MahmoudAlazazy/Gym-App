@@ -60,7 +60,8 @@ class _CreditsScreenState extends State<CreditsScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: [
-          Text(AppLocalizations.of(context).exerciseData, style: AppTypography.sectionTitle),
+          Text(AppLocalizations.of(context).exerciseData,
+              style: AppTypography.sectionTitle),
           const SizedBox(height: 8),
           if (loading)
             const Padding(
@@ -68,7 +69,8 @@ class _CreditsScreenState extends State<CreditsScreen> {
               child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
             )
           else if (_failed)
-            Text(l.loadErrorBody, style: AppTypography.subtitle.copyWith(fontSize: 13))
+            Text(l.loadErrorBody,
+                style: AppTypography.subtitle.copyWith(fontSize: 13))
           else ...[
             for (final a in attributions) _AttributionRow(attribution: a),
             if (attributions.isEmpty)
@@ -76,15 +78,19 @@ class _CreditsScreenState extends State<CreditsScreen> {
                   style: AppTypography.subtitle.copyWith(fontSize: 13)),
           ],
           const SizedBox(height: 24),
-          Text(AppLocalizations.of(context).mediaTitle, style: AppTypography.sectionTitle),
+          Text(AppLocalizations.of(context).mediaTitle,
+              style: AppTypography.sectionTitle),
           const SizedBox(height: 8),
           Text(AppLocalizations.of(context).creditsIntro,
-              style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5)),
+              style:
+                  AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5)),
           const SizedBox(height: 24),
-          Text(AppLocalizations.of(context).openSource, style: AppTypography.sectionTitle),
+          Text(AppLocalizations.of(context).openSource,
+              style: AppTypography.sectionTitle),
           const SizedBox(height: 8),
           Text(AppLocalizations.of(context).openSourceBody,
-              style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5)),
+              style:
+                  AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5)),
         ],
       ),
     );

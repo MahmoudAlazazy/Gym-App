@@ -11,8 +11,10 @@ class ApiNutritionRepository {
 
   final ApiClient _api;
 
-  double _num(Object? v) => v is num ? v.toDouble() : (v is String ? double.tryParse(v) ?? 0 : 0);
-  double? _opt(Object? v) => v is num ? v.toDouble() : (v is String ? double.tryParse(v) : null);
+  double _num(Object? v) =>
+      v is num ? v.toDouble() : (v is String ? double.tryParse(v) ?? 0 : 0);
+  double? _opt(Object? v) =>
+      v is num ? v.toDouble() : (v is String ? double.tryParse(v) : null);
 
   /// The newest plan the coach sent, or null when he has not sent one.
   Future<NutritionPlan?> plan() async {
@@ -23,7 +25,8 @@ class ApiNutritionRepository {
     final meals = <PlanMeal>[];
     for (final raw in (data['meals'] as List<dynamic>? ?? const <dynamic>[])
         .whereType<Map<String, dynamic>>()) {
-      final totals = raw['totals'] as Map<String, dynamic>? ?? const <String, dynamic>{};
+      final totals =
+          raw['totals'] as Map<String, dynamic>? ?? const <String, dynamic>{};
       meals.add(PlanMeal(
         id: raw['id'] as String,
         name: raw['name'] as String? ?? '',
@@ -34,8 +37,9 @@ class ApiNutritionRepository {
         carbs: _num(totals['carbs_g']),
         fat: _num(totals['fat_g']),
         foods: [
-          for (final item in (raw['items'] as List<dynamic>? ?? const <dynamic>[])
-              .whereType<Map<String, dynamic>>())
+          for (final item
+              in (raw['items'] as List<dynamic>? ?? const <dynamic>[])
+                  .whereType<Map<String, dynamic>>())
             PlanFood(
               foodId: item['food_id'] as String?,
               name: item['name'] as String? ?? '',
@@ -49,7 +53,8 @@ class ApiNutritionRepository {
         ],
       ));
     }
-    final totals = data['totals'] as Map<String, dynamic>? ?? const <String, dynamic>{};
+    final totals =
+        data['totals'] as Map<String, dynamic>? ?? const <String, dynamic>{};
     return NutritionPlan(
       id: plan['id'] as String,
       title: plan['title'] as String? ?? '',

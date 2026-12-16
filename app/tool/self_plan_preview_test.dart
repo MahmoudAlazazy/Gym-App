@@ -49,11 +49,12 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
-    final loader = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(bytes.buffer)));
+    final loader = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.view(bytes.buffer)));
     await loader.load();
   }
 }
@@ -91,7 +92,8 @@ class SelfPlanBuilderPreview extends StatelessWidget {
                     children: [
                       const Padding(
                         padding: EdgeInsets.only(top: 6),
-                        child: Icon(Icons.chevron_left, size: 26, color: Colors.white),
+                        child: Icon(Icons.chevron_left,
+                            size: 26, color: Colors.white),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -99,12 +101,15 @@ class SelfPlanBuilderPreview extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('PUSH DAY',
-                                style: AppTypography.heroTitle
-                                    .copyWith(fontSize: 34, height: 1.0, letterSpacing: -0.5)),
+                                style: AppTypography.heroTitle.copyWith(
+                                    fontSize: 34,
+                                    height: 1.0,
+                                    letterSpacing: -0.5)),
                             const SizedBox(height: 6),
                             Text('Your own workout · 4 exercises',
-                                style: AppTypography.subtitle
-                                    .copyWith(fontSize: 13.5, color: AppColors.textSecondary)),
+                                style: AppTypography.subtitle.copyWith(
+                                    fontSize: 13.5,
+                                    color: AppColors.textSecondary)),
                           ],
                         ),
                       ),
@@ -122,7 +127,10 @@ class SelfPlanBuilderPreview extends StatelessWidget {
                         for (var i = 0; i < picks.length; i++) ...[
                           _row(picks[i]),
                           if (i != picks.length - 1)
-                            const Divider(height: 1, thickness: 1, color: AppColors.hairline),
+                            const Divider(
+                                height: 1,
+                                thickness: 1,
+                                color: AppColors.hairline),
                         ],
                       ],
                     ),
@@ -131,17 +139,20 @@ class SelfPlanBuilderPreview extends StatelessWidget {
                   // The way in to the catalogue: the same picker the coach's
                   // builder uses.
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 16),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(color: AppColors.red, width: 1.2),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.add_rounded, size: 20, color: AppColors.red),
+                        const Icon(Icons.add_rounded,
+                            size: 20, color: AppColors.red),
                         const SizedBox(width: 10),
                         Text('Add exercise from the catalogue',
-                            style: AppTypography.label.copyWith(fontSize: 13, color: AppColors.red)),
+                            style: AppTypography.label
+                                .copyWith(fontSize: 13, color: AppColors.red)),
                       ],
                     ),
                   ),
@@ -156,11 +167,13 @@ class SelfPlanBuilderPreview extends StatelessWidget {
                 child: FilledButton(
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.red,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14)),
                   ),
                   onPressed: () {},
                   child: Text('Save workout',
-                      style: AppTypography.title.copyWith(fontSize: 17, color: Colors.white)),
+                      style: AppTypography.title
+                          .copyWith(fontSize: 17, color: Colors.white)),
                 ),
               ),
             ),
@@ -184,18 +197,22 @@ class SelfPlanBuilderPreview extends StatelessWidget {
                   height: 46,
                   color: AppColors.surfaceAlt,
                   child: pick.exercise.mediaUrl == null
-                      ? const Icon(Icons.fitness_center_rounded, size: 18, color: AppColors.textDim)
-                      : Image.network(pick.exercise.mediaUrl!, fit: BoxFit.cover),
+                      ? const Icon(Icons.fitness_center_rounded,
+                          size: 18, color: AppColors.textDim)
+                      : Image.network(pick.exercise.mediaUrl!,
+                          fit: BoxFit.cover),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: ScriptText(displayExerciseName(pick.exercise.name),
                     softWrap: true,
-                    style: AppTypography.title.copyWith(fontSize: 15.5, height: 1.2)),
+                    style: AppTypography.title
+                        .copyWith(fontSize: 15.5, height: 1.2)),
               ),
               const SizedBox(width: 8),
-              const Icon(Icons.close_rounded, size: 18, color: AppColors.textDim),
+              const Icon(Icons.close_rounded,
+                  size: 18, color: AppColors.textDim),
             ],
           ),
           const SizedBox(height: 10),
@@ -225,7 +242,8 @@ class SelfPlanBuilderPreview extends StatelessWidget {
         child: Row(
           children: [
             Text(label,
-                style: AppTypography.caption.copyWith(fontSize: 10, color: AppColors.textDim)),
+                style: AppTypography.caption
+                    .copyWith(fontSize: 10, color: AppColors.textDim)),
             const Spacer(),
             Text(value, style: AppTypography.title.copyWith(fontSize: 14)),
           ],
@@ -242,8 +260,10 @@ class SelfPlanBuilderPreview extends StatelessWidget {
           border: Border.all(color: AppColors.hairline),
         ),
         child: Text(label,
-            style: AppTypography.label
-                .copyWith(fontSize: 10.5, color: AppColors.textSecondary, letterSpacing: 0.4)),
+            style: AppTypography.label.copyWith(
+                fontSize: 10.5,
+                color: AppColors.textSecondary,
+                letterSpacing: 0.4)),
       );
 }
 
@@ -282,7 +302,8 @@ void main() {
       for (final entry in wanted.entries) {
         final exercise = await catalogue.byId(entry.key);
         if (exercise == null) continue;
-        picks.add(_Pick(exercise, entry.value.$1, entry.value.$2, entry.value.$3));
+        picks.add(
+            _Pick(exercise, entry.value.$1, entry.value.$2, entry.value.$3));
       }
     });
     expect(picks.length, 4);
@@ -312,7 +333,8 @@ void main() {
         await tester.pumpAndSettle();
       });
       await tester.pumpAndSettle();
-      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
+      await expectLater(
+          find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
     }
 
     await shoot('pv-self-builder', SelfPlanBuilderPreview(picks: picks));
@@ -338,7 +360,8 @@ void main() {
           ),
       ],
     );
-    final controller = WorkoutDetailController(_SelfSource(api, detail), 'self');
+    final controller =
+        WorkoutDetailController(_SelfSource(api, detail), 'self');
     await tester.runAsync(() async => controller.load());
     await shoot(
       'pv-self-plan',

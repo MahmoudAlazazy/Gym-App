@@ -48,7 +48,6 @@ class SessionGate {
     this.loadGoalProfile,
   });
 
-
   final LoadCurrentUser? loadCurrentUser;
   final LoadGoalProfile? loadGoalProfile;
 

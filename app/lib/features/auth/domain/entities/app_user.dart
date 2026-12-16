@@ -34,7 +34,8 @@ class AppUser {
 
   /// A copy with the fields a save can change. The server's answer is the
   /// source of truth, so this is only for carrying it forward.
-  AppUser copyWith({String? fullName, String? phone, String? avatarUrl}) => AppUser(
+  AppUser copyWith({String? fullName, String? phone, String? avatarUrl}) =>
+      AppUser(
         id: id,
         role: role,
         fullName: fullName ?? this.fullName,

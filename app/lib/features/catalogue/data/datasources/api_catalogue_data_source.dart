@@ -72,7 +72,11 @@ class ApiCatalogueDataSource implements CatalogueDataSource {
   }
 
   List<String> _strings(Object? raw) =>
-      (raw as List?)?.map((e) => '$e').where((e) => e.isNotEmpty).toList(growable: false) ?? const [];
+      (raw as List?)
+          ?.map((e) => '$e')
+          .where((e) => e.isNotEmpty)
+          .toList(growable: false) ??
+      const [];
 
   Map<String, double>? _muscleMap(Object? raw) {
     if (raw is! Map) return null;
@@ -108,6 +112,4 @@ class ApiCatalogueDataSource implements CatalogueDataSource {
       category: row['category'] as String?,
     );
   }
-
-
 }

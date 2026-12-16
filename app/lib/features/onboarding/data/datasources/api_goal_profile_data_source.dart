@@ -43,7 +43,8 @@ class ApiGoalProfileDataSource implements GoalProfileRepository {
   Future<GoalProfile> save(GoalAnswers answers) async {
     final goal = answers.goal;
     if (goal == null) {
-      throw const AppException('A goal is needed before the answers can be saved.',
+      throw const AppException(
+          'A goal is needed before the answers can be saved.',
           code: 'incomplete');
     }
     final body = <String, dynamic>{
@@ -52,18 +53,22 @@ class ApiGoalProfileDataSource implements GoalProfileRepository {
       if (answers.heightCm != null) 'height_cm': answers.heightCm,
       if (answers.age != null) 'age': answers.age,
       if (answers.daysPerWeek != null) 'days_per_week': answers.daysPerWeek,
-      if (answers.experience != null) 'experience_level': answers.experience!.dbValue,
+      if (answers.experience != null)
+        'experience_level': answers.experience!.dbValue,
       if (answers.environment != null) 'place': answers.environment!.dbValue,
-      if (_injuries(answers.injuries).isNotEmpty) 'injuries': _injuries(answers.injuries),
+      if (_injuries(answers.injuries).isNotEmpty)
+        'injuries': _injuries(answers.injuries),
     };
     final data = await _api.post('/api/v1/client/goal-profile', body: body);
     if (data is! Map<String, dynamic>) {
-      throw const AppException('The answers were not stored: nothing came back.',
+      throw const AppException(
+          'The answers were not stored: nothing came back.',
           code: 'not-saved');
     }
     final profile = data['profile'];
     if (profile is! Map<String, dynamic>) {
-      throw const AppException('The answers were not stored: nothing came back.',
+      throw const AppException(
+          'The answers were not stored: nothing came back.',
           code: 'not-saved');
     }
     return _map(profile);
@@ -80,8 +85,9 @@ class ApiGoalProfileDataSource implements GoalProfileRepository {
   }
 
   GoalProfile _map(Map<String, dynamic> row) {
-    final createdAt = DateTime.tryParse(row['created_at'] as String? ?? '')?.toLocal() ??
-        DateTime.now();
+    final createdAt =
+        DateTime.tryParse(row['created_at'] as String? ?? '')?.toLocal() ??
+            DateTime.now();
     final injuries = row['injuries'];
     final answers = GoalAnswers(
       goal: _goalFromApi[row['goal'] as String? ?? ''],
@@ -91,7 +97,8 @@ class ApiGoalProfileDataSource implements GoalProfileRepository {
       experience: ExperienceLevel.parse(row['experience_level'] as String?),
       daysPerWeek: jsonInt(row['days_per_week']),
       environment: TrainingEnvironment.parse(row['place'] as String?),
-      injuries: injuries is List && injuries.isNotEmpty ? injuries.join(', ') : null,
+      injuries:
+          injuries is List && injuries.isNotEmpty ? injuries.join(', ') : null,
       preferredTime: null,
       complete: row['days_per_week'] != null && row['weight_kg'] != null,
     );

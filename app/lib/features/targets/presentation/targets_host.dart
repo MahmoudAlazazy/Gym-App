@@ -67,7 +67,8 @@ class _TargetsHostState extends State<TargetsHost> {
       var i = 0;
       final loadedUser = user == null ? null : results[i++] as AppUser?;
       final loadedGoal = goal == null ? null : results[i++] as GoalProfile?;
-      final loadedView = current == null ? TargetsView.empty : results[i++] as TargetsView;
+      final loadedView =
+          current == null ? TargetsView.empty : results[i++] as TargetsView;
       if (!mounted) return;
       setState(() {
         _user = loadedUser;
@@ -106,7 +107,8 @@ class _TargetsHostState extends State<TargetsHost> {
                     BackChevron(onTap: () => Navigator.of(context).maybePop()),
                     const SizedBox(width: 8),
                     Text(l.targetsTitle,
-                        style: AppTypography.screenTitle.copyWith(fontSize: 26, height: 0.95)),
+                        style: AppTypography.screenTitle
+                            .copyWith(fontSize: 26, height: 0.95)),
                   ],
                 ),
               ),

@@ -45,19 +45,22 @@ class ArtworkBackdrop extends StatelessWidget {
         final drift = (screenAspect / frameAspect - 1).abs();
         if (drift <= tolerance) {
           return SizedBox.expand(
-            child: Image(image: image, fit: BoxFit.cover, alignment: Alignment.center),
+            child: Image(
+                image: image, fit: BoxFit.cover, alignment: Alignment.center),
           );
         }
         return Stack(
           fit: StackFit.expand,
           children: [
             ImageFiltered(
-              imageFilter:
-                  ImageFilter.blur(sigmaX: fillBlur, sigmaY: fillBlur, tileMode: TileMode.clamp),
-              child: Image(image: image, fit: BoxFit.cover, alignment: Alignment.center),
+              imageFilter: ImageFilter.blur(
+                  sigmaX: fillBlur, sigmaY: fillBlur, tileMode: TileMode.clamp),
+              child: Image(
+                  image: image, fit: BoxFit.cover, alignment: Alignment.center),
             ),
             ColoredBox(color: fillDim),
-            Image(image: image, fit: BoxFit.contain, alignment: Alignment.center),
+            Image(
+                image: image, fit: BoxFit.contain, alignment: Alignment.center),
           ],
         );
       },

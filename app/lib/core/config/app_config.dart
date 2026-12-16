@@ -23,6 +23,7 @@ abstract final class AppConfig {
 
   static const String brandLineOne = 'FIT';
   static const String brandLineTwo = 'CLUB';
+
   /// The line under the wordmark. Arabic in the Arabic build; the wordmark
   /// itself stays Latin.
   static const String brandTagline = 'اتمرن مع مدرب حقيقي';

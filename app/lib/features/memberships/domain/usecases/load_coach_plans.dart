@@ -7,5 +7,6 @@ class LoadCoachPlans {
 
   final CoachPlansSource _source;
 
-  Future<List<MembershipPlan>> call(String coachId) => _source.plansFor(coachId);
+  Future<List<MembershipPlan>> call(String coachId) =>
+      _source.plansFor(coachId);
 }

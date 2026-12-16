@@ -97,12 +97,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     final controller = widget.controller;
     if (controller == null) return;
     setState(() => _busy = true);
-    final ok = await controller.resetPassword(_code.text.trim(), _password.text);
+    final ok =
+        await controller.resetPassword(_code.text.trim(), _password.text);
     if (!mounted) return;
     setState(() => _busy = false);
     if (!ok || controller.user == null) {
       final failure = controller.failure;
-      setState(() => _problem = failure is AppException ? failure.message : t.codeRejected);
+      setState(() => _problem =
+          failure is AppException ? failure.message : t.codeRejected);
       return;
     }
     setState(() => _done = true);
@@ -129,20 +131,23 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             const SizedBox(height: 4),
             Text(t.resetDone,
                 textAlign: TextAlign.center,
-                style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.green)),
+                style: AppTypography.caption
+                    .copyWith(fontSize: 12, color: AppColors.green)),
           ],
           if (_problem != null) ...[
             const SizedBox(height: 4),
             Text(_problem!,
                 textAlign: TextAlign.center,
-                style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.red)),
+                style: AppTypography.caption
+                    .copyWith(fontSize: 12, color: AppColors.red)),
           ],
           if (_codeSent && !_done) ...[
             const SizedBox(height: 6),
             TextButton(
               onPressed: _busy ? null : _sendCode,
               child: Text(t.sendCode,
-                  style: AppTypography.label.copyWith(fontSize: 12.5, color: AppColors.red)),
+                  style: AppTypography.label
+                      .copyWith(fontSize: 12.5, color: AppColors.red)),
             ),
           ],
         ],

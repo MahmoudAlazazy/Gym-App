@@ -24,7 +24,8 @@ class ApiFormCheckGateway implements FormCheckGateway {
   @override
   String? get currentUserId => SessionHolder.instance.userId;
 
-  int? _int(Object? v) => v is num ? v.toInt() : (v is String ? int.tryParse(v) : null);
+  int? _int(Object? v) =>
+      v is num ? v.toInt() : (v is String ? int.tryParse(v) : null);
 
   DateTime? _date(Object? raw) {
     final text = raw as String?;
@@ -46,7 +47,10 @@ class ApiFormCheckGateway implements FormCheckGateway {
     required Uint8List bytes,
     required String extension,
   }) async {
-    final data = await _api.uploadFile('/api/v1/uploads', bytes: bytes, filename: 'clip.$extension', contentType: mimeForExtension(extension));
+    final data = await _api.uploadFile('/api/v1/uploads',
+        bytes: bytes,
+        filename: 'clip.$extension',
+        contentType: mimeForExtension(extension));
     final url = data is Map<String, dynamic> ? data['url'] as String? : null;
     if (url == null) throw StateError('the upload returned no URL');
     _uploaded[path] = url;
@@ -69,7 +73,8 @@ class ApiFormCheckGateway implements FormCheckGateway {
     });
     final row = data is Map<String, dynamic> ? data['form_check'] : null;
     final id = row is Map<String, dynamic> ? row['id'] as String? : null;
-    if (id == null) throw StateError('the server saved the clip but returned no row');
+    if (id == null)
+      throw StateError('the server saved the clip but returned no row');
     return id;
   }
 
@@ -77,7 +82,8 @@ class ApiFormCheckGateway implements FormCheckGateway {
   Future<List<CoachClip>> clipsForClient(String clientId) async {
     final data = await _api.get('/api/v1/coach/form-checks');
     final items = data is Map<String, dynamic>
-        ? (data['items'] as List<dynamic>? ?? const <dynamic>[]).whereType<Map<String, dynamic>>()
+        ? (data['items'] as List<dynamic>? ?? const <dynamic>[])
+            .whereType<Map<String, dynamic>>()
         : const <Map<String, dynamic>>[];
     return [
       for (final row in items)

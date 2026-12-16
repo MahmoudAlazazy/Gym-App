@@ -27,7 +27,8 @@ class RegisterScreen extends StatefulWidget {
 
   /// Called with a valid form: the caller keeps the details and moves on to the
   /// questionnaire. Nothing has been sent anywhere yet.
-  final void Function(String fullName, String email, String password)? onContinue;
+  final void Function(String fullName, String email, String password)?
+      onContinue;
 
   /// The way back for someone who already has an account.
   final VoidCallback? onGoToSignIn;
@@ -103,7 +104,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget _eye() => GestureDetector(
         onTap: () => setState(() => _showPassword = !_showPassword),
         child: Icon(
-          _showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+          _showPassword
+              ? Icons.visibility_off_outlined
+              : Icons.visibility_outlined,
           size: 18,
           color: AppColors.textDim,
         ),
@@ -127,19 +130,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
             const SizedBox(height: 4),
             Text(_problem!,
                 textAlign: TextAlign.center,
-                style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.red)),
+                style: AppTypography.caption
+                    .copyWith(fontSize: 12, color: AppColors.red)),
           ],
           if (_notice != null) ...[
             const SizedBox(height: 4),
             Text(_notice!,
                 textAlign: TextAlign.center,
-                style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.gold)),
+                style: AppTypography.caption
+                    .copyWith(fontSize: 12, color: AppColors.gold)),
           ],
         ],
       ),
       child: Column(
         children: [
-          QField(icon: Icons.person_outline, hint: t.fullNameLabel, controller: _name),
+          QField(
+              icon: Icons.person_outline,
+              hint: t.fullNameLabel,
+              controller: _name),
           const SizedBox(height: 12),
           QField(
             icon: Icons.mail_outline,

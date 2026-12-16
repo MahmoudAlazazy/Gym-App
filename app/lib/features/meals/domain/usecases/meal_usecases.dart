@@ -7,7 +7,8 @@ class LoadMealDay {
   const LoadMealDay(this._repository);
   final MealRepository _repository;
 
-  Future<({List<MealEntry> entries, NutritionTarget? target})> call(DateTime day) async {
+  Future<({List<MealEntry> entries, NutritionTarget? target})> call(
+      DateTime day) async {
     final entries = await _repository.entriesForDay(day);
     final target = await _repository.currentTarget();
     return (entries: entries, target: target);

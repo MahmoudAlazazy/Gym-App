@@ -21,7 +21,6 @@ class WorkoutHomeScreen extends StatefulWidget {
   const WorkoutHomeScreen({
     super.key,
     this.controller,
-    this.onViewPlan,
     this.onOpenWorkout,
     this.onMenu,
   });
@@ -29,7 +28,6 @@ class WorkoutHomeScreen extends StatefulWidget {
   final HomeController? controller;
 
   /// Opens the week plan. Null in a golden, where nothing is tapped.
-  final VoidCallback? onViewPlan;
 
   /// Opens today's session itself. Null in a golden.
   final VoidCallback? onOpenWorkout;
@@ -53,7 +51,8 @@ class _WorkoutHomeScreenState extends State<WorkoutHomeScreen> {
   Widget build(BuildContext context) {
     final controller = widget.controller;
     if (controller == null) return _body();
-    return AnimatedBuilder(animation: controller, builder: (context, _) => _body());
+    return AnimatedBuilder(
+        animation: controller, builder: (context, _) => _body());
   }
 
   HomeOverview? get _overview => widget.controller?.overview;
@@ -72,11 +71,13 @@ class _WorkoutHomeScreenState extends State<WorkoutHomeScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.cloud_off_rounded, size: 34, color: AppColors.red),
+                    const Icon(Icons.cloud_off_rounded,
+                        size: 34, color: AppColors.red),
                     const SizedBox(height: 12),
                     Text(l.homeFailed, textAlign: TextAlign.center),
                     const SizedBox(height: 14),
-                    TextButton(onPressed: controller.load, child: Text(l.retry)),
+                    TextButton(
+                        onPressed: controller.load, child: Text(l.retry)),
                   ],
                 ),
               ),
@@ -104,7 +105,8 @@ class _WorkoutHomeScreenState extends State<WorkoutHomeScreen> {
               action: TextButton(
                 onPressed: controller.load,
                 child: Text(AppLocalizations.of(context).retry,
-                    style: AppTypography.label.copyWith(fontSize: 13, color: AppColors.red)),
+                    style: AppTypography.label
+                        .copyWith(fontSize: 13, color: AppColors.red)),
               ),
             ),
           ),
@@ -160,7 +162,11 @@ class _WorkoutHomeScreenState extends State<WorkoutHomeScreen> {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xB3050505), Color(0x66050505), Color(0xF2050505)],
+                colors: [
+                  Color(0xB3050505),
+                  Color(0x66050505),
+                  Color(0xF2050505)
+                ],
                 stops: [0, 0.45, 1],
               ),
             ),
@@ -207,7 +213,8 @@ class _WorkoutHomeScreenState extends State<WorkoutHomeScreen> {
                 ScriptText(today?.title ?? l.restDay,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.heroTitle.copyWith(fontSize: 34, height: 1.05)),
+                    style: AppTypography.heroTitle
+                        .copyWith(fontSize: 34, height: 1.05)),
                 if ((today?.focus.isNotEmpty ?? false)) ...[
                   const SizedBox(height: 8),
                   ScriptText(today!.focus.join(' · '),
@@ -216,39 +223,17 @@ class _WorkoutHomeScreenState extends State<WorkoutHomeScreen> {
                       style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
                 ],
                 const SizedBox(height: 14),
-                Row(
-                  children: [
-                    _accentButton(l.viewPlan, widget.onViewPlan),
-                    const Spacer(),
-                    if (week.isNotEmpty) _dots(week),
-                  ],
-                ),
+                if (week.isNotEmpty)
+                  Row(
+                    children: [
+                      const Spacer(),
+                      _dots(week),
+                    ],
+                  ),
               ],
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _accentButton(String label, VoidCallback? onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-        decoration: BoxDecoration(
-          color: AppColors.red,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(label,
-                style: AppTypography.button.copyWith(fontSize: 12.5, letterSpacing: 0.4)),
-            const SizedBox(width: 8),
-            const Icon(Icons.arrow_forward_rounded, size: 16, color: Colors.white),
-          ],
-        ),
       ),
     );
   }
@@ -260,7 +245,9 @@ class _WorkoutHomeScreenState extends State<WorkoutHomeScreen> {
     var current = -1;
     for (var i = 0; i < week.length; i++) {
       final date = week[i].date;
-      if (date.year == now.year && date.month == now.month && date.day == now.day) {
+      if (date.year == now.year &&
+          date.month == now.month &&
+          date.day == now.day) {
         current = i;
         break;
       }
@@ -311,12 +298,13 @@ class _WorkoutHomeScreenState extends State<WorkoutHomeScreen> {
           Row(
             children: [
               Text(l.todaysWorkout,
-                  style: AppTypography.sectionTitle.copyWith(fontSize: 14, letterSpacing: 0.2)),
+                  style: AppTypography.sectionTitle
+                      .copyWith(fontSize: 14, letterSpacing: 0.2)),
               const Spacer(),
               if (exercises.isNotEmpty)
                 Text('${exercises.length}',
-                    style: AppTypography.label
-                        .copyWith(fontSize: 12.5, color: AppColors.textSecondary)),
+                    style: AppTypography.label.copyWith(
+                        fontSize: 12.5, color: AppColors.textSecondary)),
             ],
           ),
           const SizedBox(height: 6),
@@ -324,13 +312,15 @@ class _WorkoutHomeScreenState extends State<WorkoutHomeScreen> {
             Padding(
               padding: const EdgeInsets.only(bottom: 10, top: 2),
               child: Text(l.restDayBody,
-                  style: AppTypography.subtitle.copyWith(fontSize: 12.5, height: 1.4)),
+                  style: AppTypography.subtitle
+                      .copyWith(fontSize: 12.5, height: 1.4)),
             )
           else if (exercises.isEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 10, top: 2),
               child: Text(l.sessionEmptyBody,
-                  style: AppTypography.subtitle.copyWith(fontSize: 12.5, height: 1.4)),
+                  style: AppTypography.subtitle
+                      .copyWith(fontSize: 12.5, height: 1.4)),
             )
           else
             for (var i = 0; i < exercises.length; i++)
@@ -342,7 +332,8 @@ class _WorkoutHomeScreenState extends State<WorkoutHomeScreen> {
                   decoration: BoxDecoration(
                     border: i == 0
                         ? null
-                        : const Border(top: BorderSide(color: AppColors.hairline)),
+                        : const Border(
+                            top: BorderSide(color: AppColors.hairline)),
                   ),
                   child: Row(
                     children: [
@@ -361,12 +352,14 @@ class _WorkoutHomeScreenState extends State<WorkoutHomeScreen> {
                         child: ScriptText(exercises[i].name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.label.copyWith(fontSize: 13.5)),
+                            style:
+                                AppTypography.label.copyWith(fontSize: 13.5)),
                       ),
                       const SizedBox(width: 8),
-                      ScriptText(l.setsReps(exercises[i].sets, exercises[i].reps),
-                          style: AppTypography.subtitle
-                              .copyWith(fontSize: 12.5, color: AppColors.textSecondary)),
+                      ScriptText(
+                          l.setsReps(exercises[i].sets, exercises[i].reps),
+                          style: AppTypography.subtitle.copyWith(
+                              fontSize: 12.5, color: AppColors.textSecondary)),
                     ],
                   ),
                 ),
@@ -385,19 +378,29 @@ class _WorkoutHomeScreenState extends State<WorkoutHomeScreen> {
   /// a glance. An unknown muscle still gets the neutral weight icon.
   IconData _iconFor(String? muscle) {
     final key = (muscle ?? '').toLowerCase();
-    if (key.contains('chest') || key.contains('صدر')) return Icons.fitness_center_rounded;
+    if (key.contains('chest') || key.contains('صدر'))
+      return Icons.fitness_center_rounded;
     if (key.contains('back') || key.contains('lat') || key.contains('ظهر')) {
       return Icons.rowing_rounded;
     }
-    if (key.contains('leg') || key.contains('quad') || key.contains('glute') ||
-        key.contains('calf') || key.contains('أرجل') || key.contains('ساق')) {
+    if (key.contains('leg') ||
+        key.contains('quad') ||
+        key.contains('glute') ||
+        key.contains('calf') ||
+        key.contains('أرجل') ||
+        key.contains('ساق')) {
       return Icons.directions_run_rounded;
     }
-    if (key.contains('shoulder') || key.contains('delt') || key.contains('كتف')) {
+    if (key.contains('shoulder') ||
+        key.contains('delt') ||
+        key.contains('كتف')) {
       return Icons.sports_gymnastics_rounded;
     }
-    if (key.contains('bicep') || key.contains('tricep') || key.contains('arm') ||
-        key.contains('ذراع') || key.contains('عضد')) {
+    if (key.contains('bicep') ||
+        key.contains('tricep') ||
+        key.contains('arm') ||
+        key.contains('ذراع') ||
+        key.contains('عضد')) {
       return Icons.sports_martial_arts_rounded;
     }
     if (key.contains('core') || key.contains('abs') || key.contains('بطن')) {

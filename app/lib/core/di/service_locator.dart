@@ -120,6 +120,7 @@ abstract final class ServiceLocator {
   static SessionRepository? _sessionRepository;
   static CoachDirectoryRepository? _coachDirectoryRepository;
   static AuthRepository? _authRepository;
+
   /// Held for one registration journey: the details a person typed before the
   /// questionnaire. Nothing here is on the server until the last step.
   static final RegistrationDraft registrationDraft =
@@ -146,7 +147,8 @@ abstract final class ServiceLocator {
     // client is only for the few screens that still read the old project, and it
     // exists only when those credentials are present.
     if (!ApiConfig.isConfigured && !AppConfig.isBackendConfigured) return;
-    final client = AppConfig.isBackendConfigured ? Supabase.instance.client : null;
+    final client =
+        AppConfig.isBackendConfigured ? Supabase.instance.client : null;
     final tokenStore = SecureTokenStore();
     _tokenStore = tokenStore;
     final apiClient = ApiClient(tokenStore: tokenStore);
@@ -157,12 +159,16 @@ abstract final class ServiceLocator {
           : CatalogueRemoteDataSource(client!),
     );
     _mealRepository = MealRepositoryImpl(
-      ApiConfig.isConfigured ? ApiMealDataSource(apiClient) : MealRemoteDataSource(client!),
+      ApiConfig.isConfigured
+          ? ApiMealDataSource(apiClient)
+          : MealRemoteDataSource(client!),
     );
     // The nutrition plan is the coach's, read through the API on the same
     // account: there is no local copy of it to fall back to.
-    _nutritionRepository = ApiConfig.isConfigured ? ApiNutritionRepository(apiClient) : null;
-    _waterRepository = ApiConfig.isConfigured ? ApiWaterRepository(apiClient) : null;
+    _nutritionRepository =
+        ApiConfig.isConfigured ? ApiNutritionRepository(apiClient) : null;
+    _waterRepository =
+        ApiConfig.isConfigured ? ApiWaterRepository(apiClient) : null;
     _waterReminder = WaterReminder();
     // The workout library, the sessions and the attribution read the old project
     // directly and have no API source yet: they are built only where those
@@ -175,17 +181,18 @@ abstract final class ServiceLocator {
       _sessionRepository = SessionRepositoryImpl(workoutRemote);
       _goalProfileRepository =
           GoalProfileRepositoryImpl(GoalProfileRemoteDataSource(client));
-      _attributionRepository =
-          ApiConfig.isConfigured
-              ? ApiAttributionDataSource(apiClient)
-              : AttributionRepositoryImpl(AttributionRemoteDataSource(client));
+      _attributionRepository = ApiConfig.isConfigured
+          ? ApiAttributionDataSource(apiClient)
+          : AttributionRepositoryImpl(AttributionRemoteDataSource(client));
     } else {
       // The API source implements the repository itself: it maps the API's
       // goal names to the app's and throws the same AppException.
       _goalProfileRepository = ApiGoalProfileDataSource(apiClient);
     }
     _coachDirectoryRepository = CoachDirectoryRepositoryImpl(
-      ApiConfig.isConfigured ? ApiCoachDataSource(apiClient) : CoachRemoteDataSource(client!),
+      ApiConfig.isConfigured
+          ? ApiCoachDataSource(apiClient)
+          : CoachRemoteDataSource(client!),
     );
     _authRepository = AuthRepositoryImpl(
       ApiConfig.isConfigured
@@ -203,32 +210,48 @@ abstract final class ServiceLocator {
           : WeekPlanRemoteDataSource(client!),
     );
     _membershipRepository = MembershipRepositoryImpl(
-      ApiConfig.isConfigured ? ApiMembershipDataSource(apiClient) : MembershipRemoteDataSource(client!),
+      ApiConfig.isConfigured
+          ? ApiMembershipDataSource(apiClient)
+          : MembershipRemoteDataSource(client!),
     );
     // One coach's tiers, asked for by the coach the client opened. The API is the
     // only place a price list exists, so this has no Supabase twin.
-    _coachPlansSource = ApiConfig.isConfigured ? ApiCoachPlansSource(apiClient) : null;
+    _coachPlansSource =
+        ApiConfig.isConfigured ? ApiCoachPlansSource(apiClient) : null;
     _progressRepository = ProgressRepositoryImpl(
-      ApiConfig.isConfigured ? ApiProgressDataSource(apiClient) : ProgressRemoteDataSource(client!),
+      ApiConfig.isConfigured
+          ? ApiProgressDataSource(apiClient)
+          : ProgressRemoteDataSource(client!),
     );
     _chatRepository = ChatRepositoryImpl(
-      ApiConfig.isConfigured ? ApiChatSource(apiClient) : ChatRemoteDataSource(client!),
+      ApiConfig.isConfigured
+          ? ApiChatSource(apiClient)
+          : ChatRemoteDataSource(client!),
     );
     _formCheckRepository = FormCheckRepositoryImpl(
-      ApiConfig.isConfigured ? ApiFormCheckGateway(apiClient) : FormCheckSupabaseGateway(client!),
+      ApiConfig.isConfigured
+          ? ApiFormCheckGateway(apiClient)
+          : FormCheckSupabaseGateway(client!),
     );
     _targetsRepository = TargetsRepositoryImpl(
-      ApiConfig.isConfigured ? ApiTargetsDataSource(apiClient) : TargetsRemoteDataSource(client!),
+      ApiConfig.isConfigured
+          ? ApiTargetsDataSource(apiClient)
+          : TargetsRemoteDataSource(client!),
     );
     _notificationsRepository = NotificationsRepositoryImpl(
-      ApiConfig.isConfigured ? ApiNotificationsGateway(apiClient) : NotificationsSupabaseGateway(client!),
+      ApiConfig.isConfigured
+          ? ApiNotificationsGateway(apiClient)
+          : NotificationsSupabaseGateway(client!),
     );
     _avatarRepository = AvatarRepositoryImpl(
-      ApiConfig.isConfigured ? ApiAvatarGateway(apiClient) : AvatarSupabaseGateway(client!),
+      ApiConfig.isConfigured
+          ? ApiAvatarGateway(apiClient)
+          : AvatarSupabaseGateway(client!),
     );
   }
 
-  static NotificationsRepository? get notificationsRepository => _notificationsRepository;
+  static NotificationsRepository? get notificationsRepository =>
+      _notificationsRepository;
 
   /// The phone's notification surface. Built on first use and independent of
   /// the backend: the ask and the shade work in a demo build too, so a screen
@@ -243,7 +266,8 @@ abstract final class ServiceLocator {
 
   static CatalogueRepository? get catalogueRepository => _catalogueRepository;
   static MealRepository? get mealRepository => _mealRepository;
-  static ApiNutritionRepository? get nutritionRepository => _nutritionRepository;
+  static ApiNutritionRepository? get nutritionRepository =>
+      _nutritionRepository;
 
   static ApiWaterRepository? _waterRepository;
 
@@ -288,6 +312,7 @@ abstract final class ServiceLocator {
     final repo = _mealRepository;
     return repo == null ? null : LogMealEntry(repo);
   }
+
   static WorkoutRepository? get workoutRepository => _workoutRepository;
   static SessionRepository? get sessionRepository => _sessionRepository;
 
@@ -300,9 +325,6 @@ abstract final class ServiceLocator {
     final repo = _coachDirectoryRepository;
     return repo == null ? null : LoadCoach(repo);
   }
-
-
-
 
   /// Everything the app needs to decide where it opens. Built here so a test can
   /// hand the same class different answers without a database.
@@ -421,7 +443,6 @@ abstract final class ServiceLocator {
     final repo = _weekPlanRepository;
     return repo == null ? null : LoadWeekPlan(repo);
   }
-
 
   static LoadCurrentTarget? get loadCurrentTarget {
     final repo = _targetsRepository;

@@ -67,7 +67,8 @@ class _MuscleMapBodyState extends State<MuscleMapBody> {
       );
     }
     final side = data[widget.side] as Map<String, dynamic>;
-    final vb = (data['viewBox'] as Map<String, dynamic>)[widget.side] as Map<String, dynamic>;
+    final vb = (data['viewBox'] as Map<String, dynamic>)[widget.side]
+        as Map<String, dynamic>;
     return SizedBox(
       height: widget.height,
       child: CustomPaint(

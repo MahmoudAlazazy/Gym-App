@@ -47,7 +47,9 @@ class _ClientPlanHostState extends State<ClientPlanHost> {
       _failed = false;
     });
     try {
-      final plan = useCase == null ? null : await useCase(today: (widget.clock ?? DateTime.now)());
+      final plan = useCase == null
+          ? null
+          : await useCase(today: (widget.clock ?? DateTime.now)());
       if (!mounted) return;
       setState(() {
         _plan = plan;

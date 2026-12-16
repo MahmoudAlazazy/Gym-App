@@ -15,7 +15,8 @@ class GoalProfileRepositoryImpl implements GoalProfileRepository {
   Future<GoalProfile?> load() => _guard(_remote.load);
 
   @override
-  Future<GoalProfile> save(GoalAnswers answers) => _guard(() => _remote.save(answers));
+  Future<GoalProfile> save(GoalAnswers answers) =>
+      _guard(() => _remote.save(answers));
 
   Future<T> _guard<T>(Future<T> Function() run) async {
     try {

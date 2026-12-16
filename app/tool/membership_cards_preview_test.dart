@@ -20,13 +20,19 @@ const _reviews = 17;
 const _years = 8;
 const _clients = 2;
 const _sessionsPerWeek = 4;
-const _bio = 'Strength and muscle building. A demo account for showing the app.';
+const _bio =
+    'Strength and muscle building. A demo account for showing the app.';
 
 /// The coach's three real tiers from /client/coaches/<id>/plans: name, price in
 /// minor units, interval in months, and the features the API returns.
 const _tiers = <(String, int, int, List<String>)>[
   ('Monthly', 45000, 1, ['4 sessions', 'Weekly follow-up', 'Nutrition plan']),
-  ('3 Months', 120000, 3, ['12 sessions', 'Weekly follow-up', 'Nutrition plan']),
+  (
+    '3 Months',
+    120000,
+    3,
+    ['12 sessions', 'Weekly follow-up', 'Nutrition plan']
+  ),
   ('Premium', 200000, 6, ['30 sessions', 'Weekly follow-up', 'Nutrition plan']),
 ];
 
@@ -51,16 +57,18 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile =
-      File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
-    await (FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(bytes.buffer))))
+    await (FontLoader('MaterialIcons')
+          ..addFont(Future.value(ByteData.view(bytes.buffer))))
         .load();
   }
 }
 
-Future<void> _shoot(WidgetTester tester, String name, Widget screen, Size size) async {
+Future<void> _shoot(
+    WidgetTester tester, String name, Widget screen, Size size) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 2.0;
   addTearDown(tester.view.reset);
@@ -78,27 +86,31 @@ Future<void> _shoot(WidgetTester tester, String name, Widget screen, Size size) 
     }
   });
   await tester.pump(const Duration(milliseconds: 300));
-  await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
+  await expectLater(
+      find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
 }
 
 void main() {
   setUpAll(_loadFonts);
 
   testWidgets('preview: coach profile, membership cards', (tester) async {
-    await _shoot(tester, 'pv-cards-profile', const _Profile(), const Size(824, 2380));
+    await _shoot(
+        tester, 'pv-cards-profile', const _Profile(), const Size(824, 2380));
   });
 
   testWidgets('preview: receipt step', (tester) async {
-    await _shoot(tester, 'pv-cards-receipt', const _Receipt(), const Size(824, 1500));
+    await _shoot(
+        tester, 'pv-cards-receipt', const _Receipt(), const Size(824, 1500));
   });
 
   testWidgets('preview: receipt step, changing the tier', (tester) async {
-    await _shoot(tester, 'pv-cards-switching',
-        const _Receipt(switching: true), const Size(824, 2100));
+    await _shoot(tester, 'pv-cards-switching', const _Receipt(switching: true),
+        const Size(824, 2100));
   });
 
   testWidgets('preview: receipt step, sent', (tester) async {
-    await _shoot(tester, 'pv-cards-sent', const _Receipt(sent: true), const Size(824, 1500));
+    await _shoot(tester, 'pv-cards-sent', const _Receipt(sent: true),
+        const Size(824, 1500));
   });
 }
 
@@ -110,7 +122,8 @@ IconData _iconFor(String feature) {
   final f = feature.toLowerCase();
   if (f.contains('session')) return Icons.fitness_center_rounded;
   if (f.contains('follow')) return Icons.event_repeat_rounded;
-  if (f.contains('nutrition') || f.contains('meal')) return Icons.restaurant_rounded;
+  if (f.contains('nutrition') || f.contains('meal'))
+    return Icons.restaurant_rounded;
   return Icons.check_circle_outline_rounded;
 }
 
@@ -134,13 +147,18 @@ class _Profile extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        Image.asset('assets/images/coach1.jpg', fit: BoxFit.cover),
+                        Image.asset('assets/images/coach1.jpg',
+                            fit: BoxFit.cover),
                         const DecoratedBox(
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
-                              colors: [Color(0x66050505), Color(0x22050505), Color(0xF2050505)],
+                              colors: [
+                                Color(0x66050505),
+                                Color(0x22050505),
+                                Color(0xF2050505)
+                              ],
                               stops: [0, 0.45, 1],
                             ),
                           ),
@@ -165,15 +183,19 @@ class _Profile extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(_name,
-                                  style: AppTypography.heroTitle
-                                      .copyWith(fontSize: 26, color: Colors.white, height: 1.1)),
+                                  style: AppTypography.heroTitle.copyWith(
+                                      fontSize: 26,
+                                      color: Colors.white,
+                                      height: 1.1)),
                               const SizedBox(height: 6),
                               Text(_headline,
                                   style: AppTypography.subtitle.copyWith(
-                                      fontSize: 13.5, color: AppColors.textSecondary)),
+                                      fontSize: 13.5,
+                                      color: AppColors.textSecondary)),
                               const SizedBox(height: 10),
                               Row(children: [
-                                const Icon(Icons.star_rounded, size: 17, color: AppColors.gold),
+                                const Icon(Icons.star_rounded,
+                                    size: 17, color: AppColors.gold),
                                 const SizedBox(width: 4),
                                 const Text('4.6',
                                     style: TextStyle(
@@ -183,7 +205,8 @@ class _Profile extends StatelessWidget {
                                 const SizedBox(width: 6),
                                 Text('($_reviews reviews)',
                                     style: const TextStyle(
-                                        fontSize: 12.5, color: AppColors.textDim)),
+                                        fontSize: 12.5,
+                                        color: AppColors.textDim)),
                               ]),
                             ],
                           ),
@@ -197,11 +220,15 @@ class _Profile extends StatelessWidget {
                     child: Row(children: [
                       Expanded(
                           child: _StatTile(
-                              icon: Icons.calendar_today_outlined, value: '$_years', unit: '')),
+                              icon: Icons.calendar_today_outlined,
+                              value: '$_years',
+                              unit: '')),
                       SizedBox(width: 10),
                       Expanded(
                           child: _StatTile(
-                              icon: Icons.people_alt_outlined, value: '$_clients', unit: '')),
+                              icon: Icons.people_alt_outlined,
+                              value: '$_clients',
+                              unit: '')),
                       SizedBox(width: 10),
                       Expanded(
                           child: _StatTile(
@@ -216,11 +243,15 @@ class _Profile extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('About', style: AppTypography.sectionTitle.copyWith(fontSize: 20)),
+                        Text('About',
+                            style: AppTypography.sectionTitle
+                                .copyWith(fontSize: 20)),
                         const SizedBox(height: 6),
                         Text(_bio,
-                            style: AppTypography.bodyText
-                                .copyWith(fontSize: 13, height: 1.4, color: AppColors.textSecondary)),
+                            style: AppTypography.bodyText.copyWith(
+                                fontSize: 13,
+                                height: 1.4,
+                                color: AppColors.textSecondary)),
                       ],
                     ),
                   ),
@@ -228,7 +259,8 @@ class _Profile extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Text('Memberships',
-                        style: AppTypography.sectionTitle.copyWith(fontSize: 20)),
+                        style:
+                            AppTypography.sectionTitle.copyWith(fontSize: 20)),
                   ),
                   const SizedBox(height: 12),
                   for (var i = 0; i < _tiers.length; i++)
@@ -258,10 +290,12 @@ class _Profile extends StatelessWidget {
                   backgroundColor: AppColors.redDeep,
                   foregroundColor: Colors.white,
                   elevation: 0,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
                 ),
                 child: const Text('Continue with membership',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                    style:
+                        TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
               ),
             ),
           ),
@@ -280,14 +314,16 @@ class _RoundIcon extends StatelessWidget {
     return Container(
       width: 36,
       height: 36,
-      decoration: const BoxDecoration(color: Color(0x66000000), shape: BoxShape.circle),
+      decoration:
+          const BoxDecoration(color: Color(0x66000000), shape: BoxShape.circle),
       child: Icon(icon, size: 18, color: Colors.white),
     );
   }
 }
 
 class _StatTile extends StatelessWidget {
-  const _StatTile({required this.icon, required this.value, required this.unit});
+  const _StatTile(
+      {required this.icon, required this.value, required this.unit});
   final IconData icon;
   final String value;
   final String unit;
@@ -363,7 +399,8 @@ class _MembershipCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(Icons.calendar_month_rounded,
-                  size: 18, color: selected ? AppColors.red : AppColors.textSecondary),
+                  size: 18,
+                  color: selected ? AppColors.red : AppColors.textSecondary),
               const SizedBox(width: 10),
               SizedBox(
                 width: 134,
@@ -371,8 +408,8 @@ class _MembershipCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(name,
-                        style: AppTypography.title
-                            .copyWith(fontSize: 14.5, fontWeight: FontWeight.w700)),
+                        style: AppTypography.title.copyWith(
+                            fontSize: 14.5, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 6),
                     FittedBox(
                       fit: BoxFit.scaleDown,
@@ -385,11 +422,13 @@ class _MembershipCard extends StatelessWidget {
                               style: TextStyle(
                                   fontSize: 15.5,
                                   fontWeight: FontWeight.w700,
-                                  color: selected ? AppColors.red : AppColors.textPrimary)),
+                                  color: selected
+                                      ? AppColors.red
+                                      : AppColors.textPrimary)),
                           const SizedBox(width: 4),
                           Text(suffix,
-                              style: AppTypography.subtitle
-                                  .copyWith(fontSize: 10.5, color: AppColors.textDim)),
+                              style: AppTypography.subtitle.copyWith(
+                                  fontSize: 10.5, color: AppColors.textDim)),
                         ],
                       ),
                     ),
@@ -401,7 +440,8 @@ class _MembershipCard extends StatelessWidget {
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.red)),
-                        Icon(Icons.arrow_forward_rounded, size: 12, color: AppColors.red),
+                        Icon(Icons.arrow_forward_rounded,
+                            size: 12, color: AppColors.red),
                       ]),
                     ],
                   ],
@@ -420,12 +460,15 @@ class _MembershipCard extends StatelessWidget {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(_iconFor(feature), size: 12, color: AppColors.textDim),
+                            Icon(_iconFor(feature),
+                                size: 12, color: AppColors.textDim),
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(feature,
                                   style: AppTypography.subtitle.copyWith(
-                                      fontSize: 11, height: 1.25, color: AppColors.textSecondary)),
+                                      fontSize: 11,
+                                      height: 1.25,
+                                      color: AppColors.textSecondary)),
                             ),
                           ],
                         ),
@@ -443,10 +486,13 @@ class _MembershipCard extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
               decoration: BoxDecoration(
-                  color: AppColors.red, borderRadius: BorderRadius.circular(20)),
+                  color: AppColors.red,
+                  borderRadius: BorderRadius.circular(20)),
               child: const Text('Selected',
                   style: TextStyle(
-                      fontSize: 9.5, fontWeight: FontWeight.w700, color: Colors.white)),
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white)),
             ),
           ),
       ],
@@ -481,7 +527,8 @@ class _Receipt extends StatelessWidget {
               children: [
                 const SizedBox(
                   width: 44,
-                  child: Icon(Icons.arrow_back_rounded, size: 22, color: Colors.white),
+                  child: Icon(Icons.arrow_back_rounded,
+                      size: 22, color: Colors.white),
                 ),
                 Expanded(
                   child: Text('Membership',
@@ -511,13 +558,16 @@ class _Receipt extends StatelessWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.hourglass_top_rounded, size: 20, color: AppColors.gold),
+                        const Icon(Icons.hourglass_top_rounded,
+                            size: 20, color: AppColors.gold),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
                             'Request sent. The club checks the transfer and starts the plan.',
                             style: AppTypography.subtitle.copyWith(
-                                fontSize: 12.5, height: 1.45, color: AppColors.textSecondary),
+                                fontSize: 12.5,
+                                height: 1.45,
+                                color: AppColors.textSecondary),
                           ),
                         ),
                       ],
@@ -554,7 +604,8 @@ class _Receipt extends StatelessWidget {
                     ),
                   ),
                 const SizedBox(height: 18),
-                Text('Transfer receipt', style: AppTypography.title.copyWith(fontSize: 15)),
+                Text('Transfer receipt',
+                    style: AppTypography.title.copyWith(fontSize: 15)),
                 const SizedBox(height: 10),
                 Container(
                   padding: const EdgeInsets.all(14),
@@ -562,23 +613,38 @@ class _Receipt extends StatelessWidget {
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                        color: sent ? AppColors.hairline : AppColors.hairlineStrong),
+                        color: sent
+                            ? AppColors.hairline
+                            : AppColors.hairlineStrong),
                   ),
                   child: Row(children: [
-                    Icon(sent ? Icons.check_circle_rounded : Icons.upload_file_rounded,
-                        size: 20, color: sent ? AppColors.green : AppColors.red),
+                    Icon(
+                        sent
+                            ? Icons.check_circle_rounded
+                            : Icons.upload_file_rounded,
+                        size: 20,
+                        color: sent ? AppColors.green : AppColors.red),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(sent ? 'instapay-receipt.jpg' : 'Upload the receipt picture',
-                              style: AppTypography.title.copyWith(fontSize: 13.5)),
+                          Text(
+                              sent
+                                  ? 'instapay-receipt.jpg'
+                                  : 'Upload the receipt picture',
+                              style:
+                                  AppTypography.title.copyWith(fontSize: 13.5)),
                           const SizedBox(height: 2),
-                          Text(sent ? 'Uploaded' : 'A photo or a PDF of the transfer',
+                          Text(
+                              sent
+                                  ? 'Uploaded'
+                                  : 'A photo or a PDF of the transfer',
                               style: AppTypography.caption.copyWith(
                                   fontSize: 11.5,
-                                  color: sent ? AppColors.green : AppColors.textDim)),
+                                  color: sent
+                                      ? AppColors.green
+                                      : AppColors.textDim)),
                         ],
                       ),
                     ),
@@ -594,15 +660,18 @@ class _Receipt extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: sent ? null : () {},
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: sent ? AppColors.surfaceInset : AppColors.red,
+                      backgroundColor:
+                          sent ? AppColors.surfaceInset : AppColors.red,
                       foregroundColor: sent ? AppColors.textDim : Colors.white,
                       disabledBackgroundColor: AppColors.surfaceInset,
                       disabledForegroundColor: AppColors.textDim,
                       elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
                     ),
                     child: Text(sent ? 'Request sent' : 'Send request',
-                        style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
+                        style: const TextStyle(
+                            fontSize: 14.5, fontWeight: FontWeight.w700)),
                   ),
                 ),
               ],

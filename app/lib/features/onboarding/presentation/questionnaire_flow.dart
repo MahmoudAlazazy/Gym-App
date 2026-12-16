@@ -87,13 +87,15 @@ class _QuestionnaireFlowState extends State<QuestionnaireFlow> {
             left: 16,
             right: 16,
             top: MediaQuery.of(context).padding.top + 8,
-            child: _ProblemBanner(problem: _problem!, onEdit: widget.onEditCredentials),
+            child: _ProblemBanner(
+                problem: _problem!, onEdit: widget.onEditCredentials),
           ),
         if (_submitting)
           const Positioned.fill(
             child: ColoredBox(
               color: Color(0xCC000000),
-              child: Center(child: CircularProgressIndicator(color: AppColors.red)),
+              child: Center(
+                  child: CircularProgressIndicator(color: AppColors.red)),
             ),
           ),
       ],
@@ -122,7 +124,8 @@ class _ProblemBanner extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(problem,
-              style: AppTypography.caption.copyWith(fontSize: 12.5, color: AppColors.red)),
+              style: AppTypography.caption
+                  .copyWith(fontSize: 12.5, color: AppColors.red)),
           if (onEdit != null) ...[
             const SizedBox(height: 6),
             GestureDetector(
@@ -130,7 +133,9 @@ class _ProblemBanner extends StatelessWidget {
               child: Text(
                 t.changeTheEmail,
                 style: AppTypography.caption.copyWith(
-                    fontSize: 12.5, color: AppColors.gold, decoration: TextDecoration.underline),
+                    fontSize: 12.5,
+                    color: AppColors.gold,
+                    decoration: TextDecoration.underline),
               ),
             ),
           ],

@@ -75,7 +75,8 @@ class ExerciseRow extends StatelessWidget {
                 onTap: onToggleSaved,
                 behavior: HitTestBehavior.opaque,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
                   child: Icon(
                     saved ? Icons.star_rounded : Icons.star_border_rounded,
                     size: 22,
@@ -99,12 +100,15 @@ class ExerciseRow extends StatelessWidget {
         height: 52,
         color: AppColors.surfaceAlt,
         child: url == null
-            ? const Icon(Icons.fitness_center_rounded, size: 20, color: AppColors.textDim)
+            ? const Icon(Icons.fitness_center_rounded,
+                size: 20, color: AppColors.textDim)
             : Image.network(
                 url,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const Icon(Icons.fitness_center_rounded,
-                    size: 20, color: AppColors.textDim),
+                errorBuilder: (_, __, ___) => const Icon(
+                    Icons.fitness_center_rounded,
+                    size: 20,
+                    color: AppColors.textDim),
               ),
       ),
     );

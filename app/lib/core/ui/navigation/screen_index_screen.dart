@@ -1,5 +1,3 @@
-
-
 // The client's screens, grouped by feature, each one opening its real route.
 //
 // This is the guarantee that nothing is orphaned: a screen the live flow does
@@ -25,40 +23,50 @@ class ScreenIndexScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final sections = <(String, List<(String, String)>)>[
-      (l.navSectionCoaches, [
-        (l.navCoaches, AppRoutes.coaches),
-        (l.navCoachProfile, AppRoutes.coachProfile),
-        (l.navMembershipDetail, AppRoutes.membershipDetail),
-        (l.navCheckoutAlternate, AppRoutes.checkout),
-      ]),
-      (l.navSectionWorkouts, [
-        (l.navHome, AppRoutes.home),
-        (l.navWorkoutHome, AppRoutes.workoutHome),
-        (l.navWorkoutDetail, AppRoutes.workoutDetail),
-        (l.buildOwnPlan, AppRoutes.ownPlanBuilder),
-        (l.exerciseLibrary, AppRoutes.library),
-        (l.navWorkoutBrowseScreen, AppRoutes.exerciseBrowse),
-        (l.navExerciseDetail, AppRoutes.exerciseDetail),
-        (l.navMuscleMapScreen, AppRoutes.muscleMap),
-        (l.navExercisePicker, AppRoutes.exercisePicker),
-        (l.navPushDay, AppRoutes.pushDay),
-        (l.navWorkoutPlanScreen, AppRoutes.workoutPlan),
-      ]),
-      (l.navSectionPlan, [
-        (l.navYourPlan, AppRoutes.yourPlan),
-        (l.navClientPlanScreen, AppRoutes.clientPlan),
-        (l.navProgramme, AppRoutes.programme),
-      ]),
-      (l.navSectionYou, [
-        (l.navMeals, AppRoutes.mealLog),
-        (l.navMealCheckIn, AppRoutes.mealCheckIn),
-        (l.navProgress, AppRoutes.progress),
-        (l.navChat, AppRoutes.chat),
-        (l.navProfile, AppRoutes.profile),
-        (l.navFormCheck, AppRoutes.formCheck),
-        (l.navNotifications, AppRoutes.notifications),
-        (l.navCreditsScreen, AppRoutes.credits),
-      ]),
+      (
+        l.navSectionCoaches,
+        [
+          (l.navCoaches, AppRoutes.coaches),
+          (l.navCoachProfile, AppRoutes.coachProfile),
+          (l.navMembershipDetail, AppRoutes.membershipDetail),
+          (l.navCheckoutAlternate, AppRoutes.checkout),
+        ]
+      ),
+      (
+        l.navSectionWorkouts,
+        [
+          (l.navHome, AppRoutes.home),
+          (l.navWorkoutHome, AppRoutes.workoutHome),
+          (l.navWorkoutDetail, AppRoutes.workoutDetail),
+          (l.buildOwnPlan, AppRoutes.ownPlanBuilder),
+          (l.exerciseLibrary, AppRoutes.library),
+          (l.navWorkoutBrowseScreen, AppRoutes.exerciseBrowse),
+          (l.navExerciseDetail, AppRoutes.exerciseDetail),
+          (l.navMuscleMapScreen, AppRoutes.muscleMap),
+          (l.navExercisePicker, AppRoutes.exercisePicker),
+          (l.navPushDay, AppRoutes.pushDay),
+        ]
+      ),
+      (
+        l.navSectionPlan,
+        [
+          (l.navYourPlan, AppRoutes.yourPlan),
+          (l.navClientPlanScreen, AppRoutes.clientPlan),
+        ]
+      ),
+      (
+        l.navSectionYou,
+        [
+          (l.navMeals, AppRoutes.mealLog),
+          (l.navMealCheckIn, AppRoutes.mealCheckIn),
+          (l.navProgress, AppRoutes.progress),
+          (l.navChat, AppRoutes.chat),
+          (l.navProfile, AppRoutes.profile),
+          (l.navFormCheck, AppRoutes.formCheck),
+          (l.navNotifications, AppRoutes.notifications),
+          (l.navCreditsScreen, AppRoutes.credits),
+        ]
+      ),
     ];
 
     return Scaffold(
@@ -67,7 +75,8 @@ class ScreenIndexScreen extends StatelessWidget {
         backgroundColor: AppColors.background,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
-        title: Text(l.navAllScreens, style: AppTypography.title.copyWith(fontSize: 18)),
+        title: Text(l.navAllScreens,
+            style: AppTypography.title.copyWith(fontSize: 18)),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
@@ -109,9 +118,11 @@ class _IndexRow extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Text(title, style: AppTypography.title.copyWith(fontSize: 14.5)),
+                child: Text(title,
+                    style: AppTypography.title.copyWith(fontSize: 14.5)),
               ),
-              const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textDim),
+              const Icon(Icons.chevron_right_rounded,
+                  size: 18, color: AppColors.textDim),
             ],
           ),
         ),

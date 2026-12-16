@@ -24,9 +24,10 @@ class ExerciseRepositoryImpl implements ExerciseRepository {
   }
 
   @override
-  Future<Result<Exercise>> byId(String id) => Result.guard(() => _remote.byId(id));
+  Future<Result<Exercise>> byId(String id) =>
+      Result.guard(() => _remote.byId(id));
 
   @override
-  Future<Result<({List<String> bodyParts, List<String> equipment})>> filters() =>
-      Result.guard(_remote.filters);
+  Future<Result<({List<String> bodyParts, List<String> equipment})>>
+      filters() => Result.guard(_remote.filters);
 }

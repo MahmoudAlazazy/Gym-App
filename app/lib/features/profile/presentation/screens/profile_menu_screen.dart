@@ -21,7 +21,6 @@ class ProfileMenuScreen extends StatelessWidget {
     this.onOpenInfo,
     this.onOpenTargets,
     this.onOpenPushDay,
-    this.onOpenWorkoutPlan,
     this.onOpenMeals,
     this.onOpenExerciseBrowse,
     this.onOpenFormCheck,
@@ -43,7 +42,6 @@ class ProfileMenuScreen extends StatelessWidget {
   final VoidCallback? onOpenInfo;
   final VoidCallback? onOpenTargets;
   final VoidCallback? onOpenPushDay;
-  final VoidCallback? onOpenWorkoutPlan;
   final VoidCallback? onOpenMeals;
   final VoidCallback? onOpenExerciseBrowse;
   final VoidCallback? onOpenFormCheck;
@@ -91,8 +89,9 @@ class ProfileMenuScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(t.profileTitle,
-                  style: AppTypography.screenTitleFor(Directionality.of(context))
-                      .copyWith(fontSize: 24)),
+                  style:
+                      AppTypography.screenTitleFor(Directionality.of(context))
+                          .copyWith(fontSize: 24)),
               const SizedBox(height: 18),
               _header(context, t, controller),
               const SizedBox(height: 22),
@@ -102,31 +101,41 @@ class ProfileMenuScreen extends StatelessWidget {
               const SizedBox(height: 18),
               _section(t.profileTraining, [
                 _row(t.profileTargets, Icons.flag_outlined, onOpenTargets),
-                _row(t.profilePushDay, Icons.fitness_center_rounded, onOpenPushDay),
-                _row(t.profileWorkoutPlan, Icons.event_note_outlined, onOpenWorkoutPlan),
+                _row(t.profilePushDay, Icons.fitness_center_rounded,
+                    onOpenPushDay),
                 _row(t.profileMeals, Icons.restaurant_outlined, onOpenMeals),
-                _row(t.profileExerciseBrowse, Icons.grid_view_rounded, onOpenExerciseBrowse),
+                _row(t.profileExerciseBrowse, Icons.grid_view_rounded,
+                    onOpenExerciseBrowse),
               ]),
               const SizedBox(height: 18),
               _section(t.profileAccount, [
-                _row(t.profileFormCheck, Icons.videocam_outlined, onOpenFormCheck),
-                _row(t.profileCredits, Icons.photo_library_outlined, onOpenCredits),
-                _row(t.profileMessageCoach, Icons.chat_bubble_outline_rounded, onOpenCoachChat),
-                _row(t.profileMembership, Icons.card_membership_outlined, onOpenMembership),
+                _row(t.profileFormCheck, Icons.videocam_outlined,
+                    onOpenFormCheck),
+                _row(t.profileCredits, Icons.photo_library_outlined,
+                    onOpenCredits),
+                _row(t.profileMessageCoach, Icons.chat_bubble_outline_rounded,
+                    onOpenCoachChat),
+                _row(t.profileMembership, Icons.card_membership_outlined,
+                    onOpenMembership),
                 _row(t.profileNotifications, Icons.notifications_none_rounded,
                     onOpenNotifications),
               ]),
               const SizedBox(height: 18),
               _section(t.profileSupport, [
-                _row(t.profileSupportFaq, Icons.help_outline_rounded, onOpenSupport),
+                _row(t.profileSupportFaq, Icons.help_outline_rounded,
+                    onOpenSupport),
                 _row(t.profileTerms, Icons.description_outlined, onOpenTerms),
-                _row(t.profilePrivacy, Icons.privacy_tip_outlined, onOpenPrivacy),
-                _row(t.profileLicenses, Icons.workspace_premium_outlined, onOpenLicenses),
+                _row(t.profilePrivacy, Icons.privacy_tip_outlined,
+                    onOpenPrivacy),
+                _row(t.profileLicenses, Icons.workspace_premium_outlined,
+                    onOpenLicenses),
               ]),
               const SizedBox(height: 24),
               Text(t.profileDanger,
                   style: AppTypography.label.copyWith(
-                      fontSize: 10.5, letterSpacing: 1.2, color: AppColors.red)),
+                      fontSize: 10.5,
+                      letterSpacing: 1.2,
+                      color: AppColors.red)),
               const SizedBox(height: 10),
               if (onClearData != null)
                 _dangerCard(
@@ -187,9 +196,11 @@ class ProfileMenuScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     ScriptText(label,
-                        style: AppTypography.label.copyWith(fontSize: 14, color: AppColors.red)),
+                        style: AppTypography.label
+                            .copyWith(fontSize: 14, color: AppColors.red)),
                     const SizedBox(height: 3),
-                    Text(body, style: AppTypography.caption.copyWith(fontSize: 11)),
+                    Text(body,
+                        style: AppTypography.caption.copyWith(fontSize: 11)),
                   ],
                 ),
               ),
@@ -247,18 +258,21 @@ class ProfileMenuScreen extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.surface,
-        title: Text(t.clearDataTitle, style: AppTypography.label.copyWith(fontSize: 16)),
+        title: Text(t.clearDataTitle,
+            style: AppTypography.label.copyWith(fontSize: 16)),
         content: Text(t.clearDataBody,
             style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(t.cancel, style: AppTypography.label.copyWith(fontSize: 13)),
+            child: Text(t.cancel,
+                style: AppTypography.label.copyWith(fontSize: 13)),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(t.clearDataConfirm,
-                style: AppTypography.label.copyWith(fontSize: 13, color: AppColors.red)),
+                style: AppTypography.label
+                    .copyWith(fontSize: 13, color: AppColors.red)),
           ),
         ],
       ),
@@ -266,7 +280,8 @@ class ProfileMenuScreen extends StatelessWidget {
     if (ok == true) await clear();
   }
 
-  Widget _header(BuildContext context, AppLocalizations t, ProfileController? controller) {
+  Widget _header(
+      BuildContext context, AppLocalizations t, ProfileController? controller) {
     final name = controller?.name ?? '';
     final account = controller?.phone;
     final coach = controller?.coachName;
@@ -284,11 +299,13 @@ class ProfileMenuScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ScriptText(name,
-                  style: AppTypography.screenTitleFor(Directionality.of(context))
-                      .copyWith(fontSize: 22)),
+                  style:
+                      AppTypography.screenTitleFor(Directionality.of(context))
+                          .copyWith(fontSize: 22)),
               if (account != null && account.isNotEmpty) ...[
                 const SizedBox(height: 4),
-                Text(account, style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
+                Text(account,
+                    style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
               ],
               if (coach != null && coach.isNotEmpty) ...[
                 const SizedBox(height: 4),
@@ -312,7 +329,9 @@ class ProfileMenuScreen extends StatelessWidget {
           padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
           child: Text(title,
               style: AppTypography.label.copyWith(
-                  fontSize: 10.5, letterSpacing: 1.2, color: AppColors.textDim)),
+                  fontSize: 10.5,
+                  letterSpacing: 1.2,
+                  color: AppColors.textDim)),
         ),
         Container(
           decoration: BoxDecoration(
@@ -324,7 +343,8 @@ class ProfileMenuScreen extends StatelessWidget {
             children: [
               for (var i = 0; i < shown.length; i++) ...[
                 if (i > 0)
-                  const Divider(height: 1, thickness: 1, color: AppColors.hairline),
+                  const Divider(
+                      height: 1, thickness: 1, color: AppColors.hairline),
                 shown[i],
               ],
             ],
@@ -347,7 +367,8 @@ class ProfileMenuScreen extends StatelessWidget {
             Icon(icon, size: 20, color: AppColors.textSecondary),
             const SizedBox(width: 12),
             Expanded(
-              child: ScriptText(label, style: AppTypography.label.copyWith(fontSize: 14)),
+              child: ScriptText(label,
+                  style: AppTypography.label.copyWith(fontSize: 14)),
             ),
             const ForwardArrow(size: 18, color: AppColors.textDim),
           ],
@@ -356,7 +377,6 @@ class ProfileMenuScreen extends StatelessWidget {
     );
   }
 }
-
 
 /// The confirmation for deleting an account.
 ///
@@ -424,12 +444,15 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       backgroundColor: AppColors.surface,
-      title: Text(widget.title, style: AppTypography.label.copyWith(fontSize: 16)),
+      title:
+          Text(widget.title, style: AppTypography.label.copyWith(fontSize: 16)),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(widget.body, style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5)),
+          Text(widget.body,
+              style:
+                  AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5)),
           const SizedBox(height: 14),
           TextField(
             controller: _password,
@@ -444,19 +467,22 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
           if (_problem != null) ...[
             const SizedBox(height: 10),
             Text(_problem!,
-                style: AppTypography.caption.copyWith(fontSize: 11.5, color: AppColors.red)),
+                style: AppTypography.caption
+                    .copyWith(fontSize: 11.5, color: AppColors.red)),
           ],
         ],
       ),
       actions: [
         TextButton(
           onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-          child: Text(widget.cancelLabel, style: AppTypography.label.copyWith(fontSize: 13)),
+          child: Text(widget.cancelLabel,
+              style: AppTypography.label.copyWith(fontSize: 13)),
         ),
         TextButton(
           onPressed: _busy ? null : _submit,
           child: Text(widget.confirmLabel,
-              style: AppTypography.label.copyWith(fontSize: 13, color: AppColors.red)),
+              style: AppTypography.label
+                  .copyWith(fontSize: 13, color: AppColors.red)),
         ),
       ],
     );

@@ -1,6 +1,5 @@
 // The workouts routes.
 
-import '../../../../features/plan/presentation/program_week_host.dart';
 import '../nav_support.dart';
 import '../route_paths.dart';
 import '../../../../features/catalogue/domain/entities/catalogue_exercise.dart';
@@ -47,7 +46,6 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
         return WorkoutDetailScreen(
           assignmentId: assignmentId ?? '',
           controller: detailController,
-          onViewPlan: () => Navigator.of(context).pushNamed(programme),
           // The play button on a row opens that movement's own page with what the
           // coach prescribed, so the sets he ticks there are the same rows.
           onOpenExercise: (exercise) async {
@@ -89,16 +87,6 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
           },
         );
       },
-      // With onAddEntry the log is live: the add button opens the check-in
-      // for the slot it was tapped on.
-      programWeek: (context) => EntryBarHost(
-            entries: [
-              NavEntry(AppLocalizations.of(context).navWorkoutDetail,
-                  () => Navigator.of(context).pushNamed(workoutDetail)),
-            ],
-            // The week the coach sent, read from the API, not the demo week.
-            child: ProgramWeekHost(source: ServiceLocator.programmeSource),
-          ),
       // The client app has no coach logging in to build a workout, so this route
       // opens the client's own builder, the same one the plan tab offers.
       workoutBuilder: _ownPlanBuilder,
@@ -128,7 +116,6 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
           ),
         );
       },
-      workoutPlan: (_) => const WorkoutPlanScreen(),
       exerciseBrowse: (context) => ExerciseBrowseScreen(
             browse: ServiceLocator.browseCatalogue,
             onOpen: (Object? exercise) {

@@ -59,7 +59,8 @@ class ControllerScope<T extends ChangeNotifier> extends InheritedNotifier<T> {
   }) : super(notifier: controller);
 
   static T of<T extends ChangeNotifier>(BuildContext context) {
-    final scope = context.dependOnInheritedWidgetOfExactType<ControllerScope<T>>();
+    final scope =
+        context.dependOnInheritedWidgetOfExactType<ControllerScope<T>>();
     assert(scope?.notifier != null, 'No ControllerScope<$T> above this widget');
     return scope!.notifier!;
   }
