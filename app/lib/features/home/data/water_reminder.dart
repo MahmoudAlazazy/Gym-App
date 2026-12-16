@@ -50,6 +50,10 @@ class WaterReminder {
 
   bool _ready = false;
 
+  /// Set once the app has asked for the notification permission, so a refusal
+  /// is respected: it asks on the first run, not on every launch.
+  static const String _askedKey = 'water_reminder_permission_asked';
+
   /// Set once the alarms written by the first id scheme are gone. That scheme
   /// was `4100 + day * 10 + hour`, so its ids cannot be derived from the new
   /// ones and they have to be swept by name, once.
@@ -119,6 +123,18 @@ class WaterReminder {
       }
     }
     return out;
+  }
+
+  /// The permission the reminders live on, asked the first time the app
+  /// reaches home rather than when he happens to touch a cup: a reminder he
+  /// never hears about is the same as no reminder. A refusal is final until the
+  /// phone's own settings change it, so it is not asked again.
+  Future<bool> askOnFirstRun() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_askedKey) ?? false) return await notificationsEnabled();
+    final granted = await ensurePermission();
+    await prefs.setBool(_askedKey, true);
+    return granted;
   }
 
   /// The ids the first version of this class wrote, removed once. Without this

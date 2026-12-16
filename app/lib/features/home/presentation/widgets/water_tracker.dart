@@ -323,6 +323,10 @@ class _WaterTrackerCardState extends State<WaterTrackerCard> {
         _day = day;
         _failed = false;
       });
+      // The first run asks for the permission the reminders need, so the phone
+      // is ready before the first cup is tapped.
+      await widget.reminder?.askOnFirstRun().catchError((Object _) => false);
+      if (!mounted) return;
       _arm(day);
     } catch (_) {
       if (!mounted) return;
@@ -351,7 +355,7 @@ class _WaterTrackerCardState extends State<WaterTrackerCard> {
         _day = saved;
         _saving = false;
       });
-      _arm(saved, ask: true);
+      _arm(saved);
     } catch (_) {
       if (!mounted) return;
       // The number goes back to what the server last said: a cup that was never
@@ -367,13 +371,14 @@ class _WaterTrackerCardState extends State<WaterTrackerCard> {
   /// Re-arms the reminders for this count. A failure here is not a reason to
   /// take the card down: the water is already saved, and the reminders are the
   /// phone's own business.
-  void _arm(WaterDay day, {bool ask = false}) {
+  void _arm(WaterDay day) {
     final reminder = widget.reminder;
     if (reminder == null) return;
     Future<void> run() async {
-      // The permission is asked for on his first cup, not while the screen is
-      // opening: the moment he uses the feature is the moment it makes sense.
-      if (ask && !await reminder.ensurePermission()) return;
+      // No permission question here: it is asked once, on the first run after
+      // the install, and never again after a refusal. The schedule is armed
+      // either way, so turning notifications back on in the phone's settings
+      // makes the reminders work without waiting for another tap.
       await reminder.sync(cups: day.cups, goal: day.goal);
     }
 

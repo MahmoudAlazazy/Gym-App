@@ -192,8 +192,10 @@ class _HomeScreenState extends State<HomeScreen> {
             child: SingleChildScrollView(
               // The status bar plus the design's own gap, with a floor so a
               // render with no inset still shows the breathing room he drew.
+              // The last 84 is the round chat button's room: it floats over the page
+              // now, and the end of the list has to be able to clear it.
               padding: EdgeInsets.fromLTRB(12,
-                  math.max(44, MediaQuery.of(context).padding.top + 8), 12, 16),
+                  math.max(44, MediaQuery.of(context).padding.top + 8), 12, 84),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
