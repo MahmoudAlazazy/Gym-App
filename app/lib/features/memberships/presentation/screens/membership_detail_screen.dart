@@ -4,6 +4,7 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/services/document_picker.dart';
 import '../../../../core/ui/theme/app_colors.dart';
+import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/demo_badge.dart';
 import '../../../../core/ui/widgets/receipt_picker.dart';
@@ -33,6 +34,7 @@ class MembershipDetailScreen extends StatefulWidget {
     this.onUploadReceipt,
     this.onSubmit,
     this.onSaved,
+    this.onCancel,
     this.demo = false,
   });
 
@@ -71,6 +73,10 @@ class MembershipDetailScreen extends StatefulWidget {
   final Future<void> Function()? onSaved;
 
   /// Demo mode picks and previews but writes nothing, and the screen says so.
+  /// Cancels the membership he holds, by its id. Null in a golden or with no
+  /// backend, which is also what hides the cancel action.
+  final Future<void> Function(String id)? onCancel;
+
   final bool demo;
 
   @override
@@ -123,11 +129,18 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
     _selected = longest;
   }
 
+  ActiveMembership? _active;
+  bool _canceling = false;
+
   void _readPending(String? coachId) {
     final load = widget.loadOffers;
     if (load == null || coachId == null) return;
     load().then((offers) {
       if (!mounted) return;
+      final active = offers.active;
+      if (active != null && active.coachId == coachId && active.id != null) {
+        setState(() => _active = active);
+      }
       final pending = offers.pending;
       if (pending == null || pending.coachId != coachId) return;
       setState(() => _sent = true);
@@ -172,6 +185,52 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
     final plans = _plans;
     if (plans.isEmpty || _selected >= plans.length) return null;
     return plans[_selected];
+  }
+
+  /// Cancelling ends the membership now, not at the end of the period, so the
+  /// dialog says exactly that before it asks.
+  Future<void> _confirmCancel() async {
+    final active = _active;
+    final cancel = widget.onCancel;
+    if (active == null || active.id == null || cancel == null) return;
+    final l = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: Text(l.membershipCancelTitle,
+            style: AppTypography.label.copyWith(fontSize: 16)),
+        content: Text(l.membershipCancelBody, style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l.cancel, style: AppTypography.label.copyWith(fontSize: 13)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l.membershipCancelConfirm,
+                style: AppTypography.label.copyWith(fontSize: 13, color: AppColors.red)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _canceling = true);
+    try {
+      await cancel(active.id!);
+      if (!mounted) return;
+      setState(() {
+        _canceling = false;
+        _active = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _canceling = false;
+        _error = AppLocalizations.of(context).membershipCancelFailed;
+      });
+    }
   }
 
   Future<void> _pick() async {
@@ -250,6 +309,7 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
                         style: AppTypography.subtitle
                             .copyWith(fontSize: 12.5, color: AppColors.textDim)),
                   if (widget.coachName != null) const SizedBox(height: 16),
+                  if (_active != null) ...[_activeCard(l), const SizedBox(height: 18)],
                   if (_sent) ...[_sentBanner(l), const SizedBox(height: 18)],
                   Text(l.membershipChooseTier,
                       style: AppTypography.title.copyWith(fontSize: 15)),
@@ -267,6 +327,68 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// The membership he already holds with this coach, and the one way out of it.
+  ///
+  /// The row is red and the dialog spells the cost out, because cancelling ends
+  /// the membership the moment the server is told: the days he paid for do not
+  /// carry over.
+  Widget _activeCard(AppLocalizations l) {
+    final active = _active!;
+    final renews = active.renewsOn;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        color: const Color(0x14E6171F),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0x55E6171F)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l.membershipHeldTitle, style: AppTypography.title.copyWith(fontSize: 15)),
+          const SizedBox(height: 6),
+          ScriptText(active.planName,
+              style: AppTypography.title.copyWith(fontSize: 17, color: AppColors.red)),
+          if (renews != null) ...[
+            const SizedBox(height: 4),
+            Text('${l.membershipRenewsOn} ${renews.day}/${renews.month}/${renews.year}',
+                style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.textDim)),
+          ],
+          if (widget.onCancel != null) ...[
+            const SizedBox(height: 12),
+            GestureDetector(
+              onTap: _canceling ? null : _confirmCancel,
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0x66E6171F)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (_canceling)
+                      const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.red),
+                      )
+                    else
+                      const Icon(Icons.person_off_outlined, size: 18, color: AppColors.red),
+                    const SizedBox(width: 8),
+                    Text(l.membershipCancel, style: AppTypography.label.copyWith(fontSize: 13, color: AppColors.red)),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

@@ -13,4 +13,7 @@ abstract interface class MembershipRepository {
 
   /// Stores the receipt and returns the path the subscription row points at.
   Future<String> uploadReceipt({required Uint8List bytes, required String extension});
+
+  /// Cancels the membership by its row id. The server ends it now.
+  Future<void> cancel(String id);
 }

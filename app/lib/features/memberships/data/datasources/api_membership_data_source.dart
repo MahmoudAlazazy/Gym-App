@@ -25,6 +25,7 @@ class ApiMembershipDataSource implements MembershipRemoteDataSource {
   }
 
   ActiveMembership _membership(Map<String, dynamic> row) => ActiveMembership(
+        id: row['id'] as String?,
         coachId: row['coach_id'] as String?,
         planName: row['plan_name'] as String? ?? 'Membership',
         priceMinor: _int(row['price_cents']),
@@ -84,6 +85,13 @@ class ApiMembershipDataSource implements MembershipRemoteDataSource {
       active: active,
       pending: pending,
     );
+  }
+
+  /// POST /client/subscriptions/:id/cancel. The server ends the membership now
+  /// and answers with the row it closed.
+  @override
+  Future<void> cancel(String id) async {
+    await _api.post('/api/v1/client/subscriptions/$id/cancel');
   }
 
   @override
