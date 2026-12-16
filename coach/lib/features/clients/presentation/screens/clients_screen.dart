@@ -183,8 +183,9 @@ class ClientsScreen extends StatelessWidget {
                         ? (client.programTitleIn(l.localeName.startsWith('ar')) ??
                             l.noProgramYet)
                         : l.noProgramYet,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    // The program name is written by the coach; cutting it with
+                    // an ellipsis hides which program the row is. It wraps.
+                    maxLines: 2,
                     style: AppTypography.subtitle.copyWith(
                       fontSize: 12,
                       color: client.hasProgram
