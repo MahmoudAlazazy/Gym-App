@@ -17,6 +17,7 @@ const security_1 = require("./security");
 const mailer_1 = require("./mailer");
 const zod_1 = require("zod");
 require("./routes/auth");
+require("./routes/account");
 require("./routes/google");
 require("./routes/catalogue");
 require("./routes/uploads");

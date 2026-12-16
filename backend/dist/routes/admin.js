@@ -61,7 +61,9 @@ const uuid = zod_1.z.string().uuid();
     }),
     handler: async ({ query }) => {
         const { page, limit, offset } = (0, util_1.pagination)(query);
-        const where = ['1=1'];
+        // A deleted account is not an account: it stays in the audit trail, not in
+        // the list of people the club is looking after.
+        const where = ['u.deleted_at is null'];
         const params = [];
         if (query.q) {
             params.push(`%${query.q}%`);
@@ -76,7 +78,7 @@ const uuid = zod_1.z.string().uuid();
             where.push(`status = $${params.length}`);
         }
         const clause = `where ${where.join(' and ')}`;
-        const total = await (0, db_1.one)(`select count(*)::text as count from api.users ${clause}`, params);
+        const total = await (0, db_1.one)(`select count(*)::text as count from api.users u ${clause}`, params);
         const items = await (0, db_1.q)(`select u.id, u.email, u.role, u.full_name, u.phone, u.avatar_url, u.status, u.email_verified_at, u.created_at,
               c.approval_status as coach_status, c.is_listed as coach_listed,
               (select count(*)::int from api.subscriptions s where s.coach_id = u.id and s.status = 'active') as active_subscriptions,
@@ -209,10 +211,10 @@ const uuid = zod_1.z.string().uuid();
     query: zod_1.z.object({ status: zod_1.z.enum(['pending', 'approved', 'rejected']).optional() }),
     handler: async ({ query }) => {
         const params = [];
-        let clause = '';
+        let clause = 'where u.deleted_at is null';
         if (query.status) {
             params.push(query.status);
-            clause = `where c.approval_status = $1`;
+            clause = `where u.deleted_at is null and c.approval_status = $1`;
         }
         const items = await (0, db_1.q)(`select c.*, u.email, u.full_name, u.avatar_url, u.status as account_status,
               (select count(*)::int from api.subscriptions s where s.coach_id = c.user_id and s.status = 'active') as active_clients

@@ -129,7 +129,7 @@ const uuid = zod_1.z.string().uuid();
     }),
     handler: async ({ query, user }) => {
         const { page, limit, offset } = (0, util_1.pagination)(query);
-        const where = [`c.is_listed`, `c.approval_status = 'approved'`, `u.status = 'active'`];
+        const where = [`c.is_listed`, `c.approval_status = 'approved'`, `u.status = 'active'`, `u.deleted_at is null`];
         const params = [];
         if (query.q) {
             params.push(`%${query.q}%`);

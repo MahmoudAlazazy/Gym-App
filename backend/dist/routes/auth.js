@@ -101,7 +101,7 @@ async function createVerifiedAccount(email, passwordHash, fullName, role, phone 
             // creates accounts with email_verified_at null, so gating on that flag let a
             // second signup for the same address reach the insert and come back as a
             // database error instead of an honest answer.
-            const existing = await (0, db_1.one)(`select id, email_verified_at, status from api.users where lower(email) = $1`, [body.email]);
+            const existing = await (0, db_1.one)(`select id, email_verified_at, status from api.users where lower(email) = $1 and deleted_at is null`, [body.email]);
             if (existing) {
                 throw (0, util_1.conflict)('This email already has an account. Log in instead.', 'email_already_registered');
             }
@@ -315,7 +315,7 @@ async function registerFailedLogin(userId, current) {
     handler: async ({ body, req }) => {
         (0, ratelimit_1.rateLimit)(`login:${(0, ratelimit_1.clientIp)(req)}`, 25, 15 * 60_000);
         (0, ratelimit_1.rateLimit)(`login:${body.email}`, 10, 15 * 60_000);
-        const row = await (0, db_1.one)(`select id, email, role, password_hash, email_verified_at, status,
+        const row = await (0, db_1.one)(`select id, email, role, password_hash, email_verified_at, status, deleted_at,
               coalesce(failed_login_count, 0) as failed_login_count, locked_until
          from api.users where lower(email) = $1`, [body.email]);
         if (!row)
@@ -338,6 +338,11 @@ async function registerFailedLogin(userId, current) {
         }
         if (!row.email_verified_at && env_1.env.requireEmailVerification) {
             throw new util_1.ApiError(403, 'email_not_verified', 'Confirm your email first. Use the code from the email or ask for a new one.');
+        }
+        if (row.deleted_at) {
+            // The password was right, so naming the state tells the owner something a
+            // stranger could not have learned from this answer.
+            throw new util_1.ApiError(403, 'account_deleted', 'This account was deleted and cannot be used again.');
         }
         if (row.status !== 'active')
             throw new util_1.ApiError(403, 'account_suspended', 'This account is suspended.');
