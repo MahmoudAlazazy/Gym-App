@@ -2,6 +2,7 @@
 // holds for today, its coach, its exercises and their sets.
 //
 //   flutter test --no-pub tool/push_day_live_capture_test.dart --update-goldens
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -14,9 +15,12 @@ import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/features/home/data/datasources/api_home_data_source.dart';
 import 'package:gym_app/features/home/data/repositories/home_repository_impl.dart';
 import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
+import 'package:gym_app/features/home/domain/entities/home_overview.dart';
 import 'package:gym_app/features/home/presentation/home_controller.dart';
 import 'package:gym_app/features/workouts/presentation/screens/push_day_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+
+import 'stills_overrides.dart';
 
 Future<void> _loadFonts() async {
   Future<void> load(String family, List<String> assets) async {
@@ -72,6 +76,14 @@ void main() {
     expect(controller.overview?.today, isNotNull,
         reason: 'the capture is of a day that has a session');
 
+    // The catalogue's pictures are webp: serve the png copies so the capture
+    // shows the picture the phone draws.
+    final stills = jsonDecode(File('/tmp/stills/index.json').readAsStringSync())
+        as Map<String, dynamic>;
+    HttpOverrides.global = StillsOverrides(
+        StillsClient({for (final e in stills.entries) e.key: e.value as String}));
+    addTearDown(() => HttpOverrides.global = null);
+
     tester.view.physicalSize = const Size(672, 1500);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
@@ -83,12 +95,21 @@ void main() {
         locale: Locale(locale),
         supportedLocales: const [Locale('en'), Locale('ar')],
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: PushDayScreen(controller: controller, onStart: (_) {}),
+        home: PushDayScreen(controller: controller, onOpenExercise: (_) {}),
       ));
       await tester.pumpAndSettle();
       await tester.runAsync(() async {
         final anchor = tester.element(find.byType(PushDayScreen));
-        await precacheImage(const AssetImage('assets/images/hero_push.jpg'), anchor);
+        for (final e in controller.overview?.today?.exercises ?? const <WorkoutExercise>[]) {
+          final url = e.mediaUrl;
+          if (url == null || url.isEmpty) continue;
+          try {
+            await precacheImage(NetworkImage(url), anchor)
+                .timeout(const Duration(seconds: 3));
+          } catch (_) {
+            // A picture that does not load is the row's own fallback's problem.
+          }
+        }
       });
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp),
