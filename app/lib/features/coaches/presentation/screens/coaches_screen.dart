@@ -515,7 +515,10 @@ class _CoachCard extends StatelessWidget {
                                   alignment: Alignment.centerLeft,
                                   child: Text(
                                     AppLocalizations.of(context).pricePerMonth(
-                                        Formatters.egp(coach.priceMinor)),
+                                        Formatters.egp(coach.priceMinor,
+                                            arabic: AppLocalizations.of(context)
+                                                .localeName
+                                                .startsWith('ar'))),
                                     style: AppTypography.label.copyWith(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w700,

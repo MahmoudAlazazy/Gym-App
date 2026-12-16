@@ -155,7 +155,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   controller?.active == null
                       ? t.profileNoPlan
                       : '${controller!.active!.planName} · '
-                          '${Formatters.egp(controller.active!.priceMinor)}',
+                          '${Formatters.egp(controller.active!.priceMinor, arabic: t.localeName.startsWith('ar'))}',
                 ),
               ]),
               const SizedBox(height: 20),

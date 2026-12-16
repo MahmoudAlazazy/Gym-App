@@ -62,16 +62,19 @@ abstract final class Formatters {
     return '$symbol$text';
   }
 
-  /// 49900 (minor units) -> "EGP 499". The whole app shows EGP this way:
-  /// the currency code before the amount, a space between them, thousands
-  /// separated by a comma.
-  static String egp(int minorUnits) {
+  /// 49900 (minor units) -> "EGP 499" in English, "499 ج.م" in Arabic.
+  ///
+  /// The currency belongs to the reader's language: a Latin "EGP" inside an
+  /// Arabic card is the same defect as an English specialty under a name.
+  /// Thousands stay comma-separated, and the amount comes before the currency
+  /// in Arabic because that is how it is written there.
+  static String egp(int minorUnits, {bool arabic = false}) {
     final whole = minorUnits ~/ 100;
     final text = whole.toString().replaceAllMapped(
           RegExp(r'(\d)(?=(\d{3})+$)'),
           (m) => '${m[1]},',
         );
-    return 'EGP $text';
+    return arabic ? '$text ج.م' : 'EGP $text';
   }
 
   /// 4200 -> "4,200". Counts use the same thousands separator as prices.

@@ -737,7 +737,7 @@ class _TierCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text(plan.priceText,
+                    Text(plan.priceTextIn(AppLocalizations.of(context).localeName.startsWith('ar')),
                         style: AppTypography.title.copyWith(
                             fontSize: 15.5,
                             color:
