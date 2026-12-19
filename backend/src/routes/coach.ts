@@ -1500,7 +1500,27 @@ route({
   auth: 'coach-approved',
   handler: async ({ user }: Ctx) => {
     const clients = await one<any>(
-      `select count(*)::int as active from api.subscriptions where coach_id = $1 and status = 'active'`,
+      `select count(*)::int as active,
+              count(*) filter (where status in ('active','past_due'))::int as total
+         from api.subscriptions where coach_id = $1 and status in ('active','past_due')`,
+      [user!.id],
+    );
+    // Adherence is what the server counted, never a number the app made up:
+    // completed sessions over every session booked in the last 30 days, and
+    // zero when nothing was booked at all.
+    const adherence = await one<any>(
+      `select count(*) filter (where status = 'completed')::int as done,
+              count(*)::int as assigned
+         from api.sessions
+        where coach_id = $1 and status <> 'canceled'
+          and starts_at >= now() - interval '30 days' and starts_at <= now()`,
+      [user!.id],
+    );
+    // The day's booked time, from the same rows the list draws.
+    const booked = await one<any>(
+      `select coalesce(sum(extract(epoch from (ends_at - starts_at))), 0)::int as seconds
+         from api.sessions
+        where coach_id = $1 and starts_at::date = current_date and status = 'scheduled'`,
       [user!.id],
     );
     const pending = await one<any>(
@@ -1541,6 +1561,10 @@ route({
       [user!.id],
     );
     const plans = await one<{ count: string }>(`select count(*)::text as count from api.plans where coach_id = $1`, [user!.id]);
+    const activePlans = await one<{ count: string }>(
+      `select count(*)::text as count from api.plans where coach_id = $1 and is_active`,
+      [user!.id],
+    );
     const paid = await one<any>(
       `select coalesce(sum(amount_cents),0)::bigint as gross_cents, count(*)::int as payments,
               coalesce(min(currency),'EGP') as currency
@@ -1549,7 +1573,16 @@ route({
       [user!.id],
     );
     return {
-      clients,
+      clients: {
+        active: Number(clients?.active ?? 0),
+        total: Number(clients?.total ?? 0),
+      },
+      adherence_pct: Number(adherence?.assigned ?? 0) > 0
+        ? Math.round((Number(adherence.done) * 100) / Number(adherence.assigned))
+        : 0,
+      adherence_window_days: 30,
+      estimated_minutes: Math.round(Number(booked?.seconds ?? 0) / 60),
+      active_plans: Number(activePlans?.count ?? 0),
       pending_subscriptions: Number(pending?.pending ?? 0),
       today_sessions: todaySessions,
       next_session: nextSession,
