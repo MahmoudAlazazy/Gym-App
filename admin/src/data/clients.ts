@@ -1,6 +1,7 @@
 import type { AdminClientRow } from '../domain/client';
 import type { SubscriptionStatus } from '../lib/database.types';
 import { api } from '../lib/api';
+import { t } from '../lib/copy';
 
 export const CLIENTS_PAGE_SIZE = 20;
 
@@ -51,7 +52,7 @@ export async function listClients(params: {
 
   const rows: AdminClientRow[] = accounts.items.map((row) => ({
     id: row.id,
-    name: row.full_name?.trim() || 'Unnamed',
+    name: row.full_name?.trim() || t('بلا اسم'),
     avatarUrl: row.avatar_url ?? null,
     coachName: row.coach_name,
     subscriptionStatus: row.subscription_status,

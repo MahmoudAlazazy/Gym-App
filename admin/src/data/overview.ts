@@ -1,48 +1,52 @@
-import type { CommissionConfig } from '../domain/commission';
-import { earningsByCoach, listPayments, revenueByMonth, type CoachEarningRow, type PaymentRow } from './money';
-import { readSettings } from './settings';
+import type { AdminClientRow } from '../domain/client';
 import { api } from '../lib/api';
+import { t } from '../lib/copy';
+import { listClients } from './clients';
+import { earningsByCoach } from './money';
 
-export interface MonthRevenue {
+/** A list: rows, or the reason it could not be read. Never a silent empty. */
+export type Read<T> = { state: 'ok'; rows: T[] } | { state: 'unreadable'; reason: string };
+
+/** One month of paid money, as the overview read returns it. */
+export interface MonthPoint {
+  /** "2026-12" */
+  month: string;
   grossCents: number;
   currency: string;
   paymentCount: number;
 }
 
-export interface SignupWeek {
-  weekStart: string;
-  count: number;
+/** A coach's earnings against the club's top earner. */
+export interface CoachStanding {
+  coachId: string;
+  name: string;
+  avatarUrl: string | null;
+  grossCents: number;
+  currency: string;
+  /** The share of the top earner's gross: 100 for the leader, never above it. */
+  sharePercent: number;
 }
-
-/** A queue count: a number, or the reason it could not be read. Never a silent zero. */
-export type CountRead = { state: 'ok'; count: number } | { state: 'unreadable'; reason: string };
-
-/** A list: rows, or the reason it could not be read. */
-export type ListRead<T> = { state: 'ok'; rows: T[] } | { state: 'unreadable'; reason: string };
 
 export interface OverviewData {
-  coaches: number;
   clients: number;
+  coaches: number;
   activeSubscriptions: number;
-  /** Kept for the screen's wording: the API does not keep a per-coach counter. */
-  clientsCountedByCoaches: number;
-  /** True when coaches count clients but no subscription row came back. */
+  pendingSubscriptions: number;
+  /** True when clients exist but no subscription row came back. */
   subscriptionsLookBlocked: boolean;
-  revenueThisMonth: MonthRevenue | null;
-  revenueUnavailable: 'view-missing' | 'blocked' | null;
-  signups: SignupWeek[];
-  signupsTruncated: boolean;
-  commission: CommissionConfig;
-  settingsIssue: 'missing-table' | 'no-row' | 'denied' | null;
-  /** The two review queues, for the attention card. */
-  pendingApplications: CountRead;
-  pendingReceipts: CountRead;
-  latestPayments: ListRead<PaymentRow>;
-  topCoaches: ListRead<CoachEarningRow>;
+  /** The months the API returned, oldest first. */
+  months: MonthPoint[];
+  /** The newest clients, as the API orders them: newest first. */
+  members: Read<AdminClientRow>;
+  /** The coaches who took money, highest first. */
+  standing: Read<CoachStanding>;
 }
 
-const LATEST_PAYMENTS = 5;
-const TOP_COACHES = 3;
+const MEMBERS = 5;
+const STANDING = 3;
+
+/** The API books money in EGP unless a row says otherwise. */
+const CURRENCY = 'EGP';
 
 interface ApiOverview {
   users: { total: number; clients: number; coaches: number; suspended: number };
@@ -50,80 +54,93 @@ interface ApiOverview {
   receipts: { waiting: number };
   coaches_clients: number;
   signups: { week: string; total: number }[];
-  revenue: { month: string; gross_cents: number; payments: number }[];
+  revenue: { month: string; gross_cents: number | string; payments: number }[];
 }
 
-async function readLatestPayments(): Promise<ListRead<PaymentRow>> {
+interface ApiCoach {
+  user_id: string;
+  avatar_url: string | null;
+}
+
+/**
+ * The newest clients.
+ *
+ * The list read orders by account age on the server, so the first page already
+ * holds the newest people: the screen asks for one page and takes the first
+ * five, rather than paging the whole club to sort it here.
+ */
+async function readMembers(): Promise<Read<AdminClientRow>> {
   try {
-    const page = await listPayments(0);
-    return { state: 'ok', rows: page.rows.slice(0, LATEST_PAYMENTS) };
+    const page = await listClients({ search: '', page: 0 });
+    return { state: 'ok', rows: page.rows.slice(0, MEMBERS) };
   } catch (error) {
-    return { state: 'unreadable', reason: `The latest payments could not be read: ${(error as Error).message}` };
+    return { state: 'unreadable', reason: `${t('تعذّرت قراءة العملاء')}: ${(error as Error).message}` };
   }
 }
 
-async function readTopCoaches(): Promise<ListRead<CoachEarningRow>> {
+/**
+ * Coach photos, keyed by coach id.
+ *
+ * The earnings read carries money, not faces, so the photos come from the coach
+ * list. A failed photo read leaves every face null: a name without a photo is
+ * honest, an invented face is not.
+ */
+async function readCoachPhotos(): Promise<Map<string, string | null>> {
   try {
-    const read = await earningsByCoach();
-    if (read.unavailable) {
-      return { state: 'unreadable', reason: 'Coach earnings did not come back, so no coach can be ranked.' };
-    }
-    const ranked = read.rows
-      .filter((row) => row.grossCents > 0)
-      .sort((a, b) => b.grossCents - a.grossCents)
-      .slice(0, TOP_COACHES);
-    return { state: 'ok', rows: ranked };
-  } catch (error) {
-    return { state: 'unreadable', reason: `Coach earnings could not be read: ${(error as Error).message}` };
+    const data = await api.get<{ items: ApiCoach[] }>('/api/v1/admin/coaches');
+    return new Map(data.items.map((row) => [row.user_id, row.avatar_url ?? null]));
+  } catch {
+    return new Map();
   }
 }
 
-/** The dashboard, from the API's own overview read plus the money screens' reads. */
+/** The coaches who took money, measured against the one who took the most. */
+async function readStanding(): Promise<Read<CoachStanding>> {
+  const earnings = await earningsByCoach();
+  if (earnings.unavailable) {
+    return { state: 'unreadable', reason: t('قراءة إيرادات المدربين لم ترجع، فلا يمكن ترتيبهم.') };
+  }
+  const paid = earnings.rows
+    .filter((row) => row.grossCents > 0)
+    .sort((a, b) => b.grossCents - a.grossCents)
+    .slice(0, STANDING);
+  if (paid.length === 0) return { state: 'ok', rows: [] };
+
+  const top = paid[0].grossCents;
+  const photos = await readCoachPhotos();
+  return {
+    state: 'ok',
+    rows: paid.map((row) => ({
+      coachId: row.coachId,
+      name: row.name,
+      avatarUrl: photos.get(row.coachId) ?? null,
+      grossCents: row.grossCents,
+      currency: row.currency,
+      sharePercent: Math.round((row.grossCents / top) * 100),
+    })),
+  };
+}
+
+/** The dashboard: the API's own overview read, plus the newest people and the coaches' money. */
 export async function loadOverview(): Promise<OverviewData> {
   const data = await api.get<ApiOverview>('/api/v1/admin/overview');
-  const [revenue, settings, latestPayments, topCoaches] = await Promise.all([
-    revenueByMonth(),
-    readSettings(),
-    readLatestPayments(),
-    readTopCoaches(),
-  ]);
-
-  const now = new Date();
-  const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-  const thisMonth = data.revenue.filter((row) => row.month.startsWith(key));
-  const revenueThisMonth: MonthRevenue | null =
-    revenue.unavailable !== null
-      ? null
-      : thisMonth.length === 0
-        ? { grossCents: 0, currency: 'EGP', paymentCount: 0 }
-        : thisMonth.reduce(
-            (acc, row) => ({
-              grossCents: acc.grossCents + Number(row.gross_cents),
-              currency: acc.currency,
-              paymentCount: acc.paymentCount + row.payments,
-            }),
-            { grossCents: 0, currency: 'EGP', paymentCount: 0 },
-          );
+  const [members, standing] = await Promise.all([readMembers(), readStanding()]);
 
   return {
-    coaches: data.users.coaches,
     clients: data.users.clients,
+    coaches: data.users.coaches,
     activeSubscriptions: data.subscriptions.active,
-    clientsCountedByCoaches: Number(data.coaches_clients ?? 0),
+    pendingSubscriptions: data.subscriptions.pending,
     subscriptionsLookBlocked: data.subscriptions.active === 0 && data.users.clients > 0,
-    revenueThisMonth,
-    revenueUnavailable: revenue.unavailable,
-    signups: data.signups.map((row) => ({ weekStart: row.week, count: row.total })),
-    signupsTruncated: false,
-    commission: {
-      percentCoachSubscription: settings.status === 'ok' ? settings.settings.commissionPercentCoachSubscription : null,
-      percentClientPayment: settings.status === 'ok' ? settings.settings.commissionPercentClientPayment : null,
-      basis: settings.status === 'ok' ? settings.settings.commissionBasis : null,
-    },
-    settingsIssue: settings.status === 'ok' ? null : settings.status,
-    pendingApplications: { state: 'ok', count: data.subscriptions.pending },
-    pendingReceipts: { state: 'ok', count: data.receipts.waiting },
-    latestPayments,
-    topCoaches,
+    months: [...data.revenue]
+      .map((row) => ({
+        month: row.month,
+        grossCents: Number(row.gross_cents),
+        currency: CURRENCY,
+        paymentCount: row.payments,
+      }))
+      .sort((a, b) => a.month.localeCompare(b.month)),
+    members,
+    standing,
   };
 }

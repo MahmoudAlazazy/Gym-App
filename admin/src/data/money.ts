@@ -1,5 +1,6 @@
 import type { PaymentStatus, SubscriptionStatus } from '../lib/database.types';
 import { api } from '../lib/api';
+import { t } from '../lib/copy';
 
 export const MONEY_PAGE_SIZE = 20;
 // The payments list pages five at a time: a longer page makes the screen taller
@@ -172,7 +173,7 @@ export async function earningsByCoach(): Promise<EarningsRead> {
     return {
       rows: data.items.map((row) => ({
         coachId: row.coach_id,
-        name: row.coach_name?.trim() || 'Unnamed coach',
+        name: row.coach_name?.trim() || t('مدرب بلا اسم'),
         currency: DEFAULT_CURRENCY,
         grossCents: Number(row.gross_cents),
         paymentCount: Number(row.payments),
