@@ -118,7 +118,6 @@ void main() {
                 builder: (_) => WorkoutDetailScreen(
                   assignmentId: session.assignmentId!,
                   controller: detail,
-                  onViewPlan: () {},
                   onOpenExercise: (_) async {},
                 ),
               ),
@@ -152,7 +151,6 @@ void main() {
           home: WorkoutDetailScreen(
             assignmentId: next.assignmentId!,
             controller: detail,
-            onViewPlan: () {},
             onOpenExercise: (_) async {},
           ),
         ));
@@ -161,8 +159,8 @@ void main() {
         // while it pumps, and a capture of empty squares is a capture that lies.
         final context = tester.element(find.byType(WorkoutDetailScreen));
         final urls = <String>{
-          for (final exercise in detail.detail?.exercises ?? const [])
-            if (exercise.mediaUrl != null) exercise.mediaUrl!,
+          for (final exercise in detail.detail?.exercises ?? const <dynamic>[])
+            if (exercise.mediaUrl != null) exercise.mediaUrl! as String,
         };
         for (final url in urls) {
           await precacheImage(NetworkImage(url), context);
