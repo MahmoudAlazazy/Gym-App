@@ -169,7 +169,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
       return;
     }
     setState(() => _sending = true);
-    final ok = await _controller?.sendVoice(bytes, 'm4a') ?? false;
+    final ok = await _controller?.sendVoice(bytes, 'm4a', seconds: seconds) ?? false;
     if (!mounted) return;
     setState(() => _sending = false);
     if (ok) {
@@ -528,7 +528,12 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
                 ],
                 if (message.isAudio) ...[
                   const SizedBox(height: 7),
-                  _VoiceNote(url: message.attachmentUrl!, mine: mine, label: l.chatVoiceNote),
+                  _VoiceNote(
+                    url: message.attachmentUrl!,
+                    mine: mine,
+                    label: l.chatVoiceNote,
+                    knownSeconds: message.durationSeconds,
+                  ),
                 ],
                 if (message.isVideo) ...[
                   const SizedBox(height: 7),
@@ -582,11 +587,20 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
 /// and the progress of what is playing. The length comes from the file, not
 /// from a number typed beside it.
 class _VoiceNote extends StatefulWidget {
-  const _VoiceNote({required this.url, required this.mine, required this.label});
+  const _VoiceNote({
+    required this.url,
+    required this.mine,
+    required this.label,
+    this.knownSeconds,
+  });
 
   final String url;
   final bool mine;
   final String label;
+
+  /// The length the sender's recorder measured. Used when the player has not
+  /// reported one, so a note never shows an empty length in its own bubble.
+  final int? knownSeconds;
 
   @override
   State<_VoiceNote> createState() => _VoiceNoteState();
@@ -631,9 +645,10 @@ class _VoiceNoteState extends State<_VoiceNote> {
   }
 
   String _format(Duration? value) {
-    if (value == null) return '--:--';
-    final minutes = value.inMinutes.toString().padLeft(2, '0');
-    final seconds = (value.inSeconds % 60).toString().padLeft(2, '0');
+    final known = value ?? (widget.knownSeconds == null ? null : Duration(seconds: widget.knownSeconds!));
+    if (known == null) return '--:--';
+    final minutes = known.inMinutes.toString().padLeft(2, '0');
+    final seconds = (known.inSeconds % 60).toString().padLeft(2, '0');
     return '$minutes:$seconds';
   }
 
