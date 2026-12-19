@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/ui/theme/app_colors.dart';
 import '../../../core/ui/theme/app_typography.dart';
 import '../../../core/ui/widgets/primary_button.dart';
 import '../../../core/ui/widgets/screen_header.dart';
 import '../../../core/ui/widgets/script_text.dart';
-import 'nutrition_cubit.dart';
+import '../data/api_nutrition_repository.dart';
 import 'food_pick.dart';
 import '../domain/nutrition_plan.dart';
 
@@ -53,11 +52,11 @@ class PlanCopy {
 class NutritionPlanScreen extends StatefulWidget {
   const NutritionPlanScreen({
     super.key,
-    required this.cubit,
+    required this.repository,
     this.pickReplacement,
   });
 
-  final NutritionCubit cubit;
+  final ApiNutritionRepository repository;
 
   /// Asks him for a catalogue food and a weight, then hands back what he chose.
   /// Null where there is no catalogue to ask (a golden, or no backend), and the
@@ -69,31 +68,64 @@ class NutritionPlanScreen extends StatefulWidget {
 }
 
 class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
-  NutritionCubit get _cubit => widget.cubit;
+  NutritionPlan? _plan;
+  bool _loading = true;
+  bool _failed = false;
+  String? _busyMealId;
+  String? _busyItemId;
 
   @override
   void initState() {
     super.initState();
-    _cubit.load();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
+    try {
+      final plan = await widget.repository.plan();
+      if (!mounted) return;
+      setState(() {
+        _plan = plan;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _failed = true;
+        _loading = false;
+      });
+    }
   }
 
   Future<void> _toggle(PlanMeal meal, bool eaten) async {
-    final ok = await _cubit.setEaten(meal.id, eaten: eaten);
-    if (!mounted || ok) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(PlanCopy.of(context).failed)),
-    );
+    if (_busyMealId != null) return;
+    setState(() => _busyMealId = meal.id);
+    try {
+      await widget.repository.setEaten(meal.id, eaten: eaten);
+      if (!mounted) return;
+      // The tick is a fact on the server; read the plan back rather than
+      // guessing what the totals now say.
+      final plan = await widget.repository.plan();
+      if (!mounted) return;
+      setState(() {
+        _plan = plan;
+        _busyMealId = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _busyMealId = null);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(PlanCopy.of(context).failed)),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<NutritionCubit, NutritionState>(
-      bloc: _cubit,
-      builder: (context, _) => _frame(context),
-    );
-  }
-
-  Widget _frame(BuildContext context) {
     final copy = PlanCopy.of(context);
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -122,11 +154,11 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
   }
 
   Widget _body(PlanCopy copy) {
-    if (_cubit.state.loading) {
+    if (_loading) {
       return const Center(
           child: CircularProgressIndicator(color: AppColors.red));
     }
-    if (_cubit.state.failed) {
+    if (_failed) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -140,13 +172,13 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
                   label: copy.retry,
                   expanded: false,
                   height: 42,
-                  onPressed: _cubit.load),
+                  onPressed: _load),
             ],
           ),
         ),
       );
     }
-    final plan = _cubit.state.plan;
+    final plan = _plan;
     if (plan == null) {
       return Center(
         child: Padding(
@@ -242,30 +274,52 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
   /// the calories are the server's arithmetic, not the screen's.
   Future<void> _swapItem(PlanFood food) async {
     final pick = widget.pickReplacement;
-    if (pick == null || food.id == null || _cubit.state.busyItemId != null) return;
+    if (pick == null || food.id == null || _busyItemId != null) return;
     final chosen = await pick();
     if (chosen == null || !mounted) return;
-    final ok = await _cubit.swapItem(food.id!, chosen);
-    if (!mounted || ok) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(PlanCopy.of(context).swapFailed)));
+    setState(() => _busyItemId = food.id);
+    try {
+      final plan =
+          await widget.repository.swapItem(food.id!, chosen.foodId, chosen.grams);
+      if (!mounted) return;
+      setState(() {
+        if (plan != null) _plan = plan;
+        _busyItemId = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _busyItemId = null);
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(PlanCopy.of(context).swapFailed)));
+    }
   }
 
   /// A whole meal replaced with one food: the coach's items are set aside on
   /// the server, never deleted.
   Future<void> _swapMeal(PlanMeal meal) async {
     final pick = widget.pickReplacement;
-    if (pick == null || _cubit.state.busyMealId != null) return;
+    if (pick == null || _busyMealId != null) return;
     final chosen = await pick();
     if (chosen == null || !mounted) return;
-    final ok = await _cubit.swapMeal(meal.id, chosen);
-    if (!mounted || ok) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(PlanCopy.of(context).swapFailed)));
+    setState(() => _busyMealId = meal.id);
+    try {
+      final plan =
+          await widget.repository.swapMeal(meal.id, chosen.foodId, chosen.grams);
+      if (!mounted) return;
+      setState(() {
+        if (plan != null) _plan = plan;
+        _busyMealId = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _busyMealId = null);
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(PlanCopy.of(context).swapFailed)));
+    }
   }
 
   Widget _mealCard(PlanMeal meal, PlanCopy copy) {
-    final busy = _cubit.state.busyMealId == meal.id;
+    final busy = _busyMealId == meal.id;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(14, 13, 14, 12),
@@ -333,12 +387,12 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
                       width: 46,
                       child: TextButton(
                         onPressed:
-                            _cubit.state.busyItemId == null ? () => _swapItem(food) : null,
+                            _busyItemId == null ? () => _swapItem(food) : null,
                         style: TextButton.styleFrom(
                             padding: EdgeInsets.zero,
                             minimumSize: const Size(0, 30)),
                         child: Text(
-                            _cubit.state.busyItemId == food.id ? '...' : copy.swap,
+                            _busyItemId == food.id ? '...' : copy.swap,
                             style: AppTypography.label.copyWith(
                                 fontSize: 11.5, color: AppColors.red)),
                       ),

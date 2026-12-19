@@ -38,7 +38,6 @@ import 'package:gym_app/features/nutrition/presentation/nutrition_plan_screen.da
 import 'package:gym_app/features/workouts/data/datasources/api_workout_detail_source.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_detail_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
-import 'package:gym_app/features/nutrition/presentation/nutrition_cubit.dart';
 
 const _base = 'https://fitclub-api-9nnt.onrender.com';
 const _clientEmail = 'demo.client1@fitclub-demo.test';
@@ -262,7 +261,7 @@ void main() {
 
     // The nutrition plan the coach sent: meal by meal, with today's ticks.
     await _shoot(tester, 'live-nutrition-plan',
-        NutritionPlanScreen(cubit: NutritionCubit(ApiNutritionRepository(live.api))),
+        NutritionPlanScreen(repository: ApiNutritionRepository(live.api)),
         prewarm: () => Future<void>.delayed(const Duration(seconds: 2)));
 
     // Step 5: the dashboard home, and step 6: the workout detail it opens.

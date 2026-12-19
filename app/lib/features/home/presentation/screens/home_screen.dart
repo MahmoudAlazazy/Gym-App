@@ -353,18 +353,14 @@ class _HomeScreenState extends State<HomeScreen> {
           final eaten = plan.eatenCount;
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: () {
-              final cubit = ServiceLocator.nutritionCubit;
-              if (cubit == null) return;
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => NutritionPlanScreen(
-                    cubit: cubit,
-                    pickReplacement: () => pickFoodReplacement(context),
-                  ),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => NutritionPlanScreen(
+                  repository: repository,
+                  pickReplacement: () => pickFoodReplacement(context),
                 ),
-              );
-            },
+              ),
+            ),
             child: Container(
               padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
               decoration: BoxDecoration(

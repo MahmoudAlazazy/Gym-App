@@ -56,7 +56,6 @@ import '../../features/meals/data/repositories/meal_repository_impl.dart';
 import '../../features/home/data/api_water_repository.dart';
 import '../../features/home/data/water_reminder.dart';
 import '../../features/nutrition/data/api_nutrition_repository.dart';
-import '../../features/nutrition/presentation/nutrition_cubit.dart';
 import '../../features/meals/domain/repositories/meal_repository.dart';
 import '../../features/meals/domain/usecases/meal_usecases.dart';
 import '../../features/memberships/data/datasources/api_coach_plans_source.dart';
@@ -272,13 +271,6 @@ abstract final class ServiceLocator {
   static MealRepository? get mealRepository => _mealRepository;
   static ApiNutritionRepository? get nutritionRepository =>
       _nutritionRepository;
-
-  /// The nutrition page's state holder, built from the plan the client reads.
-  /// Null without a configured API, which is the demo build.
-  static NutritionCubit? get nutritionCubit {
-    final repository = _nutritionRepository;
-    return repository == null ? null : NutritionCubit(repository);
-  }
 
   static ApiWaterRepository? _waterRepository;
 
