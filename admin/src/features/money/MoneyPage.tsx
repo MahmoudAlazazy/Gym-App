@@ -67,17 +67,26 @@ export default function MoneyPage() {
         subtitle={t('من يدفع، ولمن، وما نصيب المنصة.')}
       />
 
-      {clientRateMissing ? (
-        <Notice title={t('العمولة غير مُهيّأة')}>
-          {' '}{t('نسبة واحدة على الأقل فارغة في الإعدادات، فالأعمدة المتأثرة تعرض الإجمالي بلا تقسيم. مبالغ الإجمالي حقيقية؛ عمودا العمولة والصافي يذكران النسبة الناقصة.')}{' '}</Notice>
-      ) : null}
-
-      {revenue.data?.unavailable ? (
-        <Notice tone={revenue.data.unavailable === 'blocked' ? 'error' : 'warn'} title={t('الإيراد غير مقروء')}>
-          {revenue.data.unavailable === 'view-missing'
-            ? 'GET /api/admin/revenue did not answer, so the console cannot show a month it did not read.'
-            : t('صلاحية قراءة المدفوعات للأدمن ناقصة، فالقراءة بترجع فاضية للحساب ده.')}
-        </Notice>
+      {/* One line, not a stack: the revenue block is what the admin came for,
+          and two notices above it push it off the first screen. Both facts
+          keep their own sentence; they share one strip. */}
+      {clientRateMissing || revenue.data?.unavailable ? (
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-[14px] border border-gold/30 bg-gold/10 px-4 py-2.5 text-[12px] text-gold/90">
+          {clientRateMissing ? (
+            <span>
+              <span className="font-semibold">{t('العمولة غير مُهيّأة')}</span>
+              {' '}{t('الأعمدة المتأثرة تعرض الإجمالي بلا تقسيم، والخلية تقول السبب.')}
+            </span>
+          ) : null}
+          {revenue.data?.unavailable ? (
+            <span>
+              <span className="font-semibold">{t('الإيراد غير مقروء')}</span>{' '}
+              {revenue.data.unavailable === 'view-missing'
+                ? t('GET /api/admin/revenue لم يجب، فالشاشة ما بتعرضش شهر ما قراتوش.')
+                : t('صلاحية قراءة المدفوعات للأدمن ناقصة.')}
+            </span>
+          ) : null}
+        </div>
       ) : null}
 
       <section>
