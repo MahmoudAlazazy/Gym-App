@@ -11,3 +11,9 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# Build output and the caches Gradle keeps beside the project: neither belongs
+# in the repo, and a stale one can make a build reuse an old result.
+/build
+/app/build
+.gradle-stale-*
