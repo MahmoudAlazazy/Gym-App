@@ -49,11 +49,11 @@ Map<String, WidgetBuilder> get mealsRoutes => {
             load: ServiceLocator.loadMealDay,
             loadPlan: ServiceLocator.nutritionRepository?.plan,
             onOpenPlan: () {
-              final repository = ServiceLocator.nutritionRepository;
-              if (repository == null) return;
+              final cubit = ServiceLocator.nutritionCubit;
+              if (cubit == null) return;
               Navigator.of(context).push(MaterialPageRoute<void>(
                 builder: (_) => NutritionPlanScreen(
-                  repository: repository,
+                  cubit: cubit,
                   pickReplacement: () => pickFoodReplacement(context),
                 ),
               ));
