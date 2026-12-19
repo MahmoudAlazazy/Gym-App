@@ -14,6 +14,7 @@ import '../../core/ui/widgets/screen_header.dart';
 import '../../core/ui/widgets/script_text.dart';
 import '../../core/ui/widgets/section_card.dart';
 import 'api_nutrition_repository.dart';
+import 'food_category.dart';
 import 'nutrition_plan.dart';
 
 /// The words this screen adds. Kept beside the screen rather than in the arb
@@ -510,6 +511,7 @@ class _FoodSearchSheetState extends State<FoodSearchSheet> {
   List<FoodRow> _rows = const [];
   bool _loading = true;
   String? _error;
+  String _shelf = 'all';
 
   @override
   void initState() {
@@ -535,10 +537,19 @@ class _FoodSearchSheetState extends State<FoodSearchSheet> {
       _error = null;
     });
     try {
-      final rows = await widget.repository.searchFoods(query);
+      // A shelf with nothing typed asks the server for that shelf's own word,
+      // then holds the answer to the shelf: the rows on screen are the shelf,
+      // not the first page of the whole catalogue filtered down to two.
+      final shelf = FoodCategory.byId(_shelf);
+      final typed = query.trim();
+      final ask = typed.isEmpty && shelf.seed.isNotEmpty ? shelf.seed : typed;
+      final rows = await widget.repository.searchFoods(ask);
+      final kept = _shelf == 'all'
+          ? rows
+          : rows.where((row) => FoodCategory.shelfOf(row.name) == _shelf).toList(growable: false);
       if (!mounted) return;
       setState(() {
-        _rows = rows;
+        _rows = kept;
         _loading = false;
       });
     } catch (error) {
@@ -589,8 +600,56 @@ class _FoodSearchSheetState extends State<FoodSearchSheet> {
                 ),
               ),
             ),
+            _shelves(l),
             Expanded(child: _list(l)),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// The shelves the coach picks from. The catalogue has no category column,
+  /// so a shelf is read from the food's name (see [FoodCategory]).
+  Widget _shelves(AppLocalizations l) {
+    return SizedBox(
+      height: 34,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        children: [
+          _shelfChip(l.foodCatAll, 'all'),
+          for (final shelf in FoodCategory.shelves) _shelfChip(shelf.label(l), shelf.id),
+        ],
+      ),
+    );
+  }
+
+  Widget _shelfChip(String label, String id) {
+    final picked = _shelf == id;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 6),
+      child: GestureDetector(
+        onTap: () {
+          setState(() => _shelf = id);
+          _search(_controller.text);
+        },
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 11),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: picked ? AppColors.red : AppColors.surfaceAlt,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: picked ? AppColors.red : AppColors.hairline),
+          ),
+          child: ScriptText(
+            label,
+            style: AppTypography.caption.copyWith(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: picked ? Colors.white : AppColors.textSecondary,
+            ),
+          ),
         ),
       ),
     );

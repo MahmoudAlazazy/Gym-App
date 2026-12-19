@@ -882,5 +882,19 @@
   "chatCancel": "Cancel",
   "chatSendVoice": "Send",
   "chatMicDenied": "The microphone is not allowed. Allow it in the phone's settings and try again.",
-  "chatVoiceFailed": "The voice note was not sent. Check your connection and try again."
+  "chatVoiceFailed": "The voice note was not sent. Check your connection and try again.",
+  "foodCatAll": "All",
+  "foodCatChicken": "Chicken",
+  "foodCatMeat": "Meat",
+  "foodCatFish": "Fish",
+  "foodCatEggs": "Eggs",
+  "foodCatDairy": "Dairy",
+  "foodCatGrains": "Grains",
+  "foodCatVegetables": "Vegetables",
+  "foodCatFruits": "Fruits",
+  "foodCatNuts": "Nuts",
+  "foodCatDrinks": "Drinks",
+  "foodCatSweets": "Sweets",
+  "foodCatFats": "Oils & fats",
+  "foodCatOther": "Other"
 }

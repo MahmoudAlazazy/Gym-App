@@ -83,6 +83,14 @@ class ScriptText extends StatelessWidget {
   /// to, trimmed off both ends of a span before it is isolated.
   static final RegExp _edgeSeparators = RegExp(r'^[\s·•\-–—/|:,،]+|[\s·•\-–—/|:,،]+$');
 
+  /// Arabic is set in the app's Arabic face. The Latin face has no Arabic
+  /// glyphs, and a fallback font draws them with the wrong joins.
+  static TextStyle? arabicFace(TextStyle? style) {
+    if (style == null) return const TextStyle(fontFamily: 'Cairo');
+    if (style.fontFamily != null && style.fontFamily != 'Inter') return style;
+    return style.copyWith(fontFamily: 'Cairo');
+  }
+
   @override
   Widget build(BuildContext context) {
     final hasArabic = RegExp(r'[\u0600-\u06FF]').hasMatch(text);
@@ -114,7 +122,7 @@ class ScriptText extends StatelessWidget {
     // number, a unit or an English word keeps its own order.
     final isolated = Text(
       isolateRuns(text),
-      style: style,
+      style: arabicFace(style),
       textAlign: textAlign,
       maxLines: maxLines,
       overflow: overflow,

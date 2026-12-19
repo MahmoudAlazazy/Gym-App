@@ -97,14 +97,11 @@ class _PlansScreenState extends State<PlansScreen> {
 
   Widget _header(AppLocalizations l) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+      padding: const EdgeInsets.fromLTRB(8, 6, 14, 0),
       child: Row(
         children: [
           BackChevron(onTap: () => Navigator.of(context).maybePop()),
-          const SizedBox(width: 2),
-          const Icon(Icons.fitness_center_rounded,
-              size: 22, color: AppColors.red),
-          const SizedBox(width: 9),
+          const SizedBox(width: 6),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,6 +183,9 @@ class _PlansScreenState extends State<PlansScreen> {
               decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
                 hintText: l.plansSearchHint,
                 hintStyle: AppTypography.bodyText
                     .copyWith(fontSize: 13.5, color: AppColors.placeholder),
@@ -381,77 +381,74 @@ class _PlansScreenState extends State<PlansScreen> {
   }
 
   Widget _planCardBody(AppLocalizations l, TrainingProgram program) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.hairline),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _artwork(program, l),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 2),
-                ScriptText(
-                  program.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style:
-                      AppTypography.title.copyWith(fontSize: 15, height: 1.25),
-                ),
-                if ((program.goal ?? '').trim().isNotEmpty) ...[
-                  const SizedBox(height: 5),
-                  ScriptText(
-                    program.goal!,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.caption.copyWith(
-                      fontSize: 11.5,
-                      height: 1.35,
-                      color: AppColors.textSecondary,
+    // The picture is a panel down the card's left edge, not a thumbnail sitting
+    // inside the padding: it runs the full height of the card, touches the
+    // border, and the card's own radius rounds it.
+    return IntrinsicHeight(
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.hairline),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _artwork(program, l),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ScriptText(
+                      program.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.title.copyWith(fontSize: 15, height: 1.25),
                     ),
-                  ),
-                ],
-                const SizedBox(height: 10),
-                _meta(
-                    l.plansWeeks(program.weeks), Icons.calendar_today_rounded),
-                const SizedBox(height: 6),
-                _meta(l.plansDaysPerWeek(program.daysPerWeek),
-                    Icons.fitness_center_rounded),
-                const SizedBox(height: 6),
-                _meta(l.plansAssignedTo(program.assignedClients),
-                    Icons.groups_2_outlined),
-              ],
+                    if ((program.goal ?? '').trim().isNotEmpty) ...[
+                      const SizedBox(height: 5),
+                      ScriptText(
+                        program.goal!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.caption.copyWith(
+                          fontSize: 11.5,
+                          height: 1.35,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 10),
+                    _meta(l.plansWeeks(program.weeks), Icons.calendar_today_rounded),
+                    const SizedBox(height: 6),
+                    _meta(l.plansDaysPerWeek(program.daysPerWeek), Icons.fitness_center_rounded),
+                    const SizedBox(height: 6),
+                    _meta(l.plansAssignedTo(program.assignedClients), Icons.groups_2_outlined),
+                  ],
+                ),
+              ),
             ),
-          ),
-          _menu(l, program),
-        ],
+            _menu(l, program),
+          ],
+        ),
       ),
     );
   }
 
   Widget _artwork(TrainingProgram program, AppLocalizations l) {
     final artwork = _artworkFor(program);
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(14),
-          child: Image.asset(
-            artwork,
-            width: 98,
-            height: 112,
-            fit: BoxFit.cover,
-          ),
-        ),
-        Positioned(left: 6, top: 6, child: _statusPill(l, program.isActive)),
-      ],
+    return SizedBox(
+      width: 104,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(artwork, fit: BoxFit.cover),
+          PositionedDirectional(start: 6, top: 6, child: _statusPill(l, program.isActive)),
+        ],
+      ),
     );
   }
 
