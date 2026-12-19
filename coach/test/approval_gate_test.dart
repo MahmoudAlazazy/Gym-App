@@ -112,7 +112,9 @@ void main() {
         const Locale('ar'));
 
     expect(find.text('حسابك في انتظار موافقة الأدمن'), findsNothing);
-    expect(find.text('لوحتك'), findsOneWidget);
+    // The dashboard's header is the greeting with his name, and the numbers
+    // sit under it; "لوحتك" was the old page title and is not on the screen.
+    expect(find.text('إجمالي العملاء'), findsOneWidget);
   });
 
   testWidgets('signing in as a pending coach is not a failed sign-in', (tester) async {
