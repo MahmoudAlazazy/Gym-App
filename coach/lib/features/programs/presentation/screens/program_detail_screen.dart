@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/di/app_scope.dart';
 import '../../../../core/network/api_config.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -9,11 +9,13 @@ import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../sessions/domain/coach_session.dart';
-import '../../../sessions/presentation/sessions_controller.dart';
+import '../../../sessions/presentation/sessions_cubit.dart';
 import '../../../sessions/presentation/widgets/assign_sheet.dart';
 import '../../domain/training_program.dart';
-import '../programs_controller.dart';
+import '../programs_cubit.dart';
 import 'program_editor_screen.dart';
+import '../../../programs/di/programs_module.dart';
+import '../../../sessions/di/sessions_module.dart';
 
 /// One program, week by week, as a timeline of its training days.
 ///
@@ -31,8 +33,8 @@ class ProgramDetailScreen extends StatefulWidget {
 }
 
 class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
-  ProgramsController? _programs;
-  SessionsController? _sessions;
+  ProgramsCubit? _programs;
+  SessionsCubit? _sessions;
   int _week = 1;
   int? _openDay;
 
@@ -40,15 +42,14 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_programs != null) return;
-    final scope = AppScope.of(context);
-    _programs = ProgramsController(scope.programs)..load();
-    _sessions = SessionsController(scope.sessions)..load();
+    _programs = programsContainer<ProgramsCubit>()..load();
+    _sessions = sessionsContainer<SessionsCubit>()..load();
   }
 
   @override
   void dispose() {
-    _programs?.dispose();
-    _sessions?.dispose();
+    _programs?.close();
+    _sessions?.close();
     super.dispose();
   }
 
@@ -61,8 +62,8 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: AnimatedBuilder(
-        animation: Listenable.merge([programs, sessions]),
+      body: BlocBuilder<ProgramsCubit, ProgramsState>(
+        bloc: programs,
         builder: (context, _) {
           final program = _program(programs.programs);
           if (program == null) {

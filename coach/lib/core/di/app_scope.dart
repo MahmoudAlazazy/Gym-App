@@ -4,6 +4,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../features/auth/data/api_coach_repository.dart';
 import '../../features/auth/di/auth_module.dart';
 import '../../features/home/di/home_module.dart';
+import '../../features/programs/di/programs_module.dart';
+import '../../features/sessions/di/sessions_module.dart';
 import '../../features/auth/data/coach_repository.dart';
 import '../../features/catalogue/data/api_catalogue_repository.dart';
 import '../../features/catalogue/data/catalogue_repository.dart';
@@ -240,13 +242,17 @@ class AppScope extends InheritedWidget {
       meals: meals,
       apiHome: home,
     );
+    final programs = _programsRepository(client);
+    final sessions = _sessionsRepository(client);
+    registerProgramsModule(programsContainer, repository: programs);
+    registerSessionsModule(sessionsContainer, repository: sessions);
     return AppScope(
       coach: coach,
       home: home,
       application: _applicationRepository(client),
       clients: clients,
-      programs: _programsRepository(client),
-      sessions: _sessionsRepository(client),
+      programs: programs,
+      sessions: sessions,
       assignments: assignments,
       meals: meals,
       barcode: OpenFoodFactsLookup(),
@@ -269,6 +275,8 @@ class AppScope extends InheritedWidget {
       meals: backend,
       clock: () => backend!.clock,
     );
+    registerProgramsModule(programsContainer, repository: backend);
+    registerSessionsModule(sessionsContainer, repository: backend);
     return AppScope(
       coach: backend,
       application: backend,
