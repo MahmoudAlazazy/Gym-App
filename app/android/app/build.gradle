@@ -14,10 +14,10 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    // The app's identity. com.fitclub.client, not a com.example
+    // The app's identity. com.mahmoudalazazy.fitclub, not a com.example
     // placeholder: Play refuses com.example outright, and changing this after the
     // first upload makes the store treat it as a different app.
-    namespace = "com.fitclub.client"
+    namespace = "com.mahmoudalazazy.fitclub"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -34,7 +34,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.fitclub.client"
+        applicationId = "com.mahmoudalazazy.fitclub"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
