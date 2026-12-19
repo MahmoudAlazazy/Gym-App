@@ -18,12 +18,10 @@ import 'package:gym_app/features/plan/domain/usecases/load_week_plan.dart';
 import 'package:gym_app/features/plan/presentation/screens/your_plan_screen.dart';
 import 'package:gym_app/features/plan/presentation/plan_cubit.dart';
 import 'package:gym_app/features/workouts/data/datasources/api_workout_detail_source.dart';
-import '../lib/features/workouts/domain/entities/workout_detail.dart';
 import 'package:gym_app/features/workouts/presentation/screens/exercise_detail_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_detail_screen.dart';
 import 'package:gym_app/features/workouts/presentation/widgets/muscle_map_body.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
-import 'workout_detail_harness.dart';
 
 Future<void> _loadFonts() async {
   Future<void> load(String family, List<String> assets) async {
@@ -127,7 +125,7 @@ void main() {
     await shoot('flow-coach-1-plans', YourPlanScreen(controller: week));
 
     final coachController =
-        workoutDetailFor(detailSource, coachAssignment);
+        WorkoutDetailController(detailSource, coachAssignment);
     await tester.runAsync(coachController.load);
     await shoot(
       'flow-coach-2-plan',
@@ -161,7 +159,7 @@ void main() {
     );
 
     // The same two screens for the workout he built himself.
-    final ownController = workoutDetailFor(detailSource, ownAssignment);
+    final ownController = WorkoutDetailController(detailSource, ownAssignment);
     await tester.runAsync(ownController.load);
     await shoot(
       'flow-mine-1-plan',

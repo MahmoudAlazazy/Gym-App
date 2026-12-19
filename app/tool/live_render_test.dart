@@ -37,7 +37,6 @@ import 'package:gym_app/features/nutrition/presentation/nutrition_plan_screen.da
 import 'package:gym_app/features/workouts/data/datasources/api_workout_detail_source.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_detail_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
-import 'workout_detail_harness.dart';
 
 const _base = 'https://fitclub-api-9nnt.onrender.com';
 const _clientEmail = 'demo.client1@fitclub-demo.test';
@@ -283,7 +282,8 @@ void main() {
       assignmentId = '${(listData['items'] as List).first['id']}';
     }
     if (assignmentId != null && assignmentId.isNotEmpty) {
-      final detail = workoutDetailFor(ApiWorkoutDetailSource(live.api), assignmentId);
+      final detail = WorkoutDetailController(
+          ApiWorkoutDetailSource(live.api), assignmentId);
       await tester.runAsync(detail.load);
       await _shoot(
           tester,
