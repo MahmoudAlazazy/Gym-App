@@ -51,7 +51,6 @@ Future<void> main() async {
     // The chat feature reads its cubit from the container; registering it here
     // keeps the screen free of the wiring.
     registerChatModule(chatContainer);
-    registerAuthModule(authContainer);
     if (AppConfig.isBackendConfigured) {
       // Opened from the confirmation email: finish the sign-in before the first
       // frame, so the session gate sends the person to the questionnaire rather
@@ -61,6 +60,9 @@ Future<void> main() async {
       await DeepLink.complete(fromLink);
     }
   }
+  // Auth is registered in every mode: with no backend its use cases are null and
+  // the session is the demo one, which is still one session for the whole app.
+  registerAuthModule(authContainer);
   // With neither an API address nor old-project credentials the app runs in demo
   // mode: no repositories, and the screens fall back to their local fixtures.
 

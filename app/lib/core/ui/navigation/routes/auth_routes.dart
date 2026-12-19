@@ -7,7 +7,7 @@ import '../route_paths.dart';
 
 Map<String, WidgetBuilder> get authRoutes => {
       auth: (context) {
-        final draft = ServiceLocator.registrationDraft..restore();
+        final draft = ServiceLocator.registrationDraft;
         return AuthScreen(
           controller: authCubit(),
           onSignedUp: (fullName, email, password) {
@@ -30,7 +30,7 @@ Map<String, WidgetBuilder> get authRoutes => {
       // The form creates nothing. What he typed waits in the draft while the
       // questionnaire runs, and the account is made on the last step.
       register: (context) {
-        final draft = ServiceLocator.registrationDraft..restore();
+        final draft = ServiceLocator.registrationDraft;
         return RegisterScreen(
           controller: authCubit(),
           initialName: draft.fullName.isEmpty ? null : draft.fullName,

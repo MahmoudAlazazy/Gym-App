@@ -35,6 +35,7 @@ import 'args.dart';
 import 'root_shell.dart';
 import '../widgets/chat_bubble.dart';
 import 'route_paths.dart';
+import '../../../features/auth/presentation/registration_cubit.dart';
 
 export 'dart:async';
 
@@ -43,7 +44,7 @@ export 'package:flutter/material.dart';
 export 'package:gym_app/l10n/generated/app_localizations.dart';
 
 export '../../../features/auth/presentation/auth_cubit.dart';
-export '../../../features/auth/presentation/registration_controller.dart';
+export '../../../features/auth/presentation/registration_cubit.dart';
 export '../../../features/auth/presentation/screens/auth_screen.dart';
 export '../../../features/auth/presentation/screens/register_screen.dart';
 export '../../../features/auth/presentation/screens/reset_password_screen.dart';
@@ -184,7 +185,7 @@ Widget profileMenuScreen(BuildContext context) => ProfileMenuScreen(
         }));
       },
       onSignOut: () async {
-        await AuthCubit(signOut: ServiceLocator.signOut).signOut();
+        await authCubit().signOut();
         if (context.mounted) {
           context.go(onboarding);
         }
@@ -200,7 +201,7 @@ Widget profileScreen(BuildContext context) => ProfileScreen(
       ),
       onOpenFormCheck: () => context.push(formCheck),
       onSignOut: () async {
-        await AuthCubit(signOut: ServiceLocator.signOut).signOut();
+        await authCubit().signOut();
         if (context.mounted) {
           context.go(onboarding);
         }
@@ -297,5 +298,8 @@ Widget clientHomeTab(
 NotificationsController notificationsController() =>
     NotificationsController(repository: ServiceLocator.notificationsRepository);
 
-/// One controller for the auth routes, built from the locator.
+/// The app's one session, built by the auth module.
 AuthCubit authCubit() => authContainer<AuthCubit>();
+
+/// One registration attempt, built by the auth module on the session above.
+RegistrationCubit registrationCubit() => authContainer<RegistrationCubit>();
