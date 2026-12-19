@@ -36,7 +36,7 @@ import 'package:fit_club_coach/features/home/presentation/home_cubit.dart';
 import 'package:fit_club_coach/features/home/presentation/screens/home_screen.dart';
 import 'package:fit_club_coach/features/meals/data/api_meals_repository.dart' as meals_repo;
 import 'package:fit_club_coach/features/sessions/data/api_assignments_repository.dart';
-import 'package:fit_club_coach/features/clients/presentation/clients_controller.dart';
+import 'package:fit_club_coach/features/clients/presentation/clients_cubit.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/client_detail_screen.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/clients_screen.dart';
 import 'package:fit_club_coach/features/meals/data/api_meals_repository.dart';
@@ -131,7 +131,7 @@ Future<void> _shoot(WidgetTester tester, String name, Widget screen) async {
 
 Future<List<dynamic>> liveClientsFor(WidgetTester tester) async {
   final token = File('/tmp/coach_tok.txt').readAsStringSync().trim();
-  final controller = ClientsController(
+  final controller = ClientsCubit(
       ApiClientsRepository(ApiClient(tokenStore: _Store(token), baseUrl: _base)));
   await tester.runAsync(() => controller.load());
   expect(controller.clients, isNotEmpty, reason: 'live directory came back');
@@ -154,7 +154,7 @@ void main() {
   ApiClient api() => ApiClient(tokenStore: _Store(token), baseUrl: _base);
 
   testWidgets('clients, live', (tester) async {
-    final controller = ClientsController(ApiClientsRepository(api()));
+    final controller = ClientsCubit(ApiClientsRepository(api()));
     await tester.runAsync(() => controller.load());
     expect(controller.clients, isNotEmpty, reason: 'live directory came back');
     await _shoot(tester, 'clients', ClientsScreen(controller: controller));
@@ -162,11 +162,11 @@ void main() {
 
   testWidgets('client detail, live', (tester) async {
     final repo = ApiClientsRepository(api());
-    final list = ClientsController(repo);
+    final list = ClientsCubit(repo);
     await tester.runAsync(() => list.load());
     expect(list.clients, isNotEmpty);
     final id = list.clients.first.id;
-    final detail = ClientDetailController(repo, id);
+    final detail = ClientDetailCubit(repo, id);
     await tester.runAsync(() => detail.load());
     expect(detail.detail, isNotNull, reason: 'live detail came back');
     await _shoot(tester, 'client-detail',

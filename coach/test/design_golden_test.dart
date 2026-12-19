@@ -10,7 +10,7 @@ import 'package:fit_club_coach/features/chat/presentation/conversations_cubit.da
 import 'package:fit_club_coach/features/chat/presentation/chat_thread_cubit.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/chat_thread_screen.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/conversations_screen.dart';
-import 'package:fit_club_coach/features/clients/presentation/clients_controller.dart';
+import 'package:fit_club_coach/features/clients/presentation/clients_cubit.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/client_detail_screen.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/clients_screen.dart';
 import 'package:fit_club_coach/features/home/presentation/home_cubit.dart';
@@ -146,14 +146,14 @@ void main() {
 
   testWidgets('clients', (tester) async {
     final demo = DemoBackend(instant: true, at: _fixedNow);
-    final clients = ClientsController(demo);
+    final clients = ClientsCubit(demo);
     await clients.load();
     await shoot(tester, 'clients', ClientsScreen(controller: clients, demo: true), backend: demo);
   });
 
   testWidgets('client detail', (tester) async {
     final demo = DemoBackend(instant: true, at: _fixedNow);
-    final detail = ClientDetailController(demo, 'c1');
+    final detail = ClientDetailCubit(demo, 'c1');
     await detail.load();
     await shoot(
       tester,

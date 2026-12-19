@@ -15,7 +15,7 @@ import 'package:fit_club_coach/features/auth/presentation/screens/splash_screen.
 import 'package:fit_club_coach/features/auth/presentation/session_cubit.dart';
 import 'package:fit_club_coach/features/chat/presentation/chat_thread_cubit.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/chat_thread_screen.dart';
-import 'package:fit_club_coach/features/clients/presentation/clients_controller.dart';
+import 'package:fit_club_coach/features/clients/presentation/clients_cubit.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/client_detail_screen.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/clients_screen.dart';
 import 'package:fit_club_coach/features/coach_onboarding/presentation/screens/account_screen.dart';
@@ -174,14 +174,14 @@ void main() {
 
   testWidgets('02 clients', (tester) async {
     final backend = SeededBackend();
-    final clients = ClientsController(backend);
+    final clients = ClientsCubit(backend);
     await clients.load();
     await shoot(tester, 'coach-02-clients', ClientsScreen(controller: clients), backend);
   });
 
   testWidgets('03 client detail', (tester) async {
     final backend = SeededBackend();
-    final detail = ClientDetailController(backend, 'client-a');
+    final detail = ClientDetailCubit(backend, 'client-a');
     await detail.load();
     await shoot(
       tester,

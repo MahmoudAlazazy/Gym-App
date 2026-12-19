@@ -10,7 +10,7 @@ import 'package:fit_club_coach/features/chat/presentation/conversations_cubit.da
 import 'package:fit_club_coach/features/chat/presentation/chat_thread_cubit.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/chat_thread_screen.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/conversations_screen.dart';
-import 'package:fit_club_coach/features/clients/presentation/clients_controller.dart';
+import 'package:fit_club_coach/features/clients/presentation/clients_cubit.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/client_detail_screen.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/clients_screen.dart';
 import 'package:fit_club_coach/features/home/presentation/home_cubit.dart';
@@ -124,7 +124,7 @@ void main() {
 
   testWidgets('seeded clients, one with a program and one without', (tester) async {
     final backend = SeededBackend();
-    final clients = ClientsController(backend);
+    final clients = ClientsCubit(backend);
     await clients.load();
     await shoot(tester, 'seeded-clients', ClientsScreen(controller: clients, demo: true),
         backend: backend);
@@ -132,7 +132,7 @@ void main() {
 
   testWidgets('seeded client detail', (tester) async {
     final backend = SeededBackend();
-    final detail = ClientDetailController(backend, 'client-a');
+    final detail = ClientDetailCubit(backend, 'client-a');
     await detail.load();
     await shoot(
       tester,
@@ -144,7 +144,7 @@ void main() {
 
   testWidgets('seeded client with nothing filled in', (tester) async {
     final backend = SeededBackend();
-    final detail = ClientDetailController(backend, 'client-c');
+    final detail = ClientDetailCubit(backend, 'client-c');
     await detail.load();
     await shoot(
       tester,
@@ -156,7 +156,7 @@ void main() {
 
   testWidgets('seeded client whose read failed', (tester) async {
     final backend = SeededBackend(failingClientId: 'client-b');
-    final detail = ClientDetailController(backend, 'client-b');
+    final detail = ClientDetailCubit(backend, 'client-b');
     await detail.load();
     await shoot(
       tester,

@@ -19,7 +19,7 @@ import 'package:fit_club_coach/core/network/token_store.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
 import 'package:fit_club_coach/features/clients/data/api_clients_repository.dart';
 import 'package:fit_club_coach/features/clients/domain/client_detail.dart';
-import 'package:fit_club_coach/features/clients/presentation/clients_controller.dart';
+import 'package:fit_club_coach/features/clients/presentation/clients_cubit.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/client_detail_screen.dart';
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 
@@ -210,11 +210,11 @@ void main() {
     addTearDown(() => debugNetworkImageHttpClientProvider = null);
 
     final repo = ApiClientsRepository(api());
-    final list = ClientsController(repo);
+    final list = ClientsCubit(repo);
     await tester.runAsync(() => list.load());
     expect(list.clients, isNotEmpty);
     final id = list.clients.first.id;
-    final detail = ClientDetailController(repo, id);
+    final detail = ClientDetailCubit(repo, id);
     await tester.runAsync(() => detail.load());
     expect(detail.detail, isNotNull);
     expect(detail.detail!.recentMeals.first.photoUrl, isNotNull,
@@ -225,15 +225,15 @@ void main() {
 
   testWidgets('meals card after the picture is taken off, live', (tester) async {
     final repo = ApiClientsRepository(api());
-    final list = ClientsController(repo);
+    final list = ClientsCubit(repo);
     await tester.runAsync(() => list.load());
     expect(list.clients, isNotEmpty);
     final id = list.clients.first.id;
-    final live = ClientDetailController(repo, id);
+    final live = ClientDetailCubit(repo, id);
     await tester.runAsync(() => live.load());
     final mealId = live.detail!.recentMeals.first.id;
 
-    final stripped = ClientDetailController(_WithoutPhoto(api(), mealId), id);
+    final stripped = ClientDetailCubit(_WithoutPhoto(api(), mealId), id);
     await tester.runAsync(() => stripped.load());
     expect(stripped.detail!.recentMeals.first.photoUrl, isNull);
     await _shoot(tester, 'meals-after',
