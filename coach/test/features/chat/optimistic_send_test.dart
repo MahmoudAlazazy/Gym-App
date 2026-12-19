@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:fit_club_coach/features/chat/data/chat_repository.dart';
 import 'package:fit_club_coach/features/chat/domain/chat_message.dart';
-import 'package:fit_club_coach/features/chat/presentation/chat_controllers.dart';
+import 'package:fit_club_coach/features/chat/presentation/chat_thread_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A repository whose send waits for the test, so the test can look at the
@@ -68,49 +68,49 @@ class _GatedRepository implements ChatRepository {
 void main() {
   test('the words are in the thread before the server answers', () async {
     final repo = _GatedRepository()..gate = Completer<void>();
-    final controller = ChatThreadController(repo, clientId: 'c1', clientName: 'Mahmoud');
+    final cubit = ChatThreadCubit(repo, clientId: 'c1', clientName: 'Mahmoud');
 
-    final sending = controller.queueText('hello');
+    final sending = cubit.queueText('hello');
 
     // The row is on screen with the send still open.
-    expect(controller.pending, hasLength(1));
-    expect(controller.pending.single.body, 'hello');
-    expect(controller.pending.single.failed, isFalse);
+    expect(cubit.state.pending, hasLength(1));
+    expect(cubit.state.pending.single.body, 'hello');
+    expect(cubit.state.pending.single.failed, isFalse);
 
     repo.gate!.complete();
     await sending;
 
-    expect(controller.pending, isEmpty);
-    expect(controller.messages.single.body, 'hello');
+    expect(cubit.state.pending, isEmpty);
+    expect(cubit.state.messages.single.body, 'hello');
   });
 
   test('a send that fails keeps the row, and the retry clears it', () async {
     final repo = _GatedRepository(failFirst: true);
-    final controller = ChatThreadController(repo, clientId: 'c1', clientName: 'Mahmoud');
+    final cubit = ChatThreadCubit(repo, clientId: 'c1', clientName: 'Mahmoud');
 
-    await controller.queueText('hello again');
+    await cubit.queueText('hello again');
 
-    expect(controller.pending, hasLength(1));
-    expect(controller.pending.single.failed, isTrue);
+    expect(cubit.state.pending, hasLength(1));
+    expect(cubit.state.pending.single.failed, isTrue);
 
-    await controller.retry(controller.pending.single);
+    await cubit.retry(cubit.state.pending.single);
 
-    expect(controller.pending, isEmpty);
-    expect(controller.messages.single.body, 'hello again');
+    expect(cubit.state.pending, isEmpty);
+    expect(cubit.state.messages.single.body, 'hello again');
   });
 
   test('a recorded note shows with its length while it uploads', () async {
     final repo = _GatedRepository()..gate = Completer<void>();
-    final controller = ChatThreadController(repo, clientId: 'c1', clientName: 'Mahmoud');
+    final cubit = ChatThreadCubit(repo, clientId: 'c1', clientName: 'Mahmoud');
 
-    final sending = controller.queueVoice([1, 2, 3], 'm4a', seconds: 7);
+    final sending = cubit.queueVoice([1, 2, 3], 'm4a', seconds: 7);
 
-    expect(controller.pending.single.isAudio, isTrue);
-    expect(controller.pending.single.seconds, 7);
+    expect(cubit.state.pending.single.isAudio, isTrue);
+    expect(cubit.state.pending.single.seconds, 7);
 
     repo.gate!.complete();
     await sending;
 
-    expect(controller.pending, isEmpty);
+    expect(cubit.state.pending, isEmpty);
   });
 }

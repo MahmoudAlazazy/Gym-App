@@ -15,7 +15,8 @@ import 'package:fit_club_coach/core/network/api_client.dart';
 import 'package:fit_club_coach/core/network/token_store.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
 import 'package:fit_club_coach/features/chat/data/api_chat_repository.dart';
-import 'package:fit_club_coach/features/chat/presentation/chat_controllers.dart';
+import 'package:fit_club_coach/features/chat/presentation/conversations_cubit.dart';
+import 'package:fit_club_coach/features/chat/presentation/chat_thread_cubit.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/chat_thread_screen.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/conversations_screen.dart';
 import 'package:fit_club_coach/features/auth/data/api_coach_repository.dart';
@@ -194,7 +195,7 @@ void main() {
   });
 
   testWidgets('conversations, live', (tester) async {
-    final controller = ConversationsController(ApiChatRepository(api()));
+    final controller = ConversationsCubit(ApiChatRepository(api()));
     await tester.runAsync(() => controller.load());
     await _shoot(
         tester, 'conversations', ConversationsScreen(controller: controller));
@@ -202,11 +203,11 @@ void main() {
 
   testWidgets('chat thread, live', (tester) async {
     final repo = ApiChatRepository(api());
-    final list = ConversationsController(repo);
+    final list = ConversationsCubit(repo);
     await tester.runAsync(() => list.load());
-    expect(list.conversations, isNotEmpty, reason: 'live threads came back');
-    final first = list.conversations.first;
-    final thread = ChatThreadController(repo,
+    expect(list.state.conversations, isNotEmpty, reason: 'live threads came back');
+    final first = list.state.conversations.first;
+    final thread = ChatThreadCubit(repo,
         clientId: first.clientId, clientName: first.name);
     await tester.runAsync(() => thread.load());
     await _shoot(

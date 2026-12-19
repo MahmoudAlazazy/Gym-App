@@ -8,7 +8,9 @@ import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/chat_message.dart';
-import '../chat_controllers.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../conversations_cubit.dart';
 import 'chat_thread_screen.dart';
 
 /// The coach's inbox, one row per client: their photo, the last word, when it
@@ -20,7 +22,7 @@ import 'chat_thread_screen.dart';
 class ConversationsScreen extends StatefulWidget {
   const ConversationsScreen({super.key, this.controller, this.demo = false});
 
-  final ConversationsController? controller;
+  final ConversationsCubit? controller;
   final bool demo;
 
   @override
@@ -39,15 +41,18 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final controller = widget.controller;
-    if (controller == null) return _body(context, null);
-    return AnimatedBuilder(animation: controller, builder: (_, __) => _body(context, controller));
+    final cubit = widget.controller;
+    if (cubit == null) return _body(context, const ConversationsState());
+    return BlocBuilder<ConversationsCubit, ConversationsState>(
+      bloc: cubit,
+      builder: (context, state) => _body(context, state),
+    );
   }
 
-  Widget _body(BuildContext context, ConversationsController? controller) {
+  Widget _body(BuildContext context, ConversationsState state) {
     final l = AppLocalizations.of(context);
-    final all = controller?.conversations ?? const <Conversation>[];
-    final unread = controller?.unreadTotal ?? 0;
+    final all = state.conversations;
+    final unread = state.unreadTotal;
     final query = _query.trim().toLowerCase();
     final conversations = query.isEmpty
         ? all
@@ -128,7 +133,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                 ],
               ),
             ),
-            Expanded(child: _content(context, l, controller, conversations)),
+            Expanded(child: _content(context, l, state, conversations)),
           ],
         ),
       ),
@@ -138,20 +143,21 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
   Widget _content(
     BuildContext context,
     AppLocalizations l,
-    ConversationsController? controller,
+    ConversationsState state,
     List<Conversation> conversations,
   ) {
-    if (controller?.hasFailed ?? false) {
+    final cubit = widget.controller;
+    if (state.failure != null) {
       return Center(
         child: LoadErrorState(
           title: l.loadErrorTitle,
           message: l.loadErrorBody,
           retryLabel: l.retry,
-          onRetry: (controller?.busy ?? false) ? null : () => controller?.load(),
+          onRetry: state.busy ? null : () => cubit?.load(),
         ),
       );
     }
-    if ((controller?.conversations ?? const <Conversation>[]).isEmpty) {
+    if (state.conversations.isEmpty) {
       return Center(
         child: EmptyState(icon: Icons.forum_outlined, title: l.chatTitle, body: l.conversationsEmpty),
       );
@@ -172,7 +178,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
       padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
       itemCount: conversations.length,
       separatorBuilder: (_, __) => const Divider(height: 1, thickness: 1, color: AppColors.hairline),
-      itemBuilder: (context, index) => _row(context, l, controller, conversations[index]),
+      itemBuilder: (context, index) => _row(context, l, cubit, conversations[index]),
     );
   }
 
@@ -182,7 +188,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
     return lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.png') || lower.endsWith('.webp');
   }
 
-  Widget _row(BuildContext context, AppLocalizations l, ConversationsController? controller, Conversation conversation) {
+  Widget _row(BuildContext context, AppLocalizations l, ConversationsCubit? cubit, Conversation conversation) {
     final unread = conversation.unread > 0;
     final body = conversation.lastBody;
     final preview = body == null
@@ -200,7 +206,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
             ),
           ),
         );
-        await controller?.load();
+        await cubit?.load();
       },
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
