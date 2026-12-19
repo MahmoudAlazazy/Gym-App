@@ -22,6 +22,7 @@ import 'package:gym_app/features/workouts/presentation/screens/workout_detail_sc
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import 'stills_overrides.dart';
+import 'workout_detail_harness.dart';
 
 class _Week implements WeekPlanRepository {
   @override
@@ -167,7 +168,7 @@ void main() {
     final days = (data['days'] as List<dynamic>);
     final id = '${(days.first as Map<String, dynamic>)['assignment_id']}';
     final controller =
-        WorkoutDetailController(ApiWorkoutDetailSource(api), id);
+        workoutDetailFor(ApiWorkoutDetailSource(api), id);
     await tester.runAsync(controller.load);
     // The stills are webp on the API and this renderer does not decode webp, so
     // the capture serves the same pictures from png copies on disk.

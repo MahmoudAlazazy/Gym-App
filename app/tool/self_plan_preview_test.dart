@@ -21,9 +21,11 @@ import 'package:gym_app/core/ui/widgets/script_text.dart';
 import 'package:gym_app/features/catalogue/data/datasources/api_catalogue_data_source.dart';
 import 'package:gym_app/features/catalogue/domain/entities/catalogue_exercise.dart';
 import 'package:gym_app/features/workouts/data/datasources/api_workout_detail_source.dart';
+import '../lib/features/workouts/domain/entities/workout_detail.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_detail_screen.dart';
 import 'package:gym_app/features/workouts/presentation/widgets/exercise_title.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+import 'workout_detail_harness.dart';
 
 Future<void> _loadFonts() async {
   Future<void> load(String family, List<String> assets) async {
@@ -361,7 +363,7 @@ void main() {
       ],
     );
     final controller =
-        WorkoutDetailController(_SelfSource(api, detail), 'self');
+        workoutDetailFor(_SelfSource(api, detail), 'self');
     await tester.runAsync(() async => controller.load());
     await shoot(
       'pv-self-plan',

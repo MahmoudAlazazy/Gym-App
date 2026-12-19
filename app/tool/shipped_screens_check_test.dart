@@ -15,9 +15,11 @@ import 'package:gym_app/core/network/token_store.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/features/workouts/data/datasources/api_session_source.dart';
 import 'package:gym_app/features/workouts/data/datasources/api_workout_detail_source.dart';
+import '../lib/features/workouts/domain/entities/workout_detail.dart';
 import 'package:gym_app/features/workouts/presentation/screens/exercise_detail_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_detail_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+import 'workout_detail_harness.dart';
 
 const _base = 'http://localhost:8099';
 const _assignment = String.fromEnvironment('ASSIGNMENT_ID', defaultValue: '');
@@ -108,7 +110,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     for (final locale in const [Locale('en'), Locale('ar')]) {
-      final controller = WorkoutDetailController(detailSource, assignmentId);
+      final controller = workoutDetailFor(detailSource, assignmentId);
       await tester.runAsync(() async => controller.load());
       final page = _app(
         WorkoutDetailScreen(assignmentId: assignmentId, controller: controller),
