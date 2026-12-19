@@ -37,7 +37,7 @@ Map<String, WidgetBuilder> get onboardingRoutes => {
                       controller: auth,
                       onVerified: () => unawaited(() async {
                         await registration.submit(goals.answers);
-                        if (context.mounted) await afterSignIn(context);
+                        context.go(coaches);
                       }()),
                     ),
                   ),
@@ -53,7 +53,7 @@ Map<String, WidgetBuilder> get onboardingRoutes => {
             }
           },
           onEditCredentials: () => navigator.pushReplacementNamed(register),
-          onDone: () => unawaited(afterSignIn(context)),
+          onDone: () => context.go(coaches),
         );
       }),
       journeyIntro: (context) => EntryBarHost(
@@ -68,7 +68,7 @@ Map<String, WidgetBuilder> get onboardingRoutes => {
             entries: [
               NavEntry(
                   AppLocalizations.of(context).navFindACoach,
-                  () => unawaited(afterSignIn(context))),
+                  () => context.go(coaches)),
             ],
             child: const RegistrationSuccessScreen(),
           ),

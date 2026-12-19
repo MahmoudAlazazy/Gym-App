@@ -5,12 +5,19 @@ import 'app.dart';
 import 'core/config/app_config.dart';
 import 'core/config/config_error_app.dart';
 import 'core/network/api_config.dart';
-import 'core/di/feature_modules.dart';
 import 'core/di/service_locator.dart';
 import 'core/i18n/locale_controller.dart';
 import 'core/session/session_decision_store.dart';
+import 'features/auth/di/auth_module.dart';
+import 'features/chat/di/chat_module.dart';
 import 'core/session/deep_link.dart';
 import 'features/workouts/presentation/widgets/muscle_map_body.dart';
+import 'features/home/di/home_module.dart';
+import 'features/home/di/water_module.dart';
+import 'features/nutrition/di/nutrition_module.dart';
+import 'features/plan/di/plan_module.dart';
+import 'features/workouts/di/workouts_module.dart';
+import 'features/profile/di/profile_module.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -47,6 +54,15 @@ Future<void> main() async {
   }
   if (ApiConfig.isConfigured || AppConfig.isBackendConfigured) {
     ServiceLocator.init();
+    // The chat feature reads its cubit from the container; registering it here
+    // keeps the screen free of the wiring.
+    registerChatModule(chatContainer);
+    registerHomeModule(homeContainer);
+    registerProfileModule(profileContainer);
+    registerPlanModule(planContainer);
+    registerWorkoutsModule(workoutsContainer);
+    registerNutritionModule(nutritionContainer);
+    registerWaterModule(waterContainer);
     if (AppConfig.isBackendConfigured) {
       // Opened from the confirmation email: finish the sign-in before the first
       // frame, so the session gate sends the person to the questionnaire rather
@@ -56,10 +72,9 @@ Future<void> main() async {
       await DeepLink.complete(fromLink);
     }
   }
-  // Every feature's cubits come from the container, so they are registered in
-  // every mode: with no backend their use cases are null and the screens fall
-  // back to their own fixtures, which is the demo the app has always had.
-  registerFeatureModules();
+  // Auth is registered in every mode: with no backend its use cases are null and
+  // the session is the demo one, which is still one session for the whole app.
+  registerAuthModule(authContainer);
   // With neither an API address nor old-project credentials the app runs in demo
   // mode: no repositories, and the screens fall back to their local fixtures.
 
