@@ -386,8 +386,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             left: 16,
             right: 16,
             top: 14,
-            // Three badges do not fit one line on a narrow phone; they wrap
-            // rather than pushing the last one off the screen.
+            // Two badges: the rating and the client count. Years of experience
+            // is edited in the form below, so it is not repeated up here.
             child: Wrap(
               spacing: 8,
               runSpacing: 6,
@@ -397,8 +397,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       l.ratingLabel),
                 if (profile?.clientsCount != null)
                   _badge('${profile!.clientsCount}', l.statClients),
-                if (profile?.yearsExperience != null)
-                  _badge('${profile!.yearsExperience}', l.yearsLabel),
               ],
             ),
           ),

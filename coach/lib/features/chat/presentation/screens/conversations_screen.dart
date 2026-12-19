@@ -278,20 +278,11 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
     return sameDay ? DateLabels.time(at) : DateLabels.short(AppLocalizations.of(context), at);
   }
 
-  /// The client's own photo. The initial is only the fallback for a row with no
-  /// picture, never the way a client is drawn by default.
-  Widget _photo(AppLocalizations l, Conversation conversation) {
-    final fallback = UserAvatar(name: conversation.name.isEmpty ? l.clientNoName : conversation.name, size: 48);
-    final url = conversation.avatarUrl;
-    if (url == null || url.isEmpty) return fallback;
-    return ClipOval(
-      child: Image.network(
-        url,
-        width: 48,
-        height: 48,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stack) => fallback,
-      ),
-    );
-  }
+  /// The client's own photo. The same circle the rest of the app draws stands in
+  /// for a row with no picture, never a letter.
+  Widget _photo(AppLocalizations l, Conversation conversation) => UserAvatar(
+        name: conversation.name.isEmpty ? l.clientNoName : conversation.name,
+        photoUrl: conversation.avatarUrl,
+        size: 48,
+      );
 }

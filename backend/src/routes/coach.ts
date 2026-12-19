@@ -18,6 +18,13 @@ route({
   auth: 'coach',
   handler: async ({ user }: Ctx) => {
     const coach = await one<any>(`select * from api.coaches where user_id = $1`, [user!.id]);
+    // The figure on the coach row is written by the admin routes and goes stale;
+    // the home summary counts the same rows live, so the profile counts them the
+    // same way instead of showing a second, older number.
+    const counted = await one<{ active: number }>(
+      `select count(*)::int as active from api.subscriptions where coach_id = $1 and status in ('active','past_due')`,
+      [user!.id],
+    );
     const application = await one<any>(
       `select * from api.coach_applications where coach_id = $1 order by created_at desc limit 1`,
       [user!.id],
@@ -34,7 +41,7 @@ route({
         phone: profile?.phone ?? null,
         avatar_url: profile?.avatar_url ?? null,
       },
-      coach,
+      coach: coach ? { ...coach, clients_count: Number(counted?.active ?? 0) } : coach,
       // The row carries its own submitted_at now: a draft has never been sent,
       // so it stays null instead of borrowing created_at.
       application: application ?? null,
