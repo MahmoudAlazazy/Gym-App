@@ -2817,4 +2817,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restFinished => 'Rest is over';
+
+  @override
+  String get chatSendingClip => 'Sending clip…';
 }

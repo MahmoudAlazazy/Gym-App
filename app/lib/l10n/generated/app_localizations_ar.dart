@@ -2825,4 +2825,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get restFinished => 'خلص وقت الراحة';
+
+  @override
+  String get chatSendingClip => 'المقطع بيتبعت…';
 }

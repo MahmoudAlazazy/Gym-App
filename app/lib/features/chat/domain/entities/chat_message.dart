@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 /// One message between a client and his coach, as the app shows it.
 ///
 /// The two timestamps are what the sender's ticks read from: sent means the row
@@ -17,6 +19,7 @@ class ChatMessage {
     this.attachmentName,
     this.attachmentBytes,
     this.mediaUrl,
+    this.localBytes,
   });
 
   final String id;
@@ -49,6 +52,10 @@ class ChatMessage {
   /// is read. Null means the file could not be linked, not that it is absent.
   final String? mediaUrl;
 
+  /// The file itself, on a message that has not reached the server yet. It is
+  /// what the bubble draws so a picture is on screen before the upload ends.
+  final Uint8List? localBytes;
+
   bool get hasAttachment => attachmentPath != null;
   bool get isImage => attachmentType == 'image';
   bool get isVideo => attachmentType == 'video';
@@ -74,6 +81,7 @@ class ChatMessage {
         attachmentName: attachmentName,
         attachmentBytes: attachmentBytes,
         mediaUrl: mediaUrl ?? this.mediaUrl,
+        localBytes: localBytes,
       );
 
   /// What the tick on the sender's bubble should show.

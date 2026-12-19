@@ -5236,6 +5236,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rest is over'**
   String get restFinished;
+
+  /// No description provided for @chatSendingClip.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending clip…'**
+  String get chatSendingClip;
 }
 
 class _AppLocalizationsDelegate

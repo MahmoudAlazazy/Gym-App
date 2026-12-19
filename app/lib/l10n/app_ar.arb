@@ -1185,5 +1185,6 @@
   "restMinus": "−15",
   "restPlus": "+15",
   "restPick": "اختر وقت الراحة",
-  "restFinished": "خلص وقت الراحة"
+  "restFinished": "خلص وقت الراحة",
+  "chatSendingClip": "المقطع بيتبعت…"
 }
