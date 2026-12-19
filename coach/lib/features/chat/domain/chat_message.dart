@@ -6,6 +6,8 @@ class ChatMessage {
     required this.sentAt,
     required this.fromMe,
     this.readAt,
+    this.attachmentUrl,
+    this.attachmentType,
   });
 
   final String id;
@@ -16,6 +18,16 @@ class ChatMessage {
   /// When the other side read it. Null until they do, and the bubble says
   /// nothing rather than claiming a read that has not happened.
   final DateTime? readAt;
+
+  /// The file sent with the message, when it carried one. The API stores the
+  /// file's own address and whether it is a picture or a clip; a message with
+  /// neither is words only.
+  final String? attachmentUrl;
+  final String? attachmentType;
+
+  bool get isImage => attachmentType == 'image' && (attachmentUrl?.isNotEmpty ?? false);
+
+  bool get isVideo => attachmentType == 'video' && (attachmentUrl?.isNotEmpty ?? false);
 
   bool get read => readAt != null;
 }

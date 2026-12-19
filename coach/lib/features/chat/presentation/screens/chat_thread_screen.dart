@@ -131,7 +131,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
                 children: [
                   BackChevron(onTap: () => Navigator.of(context).maybePop()),
                   const SizedBox(width: 4),
-                  UserAvatar(name: widget.clientName, photoUrl: widget.avatarUrl, size: 36),
+                  _avatar(l),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -144,29 +144,13 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
                           style: AppTypography.title.copyWith(fontSize: 15.5),
                         ),
                         const SizedBox(height: 2),
-                        Row(
-                          children: [
-                            Container(
-                              width: 6,
-                              height: 6,
-                              decoration: BoxDecoration(
-                                color: controller.live ? AppColors.green : AppColors.textDim,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: ScriptText(
-                                controller.live
-                                    ? l.chatTitle
-                                    : l.chatNotLive(DateLabels.time(
-                                        controller.loadedAt ?? DateTime.now())),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.caption.copyWith(fontSize: 10),
-                              ),
-                            ),
-                          ],
+                        ScriptText(
+                          messages.isEmpty
+                              ? l.noMessagesYet
+                              : l.chatLastMessage(DateLabels.time(messages.last.sentAt)),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.caption.copyWith(fontSize: 10, color: AppColors.textDim),
                         ),
                       ],
                     ),
@@ -191,16 +175,10 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
                             title: l.chatEmptyThread,
                           ),
                         )
-                      : ListView.separated(
+                      : ListView(
                           controller: _scroll,
-                          padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-                          itemCount: messages.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 8),
-                          itemBuilder: (context, index) => _bubble(
-                            l,
-                            messages[index],
-                            isLastMine: index == messages.length - 1 && messages[index].fromMe,
-                          ),
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                          children: _timeline(l, messages),
                         ),
             ),
             Container(
@@ -241,21 +219,26 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  SizedBox(
-                    height: 46,
-                    width: 82,
-                    child: ElevatedButton(
-                      onPressed: _sending ? null : _send,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.red,
-                        disabledBackgroundColor: AppColors.surfaceRaised,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  const SizedBox(width: 8),
+                  GestureDetector(
+                    onTap: _sending ? null : _send,
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      height: 46,
+                      width: 46,
+                      decoration: BoxDecoration(
+                        color: _sending ? AppColors.surfaceRaised : AppColors.red,
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      child: ScriptText(l.chatSend,
-                          style: AppTypography.label
-                              .copyWith(fontSize: 13, fontWeight: FontWeight.w700)),
+                      child: _sending
+                          ? const Center(
+                              child: SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                              ),
+                            )
+                          : const Icon(Icons.send_rounded, size: 18, color: Colors.white),
                     ),
                   ),
                 ],
@@ -267,46 +250,154 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
     );
   }
 
-  Widget _bubble(AppLocalizations l, ChatMessage message, {required bool isLastMine}) {
-    final mine = message.fromMe;
-    return Align(
-      alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-      child: Column(
-        crossAxisAlignment:
-            mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+  /// The thread as a timeline: one divider per day, then each message under
+  /// the name of whoever sent it, the client on the left and the coach on the
+  /// right. A picture the client sent is drawn at the message's own width; a
+  /// clip is a tile with the file it points at, never a still from a video we
+  /// do not have.
+  List<Widget> _timeline(AppLocalizations l, List<ChatMessage> messages) {
+    final rows = <Widget>[];
+    String? lastDay;
+    for (var i = 0; i < messages.length; i++) {
+      final message = messages[i];
+      final day = DateLabels.day(l, message.sentAt);
+      if (day != lastDay) {
+        lastDay = day;
+        rows.add(_dayDivider(l, day, message.sentAt, first: i == 0));
+      }
+      rows.add(_message(l, message));
+    }
+    return rows;
+  }
+
+  Widget _dayDivider(AppLocalizations l, String day, DateTime at, {required bool first}) {
+    return Padding(
+      padding: EdgeInsets.only(top: first ? 2 : 14, bottom: 10),
+      child: Row(
         children: [
-          Container(
-            constraints: const BoxConstraints(maxWidth: 280),
-            padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
-            decoration: BoxDecoration(
-              color: mine ? AppColors.red : AppColors.surfaceRaised,
-              borderRadius: BorderRadius.circular(14),
-            ),
+          const Expanded(child: Divider(height: 1, thickness: 1, color: AppColors.hairline)),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
             child: ScriptText(
-              message.body,
-              style: AppTypography.subtitle.copyWith(
-                fontSize: 13,
-                height: 1.45,
-                color: mine ? Colors.white : const Color(0xFFDCDCDE),
+              '${day.toUpperCase()} · ${DateLabels.time(at)}',
+              style: AppTypography.caption.copyWith(fontSize: 9, color: AppColors.textDim, letterSpacing: .4),
+            ),
+          ),
+          const Expanded(child: Divider(height: 1, thickness: 1, color: AppColors.hairline)),
+        ],
+      ),
+    );
+  }
+
+  Widget _message(AppLocalizations l, ChatMessage message) {
+    final mine = message.fromMe;
+    final label = mine ? '${l.chatYou} · ${DateLabels.time(message.sentAt)}' : _firstName(l);
+    final border = BorderSide(color: mine ? AppColors.red : const Color(0xFF3A3A3D), width: 2);
+    final radius = mine
+        ? const BorderRadiusDirectional.horizontal(start: Radius.circular(12))
+        : const BorderRadiusDirectional.horizontal(end: Radius.circular(12));
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        children: [
+          ScriptText(
+            label,
+            style: AppTypography.caption.copyWith(
+              fontSize: 9.5,
+              fontWeight: FontWeight.w600,
+              color: mine ? const Color(0xFFFF5A60) : AppColors.textMuted,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Container(
+            constraints: const BoxConstraints(maxWidth: 300),
+            decoration: BoxDecoration(
+              color: mine ? const Color(0x1AE6171F) : const Color(0xFF141414),
+              borderRadius: radius,
+              border: BorderDirectional(
+                top: BorderSide(color: mine ? const Color(0x4DE6171F) : AppColors.hairline),
+                bottom: BorderSide(color: mine ? const Color(0x4DE6171F) : AppColors.hairline),
+                start: mine ? BorderSide.none : border,
+                end: mine ? border : BorderSide.none,
               ),
             ),
-          ),
-          const SizedBox(height: 3),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ScriptText(DateLabels.time(message.sentAt),
-                  style: AppTypography.caption.copyWith(fontSize: 9)),
-              if (mine && message.read) ...[
-                const SizedBox(width: 6),
-                const Icon(Icons.done_all_rounded, size: 12, color: AppColors.green),
-                const SizedBox(width: 3),
-                ScriptText(l.readReceipt,
-                    style: AppTypography.caption.copyWith(fontSize: 9, color: AppColors.green)),
+            padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (message.body.isNotEmpty)
+                  ScriptText(
+                    message.body,
+                    style: AppTypography.caption.copyWith(
+                      fontSize: 11.5,
+                      height: 1.5,
+                      color: mine ? Colors.white : const Color(0xFFE8E8EA),
+                    ),
+                  ),
+                if (message.isImage) ...[
+                  const SizedBox(height: 7),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.network(
+                      message.attachmentUrl!,
+                      width: 240,
+                      height: 180,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stack) => Container(
+                        width: 240,
+                        height: 180,
+                        color: AppColors.surfaceAlt,
+                        child: const Icon(Icons.image_not_supported_outlined, size: 16, color: AppColors.textDim),
+                      ),
+                    ),
+                  ),
+                ],
+                if (message.isVideo) ...[
+                  const SizedBox(height: 7),
+                  Container(
+                    width: 240,
+                    height: 76,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1C1C1C),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppColors.hairline),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.play_circle_fill_rounded, size: 22, color: AppColors.textMuted),
+                        const SizedBox(width: 7),
+                        ScriptText(l.chatVideo, style: AppTypography.caption.copyWith(fontSize: 11)),
+                      ],
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ],
+      ),
+    );
+  }
+
+  String _firstName(AppLocalizations l) {
+    final name = widget.clientName.trim();
+    if (name.isEmpty) return l.clientNoName;
+    return name.split(' ').first;
+  }
+
+  Widget _avatar(AppLocalizations l) {
+    final fallback = UserAvatar(name: widget.clientName.isEmpty ? l.clientNoName : widget.clientName, size: 36);
+    final url = widget.avatarUrl;
+    if (url == null || url.isEmpty) return fallback;
+    return ClipOval(
+      child: Image.network(
+        url,
+        width: 36,
+        height: 36,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stack) => fallback,
       ),
     );
   }

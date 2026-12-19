@@ -47,6 +47,8 @@ class ApiChatRepository implements ChatRepository {
           // The thread belongs to this client; anything he did not send is mine.
           fromMe: row['sender_id'] != clientId,
           readAt: _at(row['read_at']),
+          attachmentUrl: row['attachment_url'] as String?,
+          attachmentType: row['attachment_type'] as String?,
         ),
     ];
   }
