@@ -8,14 +8,14 @@ import '../../../../core/ui/widgets/primary_button.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../coach_onboarding/presentation/coach_application_flow.dart';
-import '../session_controller.dart';
+import '../session_cubit.dart';
 
 /// Shown when the account signed in fine but is not a coach account. The app
 /// says so and offers the way back; it never opens a coach's screens for him.
 class NotACoachScreen extends StatelessWidget {
   const NotACoachScreen({super.key, required this.session});
 
-  final SessionController session;
+  final SessionCubit session;
 
   @override
   Widget build(BuildContext context) {

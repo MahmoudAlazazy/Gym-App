@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../features/auth/presentation/session_controller.dart';
+import '../../../features/auth/presentation/session_cubit.dart';
 import '../../../features/chat/presentation/screens/conversations_screen.dart';
 import '../../../features/clients/presentation/clients_controller.dart';
 import '../../../features/clients/presentation/screens/clients_screen.dart';
@@ -43,7 +43,7 @@ class RootTabScope extends InheritedWidget {
 class RootShell extends StatefulWidget {
   const RootShell({super.key, required this.session, required this.title});
 
-  final SessionController session;
+  final SessionCubit session;
   final String title;
 
   @override

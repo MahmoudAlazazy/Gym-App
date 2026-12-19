@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart';
 
 import '../../auth/domain/coach_profile.dart';
-import '../../auth/presentation/session_controller.dart';
+import '../../auth/presentation/session_cubit.dart';
 
 /// The profile screen's editable copy of the coach's own row.
 class ProfileController extends ChangeNotifier {
   ProfileController(this._session);
 
-  final SessionController _session;
+  final SessionCubit _session;
 
   bool _saving = false;
   bool get saving => _saving;

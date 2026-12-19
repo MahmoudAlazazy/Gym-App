@@ -2,7 +2,7 @@ import 'package:fit_club_coach/core/demo/demo_backend.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
 import 'package:fit_club_coach/features/auth/presentation/screens/coach_reset_password_screen.dart';
 import 'package:fit_club_coach/features/auth/presentation/screens/sign_in_screen.dart';
-import 'package:fit_club_coach/features/auth/presentation/session_controller.dart';
+import 'package:fit_club_coach/features/auth/presentation/session_cubit.dart';
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -94,17 +94,17 @@ void main() {
 
   testWidgets('coach sign in, English', (tester) async {
     await shoot(tester, 'coach-01-sign-in-en',
-        SignInScreen(session: SessionController(DemoBackend(instant: true))));
+        SignInScreen(session: SessionCubit(DemoBackend(instant: true))));
   });
 
   testWidgets('coach sign in, Arabic', (tester) async {
     await shoot(tester, 'coach-02-sign-in-ar',
-        SignInScreen(session: SessionController(DemoBackend(instant: true))),
+        SignInScreen(session: SessionCubit(DemoBackend(instant: true))),
         locale: const Locale('ar'));
   });
 
   testWidgets('coach reset, empty', (tester) async {
     await shoot(tester, 'coach-03-reset-empty',
-        CoachResetPasswordScreen(session: SessionController(DemoBackend(instant: true))));
+        CoachResetPasswordScreen(session: SessionCubit(DemoBackend(instant: true))));
   });
 }

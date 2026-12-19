@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/app_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
@@ -10,7 +11,7 @@ import '../../../../core/ui/widgets/primary_button.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../coach_onboarding/presentation/coach_application_flow.dart';
-import '../session_controller.dart';
+import '../session_cubit.dart';
 import 'coach_reset_password_screen.dart';
 
 /// The coach signs in here, with the account he coaches with.
@@ -21,7 +22,7 @@ import 'coach_reset_password_screen.dart';
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key, required this.session});
 
-  final SessionController session;
+  final SessionCubit session;
 
   @override
   State<SignInScreen> createState() => _SignInScreenState();
@@ -130,8 +131,8 @@ class _SignInScreenState extends State<SignInScreen> {
                         child: ConstrainedBox(
                           constraints: BoxConstraints(minHeight: box.maxHeight),
                           child: Center(
-                            child: AnimatedBuilder(
-                          animation: widget.session,
+                            child: BlocBuilder<SessionCubit, SessionState>(
+                          bloc: widget.session,
                           builder: (context, _) => Column(
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,

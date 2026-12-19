@@ -5,7 +5,7 @@ import 'dart:io';
 
 import 'package:fit_club_coach/core/di/app_scope.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
-import 'package:fit_club_coach/features/auth/presentation/session_controller.dart';
+import 'package:fit_club_coach/features/auth/presentation/session_cubit.dart';
 import 'package:fit_club_coach/features/chat/presentation/conversations_cubit.dart';
 import 'package:fit_club_coach/features/chat/presentation/chat_thread_cubit.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/chat_thread_screen.dart';
@@ -110,7 +110,7 @@ void main() {
 
   testWidgets('seeded dashboard', (tester) async {
     final backend = SeededBackend();
-    final session = SessionController(backend);
+    final session = SessionCubit(backend);
     await session.restore();
     final home = HomeController(clients: backend, assignments: backend, meals: backend);
     await home.load();

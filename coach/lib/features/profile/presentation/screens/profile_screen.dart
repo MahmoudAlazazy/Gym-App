@@ -13,7 +13,7 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/widgets/section_card.dart';
 import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../auth/presentation/session_controller.dart';
+import '../../../auth/presentation/session_cubit.dart';
 import '../../../memberships/presentation/screens/memberships_screen.dart';
 import '../../../memberships/presentation/screens/plans_screen.dart';
 import '../profile_controller.dart';
@@ -29,7 +29,7 @@ class ProfileScreen extends StatefulWidget {
   });
 
   final ProfileController controller;
-  final SessionController session;
+  final SessionCubit session;
   final bool demo;
 
   @override

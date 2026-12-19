@@ -7,7 +7,7 @@ import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../auth/presentation/session_controller.dart';
+import '../../../auth/presentation/session_cubit.dart';
 import '../../../clients/domain/coach_client.dart';
 import '../../../clients/presentation/screens/client_detail_screen.dart';
 import '../../../programs/presentation/screens/plans_screen.dart';
@@ -34,7 +34,7 @@ class HomeScreen extends StatelessWidget {
   });
 
   final HomeController? controller;
-  final SessionController? session;
+  final SessionCubit? session;
   final bool demo;
   final VoidCallback? onOpenChat;
   final VoidCallback? onOpenClients;

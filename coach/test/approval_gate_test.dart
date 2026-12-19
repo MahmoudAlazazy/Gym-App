@@ -5,7 +5,7 @@ import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
 import 'package:fit_club_coach/features/auth/domain/coach_application_state.dart';
 import 'package:fit_club_coach/features/auth/domain/coach_profile.dart';
 import 'package:fit_club_coach/features/auth/presentation/screens/sign_in_screen.dart';
-import 'package:fit_club_coach/features/auth/presentation/session_controller.dart';
+import 'package:fit_club_coach/features/auth/presentation/session_cubit.dart';
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -117,7 +117,7 @@ void main() {
 
   testWidgets('signing in as a pending coach is not a failed sign-in', (tester) async {
     final backend = _Backend(_profile(CoachApplicationStatus.pending));
-    final session = SessionController(backend);
+    final session = SessionCubit(backend);
     tester.view.physicalSize = const Size(672, 1456);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
