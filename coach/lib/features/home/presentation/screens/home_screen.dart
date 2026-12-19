@@ -160,24 +160,7 @@ class HomeScreen extends StatelessWidget {
                               style: AppTypography.caption.copyWith(
                                   fontSize: 11, color: AppColors.textMuted),
                             ),
-                            const SizedBox(height: 2),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    name.isEmpty ? l.coachRole : name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.title
-                                        .copyWith(fontSize: 15.5),
-                                  ),
-                                ),
-                                const SizedBox(width: 5),
-                                const Icon(Icons.verified,
-                                    size: 15, color: AppColors.red),
-                              ],
-                            ),
+
                             if (role.isNotEmpty) ...[
                               const SizedBox(height: 2),
                               Text(
@@ -416,11 +399,20 @@ class HomeScreen extends StatelessWidget {
                     Text(l.todaysSessionsTitle,
                         style: AppTypography.title.copyWith(fontSize: 13.5)),
                     const SizedBox(height: 7),
-                    _line(
-                        Icons.people_alt_rounded, l.clientsCountLabel(clients)),
-                    const SizedBox(height: 5),
-                    _line(Icons.schedule_rounded,
-                        l.estimatedTimeLabel(_duration(l, minutes))),
+                    // A day with nothing booked says so once. The two lines it
+                    // would otherwise draw both read zero, which looks like the
+                    // coach has no clients at all.
+                    if (today.isEmpty)
+                      _line(Icons.event_busy_rounded, l.todaysNoSessions)
+                    else ...[
+                      _line(Icons.people_alt_rounded,
+                          l.clientsCountLabel(clients)),
+                      if (minutes > 0) ...[
+                        const SizedBox(height: 5),
+                        _line(Icons.schedule_rounded,
+                            l.estimatedTimeLabel(_duration(l, minutes))),
+                      ],
+                    ],
                   ],
                 ),
               ),
@@ -611,7 +603,7 @@ class HomeScreen extends StatelessWidget {
                   gradient: LinearGradient(
                       colors: [Color(0x99E6171F), Color(0x227A0C11)]),
                 ),
-                child: UserAvatar(name: name.isEmpty ? '?' : name, size: 52),
+                child: _clientPhoto(name, client.avatarUrl),
               ),
               Positioned(
                 bottom: 1,
@@ -651,6 +643,22 @@ class HomeScreen extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+
+  /// The client's own photo. The initial is only the fallback when the row has
+  /// no picture, never the way a client is drawn by default.
+  Widget _clientPhoto(String name, String? url) {
+    final fallback = UserAvatar(name: name.isEmpty ? '?' : name, size: 52);
+    if (url == null || url.isEmpty) return fallback;
+    return ClipOval(
+      child: Image.network(
+        url,
+        width: 52,
+        height: 52,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stack) => fallback,
       ),
     );
   }
