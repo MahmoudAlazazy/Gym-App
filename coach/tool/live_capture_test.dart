@@ -32,7 +32,7 @@ import 'package:fit_club_coach/features/memberships/presentation/screens/plans_s
 import 'package:fit_club_coach/features/profile/presentation/profile_controller.dart';
 import 'package:fit_club_coach/features/profile/presentation/screens/profile_screen.dart';
 import 'package:fit_club_coach/features/home/data/api_home_source.dart';
-import 'package:fit_club_coach/features/home/presentation/home_controller.dart';
+import 'package:fit_club_coach/features/home/presentation/home_cubit.dart';
 import 'package:fit_club_coach/features/home/presentation/screens/home_screen.dart';
 import 'package:fit_club_coach/features/meals/data/api_meals_repository.dart' as meals_repo;
 import 'package:fit_club_coach/features/sessions/data/api_assignments_repository.dart';
@@ -177,7 +177,7 @@ void main() {
     final session = SessionCubit(ApiCoachRepository(api: api(), tokens: _Store(token)));
     await tester.runAsync(() => session.restore());
     expect(session.profile, isNotNull, reason: 'live profile came back');
-    final home = HomeController(
+    final home = HomeCubit(
       clients: ApiClientsRepository(api()),
       assignments: ApiAssignmentsRepository(api()),
       meals: meals_repo.ApiMealsRepository(api()),
