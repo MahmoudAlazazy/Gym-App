@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
@@ -41,6 +40,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   final _code = TextEditingController();
   final _password = TextEditingController();
   bool _codeSent = false;
+  bool _busy = false;
   bool _done = false;
   String? _problem;
 
@@ -67,9 +67,11 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       setState(() => _problem = t.demoNothingSaved);
       return;
     }
+    setState(() => _busy = true);
     final ok = await controller.requestPasswordReset(email);
     if (!mounted) return;
     setState(() {
+      _busy = false;
       _codeSent = ok;
       if (!ok) {
         final failure = controller.state.failure;
@@ -93,9 +95,11 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     }
     final controller = widget.controller;
     if (controller == null) return;
+    setState(() => _busy = true);
     final ok =
         await controller.resetPassword(_code.text.trim(), _password.text);
     if (!mounted) return;
+    setState(() => _busy = false);
     if (!ok || controller.state.user == null) {
       final failure = controller.state.failure;
       setState(() => _problem =
@@ -110,15 +114,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final controller = widget.controller;
-    if (controller == null) return _body(context, busy: false);
-    return BlocBuilder<AuthCubit, AuthState>(
-      bloc: controller,
-      builder: (context, state) => _body(context, busy: state.busy),
-    );
-  }
-
-  Widget _body(BuildContext context, {required bool busy}) {
     final t = AppLocalizations.of(context);
     return QuestionnaireScaffold(
       showSteps: false,
@@ -127,7 +122,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       title: _codeSent ? t.resetTitle : t.forgotTitle,
       subtitle: _codeSent ? _email.text.trim() : t.forgotBody,
       actionLabel: _codeSent ? t.resetAction : t.sendCode,
-      onAction: (busy || _done) ? null : (_codeSent ? _reset : _sendCode),
+      onAction: (_busy || _done) ? null : (_codeSent ? _reset : _sendCode),
       showArrow: false,
       footer: Column(
         children: [
@@ -148,7 +143,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           if (_codeSent && !_done) ...[
             const SizedBox(height: 6),
             TextButton(
-              onPressed: busy ? null : _sendCode,
+              onPressed: _busy ? null : _sendCode,
               child: Text(t.sendCode,
                   style: AppTypography.label
                       .copyWith(fontSize: 12.5, color: AppColors.red)),
