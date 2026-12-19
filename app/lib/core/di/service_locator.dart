@@ -83,6 +83,7 @@ import '../../features/plan/data/datasources/week_plan_remote_data_source.dart';
 import '../../features/plan/data/repositories/week_plan_repository_impl.dart';
 import '../../features/plan/domain/repositories/week_plan_repository.dart';
 import '../../features/plan/domain/usecases/load_week_plan.dart';
+import '../../features/plan/presentation/week_plan_cubit.dart';
 import '../../features/profile/data/datasources/api_avatar_gateway.dart';
 import '../../features/profile/data/datasources/avatar_supabase_gateway.dart';
 import '../../features/profile/data/repositories/avatar_repository_impl.dart';
@@ -445,6 +446,10 @@ abstract final class ServiceLocator {
   /// data layer for it. A fresh one per visit: the dashboard is read once, and
   /// two tabs must not share a half-loaded read.
   static HomeCubit get homeController => HomeCubit(loadHomeOverview);
+
+  /// The plan screens' state holder, one per visit: the week is the coach's and
+  /// does not change while it is open.
+  static WeekPlanCubit get weekPlanCubit => WeekPlanCubit(loadWeekPlan);
 
   /// The profile page's state holder, built from the same use cases the menu
   /// and the page share, so both read one account.

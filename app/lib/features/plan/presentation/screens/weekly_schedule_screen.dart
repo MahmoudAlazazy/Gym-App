@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -6,7 +7,7 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/week_plan.dart';
 import '../../../../core/utils/week_days.dart';
-import '../week_plan_controller.dart';
+import '../week_plan_cubit.dart';
 
 /// The week as a strip of days over the selected day's sessions.
 ///
@@ -21,7 +22,7 @@ class WeeklyScheduleScreen extends StatefulWidget {
     this.clock,
   });
 
-  final WeekPlanController? controller;
+  final WeekPlanCubit? controller;
 
   /// Opens the session he tapped. A rest day has nothing to open.
   final void Function(PlanSession session)? onOpenSession;
@@ -78,6 +79,15 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final controller = widget.controller;
+    if (controller == null) return _scaffold(context);
+    return BlocBuilder<WeekPlanCubit, WeekPlanState>(
+      bloc: controller,
+      builder: (context, _) => _scaffold(context),
+    );
+  }
+
+  Widget _scaffold(BuildContext context) {
     final l = AppLocalizations.of(context);
     final sessions = _sessions;
     return Scaffold(
