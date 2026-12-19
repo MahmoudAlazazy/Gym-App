@@ -978,6 +978,7 @@ class DemoBackend
     required String body,
     String? attachmentUrl,
     String? attachmentType,
+    int? attachmentDurationSeconds,
   }) async {
     await _wait();
     _threads.putIfAbsent(clientId, () => []).add(ChatMessage(
@@ -987,6 +988,7 @@ class DemoBackend
           fromMe: true,
           attachmentUrl: attachmentUrl,
           attachmentType: attachmentType,
+          durationSeconds: attachmentDurationSeconds,
         ));
   }
 

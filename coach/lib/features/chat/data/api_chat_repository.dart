@@ -49,6 +49,7 @@ class ApiChatRepository implements ChatRepository {
           readAt: _at(row['read_at']),
           attachmentUrl: row['attachment_url'] as String?,
           attachmentType: row['attachment_type'] as String?,
+          durationSeconds: (row['attachment_duration_s'] as num?)?.toInt(),
         ),
     ];
   }
@@ -69,11 +70,13 @@ class ApiChatRepository implements ChatRepository {
     required String body,
     String? attachmentUrl,
     String? attachmentType,
+    int? attachmentDurationSeconds,
   }) async {
     await _api.post('/api/v1/coach/chat/$clientId', body: {
       'body': body,
       if (attachmentUrl != null) 'attachment_url': attachmentUrl,
       if (attachmentType != null) 'attachment_type': attachmentType,
+      if (attachmentDurationSeconds != null) 'attachment_duration_s': attachmentDurationSeconds,
     });
   }
 

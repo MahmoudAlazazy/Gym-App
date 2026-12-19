@@ -1434,13 +1434,16 @@ route({
     body: z.string().trim().min(1).max(2000),
     attachment_url: z.string().trim().max(500).optional(),
     attachment_type: z.enum(['image', 'video', 'audio']).optional(),
+    // A recorded note's own length. The player cannot always read it from a
+    // URL, so the sender stores the seconds it measured.
+    attachment_duration_s: z.coerce.number().int().min(0).max(3600).optional(),
   }),
   handler: async ({ params, body, user }: Ctx) => {
     await assertCoachOwnsClient(user!.id, params.clientId);
     const row = await one<any>(
-      `insert into api.chat_messages (client_id, coach_id, sender_id, body, attachment_url, attachment_type)
-       values ($1,$2,$3,$4,$5,$6) returning *`,
-      [params.clientId, user!.id, user!.id, body.body, body.attachment_url ?? null, body.attachment_type ?? null],
+      `insert into api.chat_messages (client_id, coach_id, sender_id, body, attachment_url, attachment_type, attachment_duration_s)
+       values ($1,$2,$3,$4,$5,$6,$7) returning *`,
+      [params.clientId, user!.id, user!.id, body.body, body.attachment_url ?? null, body.attachment_type ?? null, body.attachment_duration_s ?? null],
     );
     await notify({
       userId: params.clientId,

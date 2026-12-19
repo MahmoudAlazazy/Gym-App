@@ -8,6 +8,7 @@ class ChatMessage {
     this.readAt,
     this.attachmentUrl,
     this.attachmentType,
+    this.durationSeconds,
   });
 
   final String id;
@@ -24,6 +25,11 @@ class ChatMessage {
   /// neither is words only.
   final String? attachmentUrl;
   final String? attachmentType;
+
+  /// The length the recorder measured when it stopped. Null on a message that
+  /// carried no clip, and on one sent before the length was stored; the bubble
+  /// then asks the player instead.
+  final int? durationSeconds;
 
   bool get isImage => attachmentType == 'image' && (attachmentUrl?.isNotEmpty ?? false);
 

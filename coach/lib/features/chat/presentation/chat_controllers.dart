@@ -109,11 +109,19 @@ class ChatThreadController extends Controller {
     return ok;
   }
 
-  /// Stores a recorded note, then sends it as a message with that file.
-  Future<bool> sendVoice(List<int> bytes, String extension) async {
+  /// Stores a recorded note, then sends it as a message with that file. The
+  /// length the recorder measured travels with the message, so the bubble can
+  /// show it without waiting for a player to read the file.
+  Future<bool> sendVoice(List<int> bytes, String extension, {int? seconds}) async {
     final ok = await run(() async {
       final url = await _repo.uploadVoice(bytes: bytes, extension: extension);
-      await _repo.send(clientId: clientId, body: '', attachmentUrl: url, attachmentType: 'audio');
+      await _repo.send(
+        clientId: clientId,
+        body: '',
+        attachmentUrl: url,
+        attachmentType: 'audio',
+        attachmentDurationSeconds: seconds,
+      );
       _messages = await _repo.loadThread(clientId);
     });
     return ok;

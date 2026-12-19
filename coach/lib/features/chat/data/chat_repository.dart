@@ -19,6 +19,7 @@ abstract class ChatRepository {
     required String body,
     String? attachmentUrl,
     String? attachmentType,
+    int? attachmentDurationSeconds,
   });
 
   /// Stores one picture and returns the URL the API serves it from. The thread
@@ -140,6 +141,7 @@ class SupabaseChatRepository implements ChatRepository {
     required String body,
     String? attachmentUrl,
     String? attachmentType,
+    int? attachmentDurationSeconds,
   }) async {
     final coachId = _coachId;
     await _db.from('chat_messages').insert({
@@ -149,6 +151,8 @@ class SupabaseChatRepository implements ChatRepository {
       'body': body,
       if (attachmentUrl != null) 'attachment_url': attachmentUrl,
       if (attachmentType != null) 'attachment_type': attachmentType,
+      if (attachmentDurationSeconds != null)
+        'attachment_duration_s': attachmentDurationSeconds,
     });
   }
 
