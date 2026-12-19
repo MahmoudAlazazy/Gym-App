@@ -11,7 +11,11 @@ import 'package:record/record.dart';
 /// [start] answers false where there is no microphone to open, and the screen
 /// says so instead of showing a timer that records nothing.
 class VoiceRecorder {
-  final AudioRecorder _recorder = AudioRecorder();
+  /// The plugin is opened on the first recording, not when the screen is built:
+  /// a screen that only reads a thread never touches the microphone, and a test
+  /// with no microphone plugin can still build the thread.
+  AudioRecorder? _recorderInstance;
+  AudioRecorder get _recorder => _recorderInstance ??= AudioRecorder();
 
   Future<bool> start() async {
     if (kIsWeb) return false;
@@ -40,5 +44,8 @@ class VoiceRecorder {
     await _recorder.cancel();
   }
 
-  Future<void> dispose() => _recorder.dispose();
+  Future<void> dispose() async {
+    await _recorderInstance?.dispose();
+    _recorderInstance = null;
+  }
 }
