@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/app_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
@@ -8,7 +9,7 @@ import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/coach_meal.dart';
-import '../meals_controller.dart';
+import '../meals_cubit.dart';
 import 'meal_editor_screen.dart';
 
 /// The coach's own meals: what he puts together once and hands to every client
@@ -16,17 +17,18 @@ import 'meal_editor_screen.dart';
 class MealLibraryScreen extends StatelessWidget {
   const MealLibraryScreen({super.key, this.controller, this.demo = false});
 
-  final MealsController? controller;
+  final MealsCubit? controller;
   final bool demo;
 
   @override
   Widget build(BuildContext context) {
     final controller = this.controller;
     if (controller == null) return _body(context, null);
-    return AnimatedBuilder(animation: controller, builder: (_, __) => _body(context, controller));
+    return BlocBuilder<MealsCubit, MealsState>(
+        bloc: controller, builder: (_, __) => _body(context, controller));
   }
 
-  Widget _body(BuildContext context, MealsController? controller) {
+  Widget _body(BuildContext context, MealsCubit? controller) {
     final l = AppLocalizations.of(context);
     final meals = controller?.meals ?? const <CoachMeal>[];
 
@@ -84,7 +86,7 @@ class MealLibraryScreen extends StatelessWidget {
   Widget _content(
     BuildContext context,
     AppLocalizations l,
-    MealsController? controller,
+    MealsCubit? controller,
     List<CoachMeal> meals,
   ) {
     if (controller?.hasFailed ?? false) {
@@ -122,7 +124,7 @@ class MealLibraryScreen extends StatelessWidget {
   Widget _card(
     BuildContext context,
     AppLocalizations l,
-    MealsController? controller,
+    MealsCubit? controller,
     CoachMeal meal,
   ) {
     final photo = meal.photoPath == null ? null : controller?.photoUrl(meal.photoPath!);

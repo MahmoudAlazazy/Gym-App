@@ -10,6 +10,8 @@
 // routes.
 
 import 'package:flutter/material.dart';
+
+import 'package:go_router/go_router.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../theme/app_colors.dart';
@@ -106,7 +108,7 @@ class _IndexRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => Navigator.of(context).pushNamed(route),
+        onTap: () => context.push(route),
         child: Container(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           decoration: BoxDecoration(

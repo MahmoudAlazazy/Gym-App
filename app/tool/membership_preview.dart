@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../lib/core/ui/theme/app_colors.dart';
 import '../lib/core/ui/theme/app_typography.dart';
-import '../lib/core/ui/widgets/screen_header.dart';
 import '../lib/core/ui/widgets/script_text.dart';
 
 /// A tier as the coach sells it.

@@ -5,6 +5,16 @@ import { Ctx, route } from '../http';
 import { notify } from '../notify';
 import { assertCoachOwnsClient, clientOfCoach, commission, coachPlanOwned, recordPayment, workoutOwned } from '../domain';
 
+/// A file a deleted message carried is not kept. Only a URL this API served is
+/// touched: anything else belongs to someone else and is left alone.
+async function dropUploadFor(url: string | null): Promise<void> {
+  if (!url) return;
+  const match = /\/uploads\/([0-9a-f-]{36})$/i.exec(url);
+  if (!match) return;
+  await q(`delete from api.uploads where id = $1`, [match[1]]);
+}
+
+
 const uuid = z.string().uuid();
 
 /* ------------------------------ profile + application (pending coaches allowed) ------------------------------ */
@@ -18,6 +28,13 @@ route({
   auth: 'coach',
   handler: async ({ user }: Ctx) => {
     const coach = await one<any>(`select * from api.coaches where user_id = $1`, [user!.id]);
+    // The figure on the coach row is written by the admin routes and goes stale;
+    // the home summary counts the same rows live, so the profile counts them the
+    // same way instead of showing a second, older number.
+    const counted = await one<{ active: number }>(
+      `select count(*)::int as active from api.subscriptions where coach_id = $1 and status in ('active','past_due')`,
+      [user!.id],
+    );
     const application = await one<any>(
       `select * from api.coach_applications where coach_id = $1 order by created_at desc limit 1`,
       [user!.id],
@@ -34,7 +51,7 @@ route({
         phone: profile?.phone ?? null,
         avatar_url: profile?.avatar_url ?? null,
       },
-      coach,
+      coach: coach ? { ...coach, clients_count: Number(counted?.active ?? 0) } : coach,
       // The row carries its own submitted_at now: a draft has never been sent,
       // so it stays null instead of borrowing created_at.
       application: application ?? null,
@@ -360,6 +377,29 @@ route({
 });
 
 route({
+  method: 'patch',
+  path: '/api/coach/clients/:clientId/meals/:mealId',
+  tag: 'Coach',
+  summary: 'Take the photo off a meal the client logged',
+  description:
+    'A photo attached to a check-in can be the wrong one. The coach can take it off the entry; the entry and its numbers stay, so the day is not lost.',
+  auth: 'coach-approved',
+  body: z.object({ photo_url: z.null() }),
+  handler: async ({ params, body, user }: Ctx) => {
+    await assertCoachOwnsClient(user!.id, params.clientId);
+    const row = await one<any>(
+      `update api.meal_entries
+          set photo_url = $3
+        where id = $1 and client_id = $2
+        returning id, client_id, eaten_on, meal_slot, name, photo_url`,
+      [params.mealId, params.clientId, body.photo_url],
+    );
+    if (!row) throw notFound('No such meal entry for that client');
+    return row;
+  },
+});
+
+route({
   method: 'get',
   path: '/api/coach/clients/:id/progress',
   tag: 'Coach',
@@ -579,9 +619,14 @@ route({
          from api.workouts w where w.coach_id = $1 order by w.created_at desc`,
       [user!.id],
     );
+    // The catalogue carries each exercise's picture; the row only points at it.
+    // Joined here so a session list costs one request and still draws the
+    // exercise thumbnails, instead of a lookup per exercise.
     const exercises = await q<any>(
-      `select e.workout_id, e.name, e.sets, e.reps, e.rest_seconds, e.target_muscle, e.notes
+      `select e.workout_id, e.name, e.sets, e.reps, e.rest_seconds, e.target_muscle, e.notes,
+              c.media_path, c.media_clip_path
          from api.workout_exercises e join api.workouts w on w.id = e.workout_id
+         left join api.exercise_catalogue c on c.id = e.catalogue_id
         where w.coach_id = $1 order by e.position_index, e.created_at`,
       [user!.id],
     );
@@ -659,9 +704,13 @@ route({
   auth: 'coach-approved',
   handler: async ({ params, user }: Ctx) => {
     const workout = await workoutOwned(user!.id, params.id);
-    const exercises = await q<any>(`select * from api.workout_exercises where workout_id = $1 order by position_index, created_at`, [
-      workout.id,
-    ]);
+    const exercises = await q<any>(
+      `select e.*, c.media_path, c.media_clip_path
+         from api.workout_exercises e
+         left join api.exercise_catalogue c on c.id = e.catalogue_id
+        where e.workout_id = $1 order by e.position_index, e.created_at`,
+      [workout.id],
+    );
     return { workout, exercises };
   },
 });
@@ -1397,7 +1446,12 @@ route({
       clause = `and created_at < $${args.length}`;
     }
     const items = await q<any>(
-      `select * from api.chat_messages where client_id = $1 and coach_id = $2 ${clause} order by created_at desc limit ${query.limit}`,
+      `select * from api.chat_messages m
+        where client_id = $1 and coach_id = $2 ${clause}
+          and not exists (
+            select 1 from api.chat_message_hides h
+             where h.message_id = m.id and h.user_id = $2)
+        order by created_at desc limit ${query.limit}`,
       args,
     );
     await q(
@@ -1415,16 +1469,24 @@ route({
   summary: 'Send a message to one client',
   auth: 'coach-approved',
   body: z.object({
-    body: z.string().trim().min(1).max(2000),
+    // A message that carries a picture or a clip has no words, so the text is
+    // optional: one of the two has to be there.
+    body: z.string().trim().max(2000).default(''),
     attachment_url: z.string().trim().max(500).optional(),
-    attachment_type: z.enum(['image', 'video']).optional(),
+    attachment_type: z.enum(['image', 'video', 'audio']).optional(),
+    // A recorded note's own length. The player cannot always read it from a
+    // URL, so the sender stores the seconds it measured.
+    attachment_duration_s: z.coerce.number().int().min(0).max(3600).optional(),
+  }).refine((value) => value.body.length > 0 || (value.attachment_url?.length ?? 0) > 0, {
+    message: 'A message needs words or a file',
+    path: ['body'],
   }),
   handler: async ({ params, body, user }: Ctx) => {
     await assertCoachOwnsClient(user!.id, params.clientId);
     const row = await one<any>(
-      `insert into api.chat_messages (client_id, coach_id, sender_id, body, attachment_url, attachment_type)
-       values ($1,$2,$3,$4,$5,$6) returning *`,
-      [params.clientId, user!.id, user!.id, body.body, body.attachment_url ?? null, body.attachment_type ?? null],
+      `insert into api.chat_messages (client_id, coach_id, sender_id, body, attachment_url, attachment_type, attachment_duration_s)
+       values ($1,$2,$3,$4,$5,$6,$7) returning *`,
+      [params.clientId, user!.id, user!.id, body.body, body.attachment_url ?? null, body.attachment_type ?? null, body.attachment_duration_s ?? null],
     );
     await notify({
       userId: params.clientId,
@@ -1434,6 +1496,44 @@ route({
       data: { coach_id: user!.id, message_id: row.id },
     });
     return { message: row };
+  },
+});
+
+route({
+  method: 'delete',
+  path: '/api/coach/chat/:clientId/:messageId',
+  tag: 'Coach',
+  summary: 'Delete a message, for me or for both sides',
+  description: 'for_me hides it from my thread only. everyone takes it back from both: the words and the file go, and the other side sees that a message was deleted.',
+  auth: 'coach-approved',
+  query: z.object({ scope: z.enum(['me', 'everyone']).default('me') }),
+  handler: async ({ params, query, user }: Ctx) => {
+    await assertCoachOwnsClient(user!.id, params.clientId);
+    const row = await one<any>(
+      `select * from api.chat_messages where id = $1 and client_id = $2 and coach_id = $3`,
+      [params.messageId, params.clientId, user!.id],
+    );
+    if (!row) throw notFound('No such message in this thread');
+    if (query.scope === 'me') {
+      await q(
+        `insert into api.chat_message_hides (message_id, user_id) values ($1, $2)
+         on conflict do nothing`,
+        [row.id, user!.id],
+      );
+      return { status: 'hidden', id: row.id };
+    }
+    if (row.sender_id !== user!.id) {
+      throw forbidden('Only the sender can delete a message for both sides.', 'not_sender');
+    }
+    const updated = await one<any>(
+      `update api.chat_messages
+          set body = '', attachment_url = null, attachment_type = null,
+              attachment_duration_s = null, deleted_at = now(), deleted_by = $2
+        where id = $1 returning *`,
+      [row.id, user!.id],
+    );
+    await dropUploadFor(row.attachment_url);
+    return { status: 'deleted', message: updated };
   },
 });
 
@@ -1500,7 +1600,27 @@ route({
   auth: 'coach-approved',
   handler: async ({ user }: Ctx) => {
     const clients = await one<any>(
-      `select count(*)::int as active from api.subscriptions where coach_id = $1 and status = 'active'`,
+      `select count(*)::int as active,
+              count(*) filter (where status in ('active','past_due'))::int as total
+         from api.subscriptions where coach_id = $1 and status in ('active','past_due')`,
+      [user!.id],
+    );
+    // Adherence is what the server counted, never a number the app made up:
+    // completed sessions over every session booked in the last 30 days, and
+    // zero when nothing was booked at all.
+    const adherence = await one<any>(
+      `select count(*) filter (where status = 'completed')::int as done,
+              count(*)::int as assigned
+         from api.sessions
+        where coach_id = $1 and status <> 'canceled'
+          and starts_at >= now() - interval '30 days' and starts_at <= now()`,
+      [user!.id],
+    );
+    // The day's booked time, from the same rows the list draws.
+    const booked = await one<any>(
+      `select coalesce(sum(extract(epoch from (ends_at - starts_at))), 0)::int as seconds
+         from api.sessions
+        where coach_id = $1 and starts_at::date = current_date and status = 'scheduled'`,
       [user!.id],
     );
     const pending = await one<any>(
@@ -1541,6 +1661,10 @@ route({
       [user!.id],
     );
     const plans = await one<{ count: string }>(`select count(*)::text as count from api.plans where coach_id = $1`, [user!.id]);
+    const activePlans = await one<{ count: string }>(
+      `select count(*)::text as count from api.plans where coach_id = $1 and is_active`,
+      [user!.id],
+    );
     const paid = await one<any>(
       `select coalesce(sum(amount_cents),0)::bigint as gross_cents, count(*)::int as payments,
               coalesce(min(currency),'EGP') as currency
@@ -1549,7 +1673,16 @@ route({
       [user!.id],
     );
     return {
-      clients,
+      clients: {
+        active: Number(clients?.active ?? 0),
+        total: Number(clients?.total ?? 0),
+      },
+      adherence_pct: Number(adherence?.assigned ?? 0) > 0
+        ? Math.round((Number(adherence.done) * 100) / Number(adherence.assigned))
+        : 0,
+      adherence_window_days: 30,
+      estimated_minutes: Math.round(Number(booked?.seconds ?? 0) / 60),
+      active_plans: Number(activePlans?.count ?? 0),
       pending_subscriptions: Number(pending?.pending ?? 0),
       today_sessions: todaySessions,
       next_session: nextSession,

@@ -5,7 +5,7 @@ import 'package:fit_club_coach/core/demo/demo_backend.dart';
 import 'package:fit_club_coach/core/di/app_scope.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
 import 'package:fit_club_coach/features/auth/presentation/screens/sign_in_screen.dart';
-import 'package:fit_club_coach/features/auth/presentation/session_controller.dart';
+import 'package:fit_club_coach/features/auth/presentation/session_cubit.dart';
 import 'package:fit_club_coach/features/coach_onboarding/presentation/screens/become_coach_screen.dart';
 import 'package:fit_club_coach/features/coach_onboarding/presentation/screens/coach_registration_screen.dart';
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
@@ -101,7 +101,7 @@ void main() {
   }
 
   testWidgets('inset sign in', (tester) async {
-    final session = SessionController(DemoBackend(instant: true));
+    final session = SessionCubit(DemoBackend(instant: true));
     await shoot(tester, 'inset-01-sign-in', SignInScreen(session: session));
   });
 

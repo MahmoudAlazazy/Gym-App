@@ -1,0 +1,97 @@
+// The app's router.
+//
+// Every screen keeps the name it already had: the routes are built from the same
+// table the app used before, so a path is spelled once in route_paths.dart and a
+// screen is still reached by that name. What changed is who owns navigation:
+// GoRouter owns the stack, the redirect guards a screen opened without a
+// session, and the splash hands over with `go` instead of a named push.
+
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../di/service_locator.dart';
+import '../../session/session_decision_store.dart';
+import '../../session/session_gate.dart';
+import '../../../features/onboarding/presentation/screens/splash_screen.dart';
+import 'app_routes.dart';
+import 'nav_support.dart' show routeForDecision;
+import 'route_error_screen.dart';
+import 'route_paths.dart' as paths;
+
+/// The screens anyone may open without a session. Everything else is behind the
+/// gate: the app opens on the splash, and a signed-out session only ever reaches
+/// these.
+const Set<String> publicRoutes = {
+  paths.splash,
+  paths.onboarding,
+  paths.journeyIntro,
+  paths.signIn,
+  paths.register,
+  paths.auth,
+  paths.questionnaire,
+  paths.registrationSuccess,
+  paths.verifyEmail,
+  paths.resetPassword,
+  paths.terms,
+  paths.privacy,
+  paths.licenses,
+  paths.support,
+  paths.missingSchema,
+  paths.unreachable,
+};
+
+/// Builds the one router the app runs on.
+///
+/// [decisions] is filled by the splash as it opens, so the guard answers from a
+/// decision that was already made instead of reading the session again on every
+/// navigation.
+/// [gate] is what the splash asks; the app passes nothing and the service
+/// locator's gate is used, a test passes its own answer.
+/// [initialLocation] opens straight on a screen, for a deep link or a capture.
+GoRouter createAppRouter({
+  required SessionDecisionStore decisions,
+  SessionGate? gate,
+  String initialLocation = paths.splash,
+}) {
+  return GoRouter(
+    initialLocation: initialLocation,
+    // The same error screen a name that is not in the table landed on before.
+    errorBuilder: (context, state) =>
+        RouteErrorScreen(route: state.uri.toString()),
+    redirect: (context, state) {
+      final path = state.uri.path;
+      if (publicRoutes.contains(path)) return null;
+      final decision = decisions.value;
+      // Nothing decided yet: the splash is still on screen and will hand over
+      // with the answer. Nothing to guard.
+      if (decision == null) return null;
+      if (decision.destination == SessionDestination.onboarding) {
+        return routeForDecision(decision);
+      }
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: paths.splash,
+        pageBuilder: (context, state) => MaterialPage<void>(
+          key: state.pageKey,
+          name: paths.splash,
+          child: SplashScreen(gate: gate ?? ServiceLocator.sessionGate),
+        ),
+      ),
+      for (final entry in AppRoutes.map.entries)
+        if (entry.key != paths.splash)
+        GoRoute(
+          path: entry.key,
+          pageBuilder: (context, state) => MaterialPage<void>(
+            // The name and the arguments travel with the page, so a screen that
+            // reads ModalRoute.of(context).settings keeps working unchanged.
+            key: state.pageKey,
+            name: entry.key,
+            arguments: state.extra,
+            child: entry.value(context),
+          ),
+        ),
+    ],
+  );
+}

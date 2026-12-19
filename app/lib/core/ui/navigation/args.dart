@@ -53,6 +53,7 @@ class MealCheckInArgs {
 class ExerciseArgs {
   const ExerciseArgs({
     required this.name,
+    this.id,
     this.targetMuscle,
     this.secondaryMuscles = const [],
     this.bodyPart,
@@ -70,6 +71,11 @@ class ExerciseArgs {
   });
 
   final String name;
+
+  /// The catalogue's own id, when the page was opened from the catalogue. It is
+  /// what lets the page put this movement into a session.
+  final String? id;
+
   final String? targetMuscle;
   final List<String> secondaryMuscles;
   final String? bodyPart;

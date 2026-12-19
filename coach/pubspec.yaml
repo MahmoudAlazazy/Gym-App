@@ -24,6 +24,16 @@ dependencies:
   # A form-check clip has to be watched before it can be answered. Same pinned
   # version the client app records against, so the two read the same files.
   video_player: 2.9.2
+  record: ^7.2.0
+  just_audio: ^0.10.6
+  path_provider: ^2.1.7
+  flutter_image_compress: ^2.5.1
+  flutter_bloc: ^9.1.4
+  get_it: ^9.3.0
+  go_router: ^18.2.1
+  fpdart: ^1.2.0
+  cached_network_image: ^4.1.2
+  equatable: ^3.0.0
 
 dev_dependencies:
   flutter_test:

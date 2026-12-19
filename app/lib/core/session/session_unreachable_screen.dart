@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:go_router/go_router.dart';
+
 import '../../l10n/generated/app_localizations.dart';
 import '../ui/navigation/app_routes.dart';
 import '../ui/theme/app_colors.dart';
@@ -26,10 +28,7 @@ class SessionUnreachableScreen extends StatelessWidget {
             title: l.loadSlowTitle,
             message: l.loadSlowBody,
             retryLabel: l.retry,
-            onRetry: () => Navigator.of(context).pushNamedAndRemoveUntil(
-              AppRoutes.splash,
-              (_) => false,
-            ),
+            onRetry: () => context.go(AppRoutes.splash),
           ),
         ),
       ),

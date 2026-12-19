@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/di/app_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/app_chip.dart';
@@ -12,10 +12,12 @@ import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../sessions/domain/coach_session.dart';
 import '../../../sessions/presentation/screens/session_editor_screen.dart';
-import '../../../sessions/presentation/sessions_controller.dart';
+import '../../../sessions/presentation/sessions_cubit.dart';
 import '../../domain/training_program.dart';
-import '../programs_controller.dart';
+import '../programs_cubit.dart';
 import 'program_editor_screen.dart';
+import '../../../programs/di/programs_module.dart';
+import '../../../sessions/di/sessions_module.dart';
 
 /// The coach's library: the programs he wrote and the sessions they are built
 /// from. One screen with two sides, because a program is a grid of sessions and
@@ -31,22 +33,21 @@ class ProgramsScreen extends StatefulWidget {
 
 class _ProgramsScreenState extends State<ProgramsScreen> {
   late int _index = widget.initialIndex;
-  ProgramsController? _programs;
-  SessionsController? _sessions;
+  ProgramsCubit? _programs;
+  SessionsCubit? _sessions;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_programs != null) return;
-    final scope = AppScope.of(context);
-    _programs = ProgramsController(scope.programs)..load();
-    _sessions = SessionsController(scope.sessions)..load();
+    _programs = programsContainer<ProgramsCubit>()..load();
+    _sessions = sessionsContainer<SessionsCubit>()..load();
   }
 
   @override
   void dispose() {
-    _programs?.dispose();
-    _sessions?.dispose();
+    _programs?.close();
+    _sessions?.close();
     super.dispose();
   }
 
@@ -110,8 +111,8 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
   Widget _programsList(AppLocalizations l) {
     final controller = _programs;
     if (controller == null) return const SizedBox.shrink();
-    return AnimatedBuilder(
-      animation: controller,
+    return BlocBuilder<ProgramsCubit, ProgramsState>(
+      bloc: controller,
       builder: (context, _) {
         if (controller.hasFailed) {
           return Center(
@@ -243,8 +244,8 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
   Widget _sessionsList(AppLocalizations l) {
     final controller = _sessions;
     if (controller == null) return const SizedBox.shrink();
-    return AnimatedBuilder(
-      animation: controller,
+    return BlocBuilder<SessionsCubit, SessionsState>(
+      bloc: controller,
       builder: (context, _) {
         if (controller.hasFailed) {
           return Center(

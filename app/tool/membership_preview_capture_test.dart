@@ -6,16 +6,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gym_app/core/network/api_cache.dart';
-import 'package:gym_app/core/network/api_client.dart';
-import 'package:gym_app/core/network/token_store.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
-import 'package:gym_app/features/plan/data/datasources/api_week_plan_data_source.dart';
-import 'package:gym_app/features/plan/domain/repositories/week_plan_repository.dart';
-import 'package:gym_app/features/plan/domain/entities/week_plan.dart';
-import 'package:gym_app/features/plan/domain/usecases/load_week_plan.dart';
-import 'package:gym_app/features/plan/presentation/screens/your_plan_screen.dart';
-import 'package:gym_app/features/plan/presentation/week_plan_controller.dart';
 import 'membership_preview.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 

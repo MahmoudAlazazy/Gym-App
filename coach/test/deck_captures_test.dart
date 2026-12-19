@@ -12,17 +12,17 @@ import 'package:fit_club_coach/features/auth/presentation/screens/not_a_coach_sc
 import 'package:fit_club_coach/features/auth/presentation/screens/onboarding_screen.dart';
 import 'package:fit_club_coach/features/auth/presentation/screens/sign_in_screen.dart';
 import 'package:fit_club_coach/features/auth/presentation/screens/splash_screen.dart';
-import 'package:fit_club_coach/features/auth/presentation/session_controller.dart';
-import 'package:fit_club_coach/features/chat/presentation/chat_controllers.dart';
+import 'package:fit_club_coach/features/auth/presentation/session_cubit.dart';
+import 'package:fit_club_coach/features/chat/presentation/chat_thread_cubit.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/chat_thread_screen.dart';
-import 'package:fit_club_coach/features/clients/presentation/clients_controller.dart';
+import 'package:fit_club_coach/features/clients/presentation/clients_cubit.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/client_detail_screen.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/clients_screen.dart';
 import 'package:fit_club_coach/features/coach_onboarding/presentation/screens/account_screen.dart';
 import 'package:fit_club_coach/features/coach_onboarding/presentation/screens/become_coach_screen.dart';
 import 'package:fit_club_coach/features/coach_onboarding/presentation/screens/coach_registration_screen.dart';
 import 'package:fit_club_coach/features/coach_onboarding/presentation/screens/coach_registration_success_screen.dart';
-import 'package:fit_club_coach/features/home/presentation/home_controller.dart';
+import 'package:fit_club_coach/features/home/presentation/home_cubit.dart';
 import 'package:fit_club_coach/features/home/presentation/screens/home_screen.dart';
 import 'package:fit_club_coach/features/profile/presentation/profile_controller.dart';
 import 'package:fit_club_coach/features/profile/presentation/screens/profile_screen.dart';
@@ -160,9 +160,9 @@ void main() {
 
   testWidgets('01 dashboard', (tester) async {
     final backend = SeededBackend();
-    final session = SessionController(backend);
+    final session = SessionCubit(backend);
     await session.restore();
-    final home = HomeController(clients: backend, assignments: backend, meals: backend);
+    final home = HomeCubit(clients: backend, assignments: backend, meals: backend);
     await home.load();
     await shoot(
       tester,
@@ -174,14 +174,14 @@ void main() {
 
   testWidgets('02 clients', (tester) async {
     final backend = SeededBackend();
-    final clients = ClientsController(backend);
+    final clients = ClientsCubit(backend);
     await clients.load();
     await shoot(tester, 'coach-02-clients', ClientsScreen(controller: clients), backend);
   });
 
   testWidgets('03 client detail', (tester) async {
     final backend = SeededBackend();
-    final detail = ClientDetailController(backend, 'client-a');
+    final detail = ClientDetailCubit(backend, 'client-a');
     await detail.load();
     await shoot(
       tester,
@@ -203,7 +203,7 @@ void main() {
 
   testWidgets('05 chat', (tester) async {
     final backend = SeededBackend();
-    final thread = ChatThreadController(
+    final thread = ChatThreadCubit(
       backend,
       clientId: 'client-a',
       clientName: 'نور الشربيني',
@@ -220,7 +220,7 @@ void main() {
 
   testWidgets('06 profile', (tester) async {
     final backend = SeededBackend();
-    final session = SessionController(backend);
+    final session = SessionCubit(backend);
     await session.restore();
     await shoot(
       tester,
@@ -232,7 +232,7 @@ void main() {
 
   testWidgets('07 sign in', (tester) async {
     final backend = SeededBackend();
-    final session = SessionController(backend);
+    final session = SessionCubit(backend);
     await session.restore();
     await shoot(tester, 'coach-07-sign-in', SignInScreen(session: session), backend,
         locale: const Locale('en'));
@@ -240,7 +240,7 @@ void main() {
 
   testWidgets('08 not a coach', (tester) async {
     final backend = SeededBackend();
-    final session = SessionController(backend);
+    final session = SessionCubit(backend);
     await session.restore();
     await shoot(tester, 'coach-08-not-a-coach', NotACoachScreen(session: session), backend,
         locale: const Locale('en'));
@@ -267,7 +267,7 @@ void main() {
 
   testWidgets('14 awaiting approval en', (tester) async {
     final backend = _WaitingBackend(CoachApplicationStatus.pending);
-    final session = SessionController(backend);
+    final session = SessionCubit(backend);
     await session.restore();
     await shoot(tester, 'coach-14-awaiting-en',
         AwaitingApprovalScreen(session: session), backend,
@@ -276,7 +276,7 @@ void main() {
 
   testWidgets('15 awaiting approval ar', (tester) async {
     final backend = _WaitingBackend(CoachApplicationStatus.pending);
-    final session = SessionController(backend);
+    final session = SessionCubit(backend);
     await session.restore();
     await shoot(tester, 'coach-15-awaiting-ar',
         AwaitingApprovalScreen(session: session), backend,
@@ -285,7 +285,7 @@ void main() {
 
   testWidgets('16 rejected ar', (tester) async {
     final backend = _WaitingBackend(CoachApplicationStatus.rejected);
-    final session = SessionController(backend);
+    final session = SessionCubit(backend);
     await session.restore();
     await shoot(tester, 'coach-16-rejected-ar',
         AwaitingApprovalScreen(session: session), backend,

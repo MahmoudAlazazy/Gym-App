@@ -49,7 +49,7 @@ class SupabaseProgramsRepository implements ProgramsRepository {
     final coachId = _coachId;
     final rows = await _db
         .from('training_programs')
-        .select('id, title, weeks, goal, notes, created_at')
+        .select('id, title, weeks, goal, notes, is_active, created_at')
         .eq('coach_id', coachId)
         .order('created_at', ascending: false);
     if (rows.isEmpty) return const [];
@@ -99,6 +99,7 @@ class SupabaseProgramsRepository implements ProgramsRepository {
             for (final a in assignments)
               if (a['program_id'] == row['id']) a['client_id'],
           }.length,
+          isActive: row['is_active'] != false,
         ),
     ];
   }

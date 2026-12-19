@@ -8,13 +8,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gym_app/core/network/api_cache.dart';
-import 'package:gym_app/core/network/api_client.dart';
-import 'package:gym_app/core/network/token_store.dart';
 import 'package:gym_app/core/ui/navigation/hosts/catalogue_picker_host.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
-import 'package:gym_app/features/catalogue/data/datasources/api_catalogue_data_source.dart';
-import 'package:gym_app/features/catalogue/data/repositories/catalogue_repository_impl.dart';
 import 'package:gym_app/features/catalogue/domain/entities/catalogue_exercise.dart';
 import 'package:gym_app/features/catalogue/domain/repositories/catalogue_repository.dart';
 import 'package:gym_app/features/catalogue/domain/usecases/browse_catalogue.dart';
@@ -80,16 +75,6 @@ void main() {
   });
 
   testWidgets('the picker holds the catalogue', (tester) async {
-    final token = File('/tmp/user_tok.txt').readAsStringSync().trim();
-    final tokens = InMemoryTokenStore();
-    await tokens.save(accessToken: token, refreshToken: token);
-    final api = ApiClient(
-      tokenStore: tokens,
-      baseUrl: 'https://fitclub-api-9nnt.onrender.com/api/v1',
-    );
-    final browse =
-        BrowseCatalogue(CatalogueRepositoryImpl(ApiCatalogueDataSource(CachedApiClient(api))));
-
     // The renderer cannot reach the network, so the rows it draws are the live
     // API's own answer, captured a minute earlier into this file: same fields,
     // same Arabic, same order.

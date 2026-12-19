@@ -4,7 +4,7 @@ import 'package:fit_club_coach/core/network/api_client.dart';
 import 'package:fit_club_coach/core/network/token_store.dart';
 import 'package:fit_club_coach/features/auth/data/api_coach_repository.dart';
 import 'package:fit_club_coach/features/auth/presentation/screens/sign_in_screen.dart';
-import 'package:fit_club_coach/features/auth/presentation/session_controller.dart';
+import 'package:fit_club_coach/features/auth/presentation/session_cubit.dart';
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -59,9 +59,9 @@ http.Client _server({required String approval, required bool isCoach}) =>
       );
     });
 
-SessionController _session(http.Client client) {
+SessionCubit _session(http.Client client) {
   final tokens = InMemoryTokenStore();
-  return SessionController(ApiCoachRepository(
+  return SessionCubit(ApiCoachRepository(
     api: ApiClient(
       tokenStore: tokens,
       httpClient: client,
@@ -71,7 +71,7 @@ SessionController _session(http.Client client) {
   ));
 }
 
-Future<void> _signIn(WidgetTester tester, SessionController session) async {
+Future<void> _signIn(WidgetTester tester, SessionCubit session) async {
   await tester.pumpWidget(MaterialApp(
     locale: const Locale('en'),
     supportedLocales: const [Locale('en'), Locale('ar')],

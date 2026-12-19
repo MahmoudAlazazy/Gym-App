@@ -28,6 +28,10 @@ export function detectMime(buffer: Buffer, filename?: string): string | null {
   if (head.toString('latin1', 0, 4) === 'RIFF' && head.toString('latin1', 8, 12) === 'WEBP') return 'image/webp';
   if (head.toString('latin1', 0, 5) === '%PDF-') return 'application/pdf';
   if (isoBmff && /heic|heix|hevc|hevx|mif1|msf1/.test(brand)) return 'image/heic';
+  // A voice note recorded on a phone is an MP4 container with an audio brand.
+  // Without this it read as video/mp4 and the chat stored it as a clip.
+  if (isoBmff && /M4A |M4B |F4A /.test(brand)) return 'audio/mp4';
+  if (head.toString('latin1', 0, 3) === 'ID3' || (head[0] === 0xff && (head[1]! & 0xe0) === 0xe0)) return 'audio/mpeg';
   if (isoBmff && /isom|iso2|mp41|mp42|avc1|qt {2}|M4V|mmp4/.test(brand)) {
     return /qt {2}/.test(brand) ? 'video/quicktime' : 'video/mp4';
   }
@@ -50,6 +54,11 @@ export function detectMime(buffer: Buffer, filename?: string): string | null {
       return 'video/quicktime';
     case 'pdf':
       return 'application/pdf';
+    case 'm4a':
+    case 'aac':
+      return 'audio/mp4';
+    case 'mp3':
+      return 'audio/mpeg';
     default:
       return null;
   }
@@ -74,6 +83,10 @@ export function sniffMatches(mime: string, buffer: Buffer): boolean {
     case 'video/mp4':
     case 'video/quicktime':
       return isIsoBmff(head) && /isom|iso2|mp41|mp42|avc1|qt {2}|M4V|mmp4/.test(head.toString('latin1', 8, 12));
+    case 'audio/mp4':
+      return isIsoBmff(head) && /M4A |M4B |F4A /.test(head.toString('latin1', 8, 12));
+    case 'audio/mpeg':
+      return head.toString('latin1', 0, 3) === 'ID3' || (head[0] === 0xff && (head[1]! & 0xe0) === 0xe0);
     case 'application/pdf':
       return head.toString('latin1', 0, 5) === '%PDF-';
     default:

@@ -5,16 +5,17 @@ import 'dart:io';
 
 import 'package:fit_club_coach/core/di/app_scope.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
-import 'package:fit_club_coach/features/auth/presentation/session_controller.dart';
-import 'package:fit_club_coach/features/chat/presentation/chat_controllers.dart';
+import 'package:fit_club_coach/features/auth/presentation/session_cubit.dart';
+import 'package:fit_club_coach/features/chat/presentation/conversations_cubit.dart';
+import 'package:fit_club_coach/features/chat/presentation/chat_thread_cubit.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/chat_thread_screen.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/conversations_screen.dart';
-import 'package:fit_club_coach/features/clients/presentation/clients_controller.dart';
+import 'package:fit_club_coach/features/clients/presentation/clients_cubit.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/client_detail_screen.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/clients_screen.dart';
-import 'package:fit_club_coach/features/home/presentation/home_controller.dart';
+import 'package:fit_club_coach/features/home/presentation/home_cubit.dart';
 import 'package:fit_club_coach/features/home/presentation/screens/home_screen.dart';
-import 'package:fit_club_coach/features/meals/presentation/meals_controller.dart';
+import 'package:fit_club_coach/features/meals/presentation/meals_cubit.dart';
 import 'package:fit_club_coach/features/meals/presentation/screens/meal_library_screen.dart';
 import 'package:fit_club_coach/features/programs/presentation/screens/programs_screen.dart';
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
@@ -109,9 +110,9 @@ void main() {
 
   testWidgets('seeded dashboard', (tester) async {
     final backend = SeededBackend();
-    final session = SessionController(backend);
+    final session = SessionCubit(backend);
     await session.restore();
-    final home = HomeController(clients: backend, assignments: backend, meals: backend);
+    final home = HomeCubit(clients: backend, assignments: backend, meals: backend);
     await home.load();
     await shoot(
       tester,
@@ -123,7 +124,7 @@ void main() {
 
   testWidgets('seeded clients, one with a program and one without', (tester) async {
     final backend = SeededBackend();
-    final clients = ClientsController(backend);
+    final clients = ClientsCubit(backend);
     await clients.load();
     await shoot(tester, 'seeded-clients', ClientsScreen(controller: clients, demo: true),
         backend: backend);
@@ -131,7 +132,7 @@ void main() {
 
   testWidgets('seeded client detail', (tester) async {
     final backend = SeededBackend();
-    final detail = ClientDetailController(backend, 'client-a');
+    final detail = ClientDetailCubit(backend, 'client-a');
     await detail.load();
     await shoot(
       tester,
@@ -143,7 +144,7 @@ void main() {
 
   testWidgets('seeded client with nothing filled in', (tester) async {
     final backend = SeededBackend();
-    final detail = ClientDetailController(backend, 'client-c');
+    final detail = ClientDetailCubit(backend, 'client-c');
     await detail.load();
     await shoot(
       tester,
@@ -155,7 +156,7 @@ void main() {
 
   testWidgets('seeded client whose read failed', (tester) async {
     final backend = SeededBackend(failingClientId: 'client-b');
-    final detail = ClientDetailController(backend, 'client-b');
+    final detail = ClientDetailCubit(backend, 'client-b');
     await detail.load();
     await shoot(
       tester,
@@ -171,7 +172,7 @@ void main() {
 
   testWidgets('seeded meal library', (tester) async {
     final backend = SeededBackend();
-    final meals = MealsController(backend);
+    final meals = MealsCubit(backend);
     await meals.load();
     await shoot(tester, 'seeded-meals', MealLibraryScreen(controller: meals, demo: true),
         backend: backend);
@@ -179,7 +180,7 @@ void main() {
 
   testWidgets('seeded conversations', (tester) async {
     final backend = SeededBackend();
-    final conversations = ConversationsController(backend);
+    final conversations = ConversationsCubit(backend);
     await conversations.load();
     await shoot(tester, 'seeded-conversations',
         ConversationsScreen(controller: conversations, demo: true),
@@ -189,7 +190,7 @@ void main() {
   testWidgets('seeded thread', (tester) async {
     final backend = SeededBackend();
     final thread =
-        ChatThreadController(backend, clientId: 'client-a', clientName: 'نور الشربيني', clock: () => seedNow);
+        ChatThreadCubit(backend, clientId: 'client-a', clientName: 'نور الشربيني', clock: () => seedNow);
     await thread.load();
     await shoot(
       tester,

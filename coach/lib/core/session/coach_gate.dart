@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/auth/presentation/screens/awaiting_approval_screen.dart';
@@ -7,10 +8,10 @@ import '../../features/auth/presentation/screens/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/session_unreachable_screen.dart';
 import '../../features/auth/presentation/screens/sign_in_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
-import '../../features/auth/presentation/session_controller.dart';
+import '../../features/auth/presentation/session_cubit.dart';
 import '../../l10n/generated/app_localizations.dart';
-import '../di/app_scope.dart';
 import '../ui/navigation/root_shell.dart';
+import '../../features/auth/di/auth_module.dart';
 
 /// Decides what the app opens on: the splash while the stored session is read,
 /// the walkthrough the first time this install runs, sign-in when there is no
@@ -24,7 +25,7 @@ class CoachGate extends StatefulWidget {
 }
 
 class _CoachGateState extends State<CoachGate> {
-  SessionController? _session;
+  SessionCubit? _session;
   bool? _seenWalkthrough;
 
   /// Set once the walkthrough has been through, so it never comes back on its
@@ -55,7 +56,7 @@ class _CoachGateState extends State<CoachGate> {
     super.didChangeDependencies();
     final existing = _session;
     if (existing != null) return;
-    final controller = SessionController(AppScope.of(context).coach);
+    final controller = authContainer<SessionCubit>();
     _session = controller;
     // The first read of the stored session; nothing is shown until it answers.
     controller.restore();
@@ -63,7 +64,7 @@ class _CoachGateState extends State<CoachGate> {
 
   @override
   void dispose() {
-    _session?.dispose();
+    _session?.close();
     super.dispose();
   }
 
@@ -74,8 +75,8 @@ class _CoachGateState extends State<CoachGate> {
     if (_seenWalkthrough == false) {
       return OnboardingScreen(onFinish: _finishWalkthrough);
     }
-    return AnimatedBuilder(
-      animation: session,
+    return BlocBuilder<SessionCubit, SessionState>(
+      bloc: session,
       builder: (context, _) {
         switch (session.stage) {
           case SessionStage.loading:

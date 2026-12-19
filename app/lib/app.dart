@@ -3,37 +3,54 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import 'core/i18n/locale_controller.dart';
 import 'core/i18n/locale_scope.dart';
-import 'core/ui/navigation/app_routes.dart';
+import 'core/session/session_decision_store.dart';
+import 'core/ui/navigation/app_router.dart';
 import 'core/ui/theme/app_theme.dart';
+import 'package:go_router/go_router.dart';
 
-/// Root widget. Screens are reached through [AppRoutes] so one constant can
-/// open a given screen (used for design review and screenshots):
+/// Root widget. Screens are reached through the router, whose paths are the
+/// constants in route_paths.dart, so one constant can open a given screen
+/// (used for design review and screenshots):
 ///   flutter run --dart-define=START_SCREEN=coaches
 ///
 /// Direction comes from the locale, set here at the root, so Arabic mirrors
 /// padding, icons, back arrows and row order for every screen at once. No
 /// screen hardcodes a text direction or a left/right alignment.
-class GymApp extends StatelessWidget {
-  const GymApp({super.key, required this.locales});
+class GymApp extends StatefulWidget {
+  const GymApp({super.key, required this.locales, required this.decisions});
 
   final LocaleController locales;
+
+  /// Where the app last decided to open, shared by the splash and the router.
+  final SessionDecisionStore decisions;
+
+  @override
+  State<GymApp> createState() => _GymAppState();
+}
+
+class _GymAppState extends State<GymApp> {
+  /// Built once: a router rebuilt with the widget would throw the stack away
+  /// every time the language changes.
+  late final GoRouter _router = createAppRouter(decisions: widget.decisions);
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: locales,
+      listenable: widget.locales,
       builder: (context, _) {
         return LocaleScope(
-          controller: locales,
-          child: MaterialApp(
+          controller: widget.locales,
+          child: SessionScope(
+            store: widget.decisions,
+            child: MaterialApp.router(
             onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
             debugShowCheckedModeBanner: false,
             theme: AppTheme.dark,
-            locale: locales.locale,
+            locale: widget.locales.locale,
             supportedLocales: LocaleController.supported,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
-            initialRoute: AppRoutes.startRoute,
-            onGenerateRoute: AppRoutes.onGenerateRoute,
+              routerConfig: _router,
+            ),
           ),
         );
       },

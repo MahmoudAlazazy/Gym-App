@@ -1,6 +1,8 @@
 // The profile routes.
 
 import '../../../../core/ui/theme/app_colors.dart';
+
+import 'package:go_router/go_router.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/forward_arrow.dart';
 import '../../../../core/ui/widgets/script_text.dart';
@@ -21,7 +23,7 @@ Map<String, WidgetBuilder> get profileRoutes => {
             slug: 'support',
             source: _contentSource(),
             header: (context) => GestureDetector(
-              onTap: () => Navigator.of(context).pushNamed(chat),
+              onTap: () => context.push(chat),
               behavior: HitTestBehavior.opaque,
               child: Container(
                 padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),

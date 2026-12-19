@@ -3,7 +3,7 @@ import 'package:gym_app/core/error/app_exception.dart';
 import 'package:gym_app/features/auth/domain/entities/app_user.dart';
 import 'package:gym_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:gym_app/features/auth/domain/usecases/auth_usecases.dart';
-import 'package:gym_app/features/auth/presentation/auth_controller.dart';
+import 'package:gym_app/features/auth/presentation/auth_cubit.dart';
 
 const _client = AppUser(id: 'u1', role: UserRole.client, fullName: 'Mahmoud');
 
@@ -78,7 +78,7 @@ class _FakeAuthRepository implements AuthRepository {
   Future<void> signOut() async {}
 }
 
-AuthController _controllerFor(_FakeAuthRepository repo) => AuthController(
+AuthCubit _controllerFor(_FakeAuthRepository repo) => AuthCubit(
       signUp: SignUp(repo),
       signIn: SignIn(repo),
       signOut: SignOut(repo),
@@ -96,9 +96,9 @@ void main() {
 
     await controller.signUp(email: ' a@b.co ', password: 'secret1');
 
-    expect(controller.needsConfirmation, isTrue);
-    expect(controller.user, isNull);
-    expect(controller.pendingEmail, 'a@b.co');
+    expect(controller.state.needsConfirmation, isTrue);
+    expect(controller.state.user, isNull);
+    expect(controller.state.pendingEmail, 'a@b.co');
   });
 
   test('the right code signs the person in and clears the waiting state',
@@ -110,10 +110,10 @@ void main() {
     final ok = await controller.verifyEmail('123456');
 
     expect(ok, isTrue);
-    expect(controller.user?.id, 'u1');
-    expect(controller.needsConfirmation, isFalse);
-    expect(controller.pendingEmail, isNull);
-    expect(controller.failure, isNull);
+    expect(controller.state.user?.id, 'u1');
+    expect(controller.state.needsConfirmation, isFalse);
+    expect(controller.state.pendingEmail, isNull);
+    expect(controller.state.failure, isNull);
   });
 
   test('a wrong code reports the server reason and keeps the address waiting',
@@ -125,10 +125,10 @@ void main() {
     final ok = await controller.verifyEmail('000000');
 
     expect(ok, isFalse);
-    expect(controller.user, isNull);
-    expect(controller.needsConfirmation, isTrue);
-    expect(controller.pendingEmail, 'a@b.co');
-    expect(controller.failure, isA<AppException>());
+    expect(controller.state.user, isNull);
+    expect(controller.state.needsConfirmation, isTrue);
+    expect(controller.state.pendingEmail, 'a@b.co');
+    expect(controller.state.failure, isNotNull);
   });
 
   test('asking for another code goes to the address that is waiting', () async {
@@ -163,8 +163,8 @@ void main() {
     expect(ok, isTrue,
         reason: 'a successful reset ends in a session, not at a login screen');
     expect(repo.newPasswords, ['new-secret']);
-    expect(controller.user?.id, 'u1');
-    expect(controller.failure, isNull);
+    expect(controller.state.user?.id, 'u1');
+    expect(controller.state.failure, isNull);
   });
 
   test('a wrong reset code says so and leaves nobody signed in', () async {
@@ -175,8 +175,8 @@ void main() {
     final ok = await controller.resetPassword('000000', 'new-secret');
 
     expect(ok, isFalse);
-    expect(controller.user, isNull);
-    expect(controller.failure, isA<AppException>());
+    expect(controller.state.user, isNull);
+    expect(controller.state.failure, isNotNull);
     expect(repo.newPasswords, isEmpty);
   });
 

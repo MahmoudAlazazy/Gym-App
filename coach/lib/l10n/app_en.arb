@@ -339,7 +339,7 @@
       }
     }
   },
-  "clientsCountLabel": "{count} clients",
+  "clientsCountLabel": "{count, plural, =0{No clients} one{{count} Client} other{{count} Clients}}",
   "@clientsCountLabel": {
     "placeholders": {
       "count": {
@@ -634,7 +634,7 @@
   "formCheckAnsweredOn": "Answered {when}",
   "formCheckVideoFailed": "The clip could not be played here.",
   "formCheckLoadingClip": "Opening the clip...",
-  "plansTitle": "My plans",
+  "plansTitle": "Workout Plans",
   "plansEmpty": "No tier yet. A client picks one of these to join you.",
   "plansNotConnected": "Plans appear here once the app is connected.",
   "plansNew": "New plan",
@@ -708,5 +708,203 @@
   "nutPer100": "per 100 g",
   "nutSave": "Save",
   "nutCancel": "Cancel",
-  "nutRemove": "Remove"
+  "nutRemove": "Remove",
+  "homeMorning": "Good Morning",
+  "homeAfternoon": "Good Afternoon",
+  "homeEvening": "Good Evening",
+  "statTotalClients": "Total Clients",
+  "statActivePlans": "Active Plans",
+  "statAdherence": "Client Adherence",
+  "todaysOverview": "Today's Overview",
+  "todaysSessionsTitle": "Today's Sessions",
+  "estimatedTimeLabel": "Estimated Time: {value}",
+  "viewSchedule": "View Schedule",
+  "yourClients": "Your Clients",
+  "viewAll": "View All",
+  "quickCreatePlan": "Create Plan",
+  "quickAddExercise": "Add Exercise",
+  "quickManageClients": "Manage Clients",
+  "quickChatLabel": "Chat",
+  "bannerTitle": "Stronger Together",
+  "bannerBody": "Guide your clients. Achieve more.",
+  "bannerCta": "Start Coaching",
+  "durationHours": "{h}h",
+  "durationMinutes": "{m}m",
+  "plansSubtitle": "Create and manage training plans",
+  "plansSearchHint": "Search plans",
+  "plansFilterAll": "All",
+  "plansFilterActive": "Active",
+  "plansFilterExpired": "Expired",
+  "plansCreate": "Create New Plan",
+  "plansWeeks": "{count, plural, one{{count} Week} other{{count} Weeks}}",
+  "plansDaysPerWeek": "{count, plural, =0{No days set} one{{count} Day/Week} other{{count} Days/Week}}",
+  "plansAssignedTo": "{count, plural, =0{Not assigned yet} one{Assigned to: {count} Client} other{Assigned to: {count} Clients}}",
+  "plansEmptyTitle": "No plans yet",
+  "plansEmptyBody": "Create your first training plan, then assign its sessions to a client.",
+  "plansNoMatch": "No plan matches this search",
+  "plansEdit": "Edit",
+  "plansAssign": "Assign",
+  "plansSortTooltip": "Sort",
+  "plansSortNewest": "Newest first",
+  "plansSortName": "Name (A-Z)",
+  "@plansWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@plansDaysPerWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@plansAssignedTo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "programAssignClient": "Assign client",
+  "programEdit": "Edit program",
+  "programExercisesCount": "{count, plural, =0{No exercises} one{{count} exercise} other{{count} exercises}}",
+  "programRestShort": "{seconds}s rest",
+  "programNoDays": "No sessions in this week yet.",
+  "@programExercisesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@programRestShort": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "newProgramTitle": "New Program",
+  "newProgramName": "Program name",
+  "newProgramNameHint": "Push, pull, legs",
+  "newProgramDescription": "Short description",
+  "newProgramDescriptionHint": "Six weeks, three sessions a week",
+  "newProgramWeeks": "Weeks",
+  "newProgramDaysPerWeek": "Days a week",
+  "newProgramDays": "Days",
+  "newProgramAddDay": "Add a day",
+  "newProgramAddExercise": "Add exercise",
+  "newProgramDayNameHint": "Push",
+  "newProgramSave": "Save program",
+  "newProgramSearch": "Search the catalogue",
+  "newProgramPickerTitle": "Add exercises",
+  "newProgramDone": "Done",
+  "newProgramRemove": "Remove",
+  "newProgramSets": "Sets",
+  "newProgramReps": "Reps",
+  "newProgramRest": "Rest",
+  "newProgramNeedName": "Give the program a name first.",
+  "newProgramNeedExercise": "Add at least one exercise to one day.",
+  "newProgramCatalogueNeedsServer": "The exercise catalogue is read from the server, and this build has no server.",
+  "newProgramNoMatches": "No exercise matches that.",
+  "newProgramDaysAdded": "{added} of {total} added",
+  "@newProgramDaysAdded": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "newProgramDay": "Day {number}",
+  "@newProgramDay": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "newProgramSaveFailed": "The program was not saved: {reason}",
+  "@newProgramSaveFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "newProgramDaysNotSaved": "The program was created, but its days were not saved: {reason}",
+  "@newProgramDaysNotSaved": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "todaysNoSessions": "No sessions today",
+  "chatConversations": "Conversations",
+  "chatSearchHint": "Search conversations",
+  "chatNoMatch": "No conversation matches that.",
+  "chatPhoto": "Photo",
+  "chatConversationsCount": "{count, plural, =0{No conversations} one{{count} conversation} other{{count} conversations}}",
+  "@chatConversationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatUnreadCount": "{count, plural, =0{No unread} one{{count} unread} other{{count} unread}}",
+  "@chatUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatYou": "You",
+  "chatVideo": "Video",
+  "chatLastMessage": "Last message {time}",
+  "@chatLastMessage": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAttachFailed": "The picture was not sent. Check your connection and try again.",
+  "chatVoiceNote": "Voice note",
+  "chatRecording": "Recording",
+  "chatCancel": "Cancel",
+  "chatSendVoice": "Send",
+  "chatMicDenied": "The microphone is not allowed. Allow it in the phone's settings and try again.",
+  "chatVoiceFailed": "The voice note was not sent. Check your connection and try again.",
+  "foodCatAll": "All",
+  "foodCatChicken": "Chicken",
+  "foodCatMeat": "Meat",
+  "foodCatFish": "Fish",
+  "foodCatEggs": "Eggs",
+  "foodCatDairy": "Dairy",
+  "foodCatGrains": "Grains",
+  "foodCatVegetables": "Vegetables",
+  "foodCatFruits": "Fruits",
+  "foodCatNuts": "Nuts",
+  "foodCatDrinks": "Drinks",
+  "foodCatSweets": "Sweets",
+  "foodCatFats": "Oils & fats",
+  "foodCatOther": "Other",
+  "nutToday": "TODAY",
+  "chatSending": "Sending…",
+  "chatSendFailed": "Not sent",
+  "chatDeleteTitle": "Delete message",
+  "chatDeleteForMe": "Delete for me",
+  "chatDeleteForEveryone": "Delete for both",
+  "chatDeleted": "This message was deleted",
+  "removeMealPhotoTitle": "Remove this photo?",
+  "removeMealPhotoBody": "The picture comes off the check-in. The meal and its numbers stay.",
+  "removePhoto": "Remove"
 }

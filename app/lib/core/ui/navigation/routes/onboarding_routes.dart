@@ -1,17 +1,21 @@
 // The onboarding routes.
 
 import '../nav_support.dart';
+
+import 'package:go_router/go_router.dart';
 import '../route_paths.dart';
 
 Map<String, WidgetBuilder> get onboardingRoutes => {
       splash: (_) => SplashScreen(gate: ServiceLocator.sessionGate),
       onboarding: (_) => const OnboardingScreen(),
-      questionnaire: (context) {
+      // A Builder, because the navigator lives below the router: the screen's
+      // own context is the first one that can push a page.
+      questionnaire: (context) => Builder(builder: (context) {
         final t = AppLocalizations.of(context);
         final navigator = Navigator.of(context);
         final draft = ServiceLocator.registrationDraft..restore();
         final goals = GoalProfileController(initial: draft.answers);
-        final auth = authController();
+        final auth = authCubit();
         final registration = RegistrationController(
           auth: auth,
           draft: draft,
@@ -34,8 +38,7 @@ Map<String, WidgetBuilder> get onboardingRoutes => {
                       controller: auth,
                       onVerified: () => unawaited(() async {
                         await registration.submit(goals.answers);
-                        unawaited(navigator.pushNamedAndRemoveUntil(
-                            coaches, (_) => false));
+                        context.go(coaches);
                       }()),
                     ),
                   ),
@@ -48,18 +51,15 @@ Map<String, WidgetBuilder> get onboardingRoutes => {
                 return signUpReason(registration.failureReason, t);
             }
           },
-          onEditCredentials: () =>
-              unawaited(navigator.pushReplacementNamed(register)),
-          onDone: () => unawaited(
-              navigator.pushNamedAndRemoveUntil(coaches, (_) => false)),
+          onEditCredentials: () => navigator.pushReplacementNamed(register),
+          onDone: () => context.go(coaches),
         );
-      },
+      }),
       journeyIntro: (context) => EntryBarHost(
             entries: [
               NavEntry(
                   AppLocalizations.of(context).navContinueToQuestionnaire,
-                  () => Navigator.of(context)
-                      .pushReplacementNamed(questionnaire)),
+                  () => context.pushReplacement(questionnaire)),
             ],
             child: const JourneyIntroScreen(),
           ),
@@ -67,8 +67,7 @@ Map<String, WidgetBuilder> get onboardingRoutes => {
             entries: [
               NavEntry(
                   AppLocalizations.of(context).navFindACoach,
-                  () => Navigator.of(context)
-                      .pushNamedAndRemoveUntil(coaches, (_) => false)),
+                  () => context.go(coaches)),
             ],
             child: const RegistrationSuccessScreen(),
           ),

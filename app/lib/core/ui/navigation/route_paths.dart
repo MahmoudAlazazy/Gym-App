@@ -23,6 +23,7 @@ const String terms = '/legal/terms';
 const String privacy = '/legal/privacy';
 const String licenses = '/legal/licenses';
 const String yourPlan = '/plan';
+const String weeklySchedule = '/plan/week';
 const String progress = '/progress';
 const String chat = '/chat';
 const String workoutDetail = '/workout-detail';

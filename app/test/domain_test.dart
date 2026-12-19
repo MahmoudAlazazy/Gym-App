@@ -34,6 +34,7 @@ class _FakeMealRepository implements MealRepository {
     String? note,
     List<int>? photoBytes,
     String? libraryMealId,
+    String? defaultName,
     DateTime? day,
   }) async =>
       'check-in';

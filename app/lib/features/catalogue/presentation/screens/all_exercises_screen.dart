@@ -8,7 +8,7 @@ import '../../domain/entities/catalogue_exercise.dart';
 import '../../domain/usecases/browse_catalogue.dart';
 import '../exercise_terms.dart';
 import '../../data/datasources/api_favourites_source.dart';
-import '../widgets/exercise_row.dart';
+import '../widgets/exercise_card.dart';
 
 /// The muscle chips, in the order the page shows them. Arms and legs are one
 /// chip each: that is how he asked for them, not how the catalogue stores them.
@@ -374,16 +374,19 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
                 .copyWith(color: AppColors.textSecondary)),
       );
     }
-    return ListView.separated(
+    return GridView.builder(
       controller: _scroll,
-      // Room at the foot for the floating chat button, so the last row is never
-      // sitting under it.
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: 0.64,
+      ),
       itemCount: _rows.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
-      itemBuilder: (context, i) => ExerciseRow(
+      itemBuilder: (context, i) => ExerciseCard(
         exercise: _rows[i],
-        showBodyPart: false,
+        arabic: Localizations.localeOf(context).languageCode == 'ar',
         saved: _saved.contains(_rows[i].id),
         onToggleSaved:
             widget.favourites == null ? null : () => _toggleSaved(_rows[i].id),

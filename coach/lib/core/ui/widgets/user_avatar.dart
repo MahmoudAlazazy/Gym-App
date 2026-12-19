@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
-import '../theme/app_typography.dart';
 
-/// A person's photo, or his initials when there is none.
+/// A person's photo, or a neutral silhouette when there is none.
 ///
 /// Two rules, both learned from what the screens did before: a person with no
-/// photo gets a deliberate circle with his initial, never a grey block; and a
-/// photo is decoded at the size it is drawn, so a list of avatars does not
-/// decode a full resolution image per row. Flutter's image cache keys on the
-/// URL, and the URL carries a version, so an unchanged photo is fetched once and
-/// a replaced one is fetched again.
+/// photo gets a deliberate circle with a person mark in it, never a grey block
+/// and never a letter standing in for a face; and a photo is decoded at the size
+/// it is drawn, so a list of avatars does not decode a full resolution image per
+/// row. Flutter's image cache keys on the URL, and the URL carries a version, so
+/// an unchanged photo is fetched once and a replaced one is fetched again.
 class UserAvatar extends StatelessWidget {
   const UserAvatar({
     super.key,
@@ -22,9 +21,8 @@ class UserAvatar extends StatelessWidget {
   });
 
   /// Photos are off until the owner decides how coach and client photos work.
-  /// Every avatar therefore shows the name's initial, the same circle the
-  /// memberships screen has always drawn. Flip this to true in one place when
-  /// that decision lands; nothing else has to change.
+  /// Every avatar therefore draws the same neutral circle. Flip this to true in
+  /// one place when that decision lands; nothing else has to change.
   static bool photosEnabled = false;
 
   final String? name;
@@ -35,13 +33,6 @@ class UserAvatar extends StatelessWidget {
   /// A small camera mark on the corner, so changing the photo reads as an
   /// action he can take rather than decoration.
   final bool showChangeBadge;
-
-  /// The letter in the circle. Null when there is no name at all.
-  static String? initialOf(String? name) {
-    final trimmed = name?.trim();
-    if (trimmed == null || trimmed.isEmpty) return null;
-    return trimmed.characters.first.toUpperCase();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +46,7 @@ class UserAvatar extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       alignment: Alignment.center,
       child: url == null || url.isEmpty
-          ? _initials()
+          ? _placeholder()
           : Image.network(
               url,
               width: size,
@@ -64,9 +55,9 @@ class UserAvatar extends StatelessWidget {
               // Decoded at the drawn size, not at the size it was uploaded.
               cacheWidth: (size * MediaQuery.of(context).devicePixelRatio).round(),
               // A photo that fails to load is the same case as no photo.
-              errorBuilder: (_, __, ___) => _initials(),
+              errorBuilder: (_, __, ___) => _placeholder(),
               loadingBuilder: (context, child, progress) =>
-                  progress == null ? child : _initials(),
+                  progress == null ? child : _placeholder(),
             ),
     );
     final content = badge == 0
@@ -96,16 +87,8 @@ class UserAvatar extends StatelessWidget {
     return GestureDetector(onTap: onTap, behavior: HitTestBehavior.opaque, child: content);
   }
 
-  Widget _initials() {
-    final initial = initialOf(name);
-    return initial == null
-        ? Icon(Icons.person_outline, size: size * 0.5, color: AppColors.textDim)
-        : Text(
-            initial,
-            style: AppTypography.title.copyWith(
-              fontSize: size * 0.38,
-              color: Colors.white,
-            ),
-          );
-  }
+  /// The face that stands in for a photo: one person mark, drawn at the size of
+  /// the circle. A name is never drawn as a letter here.
+  Widget _placeholder() =>
+      Icon(Icons.person_outline, size: size * 0.52, color: AppColors.textDim);
 }

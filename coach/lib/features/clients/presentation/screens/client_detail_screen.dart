@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/app_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
@@ -19,7 +20,7 @@ import '../../domain/client_detail.dart';
 import '../../domain/coach_client.dart';
 import '../../domain/nutrition_targets.dart';
 import '../answer_labels.dart';
-import '../clients_controller.dart';
+import '../clients_cubit.dart';
 import '../../../nutrition/nutrition_plan_screen.dart';
 import '../widgets/target_sheet.dart';
 
@@ -29,28 +30,28 @@ class ClientDetailScreen extends StatefulWidget {
   const ClientDetailScreen({super.key, required this.clientId, this.controller});
 
   final String clientId;
-  final ClientDetailController? controller;
+  final ClientDetailCubit? controller;
 
   @override
   State<ClientDetailScreen> createState() => _ClientDetailScreenState();
 }
 
 class _ClientDetailScreenState extends State<ClientDetailScreen> {
-  ClientDetailController? _controller;
+  ClientDetailCubit? _controller;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_controller != null) return;
     final controller =
-        widget.controller ?? ClientDetailController(AppScope.of(context).clients, widget.clientId);
+        widget.controller ?? ClientDetailCubit(AppScope.of(context).clients, widget.clientId);
     _controller = controller;
     controller.load();
   }
 
   @override
   void dispose() {
-    if (widget.controller == null) _controller?.dispose();
+    if (widget.controller == null) _controller?.close();
     super.dispose();
   }
 
@@ -58,13 +59,13 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
   Widget build(BuildContext context) {
     final controller = _controller;
     if (controller == null) return const SizedBox.shrink();
-    return AnimatedBuilder(
-      animation: controller,
+    return BlocBuilder<ClientDetailCubit, ClientDetailState>(
+      bloc: controller,
       builder: (context, _) => _body(context, controller),
     );
   }
 
-  Widget _body(BuildContext context, ClientDetailController controller) {
+  Widget _body(BuildContext context, ClientDetailCubit controller) {
     final l = AppLocalizations.of(context);
     final detail = controller.detail;
     final client = detail?.client ?? CoachClient(id: widget.clientId);
@@ -300,7 +301,7 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
 
   /// The numbers he eats to. A suggestion is shown with the inputs it came
   /// from, because the coach is being asked to judge numbers, not to trust them.
-  Widget _targetsCard(BuildContext context, AppLocalizations l, ClientDetailController controller) {
+  Widget _targetsCard(BuildContext context, AppLocalizations l, ClientDetailCubit controller) {
     final targets = controller.detail?.targets ?? const ClientTargets();
     final suggested = targets.suggested;
     final approved = targets.approved;
@@ -390,7 +391,7 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
 
   Widget _targetsButton(
     BuildContext context,
-    ClientDetailController controller,
+    ClientDetailCubit controller,
     String label,
     CoachNutritionTarget? start,
   ) {
@@ -405,7 +406,7 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
 
   Future<void> _openTargetSheet(
     BuildContext context,
-    ClientDetailController controller,
+    ClientDetailCubit controller,
     CoachNutritionTarget? start,
   ) async {
     final l = AppLocalizations.of(context);
@@ -492,6 +493,34 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
     );
   }
 
+  /// Asks before taking a client's photo off: it is his check-in, and the
+  /// picture is the only part of it that goes.
+  Future<void> _removeMealPhoto(BuildContext context, MealCheckIn meal) async {
+    final l = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        backgroundColor: AppColors.sheet,
+        title: ScriptText(l.removeMealPhotoTitle, style: AppTypography.sectionTitle),
+        content: ScriptText(l.removeMealPhotoBody, style: AppTypography.bodyText),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: Text(l.commonCancel,
+                style: const TextStyle(color: AppColors.textMuted)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(true),
+            child: Text(l.removePhoto,
+                style: const TextStyle(color: AppColors.red)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await _controller?.removeMealPhoto(meal.id);
+  }
+
   Widget _mealsCard(BuildContext context, AppLocalizations l, List<MealCheckIn> meals) {
     return SectionCard(
       title: l.recentMeals,
@@ -526,7 +555,33 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
                                   child: Icon(Icons.restaurant_outlined,
                                       size: 20, color: AppColors.textDim),
                                 )
-                              : Image.network(meal.photoUrl!, fit: BoxFit.cover),
+                              : Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    Image.network(meal.photoUrl!,
+                                        fit: BoxFit.cover),
+                                    // The wrong photo can be the client's own
+                                    // mistake; the coach can take it off without
+                                    // touching the entry.
+                                    Positioned(
+                                      top: 2,
+                                      left: 2,
+                                      child: GestureDetector(
+                                        onTap: () => _removeMealPhoto(context, meal),
+                                        child: Container(
+                                          width: 22,
+                                          height: 22,
+                                          decoration: const BoxDecoration(
+                                            color: Colors.black54,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: const Icon(Icons.close_rounded,
+                                              size: 13, color: Colors.white),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                         ),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),

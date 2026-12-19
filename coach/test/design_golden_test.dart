@@ -5,16 +5,17 @@ import 'package:fit_club_coach/core/demo/demo_backend.dart';
 import 'package:fit_club_coach/core/di/app_scope.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
 import 'package:fit_club_coach/features/auth/presentation/screens/sign_in_screen.dart';
-import 'package:fit_club_coach/features/auth/presentation/session_controller.dart';
-import 'package:fit_club_coach/features/chat/presentation/chat_controllers.dart';
+import 'package:fit_club_coach/features/auth/presentation/session_cubit.dart';
+import 'package:fit_club_coach/features/chat/presentation/conversations_cubit.dart';
+import 'package:fit_club_coach/features/chat/presentation/chat_thread_cubit.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/chat_thread_screen.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/conversations_screen.dart';
-import 'package:fit_club_coach/features/clients/presentation/clients_controller.dart';
+import 'package:fit_club_coach/features/clients/presentation/clients_cubit.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/client_detail_screen.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/clients_screen.dart';
-import 'package:fit_club_coach/features/home/presentation/home_controller.dart';
+import 'package:fit_club_coach/features/home/presentation/home_cubit.dart';
 import 'package:fit_club_coach/features/home/presentation/screens/home_screen.dart';
-import 'package:fit_club_coach/features/meals/presentation/meals_controller.dart';
+import 'package:fit_club_coach/features/meals/presentation/meals_cubit.dart';
 import 'package:fit_club_coach/features/meals/presentation/screens/meal_editor_screen.dart';
 import 'package:fit_club_coach/features/meals/presentation/screens/meal_library_screen.dart';
 import 'package:fit_club_coach/features/profile/presentation/profile_controller.dart';
@@ -124,16 +125,16 @@ void main() {
 
   testWidgets('sign in', (tester) async {
     final demo = DemoBackend(instant: true, at: _fixedNow);
-    final session = SessionController(demo);
+    final session = SessionCubit(demo);
     await session.restore();
     await shoot(tester, 'sign-in', SignInScreen(session: session), backend: demo);
   });
 
   testWidgets('home', (tester) async {
     final demo = DemoBackend(instant: true, at: _fixedNow);
-    final session = SessionController(demo);
+    final session = SessionCubit(demo);
     await session.restore();
-    final home = HomeController(clients: demo, assignments: demo, meals: demo);
+    final home = HomeCubit(clients: demo, assignments: demo, meals: demo);
     await home.load();
     await shoot(
       tester,
@@ -145,14 +146,14 @@ void main() {
 
   testWidgets('clients', (tester) async {
     final demo = DemoBackend(instant: true, at: _fixedNow);
-    final clients = ClientsController(demo);
+    final clients = ClientsCubit(demo);
     await clients.load();
     await shoot(tester, 'clients', ClientsScreen(controller: clients, demo: true), backend: demo);
   });
 
   testWidgets('client detail', (tester) async {
     final demo = DemoBackend(instant: true, at: _fixedNow);
-    final detail = ClientDetailController(demo, 'c1');
+    final detail = ClientDetailCubit(demo, 'c1');
     await detail.load();
     await shoot(
       tester,
@@ -164,7 +165,7 @@ void main() {
 
   testWidgets('meal library', (tester) async {
     final demo = DemoBackend(instant: true, at: _fixedNow);
-    final meals = MealsController(demo);
+    final meals = MealsCubit(demo);
     await meals.load();
     await shoot(
       tester,
@@ -187,7 +188,7 @@ void main() {
 
   testWidgets('conversations', (tester) async {
     final demo = DemoBackend(instant: true, at: _fixedNow);
-    final conversations = ConversationsController(demo);
+    final conversations = ConversationsCubit(demo);
     await conversations.load();
     await shoot(
       tester,
@@ -199,7 +200,7 @@ void main() {
 
   testWidgets('chat thread', (tester) async {
     final demo = DemoBackend(instant: true, at: _fixedNow);
-    final thread = ChatThreadController(demo, clientId: 'c1', clientName: 'أحمد سيد', clock: () => _fixedNow);
+    final thread = ChatThreadCubit(demo, clientId: 'c1', clientName: 'أحمد سيد', clock: () => _fixedNow);
     await thread.load();
     await shoot(
       tester,
@@ -237,7 +238,7 @@ void main() {
 
   testWidgets('profile', (tester) async {
     final demo = DemoBackend(instant: true, at: _fixedNow);
-    final session = SessionController(demo);
+    final session = SessionCubit(demo);
     await session.restore();
     await shoot(
       tester,
@@ -249,7 +250,7 @@ void main() {
 
   testWidgets('sign in, English', (tester) async {
     final demo = DemoBackend(instant: true, at: _fixedNow);
-    final session = SessionController(demo);
+    final session = SessionCubit(demo);
     await session.restore();
     await shoot(
       tester,

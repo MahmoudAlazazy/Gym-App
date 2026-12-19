@@ -10,7 +10,7 @@ import '../../../../core/ui/widgets/coach_field.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../session_controller.dart';
+import '../session_cubit.dart';
 
 /// The way back in for a coach who has lost his password.
 ///
@@ -26,7 +26,7 @@ class CoachResetPasswordScreen extends StatefulWidget {
     this.handoff = const Duration(milliseconds: 800),
   });
 
-  final SessionController session;
+  final SessionCubit session;
   final String? initialEmail;
 
   /// How long the confirmation stays up before the app opens.

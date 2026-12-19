@@ -2,7 +2,7 @@ import '../../../core/state/controller.dart';
 import '../../onboarding/domain/entities/goal_profile.dart';
 import '../../onboarding/domain/usecases/goal_usecases.dart';
 import '../domain/registration_draft.dart';
-import 'auth_controller.dart';
+import 'auth_cubit.dart';
 
 /// How a registration ended.
 enum RegistrationResult {
@@ -24,14 +24,14 @@ enum RegistrationResult {
 /// twice.
 class RegistrationController extends Controller {
   RegistrationController({
-    required AuthController auth,
+    required AuthCubit auth,
     required RegistrationDraft draft,
     SaveGoalAnswers? saveAnswers,
   })  : _auth = auth,
         _draft = draft,
         _saveAnswers = saveAnswers;
 
-  final AuthController _auth;
+  final AuthCubit _auth;
   final RegistrationDraft _draft;
   final SaveGoalAnswers? _saveAnswers;
 
@@ -41,7 +41,7 @@ class RegistrationController extends Controller {
 
   /// The failure the screen should explain: the sign-up's own reason when the
   /// account was not created, otherwise this controller's (the answer save).
-  Object? get failureReason => _auth.failure ?? failure;
+  Object? get failureReason => _auth.state.failure ?? failure;
 
   Future<RegistrationResult> submit(GoalAnswers answers) async {
     _result = RegistrationResult.failed;
@@ -51,7 +51,7 @@ class RegistrationController extends Controller {
       return _result;
     }
 
-    if (_auth.user == null) {
+    if (_auth.state.user == null) {
       final signedUp = await _auth.signUp(
         email: _draft.email,
         password: _draft.password,
@@ -61,7 +61,7 @@ class RegistrationController extends Controller {
         notifyListeners();
         return _result;
       }
-      if (_auth.needsConfirmation) {
+      if (_auth.state.needsConfirmation) {
         _result = RegistrationResult.needsConfirmation;
         notifyListeners();
         return _result;

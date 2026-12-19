@@ -41,6 +41,7 @@ class ExerciseDetailScreen extends StatefulWidget {
     this.targetWeightKg,
     this.restSeconds = 90,
     this.sessionSource,
+    this.onAddToSession,
     this.onFinished,
     this.clock,
     this.restAlarm,
@@ -72,6 +73,10 @@ class ExerciseDetailScreen extends StatefulWidget {
   /// Where the ticks and the set logs go. Null in a golden or a build with no
   /// network, where the page shows its state and claims nothing was logged.
   final ApiSessionSource? sessionSource;
+
+  /// Opens the session builder with this exercise in it. Null where there is
+  /// nowhere to add it, and then the button is not drawn.
+  final VoidCallback? onAddToSession;
 
   /// The wall clock, replaceable so a test can move time forward instead of
   /// waiting two minutes for a rest to end.
@@ -462,11 +467,38 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
               ),
             ),
             if (_inSession) _bottomBar(l),
+            if (!_inSession && widget.onAddToSession != null) _addBar(l),
           ],
         ),
       ),
     );
   }
+
+  /// Adds this movement to a session he is building. Only drawn where there is
+  /// somewhere to add it: a session screen is already one.
+  Widget _addBar(AppLocalizations l) => Container(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+        decoration: const BoxDecoration(
+          color: AppColors.background,
+          border: Border(top: BorderSide(color: AppColors.hairline)),
+        ),
+        child: SizedBox(
+          height: 48,
+          width: double.infinity,
+          child: FilledButton.icon(
+            onPressed: widget.onAddToSession,
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.red,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14)),
+            ),
+            icon: const Icon(Icons.add_rounded, size: 20),
+            label: Text(l.addToSession,
+                style: AppTypography.label.copyWith(fontSize: 14)),
+          ),
+        ),
+      );
 
   /// The two buttons that move the rest by a quarter of a minute.
   Widget _adjustButton(String label, VoidCallback onTap) => GestureDetector(

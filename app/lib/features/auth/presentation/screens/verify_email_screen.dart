@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
-import '../../../../core/error/app_exception.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../onboarding/presentation/widgets/questionnaire_scaffold.dart';
-import '../auth_controller.dart';
+import '../auth_cubit.dart';
 
 /// The last step of a sign-up: the six-digit code the API emailed.
 ///
@@ -15,7 +14,7 @@ import '../auth_controller.dart';
 class VerifyEmailScreen extends StatefulWidget {
   const VerifyEmailScreen({super.key, this.controller, this.onVerified});
 
-  final AuthController? controller;
+  final AuthCubit? controller;
 
   /// Called once the code was accepted and a session exists.
   final VoidCallback? onVerified;
@@ -56,10 +55,10 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     final ok = await controller.verifyEmail(code);
     if (!mounted) return;
     setState(() => _busy = false);
-    if (!ok || controller.user == null) {
-      final failure = controller.failure;
+    if (!ok || controller.state.user == null) {
+      final failure = controller.state.failure;
       setState(() => _problem =
-          failure is AppException ? failure.message : t.codeRejected);
+          failure?.message ?? t.codeRejected);
       return;
     }
     widget.onVerified?.call();

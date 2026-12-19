@@ -8,6 +8,10 @@ import '../../sessions/domain/coach_session.dart';
 class HomeSnapshot {
   const HomeSnapshot({
     required this.activeClients,
+    required this.totalClients,
+    required this.activePlans,
+    required this.adherencePct,
+    required this.estimatedMinutes,
     required this.pendingSubscriptions,
     required this.sessionsToday,
     required this.unreadMessages,
@@ -18,6 +22,20 @@ class HomeSnapshot {
   });
 
   final int activeClients;
+
+  /// Every client on a live membership, which is what the dashboard's first
+  /// card counts.
+  final int totalClients;
+
+  /// Plans the coach still offers.
+  final int activePlans;
+
+  /// Completed sessions over the sessions booked in the server's window, as the
+  /// server computed it. Zero when nothing was booked.
+  final int adherencePct;
+
+  /// Minutes booked for today, summed from the sessions' own start and end.
+  final int estimatedMinutes;
   final int pendingSubscriptions;
   final int sessionsToday;
   final int unreadMessages;
@@ -47,6 +65,10 @@ class ApiHomeSource {
     final clients = data['clients'];
     return HomeSnapshot(
       activeClients: clients is Map<String, dynamic> ? count(clients['active']) : 0,
+      totalClients: clients is Map<String, dynamic> ? count(clients['total']) : 0,
+      activePlans: count(data['active_plans']),
+      adherencePct: count(data['adherence_pct']),
+      estimatedMinutes: count(data['estimated_minutes']),
       pendingSubscriptions: count(data['pending_subscriptions']),
       sessionsToday: today.length,
       unreadMessages: count(data['unread_messages']),
