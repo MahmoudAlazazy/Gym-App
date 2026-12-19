@@ -122,7 +122,7 @@ void main() {
     expect(draft.hasCredentials, isTrue);
     expect(wire.calls, isEmpty, reason: 'the form itself sends nothing');
 
-    final goals = GoalProfileController(initial: draft.answers);
+    final goals = GoalProfileCubit(initial: draft.answers);
     final registration = RegistrationController(
       auth: auth,
       draft: draft,
@@ -198,7 +198,7 @@ void main() {
           fullName: 'Live Proof',
           email: 'taken@example.test',
           password: 'Str0ngPassw0rd');
-    final goals = GoalProfileController();
+    final goals = GoalProfileCubit();
     final registration = RegistrationController(
       auth: auth,
       draft: draft,

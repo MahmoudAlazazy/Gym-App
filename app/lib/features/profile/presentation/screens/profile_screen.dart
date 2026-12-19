@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gym_app/core/ui/widgets/forward_arrow.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -11,7 +14,7 @@ import '../../../../core/ui/widgets/primary_button.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../core/utils/formatters.dart';
-import '../profile_controller.dart';
+import '../profile_cubit.dart';
 
 /// The person's own page.
 ///
@@ -32,7 +35,7 @@ class ProfileScreen extends StatefulWidget {
 
   /// The signed-in person and everything the page shows about him. Null in a
   /// golden, where there is no session to read.
-  final ProfileController? controller;
+  final ProfileCubit? controller;
 
   /// Used only when there is no controller.
   final String? userName;
@@ -58,13 +61,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// when it lands and never again: after that the text in them is his.
   bool _seeded = false;
 
+  /// The page redraws on every state the cubit emits, and the fields are filled
+  /// once, when the account first lands.
+  StreamSubscription<ProfileState>? _subscription;
+
   @override
   void initState() {
     super.initState();
     final controller = widget.controller;
     if (controller == null) return;
     _seed(controller);
-    controller.addListener(_onControllerChanged);
+    _subscription = controller.stream.listen((_) => _onControllerChanged());
     _nameFocus.addListener(_onFocusChanged);
     _phoneFocus.addListener(_onFocusChanged);
     if (!controller.isDemo) controller.load();
@@ -72,7 +79,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   void dispose() {
-    widget.controller?.removeListener(_onControllerChanged);
+    _subscription?.cancel();
     _nameFocus.dispose();
     _phoneFocus.dispose();
     _name.dispose();
@@ -82,7 +89,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   void _onFocusChanged() => setState(() {});
 
-  void _seed(ProfileController controller) {
+  void _seed(ProfileCubit controller) {
     if (_seeded || controller.user == null) return;
     _seeded = true;
     _name.text = controller.name ?? '';
@@ -99,8 +106,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final controller = widget.controller;
     if (controller == null) return _body(context);
-    return ListenableBuilder(
-      listenable: controller,
+    return BlocBuilder<ProfileCubit, ProfileState>(
+      bloc: controller,
       builder: (context, _) => _body(context),
     );
   }
@@ -247,7 +254,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _header(
     BuildContext context,
     AppLocalizations t,
-    ProfileController? controller,
+    ProfileCubit? controller,
     String? name,
   ) {
     final canChange = controller != null && !controller.isDemo;
@@ -434,7 +441,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// The two rows of ACCOUNT DETAILS: fields he can change when there is a
   /// server to save them to, and plain values when there is not.
   List<Widget> _accountRows(
-      AppLocalizations t, ProfileController? controller, String? name) {
+      AppLocalizations t, ProfileCubit? controller, String? name) {
     if (controller == null || !controller.canSave) {
       return [
         _detail(t.profileName, name),
@@ -535,14 +542,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String? _problem(AppLocalizations t) {
     final controller = widget.controller;
     if (controller == null || !controller.canSave) return null;
-    if (!ProfileController.nameIsUsable(_name.text))
+    if (!ProfileCubit.nameIsUsable(_name.text))
       return t.profileNameRequired;
-    if (!ProfileController.phoneIsUsable(_phone.text))
+    if (!ProfileCubit.phoneIsUsable(_phone.text))
       return t.profilePhoneInvalid;
     return null;
   }
 
-  bool _hasEdits(ProfileController controller) {
+  bool _hasEdits(ProfileCubit controller) {
     final name = (controller.name ?? '').trim();
     final phone = (controller.phone ?? '').trim();
     return _name.text.trim() != name || _phone.text.trim() != phone;
