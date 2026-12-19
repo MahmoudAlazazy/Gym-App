@@ -46,6 +46,7 @@ abstract final class AppRoutes {
   static const String privacy = paths.privacy;
   static const String licenses = paths.licenses;
   static const String yourPlan = paths.yourPlan;
+  static const String weeklySchedule = paths.weeklySchedule;
   static const String progress = paths.progress;
   static const String chat = paths.chat;
   static const String workoutDetail = paths.workoutDetail;

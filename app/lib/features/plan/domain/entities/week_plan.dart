@@ -51,6 +51,7 @@ class PlanSession {
     this.assignmentId,
     this.mine = false,
     this.muscles = const [],
+    this.firstStillUrl,
   });
 
   final DateTime date;
@@ -89,6 +90,10 @@ class PlanSession {
   /// The muscles the session's exercises train, in the order they appear and
   /// without repeats. Empty when the session carries no exercises to read.
   final List<String> muscles;
+
+  /// The still of the session's first movement, from the catalogue. Null when
+  /// the day has no movement or its catalogue row has no picture.
+  final String? firstStillUrl;
 
   bool get isRestDay => workoutId == null;
 

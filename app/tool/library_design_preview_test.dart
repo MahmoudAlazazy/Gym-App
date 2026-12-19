@@ -16,8 +16,6 @@ import 'package:gym_app/core/ui/theme/app_typography.dart';
 import 'package:gym_app/core/ui/widgets/script_text.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
-const String _catalogue = '../catalogue/catalogue';
-
 class Exercise {
   const Exercise(this.name, this.bodyPart, this.equipment, this.id);
   final String name;

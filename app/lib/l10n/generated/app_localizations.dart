@@ -5272,6 +5272,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get chatCancel;
+
+  /// No description provided for @addToSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to a session'**
+  String get addToSession;
+
+  /// No description provided for @weeklyScheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly schedule'**
+  String get weeklyScheduleTitle;
 }
 
 class _AppLocalizationsDelegate
