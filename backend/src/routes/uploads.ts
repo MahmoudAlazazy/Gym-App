@@ -45,7 +45,17 @@ export async function sendUpload(rawId: string, res: Response): Promise<void> {
   res.status(200).send(row.data);
 }
 
-const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'video/mp4', 'video/quicktime', 'application/pdf'];
+const ALLOWED = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/heic',
+  'video/mp4',
+  'video/quicktime',
+  'audio/mp4',
+  'audio/mpeg',
+  'application/pdf',
+];
 
 route({
   method: 'post',

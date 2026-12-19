@@ -1122,7 +1122,7 @@ route({
   body: z.object({
     body: z.string().trim().min(1).max(2000),
     attachment_url: z.string().trim().max(500).optional(),
-    attachment_type: z.enum(['image', 'video']).optional(),
+    attachment_type: z.enum(['image', 'video', 'audio']).optional(),
     // The same token twice is the same message: a retry after a timeout the
     // server never saw as a failure answers with the row already written
     // instead of posting it again.

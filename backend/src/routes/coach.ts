@@ -1426,7 +1426,7 @@ route({
   body: z.object({
     body: z.string().trim().min(1).max(2000),
     attachment_url: z.string().trim().max(500).optional(),
-    attachment_type: z.enum(['image', 'video']).optional(),
+    attachment_type: z.enum(['image', 'video', 'audio']).optional(),
   }),
   handler: async ({ params, body, user }: Ctx) => {
     await assertCoachOwnsClient(user!.id, params.clientId);
