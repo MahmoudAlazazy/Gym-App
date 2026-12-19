@@ -3,7 +3,9 @@
 // sessions. The account is the demo client, so the data is the real one.
 //
 //   flutter test tool/library_schedule_capture_test.dart --update-goldens
+import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/painting.dart';
@@ -28,6 +30,79 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 const _base = 'https://fitclub-api-9nnt.onrender.com';
 const _email = 'demo.client1@fitclub-demo.test';
 const _password = 'Demo!2026';
+
+
+/// Serves saved bytes for the stills the grid asks for. The test binding blocks
+/// network images, so each still is fetched once for real and then handed to
+/// the image loader from memory: what shows on the card is the catalogue's own
+/// picture, at the size the app draws it.
+class _StillsClient implements HttpClient {
+  _StillsClient(this.bytes);
+
+  final Map<String, List<int>> bytes;
+
+  @override
+  Future<HttpClientRequest> getUrl(Uri url) async =>
+      _StillsRequest(bytes[url.toString()] ?? bytes.values.first);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
+}
+
+class _StillsRequest implements HttpClientRequest {
+  _StillsRequest(this.bytes);
+
+  final List<int> bytes;
+
+  @override
+  Future<HttpClientResponse> close() async => _StillsResponse(bytes);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
+}
+
+class _StillsResponse extends Stream<List<int>> implements HttpClientResponse {
+  _StillsResponse(this.bytes);
+
+  final List<int> bytes;
+
+  @override
+  int get statusCode => 200;
+
+  @override
+  int get contentLength => bytes.length;
+
+  @override
+  HttpClientResponseCompressionState get compressionState =>
+      HttpClientResponseCompressionState.notCompressed;
+
+  @override
+  StreamSubscription<List<int>> listen(void Function(List<int> event)? onData,
+          {Function? onError, void Function()? onDone, bool? cancelOnError}) =>
+      Stream<List<int>>.value(bytes).listen(onData,
+          onError: onError, onDone: onDone, cancelOnError: cancelOnError);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
+}
+
+Future<List<int>> _download(String url) async {
+  final client = HttpClient();
+  try {
+    final request = await client.getUrl(Uri.parse(url));
+    final response = await request.close();
+    final builder = BytesBuilder(copy: false);
+    await for (final chunk in response) {
+      builder.add(chunk);
+    }
+    return builder.takeBytes();
+  } finally {
+    client.close(force: true);
+  }
+}
 
 Future<void> _loadFonts() async {
   Future<void> load(String family, List<String> assets) async {
@@ -97,10 +172,31 @@ Future<void> _shoot(WidgetTester tester, String name, Widget child) async {
     el.visitChildren(collect);
   }
   collect(ctx);
+  final saved = <String, List<int>>{};
   await tester.runAsync(() async {
     for (final url in urls) {
+      try {
+        saved[url] = await _download(url);
+      } catch (_) {
+        // A still that will not download is left out; the card keeps its place.
+      }
+    }
+  });
+  if (saved.isNotEmpty) {
+    debugNetworkImageHttpClientProvider = () => _StillsClient(saved);
+    addTearDown(() => debugNetworkImageHttpClientProvider = null);
+    imageCache.clear();
+    imageCache.clearLiveImages();
+  }
+  // A fresh mount: the images the first pass asked for were answered by the
+  // test binding, and only a new element asks again — now of the saved bytes.
+  await tester.pumpWidget(const SizedBox());
+  await tester.pumpWidget(app);
+  final fresh = tester.element(find.byType(Scaffold).first);
+  await tester.runAsync(() async {
+    for (final url in saved.keys) {
       await Future.any<void>([
-        precacheImage(NetworkImage(url), ctx).catchError((Object _) {}),
+        precacheImage(NetworkImage(url), fresh).catchError((Object _) {}),
         Future<void>.delayed(const Duration(seconds: 4)),
       ]);
     }
