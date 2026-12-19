@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../features/auth/data/api_coach_repository.dart';
 import '../../features/auth/di/auth_module.dart';
 import '../../features/home/di/home_module.dart';
+import '../../features/meals/di/meals_module.dart';
 import '../../features/programs/di/programs_module.dart';
 import '../../features/sessions/di/sessions_module.dart';
 import '../../features/auth/data/coach_repository.dart';
@@ -245,6 +246,7 @@ class AppScope extends InheritedWidget {
     final programs = _programsRepository(client);
     final sessions = _sessionsRepository(client);
     registerProgramsModule(programsContainer, repository: programs);
+    registerMealsModule(mealsContainer, repository: meals);
     registerSessionsModule(sessionsContainer, repository: sessions);
     return AppScope(
       coach: coach,
@@ -276,6 +278,7 @@ class AppScope extends InheritedWidget {
       clock: () => backend!.clock,
     );
     registerProgramsModule(programsContainer, repository: backend);
+    registerMealsModule(mealsContainer, repository: backend);
     registerSessionsModule(sessionsContainer, repository: backend);
     return AppScope(
       coach: backend,
