@@ -10,21 +10,18 @@ import '../../../../core/ui/widgets/forward_arrow.dart';
 import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/widgets/user_avatar.dart';
+import '../../data/api_water_repository.dart';
 import '../../data/water_reminder.dart';
 import '../widgets/water_tracker.dart';
 import '../../../notifications/presentation/notifications_controller.dart';
 import '../../../notifications/presentation/widgets/notification_bell.dart';
 import '../../domain/energy_estimate.dart';
+import '../../../nutrition/data/api_nutrition_repository.dart';
 import '../../../nutrition/domain/nutrition_plan.dart';
 import '../../../nutrition/presentation/food_pick.dart';
 import '../../../nutrition/presentation/nutrition_plan_screen.dart';
 import '../../domain/entities/home_overview.dart';
 import '../home_cubit.dart';
-import '../../../nutrition/di/nutrition_module.dart';
-import '../../../nutrition/presentation/nutrition_plan_cubit.dart';
-import '../../../nutrition/domain/usecases/nutrition_usecases.dart';
-import '../../di/water_module.dart';
-import '../water_cubit.dart';
 
 /// Reference: "Home" - greeting header, coach card with a Message button,
 /// today's workout row, weekly progress (donut + two stats) and the tab bar.
@@ -43,8 +40,8 @@ class HomeScreen extends StatefulWidget {
     this.onOpenToday,
     this.onMessageCoach,
     this.onOpenCoaches,
-    this.waterController,
-    this.nutritionPlanLoader,
+    this.nutritionRepository,
+    this.waterRepository,
     this.waterReminder,
   });
 
@@ -67,18 +64,14 @@ class HomeScreen extends StatefulWidget {
 
   /// The nutrition plan read, so a capture or a test can hand the screen the
   /// plan without the app's locator. Null means the app's own repository.
+  final ApiNutritionRepository? nutritionRepository;
 
   /// Today's water, so a capture or a test can hand the card its own read and
   /// write. Null means the app's own repository.
+  final ApiWaterRepository? waterRepository;
 
   /// The phone's water reminders. Null where there is no notification surface,
   /// such as a golden.
-  /// The plan the nutrition card summarises. Null asks the container, which is
-  /// what the app does; a capture hands in its own reader.
-  final LoadNutritionPlan? nutritionPlanLoader;
-
-  /// The water card's cubit, for a capture that hands in its own.
-  final WaterCubit? waterController;
   final WaterReminder? waterReminder;
 
   /// Opens the conversation with the coach. Null in a golden.
@@ -235,8 +228,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   _sectionTitle(AppLocalizations.of(context).waterTitle),
                   const SizedBox(height: 14),
                   WaterTrackerCard(
-                      controller: widget.waterController ??
-                          waterCubitFrom(waterContainer),
+                      repository: widget.waterRepository ??
+                          ServiceLocator.waterRepository,
                       reminder:
                           widget.waterReminder ?? ServiceLocator.waterReminder),
                 ],
@@ -346,13 +339,11 @@ class _HomeScreenState extends State<HomeScreen> {
   /// way in: it says what the day totals and how many meals are ticked, and it
   /// opens the plan meal by meal.
   Widget _nutritionCard(BuildContext context) {
-    final load = widget.nutritionPlanLoader ??
-        (nutritionContainer.isRegistered<LoadNutritionPlan>()
-            ? nutritionContainer<LoadNutritionPlan>()
-            : null);
-    if (load == null) return const SizedBox.shrink();
+    final repository =
+        widget.nutritionRepository ?? ServiceLocator.nutritionRepository;
+    if (repository == null) return const SizedBox.shrink();
     final t = AppLocalizations.of(context);
-    final future = _planFuture ??= load().then((result) => result.valueOrNull);
+    final future = _planFuture ??= repository.plan();
     // The gap belongs to the card, not to the page: with no plan there is
     // nothing to space out, and the dashboard keeps the layout it had.
     return Padding(
@@ -370,7 +361,7 @@ class _HomeScreenState extends State<HomeScreen> {
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => NutritionPlanScreen(
-                  controller: nutritionContainer<NutritionPlanCubit>(),
+                  repository: repository,
                   pickReplacement: () => pickFoodReplacement(context),
                 ),
               ),

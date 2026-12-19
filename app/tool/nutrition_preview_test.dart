@@ -24,8 +24,6 @@ import 'package:gym_app/features/nutrition/data/api_nutrition_repository.dart';
 import 'package:gym_app/features/nutrition/domain/nutrition_plan.dart';
 import 'package:gym_app/features/nutrition/presentation/nutrition_plan_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
-import 'nutrition_harness.dart';
-import 'package:gym_app/features/nutrition/domain/usecases/nutrition_usecases.dart';
 
 const _base = 'https://fitclub-api-9nnt.onrender.com';
 const _email = 'demo.client1@fitclub-demo.test';
@@ -126,15 +124,15 @@ void main() {
         HomeScreen(
             controller: home,
             showTabBar: true,
-            nutritionPlanLoader: LoadNutritionPlan(repository)));
+            nutritionRepository: repository));
 
     // 2. The plan itself, meal by meal.
     await _shoot(tester, 'pv-client-nutrition-plan',
-        NutritionPlanScreen(controller: nutritionPlanCubitFor(repository)));
+        NutritionPlanScreen(repository: repository));
 
     // 3. The same plan in Arabic, where the card and the rows mirror.
     await _shoot(tester, 'pv-client-nutrition-plan-ar',
-        NutritionPlanScreen(controller: nutritionPlanCubitFor(repository)),
+        NutritionPlanScreen(repository: repository),
         locale: 'ar');
   });
 }

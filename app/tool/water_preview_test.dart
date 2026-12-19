@@ -19,9 +19,6 @@ import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
 import 'package:gym_app/features/home/presentation/home_cubit.dart';
 import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
-import 'package:gym_app/features/home/domain/repositories/water_repository.dart';
-import 'package:gym_app/features/home/domain/usecases/water_usecases.dart';
-import 'package:gym_app/features/home/presentation/water_cubit.dart';
 
 Future<void> _loadFonts() async {
   Future<void> load(String family, List<String> assets) async {
@@ -121,7 +118,7 @@ void main() {
             child: HomeScreen(
               controller: controller,
               showTabBar: false,
-              waterController: _cubit(water),
+              waterRepository: water,
             )),
       ));
       await tester.pumpAndSettle();
@@ -164,10 +161,3 @@ void main() {
     await tester.pumpAndSettle();
   });
 }
-
-/// The card's cubit over a fake, so a capture exercises the same path the app
-/// has: use cases on top of the repository.
-WaterCubit _cubit(WaterRepository repository) => WaterCubit(
-      read: ReadWaterDay(repository),
-      setCups: SetWaterCups(repository),
-    );
