@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -693,12 +694,20 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
                   const SizedBox(height: 7),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8),
-                    child: Image.network(
-                      message.attachmentUrl!,
+                    // A picture in a thread is read more than once, so it is kept
+                    // on the phone instead of fetched again on every rebuild.
+                    child: CachedNetworkImage(
+                      imageUrl: message.attachmentUrl!,
                       width: 240,
                       height: 180,
                       fit: BoxFit.cover,
-                      errorBuilder: (context, error, stack) => Container(
+                      memCacheWidth: 480,
+                      placeholder: (context, url) => Container(
+                        width: 240,
+                        height: 180,
+                        color: AppColors.surfaceAlt,
+                      ),
+                      errorWidget: (context, url, error) => Container(
                         width: 240,
                         height: 180,
                         color: AppColors.surfaceAlt,
