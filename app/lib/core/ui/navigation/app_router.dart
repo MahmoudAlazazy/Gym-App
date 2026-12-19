@@ -79,19 +79,30 @@ GoRouter createAppRouter({
           child: SplashScreen(gate: gate ?? ServiceLocator.sessionGate),
         ),
       ),
-      for (final entry in AppRoutes.map.entries)
-        if (entry.key != paths.splash)
-        GoRoute(
-          path: entry.key,
-          pageBuilder: (context, state) => MaterialPage<void>(
-            // The name and the arguments travel with the page, so a screen that
-            // reads ModalRoute.of(context).settings keeps working unchanged.
-            key: state.pageKey,
-            name: entry.key,
-            arguments: state.extra,
-            child: entry.value(context),
-          ),
-        ),
+      ...appRouteEntries(),
     ],
   );
 }
+
+/// Every screen route, built from the one table in [AppRoutes].
+///
+/// The screen is built inside the page it belongs to, so a builder that reads
+/// `ModalRoute.of(context).settings.arguments` reads its own route's arguments.
+/// Built with the router's context instead, it would read the arguments of the
+/// route underneath: the exercise page opened from the library would find no
+/// exercise, and a session would open with no assignment.
+List<RouteBase> appRouteEntries() => [
+      for (final entry in AppRoutes.map.entries)
+        if (entry.key != paths.splash)
+          GoRoute(
+            path: entry.key,
+            pageBuilder: (context, state) => MaterialPage<void>(
+              // The name and the arguments travel with the page, so a screen
+              // that reads ModalRoute.of(context).settings keeps working.
+              key: state.pageKey,
+              name: entry.key,
+              arguments: state.extra,
+              child: Builder(builder: entry.value),
+            ),
+          ),
+    ];
