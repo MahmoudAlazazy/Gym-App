@@ -25,7 +25,7 @@ import 'package:gym_app/features/coaches/presentation/screens/coaches_screen.dar
 import 'package:gym_app/features/home/domain/entities/home_overview.dart';
 import 'package:gym_app/features/home/domain/repositories/home_repository.dart';
 import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
-import 'package:gym_app/features/home/presentation/home_cubit.dart';
+import 'package:gym_app/features/home/presentation/home_controller.dart';
 import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -228,7 +228,7 @@ void main() {
     _expectBundledArtwork(tester, "the coach's page");
 
     // The home card, for a client whose coach has no photo.
-    final home = HomeCubit(LoadHomeOverview(_HomeWithCoach()));
+    final home = HomeController(LoadHomeOverview(_HomeWithCoach()));
     await tester.runAsync(home.load);
     await _shoot(tester, 'pv-coach-default-home',
         HomeScreen(controller: home, showTabBar: false));

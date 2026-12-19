@@ -30,7 +30,7 @@ import 'package:gym_app/features/checkout/presentation/screens/checkout_screen.d
 import 'package:gym_app/features/home/data/datasources/api_home_data_source.dart';
 import 'package:gym_app/features/home/data/repositories/home_repository_impl.dart';
 import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
-import 'package:gym_app/features/home/presentation/home_cubit.dart';
+import 'package:gym_app/features/home/presentation/home_controller.dart';
 import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
 import 'package:gym_app/features/nutrition/data/api_nutrition_repository.dart';
 import 'package:gym_app/features/nutrition/presentation/nutrition_plan_screen.dart';
@@ -250,7 +250,7 @@ void main() {
 
     // The workout home: the session his coach assigned today, its exercises and
     // the muscles they train, with the week's dots.
-    final home = HomeCubit(LoadHomeOverview(
+    final home = HomeController(LoadHomeOverview(
         HomeRepositoryImpl(ApiHomeDataSource(CachedApiClient(live.api)))));
     await tester.runAsync(home.load);
 

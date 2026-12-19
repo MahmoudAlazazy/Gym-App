@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -9,7 +8,7 @@ import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../catalogue/presentation/exercise_terms.dart';
 import '../../../home/domain/entities/home_overview.dart';
-import '../../../home/presentation/home_cubit.dart';
+import '../../../home/presentation/home_controller.dart';
 
 /// "PUSH DAY" as his reference draws it: the plan pill at the top, the session's
 /// title in the display face with the coach under it, the muscles it trains, the
@@ -25,7 +24,7 @@ class PushDayScreen extends StatelessWidget {
     this.onOpenExercise,
   });
 
-  final HomeCubit? controller;
+  final HomeController? controller;
 
   /// Opens one exercise of the session. Null in a capture, which taps nothing.
   final void Function(WorkoutExercise exercise)? onOpenExercise;
@@ -34,11 +33,10 @@ class PushDayScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = controller;
     if (c == null) return _body(context, null);
-    return BlocBuilder<HomeCubit, HomeState>(
-        bloc: c, builder: (_, __) => _body(context, c));
+    return AnimatedBuilder(animation: c, builder: (_, __) => _body(context, c));
   }
 
-  Widget _body(BuildContext context, HomeCubit? c) {
+  Widget _body(BuildContext context, HomeController? c) {
     final l = AppLocalizations.of(context);
     final today = c?.overview?.today;
     final coach = c?.overview?.coach?.name;

@@ -40,7 +40,7 @@ import 'package:gym_app/features/form_check/presentation/screens/form_check_scre
 import 'package:gym_app/features/home/domain/entities/home_overview.dart';
 import 'package:gym_app/features/home/domain/repositories/home_repository.dart';
 import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
-import 'package:gym_app/features/home/presentation/home_cubit.dart';
+import 'package:gym_app/features/home/presentation/home_controller.dart';
 import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
 import 'package:gym_app/features/meals/presentation/screens/meal_check_in_screen.dart';
 import 'package:gym_app/features/meals/presentation/screens/meal_log_screen.dart';
@@ -353,7 +353,7 @@ Map<String, Widget Function(BuildContext)> allScreens() => {
       'place': (c) => PlaceScreen(onNext: () => _open(c, 'next')),
       'injuries': (c) => InjuriesScreen(onFinish: () => _open(c, 'finish')),
       'home': (c) => HomeScreen(
-            controller: HomeCubit(LoadHomeOverview(_Home())),
+            controller: HomeController(LoadHomeOverview(_Home())),
             onTab: (_) => _open(c, 'tab'),
             onNotifications: () => _open(c, 'notifications'),
             onMessageCoach: () => _open(c, 'chat'),
