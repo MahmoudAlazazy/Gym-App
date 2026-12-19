@@ -16,6 +16,7 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../domain/entities/chat_attachment.dart';
 import '../../domain/entities/chat_message.dart';
 import '../chat_controller.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 /// The client's thread with his coach, from `chat_messages`.
 ///
@@ -673,11 +674,15 @@ class _ChatScreenState extends State<ChatScreen> {
     }
     final url = message.mediaUrl!;
     if (message.isImage) {
-      return Image.network(
-        url,
+      // A picture in a thread is read more than once, so it is kept on the
+      // phone instead of fetched again on every rebuild.
+      return CachedNetworkImage(
+        imageUrl: url,
         width: 240,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => SizedBox(
+        memCacheWidth: 480,
+        placeholder: (_, __) => const SizedBox(width: 240, height: 140),
+        errorWidget: (_, __, ___) => SizedBox(
           width: 240,
           height: 140,
           child: Center(
