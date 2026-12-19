@@ -44,7 +44,8 @@ class ChatController extends Controller {
   StreamSubscription<bool>? _typingSubscription;
   bool _live = false;
   bool _peerTyping = false;
-  bool _uploading = false;
+  /// Files waiting for the network, by the token their message carries.
+  final Map<String, ChatAttachment> _pendingAttachments = {};
   bool _typingSent = false;
   Timer? _typingOff;
 
@@ -61,7 +62,7 @@ class ChatController extends Controller {
   bool get peerTyping => _peerTyping;
 
   /// True while a file is on its way to the bucket.
-  bool get uploading => _uploading;
+  bool get uploading => _pendingAttachments.isNotEmpty;
 
   /// True when the screen can send a file: the bucket path needs a backend.
   bool get canSendFiles => _sendAttachment != null;
@@ -172,19 +173,37 @@ class ChatController extends Controller {
 
   /// Uploads a file and posts the message that carries it.
   ///
-  /// The bubble is not shown before the upload returns: a picture that is on
-  /// screen but never left the phone is the same lie as a sent tick on a
-  /// message that failed. A failure keeps nothing behind and says so.
+  /// The bubble is on screen the moment the file is picked: a picture or a clip
+  /// that waits for a ten megabyte upload reads as a frozen app. The row carries
+  /// the bytes themselves until the server has the file, and a failure keeps it
+  /// there with the retry the queued messages already use.
   Future<bool> sendAttachment(ChatAttachment attachment) async {
     final useCase = _sendAttachment;
-    if (useCase == null || _uploading) return false;
-    _uploading = true;
+    if (useCase == null) return false;
+    final token = _uuid();
+    final pending = ChatMessage(
+      id: 'pending-$token',
+      body: attachment.name,
+      sentAt: DateTime.now(),
+      fromMe: true,
+      clientToken: token,
+      failed: true,
+      attachmentType: attachment.type,
+      attachmentName: attachment.name,
+      attachmentBytes: attachment.bytes.length,
+      localBytes: attachment.bytes,
+    );
+    _queue.add(pending);
+    _pendingAttachments[token] = attachment;
+    _messages = [..._messages, pending];
     notifyListeners();
+
     final ok = await run(() async {
-      await useCase(attachment, clientToken: _uuid());
+      await useCase(attachment, clientToken: token);
+      _queue.remove(pending);
+      _pendingAttachments.remove(token);
       _messages = await _load!.call();
     });
-    _uploading = false;
     notifyListeners();
     return ok;
   }
@@ -197,8 +216,14 @@ class ChatController extends Controller {
     notifyListeners();
     try {
       for (final message in List<ChatMessage>.from(_queue)) {
+        final attachment = _pendingAttachments[message.clientToken];
         final ok = await run(() async {
-          await _send(message.body, clientToken: message.clientToken);
+          if (attachment != null) {
+            await _sendAttachment!(attachment, clientToken: message.clientToken);
+            _pendingAttachments.remove(message.clientToken);
+          } else {
+            await _send!(message.body, clientToken: message.clientToken);
+          }
           _queue.remove(message);
           _messages = await _load!.call();
         });

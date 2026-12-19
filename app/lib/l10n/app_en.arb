@@ -1226,5 +1226,6 @@
   "restMinus": "−15",
   "restPlus": "+15",
   "restPick": "Pick the rest length",
-  "restFinished": "Rest is over"
+  "restFinished": "Rest is over",
+  "chatSendingClip": "Sending clip…"
 }

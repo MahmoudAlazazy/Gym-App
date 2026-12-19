@@ -450,8 +450,8 @@ class _ChatScreenState extends State<ChatScreen> {
   /// True when the bubble is a picture or a clip rather than words around a
   /// file name.
   bool _showsMedia(ChatMessage message) =>
-      message.hasAttachment &&
-      message.mediaUrl != null &&
+      (message.hasAttachment || message.localBytes != null) &&
+      (message.mediaUrl != null || message.localBytes != null) &&
       (message.isImage || message.isVideo);
 
   Widget _bubble(ChatMessage message, {required bool showReceipts}) {
@@ -544,6 +544,36 @@ class _ChatScreenState extends State<ChatScreen> {
   /// The picture or the clip itself, edge to edge in the bubble.
   Widget _media(ChatMessage message) {
     final l = AppLocalizations.of(context);
+    final local = message.localBytes;
+    if (local != null) {
+      // The file the user just picked, drawn from its own bytes: the picture is
+      // on screen while the upload is still running.
+      if (message.isImage) {
+        return Image.memory(local, width: 240, fit: BoxFit.cover);
+      }
+      return SizedBox(
+        width: 240,
+        height: 140,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white70),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l.chatSendingClip,
+                style: AppTypography.caption.copyWith(
+                    fontSize: 11, color: message.fromMe ? Colors.white : const Color(0xFFDCDCDE)),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     final url = message.mediaUrl!;
     if (message.isImage) {
       return Image.network(
