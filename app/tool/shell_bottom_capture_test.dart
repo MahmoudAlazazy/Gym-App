@@ -24,7 +24,7 @@ import 'package:gym_app/features/plan/domain/entities/week_plan.dart';
 import 'package:gym_app/features/plan/domain/repositories/week_plan_repository.dart';
 import 'package:gym_app/features/plan/domain/usecases/load_week_plan.dart';
 import 'package:gym_app/features/plan/presentation/screens/your_plan_screen.dart';
-import 'package:gym_app/features/plan/presentation/week_plan_controller.dart';
+import 'package:gym_app/features/plan/presentation/plan_cubit.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import 'stills_overrides.dart';
 
@@ -145,7 +145,7 @@ void main() {
     final today = DateTime(2026, 12, 16, 14, 30);
     final home = HomeCubit(LoadHomeOverview(_Home()));
     await tester.runAsync(home.load);
-    final week = WeekPlanController(LoadWeekPlan(_Week()), clock: () => today);
+    final week = PlanCubit(LoadWeekPlan(_Week()), clock: () => today);
     await tester.runAsync(week.load);
 
     const exercises = <CatalogueExercise>[

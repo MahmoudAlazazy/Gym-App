@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -6,7 +7,7 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/week_plan.dart';
 import '../../../../core/utils/week_days.dart';
-import '../week_plan_controller.dart';
+import '../plan_cubit.dart';
 
 /// The week as a strip of days over the selected day's sessions.
 ///
@@ -21,7 +22,7 @@ class WeeklyScheduleScreen extends StatefulWidget {
     this.clock,
   });
 
-  final WeekPlanController? controller;
+  final PlanCubit? controller;
 
   /// Opens the session he tapped. A rest day has nothing to open.
   final void Function(PlanSession session)? onOpenSession;
@@ -46,8 +47,10 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
     super.initState();
     final controller = widget.controller;
     if (controller != null && !controller.isDemo) {
-      controller.load().then((_) {
-        if (mounted) setState(() {});
+      // After the first frame: a state emitted during initState would rebuild a
+      // widget that is not built yet.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) controller.load();
       });
     }
   }
@@ -78,6 +81,15 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final controller = widget.controller;
+    if (controller == null) return _body(context);
+    return BlocBuilder<PlanCubit, PlanState>(
+      bloc: controller,
+      builder: (context, _) => _body(context),
+    );
+  }
+
+  Widget _body(BuildContext context) {
     final l = AppLocalizations.of(context);
     final sessions = _sessions;
     return Scaffold(
