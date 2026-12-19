@@ -24,7 +24,6 @@ import '../../../features/notifications/presentation/notifications_controller.da
 import '../../../features/notifications/presentation/widgets/notification_announcer.dart';
 import '../../../features/plan/presentation/screens/your_plan_screen.dart';
 import '../../../features/plan/presentation/week_plan_controller.dart';
-import '../../../features/profile/presentation/profile_controller.dart';
 import '../../../features/profile/presentation/screens/profile_menu_screen.dart';
 import '../../../features/profile/presentation/screens/profile_screen.dart';
 import '../../../features/progress/presentation/progress_controller.dart';
@@ -134,12 +133,7 @@ Future<void> afterSignIn(BuildContext context) async {
 /// the account screens, and the one row that ends the session. Every row opens
 /// a screen the app ships.
 Widget profileMenuScreen(BuildContext context) => ProfileMenuScreen(
-      controller: ProfileController(
-        loadCurrentUser: ServiceLocator.loadCurrentUser,
-        loadOffers: ServiceLocator.loadMembershipOffers,
-        avatarRepository: ServiceLocator.avatarRepository,
-        updateProfile: ServiceLocator.updateProfile,
-      )..load(),
+      controller: ServiceLocator.profileController..load(),
       onOpenInfo: () => context.push(profileInfo),
       onOpenTargets: () => context.push(targets),
       onOpenPushDay: () => context.push(pushDay),
@@ -192,12 +186,7 @@ Widget profileMenuScreen(BuildContext context) => ProfileMenuScreen(
     );
 
 Widget profileScreen(BuildContext context) => ProfileScreen(
-      controller: ProfileController(
-        loadCurrentUser: ServiceLocator.loadCurrentUser,
-        loadOffers: ServiceLocator.loadMembershipOffers,
-        avatarRepository: ServiceLocator.avatarRepository,
-        updateProfile: ServiceLocator.updateProfile,
-      ),
+      controller: ServiceLocator.profileController,
       onOpenFormCheck: () => context.push(formCheck),
       onSignOut: () async {
         await AuthCubit(signOut: ServiceLocator.signOut).signOut();

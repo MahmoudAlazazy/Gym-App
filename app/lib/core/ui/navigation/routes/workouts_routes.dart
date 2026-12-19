@@ -104,7 +104,7 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
       pushDay: (context) {
         // The session the server holds for today, with the coach it belongs to and
         // the exercises in it. Start opens that same assignment.
-        final controller = HomeController(ServiceLocator.loadHomeOverview)
+        final controller = ServiceLocator.homeController
           ..load();
         final overview = controller.overview;
         return PushDayScreen(
