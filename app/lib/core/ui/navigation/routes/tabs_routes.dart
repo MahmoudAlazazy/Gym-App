@@ -1,6 +1,8 @@
 // The tabs routes.
 
+import '../../../../features/chat/di/chat_module.dart';
 import '../../../../features/chat/presentation/chat_host.dart';
+import '../../../../features/chat/presentation/chat_thread_cubit.dart';
 import '../nav_support.dart';
 import '../route_paths.dart';
 
@@ -11,14 +13,6 @@ Map<String, WidgetBuilder> get tabsRoutes => {
       chat: (context) => ChatHost(
             onCheckInMeal: () => Navigator.of(context).pushNamed(mealCheckIn),
             loadOverview: ServiceLocator.loadHomeOverview,
-            controller: ChatController(
-              load: ServiceLocator.loadConversation,
-              send: ServiceLocator.sendChatMessage,
-              watch: ServiceLocator.watchConversation,
-              sendAttachment: ServiceLocator.sendChatAttachment,
-              delete: ServiceLocator.deleteChatMessage,
-              watchTyping: ServiceLocator.watchPeerTyping,
-              setTyping: ServiceLocator.setChatTyping,
-            ),
+            cubit: chatContainer<ChatThreadCubit>(),
           ),
     };

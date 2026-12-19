@@ -3,6 +3,9 @@ import 'dart:math';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:fpdart/fpdart.dart';
+
+import '../../domain/chat_failure.dart';
 import '../../domain/entities/chat_attachment.dart';
 import '../../domain/entities/chat_message.dart';
 import 'chat_source.dart';
@@ -27,7 +30,7 @@ class ChatRemoteDataSource implements ChatSource {
       'client_token, attachment_path, attachment_type, attachment_name, attachment_bytes';
 
   @override
-  Future<List<ChatMessage>> conversation() async {
+  Future<Either<ChatFailure, List<ChatMessage>>> conversation() => guardChat(() async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) throw StateError('No signed-in user; chat needs one.');
     final coachId = await _coachId(userId);
@@ -57,7 +60,7 @@ class ChatRemoteDataSource implements ChatSource {
       }
     }
     return messages;
-  }
+  });
 
   ChatMessage _map(Map<String, dynamic> row, String userId) {
     DateTime? at(Object? value) =>
@@ -95,7 +98,8 @@ class ChatRemoteDataSource implements ChatSource {
     }
 
     // First the read, so the screen is never empty while the socket connects.
-    yield await conversation();
+    yield (await conversation())
+        .getOrElse((_) => const <ChatMessage>[]);
 
     yield* _client
         .from('chat_messages')
@@ -109,7 +113,8 @@ class ChatRemoteDataSource implements ChatSource {
   }
 
   @override
-  Future<void> send(String body, {String? clientToken}) async {
+  Future<Either<ChatFailure, Unit>> send(String body, {String? clientToken}) =>
+      guardChat(() async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) throw StateError('No signed-in user; chat needs one.');
     final coachId = await _coachId(userId);
@@ -124,12 +129,14 @@ class ChatRemoteDataSource implements ChatSource {
       'body': body,
       if (clientToken != null) 'client_token': clientToken,
     });
-  }
+    return unit;
+  });
 
   @override
-  Future<void> sendAttachment(ChatAttachment attachment,
+  Future<Either<ChatFailure, Unit>> sendAttachment(ChatAttachment attachment,
       {String? clientToken,
-      void Function(double progress)? onProgress}) async {
+      void Function(double progress)? onProgress}) =>
+      guardChat(() async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null)
       throw StateError('No signed-in user; a file needs one.');
@@ -173,14 +180,17 @@ class ChatRemoteDataSource implements ChatSource {
       }
       rethrow;
     }
-  }
+    return unit;
+  });
 
   RealtimeChannel? _presence;
 
   /// Typing is presence on the conversation's channel: it exists only while a
   /// screen is open, and nothing is written to the database for it.
   @override
-  Future<void> deleteMessage(String messageId, {required bool forEveryone}) async {
+  Future<Either<ChatFailure, Unit>> deleteMessage(String messageId,
+          {required bool forEveryone}) =>
+      guardChat(() async {
     // The bucket build talks to the database directly and has no API to run the
     // take-back rule on, so it hides the row from this side only.
     if (forEveryone) {
@@ -190,7 +200,8 @@ class ChatRemoteDataSource implements ChatSource {
       'message_id': messageId,
       'user_id': _client.auth.currentUser?.id,
     });
-  }
+    return unit;
+  });
 
   @override
   Stream<bool> peerTyping() {
@@ -244,9 +255,10 @@ class ChatRemoteDataSource implements ChatSource {
   }
 
   @override
-  Future<void> setTyping(bool typing) async {
+  Future<Either<ChatFailure, Unit>> setTyping(bool typing) =>
+      guardChat(() async {
     final channel = _presence;
-    if (channel == null) return;
+    if (channel == null) return unit;
     try {
       await channel.track({
         'user_id': _client.auth.currentUser?.id,
@@ -255,7 +267,8 @@ class ChatRemoteDataSource implements ChatSource {
     } catch (_) {
       // Presence is best-effort: a lost typing signal costs a hint, nothing else.
     }
-  }
+    return unit;
+  });
 
   Future<String?> _coachId(String userId) async {
     final List<Map<String, dynamic>> subs = await _client

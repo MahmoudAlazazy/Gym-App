@@ -13,7 +13,7 @@ import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/features/chat/data/datasources/api_chat_source.dart';
 import 'package:gym_app/features/chat/data/repositories/chat_repository_impl.dart';
 import 'package:gym_app/features/chat/domain/usecases/chat_usecases.dart';
-import 'package:gym_app/features/chat/presentation/chat_controller.dart';
+import 'package:gym_app/features/chat/presentation/chat_thread_cubit.dart';
 import 'package:gym_app/features/chat/presentation/chat_host.dart';
 import 'package:gym_app/features/home/data/datasources/api_home_data_source.dart';
 import 'package:gym_app/features/home/data/repositories/home_repository_impl.dart';
@@ -71,7 +71,7 @@ void main() {
           refreshToken: 'unused');
     });
     final chat = ChatRepositoryImpl(ApiChatSource(api));
-    final controller = ChatController(
+    final controller = ChatThreadCubit(
       load: LoadConversation(chat),
       send: SendChatMessage(chat),
     );
@@ -91,7 +91,7 @@ void main() {
           locale: Locale(locale),
           supportedLocales: const [Locale('en'), Locale('ar')],
           localizationsDelegates: AppLocalizations.localizationsDelegates,
-          home: ChatHost(controller: controller, loadOverview: loadOverview),
+          home: ChatHost(cubit: controller, loadOverview: loadOverview),
         ));
         await Future<void>.delayed(const Duration(seconds: 3));
       });

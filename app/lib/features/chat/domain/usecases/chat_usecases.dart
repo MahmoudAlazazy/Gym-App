@@ -1,3 +1,6 @@
+import 'package:fpdart/fpdart.dart';
+
+import '../chat_failure.dart';
 import '../entities/chat_attachment.dart';
 import '../entities/chat_message.dart';
 import '../repositories/chat_repository.dart';
@@ -7,7 +10,8 @@ class LoadConversation {
 
   final ChatRepository _repository;
 
-  Future<List<ChatMessage>> call() => _repository.conversation();
+  Future<Either<ChatFailure, List<ChatMessage>>> call() =>
+      _repository.conversation();
 }
 
 class WatchConversation {
@@ -23,7 +27,7 @@ class SendChatMessage {
 
   final ChatRepository _repository;
 
-  Future<void> call(String body, {String? clientToken}) =>
+  Future<Either<ChatFailure, Unit>> call(String body, {String? clientToken}) =>
       _repository.send(body, clientToken: clientToken);
 }
 
@@ -32,7 +36,7 @@ class SendChatAttachment {
 
   final ChatRepository _repository;
 
-  Future<void> call(
+  Future<Either<ChatFailure, Unit>> call(
     ChatAttachment attachment, {
     String? clientToken,
     void Function(double progress)? onProgress,
@@ -46,7 +50,8 @@ class DeleteChatMessage {
 
   final ChatRepository _repository;
 
-  Future<void> call(String messageId, {required bool forEveryone}) =>
+  Future<Either<ChatFailure, Unit>> call(String messageId,
+          {required bool forEveryone}) =>
       _repository.deleteMessage(messageId, forEveryone: forEveryone);
 }
 
@@ -63,5 +68,6 @@ class SetChatTyping {
 
   final ChatRepository _repository;
 
-  Future<void> call(bool typing) => _repository.setTyping(typing);
+  Future<Either<ChatFailure, Unit>> call(bool typing) =>
+      _repository.setTyping(typing);
 }
