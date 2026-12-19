@@ -13,7 +13,7 @@ import 'package:gym_app/features/memberships/domain/entities/membership_plan.dar
 import 'package:gym_app/features/memberships/domain/repositories/membership_repository.dart';
 import 'package:gym_app/features/memberships/domain/usecases/load_membership_offers.dart';
 import 'package:gym_app/features/profile/domain/repositories/avatar_repository.dart';
-import 'package:gym_app/features/profile/presentation/profile_controller.dart';
+import 'package:gym_app/features/profile/presentation/profile_cubit.dart';
 import 'package:gym_app/features/profile/presentation/screens/profile_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -153,7 +153,7 @@ class _Avatars implements AvatarRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
-ProfileController _controller({required bool photo}) => ProfileController(
+ProfileCubit _controller({required bool photo}) => ProfileCubit(
       loadCurrentUser: LoadCurrentUser(_Auth(AppUser(
         id: 'client-1',
         role: UserRole.client,

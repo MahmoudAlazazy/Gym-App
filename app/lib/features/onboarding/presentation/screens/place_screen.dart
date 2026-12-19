@@ -8,7 +8,7 @@ import '../widgets/questionnaire_scaffold.dart';
 class PlaceScreen extends StatefulWidget {
   const PlaceScreen({super.key, this.controller, this.onNext});
 
-  final GoalProfileController? controller;
+  final GoalProfileCubit? controller;
   final VoidCallback? onNext;
 
   @override

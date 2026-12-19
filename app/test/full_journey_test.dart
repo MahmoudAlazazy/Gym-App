@@ -238,7 +238,7 @@ void main() {
 
     // 2. Answer the questionnaire, all four steps.
     var finished = false;
-    final goals = GoalProfileController(initial: draft.answers);
+    final goals = GoalProfileCubit(initial: draft.answers);
     final auth = AuthCubit(signUp: SignUp(_AuthAdapter(backend)));
     final registration = RegistrationController(
       auth: auth,

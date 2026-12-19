@@ -47,7 +47,7 @@ import '../../features/home/data/repositories/home_repository_impl.dart';
 import '../../features/home/domain/repositories/home_repository.dart';
 import '../../features/home/domain/usecases/load_home_overview.dart';
 import '../../features/home/presentation/home_cubit.dart';
-import '../../features/profile/presentation/profile_controller.dart';
+import '../../features/profile/presentation/profile_cubit.dart';
 import '../../features/meals/data/datasources/api_meal_data_source.dart';
 import '../../features/catalogue/data/datasources/api_favourites_source.dart';
 import '../../features/meals/data/datasources/api_food_search.dart';
@@ -448,7 +448,7 @@ abstract final class ServiceLocator {
 
   /// The profile page's state holder, built from the same use cases the menu
   /// and the page share, so both read one account.
-  static ProfileController get profileController => ProfileController(
+  static ProfileCubit get profileController => ProfileCubit(
         loadCurrentUser: loadCurrentUser,
         loadOffers: loadMembershipOffers,
         avatarRepository: avatarRepository,
