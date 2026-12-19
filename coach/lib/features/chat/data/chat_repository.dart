@@ -31,6 +31,9 @@ abstract class ChatRepository {
   /// which the API stores as audio/mp4.
   Future<String> uploadVoice({required List<int> bytes, required String extension});
 
+  /// Takes a message back from both sides, or hides it from this one.
+  Future<void> deleteMessage(String clientId, String messageId, {required bool forEveryone});
+
   /// Marks the client's messages in this thread as read by the coach.
   Future<void> markRead(String clientId);
 }
@@ -167,6 +170,11 @@ class SupabaseChatRepository implements ChatRepository {
   }
 
   @override
+  Future<void> deleteMessage(String clientId, String messageId,
+      {required bool forEveryone}) async {
+    throw StateError('Deleting a message needs the API; this build has no server.');
+  }
+
   Future<void> markRead(String clientId) async {
     final coachId = _coachId;
     await _db

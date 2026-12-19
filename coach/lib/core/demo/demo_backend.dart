@@ -1006,6 +1006,13 @@ class DemoBackend
   }
 
   @override
+  Future<void> deleteMessage(String clientId, String messageId,
+      {required bool forEveryone}) async {
+    await _wait();
+    _threads[clientId]?.removeWhere((m) => m.id == messageId);
+  }
+
+  @override
   Future<void> markRead(String clientId) async {
     final thread = _threads[clientId];
     if (thread == null) return;

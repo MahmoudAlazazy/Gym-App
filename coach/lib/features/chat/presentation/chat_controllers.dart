@@ -216,6 +216,15 @@ class ChatThreadController extends Controller {
     notifyListeners();
   }
 
+  /// Takes a message back from both sides, or hides it from this one.
+  Future<bool> deleteMessage(ChatMessage message, {required bool forEveryone}) async {
+    final ok = await run(() async {
+      await _repo.deleteMessage(clientId, message.id, forEveryone: forEveryone);
+      _messages = await _repo.loadThread(clientId);
+    });
+    return ok;
+  }
+
   @override
   void dispose() {
     _subscription?.cancel();
