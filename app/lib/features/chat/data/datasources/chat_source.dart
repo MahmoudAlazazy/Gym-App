@@ -13,7 +13,11 @@ abstract interface class ChatSource {
 
   Future<void> send(String body, {String? clientToken});
 
-  Future<void> sendAttachment(ChatAttachment attachment, {String? clientToken});
+  Future<void> sendAttachment(
+    ChatAttachment attachment, {
+    String? clientToken,
+    void Function(double progress)? onProgress,
+  });
 
   Stream<bool> peerTyping();
 

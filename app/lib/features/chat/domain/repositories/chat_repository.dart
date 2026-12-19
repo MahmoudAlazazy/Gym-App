@@ -20,7 +20,11 @@ abstract interface class ChatRepository {
   /// Uploads a file to the conversation's bucket and posts the row that points
   /// at it. The row is what the other side reads, so a failed insert takes the
   /// uploaded file back out of the bucket.
-  Future<void> sendAttachment(ChatAttachment attachment, {String? clientToken});
+  Future<void> sendAttachment(
+    ChatAttachment attachment, {
+    String? clientToken,
+    void Function(double progress)? onProgress,
+  });
 
   /// True while the other person in the thread has the screen open and is
   /// typing. Presence, not a row: it lives only while a screen is open.

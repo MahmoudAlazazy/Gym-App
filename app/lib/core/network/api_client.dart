@@ -258,9 +258,10 @@ class ApiClient {
   Future<Object?> uploadFile(String path,
       {required List<int> bytes,
       required String filename,
-      String? contentType}) async {
+      String? contentType,
+      void Function(int sent, int total)? onProgress}) async {
     final token = await _tokens.readAccessToken();
-    final request = http.MultipartRequest('POST', _uri(path));
+    final request = _ProgressMultipartRequest('POST', _uri(path), onProgress: onProgress);
     request.headers['Accept'] = 'application/json';
     if (token != null && token.isNotEmpty) {
       request.headers['Authorization'] = 'Bearer $token';
@@ -284,4 +285,30 @@ class ApiClient {
   }
 
   void close() => _http.close();
+}
+
+
+/// A multipart request that reports how much of the body has gone out, so the
+/// bubble can show a real percentage instead of a spinner that never moves.
+class _ProgressMultipartRequest extends http.MultipartRequest {
+  _ProgressMultipartRequest(super.method, super.url, {this.onProgress});
+
+  final void Function(int sent, int total)? onProgress;
+
+  @override
+  http.ByteStream finalize() {
+    final total = contentLength;
+    var sent = 0;
+    final report = onProgress;
+    final counted = super.finalize().transform(
+          StreamTransformer<List<int>, List<int>>.fromHandlers(
+            handleData: (data, sink) {
+              sent += data.length;
+              report?.call(sent, total);
+              sink.add(data);
+            },
+          ),
+        );
+    return http.ByteStream(counted);
+  }
 }

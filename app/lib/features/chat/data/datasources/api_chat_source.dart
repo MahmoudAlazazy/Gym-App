@@ -69,7 +69,8 @@ class ApiChatSource implements ChatSource {
 
   @override
   Future<void> sendAttachment(ChatAttachment attachment,
-      {String? clientToken}) async {
+      {String? clientToken,
+      void Function(double progress)? onProgress}) async {
     final kind = attachment.type;
     if (kind != 'image' && kind != 'video') {
       throw UnsupportedError(
@@ -82,6 +83,9 @@ class ApiChatSource implements ChatSource {
       bytes: attachment.bytes,
       filename: attachment.name,
       contentType: attachment.mime,
+      onProgress: (sent, total) {
+        if (total > 0) onProgress?.call((sent / total).clamp(0.0, 1.0));
+      },
     );
     final url =
         uploaded is Map<String, dynamic> ? uploaded['url'] as String? : null;

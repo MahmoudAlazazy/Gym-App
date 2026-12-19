@@ -46,6 +46,14 @@ class ChatController extends Controller {
   bool _peerTyping = false;
   /// Files waiting for the network, by the token their message carries.
   final Map<String, ChatAttachment> _pendingAttachments = {};
+
+  /// How much of each file has gone up, by the same token.
+  final Map<String, double> _uploadProgress = {};
+
+  /// The share of a file that has been uploaded, for the bubble's own bar.
+  /// Null when the message carries no file.
+  double? progressFor(String? token) =>
+      token == null ? null : _uploadProgress[token];
   bool _typingSent = false;
   Timer? _typingOff;
 
@@ -199,9 +207,17 @@ class ChatController extends Controller {
     notifyListeners();
 
     final ok = await run(() async {
-      await useCase(attachment, clientToken: token);
+      await useCase(
+        attachment,
+        clientToken: token,
+        onProgress: (progress) {
+          _uploadProgress[token] = progress;
+          notifyListeners();
+        },
+      );
       _queue.remove(pending);
       _pendingAttachments.remove(token);
+      _uploadProgress.remove(token);
       _messages = await _load!.call();
     });
     notifyListeners();
@@ -219,8 +235,16 @@ class ChatController extends Controller {
         final attachment = _pendingAttachments[message.clientToken];
         final ok = await run(() async {
           if (attachment != null) {
-            await _sendAttachment!(attachment, clientToken: message.clientToken);
+            await _sendAttachment!(
+              attachment,
+              clientToken: message.clientToken,
+              onProgress: (progress) {
+                _uploadProgress[message.clientToken!] = progress;
+                notifyListeners();
+              },
+            );
             _pendingAttachments.remove(message.clientToken);
+            _uploadProgress.remove(message.clientToken);
           } else {
             await _send!(message.body, clientToken: message.clientToken);
           }
