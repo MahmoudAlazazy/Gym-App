@@ -1,6 +1,5 @@
 // Renders of the real screens against the live API, signed in as the seeded
 // demo client. Not a golden baseline: a capture tool, run on demand.
-import 'package:gym_app/features/workouts/presentation/workout_detail_cubit.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -283,7 +282,7 @@ void main() {
       assignmentId = '${(listData['items'] as List).first['id']}';
     }
     if (assignmentId != null && assignmentId.isNotEmpty) {
-      final detail = WorkoutDetailCubit(
+      final detail = WorkoutDetailController(
           ApiWorkoutDetailSource(live.api), assignmentId);
       await tester.runAsync(detail.load);
       await _shoot(
