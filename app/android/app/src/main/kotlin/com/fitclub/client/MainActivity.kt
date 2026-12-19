@@ -1,4 +1,4 @@
-package com.mahmoudalazazy.fitclub
+package com.fitclub.client
 
 import android.app.Activity
 import android.content.Intent
