@@ -15,7 +15,7 @@ Map<String, WidgetBuilder> get coachesRoutes => {
           // on, with Home still in the bar beside it.
           initialIndex: 1,
           home: clientHomeTab(context,
-              controller: ServiceLocator.homeController,
+              controller: HomeController(ServiceLocator.loadHomeOverview),
               bell: bell),
           coaches: CoachesScreen(
             controller: CoachesController(ServiceLocator.loadCoaches),
