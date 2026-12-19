@@ -17,10 +17,6 @@ enum UserRole {
   }
 }
 
-/// One value that means "leave this field as it is", so a copy can clear a
-/// nullable field: a profile with no phone has to be able to say so.
-const Object _keep = Object();
-
 class AppUser {
   const AppUser({
     required this.id,
@@ -37,36 +33,15 @@ class AppUser {
   final String? avatarUrl;
 
   /// A copy with the fields a save can change. The server's answer is the
-  /// source of truth, so this is only for carrying it forward. Passing null
-  /// clears a field, and leaving the argument out keeps it.
-  AppUser copyWith({
-    Object? fullName = _keep,
-    Object? phone = _keep,
-    Object? avatarUrl = _keep,
-  }) =>
+  /// source of truth, so this is only for carrying it forward.
+  AppUser copyWith({String? fullName, String? phone, String? avatarUrl}) =>
       AppUser(
         id: id,
         role: role,
-        fullName:
-            identical(fullName, _keep) ? this.fullName : fullName as String?,
-        phone: identical(phone, _keep) ? this.phone : phone as String?,
-        avatarUrl:
-            identical(avatarUrl, _keep) ? this.avatarUrl : avatarUrl as String?,
+        fullName: fullName ?? this.fullName,
+        phone: phone ?? this.phone,
+        avatarUrl: avatarUrl ?? this.avatarUrl,
       );
-
-  /// Two reads of the same account are the same account, so a state that only
-  /// re-reads him is not a change the screens have to redraw.
-  @override
-  bool operator ==(Object other) =>
-      other is AppUser &&
-      other.id == id &&
-      other.role == role &&
-      other.fullName == fullName &&
-      other.phone == phone &&
-      other.avatarUrl == avatarUrl;
-
-  @override
-  int get hashCode => Object.hash(id, role, fullName, phone, avatarUrl);
 
   bool get isCoach => role == UserRole.coach;
 

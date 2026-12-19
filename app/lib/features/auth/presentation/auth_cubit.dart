@@ -75,7 +75,7 @@ class AuthState {
   @override
   bool operator ==(Object other) =>
       other is AuthState &&
-      other.user == user &&
+      other.user?.id == user?.id &&
       other.needsConfirmation == needsConfirmation &&
       other.pendingEmail == pendingEmail &&
       other.busy == busy &&
@@ -86,7 +86,7 @@ class AuthState {
 
   @override
   int get hashCode => Object.hash(
-        user,
+        user?.id,
         needsConfirmation,
         pendingEmail,
         busy,
