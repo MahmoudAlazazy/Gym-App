@@ -37,7 +37,7 @@ import 'package:gym_app/features/onboarding/presentation/screens/onboarding_scre
 import 'package:gym_app/features/onboarding/presentation/screens/splash_screen.dart';
 import 'package:gym_app/features/plan/presentation/screens/your_plan_screen.dart';
 import 'package:gym_app/features/profile/domain/repositories/avatar_repository.dart';
-import 'package:gym_app/features/profile/presentation/profile_cubit.dart';
+import 'package:gym_app/features/profile/presentation/profile_controller.dart';
 import 'package:gym_app/features/profile/presentation/screens/profile_screen.dart';
 import 'package:gym_app/features/progress/presentation/screens/progress_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
@@ -262,7 +262,7 @@ class _Avatars implements AvatarRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
-ProfileCubit _profile() => ProfileCubit(
+ProfileController _profile() => ProfileController(
       loadCurrentUser: LoadCurrentUser(_Auth(const AppUser(
         id: 'client-1',
         role: UserRole.client,

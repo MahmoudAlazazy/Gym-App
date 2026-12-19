@@ -79,7 +79,7 @@ export '../../../features/onboarding/presentation/screens/splash_screen.dart';
 export '../../../features/plan/presentation/screens/client_plan_screen.dart';
 export '../../../features/plan/presentation/screens/your_plan_screen.dart';
 export '../../../features/plan/presentation/week_plan_controller.dart';
-export '../../../features/profile/presentation/profile_cubit.dart';
+export '../../../features/profile/presentation/profile_controller.dart';
 export '../../../features/content/data/datasources/api_content_source.dart';
 export '../../../features/content/presentation/screens/content_page_screen.dart';
 export '../../../features/legal/presentation/screens/legal_document_screen.dart';

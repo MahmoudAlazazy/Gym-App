@@ -13,7 +13,7 @@ import '../widgets/questionnaire_scaffold.dart';
 class InjuriesScreen extends StatefulWidget {
   const InjuriesScreen({super.key, this.controller, this.onFinish});
 
-  final GoalProfileCubit? controller;
+  final GoalProfileController? controller;
 
   /// Called once the answers are saved as complete. Both rows are optional, so
   /// this is reachable without typing anything - which is what "optional" means.
