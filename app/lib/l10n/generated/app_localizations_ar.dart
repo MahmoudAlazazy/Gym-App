@@ -2828,4 +2828,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chatSendingClip => 'المقطع بيتبعت…';
+
+  @override
+  String get chatDeleteTitle => 'حذف الرسالة';
+
+  @override
+  String get chatDeleteForMe => 'حذف عندي';
+
+  @override
+  String get chatDeleteForEveryone => 'حذف للطرفين';
+
+  @override
+  String get chatDeleted => 'اتحذفت الرسالة';
+
+  @override
+  String get chatCancel => 'إلغاء';
 }

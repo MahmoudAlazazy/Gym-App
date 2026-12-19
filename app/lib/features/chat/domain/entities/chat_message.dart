@@ -20,6 +20,7 @@ class ChatMessage {
     this.attachmentBytes,
     this.mediaUrl,
     this.localBytes,
+    this.deletedAt,
   });
 
   final String id;
@@ -56,6 +57,12 @@ class ChatMessage {
   /// what the bubble draws so a picture is on screen before the upload ends.
   final Uint8List? localBytes;
 
+  /// When the message was taken back from both sides. The words and the file
+  /// are gone; the row stays so both threads can say a message was deleted.
+  final DateTime? deletedAt;
+
+  bool get isDeleted => deletedAt != null;
+
   bool get hasAttachment => attachmentPath != null;
   bool get isImage => attachmentType == 'image';
   bool get isVideo => attachmentType == 'video';
@@ -82,6 +89,7 @@ class ChatMessage {
         attachmentBytes: attachmentBytes,
         mediaUrl: mediaUrl ?? this.mediaUrl,
         localBytes: localBytes,
+        deletedAt: deletedAt,
       );
 
   /// What the tick on the sender's bubble should show.

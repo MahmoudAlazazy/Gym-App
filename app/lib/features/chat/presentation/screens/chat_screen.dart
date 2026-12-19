@@ -454,10 +454,97 @@ class _ChatScreenState extends State<ChatScreen> {
       (message.mediaUrl != null || message.localBytes != null) &&
       (message.isImage || message.isVideo);
 
+  /// A long press on a bubble offers the two kinds of delete: hide it from this
+  /// side, or take it back from both. A message that never reached the server
+  /// has nothing to delete, and a demo thread has no server to ask.
+  Future<void> _showMessageMenu(ChatMessage message) async {
+    final controller = widget.controller;
+    if (controller == null || controller.isDemo) return;
+    if (message.id.startsWith('pending-')) return;
+    final l = AppLocalizations.of(context);
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ScriptText(l.chatDeleteTitle,
+                    style: AppTypography.label.copyWith(fontSize: 13)),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.visibility_off_outlined,
+                  size: 20, color: AppColors.textSecondary),
+              title: ScriptText(l.chatDeleteForMe,
+                  style: AppTypography.label.copyWith(fontSize: 14)),
+              onTap: () => Navigator.of(sheet).pop('me'),
+            ),
+            if (message.fromMe)
+              ListTile(
+                leading: const Icon(Icons.delete_outline, size: 20, color: AppColors.red),
+                title: ScriptText(l.chatDeleteForEveryone,
+                    style: AppTypography.label.copyWith(fontSize: 14, color: AppColors.red)),
+                onTap: () => Navigator.of(sheet).pop('everyone'),
+              ),
+            ListTile(
+              title: ScriptText(l.chatCancel,
+                  style: AppTypography.label.copyWith(
+                      fontSize: 14, color: AppColors.textSecondary)),
+              onTap: () => Navigator.of(sheet).pop('cancel'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || choice == null || choice == 'cancel') return;
+    await controller.deleteMessage(message, forEveryone: choice == 'everyone');
+  }
+
+  /// A message that was taken back from both sides: one quiet row where it was,
+  /// because the conversation still needs to show that something was there.
+  Widget _deletedBubble(ChatMessage message) {
+    final l = AppLocalizations.of(context);
+    return Align(
+      alignment: message.fromMe
+          ? AlignmentDirectional.centerEnd
+          : AlignmentDirectional.centerStart,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceRaised,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.hairline),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.block, size: 14, color: AppColors.textSecondary),
+            const SizedBox(width: 6),
+            ScriptText(l.chatDeleted,
+                style: AppTypography.caption.copyWith(
+                    fontSize: 12,
+                    fontStyle: FontStyle.italic,
+                    color: AppColors.textSecondary)),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _bubble(ChatMessage message, {required bool showReceipts}) {
+    if (message.isDeleted) return _deletedBubble(message);
     final mine = message.fromMe;
     final media = _showsMedia(message);
-    return Align(
+    return GestureDetector(
+      onLongPress: () => _showMessageMenu(message),
+      child: Align(
       alignment: mine
           ? AlignmentDirectional.centerEnd
           : AlignmentDirectional.centerStart,
@@ -537,6 +624,7 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
           ],
         ),
+      ),
       ),
     );
   }

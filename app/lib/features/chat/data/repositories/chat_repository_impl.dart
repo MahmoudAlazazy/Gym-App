@@ -53,6 +53,19 @@ class ChatRepositoryImpl implements ChatRepository {
   }
 
   @override
+  Future<void> deleteMessage(String messageId, {required bool forEveryone}) async {
+    try {
+      await _remote.deleteMessage(messageId, forEveryone: forEveryone);
+    } on StorageException catch (e) {
+      throw AppException(e.message, code: e.statusCode ?? 'storage');
+    } on PostgrestException catch (e) {
+      throw AppException(e.message, code: e.code ?? 'backend');
+    } catch (e) {
+      throw AppException(e.toString(), code: 'unknown');
+    }
+  }
+
+  @override
   Stream<bool> peerTyping() => _remote.peerTyping();
 
   @override

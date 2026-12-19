@@ -180,6 +180,19 @@ class ChatRemoteDataSource implements ChatSource {
   /// Typing is presence on the conversation's channel: it exists only while a
   /// screen is open, and nothing is written to the database for it.
   @override
+  Future<void> deleteMessage(String messageId, {required bool forEveryone}) async {
+    // The bucket build talks to the database directly and has no API to run the
+    // take-back rule on, so it hides the row from this side only.
+    if (forEveryone) {
+      throw UnsupportedError('Deleting for both sides needs the API.');
+    }
+    await _client.from('chat_message_hides').insert({
+      'message_id': messageId,
+      'user_id': _client.auth.currentUser?.id,
+    });
+  }
+
+  @override
   Stream<bool> peerTyping() {
     final controller = StreamController<bool>();
     var closed = false;

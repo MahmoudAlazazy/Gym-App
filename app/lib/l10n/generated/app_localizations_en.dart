@@ -2820,4 +2820,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatSendingClip => 'Sending clip…';
+
+  @override
+  String get chatDeleteTitle => 'Delete message';
+
+  @override
+  String get chatDeleteForMe => 'Delete for me';
+
+  @override
+  String get chatDeleteForEveryone => 'Delete for both';
+
+  @override
+  String get chatDeleted => 'This message was deleted';
+
+  @override
+  String get chatCancel => 'Cancel';
 }
