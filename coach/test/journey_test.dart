@@ -34,7 +34,7 @@ Widget _app(DemoBackend backend) => AppScope.demo(
 /// the sign-in screen itself is covered rather than skipped.
 Future<void> _signIn(WidgetTester tester) async {
   await tester.pumpAndSettle();
-  if (find.text('لوحتك').evaluate().isNotEmpty) {
+  if (find.text('إجمالي العملاء').evaluate().isNotEmpty) {
     await tester.tap(find.byKey(const ValueKey<String>('nav-4')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('خروج'));
@@ -79,13 +79,13 @@ void main() {
     await tester.pumpWidget(_app(DemoBackend(instant: true, at: _now)));
     await _signIn(tester);
 
-    expect(find.text('لوحتك'), findsOneWidget);
+    expect(find.text('إجمالي العملاء'), findsOneWidget);
     // Five active clients, one session today, three unread, eight meals: the
     // same rows the clients tab and the meal library show.
     expect(find.text('5'), findsWidgets);
-    expect(find.text('عملاء نشطين'), findsOneWidget);
-    expect(find.text('جلسة النهاردة'), findsOneWidget);
-    expect(find.text('جلسات النهاردة'), findsOneWidget);
+    expect(find.text('البرامج النشطة'), findsOneWidget);
+    expect(find.text('جلسات اليوم'), findsOneWidget);
+    expect(find.text('ملخص اليوم'), findsOneWidget);
     expect(find.text('أحمد سيد'), findsOneWidget);
   });
 
@@ -128,7 +128,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).last, 'شد حيلك النهاردة');
-    await tester.tap(find.text('إرسال'));
+    // The send control is the red icon button at the end of the composer.
+    await tester.tap(find.byIcon(Icons.send_rounded).last);
     await tester.pumpAndSettle();
 
     expect(find.text('شد حيلك النهاردة'), findsOneWidget,
@@ -235,8 +236,10 @@ void main() {
 
     // Programs and sessions live behind the library card on the dashboard,
     // which now sits below the form-check card and can be off the first screen.
+    // The dashboard is one vertical scroll view with a horizontal row inside
+    // it; the page is the last of the two.
     await tester.scrollUntilVisible(find.text('البرامج والجلسات'), 200,
-        scrollable: find.byType(Scrollable).first);
+        scrollable: find.byType(Scrollable).last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('البرامج والجلسات'));
     await tester.pumpAndSettle();
