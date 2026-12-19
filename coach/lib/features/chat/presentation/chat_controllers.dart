@@ -18,7 +18,8 @@ class ConversationsController extends Controller {
 
   Future<void> load() async {
     await run(() async {
-      _conversations = await _repo.loadConversations();
+      final result = await _repo.loadConversations();
+      _conversations = result.getOrElse((_) => _conversations);
     });
   }
 }

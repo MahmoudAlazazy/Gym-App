@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:fit_club_coach/features/chat/data/chat_repository.dart';
+import 'package:fit_club_coach/features/chat/domain/chat_failure.dart';
 import 'package:fit_club_coach/features/chat/domain/chat_message.dart';
 import 'package:fit_club_coach/features/chat/presentation/chat_thread_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 
 /// A repository whose send waits for the test, so the test can look at the
 /// screen's state while the server has not answered yet.
@@ -16,10 +18,11 @@ class _GatedRepository implements ChatRepository {
   int attempts = 0;
 
   @override
-  Future<List<Conversation>> loadConversations() async => const [];
+  Future<Either<ChatFailure, List<Conversation>>> loadConversations() async =>
+      const Right([]);
 
   @override
-  Future<List<ChatMessage>> loadThread(String clientId) async => [
+  Future<Either<ChatFailure, List<ChatMessage>>> loadThread(String clientId) async => Right([
         for (final body in sent)
           ChatMessage(
             id: 'server-${sent.indexOf(body)}',
@@ -27,13 +30,13 @@ class _GatedRepository implements ChatRepository {
             sentAt: DateTime(2026, 12, 19, 9),
             fromMe: true,
           ),
-      ];
+      ]);
 
   @override
   Stream<List<ChatMessage>> watchThread(String clientId) => const Stream.empty();
 
   @override
-  Future<void> send({
+  Future<Either<ChatFailure, Unit>> send({
     required String clientId,
     required String body,
     String? attachmentUrl,
@@ -43,26 +46,30 @@ class _GatedRepository implements ChatRepository {
     attempts++;
     final waiting = gate;
     if (waiting != null) await waiting.future;
-    if (failFirst && attempts == 1) throw StateError('offline');
+    if (failFirst && attempts == 1) return const Left(ChatFailure('offline'));
     sent.add(body);
+    return const Right(unit);
   }
 
   @override
-  Future<String> uploadChatPhoto({required List<int> bytes, required String extension}) async =>
-      'https://example.test/photo.jpg';
+  Future<Either<ChatFailure, String>> uploadChatPhoto(
+          {required List<int> bytes, required String extension}) async =>
+      const Right('https://example.test/photo.jpg');
 
   @override
-  Future<String> uploadVoice({required List<int> bytes, required String extension}) async =>
-      'https://example.test/note.m4a';
+  Future<Either<ChatFailure, String>> uploadVoice(
+          {required List<int> bytes, required String extension}) async =>
+      const Right('https://example.test/note.m4a');
 
   @override
-  Future<void> deleteMessage(String clientId, String messageId,
+  Future<Either<ChatFailure, Unit>> deleteMessage(String clientId, String messageId,
       {required bool forEveryone}) async {
     sent.removeWhere((body) => body.isEmpty);
+    return const Right(unit);
   }
 
   @override
-  Future<void> markRead(String clientId) async {}
+  Future<Either<ChatFailure, Unit>> markRead(String clientId) async => const Right(unit);
 }
 
 void main() {
