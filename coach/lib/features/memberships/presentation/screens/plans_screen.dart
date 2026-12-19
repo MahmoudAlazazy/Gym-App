@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/app_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
@@ -10,21 +11,21 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/coach_plan.dart';
-import '../memberships_controller.dart';
+import '../memberships_cubit.dart';
 
 /// The tiers he sells. What a client picks on his profile comes from here, so
 /// this is where a price is set.
 class PlansScreen extends StatefulWidget {
   const PlansScreen({super.key, this.controller});
 
-  final MembershipsController? controller;
+  final MembershipsCubit? controller;
 
   @override
   State<PlansScreen> createState() => _PlansScreenState();
 }
 
 class _PlansScreenState extends State<PlansScreen> {
-  MembershipsController? _controller;
+  MembershipsCubit? _controller;
 
   @override
   void initState() {
@@ -33,7 +34,7 @@ class _PlansScreenState extends State<PlansScreen> {
     if (_controller == null) {
       final repo = AppScope.of(context).memberships;
       if (repo != null) {
-        _controller = MembershipsController(repo);
+        _controller = MembershipsCubit(repo);
         _controller!.loadPlans();
       }
     }
@@ -41,7 +42,7 @@ class _PlansScreenState extends State<PlansScreen> {
 
   @override
   void dispose() {
-    if (widget.controller == null) _controller?.dispose();
+    if (widget.controller == null) _controller?.close();
     super.dispose();
   }
 
@@ -49,11 +50,11 @@ class _PlansScreenState extends State<PlansScreen> {
   Widget build(BuildContext context) {
     final controller = _controller;
     if (controller == null) return _body(context, null);
-    return AnimatedBuilder(
-        animation: controller, builder: (_, __) => _body(context, controller));
+    return BlocBuilder<MembershipsCubit, MembershipsState>(
+        bloc: controller, builder: (_, __) => _body(context, controller));
   }
 
-  Widget _body(BuildContext context, MembershipsController? controller) {
+  Widget _body(BuildContext context, MembershipsCubit? controller) {
     final l = AppLocalizations.of(context);
     final plans = controller?.plans ?? const <CoachPlan>[];
     return Scaffold(
@@ -83,7 +84,7 @@ class _PlansScreenState extends State<PlansScreen> {
   Widget _content(
     BuildContext context,
     AppLocalizations l,
-    MembershipsController? controller,
+    MembershipsCubit? controller,
     List<CoachPlan> plans,
   ) {
     if (controller == null) {
@@ -135,7 +136,7 @@ class _PlansScreenState extends State<PlansScreen> {
   Widget _card(
     BuildContext context,
     AppLocalizations l,
-    MembershipsController controller,
+    MembershipsCubit controller,
     CoachPlan plan,
   ) {
     final rejected = plan.isRejected;
@@ -345,7 +346,7 @@ class _PlansScreenState extends State<PlansScreen> {
   String _period(AppLocalizations l, int months) =>
       months == 1 ? l.planPerMonth : l.planPerMonths(months);
 
-  Future<void> _edit(BuildContext context, MembershipsController controller,
+  Future<void> _edit(BuildContext context, MembershipsCubit controller,
       CoachPlan? plan) async {
     await showModalBottomSheet<void>(
       context: context,
@@ -361,7 +362,7 @@ class _PlansScreenState extends State<PlansScreen> {
 class _PlanEditor extends StatefulWidget {
   const _PlanEditor({required this.controller, this.plan});
 
-  final MembershipsController controller;
+  final MembershipsCubit controller;
   final CoachPlan? plan;
 
   @override

@@ -13,7 +13,7 @@ import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:fit_club_coach/features/memberships/data/memberships_repository.dart';
 import 'package:fit_club_coach/features/memberships/domain/coach_plan.dart';
 import 'package:fit_club_coach/features/memberships/domain/coach_subscription.dart';
-import 'package:fit_club_coach/features/memberships/presentation/memberships_controller.dart';
+import 'package:fit_club_coach/features/memberships/presentation/memberships_cubit.dart';
 import 'package:fit_club_coach/features/memberships/presentation/screens/plans_screen.dart';
 
 import 'plans_card_preview.dart';
@@ -135,7 +135,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     for (final code in const ['ar', 'en']) {
-      final controller = MembershipsController(const _Repo());
+      final controller = MembershipsCubit(const _Repo());
       await controller.loadPlans();
       await tester.pumpWidget(MaterialApp(
         key: ValueKey('live-$code'),

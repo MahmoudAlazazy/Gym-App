@@ -26,7 +26,7 @@ import 'package:fit_club_coach/features/form_checks/data/api_form_checks_reposit
 import 'package:fit_club_coach/features/form_checks/presentation/form_checks_controller.dart';
 import 'package:fit_club_coach/features/form_checks/presentation/screens/form_checks_screen.dart';
 import 'package:fit_club_coach/features/memberships/data/api_memberships_repository.dart';
-import 'package:fit_club_coach/features/memberships/presentation/memberships_controller.dart';
+import 'package:fit_club_coach/features/memberships/presentation/memberships_cubit.dart';
 import 'package:fit_club_coach/features/memberships/presentation/screens/memberships_screen.dart';
 import 'package:fit_club_coach/features/memberships/presentation/screens/plans_screen.dart';
 import 'package:fit_club_coach/features/profile/presentation/profile_controller.dart';
@@ -220,13 +220,13 @@ void main() {
   });
 
   testWidgets('plans, live', (tester) async {
-    final controller = MembershipsController(ApiMembershipsRepository(api()));
+    final controller = MembershipsCubit(ApiMembershipsRepository(api()));
     await tester.runAsync(() => controller.loadPlans());
     await _shoot(tester, 'plans', PlansScreen(controller: controller));
   });
 
   testWidgets('memberships, live', (tester) async {
-    final controller = MembershipsController(ApiMembershipsRepository(api()));
+    final controller = MembershipsCubit(ApiMembershipsRepository(api()));
     await tester.runAsync(() => controller.loadMemberships());
     await _shoot(
         tester, 'memberships', MembershipsScreen(controller: controller));

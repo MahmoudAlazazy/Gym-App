@@ -12,7 +12,7 @@ import 'package:fit_club_coach/features/form_checks/data/api_form_checks_reposit
 import 'package:fit_club_coach/features/form_checks/presentation/form_checks_controller.dart';
 import 'package:fit_club_coach/features/form_checks/presentation/screens/form_checks_screen.dart';
 import 'package:fit_club_coach/features/memberships/data/api_memberships_repository.dart';
-import 'package:fit_club_coach/features/memberships/presentation/memberships_controller.dart';
+import 'package:fit_club_coach/features/memberships/presentation/memberships_cubit.dart';
 import 'package:fit_club_coach/features/memberships/presentation/screens/memberships_screen.dart';
 import 'package:fit_club_coach/features/memberships/presentation/screens/plans_screen.dart';
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
@@ -135,7 +135,7 @@ void main() {
         'commission_cents': 30000, 'net_cents': 210000, 'payments': 2,
       },
     }));
-    final controller = MembershipsController(repo);
+    final controller = MembershipsCubit(repo);
     await controller.loadMemberships();
     await _shoot(tester, 'pv-coach-memberships', MembershipsScreen(controller: controller));
   });
@@ -161,7 +161,7 @@ void main() {
         ],
       },
     }));
-    final controller = MembershipsController(repo);
+    final controller = MembershipsCubit(repo);
     await controller.loadPlans();
     await _shoot(tester, 'pv-coach-plans', PlansScreen(controller: controller));
   });

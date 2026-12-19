@@ -17,7 +17,7 @@ import 'package:fit_club_coach/features/clients/domain/coach_client.dart';
 import 'package:fit_club_coach/features/clients/presentation/clients_controller.dart';
 import 'package:fit_club_coach/features/memberships/data/api_memberships_repository.dart';
 import 'package:fit_club_coach/features/memberships/domain/coach_plan.dart';
-import 'package:fit_club_coach/features/memberships/presentation/memberships_controller.dart';
+import 'package:fit_club_coach/features/memberships/presentation/memberships_cubit.dart';
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -101,7 +101,7 @@ Future<List<CoachClient>> liveClients(WidgetTester tester) async {
 
 Future<List<CoachPlan>> livePlans(WidgetTester tester) async {
   if (_plans != null) return _plans!;
-  final controller = MembershipsController(ApiMembershipsRepository(_api()));
+  final controller = MembershipsCubit(ApiMembershipsRepository(_api()));
   await tester.runAsync(() => controller.loadPlans());
   expect(controller.plans, isNotEmpty, reason: 'live tiers came back');
   return _plans = controller.plans;
