@@ -15,7 +15,7 @@ import 'package:gym_app/core/ui/widgets/chat_bubble.dart';
 import 'package:gym_app/features/home/domain/entities/home_overview.dart';
 import 'package:gym_app/features/home/domain/repositories/home_repository.dart';
 import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
-import 'package:gym_app/features/home/presentation/home_controller.dart';
+import 'package:gym_app/features/home/presentation/home_cubit.dart';
 import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
 import 'package:gym_app/features/coaches/data/datasources/api_coach_data_source.dart';
 import 'package:gym_app/features/coaches/data/repositories/coach_directory_repository_impl.dart';
@@ -137,7 +137,7 @@ void main() {
 
     // The same list inside the client's shell, so the bar is in the picture:
     // the coaches route keeps Home first and the coaches tab selected.
-    final home = HomeController(LoadHomeOverview(_Home()));
+    final home = HomeCubit(LoadHomeOverview(_Home()));
     await tester.runAsync(home.load);
     for (final locale in ['ar', 'en']) {
       await shoot(

@@ -6,7 +6,7 @@ import 'package:gym_app/core/ui/widgets/primary_button.dart';
 import 'package:gym_app/features/auth/domain/entities/app_user.dart';
 import 'package:gym_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:gym_app/features/auth/domain/usecases/auth_usecases.dart';
-import 'package:gym_app/features/profile/presentation/profile_controller.dart';
+import 'package:gym_app/features/profile/presentation/profile_cubit.dart';
 import 'package:gym_app/features/profile/presentation/screens/profile_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -43,12 +43,12 @@ class _Auth implements AuthRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
-ProfileController _controller(_Auth auth) => ProfileController(
+ProfileCubit _controller(_Auth auth) => ProfileCubit(
       loadCurrentUser: LoadCurrentUser(auth),
       updateProfile: UpdateProfile(auth),
     );
 
-Future<void> _pump(WidgetTester tester, ProfileController controller,
+Future<void> _pump(WidgetTester tester, ProfileCubit controller,
     {Locale locale = const Locale('en')}) async {
   tester.view.physicalSize = const Size(672, 1960);
   tester.view.devicePixelRatio = 2.0;
@@ -142,20 +142,20 @@ void main() {
 
   group('the rules the button obeys', () {
     test('a name of spaces is not a name', () {
-      expect(ProfileController.nameIsUsable('   '), isFalse);
-      expect(ProfileController.nameIsUsable('Mahmoud'), isTrue);
-      expect(ProfileController.nameIsUsable('x' * 121), isFalse);
+      expect(ProfileCubit.nameIsUsable('   '), isFalse);
+      expect(ProfileCubit.nameIsUsable('Mahmoud'), isTrue);
+      expect(ProfileCubit.nameIsUsable('x' * 121), isFalse);
     });
 
     test(
         'a phone is digits with an optional + and the usual separators, or empty',
         () {
-      expect(ProfileController.phoneIsUsable(''), isTrue);
-      expect(ProfileController.phoneIsUsable('01023117751'), isTrue);
-      expect(ProfileController.phoneIsUsable('+20 102 311 7751'), isTrue);
-      expect(ProfileController.phoneIsUsable('0102-311-7751'), isTrue);
-      expect(ProfileController.phoneIsUsable('call me'), isFalse);
-      expect(ProfileController.phoneIsUsable('12'), isFalse);
+      expect(ProfileCubit.phoneIsUsable(''), isTrue);
+      expect(ProfileCubit.phoneIsUsable('01023117751'), isTrue);
+      expect(ProfileCubit.phoneIsUsable('+20 102 311 7751'), isTrue);
+      expect(ProfileCubit.phoneIsUsable('0102-311-7751'), isTrue);
+      expect(ProfileCubit.phoneIsUsable('call me'), isFalse);
+      expect(ProfileCubit.phoneIsUsable('12'), isFalse);
     });
   });
 

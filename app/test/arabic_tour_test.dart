@@ -22,7 +22,7 @@ import 'package:gym_app/features/form_check/presentation/screens/form_check_scre
 import 'package:gym_app/features/home/domain/entities/home_overview.dart';
 import 'package:gym_app/features/home/domain/repositories/home_repository.dart';
 import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
-import 'package:gym_app/features/home/presentation/home_controller.dart';
+import 'package:gym_app/features/home/presentation/home_cubit.dart';
 import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
 import 'package:gym_app/features/memberships/domain/entities/membership_plan.dart';
 import 'package:gym_app/features/memberships/domain/repositories/membership_repository.dart';
@@ -37,7 +37,7 @@ import 'package:gym_app/features/onboarding/presentation/screens/onboarding_scre
 import 'package:gym_app/features/onboarding/presentation/screens/splash_screen.dart';
 import 'package:gym_app/features/plan/presentation/screens/your_plan_screen.dart';
 import 'package:gym_app/features/profile/domain/repositories/avatar_repository.dart';
-import 'package:gym_app/features/profile/presentation/profile_controller.dart';
+import 'package:gym_app/features/profile/presentation/profile_cubit.dart';
 import 'package:gym_app/features/profile/presentation/screens/profile_screen.dart';
 import 'package:gym_app/features/progress/presentation/screens/progress_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
@@ -262,7 +262,7 @@ class _Avatars implements AvatarRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
-ProfileController _profile() => ProfileController(
+ProfileCubit _profile() => ProfileCubit(
       loadCurrentUser: LoadCurrentUser(_Auth(const AppUser(
         id: 'client-1',
         role: UserRole.client,
@@ -304,7 +304,7 @@ void main() {
   testWidgets('questionnaire',
       (t) => _shoot(t, 'client-questionnaire', const QuestionnaireFlow()));
   testWidgets('home', (tester) async {
-    final controller = HomeController(LoadHomeOverview(_Home()));
+    final controller = HomeCubit(LoadHomeOverview(_Home()));
     await controller.load();
     await _shoot(tester, 'client-home', HomeScreen(controller: controller));
   });
@@ -387,7 +387,7 @@ void main() {
 
   // --- coach
   testWidgets('coach home', (tester) async {
-    final controller = HomeController(LoadHomeOverview(_Home()));
+    final controller = HomeCubit(LoadHomeOverview(_Home()));
     await controller.load();
     await _shoot(tester, 'coach-home', HomeScreen(controller: controller));
   });
