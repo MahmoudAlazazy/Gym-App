@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
-import '../../data/api_water_repository.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../water_cubit.dart';
 import '../../data/water_reminder.dart';
 import '../../domain/water_day.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -289,10 +291,11 @@ class _GlassPainter extends CustomPainter {
 /// The card as the home screen uses it: it reads today's count, writes every
 /// tap, and never shows a number it has not heard back from the server.
 class WaterTrackerCard extends StatefulWidget {
-  const WaterTrackerCard({super.key, this.repository, this.reminder});
+  const WaterTrackerCard({super.key, this.controller, this.reminder});
 
   /// Null in the demo build, where there is no API to read or write.
-  final ApiWaterRepository? repository;
+  /// Today's water and the two actions on it. Null in a capture with no session.
+  final WaterCubit? controller;
 
   /// The phone's own water reminders, re-armed with every count that comes back
   /// from the server so a finished day drops the rest of its nudges.
@@ -303,69 +306,46 @@ class WaterTrackerCard extends StatefulWidget {
 }
 
 class _WaterTrackerCardState extends State<WaterTrackerCard> {
-  WaterDay? _day;
-  bool _saving = false;
-  bool _failed = false;
-
   @override
   void initState() {
     super.initState();
-    _load();
+    // The read starts here, not after a frame: the cubit's first state is
+    // emitted once the answer is in, so nothing rebuilds a widget that is still
+    // mounting.
+    _read();
   }
 
-  Future<void> _load() async {
-    final repository = widget.repository;
-    if (repository == null) return;
-    try {
-      final day = await repository.read();
-      if (!mounted) return;
-      setState(() {
-        _day = day;
-        _failed = false;
-      });
-      // The first run asks for the permission the reminders need, so the phone
-      // is ready before the first cup is tapped.
-      await widget.reminder?.askOnFirstRun().catchError((Object _) => false);
-      if (!mounted) return;
-      _arm(day);
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _failed = true);
-    }
+  @override
+  void didUpdateWidget(WaterTrackerCard old) {
+    super.didUpdateWidget(old);
+    // A new cubit means a new day to read: the state lives in the cubit, so a
+    // reused State would otherwise keep showing the one before it.
+    if (!identical(old.controller, widget.controller)) _read();
   }
 
-  /// A tap fills up to the cup he touched, or empties back to it: the cup he
-  /// touched is the last one he is saying he drank, and the one before it if he
-  /// touched a full one.
+  WaterState get _state =>
+      widget.controller?.state ?? const WaterState(isDemo: true);
+
+  Future<void> _read() async {
+    final controller = widget.controller;
+    if (controller == null) return;
+    await controller.load();
+    final day = controller.state.day;
+    if (!mounted || day == null) return;
+    // The first run asks for the permission the reminders need, so the phone is
+    // ready before the first cup is tapped.
+    await widget.reminder?.askOnFirstRun().catchError((Object _) => false);
+    if (!mounted) return;
+    _arm(day);
+  }
+
   Future<void> _tap(int index) async {
-    final repository = widget.repository;
-    final day = _day;
-    if (repository == null || day == null || _saving) return;
-    final next = index + 1 <= day.cups ? index : index + 1;
-    if (next == day.cups) return;
-    setState(() {
-      _day = day.withCups(next);
-      _saving = true;
-      _failed = false;
-    });
-    try {
-      final saved = await repository.setCups(next);
-      if (!mounted) return;
-      setState(() {
-        _day = saved;
-        _saving = false;
-      });
-      _arm(saved);
-    } catch (_) {
-      if (!mounted) return;
-      // The number goes back to what the server last said: a cup that was never
-      // saved must not stay on the screen looking drunk.
-      setState(() {
-        _day = day;
-        _saving = false;
-        _failed = true;
-      });
-    }
+    final controller = widget.controller;
+    if (controller == null) return;
+    await controller.tap(index);
+    if (!mounted) return;
+    final state = controller.state;
+    if (!state.failed && state.day != null) _arm(state.day!);
   }
 
   /// Re-arms the reminders for this count. A failure here is not a reason to
@@ -387,8 +367,16 @@ class _WaterTrackerCardState extends State<WaterTrackerCard> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.repository == null) return const SizedBox.shrink();
-    final day = _day;
+    final controller = widget.controller;
+    if (controller == null) return const SizedBox.shrink();
+    return BlocBuilder<WaterCubit, WaterState>(
+      bloc: controller,
+      builder: (context, _) => _body(context),
+    );
+  }
+
+  Widget _body(BuildContext context) {
+    final day = _state.day;
     final l = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -398,7 +386,7 @@ class _WaterTrackerCardState extends State<WaterTrackerCard> {
           goal: day?.goal ?? 8,
           onTap: day == null ? null : _tap,
         ),
-        if (_failed)
+        if (_state.failed)
           Padding(
             padding: const EdgeInsets.only(top: 6, left: 2),
             child: ScriptText(

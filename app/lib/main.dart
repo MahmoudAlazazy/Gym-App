@@ -13,6 +13,8 @@ import 'features/chat/di/chat_module.dart';
 import 'core/session/deep_link.dart';
 import 'features/workouts/presentation/widgets/muscle_map_body.dart';
 import 'features/home/di/home_module.dart';
+import 'features/home/di/water_module.dart';
+import 'features/nutrition/di/nutrition_module.dart';
 import 'features/plan/di/plan_module.dart';
 import 'features/workouts/di/workouts_module.dart';
 import 'features/profile/di/profile_module.dart';
@@ -59,6 +61,8 @@ Future<void> main() async {
     registerProfileModule(profileContainer);
     registerPlanModule(planContainer);
     registerWorkoutsModule(workoutsContainer);
+    registerNutritionModule(nutritionContainer);
+    registerWaterModule(waterContainer);
     if (AppConfig.isBackendConfigured) {
       // Opened from the confirmation email: finish the sign-in before the first
       // frame, so the session gate sends the person to the questionnaire rather

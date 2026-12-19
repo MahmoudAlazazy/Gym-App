@@ -4,6 +4,9 @@ import 'package:gym_app/features/home/data/api_water_repository.dart';
 import 'package:gym_app/features/home/domain/water_day.dart';
 import 'package:gym_app/features/home/presentation/widgets/water_tracker.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+import 'package:gym_app/features/home/domain/repositories/water_repository.dart';
+import 'package:gym_app/features/home/domain/usecases/water_usecases.dart';
+import 'package:gym_app/features/home/presentation/water_cubit.dart';
 
 /// The API, without a network: it records what it was asked to save.
 class _Water implements ApiWaterRepository {
@@ -31,7 +34,7 @@ Future<void> _pump(WidgetTester tester, _Water water,
     locale: locale,
     supportedLocales: const [Locale('en'), Locale('ar')],
     localizationsDelegates: AppLocalizations.localizationsDelegates,
-    home: Scaffold(body: WaterTrackerCard(repository: water)),
+    home: Scaffold(body: WaterTrackerCard(controller: _cubit(water))),
   ));
   await tester.pumpAndSettle();
 }
@@ -91,3 +94,10 @@ void main() {
     expect(_filled(), 2);
   });
 }
+
+/// The card's cubit over a fake, so a capture exercises the same path the app
+/// has: use cases on top of the repository.
+WaterCubit _cubit(WaterRepository repository) => WaterCubit(
+      read: ReadWaterDay(repository),
+      setCups: SetWaterCups(repository),
+    );
