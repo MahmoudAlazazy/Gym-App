@@ -13,14 +13,13 @@ Map<String, WidgetBuilder> get onboardingRoutes => {
       questionnaire: (context) => Builder(builder: (context) {
         final t = AppLocalizations.of(context);
         final navigator = Navigator.of(context);
-        final draft = ServiceLocator.registrationDraft..restore();
+        // The draft was read back once before the first frame; the routes read
+        // it from memory instead of asking the store again, so a restore can
+        // never overwrite what he just typed.
+        final draft = ServiceLocator.registrationDraft;
         final goals = GoalProfileController(initial: draft.answers);
         final auth = authCubit();
-        final registration = RegistrationController(
-          auth: auth,
-          draft: draft,
-          saveAnswers: ServiceLocator.saveGoalAnswers,
-        );
+        final registration = registrationCubit();
         return QuestionnaireFlow(
           controller: goals,
           onFinish: () async {
@@ -47,7 +46,9 @@ Map<String, WidgetBuilder> get onboardingRoutes => {
               case RegistrationResult.failed:
                 // Once the account exists the only thing left is the answer
                 // save, and pressing again retries just that.
-                if (auth.user != null) return t.accountCreatedAnswersPending;
+                if (auth.state.user != null) {
+                  return t.accountCreatedAnswersPending;
+                }
                 return signUpReason(registration.failureReason, t);
             }
           },

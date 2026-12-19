@@ -9,7 +9,7 @@ import 'package:gym_app/features/auth/data/repositories/auth_repository_impl.dar
 import 'package:gym_app/features/auth/domain/registration_draft.dart';
 import 'package:gym_app/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:gym_app/features/auth/presentation/auth_cubit.dart';
-import 'package:gym_app/features/auth/presentation/registration_controller.dart';
+import 'package:gym_app/features/auth/presentation/registration_cubit.dart';
 import 'package:gym_app/features/auth/presentation/screens/register_screen.dart';
 import 'package:gym_app/features/onboarding/data/datasources/api_goal_profile_data_source.dart';
 import 'package:gym_app/features/onboarding/domain/entities/goal_profile.dart';
@@ -123,7 +123,7 @@ void main() {
     expect(wire.calls, isEmpty, reason: 'the form itself sends nothing');
 
     final goals = GoalProfileController(initial: draft.answers);
-    final registration = RegistrationController(
+    final registration = RegistrationCubit(
       auth: auth,
       draft: draft,
       saveAnswers: SaveGoalAnswers(ApiGoalProfileDataSource(api)),
@@ -199,7 +199,7 @@ void main() {
           email: 'taken@example.test',
           password: 'Str0ngPassw0rd');
     final goals = GoalProfileController();
-    final registration = RegistrationController(
+    final registration = RegistrationCubit(
       auth: auth,
       draft: draft,
       saveAnswers: SaveGoalAnswers(ApiGoalProfileDataSource(api)),

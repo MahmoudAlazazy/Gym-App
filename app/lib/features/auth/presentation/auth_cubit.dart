@@ -4,8 +4,13 @@ import '../domain/auth_failure.dart';
 import '../domain/entities/app_user.dart';
 import '../domain/usecases/auth_usecases.dart';
 
+/// One value that means "leave this field as it is", so a copy can clear a
+/// nullable field without a second flag for every one of them.
+const Object _keep = Object();
+
 /// Session state for the whole app: who is signed in, and the actions that
-/// change it. It calls use cases and nothing else.
+/// change it. Every field is read-only; the cubit replaces the state instead of
+/// writing into it.
 class AuthState {
   const AuthState({
     this.user,
@@ -27,6 +32,8 @@ class AuthState {
   /// what to send.
   final String? pendingEmail;
 
+  /// True while an action is running. A second tap while it is set is ignored,
+  /// so one press can never send two requests.
   final bool busy;
 
   /// The last failure, cleared by the next action.
@@ -39,8 +46,60 @@ class AuthState {
   /// this rather than assume: with no use case the answer is false and means
   /// "not configured", which is not the same as "the server said no".
   final bool canSignUp;
+
+  /// The same state with the named fields replaced. [user], [pendingEmail] and
+  /// [failure] are nullable and are cleared on purpose, so passing null clears
+  /// them and leaving the argument out keeps them.
+  AuthState copyWith({
+    Object? user = _keep,
+    bool? needsConfirmation,
+    Object? pendingEmail = _keep,
+    bool? busy,
+    Object? failure = _keep,
+    bool? isDemo,
+    bool? canSignUp,
+  }) =>
+      AuthState(
+        user: identical(user, _keep) ? this.user : user as AppUser?,
+        needsConfirmation: needsConfirmation ?? this.needsConfirmation,
+        pendingEmail: identical(pendingEmail, _keep)
+            ? this.pendingEmail
+            : pendingEmail as String?,
+        busy: busy ?? this.busy,
+        failure:
+            identical(failure, _keep) ? this.failure : failure as AuthFailure?,
+        isDemo: isDemo ?? this.isDemo,
+        canSignUp: canSignUp ?? this.canSignUp,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      other is AuthState &&
+      other.user?.id == user?.id &&
+      other.needsConfirmation == needsConfirmation &&
+      other.pendingEmail == pendingEmail &&
+      other.busy == busy &&
+      other.failure?.message == failure?.message &&
+      other.failure?.code == failure?.code &&
+      other.isDemo == isDemo &&
+      other.canSignUp == canSignUp;
+
+  @override
+  int get hashCode => Object.hash(
+        user?.id,
+        needsConfirmation,
+        pendingEmail,
+        busy,
+        failure?.message,
+        failure?.code,
+        isDemo,
+        canSignUp,
+      );
 }
 
+/// The session: who is signed in, and the actions that change it. It calls use
+/// cases and nothing else, and holds no field of its own - everything it knows
+/// is in the state it emits.
 class AuthCubit extends Cubit<AuthState> {
   AuthCubit({
     LoadCurrentUser? loadCurrentUser,
@@ -73,60 +132,36 @@ class AuthCubit extends Cubit<AuthState> {
   final ForgotPassword? _forgotPassword;
   final ResetPassword? _resetPassword;
 
-  AppUser? _user;
-  bool _needsConfirmation = false;
-  String? _pendingEmail;
-  bool _busy = false;
-  AuthFailure? _failure;
-
-  /// The address a signup or a reset is waiting on, for the screen that shows it.
-  String? get pendingEmail => _pendingEmail;
-
-  /// The account this cubit holds, for a caller that asks right after an action.
-  AppUser? get user => _user;
-
-  void _emit() {
-    emit(AuthState(
-      user: _user,
-      needsConfirmation: _needsConfirmation,
-      pendingEmail: _pendingEmail,
-      busy: _busy,
-      failure: _failure,
-      isDemo: _loadCurrentUser == null,
-      canSignUp: _signUp != null,
-    ));
-  }
-
   /// Runs one action with busy set, recording whatever failure it answers with.
-  /// The screen decides how to show it.
-  Future<bool> _run(Future<AuthFailure?> Function() action) async {
-    if (_busy) return false;
-    _busy = true;
-    _failure = null;
-    _emit();
-    AuthFailure? failure;
+  /// The screen decides how to show it. A call that arrives while another is
+  /// running is ignored, and an action that finishes after the cubit closed
+  /// writes nothing.
+  Future<bool> _run(
+      Future<AuthState> Function(AuthState current) action) async {
+    if (state.busy) return false;
+    emit(state.copyWith(busy: true, failure: null));
+    AuthState next;
     try {
-      failure = await action();
+      next = await action(state);
     } catch (error) {
-      failure = AuthFailure.from(error);
+      next = state.copyWith(failure: AuthFailure.from(error));
     }
-    _busy = false;
-    _failure = failure;
-    _emit();
-    return failure == null;
+    final ok = next.failure == null;
+    if (isClosed) return ok;
+    emit(next.copyWith(busy: false));
+    return ok;
   }
 
+  /// Reads the account the device already holds. The only read that decides
+  /// whether the app opens signed in.
   Future<bool> restore() async {
     final useCase = _loadCurrentUser;
     if (useCase == null) return false;
-    return _run(() async {
+    return _run((current) async {
       final result = await useCase();
       return result.fold(
-        (failure) => failure,
-        (user) {
-          _user = user;
-          return null;
-        },
+        (failure) => current.copyWith(failure: failure),
+        (user) => current.copyWith(user: user),
       );
     });
   }
@@ -134,18 +169,15 @@ class AuthCubit extends Cubit<AuthState> {
   Future<bool> signIn({required String email, required String password}) async {
     final useCase = _signIn;
     if (useCase == null) return false;
-    _needsConfirmation = false;
-    final ok = await _run(() async {
+    final ok = await _run((current) async {
       final result = await useCase(email: email, password: password);
       return result.fold(
-        (failure) => failure,
-        (user) {
-          _user = user;
-          return null;
-        },
+        (failure) =>
+            current.copyWith(needsConfirmation: false, failure: failure),
+        (user) => current.copyWith(needsConfirmation: false, user: user),
       );
     });
-    return ok && _user != null;
+    return ok && state.user != null;
   }
 
   Future<bool> signUp({
@@ -156,7 +188,7 @@ class AuthCubit extends Cubit<AuthState> {
   }) async {
     final useCase = _signUp;
     if (useCase == null) return false;
-    return _run(() async {
+    return _run((current) async {
       final result = await useCase(
         email: email,
         password: password,
@@ -164,13 +196,12 @@ class AuthCubit extends Cubit<AuthState> {
         phone: phone,
       );
       return result.fold(
-        (failure) => failure,
-        (outcome) {
-          _user = outcome.user;
-          _needsConfirmation = outcome.needsConfirmation;
-          _pendingEmail = outcome.needsConfirmation ? email.trim() : null;
-          return null;
-        },
+        (failure) => current.copyWith(failure: failure),
+        (outcome) => current.copyWith(
+          user: outcome.user,
+          needsConfirmation: outcome.needsConfirmation,
+          pendingEmail: outcome.needsConfirmation ? email.trim() : null,
+        ),
       );
     });
   }
@@ -179,30 +210,32 @@ class AuthCubit extends Cubit<AuthState> {
   /// and the app can open the home screen.
   Future<bool> verifyEmail(String code) async {
     final useCase = _verifyEmail;
-    final email = _pendingEmail;
+    final email = state.pendingEmail;
     if (useCase == null || email == null) return false;
-    final ok = await _run(() async {
+    final ok = await _run((current) async {
       final result = await useCase(email: email, code: code);
       return result.fold(
-        (failure) => failure,
-        (user) {
-          _user = user;
-          _needsConfirmation = false;
-          _pendingEmail = null;
-          return null;
-        },
+        (failure) => current.copyWith(failure: failure),
+        (user) => current.copyWith(
+          user: user,
+          needsConfirmation: false,
+          pendingEmail: null,
+        ),
       );
     });
-    return ok && _user != null;
+    return ok && state.user != null;
   }
 
   Future<bool> resendVerification() async {
     final useCase = _resendVerification;
-    final email = _pendingEmail;
+    final email = state.pendingEmail;
     if (useCase == null || email == null) return false;
-    return _run(() async {
+    return _run((current) async {
       final result = await useCase(email: email);
-      return result.fold((failure) => failure, (_) => null);
+      return result.fold(
+        (failure) => current.copyWith(failure: failure),
+        (_) => current,
+      );
     });
   }
 
@@ -212,14 +245,11 @@ class AuthCubit extends Cubit<AuthState> {
     final useCase = _forgotPassword;
     if (useCase == null) return false;
     final trimmed = email.trim();
-    return _run(() async {
+    return _run((current) async {
       final result = await useCase(email: trimmed);
       return result.fold(
-        (failure) => failure,
-        (_) {
-          _pendingEmail = trimmed;
-          return null;
-        },
+        (failure) => current.copyWith(failure: failure),
+        (_) => current.copyWith(pendingEmail: trimmed),
       );
     });
   }
@@ -229,39 +259,34 @@ class AuthCubit extends Cubit<AuthState> {
   Future<bool> resetPassword(String code, String newPassword) async {
     final reset = _resetPassword;
     final signInUseCase = _signIn;
-    final email = _pendingEmail;
+    final email = state.pendingEmail;
     if (reset == null || signInUseCase == null || email == null) return false;
-    final ok = await _run(() async {
+    final ok = await _run((current) async {
       final result =
           await reset(email: email, code: code, newPassword: newPassword);
       final failure = result.fold((failure) => failure, (_) => null);
-      if (failure != null) return failure;
+      if (failure != null) return current.copyWith(failure: failure);
       final signedIn = await signInUseCase(email: email, password: newPassword);
       return signedIn.fold(
-        (failure) => failure,
-        (user) {
-          _user = user;
-          _needsConfirmation = false;
-          _pendingEmail = null;
-          return null;
-        },
+        (failure) => current.copyWith(failure: failure),
+        (user) => current.copyWith(
+          user: user,
+          needsConfirmation: false,
+          pendingEmail: null,
+        ),
       );
     });
-    return ok && _user != null;
+    return ok && state.user != null;
   }
 
   Future<void> signOut() async {
     final useCase = _signOut;
     if (useCase == null) return;
-    await _run(() async {
+    await _run((current) async {
       final result = await useCase();
       return result.fold(
-        (failure) => failure,
-        (_) {
-          _user = null;
-          _needsConfirmation = false;
-          return null;
-        },
+        (failure) => current.copyWith(failure: failure),
+        (_) => current.copyWith(user: null, needsConfirmation: false),
       );
     });
   }
