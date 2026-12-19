@@ -6,7 +6,7 @@ import '../route_paths.dart';
 Map<String, WidgetBuilder> get homeRoutes => {
       home: (context) {
         final bell = notificationsController()..load();
-        final homeController = HomeController(ServiceLocator.loadHomeOverview);
+        final homeController = ServiceLocator.homeController;
         // Home is the first tab and the one that opens; until he has a coach
         // the coaches list sits beside it as its own tab.
         return AnimatedBuilder(
