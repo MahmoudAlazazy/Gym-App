@@ -28,7 +28,7 @@ const upload = multer({
  * /api/uploads/<id>; that path still serves the same bytes, because those URLs
  * are already stored in profiles, receipts and meal rows.
  */
-export async function sendUpload(rawId: string, res: Response): Promise<void> {
+export async function sendUpload(rawId: string, res: Response, range?: string): Promise<void> {
   const id = z.string().uuid().safeParse(rawId);
   if (!id.success) throw notFound('No such file');
   const row = await one<{ id: string; mime: string; data: Buffer }>(
@@ -42,7 +42,43 @@ export async function sendUpload(rawId: string, res: Response): Promise<void> {
   // script, no frame, and a name that cannot be guessed from the URL.
   res.setHeader('Content-Security-Policy', fileCsp());
   res.setHeader('Content-Disposition', `inline; filename="${row.id}.${extensionFor(row.mime)}"`);
+  // A player asks for a byte range before it plays a clip; a server that cannot
+  // answer leaves the bigger ones stuck on a black screen.
+  res.setHeader('Accept-Ranges', 'bytes');
+  const total = row.data.length;
+  const asked = range ? parseRange(range, total) : null;
+  if (asked) {
+    const chunk = row.data.subarray(asked.start, asked.end + 1);
+    res.status(206);
+    res.setHeader('Content-Range', `bytes ${asked.start}-${asked.end}/${total}`);
+    res.setHeader('Content-Length', String(chunk.length));
+    res.end(chunk);
+    return;
+  }
   res.status(200).send(row.data);
+}
+
+/// The one range form a media player sends: `bytes=start-end`, either end
+/// optional. Anything else is served whole, which every client accepts.
+function parseRange(header: string, total: number): { start: number; end: number } | null {
+  const match = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
+  if (!match) return null;
+  const [, rawStart, rawEnd] = match;
+  if (!rawStart && !rawEnd) return null;
+  let start: number;
+  let end: number;
+  if (!rawStart) {
+    const last = Number(rawEnd);
+    if (!Number.isFinite(last) || last <= 0) return null;
+    start = Math.max(0, total - last);
+    end = total - 1;
+  } else {
+    start = Number(rawStart);
+    end = rawEnd ? Number(rawEnd) : total - 1;
+  }
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return null;
+  if (start < 0 || start >= total || end < start) return null;
+  return { start, end: Math.min(end, total - 1) };
 }
 
 const ALLOWED = [
@@ -120,7 +156,7 @@ route({
   summary: 'Read an uploaded file',
   description: 'Public by unguessable id so an <img> tag can load it without a token.',
   auth: 'public',
-  handler: async ({ params, res }: Ctx) => sendUpload(params.id, res),
+  handler: async ({ params, res, req }: Ctx) => sendUpload(params.id, res, req.headers.range),
 });
 
 route({
