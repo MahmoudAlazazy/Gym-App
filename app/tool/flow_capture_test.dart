@@ -16,7 +16,7 @@ import 'package:gym_app/features/plan/data/datasources/api_week_plan_data_source
 import 'package:gym_app/features/plan/data/repositories/week_plan_repository_impl.dart';
 import 'package:gym_app/features/plan/domain/usecases/load_week_plan.dart';
 import 'package:gym_app/features/plan/presentation/screens/your_plan_screen.dart';
-import 'package:gym_app/features/plan/presentation/week_plan_controller.dart';
+import 'package:gym_app/features/plan/presentation/plan_cubit.dart';
 import 'package:gym_app/features/workouts/data/datasources/api_workout_detail_source.dart';
 import 'package:gym_app/features/workouts/presentation/screens/exercise_detail_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_detail_screen.dart';
@@ -119,7 +119,7 @@ void main() {
     }
 
     // The plans screen, as the app opens it: the week the coach sent.
-    final week = WeekPlanController(LoadWeekPlan(
+    final week = PlanCubit(LoadWeekPlan(
         WeekPlanRepositoryImpl(ApiWeekPlanDataSource(CachedApiClient(api)))));
     await tester.runAsync(week.load);
     await shoot('flow-coach-1-plans', YourPlanScreen(controller: week));
