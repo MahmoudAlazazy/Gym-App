@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fpdart/fpdart.dart';
 
 import '../domain/chat_failure.dart';
 import '../domain/entities/chat_attachment.dart';
@@ -116,6 +117,11 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
   /// How much of each file has gone up, by the same token.
   final Map<String, double> _uploadProgress = <String, double>{};
 
+  /// Files in flight right now. A file that failed and is waiting for the retry
+  /// is queued, not uploading: the attach button must come back so the next
+  /// file can be picked.
+  int _uploadsInFlight = 0;
+
   bool _typingSent = false;
   Timer? _typingOff;
 
@@ -125,7 +131,7 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
       live: _live,
       peerTyping: _peerTyping,
       queued: _queue.length,
-      uploading: _pendingAttachments.isNotEmpty,
+      uploading: _uploadsInFlight > 0,
       busy: _busy,
       failure: _failure,
       isDemo: _load == null || _send == null,
@@ -304,14 +310,22 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
     _emit();
 
     return _run(() async {
-      final result = await useCase(
-        attachment,
-        clientToken: token,
-        onProgress: (progress) {
-          _uploadProgress[token] = progress;
-          _emit();
-        },
-      );
+      _uploadsInFlight++;
+      _emit();
+      final Either<ChatFailure, Unit> result;
+      try {
+        result = await useCase(
+          attachment,
+          clientToken: token,
+          onProgress: (progress) {
+            _uploadProgress[token] = progress;
+            _emit();
+          },
+        );
+      } finally {
+        _uploadsInFlight--;
+        _emit();
+      }
       if (result.isLeft()) {
         return result.fold((failure) => failure, (_) => null);
       }
@@ -350,14 +364,22 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
         final attachment = _pendingAttachments[message.clientToken];
         final ok = await _run(() async {
           if (attachment != null) {
-            final result = await _sendAttachment!(
-              attachment,
-              clientToken: message.clientToken,
-              onProgress: (progress) {
-                _uploadProgress[message.clientToken!] = progress;
-                _emit();
-              },
-            );
+            _uploadsInFlight++;
+            _emit();
+            final Either<ChatFailure, Unit> result;
+            try {
+              result = await _sendAttachment!(
+                attachment,
+                clientToken: message.clientToken,
+                onProgress: (progress) {
+                  _uploadProgress[message.clientToken!] = progress;
+                  _emit();
+                },
+              );
+            } finally {
+              _uploadsInFlight--;
+              _emit();
+            }
             final failure = result.fold((failure) => failure, (_) => null);
             if (failure != null) return failure;
             _pendingAttachments.remove(message.clientToken);

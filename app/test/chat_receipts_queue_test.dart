@@ -172,9 +172,26 @@ void main() {
     // The bubble stays, marked as not sent: a file that never left must not be
     // drawn as sent, and the retry on the screen is how it leaves later.
     expect(controller.state.messages.single.receipt, MessageReceipt.failed);
-    // The file stays queued, so the screen still counts it as uploading until
-    // the retry lands. Recorded as it behaves today, not as it should behave.
-    expect(controller.state.uploading, isTrue);
+    // Nothing is in flight any more, so the attach button comes back: the file
+    // is queued for the retry, not uploading.
+    expect(controller.state.uploading, isFalse);
+  });
+
+  test('a failed file leaves the attach button free for the next one',
+      () async {
+    final repo = _Chat();
+    final controller = _controller(repo);
+
+    await controller.sendAttachment(_photo());
+    // The file is queued for the retry, so the screen is not uploading and the
+    // attach button is usable again.
+    expect(controller.state.uploading, isFalse);
+    expect(controller.state.canSendFiles, isTrue);
+
+    repo.online = true;
+    final ok = await controller.sendAttachment(_photo());
+    expect(ok, isTrue);
+    expect(repo.attachments, hasLength(1));
   });
 
   test('a photo that sends comes back as the row that exists', () async {
