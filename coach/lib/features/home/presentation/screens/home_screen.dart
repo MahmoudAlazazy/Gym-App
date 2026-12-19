@@ -52,176 +52,159 @@ class HomeScreen extends StatelessWidget {
     final profile = session?.profile;
     final name = (profile?.fullName ?? '').trim();
 
+    // The band and the header are one pinned app bar: the photo, the name, the
+    // verified mark and the bell stay on screen however far the coach scrolls,
+    // and the greeting collapses into that bar instead of scrolling away with
+    // the picture.
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: SafeArea(
-        top: false,
-        child: RefreshIndicator(
-          color: AppColors.red,
-          backgroundColor: AppColors.surface,
-          onRefresh: () async => controller?.load(),
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.zero,
-            children: [
-              _hero(context, l, controller, name),
-              if (controller?.hasFailed ?? false)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+      body: RefreshIndicator(
+        color: AppColors.red,
+        backgroundColor: AppColors.surface,
+        onRefresh: () async => controller?.load(),
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            _appBar(context, l, controller, name),
+            if (controller?.hasFailed ?? false)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+                sliver: SliverToBoxAdapter(
                   child: LoadErrorState(
                     title: l.loadErrorTitle,
                     message: l.loadErrorBody,
                     retryLabel: l.retry,
-                    onRetry: (controller?.busy ?? false)
-                        ? null
-                        : () => controller?.load(),
+                    onRetry: (controller?.busy ?? false) ? null : () => controller?.load(),
                   ),
-                )
-              else ...[
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-                  child: _stats(context, l, controller),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  child: _overview(context, l, controller),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+                sliver: SliverList.list(
+                  children: [
+                    _stats(context, l, controller),
+                    const SizedBox(height: 12),
+                    _overview(context, l, controller),
+                    const SizedBox(height: 14),
+                    _clients(context, l, controller),
+                    const SizedBox(height: 14),
+                    _actions(context, l, controller),
+                    const SizedBox(height: 14),
+                    _banner(context, l),
+                  ],
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-                  child: _clients(context, l, controller),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The pinned header: avatar, name, role and the bell, over the photo band
+  /// while it is open and on its own once it collapses.
+  Widget _appBar(BuildContext context, AppLocalizations l, HomeController? controller, String name) {
+    final profile = session?.profile;
+    final hour = DateTime.now().hour;
+    final greeting = hour < 12 ? l.homeMorning : (hour < 18 ? l.homeAfternoon : l.homeEvening);
+    final role = (profile?.specialty ?? profile?.headline ?? l.coachRole).trim();
+    final unread = controller?.unreadMessages ?? 0;
+
+    return SliverAppBar(
+      pinned: true,
+      expandedHeight: 248,
+      toolbarHeight: 58,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      backgroundColor: AppColors.background,
+      surfaceTintColor: Colors.transparent,
+      automaticallyImplyLeading: false,
+      titleSpacing: 16,
+      title: Row(
+        children: [
+          _ringAvatar(name, size: 34),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        name.isEmpty ? l.coachRole : name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.title.copyWith(fontSize: 14),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(Icons.verified, size: 13, color: AppColors.red),
+                  ],
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-                  child: _actions(context, l, controller),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
-                  child: _banner(context, l),
+                Text(
+                  role.isEmpty ? l.coachRole : role,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.caption.copyWith(fontSize: 10, color: AppColors.textMuted),
                 ),
               ],
-            ],
+            ),
           ),
+        ],
+      ),
+      actions: [_bell(context, unread), const SizedBox(width: 12)],
+      flexibleSpace: FlexibleSpaceBar(
+        collapseMode: CollapseMode.parallax,
+        background: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset('assets/images/home_coach.jpg', fit: BoxFit.cover, alignment: Alignment.topCenter),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xE6050505), Color(0x99050505), Color(0xFF050505)],
+                  stops: [0.0, 0.55, 1.0],
+                ),
+              ),
+            ),
+            SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 64, 16, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('$greeting \u{1F44B}',
+                        style: AppTypography.subtitle.copyWith(fontSize: 16, color: const Color(0xFFEDEDED))),
+                    const SizedBox(height: 3),
+                    Text(
+                      name.isEmpty ? l.homeTitle : '$name!',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.screenTitleFor(Directionality.of(context)).copyWith(fontSize: 30),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      l.bannerBody,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.textMuted),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
   // ---------------------------------------------------------------- header
-
-  Widget _hero(BuildContext context, AppLocalizations l,
-      HomeController? controller, String name) {
-    final profile = session?.profile;
-    final hour = DateTime.now().hour;
-    final greeting = hour < 12
-        ? l.homeMorning
-        : (hour < 18 ? l.homeAfternoon : l.homeEvening);
-    final role =
-        (profile?.specialty ?? profile?.headline ?? l.coachRole).trim();
-    final unread = controller?.unreadMessages ?? 0;
-
-    return SizedBox(
-      // The band is only as tall as what it carries: a taller one left a wide
-      // empty strip under the greeting on every phone.
-      height: 248,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset('assets/images/home_coach.jpg',
-              fit: BoxFit.cover, alignment: Alignment.topCenter),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xE6050505),
-                  Color(0x99050505),
-                  Color(0xFF050505)
-                ],
-                stops: [0.0, 0.55, 1.0],
-              ),
-            ),
-          ),
-          SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // One block on the left, the bell on the right: the photo,
-                  // the name and the line under it share an edge instead of
-                  // being wrapped around each other.
-                  Row(
-                    children: [
-                      _ringAvatar(name),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    name.isEmpty ? l.coachRole : name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.title
-                                        .copyWith(fontSize: 14.5),
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                const Icon(Icons.verified,
-                                    size: 14, color: AppColors.red),
-                              ],
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              role.isEmpty ? l.coachRole : role,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.caption.copyWith(
-                                  fontSize: 10.5, color: AppColors.textMuted),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      _bell(context, unread),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  Text(
-                    '$greeting \u{1F44B}',
-                    style: AppTypography.subtitle
-                        .copyWith(fontSize: 16, color: const Color(0xFFEDEDED)),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    name.isEmpty ? l.homeTitle : '$name!',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style:
-                        AppTypography.screenTitleFor(Directionality.of(context))
-                            .copyWith(fontSize: 30),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    l.bannerBody,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.caption.copyWith(
-                        fontSize: 12, color: AppColors.textMuted),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _bell(BuildContext context, int unread) {
     return Container(
@@ -264,7 +247,7 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _ringAvatar(String name) {
+  Widget _ringAvatar(String name, {double size = 44}) {
     return Container(
       padding: const EdgeInsets.all(2),
       decoration: const BoxDecoration(
@@ -278,13 +261,13 @@ class HomeScreen extends StatelessWidget {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            UserAvatar(name: name.isEmpty ? 'C' : name, size: 46),
+            UserAvatar(name: name.isEmpty ? 'C' : name, size: size - 8),
             Positioned(
               bottom: 0,
               right: 0,
               child: Container(
-                width: 12,
-                height: 12,
+                width: size * 0.26,
+                height: size * 0.26,
                 decoration: BoxDecoration(
                   color: AppColors.greenBright,
                   shape: BoxShape.circle,
