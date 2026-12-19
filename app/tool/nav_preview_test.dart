@@ -26,7 +26,7 @@ import 'package:gym_app/features/catalogue/presentation/screens/all_exercises_sc
 import 'package:gym_app/features/home/domain/entities/home_overview.dart';
 import 'package:gym_app/features/home/domain/repositories/home_repository.dart';
 import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
-import 'package:gym_app/features/home/presentation/home_controller.dart';
+import 'package:gym_app/features/home/presentation/home_cubit.dart';
 import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -103,7 +103,7 @@ void main() {
           accessToken: File('/tmp/prod_tok.txt').readAsStringSync().trim(),
           refreshToken: 'unused');
     });
-    final home = HomeController(LoadHomeOverview(_Home()));
+    final home = HomeCubit(LoadHomeOverview(_Home()));
     await tester.runAsync(home.load);
     // The catalogue, read once up front: a live read inside the pump would be
     // waiting on a network that the test clock does not run.
