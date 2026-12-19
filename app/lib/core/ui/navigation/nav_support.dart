@@ -15,7 +15,8 @@ import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../core/error/app_exception.dart';
-import '../../../features/auth/presentation/auth_controller.dart';
+import '../../../features/auth/di/auth_module.dart';
+import '../../../features/auth/presentation/auth_cubit.dart';
 import '../../../features/catalogue/presentation/screens/all_exercises_screen.dart';
 import '../../../features/home/presentation/home_controller.dart';
 import '../../../features/home/presentation/screens/home_screen.dart';
@@ -41,7 +42,7 @@ export 'package:flutter/foundation.dart';
 export 'package:flutter/material.dart';
 export 'package:gym_app/l10n/generated/app_localizations.dart';
 
-export '../../../features/auth/presentation/auth_controller.dart';
+export '../../../features/auth/presentation/auth_cubit.dart';
 export '../../../features/auth/presentation/registration_controller.dart';
 export '../../../features/auth/presentation/screens/auth_screen.dart';
 export '../../../features/auth/presentation/screens/register_screen.dart';
@@ -183,7 +184,7 @@ Widget profileMenuScreen(BuildContext context) => ProfileMenuScreen(
         }));
       },
       onSignOut: () async {
-        await AuthController(signOut: ServiceLocator.signOut).signOut();
+        await AuthCubit(signOut: ServiceLocator.signOut).signOut();
         if (context.mounted) {
           context.go(onboarding);
         }
@@ -199,7 +200,7 @@ Widget profileScreen(BuildContext context) => ProfileScreen(
       ),
       onOpenFormCheck: () => context.push(formCheck),
       onSignOut: () async {
-        await AuthController(signOut: ServiceLocator.signOut).signOut();
+        await AuthCubit(signOut: ServiceLocator.signOut).signOut();
         if (context.mounted) {
           context.go(onboarding);
         }
@@ -297,13 +298,4 @@ NotificationsController notificationsController() =>
     NotificationsController(repository: ServiceLocator.notificationsRepository);
 
 /// One controller for the auth routes, built from the locator.
-AuthController authController() => AuthController(
-      loadCurrentUser: ServiceLocator.loadCurrentUser,
-      signIn: ServiceLocator.signIn,
-      signUp: ServiceLocator.signUp,
-      signOut: ServiceLocator.signOut,
-      verifyEmail: ServiceLocator.verifyEmail,
-      resendVerification: ServiceLocator.resendVerification,
-      forgotPassword: ServiceLocator.forgotPassword,
-      resetPassword: ServiceLocator.resetPassword,
-    );
+AuthCubit authCubit() => authContainer<AuthCubit>();

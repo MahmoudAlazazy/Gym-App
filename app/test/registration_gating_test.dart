@@ -8,7 +8,7 @@ import 'package:gym_app/features/auth/data/datasources/auth_api_data_source.dart
 import 'package:gym_app/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:gym_app/features/auth/domain/registration_draft.dart';
 import 'package:gym_app/features/auth/domain/usecases/auth_usecases.dart';
-import 'package:gym_app/features/auth/presentation/auth_controller.dart';
+import 'package:gym_app/features/auth/presentation/auth_cubit.dart';
 import 'package:gym_app/features/auth/presentation/registration_controller.dart';
 import 'package:gym_app/features/auth/presentation/screens/register_screen.dart';
 import 'package:gym_app/features/onboarding/data/datasources/api_goal_profile_data_source.dart';
@@ -104,7 +104,7 @@ void main() {
         tokenStore: tokens,
         baseUrl: 'https://api.test',
         httpClient: wire.client);
-    final auth = AuthController(
+    final auth = AuthCubit(
         signUp: SignUp(AuthRepositoryImpl(AuthApiDataSource(api, tokens))));
     final draft = RegistrationDraft();
 
@@ -191,7 +191,7 @@ void main() {
         ));
     final api = ApiClient(
         tokenStore: tokens, baseUrl: 'https://api.test', httpClient: refusing);
-    final auth = AuthController(
+    final auth = AuthCubit(
         signUp: SignUp(AuthRepositoryImpl(AuthApiDataSource(api, tokens))));
     final draft = RegistrationDraft()
       ..keep(
