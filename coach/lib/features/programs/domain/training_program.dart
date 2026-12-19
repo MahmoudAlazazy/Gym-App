@@ -42,6 +42,7 @@ class TrainingProgram {
     this.notes,
     this.days = const [],
     this.assignedClients = 0,
+    this.isActive = true,
     this.createdAt,
   });
 
@@ -54,9 +55,17 @@ class TrainingProgram {
 
   /// How many active assignments point at this program.
   final int assignedClients;
+
+  /// `is_active` on the row. The database keeps no other status, so a plan is
+  /// either active or it is not: there is no draft and no paused state to show.
+  final bool isActive;
   final DateTime? createdAt;
 
   int get trainingDays => days.where((d) => !d.isRest).length;
+
+  /// How many days of the week carry a session. Counted across the whole grid,
+  /// so a four-day split is four whether it repeats for one week or twelve.
+  int get daysPerWeek => {for (final day in days) if (!day.isRest) day.dayOfWeek}.length;
 
   /// The day for a given week and weekday, or a rest day when nothing is set.
   ProgramDay dayAt(int week, int weekday) {

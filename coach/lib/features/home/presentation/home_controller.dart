@@ -1,5 +1,6 @@
 import '../../../core/state/controller.dart';
 import '../../clients/data/clients_repository.dart';
+import '../../clients/domain/coach_client.dart';
 import '../../meals/data/meals_repository.dart';
 import '../../sessions/data/assignments_repository.dart';
 import '../../sessions/domain/coach_session.dart';
@@ -30,6 +31,14 @@ class HomeController extends Controller {
   final DateTime Function() _clock;
 
   int activeClients = 0;
+  int totalClients = 0;
+  int activePlans = 0;
+  int adherencePct = 0;
+  int estimatedMinutes = 0;
+
+  /// The first few clients, for the dashboard's row. Same repository the
+  /// clients tab uses, so the two never disagree.
+  List<CoachClient> topClients = const [];
   int sessionsToday = 0;
   int unreadMessages = 0;
   int mealsInLibrary = 0;
@@ -46,16 +55,24 @@ class HomeController extends Controller {
       if (fromApi != null) {
         final snapshot = await fromApi.load();
         activeClients = snapshot.activeClients;
+        totalClients = snapshot.totalClients;
+        activePlans = snapshot.activePlans;
+        adherencePct = snapshot.adherencePct;
+        estimatedMinutes = snapshot.estimatedMinutes;
         sessionsToday = snapshot.sessionsToday;
         unreadMessages = snapshot.unreadMessages;
         mealsInLibrary = snapshot.mealsInLibrary;
         formChecksWaiting = snapshot.formChecksWaiting;
         today = snapshot.today;
         next = snapshot.next;
+        final listed = await clients.loadClients();
+        topClients = listed.take(4).toList(growable: false);
         return;
       }
       final list = await clients.loadClients();
       activeClients = list.length;
+      totalClients = list.length;
+      topClients = list.take(4).toList(growable: false);
       unreadMessages = list.fold(0, (sum, c) => sum + c.unreadMessages);
       today = await assignments.loadForDay(_clock());
       sessionsToday = today.length;

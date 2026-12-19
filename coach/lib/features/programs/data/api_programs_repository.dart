@@ -42,6 +42,7 @@ class ApiProgramsRepository implements ProgramsRepository {
               ),
           ],
           assignedClients: _int(row['assigned_clients']),
+          isActive: row['is_active'] != false,
         ),
     ];
   }
