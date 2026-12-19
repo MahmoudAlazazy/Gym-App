@@ -22,7 +22,7 @@ import 'package:fit_club_coach/features/coach_onboarding/presentation/screens/ac
 import 'package:fit_club_coach/features/coach_onboarding/presentation/screens/become_coach_screen.dart';
 import 'package:fit_club_coach/features/coach_onboarding/presentation/screens/coach_registration_screen.dart';
 import 'package:fit_club_coach/features/coach_onboarding/presentation/screens/coach_registration_success_screen.dart';
-import 'package:fit_club_coach/features/home/presentation/home_controller.dart';
+import 'package:fit_club_coach/features/home/presentation/home_cubit.dart';
 import 'package:fit_club_coach/features/home/presentation/screens/home_screen.dart';
 import 'package:fit_club_coach/features/profile/presentation/profile_controller.dart';
 import 'package:fit_club_coach/features/profile/presentation/screens/profile_screen.dart';
@@ -162,7 +162,7 @@ void main() {
     final backend = SeededBackend();
     final session = SessionCubit(backend);
     await session.restore();
-    final home = HomeController(clients: backend, assignments: backend, meals: backend);
+    final home = HomeCubit(clients: backend, assignments: backend, meals: backend);
     await home.load();
     await shoot(
       tester,

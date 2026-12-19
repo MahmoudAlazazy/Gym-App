@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/app_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
@@ -14,7 +15,7 @@ import '../../../programs/presentation/screens/plans_screen.dart';
 import '../../../programs/presentation/screens/program_editor_screen.dart';
 import '../../../programs/presentation/screens/programs_screen.dart';
 import '../../../sessions/presentation/screens/session_editor_screen.dart';
-import '../home_controller.dart';
+import '../home_cubit.dart';
 
 /// The coach's dashboard, drawn to the reference: his day at the top, the three
 /// numbers he opens the app for, the clients he is about to train, and the four
@@ -33,7 +34,7 @@ class HomeScreen extends StatelessWidget {
     this.onOpenClients,
   });
 
-  final HomeController? controller;
+  final HomeCubit? controller;
   final SessionCubit? session;
   final bool demo;
   final VoidCallback? onOpenChat;
@@ -43,11 +44,11 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = this.controller;
     if (controller == null) return _body(context, null);
-    return AnimatedBuilder(
-        animation: controller, builder: (_, __) => _body(context, controller));
+    return BlocBuilder<HomeCubit, HomeState>(
+        bloc: controller, builder: (_, __) => _body(context, controller));
   }
 
-  Widget _body(BuildContext context, HomeController? controller) {
+  Widget _body(BuildContext context, HomeCubit? controller) {
     final l = AppLocalizations.of(context);
     final profile = session?.profile;
     final name = (profile?.fullName ?? '').trim();
@@ -104,7 +105,7 @@ class HomeScreen extends StatelessWidget {
   /// The pinned header: the coach's photo and the bell, over the photo band
   /// while it is open and on its own once it collapses. His name is written
   /// once, in the greeting below it.
-  Widget _appBar(BuildContext context, AppLocalizations l, HomeController? controller, String name) {
+  Widget _appBar(BuildContext context, AppLocalizations l, HomeCubit? controller, String name) {
     final hour = DateTime.now().hour;
     // Morning starts at 5, not at midnight: a coach opening the app at 2 in the
     // morning is still in his evening, and "Good Morning" there reads wrong.
@@ -257,7 +258,7 @@ class HomeScreen extends StatelessWidget {
   // ------------------------------------------------------------- the numbers
 
   Widget _stats(
-      BuildContext context, AppLocalizations l, HomeController? controller) {
+      BuildContext context, AppLocalizations l, HomeCubit? controller) {
     final total = controller?.totalClients ?? 0;
     final plans = controller?.activePlans ?? 0;
     final adherence = controller?.adherencePct ?? 0;
@@ -325,7 +326,7 @@ class HomeScreen extends StatelessWidget {
   // ---------------------------------------------------------------- the day
 
   Widget _overview(
-      BuildContext context, AppLocalizations l, HomeController? controller) {
+      BuildContext context, AppLocalizations l, HomeCubit? controller) {
     final today = controller?.today ?? const [];
     final clients = {for (final row in today) row.clientId}.length;
     final minutes = controller?.estimatedMinutes ?? 0;
@@ -498,7 +499,7 @@ class HomeScreen extends StatelessWidget {
   // -------------------------------------------------------------- the clients
 
   Widget _clients(
-      BuildContext context, AppLocalizations l, HomeController? controller) {
+      BuildContext context, AppLocalizations l, HomeCubit? controller) {
     final clients = controller?.topClients ?? const <CoachClient>[];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -633,7 +634,7 @@ class HomeScreen extends StatelessWidget {
   // ------------------------------------------------------------ the shortcuts
 
   Widget _actions(
-      BuildContext context, AppLocalizations l, HomeController? controller) {
+      BuildContext context, AppLocalizations l, HomeCubit? controller) {
     final scope = AppScope.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

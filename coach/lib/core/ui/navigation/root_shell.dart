@@ -4,7 +4,7 @@ import '../../../features/auth/presentation/session_cubit.dart';
 import '../../../features/chat/presentation/screens/conversations_screen.dart';
 import '../../../features/clients/presentation/clients_controller.dart';
 import '../../../features/clients/presentation/screens/clients_screen.dart';
-import '../../../features/home/presentation/home_controller.dart';
+import '../../../features/home/presentation/home_cubit.dart';
 import '../../../features/home/presentation/screens/home_screen.dart';
 import '../../../features/meals/presentation/meals_controller.dart';
 import '../../../features/meals/presentation/screens/meal_library_screen.dart';
@@ -16,6 +16,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import '../../../features/chat/di/chat_module.dart';
 import '../../../features/chat/presentation/conversations_cubit.dart';
+import '../../../features/home/di/home_module.dart';
 
 /// One root tab: its icon, its label, and the screen it shows.
 class RootTab {
@@ -51,7 +52,7 @@ class RootShell extends StatefulWidget {
 }
 
 class _RootShellState extends State<RootShell> {
-  HomeController? _home;
+  HomeCubit? _home;
   ClientsController? _clients;
   MealsController? _meals;
   ConversationsCubit? _conversations;
@@ -67,13 +68,7 @@ class _RootShellState extends State<RootShell> {
     // mounted by a test rather than by the app's own route.
     if (_home != null) return;
     final scope = AppScope.of(context);
-    _home = HomeController(
-      clients: scope.clients,
-      assignments: scope.assignments,
-      meals: scope.meals,
-      apiHome: scope.home,
-      clock: scope.clock,
-    )..load();
+    _home = homeContainer<HomeCubit>()..load();
     _clients = ClientsController(scope.clients)..load();
     _meals = MealsController(scope.meals)..load();
     _conversations = chatContainer<ConversationsCubit>()..load();
@@ -82,7 +77,7 @@ class _RootShellState extends State<RootShell> {
 
   @override
   void dispose() {
-    _home?.dispose();
+    _home?.close();
     _clients?.dispose();
     _meals?.dispose();
     _conversations?.close();

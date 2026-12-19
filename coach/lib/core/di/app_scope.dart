@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../features/auth/data/api_coach_repository.dart';
 import '../../features/auth/di/auth_module.dart';
+import '../../features/home/di/home_module.dart';
 import '../../features/auth/data/coach_repository.dart';
 import '../../features/catalogue/data/api_catalogue_repository.dart';
 import '../../features/catalogue/data/catalogue_repository.dart';
@@ -227,16 +228,27 @@ class AppScope extends InheritedWidget {
   /// not.
   factory AppScope.live(SupabaseClient? client, {required Widget child}) {
     final coach = _coachRepository(client);
+    final clients = _clientsRepository(client);
+    final assignments = _assignmentsRepository(client);
+    final meals = _mealsRepository(client);
+    final home = _homeSource();
     registerAuthModule(authContainer, repository: coach);
+    registerHomeModule(
+      homeContainer,
+      clients: clients,
+      assignments: assignments,
+      meals: meals,
+      apiHome: home,
+    );
     return AppScope(
       coach: coach,
-      home: _homeSource(),
+      home: home,
       application: _applicationRepository(client),
-      clients: _clientsRepository(client),
+      clients: clients,
       programs: _programsRepository(client),
       sessions: _sessionsRepository(client),
-      assignments: _assignmentsRepository(client),
-      meals: _mealsRepository(client),
+      assignments: assignments,
+      meals: meals,
       barcode: OpenFoodFactsLookup(),
       chat: _chatRepository(client),
       catalogue: ApiConfig.isConfigured ? ApiCatalogueRepository(api) : null,
@@ -250,6 +262,13 @@ class AppScope extends InheritedWidget {
   factory AppScope.demo({required Widget child, DemoBackend? backend}) {
     backend ??= DemoBackend();
     registerAuthModule(authContainer, repository: backend);
+    registerHomeModule(
+      homeContainer,
+      clients: backend,
+      assignments: backend,
+      meals: backend,
+      clock: () => backend!.clock,
+    );
     return AppScope(
       coach: backend,
       application: backend,
