@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/di/app_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/load_states.dart';
@@ -10,10 +10,11 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../sessions/presentation/widgets/assign_sheet.dart';
 import '../../domain/training_program.dart';
-import '../programs_controller.dart';
+import '../programs_cubit.dart';
 import 'new_program_screen.dart';
 import 'program_detail_screen.dart';
 import 'program_editor_screen.dart';
+import '../../../programs/di/programs_module.dart';
 
 /// The coach's plans, one card per program.
 ///
@@ -34,7 +35,7 @@ class PlansScreen extends StatefulWidget {
 enum _PlanFilter { all, active, expired }
 
 class _PlansScreenState extends State<PlansScreen> {
-  ProgramsController? _programs;
+  ProgramsCubit? _programs;
   final TextEditingController _search = TextEditingController();
   _PlanFilter _filter = _PlanFilter.all;
   bool _newestFirst = true;
@@ -44,13 +45,13 @@ class _PlansScreenState extends State<PlansScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_programs != null) return;
-    _programs = ProgramsController(AppScope.of(context).programs)..load();
+    _programs = programsContainer<ProgramsCubit>()..load();
   }
 
   @override
   void dispose() {
     _search.dispose();
-    _programs?.dispose();
+    _programs?.close();
     super.dispose();
   }
 
@@ -70,8 +71,8 @@ class _PlansScreenState extends State<PlansScreen> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: AnimatedBuilder(
-                animation: _programs ?? const AlwaysStoppedAnimation<double>(0),
+              child: BlocBuilder<ProgramsCubit, ProgramsState>(
+                bloc: _programs,
                 builder: (context, _) =>
                     _chips(l, _programs?.programs ?? const []),
               ),
@@ -267,8 +268,8 @@ class _PlansScreenState extends State<PlansScreen> {
   Widget _body(AppLocalizations l) {
     final controller = _programs;
     if (controller == null) return const SizedBox.shrink();
-    return AnimatedBuilder(
-      animation: controller,
+    return BlocBuilder<ProgramsCubit, ProgramsState>(
+      bloc: controller,
       builder: (context, _) {
         if (controller.hasFailed) {
           return Center(
