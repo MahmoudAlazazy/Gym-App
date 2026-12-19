@@ -20,6 +20,7 @@ import 'package:gym_app/features/plan/presentation/plan_cubit.dart';
 import 'package:gym_app/features/workouts/data/datasources/api_workout_detail_source.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_detail_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+import 'workout_detail_harness.dart';
 
 Future<void> _loadFonts() async {
   Future<void> load(String family, List<String> assets) async {
@@ -111,8 +112,7 @@ void main() {
         home: YourPlanScreen(
           controller: controller,
           onOpenSession: (session) {
-            final detail = WorkoutDetailController(
-                ApiWorkoutDetailSource(api), session.assignmentId!);
+            final detail = workoutDetailFor(ApiWorkoutDetailSource(api), session.assignmentId!);
             Navigator.of(tester.element(find.byType(YourPlanScreen))).push(
               MaterialPageRoute(
                 builder: (_) => WorkoutDetailScreen(
@@ -139,8 +139,7 @@ void main() {
 
       // That page, with the session loaded from the server. The read starts
       // inside runAsync, because a request started in the fake clock never lands.
-      final detail = WorkoutDetailController(
-          ApiWorkoutDetailSource(api), next.assignmentId!);
+      final detail = workoutDetailFor(ApiWorkoutDetailSource(api), next.assignmentId!);
       await tester.runAsync(() async {
         await tester.pumpWidget(MaterialApp(
           debugShowCheckedModeBanner: false,

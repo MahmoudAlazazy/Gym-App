@@ -7,6 +7,8 @@ import '../route_paths.dart';
 import '../../../../features/catalogue/domain/entities/catalogue_exercise.dart';
 import '../../../../features/workouts/data/datasources/api_own_workout_source.dart';
 import '../../../../features/home/di/home_module.dart';
+import '../../../../features/workouts/di/workouts_module.dart';
+import '../../../../features/workouts/presentation/workout_detail_cubit.dart';
 
 /// His own workout, built by him: the card shape he approved, saved through the
 /// API, with the catalogue picker behind the add button. One builder, two doors.
@@ -52,10 +54,9 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
         final assignmentId = arguments is WorkoutArgs
             ? arguments.assignmentId
             : arguments as String?;
-        final source = ServiceLocator.workoutDetailSource;
-        final detailController = assignmentId == null || source == null
+        final detailController = assignmentId == null
             ? null
-            : WorkoutDetailController(source, assignmentId);
+            : workoutsContainer<WorkoutDetailCubit>(param1: assignmentId);
         return WorkoutDetailScreen(
           assignmentId: assignmentId ?? '',
           controller: detailController,

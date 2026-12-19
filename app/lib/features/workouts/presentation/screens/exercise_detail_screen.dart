@@ -226,7 +226,8 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
           title: 'خلص وقت الراحة', body: 'كمّل التمرينة.'));
     }
     setState(() => _restLeft = seconds);
-    _rest = Timer.periodic(const Duration(milliseconds: 500), (_) => _tickRest());
+    _rest =
+        Timer.periodic(const Duration(milliseconds: 500), (_) => _tickRest());
   }
 
   void _tickRest() {
@@ -295,7 +296,9 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   }
 
   void _nudgeRest(int delta) {
-    final base = _restEndsAt != null ? _restLeft : (_restTotal == 0 ? widget.restSeconds : _restTotal);
+    final base = _restEndsAt != null
+        ? _restLeft
+        : (_restTotal == 0 ? widget.restSeconds : _restTotal);
     _setRestLength(base + delta);
   }
 
@@ -511,8 +514,8 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
           ),
           child: Directionality(
             textDirection: TextDirection.ltr,
-            child: Text(label,
-                style: AppTypography.label.copyWith(fontSize: 11)),
+            child:
+                Text(label, style: AppTypography.label.copyWith(fontSize: 11)),
           ),
         ),
       );

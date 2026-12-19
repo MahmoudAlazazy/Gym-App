@@ -14,6 +14,7 @@ import 'core/session/deep_link.dart';
 import 'features/workouts/presentation/widgets/muscle_map_body.dart';
 import 'features/home/di/home_module.dart';
 import 'features/plan/di/plan_module.dart';
+import 'features/workouts/di/workouts_module.dart';
 import 'features/profile/di/profile_module.dart';
 
 Future<void> main() async {
@@ -57,6 +58,7 @@ Future<void> main() async {
     registerHomeModule(homeContainer);
     registerProfileModule(profileContainer);
     registerPlanModule(planContainer);
+    registerWorkoutsModule(workoutsContainer);
     if (AppConfig.isBackendConfigured) {
       // Opened from the confirmation email: finish the sign-in before the first
       // frame, so the session gate sends the person to the questionnaire rather
