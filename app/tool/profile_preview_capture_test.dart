@@ -1,5 +1,4 @@
 //   flutter test --no-pub tool/profile_preview_capture_test.dart --update-goldens
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -9,7 +8,6 @@ import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import 'profile_preview.dart';
-import 'stills_overrides.dart';
 
 Future<void> _loadFonts() async {
   Future<void> load(String family, List<String> assets) async {
@@ -52,7 +50,6 @@ void main() {
   });
 
   testWidgets('profile design preview', (tester) async {
-    useStills();
     tester.view.physicalSize = const Size(672, 2000);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
@@ -74,14 +71,4 @@ void main() {
           matchesGoldenFile('goldens/pv-profile-preview-$locale.png'));
     }
   });
-}
-
-/// Serves every image request from the png copies on disk, so a capture draws
-/// the same picture on every run instead of waiting on the network.
-void useStills() {
-  final stills = jsonDecode(File('/tmp/stills/index.json').readAsStringSync())
-      as Map<String, dynamic>;
-  HttpOverrides.global = StillsOverrides(
-      StillsClient({for (final e in stills.entries) e.key: e.value as String}));
-  addTearDown(() => HttpOverrides.global = null);
 }
