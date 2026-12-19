@@ -1,6 +1,9 @@
 import 'dart:async';
 
+import 'package:fpdart/fpdart.dart';
+
 import '../../../core/network/api_client.dart';
+import '../domain/chat_failure.dart';
 import '../domain/chat_message.dart';
 import 'chat_repository.dart';
 
@@ -18,7 +21,7 @@ class ApiChatRepository implements ChatRepository {
   DateTime? _at(Object? value) => value is String ? DateTime.tryParse(value)?.toLocal() : null;
 
   @override
-  Future<List<Conversation>> loadConversations() async {
+  Future<Either<ChatFailure, List<Conversation>>> loadConversations() => guardChat(() async {
     final data = await _api.get('/api/v1/coach/conversations');
     final items = data is Map<String, dynamic> ? (data['items'] as List<dynamic>?) ?? const <dynamic>[] : const <dynamic>[];
     return [
@@ -32,10 +35,10 @@ class ApiChatRepository implements ChatRepository {
           unread: (row['unread'] as num?)?.toInt() ?? 0,
         ),
     ];
-  }
+  });
 
   @override
-  Future<List<ChatMessage>> loadThread(String clientId) async {
+  Future<Either<ChatFailure, List<ChatMessage>>> loadThread(String clientId) => guardChat(() async {
     final data = await _api.get('/api/v1/coach/chat/$clientId', query: {'limit': 100});
     final items = data is Map<String, dynamic> ? (data['items'] as List<dynamic>?) ?? const <dynamic>[] : const <dynamic>[];
     return [
@@ -53,36 +56,44 @@ class ApiChatRepository implements ChatRepository {
           deletedAt: _at(row['deleted_at']),
         ),
     ];
-  }
+  });
 
   @override
   Stream<List<ChatMessage>> watchThread(String clientId) async* {
-    yield await loadThread(clientId);
+    final first = await loadThread(clientId);
+    final opened = first.getOrElse((_) => const <ChatMessage>[]);
+    yield opened;
     yield* Stream<List<ChatMessage>>.periodic(pollInterval)
         .asyncMap((_) => loadThread(clientId))
+        .map((result) => result.getOrElse((_) => opened))
         .handleError((Object _) {
       // A failed poll leaves the last good thread on screen; the next tick retries.
     });
   }
 
   @override
-  Future<void> send({
+  Future<Either<ChatFailure, Unit>> send({
     required String clientId,
     required String body,
     String? attachmentUrl,
     String? attachmentType,
     int? attachmentDurationSeconds,
-  }) async {
-    await _api.post('/api/v1/coach/chat/$clientId', body: {
-      'body': body,
-      if (attachmentUrl != null) 'attachment_url': attachmentUrl,
-      if (attachmentType != null) 'attachment_type': attachmentType,
-      if (attachmentDurationSeconds != null) 'attachment_duration_s': attachmentDurationSeconds,
-    });
-  }
+  }) =>
+      guardChat(() async {
+        await _api.post('/api/v1/coach/chat/$clientId', body: {
+          'body': body,
+          if (attachmentUrl != null) 'attachment_url': attachmentUrl,
+          if (attachmentType != null) 'attachment_type': attachmentType,
+          if (attachmentDurationSeconds != null)
+            'attachment_duration_s': attachmentDurationSeconds,
+        });
+        return unit;
+      });
 
   @override
-  Future<String> uploadVoice({required List<int> bytes, required String extension}) async {
+  Future<Either<ChatFailure, String>> uploadVoice(
+          {required List<int> bytes, required String extension}) =>
+      guardChat(() async {
     final mime = switch (extension.toLowerCase()) {
       'mp3' => 'audio/mpeg',
       _ => 'audio/mp4',
@@ -96,10 +107,12 @@ class ApiChatRepository implements ChatRepository {
     final url = data is Map<String, dynamic> ? data['url'] as String? : null;
     if (url == null) throw StateError('the upload returned no URL');
     return url;
-  }
+  });
 
   @override
-  Future<String> uploadChatPhoto({required List<int> bytes, required String extension}) async {
+  Future<Either<ChatFailure, String>> uploadChatPhoto(
+          {required List<int> bytes, required String extension}) =>
+      guardChat(() async {
     final mime = switch (extension.toLowerCase()) {
       'png' => 'image/png',
       'webp' => 'image/webp',
@@ -115,18 +128,21 @@ class ApiChatRepository implements ChatRepository {
     final url = data is Map<String, dynamic> ? data['url'] as String? : null;
     if (url == null) throw StateError('the upload returned no URL');
     return url;
-  }
+  });
 
   @override
-  Future<void> deleteMessage(String clientId, String messageId,
-      {required bool forEveryone}) async {
-    await _api.delete(
-      '/api/v1/coach/chat/$clientId/$messageId?scope=${forEveryone ? 'everyone' : 'me'}',
-    );
-  }
+  Future<Either<ChatFailure, Unit>> deleteMessage(String clientId, String messageId,
+          {required bool forEveryone}) =>
+      guardChat(() async {
+        await _api.delete(
+          '/api/v1/coach/chat/$clientId/$messageId?scope=${forEveryone ? 'everyone' : 'me'}',
+        );
+        return unit;
+      });
 
   @override
-  Future<void> markRead(String clientId) async {
-    await _api.get('/api/v1/coach/chat/$clientId', query: {'limit': 1});
-  }
+  Future<Either<ChatFailure, Unit>> markRead(String clientId) => guardChat(() async {
+        await _api.get('/api/v1/coach/chat/$clientId', query: {'limit': 1});
+        return unit;
+      });
 }

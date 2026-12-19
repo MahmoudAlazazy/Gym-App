@@ -45,21 +45,22 @@ ApiChatRepository _repo(List<String> sent) => ApiChatRepository(ApiClient(
 
 void main() {
   test('the inbox is the API conversations list with its unread count', () async {
-    final list = await _repo(<String>[]).loadConversations();
+    final list = (await _repo(<String>[]).loadConversations()).getOrElse((_) => const []);
     expect(list.single.name, 'Mahmoud');
     expect(list.single.unread, 2);
     expect(list.single.lastBody, 'Hi coach');
   });
 
   test('in a thread, what the client did not send is mine', () async {
-    final thread = await _repo(<String>[]).loadThread('c1');
+    final thread = (await _repo(<String>[]).loadThread('c1')).getOrElse((_) => const []);
     expect(thread[0].fromMe, isFalse);
     expect(thread[1].fromMe, isTrue);
   });
 
   test('sending posts the body to that client', () async {
     final sent = <String>[];
-    await _repo(sent).send(clientId: 'c1', body: 'See you at 6');
+    final result = await _repo(sent).send(clientId: 'c1', body: 'See you at 6');
+    expect(result.isRight(), isTrue, reason: 'the send reached the API');
     expect(jsonDecode(sent.single)['body'], 'See you at 6');
   });
 }

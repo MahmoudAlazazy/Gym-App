@@ -31,8 +31,12 @@ class ConversationsCubit extends Cubit<ConversationsState> {
   Future<void> load() async {
     emit(ConversationsState(conversations: state.conversations, busy: true));
     try {
-      final conversations = await _repo.loadConversations();
-      emit(ConversationsState(conversations: conversations));
+      final result = await _repo.loadConversations();
+      final conversations = result.getOrElse((_) => state.conversations);
+      emit(ConversationsState(
+        conversations: conversations,
+        failure: result.fold((f) => f, (_) => null),
+      ));
     } catch (error) {
       emit(ConversationsState(conversations: state.conversations, failure: error));
     }

@@ -20,6 +20,9 @@ import '../../features/programs/domain/training_program.dart';
 import '../../features/sessions/data/assignments_repository.dart';
 import '../../features/sessions/data/sessions_repository.dart';
 import '../../features/sessions/domain/coach_session.dart';
+import 'package:fpdart/fpdart.dart';
+
+import '../../features/chat/domain/chat_failure.dart';
 
 /// The app with no backend.
 ///
@@ -937,7 +940,7 @@ class DemoBackend
   // ----------------------------------------------------------------- chat
 
   @override
-  Future<List<Conversation>> loadConversations() async {
+  Future<Either<ChatFailure, List<Conversation>>> loadConversations() => guardChat(() async {
     await _wait();
     return [
       for (final client in _clients)
@@ -957,29 +960,32 @@ class DemoBackend
               : false,
         ),
     ];
-  }
+  });
 
   @override
-  Future<List<ChatMessage>> loadThread(String clientId) async {
-    await _wait();
-    return List.unmodifiable(_threads[clientId] ?? const <ChatMessage>[]);
-  }
+  Future<Either<ChatFailure, List<ChatMessage>>> loadThread(String clientId) =>
+      guardChat(() async {
+        await _wait();
+        return List.unmodifiable(_threads[clientId] ?? const <ChatMessage>[]);
+      });
 
   /// Demo mode has no socket to listen to, so the stream hands back the thread
   /// once and ends. The screen then says it is not live, which is the truth.
   @override
   Stream<List<ChatMessage>> watchThread(String clientId) async* {
-    yield await loadThread(clientId);
+    final thread = await loadThread(clientId);
+    yield thread.getOrElse((_) => const <ChatMessage>[]);
   }
 
   @override
-  Future<void> send({
+  Future<Either<ChatFailure, Unit>> send({
     required String clientId,
     required String body,
     String? attachmentUrl,
     String? attachmentType,
     int? attachmentDurationSeconds,
-  }) async {
+  }) =>
+      guardChat(() async {
     await _wait();
     _threads.putIfAbsent(clientId, () => []).add(ChatMessage(
           id: 'demo-${clock.microsecondsSinceEpoch}',
@@ -990,32 +996,39 @@ class DemoBackend
           attachmentType: attachmentType,
           durationSeconds: attachmentDurationSeconds,
         ));
-  }
+    return unit;
+  });
 
   @override
-  Future<String> uploadVoice({required List<int> bytes, required String extension}) async {
-    await _wait();
-    throw StateError('Voice notes need the API; this build has no server.');
-  }
+  Future<Either<ChatFailure, String>> uploadVoice(
+          {required List<int> bytes, required String extension}) =>
+      guardChat(() async {
+        await _wait();
+        throw StateError('Voice notes need the API; this build has no server.');
+      });
 
   /// The demo backend stores nothing, so a picked picture has nowhere to live.
   @override
-  Future<String> uploadChatPhoto({required List<int> bytes, required String extension}) async {
-    await _wait();
-    throw StateError('Photos need the API; this build has no server.');
-  }
+  Future<Either<ChatFailure, String>> uploadChatPhoto(
+          {required List<int> bytes, required String extension}) =>
+      guardChat(() async {
+        await _wait();
+        throw StateError('Photos need the API; this build has no server.');
+      });
 
   @override
-  Future<void> deleteMessage(String clientId, String messageId,
-      {required bool forEveryone}) async {
-    await _wait();
-    _threads[clientId]?.removeWhere((m) => m.id == messageId);
-  }
+  Future<Either<ChatFailure, Unit>> deleteMessage(String clientId, String messageId,
+          {required bool forEveryone}) =>
+      guardChat(() async {
+        await _wait();
+        _threads[clientId]?.removeWhere((m) => m.id == messageId);
+        return unit;
+      });
 
   @override
-  Future<void> markRead(String clientId) async {
+  Future<Either<ChatFailure, Unit>> markRead(String clientId) => guardChat(() async {
     final thread = _threads[clientId];
-    if (thread == null) return;
+    if (thread == null) return unit;
     _threads[clientId] = [
       for (final message in thread)
         message.fromMe
@@ -1028,5 +1041,6 @@ class DemoBackend
                 readAt: message.readAt ?? clock,
               ),
     ];
-  }
+    return unit;
+  });
 }

@@ -1,5 +1,8 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:fpdart/fpdart.dart';
+
+import '../domain/chat_failure.dart';
 import '../domain/chat_message.dart';
 
 /// The coach's threads, one per client, from `chat_messages`.
@@ -8,13 +11,13 @@ import '../domain/chat_message.dart';
 /// thread live. A socket that drops leaves the conversation on screen and the
 /// screen says it is not live instead of pretending.
 abstract class ChatRepository {
-  Future<List<Conversation>> loadConversations();
+  Future<Either<ChatFailure, List<Conversation>>> loadConversations();
 
-  Future<List<ChatMessage>> loadThread(String clientId);
+  Future<Either<ChatFailure, List<ChatMessage>>> loadThread(String clientId);
 
   Stream<List<ChatMessage>> watchThread(String clientId);
 
-  Future<void> send({
+  Future<Either<ChatFailure, Unit>> send({
     required String clientId,
     required String body,
     String? attachmentUrl,
@@ -25,17 +28,17 @@ abstract class ChatRepository {
   /// Stores one picture and returns the URL the API serves it from. The thread
   /// sends that URL with the message, so the file and the words arrive as one
   /// row instead of two steps that can disagree.
-  Future<String> uploadChatPhoto({required List<int> bytes, required String extension});
+  Future<Either<ChatFailure, String>> uploadChatPhoto({required List<int> bytes, required String extension});
 
   /// The same for a recorded note: the phone records AAC in an MP4 container,
   /// which the API stores as audio/mp4.
-  Future<String> uploadVoice({required List<int> bytes, required String extension});
+  Future<Either<ChatFailure, String>> uploadVoice({required List<int> bytes, required String extension});
 
   /// Takes a message back from both sides, or hides it from this one.
-  Future<void> deleteMessage(String clientId, String messageId, {required bool forEveryone});
+  Future<Either<ChatFailure, Unit>> deleteMessage(String clientId, String messageId, {required bool forEveryone});
 
   /// Marks the client's messages in this thread as read by the coach.
-  Future<void> markRead(String clientId);
+  Future<Either<ChatFailure, Unit>> markRead(String clientId);
 }
 
 class SupabaseChatRepository implements ChatRepository {
@@ -50,7 +53,7 @@ class SupabaseChatRepository implements ChatRepository {
   }
 
   @override
-  Future<List<Conversation>> loadConversations() async {
+  Future<Either<ChatFailure, List<Conversation>>> loadConversations() => guardChat(() async {
     final coachId = _coachId;
     final subs = await _db
         .from('subscriptions')
@@ -107,10 +110,11 @@ class SupabaseChatRepository implements ChatRepository {
       return right.compareTo(left);
     });
     return conversations;
-  }
+  });
 
   @override
-  Future<List<ChatMessage>> loadThread(String clientId) async {
+  Future<Either<ChatFailure, List<ChatMessage>>> loadThread(String clientId) =>
+      guardChat(() async {
     final coachId = _coachId;
     final rows = await _db
         .from('chat_messages')
@@ -120,13 +124,14 @@ class SupabaseChatRepository implements ChatRepository {
         .order('created_at')
         .limit(300);
     return [for (final row in rows) _map(row, coachId)];
-  }
+  });
 
   @override
   Stream<List<ChatMessage>> watchThread(String clientId) async* {
     final coachId = _coachId;
     // The read first, so the thread is never empty while the socket connects.
-    yield await loadThread(clientId);
+    final opened = await loadThread(clientId);
+    yield opened.getOrElse((_) => const <ChatMessage>[]);
     yield* _db
         .from('chat_messages')
         .stream(primaryKey: ['id'])
@@ -139,13 +144,14 @@ class SupabaseChatRepository implements ChatRepository {
   }
 
   @override
-  Future<void> send({
+  Future<Either<ChatFailure, Unit>> send({
     required String clientId,
     required String body,
     String? attachmentUrl,
     String? attachmentType,
     int? attachmentDurationSeconds,
-  }) async {
+  }) =>
+      guardChat(() async {
     final coachId = _coachId;
     await _db.from('chat_messages').insert({
       'client_id': clientId,
@@ -157,25 +163,31 @@ class SupabaseChatRepository implements ChatRepository {
       if (attachmentDurationSeconds != null)
         'attachment_duration_s': attachmentDurationSeconds,
     });
-  }
+    return unit;
+  });
 
   @override
-  Future<String> uploadChatPhoto({required List<int> bytes, required String extension}) async {
-    throw StateError('Photos need the API; this build has no server.');
-  }
+  Future<Either<ChatFailure, String>> uploadChatPhoto(
+          {required List<int> bytes, required String extension}) =>
+      guardChat(() async {
+        throw StateError('Photos need the API; this build has no server.');
+      });
 
   @override
-  Future<String> uploadVoice({required List<int> bytes, required String extension}) async {
-    throw StateError('Voice notes need the API; this build has no server.');
-  }
+  Future<Either<ChatFailure, String>> uploadVoice(
+          {required List<int> bytes, required String extension}) =>
+      guardChat(() async {
+        throw StateError('Voice notes need the API; this build has no server.');
+      });
 
   @override
-  Future<void> deleteMessage(String clientId, String messageId,
-      {required bool forEveryone}) async {
-    throw StateError('Deleting a message needs the API; this build has no server.');
-  }
+  Future<Either<ChatFailure, Unit>> deleteMessage(String clientId, String messageId,
+          {required bool forEveryone}) =>
+      guardChat(() async {
+        throw StateError('Deleting a message needs the API; this build has no server.');
+      });
 
-  Future<void> markRead(String clientId) async {
+  Future<Either<ChatFailure, Unit>> markRead(String clientId) => guardChat(() async {
     final coachId = _coachId;
     await _db
         .from('chat_messages')
@@ -184,7 +196,8 @@ class SupabaseChatRepository implements ChatRepository {
         .eq('client_id', clientId)
         .eq('sender_id', clientId)
         .isFilter('read_at', null);
-  }
+    return unit;
+  });
 
   ChatMessage _map(Map<String, dynamic> row, String coachId) => ChatMessage(
         id: row['id'] as String,

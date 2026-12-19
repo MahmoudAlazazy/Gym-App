@@ -76,18 +76,21 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
 
   Future<void> load() async {
     emit(state.copyWith(busy: true, clearFailure: true));
-    try {
-      final messages = await _repo.loadThread(clientId);
-      emit(state.copyWith(
-        messages: messages,
-        busy: false,
-        loadedAt: _clock(),
-        clearFailure: true,
-      ));
-    } catch (error) {
-      emit(state.copyWith(busy: false, failure: error));
+    final result = await _repo.loadThread(clientId);
+    final messages = result.fold<List<ChatMessage>?>(
+      (failure) => null,
+      (messages) => messages,
+    );
+    if (messages == null) {
+      emit(state.copyWith(busy: false, failure: result.fold((f) => f, (_) => null)));
       return;
     }
+    emit(state.copyWith(
+      messages: messages,
+      busy: false,
+      loadedAt: _clock(),
+      clearFailure: true,
+    ));
     await _repo.markRead(clientId);
     _subscribe();
   }
@@ -149,20 +152,29 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
       String? url;
       final bytes = local.localBytes;
       if (bytes != null) {
-        url = local.attachmentType == 'image'
+        final uploaded = local.attachmentType == 'image'
             ? await _repo.uploadChatPhoto(bytes: bytes, extension: local.extension ?? 'jpg')
             : await _repo.uploadVoice(bytes: bytes, extension: local.extension ?? 'm4a');
+        if (uploaded.isLeft()) {
+          _replace(local.localId, local.copyWith(failed: true));
+          return;
+        }
+        url = uploaded.getOrElse((_) => '');
       }
-      await _repo.send(
+      final sent = await _repo.send(
         clientId: clientId,
         body: local.body,
         attachmentUrl: url,
         attachmentType: local.attachmentType,
         attachmentDurationSeconds: local.seconds,
       );
-      final messages = await _repo.loadThread(clientId);
+      if (sent.isLeft()) {
+        _replace(local.localId, local.copyWith(failed: true));
+        return;
+      }
+      final reloaded = await _repo.loadThread(clientId);
       emit(state.copyWith(
-        messages: messages,
+        messages: reloaded.getOrElse((_) => state.messages),
         pending: state.pending.where((p) => p.localId != local.localId).toList(),
         loadedAt: _clock(),
       ));
@@ -180,9 +192,17 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
   /// Takes a message back from both sides, or hides it from this one.
   Future<void> deleteMessage(ChatMessage message, {required bool forEveryone}) async {
     try {
-      await _repo.deleteMessage(clientId, message.id, forEveryone: forEveryone);
-      final messages = await _repo.loadThread(clientId);
-      emit(state.copyWith(messages: messages, clearFailure: true));
+      final deleted =
+          await _repo.deleteMessage(clientId, message.id, forEveryone: forEveryone);
+      if (deleted.isLeft()) {
+        emit(state.copyWith(failure: deleted.fold((f) => f, (_) => null)));
+        return;
+      }
+      final reloaded = await _repo.loadThread(clientId);
+      emit(state.copyWith(
+        messages: reloaded.getOrElse((_) => state.messages),
+        clearFailure: true,
+      ));
     } catch (error) {
       emit(state.copyWith(failure: error));
     }
