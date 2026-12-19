@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/app_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
@@ -11,7 +12,7 @@ import '../../../../core/utils/date_labels.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/coach_subscription.dart';
-import '../memberships_controller.dart';
+import '../memberships_cubit.dart';
 
 /// Who holds a membership with him and what it pays.
 ///
@@ -21,14 +22,14 @@ import '../memberships_controller.dart';
 class MembershipsScreen extends StatefulWidget {
   const MembershipsScreen({super.key, this.controller});
 
-  final MembershipsController? controller;
+  final MembershipsCubit? controller;
 
   @override
   State<MembershipsScreen> createState() => _MembershipsScreenState();
 }
 
 class _MembershipsScreenState extends State<MembershipsScreen> {
-  MembershipsController? _controller;
+  MembershipsCubit? _controller;
 
   @override
   void initState() {
@@ -37,7 +38,7 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
     if (_controller == null) {
       final repo = AppScope.of(context).memberships;
       if (repo != null) {
-        _controller = MembershipsController(repo);
+        _controller = MembershipsCubit(repo);
         _controller!.loadMemberships();
       }
     }
@@ -45,7 +46,7 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
 
   @override
   void dispose() {
-    if (widget.controller == null) _controller?.dispose();
+    if (widget.controller == null) _controller?.close();
     super.dispose();
   }
 
@@ -53,10 +54,11 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
   Widget build(BuildContext context) {
     final controller = _controller;
     if (controller == null) return _body(context, null);
-    return AnimatedBuilder(animation: controller, builder: (_, __) => _body(context, controller));
+    return BlocBuilder<MembershipsCubit, MembershipsState>(
+        bloc: controller, builder: (_, __) => _body(context, controller));
   }
 
-  Widget _body(BuildContext context, MembershipsController? controller) {
+  Widget _body(BuildContext context, MembershipsCubit? controller) {
     final l = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -74,7 +76,7 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
     );
   }
 
-  Widget _content(BuildContext context, AppLocalizations l, MembershipsController? controller) {
+  Widget _content(BuildContext context, AppLocalizations l, MembershipsCubit? controller) {
     if (controller == null) {
       return Center(
         child: EmptyState(
