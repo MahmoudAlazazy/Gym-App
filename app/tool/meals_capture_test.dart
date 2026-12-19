@@ -15,6 +15,7 @@ import 'package:gym_app/features/meals/presentation/screens/food_search_screen.d
 import 'package:gym_app/features/nutrition/data/api_nutrition_repository.dart';
 import 'package:gym_app/features/nutrition/presentation/nutrition_plan_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+import 'package:gym_app/features/nutrition/presentation/nutrition_cubit.dart';
 
 Future<void> _loadFonts() async {
   Future<void> load(String family, List<String> assets) async {
@@ -135,7 +136,7 @@ void main() {
         locale: const Locale('ar'),
         supportedLocales: const [Locale('en'), Locale('ar')],
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: NutritionPlanScreen(repository: plan),
+        home: NutritionPlanScreen(cubit: NutritionCubit(plan)),
       ));
       await Future<void>.delayed(const Duration(seconds: 4));
     });
