@@ -15,6 +15,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../di/app_scope.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
+import '../../../features/chat/di/chat_module.dart';
 
 /// One root tab: its icon, its label, and the screen it shows.
 class RootTab {
@@ -75,7 +76,7 @@ class _RootShellState extends State<RootShell> {
     )..load();
     _clients = ClientsController(scope.clients)..load();
     _meals = MealsController(scope.meals)..load();
-    _conversations = ConversationsController(scope.chat)..load();
+    _conversations = chatContainer<ConversationsController>()..load();
     _profile = ProfileController(widget.session);
   }
 

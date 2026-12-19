@@ -190,6 +190,12 @@ class AppScope extends InheritedWidget {
     ));
   }
 
+  /// The chat repository this build should use. Public so the chat feature's
+  /// own container can be given the same one the scope holds, instead of
+  /// building a second client that would read with a different token.
+  static ChatRepository chatRepository() => _chatRepository(
+      AppConfig.isConfigured ? Supabase.instance.client : null);
+
   static ChatRepository _chatRepository(SupabaseClient? client) {
     if (!ApiConfig.isConfigured) return SupabaseChatRepository(client!);
     return ApiChatRepository(ApiClient(
