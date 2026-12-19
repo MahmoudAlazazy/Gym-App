@@ -3,7 +3,6 @@
 //
 //   cd backend && node dist/index.js &
 //   flutter test --no-pub tool/flow_capture_test.dart --update-goldens
-import 'package:gym_app/features/workouts/presentation/workout_detail_cubit.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -126,7 +125,7 @@ void main() {
     await shoot('flow-coach-1-plans', YourPlanScreen(controller: week));
 
     final coachController =
-        WorkoutDetailCubit(detailSource, coachAssignment);
+        WorkoutDetailController(detailSource, coachAssignment);
     await tester.runAsync(coachController.load);
     await shoot(
       'flow-coach-2-plan',
@@ -160,7 +159,7 @@ void main() {
     );
 
     // The same two screens for the workout he built himself.
-    final ownController = WorkoutDetailCubit(detailSource, ownAssignment);
+    final ownController = WorkoutDetailController(detailSource, ownAssignment);
     await tester.runAsync(ownController.load);
     await shoot(
       'flow-mine-1-plan',
