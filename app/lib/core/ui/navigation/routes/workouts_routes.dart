@@ -5,11 +5,17 @@ import '../nav_support.dart';
 import 'package:go_router/go_router.dart';
 import '../route_paths.dart';
 import '../../../../features/catalogue/domain/entities/catalogue_exercise.dart';
+import '../../../../features/workouts/data/datasources/api_own_workout_source.dart';
 
 /// His own workout, built by him: the card shape he approved, saved through the
 /// API, with the catalogue picker behind the add button. One builder, two doors.
-Widget _ownPlanBuilder(BuildContext context) => OwnPlanBuilderScreen(
+Widget _ownPlanBuilder(BuildContext context) {
+  // A movement the catalogue handed over arrives as the session's first row.
+  final seed = ModalRoute.of(context)?.settings.arguments;
+  final initial = seed is List<OwnWorkoutItem> ? seed : const <OwnWorkoutItem>[];
+  return OwnPlanBuilderScreen(
       source: ServiceLocator.ownWorkoutSource,
+      initialItems: initial,
       pickExercises: () async {
         final ids = await Navigator.of(context).push<Set<String>>(
           MaterialPageRoute(
@@ -34,6 +40,7 @@ Widget _ownPlanBuilder(BuildContext context) => OwnPlanBuilderScreen(
       },
       onSaved: (_) => Navigator.of(context).pop(true),
     );
+}
 
 Map<String, WidgetBuilder> get workoutsRoutes => {
       workoutDetail: (context) {
@@ -167,6 +174,18 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
             targetWeightKg: args.targetWeightKg,
             restSeconds: args.restSeconds,
             sessionSource: ServiceLocator.sessionSource,
+            // From the catalogue, the page can put the movement into a session
+            // he is building; inside a session it is already in one.
+            onAddToSession: args.id == null
+                ? null
+                : () => context.push(ownPlanBuilder,
+                    extra: [
+                      OwnWorkoutItem(
+                        name: args.name,
+                        catalogueId: args.id,
+                        stillUrl: args.mediaUrl,
+                      ),
+                    ]),
           ),
         );
       },

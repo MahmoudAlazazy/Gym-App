@@ -2843,4 +2843,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chatCancel => 'إلغاء';
+
+  @override
+  String get addToSession => 'أضف إلى جلسة';
+
+  @override
+  String get weeklyScheduleTitle => 'جدول الأسبوع';
 }

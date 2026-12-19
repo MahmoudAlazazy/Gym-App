@@ -2835,4 +2835,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatCancel => 'Cancel';
+
+  @override
+  String get addToSession => 'Add to a session';
+
+  @override
+  String get weeklyScheduleTitle => 'Weekly schedule';
 }

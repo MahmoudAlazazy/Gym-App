@@ -673,10 +673,16 @@ route({
     const workoutIds = [...new Set(days.map((d: any) => d.workout_id).filter((id: any): id is string => Boolean(id)))];
     const exerciseRows = workoutIds.length
       ? await q<any>(
-          `select id, workout_id, name, sets, reps, rest_seconds, target_muscle, position_index
-             from api.workout_exercises
-            where workout_id = any($1::uuid[])
-            order by position_index, created_at`,
+          // The catalogue row is joined for its still: a session card shows the
+          // first movement's picture, and it comes from the catalogue rather
+          // than from a copy kept on the plan.
+          `select we.id, we.workout_id, we.name, we.sets, we.reps, we.rest_seconds,
+                  we.target_muscle, we.position_index, we.catalogue_id,
+                  c.media_path as catalogue_media_path
+             from api.workout_exercises we
+             left join api.exercise_catalogue c on c.id = we.catalogue_id
+            where we.workout_id = any($1::uuid[])
+            order by we.position_index, we.created_at`,
           [workoutIds],
         )
       : [];
