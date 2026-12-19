@@ -13,7 +13,6 @@ import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/features/workouts/data/datasources/api_workout_detail_source.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_detail_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
-import 'workout_detail_harness.dart';
 
 Future<void> _loadFonts() async {
   Future<void> load(String family, List<String> assets) async {
@@ -70,7 +69,8 @@ void main() {
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
 
-    final controller = workoutDetailFor(ApiWorkoutDetailSource(api), 'd0b00c43-d929-4af3-aad5-ef6b9d394582');
+    final controller = WorkoutDetailController(
+        ApiWorkoutDetailSource(api), 'd0b00c43-d929-4af3-aad5-ef6b9d394582');
     await tester.runAsync(controller.load);
     final detail = controller.detail;
     // ignore: avoid_print

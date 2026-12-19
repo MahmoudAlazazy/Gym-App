@@ -288,16 +288,14 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                                               // catalogue carries both.
                                               displayExerciseName(
                                                   Localizations.localeOf(
-                                                                  context)
-                                                              .languageCode ==
-                                                          'ar'
-                                                      ? (e.nameAr
-                                                                  ?.trim()
-                                                                  .isNotEmpty ==
-                                                              true
-                                                          ? e.nameAr!
-                                                          : e.name)
-                                                      : e.name),
+                                                              context)
+                                                          .languageCode ==
+                                                      'ar'
+                                                  ? (e.nameAr?.trim().isNotEmpty ==
+                                                          true
+                                                      ? e.nameAr!
+                                                      : e.name)
+                                                  : e.name),
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: AppTypography.label

@@ -13,7 +13,6 @@ import 'package:gym_app/core/network/api_client.dart';
 import 'package:gym_app/core/network/token_store.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/features/workouts/data/datasources/api_workout_detail_source.dart';
-import '../lib/features/workouts/domain/entities/workout_detail.dart';
 import 'package:gym_app/features/workouts/presentation/screens/exercise_detail_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
