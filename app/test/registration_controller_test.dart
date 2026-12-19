@@ -5,7 +5,7 @@ import 'package:gym_app/features/auth/domain/registration_draft.dart';
 import 'package:gym_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:gym_app/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:gym_app/features/auth/presentation/auth_cubit.dart';
-import 'package:gym_app/features/auth/presentation/registration_cubit.dart';
+import 'package:gym_app/features/auth/presentation/registration_controller.dart';
 import 'package:gym_app/features/onboarding/domain/entities/goal_profile.dart';
 import 'package:gym_app/features/onboarding/domain/repositories/goal_profile_repository.dart';
 import 'package:gym_app/features/onboarding/domain/usecases/goal_usecases.dart';
@@ -114,7 +114,7 @@ void main() {
     final auth = _Auth();
     final goals = _Goals();
     final draft = _draft();
-    final controller = RegistrationCubit(
+    final controller = RegistrationController(
       auth: AuthCubit(signUp: SignUp(auth)),
       draft: draft,
       saveAnswers: SaveGoalAnswers(goals),
@@ -137,7 +137,7 @@ void main() {
             const AppException('User already registered', code: 'user_exists'));
     final goals = _Goals();
     final draft = _draft();
-    final controller = RegistrationCubit(
+    final controller = RegistrationController(
       auth: AuthCubit(signUp: SignUp(auth)),
       draft: draft,
       saveAnswers: SaveGoalAnswers(goals),
@@ -155,7 +155,7 @@ void main() {
   test('an address that needs confirming stores nothing yet', () async {
     final auth = _Auth(needsConfirmation: true);
     final goals = _Goals();
-    final controller = RegistrationCubit(
+    final controller = RegistrationController(
       auth: AuthCubit(signUp: SignUp(auth)),
       draft: _draft(),
       saveAnswers: SaveGoalAnswers(goals),
@@ -173,7 +173,7 @@ void main() {
     final goals = _Goals()
       ..failWith = const AppException('network down', code: 'network');
     final draft = _draft();
-    final controller = RegistrationCubit(
+    final controller = RegistrationController(
       auth: AuthCubit(signUp: SignUp(auth)),
       draft: draft,
       saveAnswers: SaveGoalAnswers(goals),
@@ -195,7 +195,7 @@ void main() {
   test('an empty draft never reaches the server', () async {
     final auth = _Auth();
     final goals = _Goals();
-    final controller = RegistrationCubit(
+    final controller = RegistrationController(
       auth: AuthCubit(signUp: SignUp(auth)),
       draft: RegistrationDraft(),
       saveAnswers: SaveGoalAnswers(goals),

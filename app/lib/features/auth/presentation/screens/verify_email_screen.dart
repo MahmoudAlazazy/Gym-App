@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
@@ -28,6 +27,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
   final _code = TextEditingController();
   String? _problem;
   String? _notice;
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -51,8 +51,10 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       setState(() => _problem = t.demoNothingSaved);
       return;
     }
+    setState(() => _busy = true);
     final ok = await controller.verifyEmail(code);
     if (!mounted) return;
+    setState(() => _busy = false);
     if (!ok || controller.state.user == null) {
       final failure = controller.state.failure;
       setState(() => _problem =
@@ -70,9 +72,11 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     });
     final controller = widget.controller;
     if (controller == null) return;
+    setState(() => _busy = true);
     final ok = await controller.resendVerification();
     if (!mounted) return;
     setState(() {
+      _busy = false;
       if (ok) {
         _notice = t.codeSent;
       } else {
@@ -83,17 +87,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final controller = widget.controller;
-    if (controller == null) return _body(context, busy: false);
-    return BlocBuilder<AuthCubit, AuthState>(
-      bloc: controller,
-      builder: (context, state) => _body(context, busy: state.busy),
-    );
-  }
-
-  Widget _body(BuildContext context, {required bool busy}) {
     final t = AppLocalizations.of(context);
-    final email = widget.controller?.state.pendingEmail;
+    final email = widget.controller?.pendingEmail;
     return QuestionnaireScaffold(
       showSteps: false,
       backdrop: 'assets/images/gym_bg.jpg',
@@ -102,7 +97,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       subtitle:
           email == null ? t.verifyEmailBody : '${t.verifyEmailBody}\n$email',
       actionLabel: t.verifyAction,
-      onAction: busy ? null : _submit,
+      onAction: _busy ? null : _submit,
       showArrow: false,
       footer: Column(
         children: [
@@ -122,7 +117,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
           ],
           const SizedBox(height: 6),
           TextButton(
-            onPressed: busy ? null : _resend,
+            onPressed: _busy ? null : _resend,
             child: Text(t.resendCode,
                 style: AppTypography.label
                     .copyWith(fontSize: 12.5, color: AppColors.red)),

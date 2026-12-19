@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
@@ -41,6 +40,7 @@ class _SignInScreenState extends State<SignInScreen> {
       TextEditingController(text: widget.initialEmail ?? '');
   final _password = TextEditingController();
   String? _problem;
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -66,10 +66,10 @@ class _SignInScreenState extends State<SignInScreen> {
       setState(() => _problem = t.demoNothingSaved);
       return;
     }
-    // The cubit sets busy for the length of the call, so the button reads it
-    // from the state instead of keeping a second copy here.
+    setState(() => _busy = true);
     final ok = await controller.signIn(email: email, password: _password.text);
     if (!mounted) return;
+    setState(() => _busy = false);
     if (!ok || controller.state.user == null) {
       final failure = controller.state.failure;
       setState(() => _problem =
@@ -81,15 +81,6 @@ class _SignInScreenState extends State<SignInScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final controller = widget.controller;
-    if (controller == null) return _body(context, busy: false);
-    return BlocBuilder<AuthCubit, AuthState>(
-      bloc: controller,
-      builder: (context, state) => _body(context, busy: state.busy),
-    );
-  }
-
-  Widget _body(BuildContext context, {required bool busy}) {
     final t = AppLocalizations.of(context);
     return QuestionnaireScaffold(
       showSteps: false,
@@ -97,8 +88,8 @@ class _SignInScreenState extends State<SignInScreen> {
       step: 1,
       title: t.welcomeBackTitle,
       subtitle: t.signInSubtitle,
-      actionLabel: busy ? t.signingIn : t.login,
-      onAction: busy ? null : _submit,
+      actionLabel: _busy ? t.signingIn : t.login,
+      onAction: _busy ? null : _submit,
       showArrow: false,
       footer: Column(
         children: [
@@ -137,7 +128,7 @@ class _SignInScreenState extends State<SignInScreen> {
                 tapTargetSize: MaterialTapTargetSize.padded,
                 foregroundColor: AppColors.textSecondary,
               ),
-              onPressed: busy
+              onPressed: _busy
                   ? null
                   : () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
