@@ -73,3 +73,32 @@ export const PAYMENT_STATUS_LABELS: Record<string, string> = {
     return t('مُستردة');
   },
 };
+
+/**
+ * A plan's name, in the console's language.
+ *
+ * The API stores the name the club typed, in English. The duration is what the
+ * name means, so the console prints the duration in Arabic; a plan nobody has
+ * translated yet keeps the name it was stored with rather than being hidden
+ * behind a guess.
+ */
+export function planLabel(name: string | null): string {
+  if (!name || name.trim().length === 0) return t('بدون باقة');
+  switch (name.trim().toLowerCase()) {
+    case 'monthly':
+    case 'monthly coaching':
+      return t('شهري');
+    case '3 months':
+    case 'quarterly':
+      return t('٣ شهور');
+    case 'premium':
+    case '6 months':
+      return t('٦ شهور');
+    case 'yearly':
+    case 'annual':
+    case '12 months':
+      return t('سنوي');
+    default:
+      return name;
+  }
+}
