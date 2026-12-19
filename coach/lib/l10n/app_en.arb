@@ -897,5 +897,7 @@
   "foodCatSweets": "Sweets",
   "foodCatFats": "Oils & fats",
   "foodCatOther": "Other",
-  "nutToday": "TODAY"
+  "nutToday": "TODAY",
+  "chatSending": "Sending…",
+  "chatSendFailed": "Not sent"
 }

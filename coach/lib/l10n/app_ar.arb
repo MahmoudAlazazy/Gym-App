@@ -831,5 +831,7 @@
   "foodCatSweets": "حلويات",
   "foodCatFats": "زيوت ودهون",
   "foodCatOther": "أخرى",
-  "nutToday": "اليوم"
+  "nutToday": "اليوم",
+  "chatSending": "بيتبعت…",
+  "chatSendFailed": "متبعتتش"
 }
