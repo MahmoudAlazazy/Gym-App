@@ -80,16 +80,38 @@ Future<void> _shoot(WidgetTester tester, String name, Widget child) async {
   await tester.runAsync(() async {
     HttpOverrides.global = null;
     await tester.pumpWidget(app);
-    await Future<void>.delayed(const Duration(seconds: 5));
+    await Future<void>.delayed(const Duration(seconds: 6));
   });
-  await tester.pumpAndSettle();
+  await tester.pump();
+  // The stills are network images: decode them here, where real async work is
+  // allowed, then paint the frame that has them.
+  // Fill the image cache here, where real async work is allowed, then paint
+  // the frame that has the pictures.
+  final ctx = tester.element(find.byType(Scaffold).first);
+  final urls = <String>{};
+  void collect(Element el) {
+    final w = el.widget;
+    if (w is Image && w.image is NetworkImage) {
+      urls.add((w.image as NetworkImage).url);
+    }
+    el.visitChildren(collect);
+  }
+  collect(ctx);
   await tester.runAsync(() async {
-    await Future<void>.delayed(const Duration(seconds: 2));
+    for (final url in urls) {
+      await Future.any<void>([
+        precacheImage(NetworkImage(url), ctx).catchError((Object _) {}),
+        Future<void>.delayed(const Duration(seconds: 4)),
+      ]);
+    }
   });
-  await tester.pumpAndSettle();
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 300));
   await expectLater(
       find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
 }
+
+late ApiClient _api;
 
 void main() {
   setUpAll(() async {
@@ -100,32 +122,39 @@ void main() {
     // are fetched for real.
     debugNetworkImageHttpClientProvider = () => HttpClient();
     await _loadFonts();
+    // One sign-in for both captures: the API rate-limits repeated attempts.
+    final tokens = InMemoryTokenStore();
+    _api = ApiClient(tokenStore: tokens, baseUrl: _base);
+    await AuthApiDataSource(_api, tokens).signIn(email: _email, password: _password);
   });
 
   testWidgets('live: the library grid', (tester) async {
-    final tokens = InMemoryTokenStore();
-    final api = ApiClient(tokenStore: tokens, baseUrl: _base);
-    await tester.runAsync(() async {
-      await AuthApiDataSource(api, tokens).signIn(email: _email, password: _password);
-    });
     final browse = BrowseCatalogue(CatalogueRepositoryImpl(
-        ApiCatalogueDataSource(CachedApiClient(api))));
+        ApiCatalogueDataSource(CachedApiClient(_api))));
     await _shoot(
         tester,
         'live-library-grid',
-        AllExercisesScreen(browse: browse, onOpen: (_) {}));
+        AllExercisesScreen(browse: browse, pageSize: 6, onOpen: (_) {}));
   });
 
   testWidgets('live: the week schedule', (tester) async {
-    final tokens = InMemoryTokenStore();
-    final api = ApiClient(tokenStore: tokens, baseUrl: _base);
+    final load =
+        LoadWeekPlan(WeekPlanRepositoryImpl(ApiWeekPlanDataSource(CachedApiClient(_api))));
+    // Open on a day that actually has a session, so the cards are the real ones.
+    DateTime? day;
     await tester.runAsync(() async {
-      await AuthApiDataSource(api, tokens).signIn(email: _email, password: _password);
+      final plan = await load(today: DateTime.now());
+      final withSession = plan?.sessions.where((s) => s.workoutId != null).toList();
+      if (withSession != null && withSession.isNotEmpty) {
+        day = withSession.first.date;
+      }
     });
-    final load = LoadWeekPlan(WeekPlanRepositoryImpl(ApiWeekPlanDataSource(CachedApiClient(api))));
     await _shoot(
         tester,
         'live-week-schedule',
-        WeeklyScheduleScreen(controller: WeekPlanController(load)));
+        WeeklyScheduleScreen(
+          controller: WeekPlanController(load, clock: () => day ?? DateTime.now()),
+          clock: () => day ?? DateTime.now(),
+        ));
   });
 }

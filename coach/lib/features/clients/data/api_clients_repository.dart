@@ -207,6 +207,14 @@ class ApiClientsRepository implements ClientsRepository {
       );
 
   @override
+  Future<void> removeMealPhoto(String clientId, String mealId) async {
+    await _api.patch(
+      '/api/v1/coach/clients/$clientId/meals/$mealId',
+      body: {'photo_url': null},
+    );
+  }
+
+  @override
   Future<void> approveTargets(String clientId, TargetNumbers numbers) async {
     await _api.put('/api/v1/coach/clients/$clientId/targets', body: {
       'energy_kcal': numbers.energyKcal,

@@ -62,6 +62,15 @@ class ClientDetailController extends Controller {
 
   /// Approves the numbers the coach confirmed, then reads the page again so the
   /// card shows the target the client is on instead of the suggestion.
+  /// Takes the picture off a check-in, then reads the page again so the card
+  /// stops showing it. The entry and its numbers stay.
+  Future<bool> removeMealPhoto(String mealId) async {
+    return run(() async {
+      await _repo.removeMealPhoto(clientId, mealId);
+      _detail = await _repo.loadDetail(clientId);
+    });
+  }
+
   Future<bool> approveTargets(TargetNumbers numbers) async {
     return run(() async {
       await _repo.approveTargets(clientId, numbers);
