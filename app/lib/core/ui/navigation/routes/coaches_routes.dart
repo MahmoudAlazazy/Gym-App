@@ -4,7 +4,6 @@ import '../nav_support.dart';
 
 import 'package:go_router/go_router.dart';
 import '../route_paths.dart';
-import '../../../../features/home/di/home_module.dart';
 
 Map<String, WidgetBuilder> get coachesRoutes => {
       coaches: (context) {
@@ -16,7 +15,7 @@ Map<String, WidgetBuilder> get coachesRoutes => {
           // on, with Home still in the bar beside it.
           initialIndex: 1,
           home: clientHomeTab(context,
-              controller: homeContainer<HomeCubit>(),
+              controller: HomeController(ServiceLocator.loadHomeOverview),
               bell: bell),
           coaches: CoachesScreen(
             controller: CoachesController(ServiceLocator.loadCoaches),

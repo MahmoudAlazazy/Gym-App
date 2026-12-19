@@ -17,7 +17,7 @@ import 'package:gym_app/features/catalogue/presentation/screens/all_exercises_sc
 import 'package:gym_app/features/home/domain/entities/home_overview.dart';
 import 'package:gym_app/features/home/domain/repositories/home_repository.dart';
 import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
-import 'package:gym_app/features/home/presentation/home_cubit.dart';
+import 'package:gym_app/features/home/presentation/home_controller.dart';
 import 'package:gym_app/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:gym_app/features/notifications/presentation/notifications_controller.dart';
 import 'package:gym_app/features/plan/domain/entities/week_plan.dart';
@@ -143,7 +143,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     final today = DateTime(2026, 12, 16, 14, 30);
-    final home = HomeCubit(LoadHomeOverview(_Home()));
+    final home = HomeController(LoadHomeOverview(_Home()));
     await tester.runAsync(home.load);
     final week = WeekPlanController(LoadWeekPlan(_Week()), clock: () => today);
     await tester.runAsync(week.load);

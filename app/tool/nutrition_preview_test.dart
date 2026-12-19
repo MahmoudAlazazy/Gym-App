@@ -18,7 +18,7 @@ import 'package:gym_app/features/auth/data/datasources/auth_api_data_source.dart
 import 'package:gym_app/features/home/data/datasources/api_home_data_source.dart';
 import 'package:gym_app/features/home/data/repositories/home_repository_impl.dart';
 import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
-import 'package:gym_app/features/home/presentation/home_cubit.dart';
+import 'package:gym_app/features/home/presentation/home_controller.dart';
 import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
 import 'package:gym_app/features/nutrition/data/api_nutrition_repository.dart';
 import 'package:gym_app/features/nutrition/domain/nutrition_plan.dart';
@@ -104,12 +104,12 @@ void main() {
     final tokens = InMemoryTokenStore();
     final api = ApiClient(tokenStore: tokens, baseUrl: _base);
     late NutritionPlan? plan;
-    late HomeCubit home;
+    late HomeController home;
     await tester.runAsync(() async {
       await AuthApiDataSource(api, tokens)
           .signIn(email: _email, password: _password);
       plan = await ApiNutritionRepository(api).plan();
-      home = HomeCubit(LoadHomeOverview(
+      home = HomeController(LoadHomeOverview(
           HomeRepositoryImpl(ApiHomeDataSource(CachedApiClient(api)))));
       await home.load();
     });
