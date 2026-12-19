@@ -18,13 +18,13 @@ import '../../../core/error/app_exception.dart';
 import '../../../features/auth/di/auth_module.dart';
 import '../../../features/auth/presentation/auth_cubit.dart';
 import '../../../features/catalogue/presentation/screens/all_exercises_screen.dart';
-import '../../../features/home/presentation/home_cubit.dart';
+import '../../../features/home/presentation/home_controller.dart';
 import '../../../features/home/presentation/screens/home_screen.dart';
 import '../../../features/notifications/presentation/notifications_controller.dart';
 import '../../../features/notifications/presentation/widgets/notification_announcer.dart';
 import '../../../features/plan/presentation/screens/your_plan_screen.dart';
 import '../../../features/plan/presentation/week_plan_controller.dart';
-import '../../../features/profile/presentation/profile_cubit.dart';
+import '../../../features/profile/presentation/profile_controller.dart';
 import '../../../features/profile/presentation/screens/profile_menu_screen.dart';
 import '../../../features/profile/presentation/screens/profile_screen.dart';
 import '../../../features/progress/presentation/progress_controller.dart';
@@ -36,7 +36,6 @@ import 'root_shell.dart';
 import '../widgets/chat_bubble.dart';
 import 'route_paths.dart';
 import '../../../features/auth/presentation/registration_cubit.dart';
-import '../../../features/profile/di/profile_module.dart';
 
 export 'dart:async';
 
@@ -64,7 +63,7 @@ export '../../../features/coaches/presentation/screens/coaches_screen.dart';
 export '../../../features/credits/presentation/screens/credits_screen.dart';
 export '../../../features/form_check/presentation/form_check_send_controller.dart';
 export '../../../features/form_check/presentation/screens/form_check_screen.dart';
-export '../../../features/home/presentation/home_cubit.dart';
+export '../../../features/home/presentation/home_controller.dart';
 export '../../../features/home/presentation/screens/home_screen.dart';
 export '../../../features/meals/domain/entities/meal_entry.dart';
 export '../../../features/meals/presentation/screens/meal_check_in_screen.dart';
@@ -82,7 +81,7 @@ export '../../../features/onboarding/presentation/screens/splash_screen.dart';
 export '../../../features/plan/presentation/screens/client_plan_screen.dart';
 export '../../../features/plan/presentation/screens/your_plan_screen.dart';
 export '../../../features/plan/presentation/week_plan_controller.dart';
-export '../../../features/profile/presentation/profile_cubit.dart';
+export '../../../features/profile/presentation/profile_controller.dart';
 export '../../../features/content/data/datasources/api_content_source.dart';
 export '../../../features/content/presentation/screens/content_page_screen.dart';
 export '../../../features/legal/presentation/screens/legal_document_screen.dart';
@@ -136,7 +135,12 @@ Future<void> afterSignIn(BuildContext context) async {
 /// the account screens, and the one row that ends the session. Every row opens
 /// a screen the app ships.
 Widget profileMenuScreen(BuildContext context) => ProfileMenuScreen(
-      controller: profileContainer<ProfileCubit>()..load(),
+      controller: ProfileController(
+        loadCurrentUser: ServiceLocator.loadCurrentUser,
+        loadOffers: ServiceLocator.loadMembershipOffers,
+        avatarRepository: ServiceLocator.avatarRepository,
+        updateProfile: ServiceLocator.updateProfile,
+      )..load(),
       onOpenInfo: () => context.push(profileInfo),
       onOpenTargets: () => context.push(targets),
       onOpenPushDay: () => context.push(pushDay),
@@ -189,7 +193,12 @@ Widget profileMenuScreen(BuildContext context) => ProfileMenuScreen(
     );
 
 Widget profileScreen(BuildContext context) => ProfileScreen(
-      controller: profileContainer<ProfileCubit>(),
+      controller: ProfileController(
+        loadCurrentUser: ServiceLocator.loadCurrentUser,
+        loadOffers: ServiceLocator.loadMembershipOffers,
+        avatarRepository: ServiceLocator.avatarRepository,
+        updateProfile: ServiceLocator.updateProfile,
+      ),
       onOpenFormCheck: () => context.push(formCheck),
       onSignOut: () async {
         await authCubit().signOut();
@@ -266,7 +275,7 @@ Widget clientShell(
 /// built.
 Widget clientHomeTab(
   BuildContext context, {
-  required HomeCubit controller,
+  required HomeController controller,
   required NotificationsController bell,
 }) =>
     HomeScreen(

@@ -16,7 +16,7 @@ import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/features/home/domain/entities/home_overview.dart';
 import 'package:gym_app/features/home/domain/repositories/home_repository.dart';
 import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
-import 'package:gym_app/features/home/presentation/home_cubit.dart';
+import 'package:gym_app/features/home/presentation/home_controller.dart';
 import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -103,7 +103,7 @@ void main() {
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
 
-    final controller = HomeCubit(LoadHomeOverview(_Home()));
+    final controller = HomeController(LoadHomeOverview(_Home()));
     await tester.runAsync(controller.load);
 
     Future<_Water> mount(String locale, _Water water) async {

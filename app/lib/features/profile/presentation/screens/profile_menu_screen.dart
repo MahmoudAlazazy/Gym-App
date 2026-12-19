@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gym_app/core/ui/theme/app_colors.dart';
 import 'package:gym_app/core/ui/theme/app_typography.dart';
 import 'package:gym_app/core/ui/widgets/forward_arrow.dart';
@@ -7,7 +6,7 @@ import 'package:gym_app/core/ui/widgets/script_text.dart';
 import 'package:gym_app/core/ui/widgets/user_avatar.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
-import '../profile_cubit.dart';
+import '../profile_controller.dart';
 
 /// His page, grouped: who he is, then the training screens, then the account
 /// screens, then the one thing that ends the session.
@@ -39,7 +38,7 @@ class ProfileMenuScreen extends StatelessWidget {
     this.onSignOut,
   });
 
-  final ProfileCubit? controller;
+  final ProfileController? controller;
   final VoidCallback? onOpenInfo;
   final VoidCallback? onOpenTargets;
   final VoidCallback? onOpenPushDay;
@@ -72,8 +71,8 @@ class ProfileMenuScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = this.controller;
     if (controller == null) return _body(context);
-    return BlocBuilder<ProfileCubit, ProfileState>(
-      bloc: controller,
+    return ListenableBuilder(
+      listenable: controller,
       builder: (context, _) => _body(context),
     );
   }
@@ -282,7 +281,7 @@ class ProfileMenuScreen extends StatelessWidget {
   }
 
   Widget _header(
-      BuildContext context, AppLocalizations t, ProfileCubit? controller) {
+      BuildContext context, AppLocalizations t, ProfileController? controller) {
     final name = controller?.name ?? '';
     final account = controller?.phone;
     final coach = controller?.coachName;

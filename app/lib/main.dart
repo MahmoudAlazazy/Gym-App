@@ -12,8 +12,6 @@ import 'features/auth/di/auth_module.dart';
 import 'features/chat/di/chat_module.dart';
 import 'core/session/deep_link.dart';
 import 'features/workouts/presentation/widgets/muscle_map_body.dart';
-import 'features/home/di/home_module.dart';
-import 'features/profile/di/profile_module.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -53,8 +51,6 @@ Future<void> main() async {
     // The chat feature reads its cubit from the container; registering it here
     // keeps the screen free of the wiring.
     registerChatModule(chatContainer);
-    registerHomeModule(homeContainer);
-    registerProfileModule(profileContainer);
     if (AppConfig.isBackendConfigured) {
       // Opened from the confirmation email: finish the sign-in before the first
       // frame, so the session gate sends the person to the questionnaire rather
