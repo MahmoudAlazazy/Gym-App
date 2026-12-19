@@ -896,5 +896,6 @@
   "foodCatDrinks": "Drinks",
   "foodCatSweets": "Sweets",
   "foodCatFats": "Oils & fats",
-  "foodCatOther": "Other"
+  "foodCatOther": "Other",
+  "nutToday": "TODAY"
 }
