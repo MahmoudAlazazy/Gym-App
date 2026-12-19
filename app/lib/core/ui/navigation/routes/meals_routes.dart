@@ -12,8 +12,6 @@ import '../../../../features/meals/presentation/screens/food_search_screen.dart'
 import '../../../../features/nutrition/presentation/food_pick.dart';
 import '../../../../features/nutrition/presentation/nutrition_plan_screen.dart';
 import '../route_paths.dart';
-import '../../../../features/nutrition/di/nutrition_module.dart';
-import '../../../../features/nutrition/presentation/nutrition_plan_cubit.dart';
 
 Map<String, WidgetBuilder> get mealsRoutes => {
       // No coach, or no plan sent yet: the add button searches the food catalogue.
@@ -51,9 +49,11 @@ Map<String, WidgetBuilder> get mealsRoutes => {
             load: ServiceLocator.loadMealDay,
             loadPlan: ServiceLocator.nutritionRepository?.plan,
             onOpenPlan: () {
+              final repository = ServiceLocator.nutritionRepository;
+              if (repository == null) return;
               Navigator.of(context).push(MaterialPageRoute<void>(
                 builder: (_) => NutritionPlanScreen(
-                  controller: nutritionContainer<NutritionPlanCubit>(),
+                  repository: repository,
                   pickReplacement: () => pickFoodReplacement(context),
                 ),
               ));
