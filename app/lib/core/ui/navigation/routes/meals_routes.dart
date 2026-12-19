@@ -2,6 +2,8 @@
 
 import 'dart:typed_data';
 
+import 'package:go_router/go_router.dart';
+
 import '../../../../features/chat/domain/entities/chat_attachment.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../nav_support.dart';
@@ -56,13 +58,9 @@ Map<String, WidgetBuilder> get mealsRoutes => {
                 ),
               ));
             },
-            onAddEntry: (slot) => Navigator.of(context).pushNamed(
-              mealSearch,
-              arguments: slot,
+            onAddEntry: (slot) => context.push(mealSearch, extra: slot,
             ),
-            onAddPhoto: (slot) => Navigator.of(context).pushNamed(
-              mealCheckIn,
-              arguments: slot,
+            onAddPhoto: (slot) => context.push(mealCheckIn, extra: slot,
             ),
             // Swapping one food of the coach's plan from the day screen: the
             // same catalogue and the same endpoint the plan screen uses.

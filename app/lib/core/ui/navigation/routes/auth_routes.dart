@@ -1,6 +1,8 @@
 // The auth routes.
 
 import '../nav_support.dart';
+
+import 'package:go_router/go_router.dart';
 import '../route_paths.dart';
 
 Map<String, WidgetBuilder> get authRoutes => {
@@ -10,8 +12,7 @@ Map<String, WidgetBuilder> get authRoutes => {
           controller: authController(),
           onSignedUp: (fullName, email, password) {
             draft.keep(fullName: fullName, email: email, password: password);
-            unawaited(
-                Navigator.of(context).pushReplacementNamed(questionnaire));
+            context.pushReplacement(questionnaire);
           },
           onSignedIn: () => unawaited(afterSignIn(context)),
         );
@@ -24,7 +25,7 @@ Map<String, WidgetBuilder> get authRoutes => {
             // A new person picks client or coach first, then lands on the
             // register form with that choice; the fork is not lost.
             onRegister: () =>
-                unawaited(Navigator.of(context).pushReplacementNamed(register)),
+                context.pushReplacement(register),
           ),
       // The form creates nothing. What he typed waits in the draft while the
       // questionnaire runs, and the account is made on the last step.
@@ -36,11 +37,10 @@ Map<String, WidgetBuilder> get authRoutes => {
           initialEmail: draft.email.isEmpty ? null : draft.email,
           onContinue: (fullName, email, password) {
             draft.keep(fullName: fullName, email: email, password: password);
-            unawaited(
-                Navigator.of(context).pushReplacementNamed(questionnaire));
+            context.pushReplacement(questionnaire);
           },
           onGoToSignIn: () =>
-              unawaited(Navigator.of(context).pushReplacementNamed(signIn)),
+              context.pushReplacement(signIn),
         );
       },
       resetPassword: (context) => ResetPasswordScreen(
@@ -49,7 +49,6 @@ Map<String, WidgetBuilder> get authRoutes => {
           ),
       verifyEmail: (context) => VerifyEmailScreen(
             controller: authController(),
-            onVerified: () => Navigator.of(context)
-                .pushNamedAndRemoveUntil(coaches, (_) => false),
+            onVerified: () => context.go(coaches),
           ),
     };

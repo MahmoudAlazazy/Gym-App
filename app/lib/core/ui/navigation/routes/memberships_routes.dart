@@ -1,6 +1,8 @@
 // The memberships routes.
 
 import '../nav_support.dart';
+
+import 'package:go_router/go_router.dart';
 import '../route_paths.dart';
 
 Map<String, WidgetBuilder> get membershipsRoutes => {
@@ -49,9 +51,7 @@ Map<String, WidgetBuilder> get membershipsRoutes => {
           coachName: args.coachName,
           // The real payment path this app has today: a transfer, its receipt
           // uploaded, and the request sent for the coach to approve.
-          onPayByReceipt: () => Navigator.of(context).pushNamed(
-            membershipDetail,
-            arguments: MembershipDetailArgs(
+          onPayByReceipt: () => context.push(membershipDetail, extra: MembershipDetailArgs(
               coachId: args.coachId ?? '',
               coachName: args.coachName,
               planId: args.plan.id,
