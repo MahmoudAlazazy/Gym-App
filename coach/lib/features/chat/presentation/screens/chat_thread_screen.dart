@@ -436,20 +436,23 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
             ),
           ),
           const SizedBox(height: 4),
+          // A uniform border with a bar on one edge: Flutter cannot paint a
+          // border whose sides differ once the corners are rounded, and the
+          // bubble is rounded. The bar sits on top of the edge it marks, so the
+          // bubble looks the same and debug builds stop asserting.
           Container(
             constraints: const BoxConstraints(maxWidth: 300),
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: const Color(0x1AE6171F),
               borderRadius: const BorderRadiusDirectional.horizontal(start: Radius.circular(12)),
-              border: BorderDirectional(
-                top: BorderSide(color: const Color(0x4DE6171F)),
-                bottom: BorderSide(color: const Color(0x4DE6171F)),
-                start: BorderSide.none,
-                end: BorderSide(color: local.failed ? AppColors.red : AppColors.red, width: 2),
-              ),
+              border: Border.all(color: const Color(0x4DE6171F)),
             ),
-            padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
-            child: Column(
+            child: Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
+                  child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (local.isImage)
@@ -512,6 +515,15 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
                       ],
                     ),
                   ),
+              ],
+                  ),
+                ),
+                PositionedDirectional(
+                  top: 0,
+                  bottom: 0,
+                  end: 0,
+                  child: Container(width: 2, color: local.failed ? AppColors.red : AppColors.red),
+                ),
               ],
             ),
           ),
@@ -652,18 +664,17 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
           const SizedBox(height: 4),
           Container(
             constraints: const BoxConstraints(maxWidth: 300),
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: mine ? const Color(0x1AE6171F) : const Color(0xFF141414),
               borderRadius: radius,
-              border: BorderDirectional(
-                top: BorderSide(color: mine ? const Color(0x4DE6171F) : AppColors.hairline),
-                bottom: BorderSide(color: mine ? const Color(0x4DE6171F) : AppColors.hairline),
-                start: mine ? BorderSide.none : border,
-                end: mine ? border : BorderSide.none,
-              ),
+              border: Border.all(color: mine ? const Color(0x4DE6171F) : AppColors.hairline),
             ),
-            padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
-            child: Column(
+            child: Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
+                  child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (message.body.isNotEmpty)
@@ -722,6 +733,16 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
                     ),
                   ),
                 ],
+              ],
+                  ),
+                ),
+                PositionedDirectional(
+                  top: 0,
+                  bottom: 0,
+                  start: mine ? null : 0,
+                  end: mine ? 0 : null,
+                  child: Container(width: border.width, color: border.color),
+                ),
               ],
             ),
           ),
