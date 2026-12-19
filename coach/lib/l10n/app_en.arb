@@ -767,5 +767,82 @@
         "type": "int"
       }
     }
+  },
+  "programAssignClient": "Assign client",
+  "programEdit": "Edit program",
+  "programExercisesCount": "{count, plural, =0{No exercises} one{{count} exercise} other{{count} exercises}}",
+  "programRestShort": "{seconds}s rest",
+  "programNoDays": "No sessions in this week yet.",
+  "@programExercisesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@programRestShort": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "newProgramTitle": "New Program",
+  "newProgramName": "Program name",
+  "newProgramNameHint": "Push, pull, legs",
+  "newProgramDescription": "Short description",
+  "newProgramDescriptionHint": "Six weeks, three sessions a week",
+  "newProgramWeeks": "Weeks",
+  "newProgramDaysPerWeek": "Days a week",
+  "newProgramDays": "Days",
+  "newProgramAddDay": "Add a day",
+  "newProgramAddExercise": "Add exercise",
+  "newProgramDayNameHint": "Push",
+  "newProgramSave": "Save program",
+  "newProgramSearch": "Search the catalogue",
+  "newProgramPickerTitle": "Add exercises",
+  "newProgramDone": "Done",
+  "newProgramRemove": "Remove",
+  "newProgramSets": "Sets",
+  "newProgramReps": "Reps",
+  "newProgramRest": "Rest",
+  "newProgramNeedName": "Give the program a name first.",
+  "newProgramNeedExercise": "Add at least one exercise to one day.",
+  "newProgramCatalogueNeedsServer": "The exercise catalogue is read from the server, and this build has no server.",
+  "newProgramNoMatches": "No exercise matches that.",
+  "newProgramDaysAdded": "{added} of {total} added",
+  "@newProgramDaysAdded": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "newProgramDay": "Day {number}",
+  "@newProgramDay": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "newProgramSaveFailed": "The program was not saved: {reason}",
+  "@newProgramSaveFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "newProgramDaysNotSaved": "The program was created, but its days were not saved: {reason}",
+  "@newProgramDaysNotSaved": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
   }
 }

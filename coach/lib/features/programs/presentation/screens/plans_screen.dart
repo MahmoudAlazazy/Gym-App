@@ -11,6 +11,8 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../sessions/presentation/widgets/assign_sheet.dart';
 import '../../domain/training_program.dart';
 import '../programs_controller.dart';
+import 'new_program_screen.dart';
+import 'program_detail_screen.dart';
 import 'program_editor_screen.dart';
 
 /// The coach's plans, one card per program.
@@ -70,7 +72,8 @@ class _PlansScreenState extends State<PlansScreen> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: AnimatedBuilder(
                 animation: _programs ?? const AlwaysStoppedAnimation<double>(0),
-                builder: (context, _) => _chips(l, _programs?.programs ?? const []),
+                builder: (context, _) =>
+                    _chips(l, _programs?.programs ?? const []),
               ),
             ),
             Padding(
@@ -79,7 +82,8 @@ class _PlansScreenState extends State<PlansScreen> {
                 label: l.plansCreate,
                 height: 48,
                 onPressed: () => _openEditor(context),
-                icon: const Icon(Icons.add_rounded, size: 20, color: Colors.white),
+                icon: const Icon(Icons.add_rounded,
+                    size: 20, color: Colors.white),
               ),
             ),
             Expanded(child: _body(l)),
@@ -98,7 +102,8 @@ class _PlansScreenState extends State<PlansScreen> {
         children: [
           BackChevron(onTap: () => Navigator.of(context).maybePop()),
           const SizedBox(width: 2),
-          const Icon(Icons.fitness_center_rounded, size: 22, color: AppColors.red),
+          const Icon(Icons.fitness_center_rounded,
+              size: 22, color: AppColors.red),
           const SizedBox(width: 9),
           Expanded(
             child: Column(
@@ -109,14 +114,16 @@ class _PlansScreenState extends State<PlansScreen> {
                   l.plansTitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.title.copyWith(fontSize: 19, height: 1.15),
+                  style:
+                      AppTypography.title.copyWith(fontSize: 19, height: 1.15),
                 ),
                 const SizedBox(height: 3),
                 ScriptText(
                   l.plansSubtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.textSecondary),
+                  style: AppTypography.caption
+                      .copyWith(fontSize: 11, color: AppColors.textSecondary),
                 ),
               ],
             ),
@@ -124,7 +131,8 @@ class _PlansScreenState extends State<PlansScreen> {
           PopupMenuButton<bool>(
             tooltip: l.plansSortTooltip,
             color: AppColors.surfaceAlt,
-            icon: const Icon(Icons.tune_rounded, size: 21, color: AppColors.textPrimary),
+            icon: const Icon(Icons.tune_rounded,
+                size: 21, color: AppColors.textPrimary),
             onSelected: (newest) => setState(() => _newestFirst = newest),
             itemBuilder: (context) => [
               PopupMenuItem<bool>(
@@ -145,7 +153,8 @@ class _PlansScreenState extends State<PlansScreen> {
   Widget _sortRow(String label, bool selected) {
     return Row(
       children: [
-        Icon(selected ? Icons.check_rounded : null, size: 16, color: AppColors.red),
+        Icon(selected ? Icons.check_rounded : null,
+            size: 16, color: AppColors.red),
         const SizedBox(width: 8),
         ScriptText(label, style: AppTypography.bodyText.copyWith(fontSize: 13)),
       ],
@@ -165,7 +174,8 @@ class _PlansScreenState extends State<PlansScreen> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.search_rounded, size: 20, color: AppColors.textSecondary),
+          const Icon(Icons.search_rounded,
+              size: 20, color: AppColors.textSecondary),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
@@ -188,7 +198,8 @@ class _PlansScreenState extends State<PlansScreen> {
                 _search.clear();
                 setState(() => _query = '');
               },
-              child: const Icon(Icons.close_rounded, size: 17, color: AppColors.textSecondary),
+              child: const Icon(Icons.close_rounded,
+                  size: 17, color: AppColors.textSecondary),
             ),
         ],
       ),
@@ -224,7 +235,8 @@ class _PlansScreenState extends State<PlansScreen> {
         decoration: BoxDecoration(
           color: selected ? AppColors.red : AppColors.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: selected ? AppColors.red : AppColors.hairlineStrong),
+          border: Border.all(
+              color: selected ? AppColors.red : AppColors.hairlineStrong),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -273,7 +285,8 @@ class _PlansScreenState extends State<PlansScreen> {
             child: SizedBox(
               width: 22,
               height: 22,
-              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.red),
+              child: CircularProgressIndicator(
+                  strokeWidth: 2, color: AppColors.red),
             ),
           );
         }
@@ -300,7 +313,8 @@ class _PlansScreenState extends State<PlansScreen> {
               child: ScriptText(
                 l.plansNoMatch,
                 textAlign: TextAlign.center,
-                style: AppTypography.subtitle.copyWith(fontSize: 13, color: AppColors.textDim),
+                style: AppTypography.subtitle
+                    .copyWith(fontSize: 13, color: AppColors.textDim),
               ),
             ),
           );
@@ -334,7 +348,8 @@ class _PlansScreenState extends State<PlansScreen> {
         return right.compareTo(left);
       });
     } else {
-      rows.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+      rows.sort(
+          (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
     }
     return rows;
   }
@@ -355,6 +370,17 @@ class _PlansScreenState extends State<PlansScreen> {
   // ---------------------------------------------------------------- the card
 
   Widget _planCard(AppLocalizations l, TrainingProgram program) {
+    return GestureDetector(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+            builder: (_) => ProgramDetailScreen(programId: program.id)),
+      ),
+      behavior: HitTestBehavior.opaque,
+      child: _planCardBody(l, program),
+    );
+  }
+
+  Widget _planCardBody(AppLocalizations l, TrainingProgram program) {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
@@ -376,7 +402,8 @@ class _PlansScreenState extends State<PlansScreen> {
                   program.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.title.copyWith(fontSize: 15, height: 1.25),
+                  style:
+                      AppTypography.title.copyWith(fontSize: 15, height: 1.25),
                 ),
                 if ((program.goal ?? '').trim().isNotEmpty) ...[
                   const SizedBox(height: 5),
@@ -392,11 +419,14 @@ class _PlansScreenState extends State<PlansScreen> {
                   ),
                 ],
                 const SizedBox(height: 10),
-                _meta(l.plansWeeks(program.weeks), Icons.calendar_today_rounded),
+                _meta(
+                    l.plansWeeks(program.weeks), Icons.calendar_today_rounded),
                 const SizedBox(height: 6),
-                _meta(l.plansDaysPerWeek(program.daysPerWeek), Icons.fitness_center_rounded),
+                _meta(l.plansDaysPerWeek(program.daysPerWeek),
+                    Icons.fitness_center_rounded),
                 const SizedBox(height: 6),
-                _meta(l.plansAssignedTo(program.assignedClients), Icons.groups_2_outlined),
+                _meta(l.plansAssignedTo(program.assignedClients),
+                    Icons.groups_2_outlined),
               ],
             ),
           ),
@@ -449,7 +479,8 @@ class _PlansScreenState extends State<PlansScreen> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(isActive ? Icons.check_circle_rounded : Icons.block_rounded, size: 11, color: color),
+          Icon(isActive ? Icons.check_circle_rounded : Icons.block_rounded,
+              size: 11, color: color),
           const SizedBox(width: 4),
           Text(
             isActive ? l.plansFilterActive : l.plansFilterExpired,
@@ -469,7 +500,8 @@ class _PlansScreenState extends State<PlansScreen> {
           child: ScriptText(
             text,
             maxLines: 2,
-            style: AppTypography.caption.copyWith(fontSize: 11.5, color: AppColors.textSecondary),
+            style: AppTypography.caption
+                .copyWith(fontSize: 11.5, color: AppColors.textSecondary),
           ),
         ),
       ],
@@ -483,7 +515,8 @@ class _PlansScreenState extends State<PlansScreen> {
       padding: EdgeInsets.zero,
       icon: const Padding(
         padding: EdgeInsets.only(top: 2),
-        child: Icon(Icons.more_vert_rounded, size: 19, color: AppColors.textSecondary),
+        child: Icon(Icons.more_vert_rounded,
+            size: 19, color: AppColors.textSecondary),
       ),
       onSelected: (value) {
         if (value == 'edit') _openEditor(context, program);
@@ -492,19 +525,29 @@ class _PlansScreenState extends State<PlansScreen> {
       itemBuilder: (context) => [
         PopupMenuItem<String>(
           value: 'edit',
-          child: ScriptText(l.plansEdit, style: AppTypography.bodyText.copyWith(fontSize: 13)),
+          child: ScriptText(l.plansEdit,
+              style: AppTypography.bodyText.copyWith(fontSize: 13)),
         ),
         PopupMenuItem<String>(
           value: 'assign',
-          child: ScriptText(l.plansAssign, style: AppTypography.bodyText.copyWith(fontSize: 13)),
+          child: ScriptText(l.plansAssign,
+              style: AppTypography.bodyText.copyWith(fontSize: 13)),
         ),
       ],
     );
   }
 
-  Future<void> _openEditor(BuildContext context, [TrainingProgram? program]) async {
+  /// A new program is written on the one-page builder; an existing one opens
+  /// in the editor. Both return here and the list re-reads the server, so the
+  /// card that appears is the row the API saved.
+  Future<void> _openEditor(BuildContext context,
+      [TrainingProgram? program]) async {
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => ProgramEditorScreen(program: program)),
+      MaterialPageRoute<void>(
+        builder: (_) => program == null
+            ? const NewProgramScreen()
+            : ProgramEditorScreen(program: program),
+      ),
     );
     await _programs?.load();
   }

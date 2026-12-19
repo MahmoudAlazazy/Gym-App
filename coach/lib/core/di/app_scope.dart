@@ -3,6 +3,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../features/auth/data/api_coach_repository.dart';
 import '../../features/auth/data/coach_repository.dart';
+import '../../features/catalogue/data/api_catalogue_repository.dart';
+import '../../features/catalogue/data/catalogue_repository.dart';
 import '../../features/chat/data/api_chat_repository.dart';
 import '../../features/chat/data/chat_repository.dart';
 import '../../features/clients/data/api_clients_repository.dart';
@@ -48,6 +50,7 @@ class AppScope extends InheritedWidget {
     required this.meals,
     required this.barcode,
     required this.chat,
+    this.catalogue,
     this.formChecks,
     this.memberships,
     required this.demo,
@@ -76,6 +79,10 @@ class AppScope extends InheritedWidget {
   final MealsRepository meals;
   final BarcodeLookup barcode;
   final ChatRepository chat;
+
+  /// The exercise catalogue: names, muscles and pictures. Null when the app is
+  /// on the demo backend, which has no catalogue to read.
+  final CatalogueRepository? catalogue;
 
   /// The clips clients sent him. Null when the app is on the demo backend: the
   /// screen says so rather than offering an empty list that looks like none.
@@ -218,6 +225,7 @@ class AppScope extends InheritedWidget {
       meals: _mealsRepository(client),
       barcode: OpenFoodFactsLookup(),
       chat: _chatRepository(client),
+      catalogue: ApiConfig.isConfigured ? ApiCatalogueRepository(api) : null,
       formChecks: _formChecksRepository(),
       memberships: _membershipsRepository(),
       demo: false,

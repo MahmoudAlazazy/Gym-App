@@ -43,6 +43,7 @@ class ApiSessionsRepository implements SessionsRepository {
                 targetWeightKg: _weight(e['target_weight_kg']),
                 targetMuscle: e['target_muscle'] as String?,
                 notes: e['notes'] as String?,
+                mediaPath: e['media_path'] as String?,
               ),
           ],
           assignedThisWeek: _int(row['assigned_this_week']),
