@@ -1033,6 +1033,43 @@ route({
 });
 
 route({
+  method: 'patch',
+  path: '/api/client/meals/:id',
+  tag: 'Client',
+  summary: 'Change a meal I logged, or drop its photo',
+  description: 'A photo attached to a logged meal can be wrong. Sending null removes it; the entry itself stays.',
+  auth: 'client',
+  body: z.object({
+    photo_url: z.string().trim().max(500).nullable().optional(),
+    name: z.string().trim().min(1).max(120).optional(),
+    note: z.string().trim().max(500).nullable().optional(),
+  }),
+  handler: async ({ params, body, user }: Ctx) => {
+    const sets: string[] = [];
+    const args: unknown[] = [];
+    for (const [column, value] of [
+      ['photo_url', body.photo_url],
+      ['name', body.name],
+      ['note', body.note],
+    ] as const) {
+      if (value !== undefined) {
+        args.push(value);
+        sets.push(`${column} = $${args.length}`);
+      }
+    }
+    if (!sets.length) throw badRequest('Nothing to change');
+    args.push(params.id, user!.id);
+    const rows = await q<any>(
+      `update api.meal_entries set ${sets.join(', ')}
+        where id = $${args.length - 1} and client_id = $${args.length} returning *`,
+      args,
+    );
+    if (!rows.length) throw notFound('No such meal entry');
+    return { meal: rows[0] };
+  },
+});
+
+route({
   method: 'delete',
   path: '/api/client/meals/:id',
   tag: 'Client',

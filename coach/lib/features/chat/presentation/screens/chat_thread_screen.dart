@@ -604,9 +604,15 @@ class _VoiceNoteState extends State<_VoiceNote> {
   }
 
   Future<void> _load() async {
+    // The length can arrive after setUrl: a browser reports it once it has read
+    // the file's header, not when the address is handed over. Listening for it
+    // is what turns "--:--" into the clip's real length on the web build.
+    _player.durationStream.listen((value) {
+      if (mounted && value != null && value > Duration.zero) setState(() => _length = value);
+    });
     try {
       final length = await _player.setUrl(widget.url);
-      if (mounted) setState(() => _length = length);
+      if (mounted && length != null && length > Duration.zero) setState(() => _length = length);
     } catch (_) {
       // A clip that will not load keeps the control disabled; the bubble says
       // nothing about a length it does not have.
