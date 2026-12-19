@@ -79,23 +79,23 @@ class HomeScreen extends StatelessWidget {
                 )
               else ...[
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
                   child: _stats(context, l, controller),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                   child: _overview(context, l, controller),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
                   child: _clients(context, l, controller),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
                   child: _actions(context, l, controller),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
                   child: _banner(context, l),
                 ),
               ],
@@ -120,7 +120,9 @@ class HomeScreen extends StatelessWidget {
     final unread = controller?.unreadMessages ?? 0;
 
     return SizedBox(
-      height: 306,
+      // The band is only as tall as what it carries: a taller one left a wide
+      // empty strip under the greeting on every phone.
+      height: 248,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -143,65 +145,74 @@ class HomeScreen extends StatelessWidget {
           SafeArea(
             bottom: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // One block on the left, the bell on the right: the photo,
+                  // the name and the line under it share an edge instead of
+                  // being wrapped around each other.
                   Row(
                     children: [
-                      _bell(context, unread),
-                      const Spacer(),
-                      Flexible(
+                      _ringAvatar(name),
+                      const SizedBox(width: 10),
+                      Expanded(
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              l.coachRole,
-                              style: AppTypography.caption.copyWith(
-                                  fontSize: 11, color: AppColors.textMuted),
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    name.isEmpty ? l.coachRole : name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.title
+                                        .copyWith(fontSize: 14.5),
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                const Icon(Icons.verified,
+                                    size: 14, color: AppColors.red),
+                              ],
                             ),
-
-                            if (role.isNotEmpty) ...[
-                              const SizedBox(height: 2),
-                              Text(
-                                role,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.caption.copyWith(
-                                    fontSize: 10.5, color: AppColors.textMuted),
-                              ),
-                            ],
+                            const SizedBox(height: 2),
+                            Text(
+                              role.isEmpty ? l.coachRole : role,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.caption.copyWith(
+                                  fontSize: 10.5, color: AppColors.textMuted),
+                            ),
                           ],
                         ),
                       ),
-                      const SizedBox(width: 10),
-                      _ringAvatar(name),
+                      const SizedBox(width: 8),
+                      _bell(context, unread),
                     ],
                   ),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: 18),
                   Text(
                     '$greeting \u{1F44B}',
                     style: AppTypography.subtitle
-                        .copyWith(fontSize: 17, color: const Color(0xFFEDEDED)),
+                        .copyWith(fontSize: 16, color: const Color(0xFFEDEDED)),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 3),
                   Text(
                     name.isEmpty ? l.homeTitle : '$name!',
-                    maxLines: 2,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style:
                         AppTypography.screenTitleFor(Directionality.of(context))
-                            .copyWith(fontSize: 34),
+                            .copyWith(fontSize: 30),
                   ),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    width: 210,
-                    child: Text(
-                      l.bannerBody,
-                      style: AppTypography.caption.copyWith(
-                          fontSize: 12.5,
-                          height: 1.5,
-                          color: AppColors.textMuted),
-                    ),
+                  const SizedBox(height: 6),
+                  Text(
+                    l.bannerBody,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.caption.copyWith(
+                        fontSize: 12, color: AppColors.textMuted),
                   ),
                 ],
               ),
@@ -737,8 +748,10 @@ class HomeScreen extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        height: 74,
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+        // Tall enough for two lines of a wrapped label: a shortcut that reads
+        // "Manage C…" tells the coach nothing.
+        height: 86,
+        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
         decoration: BoxDecoration(
           color: const Color(0xFF121212),
           borderRadius: BorderRadius.circular(15),
@@ -749,15 +762,18 @@ class HomeScreen extends StatelessWidget {
           children: [
             Icon(icon, size: 20, color: AppColors.red),
             const SizedBox(height: 7),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.caption.copyWith(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary),
+            Flexible(
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                softWrap: true,
+                style: AppTypography.caption.copyWith(
+                    fontSize: 9.5,
+                    height: 1.25,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary),
+              ),
             ),
           ],
         ),

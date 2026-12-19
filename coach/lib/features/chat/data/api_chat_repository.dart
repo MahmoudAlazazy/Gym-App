@@ -64,8 +64,36 @@ class ApiChatRepository implements ChatRepository {
   }
 
   @override
-  Future<void> send({required String clientId, required String body}) async {
-    await _api.post('/api/v1/coach/chat/$clientId', body: {'body': body});
+  Future<void> send({
+    required String clientId,
+    required String body,
+    String? attachmentUrl,
+    String? attachmentType,
+  }) async {
+    await _api.post('/api/v1/coach/chat/$clientId', body: {
+      'body': body,
+      if (attachmentUrl != null) 'attachment_url': attachmentUrl,
+      if (attachmentType != null) 'attachment_type': attachmentType,
+    });
+  }
+
+  @override
+  Future<String> uploadChatPhoto({required List<int> bytes, required String extension}) async {
+    final mime = switch (extension.toLowerCase()) {
+      'png' => 'image/png',
+      'webp' => 'image/webp',
+      'heic' => 'image/heic',
+      _ => 'image/jpeg',
+    };
+    final data = await _api.uploadFile(
+      '/api/v1/uploads',
+      bytes: bytes,
+      filename: 'chat.$extension',
+      contentType: mime,
+    );
+    final url = data is Map<String, dynamic> ? data['url'] as String? : null;
+    if (url == null) throw StateError('the upload returned no URL');
+    return url;
   }
 
   @override

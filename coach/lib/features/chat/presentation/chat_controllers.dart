@@ -83,11 +83,27 @@ class ChatThreadController extends Controller {
 
   /// Sends and re-reads, so the bubble on screen is the row that exists even if
   /// realtime is down.
-  Future<bool> send(String body) async {
+  Future<bool> send(String body, {String? attachmentUrl, String? attachmentType}) async {
     final text = body.trim();
-    if (text.isEmpty) return false;
+    if (text.isEmpty && attachmentUrl == null) return false;
     final ok = await run(() async {
-      await _repo.send(clientId: clientId, body: text);
+      await _repo.send(
+        clientId: clientId,
+        body: text,
+        attachmentUrl: attachmentUrl,
+        attachmentType: attachmentType,
+      );
+      _messages = await _repo.loadThread(clientId);
+    });
+    return ok;
+  }
+
+  /// Stores the picture, then sends it as a message. A failed upload sends
+  /// nothing, so the thread never shows a message pointing at a missing file.
+  Future<bool> sendPhoto(List<int> bytes, String extension) async {
+    final ok = await run(() async {
+      final url = await _repo.uploadChatPhoto(bytes: bytes, extension: extension);
+      await _repo.send(clientId: clientId, body: '', attachmentUrl: url, attachmentType: 'image');
       _messages = await _repo.loadThread(clientId);
     });
     return ok;
