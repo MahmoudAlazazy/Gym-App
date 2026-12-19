@@ -24,7 +24,6 @@ import 'package:gym_app/features/nutrition/data/api_nutrition_repository.dart';
 import 'package:gym_app/features/nutrition/domain/nutrition_plan.dart';
 import 'package:gym_app/features/nutrition/presentation/nutrition_plan_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
-import 'package:gym_app/features/nutrition/presentation/nutrition_cubit.dart';
 
 const _base = 'https://fitclub-api-9nnt.onrender.com';
 const _email = 'demo.client1@fitclub-demo.test';
@@ -129,11 +128,11 @@ void main() {
 
     // 2. The plan itself, meal by meal.
     await _shoot(tester, 'pv-client-nutrition-plan',
-        NutritionPlanScreen(cubit: NutritionCubit(repository)));
+        NutritionPlanScreen(repository: repository));
 
     // 3. The same plan in Arabic, where the card and the rows mirror.
     await _shoot(tester, 'pv-client-nutrition-plan-ar',
-        NutritionPlanScreen(cubit: NutritionCubit(repository)),
+        NutritionPlanScreen(repository: repository),
         locale: 'ar');
   });
 }
