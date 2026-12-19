@@ -141,7 +141,6 @@ void main() {
           onOpenInfo: () {},
           onOpenTargets: () {},
           onOpenPushDay: () {},
-          onOpenWorkoutPlan: () {},
           onOpenMeals: () {},
           onOpenExerciseBrowse: () {},
           onOpenFormCheck: () {},

@@ -19,7 +19,6 @@ import 'package:gym_app/features/home/domain/entities/home_overview.dart';
 import 'package:gym_app/features/home/domain/repositories/home_repository.dart';
 import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
 import 'package:gym_app/features/home/presentation/home_controller.dart';
-import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
 import 'package:gym_app/core/ui/navigation/nav_support.dart';
 import 'package:gym_app/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:gym_app/features/notifications/presentation/notifications_controller.dart';

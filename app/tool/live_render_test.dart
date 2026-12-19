@@ -289,9 +289,9 @@ void main() {
           tester,
           'live-workout-detail',
           WorkoutDetailScreen(
-              assignmentId: assignmentId,
-              controller: detail,
-              onViewPlan: () {}));
+            assignmentId: assignmentId,
+            controller: detail,
+          ));
     }
 
     await _shoot(
@@ -348,9 +348,8 @@ class _CoachesInShell extends StatelessWidget {
     return RootShell(
       tabs: clientTabs(
         l: l,
-        firstTabLabel: l.allCoaches,
-        firstTabIcon: Icons.people_outline_rounded,
-        home: CoachesScreen(controller: controller),
+        coaches: CoachesScreen(controller: controller),
+        home: const SizedBox.shrink(),
         plan: const SizedBox.shrink(),
         progress: const SizedBox.shrink(),
         library: const SizedBox.shrink(),

@@ -12,13 +12,11 @@ import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/features/auth/data/datasources/auth_api_data_source.dart';
 import 'package:gym_app/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:gym_app/features/auth/domain/usecases/auth_usecases.dart';
-import 'package:gym_app/features/legal/presentation/screens/legal_document_screen.dart';
 import 'package:gym_app/features/memberships/data/datasources/api_membership_data_source.dart';
 import 'package:gym_app/features/memberships/data/repositories/membership_repository_impl.dart';
 import 'package:gym_app/features/memberships/domain/usecases/load_membership_offers.dart';
 import 'package:gym_app/features/profile/presentation/profile_controller.dart';
 import 'package:gym_app/features/profile/presentation/screens/profile_menu_screen.dart';
-import 'package:gym_app/features/support/presentation/screens/support_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 Future<void> _loadFonts() async {
@@ -95,6 +93,10 @@ Widget _app(Locale locale, Widget home) => MaterialApp(
       home: home,
     );
 
+/// The screen's refusal for a wrong password, kept out of the literal so the
+/// analyzer does not fold the branch away.
+String? _refusal(bool refused) => refused ? 'wrong_password' : null;
+
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -125,7 +127,6 @@ void main() {
           onOpenInfo: () {},
           onOpenTargets: () {},
           onOpenPushDay: () {},
-          onOpenWorkoutPlan: () {},
           onOpenMeals: () {},
           onOpenExerciseBrowse: () {},
           onOpenFormCheck: () {},
@@ -139,7 +140,7 @@ void main() {
           onOpenLicenses: () {},
           onClearData: () async {},
           onDeleteAccount: (password) async =>
-              refused ? 'wrong_password' : null,
+              _refusal(refused),
           onSignOut: () async {},
         ),
       ));
