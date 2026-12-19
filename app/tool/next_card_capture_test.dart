@@ -2,6 +2,7 @@
 // card, and the page the card opens when he taps it.
 //
 //   flutter test --no-pub tool/next_card_capture_test.dart --update-goldens
+import 'package:gym_app/features/workouts/presentation/workout_detail_cubit.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -111,7 +112,7 @@ void main() {
         home: YourPlanScreen(
           controller: controller,
           onOpenSession: (session) {
-            final detail = WorkoutDetailController(
+            final detail = WorkoutDetailCubit(
                 ApiWorkoutDetailSource(api), session.assignmentId!);
             Navigator.of(tester.element(find.byType(YourPlanScreen))).push(
               MaterialPageRoute(
@@ -139,7 +140,7 @@ void main() {
 
       // That page, with the session loaded from the server. The read starts
       // inside runAsync, because a request started in the fake clock never lands.
-      final detail = WorkoutDetailController(
+      final detail = WorkoutDetailCubit(
           ApiWorkoutDetailSource(api), next.assignmentId!);
       await tester.runAsync(() async {
         await tester.pumpWidget(MaterialApp(

@@ -6,6 +6,7 @@
 //
 //   cd backend && node dist/index.js &
 //   flutter test --no-pub tool/self_plan_preview_test.dart --update-goldens
+import 'package:gym_app/features/workouts/presentation/workout_detail_cubit.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -361,7 +362,7 @@ void main() {
       ],
     );
     final controller =
-        WorkoutDetailController(_SelfSource(api, detail), 'self');
+        WorkoutDetailCubit(_SelfSource(api, detail), 'self');
     await tester.runAsync(() async => controller.load());
     await shoot(
       'pv-self-plan',

@@ -2,6 +2,7 @@
 // from the API, its exercises and the coach's numbers. Arabic.
 //
 //   flutter test --no-pub tool/session_page_capture_test.dart --update-goldens
+import 'package:gym_app/features/workouts/presentation/workout_detail_cubit.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -69,7 +70,7 @@ void main() {
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
 
-    final controller = WorkoutDetailController(
+    final controller = WorkoutDetailCubit(
         ApiWorkoutDetailSource(api), 'd0b00c43-d929-4af3-aad5-ef6b9d394582');
     await tester.runAsync(controller.load);
     final detail = controller.detail;

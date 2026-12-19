@@ -3,6 +3,7 @@
 //
 //   cd backend && node dist/index.js &
 //   flutter test --no-pub tool/plan_capture_test.dart --update-goldens
+import 'package:gym_app/features/workouts/presentation/workout_detail_cubit.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -77,7 +78,7 @@ void main() {
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
 
-    final controller = WorkoutDetailController(source, assignmentId);
+    final controller = WorkoutDetailCubit(source, assignmentId);
     await tester.runAsync(() async => controller.load());
     await tester.runAsync(() async {
       await tester.pumpWidget(MaterialApp(
