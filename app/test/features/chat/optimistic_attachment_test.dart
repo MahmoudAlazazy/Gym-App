@@ -48,6 +48,11 @@ class _GatedRepository implements ChatRepository {
   }
 
   @override
+  Future<void> deleteMessage(String messageId, {required bool forEveryone}) async {
+    rows.removeWhere((m) => m.id == messageId);
+  }
+
+  @override
   Stream<bool> peerTyping() => const Stream<bool>.empty();
 
   @override

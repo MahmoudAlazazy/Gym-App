@@ -1227,5 +1227,10 @@
   "restPlus": "+15",
   "restPick": "Pick the rest length",
   "restFinished": "Rest is over",
-  "chatSendingClip": "Sending clip…"
+  "chatSendingClip": "Sending clip…",
+  "chatDeleteTitle": "Delete message",
+  "chatDeleteForMe": "Delete for me",
+  "chatDeleteForEveryone": "Delete for both",
+  "chatDeleted": "This message was deleted",
+  "chatCancel": "Cancel"
 }

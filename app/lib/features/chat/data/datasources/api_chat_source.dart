@@ -98,6 +98,13 @@ class ApiChatSource implements ChatSource {
     });
   }
 
+  @override
+  Future<void> deleteMessage(String messageId, {required bool forEveryone}) async {
+    await _api.delete(
+      '/api/v1/client/chat/$messageId?scope=${forEveryone ? 'everyone' : 'me'}',
+    );
+  }
+
   /// The API has no presence channel yet, so nothing is emitted and the typing
   /// indicator stays off. This is a gap in the API, not a decision to hide it.
   @override
@@ -122,6 +129,7 @@ class ApiChatSource implements ChatSource {
       // Uploads come back as a full URL from the API, so there is nothing to
       // sign: the link is the file.
       mediaUrl: url,
+      deletedAt: at(row['deleted_at']),
     );
   }
 }

@@ -19,6 +19,9 @@ abstract interface class ChatSource {
     void Function(double progress)? onProgress,
   });
 
+  /// Takes a message back from both sides, or hides it from this one.
+  Future<void> deleteMessage(String messageId, {required bool forEveryone});
+
   Stream<bool> peerTyping();
 
   Future<void> setTyping(bool typing);

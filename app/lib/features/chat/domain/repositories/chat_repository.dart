@@ -26,6 +26,9 @@ abstract interface class ChatRepository {
     void Function(double progress)? onProgress,
   });
 
+  /// Takes a message back from both sides, or hides it from this one.
+  Future<void> deleteMessage(String messageId, {required bool forEveryone});
+
   /// True while the other person in the thread has the screen open and is
   /// typing. Presence, not a row: it lives only while a screen is open.
   Stream<bool> peerTyping();

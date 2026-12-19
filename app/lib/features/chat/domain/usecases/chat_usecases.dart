@@ -41,6 +41,15 @@ class SendChatAttachment {
           clientToken: clientToken, onProgress: onProgress);
 }
 
+class DeleteChatMessage {
+  const DeleteChatMessage(this._repository);
+
+  final ChatRepository _repository;
+
+  Future<void> call(String messageId, {required bool forEveryone}) =>
+      _repository.deleteMessage(messageId, forEveryone: forEveryone);
+}
+
 class WatchPeerTyping {
   const WatchPeerTyping(this._repository);
 

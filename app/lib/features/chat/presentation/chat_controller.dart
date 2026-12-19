@@ -18,12 +18,14 @@ class ChatController extends Controller {
     SendChatMessage? send,
     WatchConversation? watch,
     SendChatAttachment? sendAttachment,
+    DeleteChatMessage? delete,
     WatchPeerTyping? watchTyping,
     SetChatTyping? setTyping,
   })  : _load = load,
         _send = send,
         _watch = watch,
         _sendAttachment = sendAttachment,
+        _delete = delete,
         _watchTyping = watchTyping,
         _setTyping = setTyping;
 
@@ -31,6 +33,7 @@ class ChatController extends Controller {
   final SendChatMessage? _send;
   final WatchConversation? _watch;
   final SendChatAttachment? _sendAttachment;
+  final DeleteChatMessage? _delete;
   final WatchPeerTyping? _watchTyping;
   final SetChatTyping? _setTyping;
 
@@ -218,6 +221,19 @@ class ChatController extends Controller {
       _queue.remove(pending);
       _pendingAttachments.remove(token);
       _uploadProgress.remove(token);
+      _messages = await _load!.call();
+    });
+    notifyListeners();
+    return ok;
+  }
+
+  /// Takes a message back from both sides, or hides it from this one. The
+  /// thread is re-read afterwards, so what is on screen is what the server has.
+  Future<bool> deleteMessage(ChatMessage message, {required bool forEveryone}) async {
+    final useCase = _delete;
+    if (useCase == null) return false;
+    final ok = await run(() async {
+      await useCase(message.id, forEveryone: forEveryone);
       _messages = await _load!.call();
     });
     notifyListeners();

@@ -514,6 +514,11 @@ abstract final class ServiceLocator {
     return repo == null ? null : SendChatAttachment(repo);
   }
 
+  static DeleteChatMessage? get deleteChatMessage {
+    final repo = _chatRepository;
+    return repo == null ? null : DeleteChatMessage(repo);
+  }
+
   static WatchPeerTyping? get watchPeerTyping {
     final repo = _chatRepository;
     return repo == null ? null : WatchPeerTyping(repo);

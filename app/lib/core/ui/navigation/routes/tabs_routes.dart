@@ -16,6 +16,7 @@ Map<String, WidgetBuilder> get tabsRoutes => {
               send: ServiceLocator.sendChatMessage,
               watch: ServiceLocator.watchConversation,
               sendAttachment: ServiceLocator.sendChatAttachment,
+              delete: ServiceLocator.deleteChatMessage,
               watchTyping: ServiceLocator.watchPeerTyping,
               setTyping: ServiceLocator.setChatTyping,
             ),
