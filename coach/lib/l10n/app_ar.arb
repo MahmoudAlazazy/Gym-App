@@ -779,5 +779,35 @@
   "newProgramDaysNotSaved": "أُنشئ البرنامج، لكن أيامه لم تُحفظ: {reason}",
   "newProgramCatalogueNeedsServer": "كتالوج التمارين يُقرأ من السيرفر، وهذه النسخة بلا سيرفر.",
   "newProgramNoMatches": "لا يوجد تمرين مطابق.",
-  "todaysNoSessions": "لا حصص اليوم"
+  "todaysNoSessions": "لا حصص اليوم",
+  "chatConversations": "المحادثات",
+  "chatSearchHint": "ابحث في المحادثات",
+  "chatNoMatch": "لا توجد محادثة مطابقة.",
+  "chatPhoto": "صورة",
+  "chatConversationsCount": "{count, plural, zero{لا محادثات} one{محادثة واحدة} two{محادثتان} few{{count} محادثات} many{{count} محادثة} other{{count} محادثة}}",
+  "@chatConversationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatUnreadCount": "{count, plural, zero{لا غير مقروء} one{واحد غير مقروء} two{اثنان غير مقروء} few{{count} غير مقروء} many{{count} غير مقروء} other{{count} غير مقروء}}",
+  "@chatUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatYou": "أنت",
+  "chatVideo": "مقطع",
+  "chatLastMessage": "آخر رسالة {time}",
+  "@chatLastMessage": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

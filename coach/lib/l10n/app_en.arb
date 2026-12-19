@@ -845,5 +845,35 @@
       }
     }
   },
-  "todaysNoSessions": "No sessions today"
+  "todaysNoSessions": "No sessions today",
+  "chatConversations": "Conversations",
+  "chatSearchHint": "Search conversations",
+  "chatNoMatch": "No conversation matches that.",
+  "chatPhoto": "Photo",
+  "chatConversationsCount": "{count, plural, =0{No conversations} one{{count} conversation} other{{count} conversations}}",
+  "@chatConversationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatUnreadCount": "{count, plural, =0{No unread} one{{count} unread} other{{count} unread}}",
+  "@chatUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatYou": "You",
+  "chatVideo": "Video",
+  "chatLastMessage": "Last message {time}",
+  "@chatLastMessage": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }
