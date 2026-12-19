@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../features/auth/data/api_coach_repository.dart';
 import '../../features/auth/di/auth_module.dart';
 import '../../features/home/di/home_module.dart';
+import '../../features/chat/di/chat_module.dart';
 import '../../features/clients/di/clients_module.dart';
 import '../../features/meals/di/meals_module.dart';
 import '../../features/programs/di/programs_module.dart';
@@ -244,11 +245,13 @@ class AppScope extends InheritedWidget {
       meals: meals,
       apiHome: home,
     );
+    final chat = _chatRepository(client);
     final programs = _programsRepository(client);
     final sessions = _sessionsRepository(client);
     registerProgramsModule(programsContainer, repository: programs);
     registerMealsModule(mealsContainer, repository: meals);
     registerClientsModule(clientsContainer, repository: clients);
+    registerChatModule(chatContainer, repository: chat);
     registerSessionsModule(sessionsContainer, repository: sessions);
     return AppScope(
       coach: coach,
@@ -260,7 +263,7 @@ class AppScope extends InheritedWidget {
       assignments: assignments,
       meals: meals,
       barcode: OpenFoodFactsLookup(),
-      chat: _chatRepository(client),
+      chat: chat,
       catalogue: ApiConfig.isConfigured ? ApiCatalogueRepository(api) : null,
       formChecks: _formChecksRepository(),
       memberships: _membershipsRepository(),
@@ -282,6 +285,7 @@ class AppScope extends InheritedWidget {
     registerProgramsModule(programsContainer, repository: backend);
     registerMealsModule(mealsContainer, repository: backend);
     registerClientsModule(clientsContainer, repository: backend);
+    registerChatModule(chatContainer, repository: backend);
     registerSessionsModule(sessionsContainer, repository: backend);
     return AppScope(
       coach: backend,
