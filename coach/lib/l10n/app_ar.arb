@@ -778,5 +778,6 @@
   "newProgramSaveFailed": "لم يُحفظ البرنامج: {reason}",
   "newProgramDaysNotSaved": "أُنشئ البرنامج، لكن أيامه لم تُحفظ: {reason}",
   "newProgramCatalogueNeedsServer": "كتالوج التمارين يُقرأ من السيرفر، وهذه النسخة بلا سيرفر.",
-  "newProgramNoMatches": "لا يوجد تمرين مطابق."
+  "newProgramNoMatches": "لا يوجد تمرين مطابق.",
+  "todaysNoSessions": "لا حصص اليوم"
 }

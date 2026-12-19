@@ -844,5 +844,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "todaysNoSessions": "No sessions today"
 }
