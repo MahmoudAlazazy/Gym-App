@@ -377,6 +377,29 @@ route({
 });
 
 route({
+  method: 'patch',
+  path: '/api/coach/clients/:clientId/meals/:mealId',
+  tag: 'Coach',
+  summary: 'Take the photo off a meal the client logged',
+  description:
+    'A photo attached to a check-in can be the wrong one. The coach can take it off the entry; the entry and its numbers stay, so the day is not lost.',
+  auth: 'coach-approved',
+  body: z.object({ photo_url: z.null() }),
+  handler: async ({ params, body, user }: Ctx) => {
+    await assertCoachOwnsClient(user!.id, params.clientId);
+    const row = await one<any>(
+      `update api.meal_entries
+          set photo_url = $3
+        where id = $1 and client_id = $2
+        returning id, client_id, eaten_on, meal_slot, name, photo_url`,
+      [params.mealId, params.clientId, body.photo_url],
+    );
+    if (!row) throw notFound('No such meal entry for that client');
+    return row;
+  },
+});
+
+route({
   method: 'get',
   path: '/api/coach/clients/:id/progress',
   tag: 'Coach',

@@ -832,6 +832,13 @@ class DemoBackend
   }
 
   @override
+  /// The demo keeps no photo on a check-in, so there is nothing to take off.
+  @override
+  Future<void> removeMealPhoto(String clientId, String mealId) async {
+    await _wait();
+  }
+
+  @override
   Future<void> approveTargets(String clientId, TargetNumbers numbers) async {
     await _wait();
     final approved = CoachNutritionTarget(

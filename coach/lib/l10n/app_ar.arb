@@ -837,5 +837,8 @@
   "chatDeleteTitle": "حذف الرسالة",
   "chatDeleteForMe": "حذف عندي",
   "chatDeleteForEveryone": "حذف للطرفين",
-  "chatDeleted": "اتحذفت الرسالة"
+  "chatDeleted": "اتحذفت الرسالة",
+  "removeMealPhotoTitle": "تشيل الصورة دي؟",
+  "removeMealPhotoBody": "الصورة بس هي اللي هتتشال من المتابعة. الوجبة وأرقامها هتفضل زي ما هي.",
+  "removePhoto": "شيل"
 }

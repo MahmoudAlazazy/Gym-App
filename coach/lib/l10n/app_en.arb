@@ -903,5 +903,8 @@
   "chatDeleteTitle": "Delete message",
   "chatDeleteForMe": "Delete for me",
   "chatDeleteForEveryone": "Delete for both",
-  "chatDeleted": "This message was deleted"
+  "chatDeleted": "This message was deleted",
+  "removeMealPhotoTitle": "Remove this photo?",
+  "removeMealPhotoBody": "The picture comes off the check-in. The meal and its numbers stay.",
+  "removePhoto": "Remove"
 }

@@ -23,12 +23,27 @@ abstract class ClientsRepository {
   /// stops waiting for a coach. This is the coach's decision, so it exists only
   /// on this side of the app.
   Future<void> approveTargets(String clientId, TargetNumbers numbers);
+
+  /// Takes the photo off one meal the client logged. The entry and its numbers
+  /// stay: only the picture goes. A photo that is not there is not an error.
+  Future<void> removeMealPhoto(String clientId, String mealId) async {}
 }
 
 class SupabaseClientsRepository implements ClientsRepository {
   SupabaseClientsRepository(this._db);
 
   final SupabaseClient _db;
+
+  /// The bucket path is cleared, so the row stops pointing at a picture. The
+  /// entry keeps its meal, its note and its numbers.
+  @override
+  Future<void> removeMealPhoto(String clientId, String mealId) async {
+    await _db
+        .from('meal_photos')
+        .update({'storage_path': null})
+        .eq('id', mealId)
+        .eq('client_id', clientId);
+  }
 
   String get _coachId {
     final id = _db.auth.currentUser?.id;

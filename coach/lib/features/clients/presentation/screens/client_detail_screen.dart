@@ -492,6 +492,34 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
     );
   }
 
+  /// Asks before taking a client's photo off: it is his check-in, and the
+  /// picture is the only part of it that goes.
+  Future<void> _removeMealPhoto(BuildContext context, MealCheckIn meal) async {
+    final l = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        backgroundColor: AppColors.sheet,
+        title: ScriptText(l.removeMealPhotoTitle, style: AppTypography.sectionTitle),
+        content: ScriptText(l.removeMealPhotoBody, style: AppTypography.bodyText),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: Text(l.commonCancel,
+                style: const TextStyle(color: AppColors.textMuted)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(true),
+            child: Text(l.removePhoto,
+                style: const TextStyle(color: AppColors.red)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await _controller?.removeMealPhoto(meal.id);
+  }
+
   Widget _mealsCard(BuildContext context, AppLocalizations l, List<MealCheckIn> meals) {
     return SectionCard(
       title: l.recentMeals,
@@ -526,7 +554,33 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
                                   child: Icon(Icons.restaurant_outlined,
                                       size: 20, color: AppColors.textDim),
                                 )
-                              : Image.network(meal.photoUrl!, fit: BoxFit.cover),
+                              : Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    Image.network(meal.photoUrl!,
+                                        fit: BoxFit.cover),
+                                    // The wrong photo can be the client's own
+                                    // mistake; the coach can take it off without
+                                    // touching the entry.
+                                    Positioned(
+                                      top: 2,
+                                      left: 2,
+                                      child: GestureDetector(
+                                        onTap: () => _removeMealPhoto(context, meal),
+                                        child: Container(
+                                          width: 22,
+                                          height: 22,
+                                          decoration: const BoxDecoration(
+                                            color: Colors.black54,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: const Icon(Icons.close_rounded,
+                                              size: 13, color: Colors.white),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                         ),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
