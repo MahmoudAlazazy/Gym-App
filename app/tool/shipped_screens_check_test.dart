@@ -5,6 +5,7 @@
 //
 //   cd backend && node dist/index.js &
 //   flutter test tool/shipped_screens_check_test.dart --update-goldens
+import 'package:gym_app/features/workouts/presentation/workout_detail_cubit.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -108,7 +109,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     for (final locale in const [Locale('en'), Locale('ar')]) {
-      final controller = WorkoutDetailController(detailSource, assignmentId);
+      final controller = WorkoutDetailCubit(detailSource, assignmentId);
       await tester.runAsync(() async => controller.load());
       final page = _app(
         WorkoutDetailScreen(assignmentId: assignmentId, controller: controller),

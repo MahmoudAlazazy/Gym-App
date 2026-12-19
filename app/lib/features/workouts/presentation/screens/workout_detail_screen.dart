@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
-import '../../../../core/state/controller.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../data/datasources/api_workout_detail_source.dart';
 import '../widgets/exercise_title.dart';
+import '../workout_detail_cubit.dart';
 
 /// The plan day: the session the coach assigned, opened from home.
 ///
@@ -30,7 +31,7 @@ class WorkoutDetailScreen extends StatefulWidget {
   });
 
   final String assignmentId;
-  final WorkoutDetailController? controller;
+  final WorkoutDetailCubit? controller;
 
   /// Opens one movement's own page, with what the coach prescribed for it.
   final void Function(DetailExercise exercise)? onOpenExercise;
@@ -40,25 +41,6 @@ class WorkoutDetailScreen extends StatefulWidget {
 
   @override
   State<WorkoutDetailScreen> createState() => _WorkoutDetailScreenState();
-}
-
-class WorkoutDetailController extends Controller {
-  WorkoutDetailController(this._source, this.assignmentId);
-
-  final ApiWorkoutDetailSource? _source;
-  final String assignmentId;
-
-  WorkoutDetail? _detail;
-  WorkoutDetail? get detail => _detail;
-  bool get isDemo => _source == null;
-
-  Future<void> load() async {
-    final source = _source;
-    if (source == null) return;
-    await run(() async {
-      _detail = await source.load(assignmentId);
-    });
-  }
 }
 
 class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
@@ -73,8 +55,8 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
   Widget build(BuildContext context) {
     final controller = widget.controller;
     if (controller == null) return _body();
-    return AnimatedBuilder(
-        animation: controller, builder: (context, _) => _body());
+    return BlocBuilder<WorkoutDetailCubit, WorkoutDetailState>(
+        bloc: controller, builder: (context, _) => _body());
   }
 
   WorkoutDetail? get _detail => widget.controller?.detail;

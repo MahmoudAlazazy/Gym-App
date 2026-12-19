@@ -2,6 +2,7 @@
 // done, today's on the card and Friday's still ahead.
 //
 //   flutter test --no-pub tool/plan_today_capture_test.dart --update-goldens
+import 'package:gym_app/features/workouts/presentation/workout_detail_cubit.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -167,7 +168,7 @@ void main() {
     final days = (data['days'] as List<dynamic>);
     final id = '${(days.first as Map<String, dynamic>)['assignment_id']}';
     final controller =
-        WorkoutDetailController(ApiWorkoutDetailSource(api), id);
+        WorkoutDetailCubit(ApiWorkoutDetailSource(api), id);
     await tester.runAsync(controller.load);
     // The stills are webp on the API and this renderer does not decode webp, so
     // the capture serves the same pictures from png copies on disk.
