@@ -6,6 +6,16 @@ import { addMonths, commission, myCoachId, recordPayment } from '../domain';
 import { env } from '../env';
 import { notify } from '../notify';
 
+/// A file a deleted message carried is not kept. Only a URL this API served is
+/// touched: anything else belongs to someone else and is left alone.
+async function dropUploadFor(url: string | null): Promise<void> {
+  if (!url) return;
+  const match = /\/uploads\/([0-9a-f-]{36})$/i.exec(url);
+  if (!match) return;
+  await q(`delete from api.uploads where id = $1`, [match[1]]);
+}
+
+
 const uuid = z.string().uuid();
 
 /* ------------------------------ home ------------------------------ */
@@ -1071,6 +1081,45 @@ route({
 
 route({
   method: 'delete',
+  path: '/api/client/chat/:messageId',
+  tag: 'Client',
+  summary: 'Delete a message, for me or for both sides',
+  description: 'for_me hides it from my thread only. everyone takes it back from both: the words and the file go, and the coach sees that a message was deleted.',
+  auth: 'client',
+  query: z.object({ scope: z.enum(['me', 'everyone']).default('me') }),
+  handler: async ({ params, query, user }: Ctx) => {
+    const coachId = await myCoachId(user!.id);
+    if (!coachId) throw forbidden('You have no active coach yet.', 'no_coach');
+    const row = await one<any>(
+      `select * from api.chat_messages where id = $1 and client_id = $2 and coach_id = $3`,
+      [params.messageId, user!.id, coachId],
+    );
+    if (!row) throw notFound('No such message in this thread');
+    if (query.scope === 'me') {
+      await q(
+        `insert into api.chat_message_hides (message_id, user_id) values ($1, $2)
+         on conflict do nothing`,
+        [row.id, user!.id],
+      );
+      return { status: 'hidden', id: row.id };
+    }
+    if (row.sender_id !== user!.id) {
+      throw forbidden('Only the sender can delete a message for both sides.', 'not_sender');
+    }
+    const updated = await one<any>(
+      `update api.chat_messages
+          set body = '', attachment_url = null, attachment_type = null,
+              attachment_duration_s = null, deleted_at = now(), deleted_by = $2
+        where id = $1 returning *`,
+      [row.id, user!.id],
+    );
+    await dropUploadFor(row.attachment_url);
+    return { status: 'deleted', message: updated };
+  },
+});
+
+route({
+  method: 'delete',
   path: '/api/client/meals/:id',
   tag: 'Client',
   summary: 'Remove a meal from my log',
@@ -1139,7 +1188,12 @@ route({
       clause = `and created_at < $${params.length}`;
     }
     const items = await q<any>(
-      `select * from api.chat_messages where client_id = $1 and coach_id = $2 ${clause} order by created_at desc limit ${query.limit}`,
+      `select * from api.chat_messages m
+        where client_id = $1 and coach_id = $2 ${clause}
+          and not exists (
+            select 1 from api.chat_message_hides h
+             where h.message_id = m.id and h.user_id = $1)
+        order by created_at desc limit ${query.limit}`,
       params,
     );
     await q(`update api.chat_messages set read_at = now() where client_id = $1 and coach_id = $2 and sender_id <> $1 and read_at is null`, [
