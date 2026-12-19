@@ -14,7 +14,17 @@ abstract class ChatRepository {
 
   Stream<List<ChatMessage>> watchThread(String clientId);
 
-  Future<void> send({required String clientId, required String body});
+  Future<void> send({
+    required String clientId,
+    required String body,
+    String? attachmentUrl,
+    String? attachmentType,
+  });
+
+  /// Stores one picture and returns the URL the API serves it from. The thread
+  /// sends that URL with the message, so the file and the words arrive as one
+  /// row instead of two steps that can disagree.
+  Future<String> uploadChatPhoto({required List<int> bytes, required String extension});
 
   /// Marks the client's messages in this thread as read by the coach.
   Future<void> markRead(String clientId);
@@ -121,14 +131,26 @@ class SupabaseChatRepository implements ChatRepository {
   }
 
   @override
-  Future<void> send({required String clientId, required String body}) async {
+  Future<void> send({
+    required String clientId,
+    required String body,
+    String? attachmentUrl,
+    String? attachmentType,
+  }) async {
     final coachId = _coachId;
     await _db.from('chat_messages').insert({
       'client_id': clientId,
       'coach_id': coachId,
       'sender_id': coachId,
       'body': body,
+      if (attachmentUrl != null) 'attachment_url': attachmentUrl,
+      if (attachmentType != null) 'attachment_type': attachmentType,
     });
+  }
+
+  @override
+  Future<String> uploadChatPhoto({required List<int> bytes, required String extension}) async {
+    throw StateError('Photos need the API; this build has no server.');
   }
 
   @override

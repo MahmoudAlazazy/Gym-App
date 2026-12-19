@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/di/app_scope.dart';
+import '../../../../core/services/photo_picker.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/load_states.dart';
@@ -80,6 +81,27 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: ScriptText(l.chatFailed)));
+    }
+  }
+
+  /// Picks a picture, uploads it, and sends it. Nothing is sent when the pick
+  /// is cancelled or the upload fails: the thread says what happened instead of
+  /// showing a message that points at nothing.
+  Future<void> _sendPhoto() async {
+    if (_sending) return;
+    final l = AppLocalizations.of(context);
+    final PickedPhoto? photo = await PhotoPickerService.pick();
+    if (photo == null || !mounted) return;
+    setState(() => _sending = true);
+    final ok = await _controller?.sendPhoto(photo.bytes, photo.extension) ?? false;
+    if (!mounted) return;
+    setState(() => _sending = false);
+    if (ok) {
+      _scrollToEnd();
+    } else {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: ScriptText(l.chatAttachFailed)));
     }
   }
 
@@ -189,6 +211,21 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
               ),
               child: Row(
                 children: [
+                  GestureDetector(
+                    onTap: _sending ? null : _sendPhoto,
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      height: 46,
+                      width: 46,
+                      decoration: BoxDecoration(
+                        color: AppColors.field,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.hairline),
+                      ),
+                      child: const Icon(Icons.image_outlined, size: 19, color: AppColors.textMuted),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Container(
                       height: 46,

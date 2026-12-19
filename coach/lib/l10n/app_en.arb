@@ -875,5 +875,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "chatAttachFailed": "The picture was not sent. Check your connection and try again."
 }

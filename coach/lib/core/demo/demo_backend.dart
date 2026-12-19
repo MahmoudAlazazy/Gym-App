@@ -973,14 +973,28 @@ class DemoBackend
   }
 
   @override
-  Future<void> send({required String clientId, required String body}) async {
+  Future<void> send({
+    required String clientId,
+    required String body,
+    String? attachmentUrl,
+    String? attachmentType,
+  }) async {
     await _wait();
     _threads.putIfAbsent(clientId, () => []).add(ChatMessage(
           id: 'demo-${clock.microsecondsSinceEpoch}',
           body: body,
           sentAt: clock,
           fromMe: true,
+          attachmentUrl: attachmentUrl,
+          attachmentType: attachmentType,
         ));
+  }
+
+  /// The demo backend stores nothing, so a picked picture has nowhere to live.
+  @override
+  Future<String> uploadChatPhoto({required List<int> bytes, required String extension}) async {
+    await _wait();
+    throw StateError('Photos need the API; this build has no server.');
   }
 
   @override
