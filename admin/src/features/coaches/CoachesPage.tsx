@@ -11,7 +11,6 @@ import { counted } from '../../lib/arabic';
 import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
 import { EmptyState } from '../../ui/EmptyState';
-import { Notice } from '../../ui/Notice';
 import { Pagination } from '../../ui/Pagination';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { SearchInput } from '../../ui/SearchInput';
@@ -60,13 +59,6 @@ export default function CoachesPage() {
         />
       </div>
 
-      {coaches.data?.earningsUnavailable ? (
-        <Notice tone="warn" title={t('الإيرادات غير مقروءة')}>
-          {' '}{t('عرض coach_earnings غير موجود، فعمود الإيرادات فارغ لا صفر. شغّل')}{' '}
-          <code className="rounded bg-white/5 px-1.5 py-0.5">/api/admin/coaches</code>.
-        </Notice>
-      ) : null}
-
       {coaches.isError ? (
         <EmptyState
           title={t('تعذّرت قراءة المدربين')}
@@ -93,7 +85,15 @@ export default function CoachesPage() {
                   <th className="px-4 py-3 font-semibold text-fg-secondary">{t('المدرب')}</th>
                   <th className="px-4 py-3 font-semibold text-fg-secondary">{t('الظهور')}</th>
                   <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">{t('العملاء')}</th>
-                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">{t('إجمالي المدفوع')}</th>
+                  <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">
+                    {t('إجمالي المدفوع')}
+                    {coaches.data?.earningsUnavailable ? (
+                      // The column has no source, so it is empty rather than
+                      // zero. Said on the header, where the eye already is,
+                      // instead of a notice that pushes the table down.
+                      <span className="ms-1 font-normal text-[11px] text-gold">· {t('غير مقروء')}</span>
+                    ) : null}
+                  </th>
                   <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">
                     {commissionApplies ? t('بعد العمولة') : t('العمولة')}
                   </th>
