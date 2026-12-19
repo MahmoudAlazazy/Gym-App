@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/muscle_names.dart';
 import '../../../../core/ui/theme/app_colors.dart';
@@ -9,7 +8,7 @@ import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/utils/week_days.dart';
 import '../../domain/entities/week_plan.dart';
-import '../plan_cubit.dart';
+import '../week_plan_controller.dart';
 
 /// Reference: "YOUR PLAN" - centred title with the coach under it, a week
 /// strip with the selected day in red, then the week's sessions: the next one
@@ -29,7 +28,7 @@ class YourPlanScreen extends StatefulWidget {
   /// fixed day so the strip can be checked against a known date.
   final DateTime Function()? clock;
 
-  final PlanCubit? controller;
+  final WeekPlanController? controller;
 
   /// Opens the session he tapped. Only rows that carry an assignment are
   /// tappable; a rest day or a label has nothing to open.
@@ -167,8 +166,8 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
   Widget build(BuildContext context) {
     final controller = widget.controller;
     if (controller == null) return _body(context);
-    return BlocBuilder<PlanCubit, PlanState>(
-      bloc: controller,
+    return AnimatedBuilder(
+      animation: controller,
       builder: (context, _) => _body(context),
     );
   }

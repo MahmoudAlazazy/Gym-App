@@ -6,7 +6,7 @@ import 'package:gym_app/features/plan/domain/entities/week_plan.dart';
 import 'package:gym_app/features/plan/domain/repositories/week_plan_repository.dart';
 import 'package:gym_app/features/plan/domain/usecases/load_week_plan.dart';
 import 'package:gym_app/features/plan/presentation/screens/your_plan_screen.dart';
-import 'package:gym_app/features/plan/presentation/plan_cubit.dart';
+import 'package:gym_app/features/plan/presentation/week_plan_controller.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 /// The strip and the card have to stand on today's date, not on a fixed column.
@@ -45,7 +45,7 @@ class _Week implements WeekPlanRepository {
 
 Future<void> _pump(WidgetTester tester, DateTime today) async {
   final controller =
-      PlanCubit(LoadWeekPlan(_Week()), clock: () => today);
+      WeekPlanController(LoadWeekPlan(_Week()), clock: () => today);
   await controller.load();
   await tester.pumpWidget(MaterialApp(
     theme: AppTheme.dark,

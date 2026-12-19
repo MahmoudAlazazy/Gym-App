@@ -9,7 +9,7 @@ import 'package:gym_app/features/plan/domain/entities/week_plan.dart';
 import 'package:gym_app/features/plan/domain/repositories/week_plan_repository.dart';
 import 'package:gym_app/features/plan/domain/usecases/load_week_plan.dart';
 import 'package:gym_app/features/plan/presentation/screens/your_plan_screen.dart';
-import 'package:gym_app/features/plan/presentation/plan_cubit.dart';
+import 'package:gym_app/features/plan/presentation/week_plan_controller.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 /// A plan screen whose read failed must say so. The screen used to fall back to
@@ -56,7 +56,7 @@ void main() {
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
 
-    final controller = PlanCubit(LoadWeekPlan(_Failing()));
+    final controller = WeekPlanController(LoadWeekPlan(_Failing()));
     await controller.load();
     expect(controller.failure, isNotNull);
     expect(controller.plan, isNull);
