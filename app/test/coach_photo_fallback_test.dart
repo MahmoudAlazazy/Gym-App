@@ -8,7 +8,7 @@ import 'package:gym_app/core/ui/widgets/coach_photo.dart';
 import 'package:gym_app/features/home/domain/entities/home_overview.dart';
 import 'package:gym_app/features/home/domain/repositories/home_repository.dart';
 import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
-import 'package:gym_app/features/home/presentation/home_controller.dart';
+import 'package:gym_app/features/home/presentation/home_cubit.dart';
 import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -192,7 +192,7 @@ void main() {
     HttpOverrides.global = _DeadOverrides();
     addTearDown(() => HttpOverrides.global = null);
 
-    final controller = HomeController(LoadHomeOverview(_HomeWithDeadPhoto()));
+    final controller = HomeCubit(LoadHomeOverview(_HomeWithDeadPhoto()));
     await tester.runAsync(controller.load);
     await tester.pumpWidget(MaterialApp(
       theme: ThemeData.dark(),

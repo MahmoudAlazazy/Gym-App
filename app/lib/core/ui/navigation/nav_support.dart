@@ -18,7 +18,7 @@ import '../../../core/error/app_exception.dart';
 import '../../../features/auth/di/auth_module.dart';
 import '../../../features/auth/presentation/auth_cubit.dart';
 import '../../../features/catalogue/presentation/screens/all_exercises_screen.dart';
-import '../../../features/home/presentation/home_controller.dart';
+import '../../../features/home/presentation/home_cubit.dart';
 import '../../../features/home/presentation/screens/home_screen.dart';
 import '../../../features/notifications/presentation/notifications_controller.dart';
 import '../../../features/notifications/presentation/widgets/notification_announcer.dart';
@@ -61,7 +61,7 @@ export '../../../features/coaches/presentation/screens/coaches_screen.dart';
 export '../../../features/credits/presentation/screens/credits_screen.dart';
 export '../../../features/form_check/presentation/form_check_send_controller.dart';
 export '../../../features/form_check/presentation/screens/form_check_screen.dart';
-export '../../../features/home/presentation/home_controller.dart';
+export '../../../features/home/presentation/home_cubit.dart';
 export '../../../features/home/presentation/screens/home_screen.dart';
 export '../../../features/meals/domain/entities/meal_entry.dart';
 export '../../../features/meals/presentation/screens/meal_check_in_screen.dart';
@@ -263,7 +263,7 @@ Widget clientShell(
 /// built.
 Widget clientHomeTab(
   BuildContext context, {
-  required HomeController controller,
+  required HomeCubit controller,
   required NotificationsController bell,
 }) =>
     HomeScreen(

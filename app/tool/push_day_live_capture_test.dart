@@ -16,7 +16,7 @@ import 'package:gym_app/features/home/data/datasources/api_home_data_source.dart
 import 'package:gym_app/features/home/data/repositories/home_repository_impl.dart';
 import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
 import 'package:gym_app/features/home/domain/entities/home_overview.dart';
-import 'package:gym_app/features/home/presentation/home_controller.dart';
+import 'package:gym_app/features/home/presentation/home_cubit.dart';
 import 'package:gym_app/features/workouts/presentation/screens/push_day_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -67,7 +67,7 @@ void main() {
     final tokens = InMemoryTokenStore();
     final api = ApiClient(
         tokenStore: tokens, baseUrl: 'https://fitclub-api-9nnt.onrender.com');
-    final controller = HomeController(LoadHomeOverview(
+    final controller = HomeCubit(LoadHomeOverview(
         HomeRepositoryImpl(ApiHomeDataSource(CachedApiClient(api)))));
     await tester.runAsync(() async {
       await tokens.save(
@@ -127,7 +127,7 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
     }
-    controller.dispose();
+    await controller.close();
     await tester.pump(const Duration(seconds: 21));
   });
 }
