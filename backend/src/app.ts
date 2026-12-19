@@ -131,7 +131,7 @@ export function createApp() {
   // Uploads recorded before the URL was versioned still point at the plain
   // path; serve the same file there so an old avatar or receipt keeps working.
   app.get('/api/uploads/:id', (req, res, next) => {
-    sendUpload(String(req.params.id), res).catch(next);
+    sendUpload(String(req.params.id), res, req.headers.range).catch(next);
   });
 
   app.use((req: any, res) => {
