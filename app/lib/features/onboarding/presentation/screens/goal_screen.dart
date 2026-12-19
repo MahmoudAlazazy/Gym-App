@@ -11,7 +11,7 @@ import '../widgets/questionnaire_scaffold.dart';
 class GoalScreen extends StatefulWidget {
   const GoalScreen({super.key, this.controller, this.onNext});
 
-  final GoalProfileController? controller;
+  final GoalProfileCubit? controller;
 
   /// Called once the step is saved (or, with no backend, once the person has
   /// answered). The flow moves on; the screen does not know where to.

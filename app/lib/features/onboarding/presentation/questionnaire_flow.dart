@@ -25,7 +25,7 @@ class QuestionnaireFlow extends StatefulWidget {
     this.onEditCredentials,
   });
 
-  final GoalProfileController? controller;
+  final GoalProfileCubit? controller;
 
   /// Called when the last step is saved. The flow does not know where the app
   /// goes next; the route does.
