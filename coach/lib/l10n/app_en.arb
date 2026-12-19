@@ -876,5 +876,11 @@
       }
     }
   },
-  "chatAttachFailed": "The picture was not sent. Check your connection and try again."
+  "chatAttachFailed": "The picture was not sent. Check your connection and try again.",
+  "chatVoiceNote": "Voice note",
+  "chatRecording": "Recording",
+  "chatCancel": "Cancel",
+  "chatSendVoice": "Send",
+  "chatMicDenied": "The microphone is not allowed. Allow it in the phone's settings and try again.",
+  "chatVoiceFailed": "The voice note was not sent. Check your connection and try again."
 }

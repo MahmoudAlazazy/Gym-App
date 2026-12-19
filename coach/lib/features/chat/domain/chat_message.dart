@@ -29,6 +29,8 @@ class ChatMessage {
 
   bool get isVideo => attachmentType == 'video' && (attachmentUrl?.isNotEmpty ?? false);
 
+  bool get isAudio => attachmentType == 'audio' && (attachmentUrl?.isNotEmpty ?? false);
+
   bool get read => readAt != null;
 }
 

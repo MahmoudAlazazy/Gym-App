@@ -26,6 +26,10 @@ abstract class ChatRepository {
   /// row instead of two steps that can disagree.
   Future<String> uploadChatPhoto({required List<int> bytes, required String extension});
 
+  /// The same for a recorded note: the phone records AAC in an MP4 container,
+  /// which the API stores as audio/mp4.
+  Future<String> uploadVoice({required List<int> bytes, required String extension});
+
   /// Marks the client's messages in this thread as read by the coach.
   Future<void> markRead(String clientId);
 }
@@ -151,6 +155,11 @@ class SupabaseChatRepository implements ChatRepository {
   @override
   Future<String> uploadChatPhoto({required List<int> bytes, required String extension}) async {
     throw StateError('Photos need the API; this build has no server.');
+  }
+
+  @override
+  Future<String> uploadVoice({required List<int> bytes, required String extension}) async {
+    throw StateError('Voice notes need the API; this build has no server.');
   }
 
   @override
