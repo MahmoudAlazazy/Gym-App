@@ -17,7 +17,7 @@ import 'package:gym_app/features/home/data/api_water_repository.dart';
 import 'package:gym_app/features/home/data/datasources/api_home_data_source.dart';
 import 'package:gym_app/features/home/data/repositories/home_repository_impl.dart';
 import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
-import 'package:gym_app/features/home/presentation/home_controller.dart';
+import 'package:gym_app/features/home/presentation/home_cubit.dart';
 import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
 import 'package:gym_app/features/home/presentation/widgets/water_tracker.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
@@ -76,7 +76,7 @@ void main() {
 
     // Start from a known morning: nothing drunk yet.
     await tester.runAsync(() => water.setCups(0));
-    final home = HomeController(LoadHomeOverview(
+    final home = HomeCubit(LoadHomeOverview(
         HomeRepositoryImpl(ApiHomeDataSource(CachedApiClient(api)))));
     await tester.runAsync(home.load);
 

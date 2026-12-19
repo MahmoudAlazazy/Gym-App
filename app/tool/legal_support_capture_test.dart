@@ -16,7 +16,7 @@ import 'package:gym_app/features/legal/presentation/screens/legal_document_scree
 import 'package:gym_app/features/memberships/data/datasources/api_membership_data_source.dart';
 import 'package:gym_app/features/memberships/data/repositories/membership_repository_impl.dart';
 import 'package:gym_app/features/memberships/domain/usecases/load_membership_offers.dart';
-import 'package:gym_app/features/profile/presentation/profile_controller.dart';
+import 'package:gym_app/features/profile/presentation/profile_cubit.dart';
 import 'package:gym_app/features/profile/presentation/screens/profile_menu_screen.dart';
 import 'package:gym_app/features/support/presentation/screens/support_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
@@ -57,7 +57,7 @@ Future<void> _loadFonts() async {
 
 /// The real account, loaded from the live API, retried across a cold start: a
 /// header with no name in it is a capture that lies about the screen.
-Future<ProfileController> _liveProfile(WidgetTester tester) async {
+Future<ProfileCubit> _liveProfile(WidgetTester tester) async {
   final tokens = InMemoryTokenStore();
   final api = ApiClient(
       tokenStore: tokens, baseUrl: 'https://fitclub-api-9nnt.onrender.com');
@@ -66,7 +66,7 @@ Future<ProfileController> _liveProfile(WidgetTester tester) async {
         accessToken: File('/tmp/prod_tok.txt').readAsStringSync().trim(),
         refreshToken: 'unused');
   });
-  final controller = ProfileController(
+  final controller = ProfileCubit(
     loadCurrentUser:
         LoadCurrentUser(AuthRepositoryImpl(AuthApiDataSource(api, tokens))),
     loadOffers: LoadMembershipOffers(

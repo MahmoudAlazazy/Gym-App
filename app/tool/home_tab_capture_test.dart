@@ -18,7 +18,7 @@ import 'package:gym_app/features/coaches/presentation/screens/coaches_screen.dar
 import 'package:gym_app/features/home/domain/entities/home_overview.dart';
 import 'package:gym_app/features/home/domain/repositories/home_repository.dart';
 import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
-import 'package:gym_app/features/home/presentation/home_controller.dart';
+import 'package:gym_app/features/home/presentation/home_cubit.dart';
 import 'package:gym_app/core/ui/navigation/nav_support.dart';
 import 'package:gym_app/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:gym_app/features/notifications/presentation/notifications_controller.dart';
@@ -129,7 +129,7 @@ void main() {
   });
 
   testWidgets('home is the first tab, coaches beside it', (tester) async {
-    final home = HomeController(LoadHomeOverview(_Home()));
+    final home = HomeCubit(LoadHomeOverview(_Home()));
     await tester.runAsync(home.load);
     final coaches = CoachesController(LoadCoaches(_Directory()));
     await tester.runAsync(coaches.load);

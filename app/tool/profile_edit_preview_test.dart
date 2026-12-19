@@ -17,7 +17,7 @@ import 'package:gym_app/features/memberships/domain/entities/membership_plan.dar
 import 'package:gym_app/features/memberships/domain/repositories/membership_repository.dart';
 import 'package:gym_app/features/memberships/domain/usecases/load_membership_offers.dart';
 import 'package:gym_app/features/profile/domain/repositories/avatar_repository.dart';
-import 'package:gym_app/features/profile/presentation/profile_controller.dart';
+import 'package:gym_app/features/profile/presentation/profile_cubit.dart';
 import 'package:gym_app/features/profile/presentation/screens/profile_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -107,14 +107,14 @@ class _Avatars implements AvatarRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
-ProfileController _controller({required bool editable}) {
+ProfileCubit _controller({required bool editable}) {
   final auth = _Auth(const AppUser(
     id: 'client-1',
     role: UserRole.client,
     fullName: 'Mahmoud Mohamed',
     phone: '01023117751',
   ));
-  return ProfileController(
+  return ProfileCubit(
     loadCurrentUser: LoadCurrentUser(auth),
     loadOffers: LoadMembershipOffers(_Memberships()),
     avatarRepository: _Avatars(),
@@ -122,7 +122,7 @@ ProfileController _controller({required bool editable}) {
   );
 }
 
-Future<void> _mount(WidgetTester tester, ProfileController controller,
+Future<void> _mount(WidgetTester tester, ProfileCubit controller,
     {Locale locale = const Locale('en')}) async {
   tester.view.physicalSize = const Size(824, 2860);
   tester.view.devicePixelRatio = 2.0;

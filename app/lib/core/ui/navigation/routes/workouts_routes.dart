@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../route_paths.dart';
 import '../../../../features/catalogue/domain/entities/catalogue_exercise.dart';
 import '../../../../features/workouts/data/datasources/api_own_workout_source.dart';
+import '../../../../features/home/di/home_module.dart';
 
 /// His own workout, built by him: the card shape he approved, saved through the
 /// API, with the catalogue picker behind the add button. One builder, two doors.
@@ -104,7 +105,7 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
       pushDay: (context) {
         // The session the server holds for today, with the coach it belongs to and
         // the exercises in it. Start opens that same assignment.
-        final controller = HomeController(ServiceLocator.loadHomeOverview)
+        final controller = homeContainer<HomeCubit>()
           ..load();
         final overview = controller.overview;
         return PushDayScreen(
