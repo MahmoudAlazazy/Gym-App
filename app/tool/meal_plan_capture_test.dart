@@ -12,6 +12,7 @@ import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/features/nutrition/data/api_nutrition_repository.dart';
 import 'package:gym_app/features/nutrition/presentation/nutrition_plan_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+import 'nutrition_harness.dart';
 
 Future<void> _loadFonts() async {
   Future<void> load(String family, List<String> assets) async {
@@ -74,7 +75,7 @@ void main() {
       locale: const Locale('ar'),
       supportedLocales: const [Locale('en'), Locale('ar')],
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      home: NutritionPlanScreen(repository: repository),
+      home: NutritionPlanScreen(controller: nutritionPlanCubitFor(repository)),
     ));
     await tester.pump();
     // The read is a real request: let it land, then draw the answer.
