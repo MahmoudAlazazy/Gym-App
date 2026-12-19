@@ -43,7 +43,8 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = this.controller;
     if (controller == null) return _body(context, null);
-    return AnimatedBuilder(animation: controller, builder: (_, __) => _body(context, controller));
+    return AnimatedBuilder(
+        animation: controller, builder: (_, __) => _body(context, controller));
   }
 
   Widget _body(BuildContext context, HomeController? controller) {
@@ -71,7 +72,9 @@ class HomeScreen extends StatelessWidget {
                     title: l.loadErrorTitle,
                     message: l.loadErrorBody,
                     retryLabel: l.retry,
-                    onRetry: (controller?.busy ?? false) ? null : () => controller?.load(),
+                    onRetry: (controller?.busy ?? false)
+                        ? null
+                        : () => controller?.load(),
                   ),
                 )
               else ...[
@@ -105,11 +108,15 @@ class HomeScreen extends StatelessWidget {
 
   // ---------------------------------------------------------------- header
 
-  Widget _hero(BuildContext context, AppLocalizations l, HomeController? controller, String name) {
+  Widget _hero(BuildContext context, AppLocalizations l,
+      HomeController? controller, String name) {
     final profile = session?.profile;
     final hour = DateTime.now().hour;
-    final greeting = hour < 12 ? l.homeMorning : (hour < 18 ? l.homeAfternoon : l.homeEvening);
-    final role = (profile?.specialty ?? profile?.headline ?? l.coachRole).trim();
+    final greeting = hour < 12
+        ? l.homeMorning
+        : (hour < 18 ? l.homeAfternoon : l.homeEvening);
+    final role =
+        (profile?.specialty ?? profile?.headline ?? l.coachRole).trim();
     final unread = controller?.unreadMessages ?? 0;
 
     return SizedBox(
@@ -117,13 +124,18 @@ class HomeScreen extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset('assets/images/home_coach.jpg', fit: BoxFit.cover, alignment: Alignment.topCenter),
+          Image.asset('assets/images/home_coach.jpg',
+              fit: BoxFit.cover, alignment: Alignment.topCenter),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xE6050505), Color(0x99050505), Color(0xFF050505)],
+                colors: [
+                  Color(0xE6050505),
+                  Color(0x99050505),
+                  Color(0xFF050505)
+                ],
                 stops: [0.0, 0.55, 1.0],
               ),
             ),
@@ -145,7 +157,8 @@ class HomeScreen extends StatelessWidget {
                           children: [
                             Text(
                               l.coachRole,
-                              style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.textMuted),
+                              style: AppTypography.caption.copyWith(
+                                  fontSize: 11, color: AppColors.textMuted),
                             ),
                             const SizedBox(height: 2),
                             Row(
@@ -156,11 +169,13 @@ class HomeScreen extends StatelessWidget {
                                     name.isEmpty ? l.coachRole : name,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.title.copyWith(fontSize: 15.5),
+                                    style: AppTypography.title
+                                        .copyWith(fontSize: 15.5),
                                   ),
                                 ),
                                 const SizedBox(width: 5),
-                                const Icon(Icons.verified, size: 15, color: AppColors.red),
+                                const Icon(Icons.verified,
+                                    size: 15, color: AppColors.red),
                               ],
                             ),
                             if (role.isNotEmpty) ...[
@@ -169,7 +184,8 @@ class HomeScreen extends StatelessWidget {
                                 role,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTypography.caption.copyWith(fontSize: 10.5, color: AppColors.textMuted),
+                                style: AppTypography.caption.copyWith(
+                                    fontSize: 10.5, color: AppColors.textMuted),
                               ),
                             ],
                           ],
@@ -182,20 +198,26 @@ class HomeScreen extends StatelessWidget {
                   const SizedBox(height: 22),
                   Text(
                     '$greeting \u{1F44B}',
-                    style: AppTypography.subtitle.copyWith(fontSize: 17, color: const Color(0xFFEDEDED)),
+                    style: AppTypography.subtitle
+                        .copyWith(fontSize: 17, color: const Color(0xFFEDEDED)),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     name.isEmpty ? l.homeTitle : '$name!',
                     maxLines: 2,
-                    style: AppTypography.screenTitleFor(Directionality.of(context)).copyWith(fontSize: 34),
+                    style:
+                        AppTypography.screenTitleFor(Directionality.of(context))
+                            .copyWith(fontSize: 34),
                   ),
                   const SizedBox(height: 8),
                   SizedBox(
                     width: 210,
                     child: Text(
                       l.bannerBody,
-                      style: AppTypography.caption.copyWith(fontSize: 12.5, height: 1.5, color: AppColors.textMuted),
+                      style: AppTypography.caption.copyWith(
+                          fontSize: 12.5,
+                          height: 1.5,
+                          color: AppColors.textMuted),
                     ),
                   ),
                 ],
@@ -220,7 +242,8 @@ class HomeScreen extends StatelessWidget {
         clipBehavior: Clip.none,
         alignment: Alignment.center,
         children: [
-          const Icon(Icons.notifications_none_rounded, size: 21, color: AppColors.textPrimary),
+          const Icon(Icons.notifications_none_rounded,
+              size: 21, color: AppColors.textPrimary),
           if (unread > 0)
             Positioned(
               top: -5,
@@ -228,11 +251,17 @@ class HomeScreen extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                 constraints: const BoxConstraints(minWidth: 17),
-                decoration: BoxDecoration(color: AppColors.red, borderRadius: BorderRadius.circular(9)),
+                decoration: BoxDecoration(
+                    color: AppColors.red,
+                    borderRadius: BorderRadius.circular(9)),
                 child: Text(
                   unread > 99 ? '99+' : '$unread',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontFamily: 'Inter', fontSize: 9.5, fontWeight: FontWeight.w700, color: Colors.white),
+                  style: const TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white),
                 ),
               ),
             ),
@@ -250,7 +279,8 @@ class HomeScreen extends StatelessWidget {
       ),
       child: Container(
         padding: const EdgeInsets.all(2),
-        decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.background),
+        decoration: const BoxDecoration(
+            shape: BoxShape.circle, color: AppColors.background),
         child: Stack(
           clipBehavior: Clip.none,
           children: [
@@ -276,32 +306,43 @@ class HomeScreen extends StatelessWidget {
 
   // ------------------------------------------------------------- the numbers
 
-  Widget _stats(BuildContext context, AppLocalizations l, HomeController? controller) {
+  Widget _stats(
+      BuildContext context, AppLocalizations l, HomeController? controller) {
     final total = controller?.totalClients ?? 0;
     final plans = controller?.activePlans ?? 0;
     final adherence = controller?.adherencePct ?? 0;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(child: _statCard(Icons.people_alt_rounded, '$total', l.statTotalClients)),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _statCard(
-            Icons.fitness_center_rounded,
-            '$plans',
-            l.statActivePlans,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const PlansScreen()),
+    // The three cards share one height, which the row cannot work out on its
+    // own inside a scrolling list: a stretched row there asks for an infinite
+    // height and the whole list below it stops laying out.
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+              child: _statCard(
+                  Icons.people_alt_rounded, '$total', l.statTotalClients)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _statCard(
+              Icons.fitness_center_rounded,
+              '$plans',
+              l.statActivePlans,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const PlansScreen()),
+              ),
             ),
           ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(child: _statCard(Icons.event_available_rounded, '$adherence%', l.statAdherence)),
-      ],
+          const SizedBox(width: 10),
+          Expanded(
+              child: _statCard(Icons.event_available_rounded, '$adherence%',
+                  l.statAdherence)),
+        ],
+      ),
     );
   }
 
-  Widget _statCard(IconData icon, String value, String label, {VoidCallback? onTap}) {
+  Widget _statCard(IconData icon, String value, String label,
+      {VoidCallback? onTap}) {
     final card = Container(
       padding: const EdgeInsets.fromLTRB(10, 14, 10, 13),
       decoration: BoxDecoration(
@@ -313,24 +354,28 @@ class HomeScreen extends StatelessWidget {
         children: [
           Icon(icon, size: 20, color: AppColors.red),
           const SizedBox(height: 8),
-          Text(value, style: AppTypography.stat.copyWith(fontSize: 24, height: 1.05)),
+          Text(value,
+              style: AppTypography.stat.copyWith(fontSize: 24, height: 1.05)),
           const SizedBox(height: 5),
           Text(
             label,
             textAlign: TextAlign.center,
             maxLines: 2,
-            style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.textSecondary),
+            style: AppTypography.caption
+                .copyWith(fontSize: 11, color: AppColors.textSecondary),
           ),
         ],
       ),
     );
     if (onTap == null) return card;
-    return GestureDetector(onTap: onTap, behavior: HitTestBehavior.opaque, child: card);
+    return GestureDetector(
+        onTap: onTap, behavior: HitTestBehavior.opaque, child: card);
   }
 
   // ---------------------------------------------------------------- the day
 
-  Widget _overview(BuildContext context, AppLocalizations l, HomeController? controller) {
+  Widget _overview(
+      BuildContext context, AppLocalizations l, HomeController? controller) {
     final today = controller?.today ?? const [];
     final clients = {for (final row in today) row.clientId}.length;
     final minutes = controller?.estimatedMinutes ?? 0;
@@ -354,7 +399,8 @@ class HomeScreen extends StatelessWidget {
             children: [
               Container(width: 3, height: 15, color: AppColors.red),
               const SizedBox(width: 8),
-              Text(l.todaysOverview, style: AppTypography.sectionTitle.copyWith(fontSize: 15)),
+              Text(l.todaysOverview,
+                  style: AppTypography.sectionTitle.copyWith(fontSize: 15)),
             ],
           ),
           const SizedBox(height: 13),
@@ -367,11 +413,14 @@ class HomeScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l.todaysSessionsTitle, style: AppTypography.title.copyWith(fontSize: 13.5)),
+                    Text(l.todaysSessionsTitle,
+                        style: AppTypography.title.copyWith(fontSize: 13.5)),
                     const SizedBox(height: 7),
-                    _line(Icons.people_alt_rounded, l.clientsCountLabel(clients)),
+                    _line(
+                        Icons.people_alt_rounded, l.clientsCountLabel(clients)),
                     const SizedBox(height: 5),
-                    _line(Icons.schedule_rounded, l.estimatedTimeLabel(_duration(l, minutes))),
+                    _line(Icons.schedule_rounded,
+                        l.estimatedTimeLabel(_duration(l, minutes))),
                   ],
                 ),
               ),
@@ -389,22 +438,40 @@ class HomeScreen extends StatelessWidget {
       width: 56,
       padding: const EdgeInsets.symmetric(vertical: 7),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF01A22), Color(0xFFB31119)]),
+        gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFF01A22), Color(0xFFB31119)]),
         borderRadius: BorderRadius.circular(13),
       ),
       child: Column(
         children: [
           Text(
             DateLabels.weekday(l, day.weekday).toUpperCase(),
-            style: const TextStyle(fontFamily: 'Inter', fontSize: 9, fontWeight: FontWeight.w700, color: Colors.white, letterSpacing: .4),
+            style: const TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 9,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+                letterSpacing: .4),
           ),
           Text(
             '${day.day}',
-            style: const TextStyle(fontFamily: 'Inter', fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white, height: 1.15),
+            style: const TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+                height: 1.15),
           ),
           Text(
             DateLabels.month(l, day.month).toUpperCase(),
-            style: const TextStyle(fontFamily: 'Inter', fontSize: 9, fontWeight: FontWeight.w700, color: Colors.white, letterSpacing: .4),
+            style: const TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 9,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+                letterSpacing: .4),
           ),
         ],
       ),
@@ -417,7 +484,11 @@ class HomeScreen extends StatelessWidget {
         Icon(icon, size: 14, color: AppColors.textMuted),
         const SizedBox(width: 6),
         Expanded(
-          child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.caption.copyWith(fontSize: 11.5, color: const Color(0xFFD6D6D8))),
+          child: Text(text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.caption
+                  .copyWith(fontSize: 11.5, color: const Color(0xFFD6D6D8))),
         ),
       ],
     );
@@ -426,20 +497,28 @@ class HomeScreen extends StatelessWidget {
   Widget _scheduleButton(BuildContext context, AppLocalizations l) {
     return GestureDetector(
       onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const ProgramsScreen(initialIndex: 1)),
+        MaterialPageRoute<void>(
+            builder: (_) => const ProgramsScreen(initialIndex: 1)),
       ),
       behavior: HitTestBehavior.opaque,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [Color(0xFFF01A22), Color(0xFFC91521)]),
+          gradient: const LinearGradient(
+              colors: [Color(0xFFF01A22), Color(0xFFC91521)]),
           borderRadius: BorderRadius.circular(11),
         ),
         child: Row(
           children: [
-            Text(l.viewSchedule, style: const TextStyle(fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
+            Text(l.viewSchedule,
+                style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white)),
             const SizedBox(width: 4),
-            const Icon(Icons.chevron_right_rounded, size: 15, color: Colors.white),
+            const Icon(Icons.chevron_right_rounded,
+                size: 15, color: Colors.white),
           ],
         ),
       ),
@@ -459,7 +538,8 @@ class HomeScreen extends StatelessWidget {
 
   // -------------------------------------------------------------- the clients
 
-  Widget _clients(BuildContext context, AppLocalizations l, HomeController? controller) {
+  Widget _clients(
+      BuildContext context, AppLocalizations l, HomeController? controller) {
     final clients = controller?.topClients ?? const <CoachClient>[];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -468,15 +548,19 @@ class HomeScreen extends StatelessWidget {
           children: [
             Container(width: 3, height: 15, color: AppColors.red),
             const SizedBox(width: 8),
-            Text(l.yourClients, style: AppTypography.sectionTitle.copyWith(fontSize: 15)),
+            Text(l.yourClients,
+                style: AppTypography.sectionTitle.copyWith(fontSize: 15)),
             const Spacer(),
             GestureDetector(
               onTap: onOpenClients,
               behavior: HitTestBehavior.opaque,
               child: Row(
                 children: [
-                  Text(l.viewAll, style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.red)),
-                  const Icon(Icons.chevron_right_rounded, size: 16, color: AppColors.red),
+                  Text(l.viewAll,
+                      style: AppTypography.caption
+                          .copyWith(fontSize: 12, color: AppColors.red)),
+                  const Icon(Icons.chevron_right_rounded,
+                      size: 16, color: AppColors.red),
                 ],
               ),
             ),
@@ -484,7 +568,8 @@ class HomeScreen extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         if (clients.isEmpty)
-          Text(l.clientsEmpty, style: AppTypography.caption.copyWith(fontSize: 12, height: 1.5))
+          Text(l.clientsEmpty,
+              style: AppTypography.caption.copyWith(fontSize: 12, height: 1.5))
         else
           Row(
             children: [
@@ -502,13 +587,16 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _clientCell(BuildContext context, AppLocalizations l, CoachClient client) {
+  Widget _clientCell(
+      BuildContext context, AppLocalizations l, CoachClient client) {
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
     final name = (client.fullName ?? '').trim();
-    final plan = client.planNameIn(arabic) ?? client.programTitleIn(arabic) ?? '';
+    final plan =
+        client.planNameIn(arabic) ?? client.programTitleIn(arabic) ?? '';
     return GestureDetector(
       onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => ClientDetailScreen(clientId: client.id)),
+        MaterialPageRoute<void>(
+            builder: (_) => ClientDetailScreen(clientId: client.id)),
       ),
       behavior: HitTestBehavior.opaque,
       child: Column(
@@ -520,7 +608,8 @@ class HomeScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(1.5),
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(colors: [Color(0x99E6171F), Color(0x227A0C11)]),
+                  gradient: LinearGradient(
+                      colors: [Color(0x99E6171F), Color(0x227A0C11)]),
                 ),
                 child: UserAvatar(name: name.isEmpty ? '?' : name, size: 52),
               ),
@@ -545,7 +634,10 @@ class HomeScreen extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: AppTypography.caption.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+            style: AppTypography.caption.copyWith(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary),
           ),
           if (plan.isNotEmpty) ...[
             const SizedBox(height: 2),
@@ -554,7 +646,8 @@ class HomeScreen extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: AppTypography.caption.copyWith(fontSize: 10, color: AppColors.greenBright),
+              style: AppTypography.caption
+                  .copyWith(fontSize: 10, color: AppColors.greenBright),
             ),
           ],
         ],
@@ -564,7 +657,8 @@ class HomeScreen extends StatelessWidget {
 
   // ------------------------------------------------------------ the shortcuts
 
-  Widget _actions(BuildContext context, AppLocalizations l, HomeController? controller) {
+  Widget _actions(
+      BuildContext context, AppLocalizations l, HomeController? controller) {
     final scope = AppScope.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -573,7 +667,8 @@ class HomeScreen extends StatelessWidget {
           children: [
             Container(width: 3, height: 15, color: AppColors.red),
             const SizedBox(width: 8),
-            Text(l.quickActions, style: AppTypography.sectionTitle.copyWith(fontSize: 15)),
+            Text(l.quickActions,
+                style: AppTypography.sectionTitle.copyWith(fontSize: 15)),
           ],
         ),
         const SizedBox(height: 12),
@@ -585,7 +680,8 @@ class HomeScreen extends StatelessWidget {
                 l.quickCreatePlan,
                 () async {
                   await Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const ProgramEditorScreen()),
+                    MaterialPageRoute<void>(
+                        builder: (_) => const ProgramEditorScreen()),
                   );
                   await controller?.load();
                 },
@@ -598,7 +694,8 @@ class HomeScreen extends StatelessWidget {
                 l.quickAddExercise,
                 () async {
                   await Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const SessionEditorScreen()),
+                    MaterialPageRoute<void>(
+                        builder: (_) => const SessionEditorScreen()),
                   );
                   await controller?.load();
                 },
@@ -649,7 +746,10 @@ class HomeScreen extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.caption.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+              style: AppTypography.caption.copyWith(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary),
             ),
           ],
         ),
@@ -667,7 +767,8 @@ class HomeScreen extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset('assets/images/coach_card.jpg', fit: BoxFit.cover, alignment: Alignment.centerLeft),
+            Image.asset('assets/images/coach_card.jpg',
+                fit: BoxFit.cover, alignment: Alignment.centerLeft),
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -686,30 +787,40 @@ class HomeScreen extends StatelessWidget {
                   Text(
                     l.bannerTitle,
                     textAlign: TextAlign.end,
-                    style: AppTypography.title.copyWith(fontSize: 16, color: AppColors.textPrimary),
+                    style: AppTypography.title
+                        .copyWith(fontSize: 16, color: AppColors.textPrimary),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     l.bannerBody,
                     textAlign: TextAlign.end,
-                    style: AppTypography.caption.copyWith(fontSize: 11.5, color: AppColors.textSecondary),
+                    style: AppTypography.caption.copyWith(
+                        fontSize: 11.5, color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: 10),
                   GestureDetector(
                     onTap: () => onOpenClients?.call(),
                     behavior: HitTestBehavior.opaque,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(colors: [Color(0xFFF01A22), Color(0xFFC91521)]),
+                        gradient: const LinearGradient(
+                            colors: [Color(0xFFF01A22), Color(0xFFC91521)]),
                         borderRadius: BorderRadius.circular(11),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(l.bannerCta, style: const TextStyle(fontFamily: 'Inter', fontSize: 11.5, fontWeight: FontWeight.w700, color: Colors.white)),
+                          Text(l.bannerCta,
+                              style: const TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white)),
                           const SizedBox(width: 4),
-                          const Icon(Icons.chevron_right_rounded, size: 15, color: Colors.white),
+                          const Icon(Icons.chevron_right_rounded,
+                              size: 15, color: Colors.white),
                         ],
                       ),
                     ),
