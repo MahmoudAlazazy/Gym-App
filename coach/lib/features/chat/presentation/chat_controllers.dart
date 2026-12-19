@@ -109,6 +109,16 @@ class ChatThreadController extends Controller {
     return ok;
   }
 
+  /// Stores a recorded note, then sends it as a message with that file.
+  Future<bool> sendVoice(List<int> bytes, String extension) async {
+    final ok = await run(() async {
+      final url = await _repo.uploadVoice(bytes: bytes, extension: extension);
+      await _repo.send(clientId: clientId, body: '', attachmentUrl: url, attachmentType: 'audio');
+      _messages = await _repo.loadThread(clientId);
+    });
+    return ok;
+  }
+
   @override
   void dispose() {
     _subscription?.cancel();

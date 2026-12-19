@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:just_audio/just_audio.dart';
 
 import '../../../../core/di/app_scope.dart';
 import '../../../../core/services/photo_picker.dart';
+import '../../../../core/services/voice_recorder.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/load_states.dart';
@@ -43,6 +47,10 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
   ChatThreadController? _controller;
   bool _sending = false;
   bool _landedOnNewest = false;
+  final VoiceRecorder _recorder = VoiceRecorder();
+  Timer? _tick;
+  bool _recording = false;
+  int _recordedSeconds = 0;
 
   @override
   void didChangeDependencies() {
@@ -61,6 +69,8 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
   @override
   void dispose() {
     if (widget.controller == null) _controller?.dispose();
+    _tick?.cancel();
+    _recorder.dispose();
     _text.dispose();
     _scroll.dispose();
     super.dispose();
@@ -102,6 +112,72 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: ScriptText(l.chatAttachFailed)));
+    }
+  }
+
+  /// Starts recording a note. The microphone may be refused, and a phone with
+  /// no recorder writes no file; both are said out loud instead of a timer that
+  /// counts for nothing.
+  Future<void> _startRecording() async {
+    if (_recording || _sending) return;
+    final l = AppLocalizations.of(context);
+    bool started;
+    try {
+      started = await _recorder.start();
+    } catch (_) {
+      started = false;
+    }
+    if (!mounted) return;
+    if (!started) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: ScriptText(l.chatMicDenied)));
+      return;
+    }
+    setState(() {
+      _recording = true;
+      _recordedSeconds = 0;
+    });
+    _tick?.cancel();
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => _recordedSeconds += 1);
+    });
+  }
+
+  Future<void> _cancelRecording() async {
+    _tick?.cancel();
+    await _recorder.cancel();
+    if (!mounted) return;
+    setState(() {
+      _recording = false;
+      _recordedSeconds = 0;
+    });
+  }
+
+  Future<void> _sendRecording() async {
+    final l = AppLocalizations.of(context);
+    _tick?.cancel();
+    final seconds = _recordedSeconds;
+    setState(() => _recording = false);
+    final bytes = await _recorder.stop();
+    if (!mounted) return;
+    setState(() => _recordedSeconds = 0);
+    if (bytes == null || seconds < 1) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: ScriptText(l.chatVoiceFailed)));
+      return;
+    }
+    setState(() => _sending = true);
+    final ok = await _controller?.sendVoice(bytes, 'm4a') ?? false;
+    if (!mounted) return;
+    setState(() => _sending = false);
+    if (ok) {
+      _scrollToEnd();
+    } else {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: ScriptText(l.chatVoiceFailed)));
     }
   }
 
@@ -209,7 +285,52 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
                 color: AppColors.surface,
                 border: Border(top: BorderSide(color: AppColors.hairline)),
               ),
-              child: Row(
+              child: _recording
+                  ? Row(
+                      children: [
+                        Container(
+                          width: 10,
+                          height: 10,
+                          decoration: const BoxDecoration(color: AppColors.red, shape: BoxShape.circle),
+                        ),
+                        const SizedBox(width: 9),
+                        Text(_clock(_recordedSeconds),
+                            style: AppTypography.title.copyWith(fontSize: 15, fontFeatures: const [])),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: ScriptText(l.chatRecording,
+                              style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.textMuted)),
+                        ),
+                        GestureDetector(
+                          onTap: _cancelRecording,
+                          behavior: HitTestBehavior.opaque,
+                          child: Container(
+                            height: 40,
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            decoration: BoxDecoration(
+                              color: AppColors.field,
+                              borderRadius: BorderRadius.circular(11),
+                              border: Border.all(color: AppColors.hairline),
+                            ),
+                            alignment: Alignment.center,
+                            child: ScriptText(l.chatCancel,
+                                style: AppTypography.caption.copyWith(fontSize: 11.5)),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        GestureDetector(
+                          onTap: _sendRecording,
+                          behavior: HitTestBehavior.opaque,
+                          child: Container(
+                            height: 40,
+                            width: 46,
+                            decoration: BoxDecoration(color: AppColors.red, borderRadius: BorderRadius.circular(11)),
+                            child: const Icon(Icons.send_rounded, size: 17, color: Colors.white),
+                          ),
+                        ),
+                      ],
+                    )
+                  : Row(
                 children: [
                   GestureDetector(
                     onTap: _sending ? null : _sendPhoto,
@@ -223,6 +344,21 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
                         border: Border.all(color: AppColors.hairline),
                       ),
                       child: const Icon(Icons.image_outlined, size: 19, color: AppColors.textMuted),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  GestureDetector(
+                    onTap: _sending ? null : _startRecording,
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      height: 46,
+                      width: 40,
+                      decoration: BoxDecoration(
+                        color: AppColors.field,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.hairline),
+                      ),
+                      child: const Icon(Icons.mic_none_rounded, size: 19, color: AppColors.textMuted),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -390,6 +526,10 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
                     ),
                   ),
                 ],
+                if (message.isAudio) ...[
+                  const SizedBox(height: 7),
+                  _VoiceNote(url: message.attachmentUrl!, mine: mine, label: l.chatVoiceNote),
+                ],
                 if (message.isVideo) ...[
                   const SizedBox(height: 7),
                   Container(
@@ -418,6 +558,12 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
     );
   }
 
+  String _clock(int seconds) {
+    final minutes = (seconds ~/ 60).toString().padLeft(2, '0');
+    final rest = (seconds % 60).toString().padLeft(2, '0');
+    return '$minutes:$rest';
+  }
+
   String _firstName(AppLocalizations l) {
     final name = widget.clientName.trim();
     if (name.isEmpty) return l.clientNoName;
@@ -435,6 +581,124 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
         height: 36,
         fit: BoxFit.cover,
         errorBuilder: (context, error, stack) => fallback,
+      ),
+    );
+  }
+}
+
+/// A recorded note: a play control, the clip's own length once it has loaded,
+/// and the progress of what is playing. The length comes from the file, not
+/// from a number typed beside it.
+class _VoiceNote extends StatefulWidget {
+  const _VoiceNote({required this.url, required this.mine, required this.label});
+
+  final String url;
+  final bool mine;
+  final String label;
+
+  @override
+  State<_VoiceNote> createState() => _VoiceNoteState();
+}
+
+class _VoiceNoteState extends State<_VoiceNote> {
+  final AudioPlayer _player = AudioPlayer();
+  Duration? _length;
+  bool _playing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final length = await _player.setUrl(widget.url);
+      if (mounted) setState(() => _length = length);
+    } catch (_) {
+      // A clip that will not load keeps the control disabled; the bubble says
+      // nothing about a length it does not have.
+    }
+    _player.playerStateStream.listen((state) {
+      if (!mounted) return;
+      setState(() => _playing = state.playing && state.processingState != ProcessingState.completed);
+      if (state.processingState == ProcessingState.completed) _player.seek(Duration.zero);
+    });
+  }
+
+  @override
+  void dispose() {
+    _player.dispose();
+    super.dispose();
+  }
+
+  String _format(Duration? value) {
+    if (value == null) return '--:--';
+    final minutes = value.inMinutes.toString().padLeft(2, '0');
+    final seconds = (value.inSeconds % 60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = widget.mine ? Colors.white : AppColors.red;
+    return GestureDetector(
+      onTap: () async {
+        if (_player.processingState == ProcessingState.loading) return;
+        if (_playing) {
+          await _player.pause();
+        } else {
+          await _player.play();
+        }
+      },
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        width: 190,
+        child: Row(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(color: accent.withValues(alpha: 0.16), shape: BoxShape.circle),
+              child: Icon(_playing ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 18, color: accent),
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  StreamBuilder<Duration>(
+                    stream: _player.positionStream,
+                    builder: (context, snapshot) {
+                      final position = snapshot.data ?? Duration.zero;
+                      final total = _length ?? Duration.zero;
+                      final value = total.inMilliseconds == 0
+                          ? 0.0
+                          : (position.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0);
+                      return ClipRRect(
+                        borderRadius: BorderRadius.circular(3),
+                        child: LinearProgressIndicator(
+                          value: value,
+                          minHeight: 3,
+                          backgroundColor: accent.withValues(alpha: 0.25),
+                          valueColor: AlwaysStoppedAnimation<Color>(accent),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 5),
+                  ScriptText(
+                    '${widget.label} · ${_format(_length)}',
+                    style: AppTypography.caption.copyWith(
+                      fontSize: 9.5,
+                      color: widget.mine ? Colors.white70 : AppColors.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

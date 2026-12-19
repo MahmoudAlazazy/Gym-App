@@ -179,20 +179,13 @@ class HomeScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('$greeting \u{1F44B}',
-                        style: AppTypography.subtitle.copyWith(fontSize: 16, color: const Color(0xFFEDEDED))),
+                        style: AppTypography.subtitle.copyWith(fontSize: 17, color: const Color(0xFFEDEDED))),
                     const SizedBox(height: 3),
                     Text(
                       name.isEmpty ? l.homeTitle : '$name!',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.screenTitleFor(Directionality.of(context)).copyWith(fontSize: 30),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      l.bannerBody,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.textMuted),
+                      style: AppTypography.screenTitleFor(Directionality.of(context)).copyWith(fontSize: 34),
                     ),
                   ],
                 ),
@@ -796,13 +789,6 @@ class HomeScreen extends StatelessWidget {
                     textAlign: TextAlign.end,
                     style: AppTypography.title
                         .copyWith(fontSize: 16, color: AppColors.textPrimary),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    l.bannerBody,
-                    textAlign: TextAlign.end,
-                    style: AppTypography.caption.copyWith(
-                        fontSize: 11.5, color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: 10),
                   GestureDetector(

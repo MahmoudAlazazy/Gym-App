@@ -78,6 +78,23 @@ class ApiChatRepository implements ChatRepository {
   }
 
   @override
+  Future<String> uploadVoice({required List<int> bytes, required String extension}) async {
+    final mime = switch (extension.toLowerCase()) {
+      'mp3' => 'audio/mpeg',
+      _ => 'audio/mp4',
+    };
+    final data = await _api.uploadFile(
+      '/api/v1/uploads',
+      bytes: bytes,
+      filename: 'note.$extension',
+      contentType: mime,
+    );
+    final url = data is Map<String, dynamic> ? data['url'] as String? : null;
+    if (url == null) throw StateError('the upload returned no URL');
+    return url;
+  }
+
+  @override
   Future<String> uploadChatPhoto({required List<int> bytes, required String extension}) async {
     final mime = switch (extension.toLowerCase()) {
       'png' => 'image/png',
