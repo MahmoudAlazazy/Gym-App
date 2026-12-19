@@ -49,6 +49,6 @@ Map<String, WidgetBuilder> get authRoutes => {
           ),
       verifyEmail: (context) => VerifyEmailScreen(
             controller: authCubit(),
-            onVerified: () => context.go(coaches),
+            onVerified: () => unawaited(afterSignIn(context)),
           ),
     };

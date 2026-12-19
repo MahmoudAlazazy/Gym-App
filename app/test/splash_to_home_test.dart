@@ -10,6 +10,7 @@ import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
 import 'package:gym_app/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:gym_app/features/onboarding/presentation/screens/splash_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+import 'package:gym_app/core/di/feature_modules.dart';
 
 /// Where the app opens, for each session state, through the router.
 ///
@@ -67,6 +68,8 @@ Future<void> _pastTheSplash(WidgetTester tester) async {
 }
 
 void main() {
+  setUp(registerFeatureModules);
+
   testWidgets('a visitor lands on the walkthrough', (tester) async {
     await _pumpApp(
       tester,
