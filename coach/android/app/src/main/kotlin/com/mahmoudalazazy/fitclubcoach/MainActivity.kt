@@ -1,4 +1,4 @@
-package com.mahmoudalazazy.fit_club_coach
+package com.mahmoudalazazy.fitclubcoach
 
 import io.flutter.embedding.android.FlutterActivity
 
