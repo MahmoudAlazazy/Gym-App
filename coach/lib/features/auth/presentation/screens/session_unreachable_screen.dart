@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../session_controller.dart';
+import '../session_cubit.dart';
 
 /// The stored session could not be read because the server did not answer.
 ///
@@ -13,7 +13,7 @@ import '../session_controller.dart';
 class SessionUnreachableScreen extends StatelessWidget {
   const SessionUnreachableScreen({super.key, required this.session});
 
-  final SessionController session;
+  final SessionCubit session;
 
   @override
   Widget build(BuildContext context) {

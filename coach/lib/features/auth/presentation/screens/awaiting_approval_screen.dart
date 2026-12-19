@@ -8,7 +8,7 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/coach_application_state.dart';
-import '../session_controller.dart';
+import '../session_cubit.dart';
 
 /// Shown when the account signed in but is not a coach yet: his application is
 /// waiting, was never sent, or was turned down.
@@ -19,7 +19,7 @@ import '../session_controller.dart';
 class AwaitingApprovalScreen extends StatelessWidget {
   const AwaitingApprovalScreen({super.key, required this.session});
 
-  final SessionController session;
+  final SessionCubit session;
 
   @override
   Widget build(BuildContext context) {

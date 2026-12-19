@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../features/auth/data/api_coach_repository.dart';
+import '../../features/auth/di/auth_module.dart';
 import '../../features/auth/data/coach_repository.dart';
 import '../../features/catalogue/data/api_catalogue_repository.dart';
 import '../../features/catalogue/data/catalogue_repository.dart';
@@ -193,6 +194,11 @@ class AppScope extends InheritedWidget {
   /// The chat repository this build should use. Public so the chat feature's
   /// own container can be given the same one the scope holds, instead of
   /// building a second client that would read with a different token.
+  /// The account's repository, built the same way the scope builds it, so the
+  /// container can hold the session before the widget tree exists.
+  static CoachRepository coachRepository() => _coachRepository(
+      AppConfig.isConfigured ? Supabase.instance.client : null);
+
   static ChatRepository chatRepository() => _chatRepository(
       AppConfig.isConfigured ? Supabase.instance.client : null);
 
@@ -220,8 +226,10 @@ class AppScope extends InheritedWidget {
   /// Wires the real project when it is configured, the demo backend when it is
   /// not.
   factory AppScope.live(SupabaseClient? client, {required Widget child}) {
+    final coach = _coachRepository(client);
+    registerAuthModule(authContainer, repository: coach);
     return AppScope(
-      coach: _coachRepository(client),
+      coach: coach,
       home: _homeSource(),
       application: _applicationRepository(client),
       clients: _clientsRepository(client),
@@ -241,6 +249,7 @@ class AppScope extends InheritedWidget {
 
   factory AppScope.demo({required Widget child, DemoBackend? backend}) {
     backend ??= DemoBackend();
+    registerAuthModule(authContainer, repository: backend);
     return AppScope(
       coach: backend,
       application: backend,

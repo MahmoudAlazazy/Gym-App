@@ -5,7 +5,7 @@ import 'package:fit_club_coach/core/demo/demo_backend.dart';
 import 'package:fit_club_coach/core/di/app_scope.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
 import 'package:fit_club_coach/features/auth/presentation/screens/sign_in_screen.dart';
-import 'package:fit_club_coach/features/auth/presentation/session_controller.dart';
+import 'package:fit_club_coach/features/auth/presentation/session_cubit.dart';
 import 'package:fit_club_coach/features/chat/presentation/conversations_cubit.dart';
 import 'package:fit_club_coach/features/chat/presentation/chat_thread_cubit.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/chat_thread_screen.dart';
@@ -125,14 +125,14 @@ void main() {
 
   testWidgets('sign in', (tester) async {
     final demo = DemoBackend(instant: true, at: _fixedNow);
-    final session = SessionController(demo);
+    final session = SessionCubit(demo);
     await session.restore();
     await shoot(tester, 'sign-in', SignInScreen(session: session), backend: demo);
   });
 
   testWidgets('home', (tester) async {
     final demo = DemoBackend(instant: true, at: _fixedNow);
-    final session = SessionController(demo);
+    final session = SessionCubit(demo);
     await session.restore();
     final home = HomeController(clients: demo, assignments: demo, meals: demo);
     await home.load();
@@ -238,7 +238,7 @@ void main() {
 
   testWidgets('profile', (tester) async {
     final demo = DemoBackend(instant: true, at: _fixedNow);
-    final session = SessionController(demo);
+    final session = SessionCubit(demo);
     await session.restore();
     await shoot(
       tester,
@@ -250,7 +250,7 @@ void main() {
 
   testWidgets('sign in, English', (tester) async {
     final demo = DemoBackend(instant: true, at: _fixedNow);
-    final session = SessionController(demo);
+    final session = SessionCubit(demo);
     await session.restore();
     await shoot(
       tester,

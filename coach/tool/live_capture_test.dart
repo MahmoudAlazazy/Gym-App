@@ -20,7 +20,7 @@ import 'package:fit_club_coach/features/chat/presentation/chat_thread_cubit.dart
 import 'package:fit_club_coach/features/chat/presentation/screens/chat_thread_screen.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/conversations_screen.dart';
 import 'package:fit_club_coach/features/auth/data/api_coach_repository.dart';
-import 'package:fit_club_coach/features/auth/presentation/session_controller.dart';
+import 'package:fit_club_coach/features/auth/presentation/session_cubit.dart';
 import 'package:fit_club_coach/features/clients/data/api_clients_repository.dart';
 import 'package:fit_club_coach/features/form_checks/data/api_form_checks_repository.dart';
 import 'package:fit_club_coach/features/form_checks/presentation/form_checks_controller.dart';
@@ -174,7 +174,7 @@ void main() {
   });
 
   testWidgets('home, live', (tester) async {
-    final session = SessionController(ApiCoachRepository(api: api(), tokens: _Store(token)));
+    final session = SessionCubit(ApiCoachRepository(api: api(), tokens: _Store(token)));
     await tester.runAsync(() => session.restore());
     expect(session.profile, isNotNull, reason: 'live profile came back');
     final home = HomeController(
@@ -240,7 +240,7 @@ void main() {
   });
 
   testWidgets('profile, live', (tester) async {
-    final session = SessionController(ApiCoachRepository(api: api(), tokens: _Store(token)));
+    final session = SessionCubit(ApiCoachRepository(api: api(), tokens: _Store(token)));
     await tester.runAsync(() => session.restore());
     expect(session.profile, isNotNull);
     await _shoot(tester, 'profile',
@@ -277,7 +277,7 @@ void main() {
   });
 
   testWidgets('awaiting approval, live', (tester) async {
-    final session = SessionController(
+    final session = SessionCubit(
         ApiCoachRepository(api: api(), tokens: _Store(token)));
     await tester.runAsync(() => session.restore());
     await _shoot(tester, 'awaiting', AwaitingApprovalScreen(session: session));
