@@ -38,6 +38,7 @@ import 'route_paths.dart';
 import '../../../features/auth/presentation/registration_cubit.dart';
 import '../../../features/profile/di/profile_module.dart';
 import '../../../features/plan/di/plan_module.dart';
+import '../../session/session_decision_store.dart';
 
 export 'dart:async';
 
@@ -123,12 +124,31 @@ String routeForDecision(SessionDecision decision) =>
       SessionDestination.unreachable => unreachable,
     };
 
+/// Records what the gate decided, so the router's guard answers from the same
+/// decision the screen was opened with.
+///
+/// The splash records the decision the app opened on, and the guard reads it.
+/// A sign-in, a confirmation or a sign-out changes that decision mid-launch, so
+/// whoever changes the session says so here first: otherwise the guard still
+/// holds the launch answer and sends a signed-in person back to the walkthrough.
+void recordSession(BuildContext context, SessionDecision decision) =>
+    SessionScope.maybeOf(context)?.record(decision);
+
+/// The session now exists: decide where it belongs, record it, and go there.
 Future<void> afterSignIn(BuildContext context) async {
   final decision = await ServiceLocator.sessionGate.decide();
   if (!context.mounted) return;
+  recordSession(context, decision);
   // Nothing signed-out stays in the stack: back from the first screen closes
   // the app, it does not return to the sign-in form.
   context.go(routeForDecision(decision), extra: decision);
+}
+
+/// The session is gone: the guard has to know before the screen changes, or it
+/// keeps treating him as signed in.
+void afterSignOut(BuildContext context) {
+  recordSession(context, const SessionDecision(SessionDestination.onboarding));
+  context.go(onboarding);
 }
 
 /// The bell and the list share one controller per screen, built from the
@@ -158,7 +178,7 @@ Widget profileMenuScreen(BuildContext context) => ProfileMenuScreen(
         // request goes to the server, because nothing there is his to wipe.
         await ServiceLocator.clearDeviceData();
         if (context.mounted) {
-          context.go(onboarding);
+          afterSignOut(context);
         }
       },
       onDeleteAccount: ServiceLocator.deleteAccount == null
@@ -178,13 +198,13 @@ Widget profileMenuScreen(BuildContext context) => ProfileMenuScreen(
         // what the device kept and put the walkthrough back.
         unawaited(ServiceLocator.clearDeviceData().then((_) {
           if (!context.mounted) return;
-          context.go(onboarding);
+          afterSignOut(context);
         }));
       },
       onSignOut: () async {
         await authCubit().signOut();
         if (context.mounted) {
-          context.go(onboarding);
+          afterSignOut(context);
         }
       },
     );
@@ -195,7 +215,7 @@ Widget profileScreen(BuildContext context) => ProfileScreen(
       onSignOut: () async {
         await authCubit().signOut();
         if (context.mounted) {
-          context.go(onboarding);
+          afterSignOut(context);
         }
       },
     );
