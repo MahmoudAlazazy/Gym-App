@@ -46,7 +46,7 @@ import '../../features/home/data/datasources/home_remote_data_source.dart';
 import '../../features/home/data/repositories/home_repository_impl.dart';
 import '../../features/home/domain/repositories/home_repository.dart';
 import '../../features/home/domain/usecases/load_home_overview.dart';
-import '../../features/home/presentation/home_cubit.dart';
+import '../../features/home/presentation/home_controller.dart';
 import '../../features/profile/presentation/profile_controller.dart';
 import '../../features/meals/data/datasources/api_meal_data_source.dart';
 import '../../features/catalogue/data/datasources/api_favourites_source.dart';
@@ -444,7 +444,7 @@ abstract final class ServiceLocator {
   /// The home screen's state holder, built here so no screen reaches into the
   /// data layer for it. A fresh one per visit: the dashboard is read once, and
   /// two tabs must not share a half-loaded read.
-  static HomeCubit get homeController => HomeCubit(loadHomeOverview);
+  static HomeController get homeController => HomeController(loadHomeOverview);
 
   /// The profile page's state holder, built from the same use cases the menu
   /// and the page share, so both read one account.
