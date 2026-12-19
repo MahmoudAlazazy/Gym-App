@@ -13,7 +13,7 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/widgets/section_card.dart';
 import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../auth/presentation/session_controller.dart';
+import '../../../auth/presentation/session_cubit.dart';
 import '../../../memberships/presentation/screens/memberships_screen.dart';
 import '../../../memberships/presentation/screens/plans_screen.dart';
 import '../profile_controller.dart';
@@ -29,7 +29,7 @@ class ProfileScreen extends StatefulWidget {
   });
 
   final ProfileController controller;
-  final SessionController session;
+  final SessionCubit session;
   final bool demo;
 
   @override
@@ -386,8 +386,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             left: 16,
             right: 16,
             top: 14,
-            // Three badges do not fit one line on a narrow phone; they wrap
-            // rather than pushing the last one off the screen.
+            // Two badges: the rating and the client count. Years of experience
+            // is edited in the form below, so it is not repeated up here.
             child: Wrap(
               spacing: 8,
               runSpacing: 6,
@@ -397,8 +397,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       l.ratingLabel),
                 if (profile?.clientsCount != null)
                   _badge('${profile!.clientsCount}', l.statClients),
-                if (profile?.yearsExperience != null)
-                  _badge('${profile!.yearsExperience}', l.yearsLabel),
               ],
             ),
           ),

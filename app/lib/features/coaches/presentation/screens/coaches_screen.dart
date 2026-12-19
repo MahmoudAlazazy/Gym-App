@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:go_router/go_router.dart';
+
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/constants/coach_defaults.dart';
@@ -360,9 +362,9 @@ class _CoachesScreenState extends State<CoachesScreen> {
                           // Every card opens the coach it names.
                           onTap: coach == null
                               ? null
-                              : () => Navigator.of(context).pushNamed(
+                              : () => context.push(
                                     AppRoutes.coachProfile,
-                                    arguments: CoachProfileArgs(
+                                    extra: CoachProfileArgs(
                                       coach: coach,
                                       name: card.name,
                                       photoAsset: card.photoAsset.isEmpty

@@ -192,10 +192,15 @@ class ApiCoachRepository implements CoachRepository {
       // The coaches row is the authority on approval, not the application row:
       // a coach created through the API has a pending coaches row and no
       // application yet, and the gate must show him waiting rather than open a
-      // dashboard every save would be refused in.
-      application: application != null
-          ? CoachApplicationState.fromRow(application)
-          : _applicationFromApproval(coach['approval_status']),
+      // dashboard every save would be refused in. An approved coach is open
+      // even when an empty draft application is sitting beside his row, which
+      // is what a save that never submitted leaves behind: the approval is the
+      // decision, and the draft is not a second opinion on it.
+      application: coach['approval_status'] == 'approved'
+          ? null
+          : application != null
+              ? CoachApplicationState.fromRow(application)
+              : _applicationFromApproval(coach['approval_status']),
     );
   }
 }

@@ -1,8 +1,8 @@
 import 'package:fit_club_coach/core/demo/demo_backend.dart';
 import 'package:fit_club_coach/core/di/app_scope.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
-import 'package:fit_club_coach/features/auth/presentation/session_controller.dart';
-import 'package:fit_club_coach/features/home/presentation/home_controller.dart';
+import 'package:fit_club_coach/features/auth/presentation/session_cubit.dart';
+import 'package:fit_club_coach/features/home/presentation/home_cubit.dart';
 import 'package:fit_club_coach/features/home/presentation/screens/home_screen.dart';
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -65,9 +65,9 @@ void main() {
     addTearDown(tester.view.reset);
 
     final backend = DemoBackend(instant: true, at: _fixedNow, failReads: true);
-    final session = SessionController(backend);
+    final session = SessionCubit(backend);
     await session.restore();
-    final home = HomeController(clients: backend, assignments: backend, meals: backend);
+    final home = HomeCubit(clients: backend, assignments: backend, meals: backend);
     await home.load();
     expect(home.hasFailed, isTrue, reason: 'the fixture fails every read');
 

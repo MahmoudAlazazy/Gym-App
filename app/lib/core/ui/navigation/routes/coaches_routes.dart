@@ -1,6 +1,8 @@
 // The coaches routes.
 
 import '../nav_support.dart';
+
+import 'package:go_router/go_router.dart';
 import '../route_paths.dart';
 
 Map<String, WidgetBuilder> get coachesRoutes => {
@@ -27,9 +29,7 @@ Map<String, WidgetBuilder> get coachesRoutes => {
         // He picks a tier on the profile; Continue takes him to the receipt step
         // for that tier, which is where the request is sent.
         void continueWith(Coach coach, MembershipPlan plan) =>
-            Navigator.of(context).pushNamed(
-              checkout,
-              arguments: CheckoutArgs(
+            context.push(checkout, extra: CheckoutArgs(
                 plan: plan,
                 coachName: coach.displayName,
                 coachId: coach.id,

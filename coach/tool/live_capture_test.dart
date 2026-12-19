@@ -15,31 +15,32 @@ import 'package:fit_club_coach/core/network/api_client.dart';
 import 'package:fit_club_coach/core/network/token_store.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
 import 'package:fit_club_coach/features/chat/data/api_chat_repository.dart';
-import 'package:fit_club_coach/features/chat/presentation/chat_controllers.dart';
+import 'package:fit_club_coach/features/chat/presentation/conversations_cubit.dart';
+import 'package:fit_club_coach/features/chat/presentation/chat_thread_cubit.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/chat_thread_screen.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/conversations_screen.dart';
 import 'package:fit_club_coach/features/auth/data/api_coach_repository.dart';
-import 'package:fit_club_coach/features/auth/presentation/session_controller.dart';
+import 'package:fit_club_coach/features/auth/presentation/session_cubit.dart';
 import 'package:fit_club_coach/features/clients/data/api_clients_repository.dart';
 import 'package:fit_club_coach/features/form_checks/data/api_form_checks_repository.dart';
 import 'package:fit_club_coach/features/form_checks/presentation/form_checks_controller.dart';
 import 'package:fit_club_coach/features/form_checks/presentation/screens/form_checks_screen.dart';
 import 'package:fit_club_coach/features/memberships/data/api_memberships_repository.dart';
-import 'package:fit_club_coach/features/memberships/presentation/memberships_controller.dart';
+import 'package:fit_club_coach/features/memberships/presentation/memberships_cubit.dart';
 import 'package:fit_club_coach/features/memberships/presentation/screens/memberships_screen.dart';
 import 'package:fit_club_coach/features/memberships/presentation/screens/plans_screen.dart';
 import 'package:fit_club_coach/features/profile/presentation/profile_controller.dart';
 import 'package:fit_club_coach/features/profile/presentation/screens/profile_screen.dart';
 import 'package:fit_club_coach/features/home/data/api_home_source.dart';
-import 'package:fit_club_coach/features/home/presentation/home_controller.dart';
+import 'package:fit_club_coach/features/home/presentation/home_cubit.dart';
 import 'package:fit_club_coach/features/home/presentation/screens/home_screen.dart';
 import 'package:fit_club_coach/features/meals/data/api_meals_repository.dart' as meals_repo;
 import 'package:fit_club_coach/features/sessions/data/api_assignments_repository.dart';
-import 'package:fit_club_coach/features/clients/presentation/clients_controller.dart';
+import 'package:fit_club_coach/features/clients/presentation/clients_cubit.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/client_detail_screen.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/clients_screen.dart';
 import 'package:fit_club_coach/features/meals/data/api_meals_repository.dart';
-import 'package:fit_club_coach/features/meals/presentation/meals_controller.dart';
+import 'package:fit_club_coach/features/meals/presentation/meals_cubit.dart';
 import 'package:fit_club_coach/features/meals/presentation/screens/meal_library_screen.dart';
 import 'package:fit_club_coach/core/di/app_scope.dart';
 import 'package:fit_club_coach/features/auth/presentation/screens/awaiting_approval_screen.dart';
@@ -130,7 +131,7 @@ Future<void> _shoot(WidgetTester tester, String name, Widget screen) async {
 
 Future<List<dynamic>> liveClientsFor(WidgetTester tester) async {
   final token = File('/tmp/coach_tok.txt').readAsStringSync().trim();
-  final controller = ClientsController(
+  final controller = ClientsCubit(
       ApiClientsRepository(ApiClient(tokenStore: _Store(token), baseUrl: _base)));
   await tester.runAsync(() => controller.load());
   expect(controller.clients, isNotEmpty, reason: 'live directory came back');
@@ -153,7 +154,7 @@ void main() {
   ApiClient api() => ApiClient(tokenStore: _Store(token), baseUrl: _base);
 
   testWidgets('clients, live', (tester) async {
-    final controller = ClientsController(ApiClientsRepository(api()));
+    final controller = ClientsCubit(ApiClientsRepository(api()));
     await tester.runAsync(() => controller.load());
     expect(controller.clients, isNotEmpty, reason: 'live directory came back');
     await _shoot(tester, 'clients', ClientsScreen(controller: controller));
@@ -161,11 +162,11 @@ void main() {
 
   testWidgets('client detail, live', (tester) async {
     final repo = ApiClientsRepository(api());
-    final list = ClientsController(repo);
+    final list = ClientsCubit(repo);
     await tester.runAsync(() => list.load());
     expect(list.clients, isNotEmpty);
     final id = list.clients.first.id;
-    final detail = ClientDetailController(repo, id);
+    final detail = ClientDetailCubit(repo, id);
     await tester.runAsync(() => detail.load());
     expect(detail.detail, isNotNull, reason: 'live detail came back');
     await _shoot(tester, 'client-detail',
@@ -173,10 +174,10 @@ void main() {
   });
 
   testWidgets('home, live', (tester) async {
-    final session = SessionController(ApiCoachRepository(api: api(), tokens: _Store(token)));
+    final session = SessionCubit(ApiCoachRepository(api: api(), tokens: _Store(token)));
     await tester.runAsync(() => session.restore());
     expect(session.profile, isNotNull, reason: 'live profile came back');
-    final home = HomeController(
+    final home = HomeCubit(
       clients: ApiClientsRepository(api()),
       assignments: ApiAssignmentsRepository(api()),
       meals: meals_repo.ApiMealsRepository(api()),
@@ -194,7 +195,7 @@ void main() {
   });
 
   testWidgets('conversations, live', (tester) async {
-    final controller = ConversationsController(ApiChatRepository(api()));
+    final controller = ConversationsCubit(ApiChatRepository(api()));
     await tester.runAsync(() => controller.load());
     await _shoot(
         tester, 'conversations', ConversationsScreen(controller: controller));
@@ -202,11 +203,11 @@ void main() {
 
   testWidgets('chat thread, live', (tester) async {
     final repo = ApiChatRepository(api());
-    final list = ConversationsController(repo);
+    final list = ConversationsCubit(repo);
     await tester.runAsync(() => list.load());
-    expect(list.conversations, isNotEmpty, reason: 'live threads came back');
-    final first = list.conversations.first;
-    final thread = ChatThreadController(repo,
+    expect(list.state.conversations, isNotEmpty, reason: 'live threads came back');
+    final first = list.state.conversations.first;
+    final thread = ChatThreadCubit(repo,
         clientId: first.clientId, clientName: first.name);
     await tester.runAsync(() => thread.load());
     await _shoot(
@@ -219,13 +220,13 @@ void main() {
   });
 
   testWidgets('plans, live', (tester) async {
-    final controller = MembershipsController(ApiMembershipsRepository(api()));
+    final controller = MembershipsCubit(ApiMembershipsRepository(api()));
     await tester.runAsync(() => controller.loadPlans());
     await _shoot(tester, 'plans', PlansScreen(controller: controller));
   });
 
   testWidgets('memberships, live', (tester) async {
-    final controller = MembershipsController(ApiMembershipsRepository(api()));
+    final controller = MembershipsCubit(ApiMembershipsRepository(api()));
     await tester.runAsync(() => controller.loadMemberships());
     await _shoot(
         tester, 'memberships', MembershipsScreen(controller: controller));
@@ -239,7 +240,7 @@ void main() {
   });
 
   testWidgets('profile, live', (tester) async {
-    final session = SessionController(ApiCoachRepository(api: api(), tokens: _Store(token)));
+    final session = SessionCubit(ApiCoachRepository(api: api(), tokens: _Store(token)));
     await tester.runAsync(() => session.restore());
     expect(session.profile, isNotNull);
     await _shoot(tester, 'profile',
@@ -276,14 +277,14 @@ void main() {
   });
 
   testWidgets('awaiting approval, live', (tester) async {
-    final session = SessionController(
+    final session = SessionCubit(
         ApiCoachRepository(api: api(), tokens: _Store(token)));
     await tester.runAsync(() => session.restore());
     await _shoot(tester, 'awaiting', AwaitingApprovalScreen(session: session));
   });
 
   testWidgets('meal library, live', (tester) async {
-    final controller = MealsController(ApiMealsRepository(api()));
+    final controller = MealsCubit(ApiMealsRepository(api()));
     await tester.runAsync(() => controller.load());
     await _shoot(tester, 'meal-library', MealLibraryScreen(controller: controller));
   });

@@ -2,7 +2,15 @@ import 'package:flutter/widgets.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../features/auth/data/api_coach_repository.dart';
+import '../../features/auth/di/auth_module.dart';
+import '../../features/home/di/home_module.dart';
+import '../../features/clients/di/clients_module.dart';
+import '../../features/meals/di/meals_module.dart';
+import '../../features/programs/di/programs_module.dart';
+import '../../features/sessions/di/sessions_module.dart';
 import '../../features/auth/data/coach_repository.dart';
+import '../../features/catalogue/data/api_catalogue_repository.dart';
+import '../../features/catalogue/data/catalogue_repository.dart';
 import '../../features/chat/data/api_chat_repository.dart';
 import '../../features/chat/data/chat_repository.dart';
 import '../../features/clients/data/api_clients_repository.dart';
@@ -48,6 +56,7 @@ class AppScope extends InheritedWidget {
     required this.meals,
     required this.barcode,
     required this.chat,
+    this.catalogue,
     this.formChecks,
     this.memberships,
     required this.demo,
@@ -76,6 +85,10 @@ class AppScope extends InheritedWidget {
   final MealsRepository meals;
   final BarcodeLookup barcode;
   final ChatRepository chat;
+
+  /// The exercise catalogue: names, muscles and pictures. Null when the app is
+  /// on the demo backend, which has no catalogue to read.
+  final CatalogueRepository? catalogue;
 
   /// The clips clients sent him. Null when the app is on the demo backend: the
   /// screen says so rather than offering an empty list that looks like none.
@@ -183,6 +196,17 @@ class AppScope extends InheritedWidget {
     ));
   }
 
+  /// The chat repository this build should use. Public so the chat feature's
+  /// own container can be given the same one the scope holds, instead of
+  /// building a second client that would read with a different token.
+  /// The account's repository, built the same way the scope builds it, so the
+  /// container can hold the session before the widget tree exists.
+  static CoachRepository coachRepository() => _coachRepository(
+      AppConfig.isConfigured ? Supabase.instance.client : null);
+
+  static ChatRepository chatRepository() => _chatRepository(
+      AppConfig.isConfigured ? Supabase.instance.client : null);
+
   static ChatRepository _chatRepository(SupabaseClient? client) {
     if (!ApiConfig.isConfigured) return SupabaseChatRepository(client!);
     return ApiChatRepository(ApiClient(
@@ -207,17 +231,37 @@ class AppScope extends InheritedWidget {
   /// Wires the real project when it is configured, the demo backend when it is
   /// not.
   factory AppScope.live(SupabaseClient? client, {required Widget child}) {
+    final coach = _coachRepository(client);
+    final clients = _clientsRepository(client);
+    final assignments = _assignmentsRepository(client);
+    final meals = _mealsRepository(client);
+    final home = _homeSource();
+    registerAuthModule(authContainer, repository: coach);
+    registerHomeModule(
+      homeContainer,
+      clients: clients,
+      assignments: assignments,
+      meals: meals,
+      apiHome: home,
+    );
+    final programs = _programsRepository(client);
+    final sessions = _sessionsRepository(client);
+    registerProgramsModule(programsContainer, repository: programs);
+    registerMealsModule(mealsContainer, repository: meals);
+    registerClientsModule(clientsContainer, repository: clients);
+    registerSessionsModule(sessionsContainer, repository: sessions);
     return AppScope(
-      coach: _coachRepository(client),
-      home: _homeSource(),
+      coach: coach,
+      home: home,
       application: _applicationRepository(client),
-      clients: _clientsRepository(client),
-      programs: _programsRepository(client),
-      sessions: _sessionsRepository(client),
-      assignments: _assignmentsRepository(client),
-      meals: _mealsRepository(client),
+      clients: clients,
+      programs: programs,
+      sessions: sessions,
+      assignments: assignments,
+      meals: meals,
       barcode: OpenFoodFactsLookup(),
       chat: _chatRepository(client),
+      catalogue: ApiConfig.isConfigured ? ApiCatalogueRepository(api) : null,
       formChecks: _formChecksRepository(),
       memberships: _membershipsRepository(),
       demo: false,
@@ -227,6 +271,18 @@ class AppScope extends InheritedWidget {
 
   factory AppScope.demo({required Widget child, DemoBackend? backend}) {
     backend ??= DemoBackend();
+    registerAuthModule(authContainer, repository: backend);
+    registerHomeModule(
+      homeContainer,
+      clients: backend,
+      assignments: backend,
+      meals: backend,
+      clock: () => backend!.clock,
+    );
+    registerProgramsModule(programsContainer, repository: backend);
+    registerMealsModule(mealsContainer, repository: backend);
+    registerClientsModule(clientsContainer, repository: backend);
+    registerSessionsModule(sessionsContainer, repository: backend);
     return AppScope(
       coach: backend,
       application: backend,

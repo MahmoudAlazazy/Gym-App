@@ -1,6 +1,8 @@
 // The catalogue routes.
 
 import '../nav_support.dart';
+
+import 'package:go_router/go_router.dart';
 import '../route_paths.dart';
 
 Map<String, WidgetBuilder> get catalogueRoutes => {
@@ -10,9 +12,8 @@ Map<String, WidgetBuilder> get catalogueRoutes => {
       library: (context) => AllExercisesScreen(
             browse: ServiceLocator.browseCatalogue,
             favourites: ServiceLocator.favourites,
-            onOpen: (exercise) => Navigator.of(context).pushNamed(
-              exerciseDetail,
-              arguments: ExerciseArgs(
+            onOpen: (exercise) => context.push(exerciseDetail, extra: ExerciseArgs(
+                id: exercise.id,
                 name: exercise.name,
                 targetMuscle: exercise.targetMuscle,
                 secondaryMuscles: exercise.secondaryMuscles,

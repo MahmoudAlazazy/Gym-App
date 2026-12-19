@@ -1,4 +1,6 @@
+import 'package:fpdart/fpdart.dart';
 import 'package:fit_club_coach/core/demo/demo_backend.dart';
+import 'package:fit_club_coach/features/chat/domain/chat_failure.dart';
 import 'package:fit_club_coach/features/chat/domain/chat_message.dart';
 import 'package:fit_club_coach/features/clients/domain/client_answers.dart';
 import 'package:fit_club_coach/features/clients/domain/client_detail.dart';
@@ -293,8 +295,10 @@ class SeededBackend extends DemoBackend {
   Future<List<CatalogueFood>> searchCatalogue(String query) async => seedCatalogue;
 
   @override
-  Future<List<Conversation>> loadConversations() async => seedConversations;
+  Future<Either<ChatFailure, List<Conversation>>> loadConversations() async =>
+      Right(seedConversations);
 
   @override
-  Future<List<ChatMessage>> loadThread(String clientId) async => seedThread;
+  Future<Either<ChatFailure, List<ChatMessage>>> loadThread(String clientId) async =>
+      Right(seedThread);
 }

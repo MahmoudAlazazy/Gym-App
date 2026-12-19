@@ -6,6 +6,16 @@ import { addMonths, commission, myCoachId, recordPayment } from '../domain';
 import { env } from '../env';
 import { notify } from '../notify';
 
+/// A file a deleted message carried is not kept. Only a URL this API served is
+/// touched: anything else belongs to someone else and is left alone.
+async function dropUploadFor(url: string | null): Promise<void> {
+  if (!url) return;
+  const match = /\/uploads\/([0-9a-f-]{36})$/i.exec(url);
+  if (!match) return;
+  await q(`delete from api.uploads where id = $1`, [match[1]]);
+}
+
+
 const uuid = z.string().uuid();
 
 /* ------------------------------ home ------------------------------ */
@@ -663,10 +673,16 @@ route({
     const workoutIds = [...new Set(days.map((d: any) => d.workout_id).filter((id: any): id is string => Boolean(id)))];
     const exerciseRows = workoutIds.length
       ? await q<any>(
-          `select id, workout_id, name, sets, reps, rest_seconds, target_muscle, position_index
-             from api.workout_exercises
-            where workout_id = any($1::uuid[])
-            order by position_index, created_at`,
+          // The catalogue row is joined for its still: a session card shows the
+          // first movement's picture, and it comes from the catalogue rather
+          // than from a copy kept on the plan.
+          `select we.id, we.workout_id, we.name, we.sets, we.reps, we.rest_seconds,
+                  we.target_muscle, we.position_index, we.catalogue_id,
+                  c.media_path as catalogue_media_path
+             from api.workout_exercises we
+             left join api.exercise_catalogue c on c.id = we.catalogue_id
+            where we.workout_id = any($1::uuid[])
+            order by we.position_index, we.created_at`,
           [workoutIds],
         )
       : [];
@@ -1033,6 +1049,82 @@ route({
 });
 
 route({
+  method: 'patch',
+  path: '/api/client/meals/:id',
+  tag: 'Client',
+  summary: 'Change a meal I logged, or drop its photo',
+  description: 'A photo attached to a logged meal can be wrong. Sending null removes it; the entry itself stays.',
+  auth: 'client',
+  body: z.object({
+    photo_url: z.string().trim().max(500).nullable().optional(),
+    name: z.string().trim().min(1).max(120).optional(),
+    note: z.string().trim().max(500).nullable().optional(),
+  }),
+  handler: async ({ params, body, user }: Ctx) => {
+    const sets: string[] = [];
+    const args: unknown[] = [];
+    for (const [column, value] of [
+      ['photo_url', body.photo_url],
+      ['name', body.name],
+      ['note', body.note],
+    ] as const) {
+      if (value !== undefined) {
+        args.push(value);
+        sets.push(`${column} = $${args.length}`);
+      }
+    }
+    if (!sets.length) throw badRequest('Nothing to change');
+    args.push(params.id, user!.id);
+    const rows = await q<any>(
+      `update api.meal_entries set ${sets.join(', ')}
+        where id = $${args.length - 1} and client_id = $${args.length} returning *`,
+      args,
+    );
+    if (!rows.length) throw notFound('No such meal entry');
+    return { meal: rows[0] };
+  },
+});
+
+route({
+  method: 'delete',
+  path: '/api/client/chat/:messageId',
+  tag: 'Client',
+  summary: 'Delete a message, for me or for both sides',
+  description: 'for_me hides it from my thread only. everyone takes it back from both: the words and the file go, and the coach sees that a message was deleted.',
+  auth: 'client',
+  query: z.object({ scope: z.enum(['me', 'everyone']).default('me') }),
+  handler: async ({ params, query, user }: Ctx) => {
+    const coachId = await myCoachId(user!.id);
+    if (!coachId) throw forbidden('You have no active coach yet.', 'no_coach');
+    const row = await one<any>(
+      `select * from api.chat_messages where id = $1 and client_id = $2 and coach_id = $3`,
+      [params.messageId, user!.id, coachId],
+    );
+    if (!row) throw notFound('No such message in this thread');
+    if (query.scope === 'me') {
+      await q(
+        `insert into api.chat_message_hides (message_id, user_id) values ($1, $2)
+         on conflict do nothing`,
+        [row.id, user!.id],
+      );
+      return { status: 'hidden', id: row.id };
+    }
+    if (row.sender_id !== user!.id) {
+      throw forbidden('Only the sender can delete a message for both sides.', 'not_sender');
+    }
+    const updated = await one<any>(
+      `update api.chat_messages
+          set body = '', attachment_url = null, attachment_type = null,
+              attachment_duration_s = null, deleted_at = now(), deleted_by = $2
+        where id = $1 returning *`,
+      [row.id, user!.id],
+    );
+    await dropUploadFor(row.attachment_url);
+    return { status: 'deleted', message: updated };
+  },
+});
+
+route({
   method: 'delete',
   path: '/api/client/meals/:id',
   tag: 'Client',
@@ -1102,7 +1194,12 @@ route({
       clause = `and created_at < $${params.length}`;
     }
     const items = await q<any>(
-      `select * from api.chat_messages where client_id = $1 and coach_id = $2 ${clause} order by created_at desc limit ${query.limit}`,
+      `select * from api.chat_messages m
+        where client_id = $1 and coach_id = $2 ${clause}
+          and not exists (
+            select 1 from api.chat_message_hides h
+             where h.message_id = m.id and h.user_id = $1)
+        order by created_at desc limit ${query.limit}`,
       params,
     );
     await q(`update api.chat_messages set read_at = now() where client_id = $1 and coach_id = $2 and sender_id <> $1 and read_at is null`, [
@@ -1122,7 +1219,7 @@ route({
   body: z.object({
     body: z.string().trim().min(1).max(2000),
     attachment_url: z.string().trim().max(500).optional(),
-    attachment_type: z.enum(['image', 'video']).optional(),
+    attachment_type: z.enum(['image', 'video', 'audio']).optional(),
     // The same token twice is the same message: a retry after a timeout the
     // server never saw as a failure answers with the row already written
     // instead of posting it again.

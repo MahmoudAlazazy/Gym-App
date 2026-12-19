@@ -3,7 +3,7 @@ import 'package:fit_club_coach/core/di/app_scope.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
 import 'package:fit_club_coach/features/auth/presentation/screens/not_a_coach_screen.dart';
 import 'package:fit_club_coach/features/auth/presentation/screens/sign_in_screen.dart';
-import 'package:fit_club_coach/features/auth/presentation/session_controller.dart';
+import 'package:fit_club_coach/features/auth/presentation/session_cubit.dart';
 import 'package:fit_club_coach/features/coach_onboarding/presentation/screens/account_screen.dart';
 import 'package:fit_club_coach/features/coach_onboarding/presentation/screens/become_coach_screen.dart';
 import 'package:fit_club_coach/features/coach_onboarding/presentation/screens/coach_registration_screen.dart';
@@ -76,7 +76,7 @@ void _expectClearOfSystemBars(WidgetTester tester) {
 
 void main() {
   testWidgets('sign-in keeps its header clear of the status bar', (tester) async {
-    final session = SessionController(DemoBackend(instant: true));
+    final session = SessionCubit(DemoBackend(instant: true));
     await _pump(tester, SignInScreen(session: session));
     _expectClearOfSystemBars(tester);
   });
@@ -99,7 +99,7 @@ void main() {
   });
 
   testWidgets('the not-a-coach screen keeps its copy clear', (tester) async {
-    final session = SessionController(DemoBackend(instant: true));
+    final session = SessionCubit(DemoBackend(instant: true));
     await _pump(tester, NotACoachScreen(session: session));
     _expectClearOfSystemBars(tester);
   });

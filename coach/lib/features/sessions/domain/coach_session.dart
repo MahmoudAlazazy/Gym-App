@@ -8,6 +8,7 @@ class SessionExercise {
     this.targetWeightKg,
     this.targetMuscle,
     this.notes,
+    this.mediaPath,
   });
 
   final String name;
@@ -21,6 +22,11 @@ class SessionExercise {
   final String? targetMuscle;
   final String? notes;
 
+  /// The catalogue's picture for this exercise, as a path on the API
+  /// (`/api/v1/uploads/...`). Null when the row points at no catalogue entry,
+  /// which the screen draws as an empty tile rather than a borrowed photo.
+  final String? mediaPath;
+
   SessionExercise copyWith({int? sets, String? reps, int? restSeconds, double? targetWeightKg}) {
     return SessionExercise(
       name: name,
@@ -30,6 +36,7 @@ class SessionExercise {
       targetWeightKg: targetWeightKg ?? this.targetWeightKg,
       targetMuscle: targetMuscle,
       notes: notes,
+      mediaPath: mediaPath,
     );
   }
 }

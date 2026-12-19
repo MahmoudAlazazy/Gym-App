@@ -4,7 +4,7 @@ import 'package:gym_app/core/error/app_exception.dart';
 import 'package:gym_app/features/auth/domain/entities/app_user.dart';
 import 'package:gym_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:gym_app/features/auth/domain/usecases/auth_usecases.dart';
-import 'package:gym_app/features/auth/presentation/auth_controller.dart';
+import 'package:gym_app/features/auth/presentation/auth_cubit.dart';
 import 'package:gym_app/features/auth/presentation/screens/register_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -86,7 +86,7 @@ void main() {
 
     await tester.pumpWidget(_app(
       RegisterScreen(
-        controller: AuthController(signUp: SignUp(auth)),
+        controller: AuthCubit(signUp: SignUp(auth)),
         onContinue: (fullName, email, password) {
           keptName = fullName;
           keptEmail = email;
@@ -117,7 +117,7 @@ void main() {
     var arrived = false;
     await tester.pumpWidget(_app(
       RegisterScreen(
-        controller: AuthController(signUp: SignUp(auth)),
+        controller: AuthCubit(signUp: SignUp(auth)),
         onContinue: (_, __, ___) => arrived = true,
       ),
       nextRoute: '/questionnaire',

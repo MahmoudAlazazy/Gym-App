@@ -4,7 +4,7 @@ import 'package:gym_app/features/auth/domain/entities/app_user.dart';
 import 'package:gym_app/features/auth/domain/registration_draft.dart';
 import 'package:gym_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:gym_app/features/auth/domain/usecases/auth_usecases.dart';
-import 'package:gym_app/features/auth/presentation/auth_controller.dart';
+import 'package:gym_app/features/auth/presentation/auth_cubit.dart';
 import 'package:gym_app/features/auth/presentation/registration_controller.dart';
 import 'package:gym_app/features/onboarding/domain/entities/goal_profile.dart';
 import 'package:gym_app/features/onboarding/domain/repositories/goal_profile_repository.dart';
@@ -115,7 +115,7 @@ void main() {
     final goals = _Goals();
     final draft = _draft();
     final controller = RegistrationController(
-      auth: AuthController(signUp: SignUp(auth)),
+      auth: AuthCubit(signUp: SignUp(auth)),
       draft: draft,
       saveAnswers: SaveGoalAnswers(goals),
     );
@@ -138,7 +138,7 @@ void main() {
     final goals = _Goals();
     final draft = _draft();
     final controller = RegistrationController(
-      auth: AuthController(signUp: SignUp(auth)),
+      auth: AuthCubit(signUp: SignUp(auth)),
       draft: draft,
       saveAnswers: SaveGoalAnswers(goals),
     );
@@ -147,7 +147,7 @@ void main() {
 
     expect(result, RegistrationResult.failed);
     expect(goals.saves, 0, reason: 'nothing is stored without an account');
-    expect(controller.failureReason, isA<AppException>());
+    expect(controller.failureReason, isNotNull);
     expect(draft.email, 'mahmoud@example.com',
         reason: 'he should not retype the form');
   });
@@ -156,7 +156,7 @@ void main() {
     final auth = _Auth(needsConfirmation: true);
     final goals = _Goals();
     final controller = RegistrationController(
-      auth: AuthController(signUp: SignUp(auth)),
+      auth: AuthCubit(signUp: SignUp(auth)),
       draft: _draft(),
       saveAnswers: SaveGoalAnswers(goals),
     );
@@ -174,7 +174,7 @@ void main() {
       ..failWith = const AppException('network down', code: 'network');
     final draft = _draft();
     final controller = RegistrationController(
-      auth: AuthController(signUp: SignUp(auth)),
+      auth: AuthCubit(signUp: SignUp(auth)),
       draft: draft,
       saveAnswers: SaveGoalAnswers(goals),
     );
@@ -196,7 +196,7 @@ void main() {
     final auth = _Auth();
     final goals = _Goals();
     final controller = RegistrationController(
-      auth: AuthController(signUp: SignUp(auth)),
+      auth: AuthCubit(signUp: SignUp(auth)),
       draft: RegistrationDraft(),
       saveAnswers: SaveGoalAnswers(goals),
     );

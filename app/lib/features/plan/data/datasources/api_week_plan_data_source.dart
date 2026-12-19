@@ -1,4 +1,5 @@
 import '../../../../core/network/api_cache.dart';
+import '../../../../core/network/api_config.dart';
 import '../../../../core/network/json_number.dart';
 import '../../domain/entities/week_plan.dart';
 import 'week_plan_data_source.dart';
@@ -16,6 +17,22 @@ class ApiWeekPlanDataSource implements WeekPlanDataSource {
   final CachedApiClient _api;
 
   static const Duration ttl = Duration(minutes: 5);
+
+  /// The still of the day's first movement, absolute, or null when the
+  /// catalogue row has no picture.
+  String? _firstStill(Object? exercises) {
+    if (exercises is! List) return null;
+    for (final entry in exercises) {
+      if (entry is! Map) continue;
+      final raw = entry['catalogue_media_path'];
+      final path = raw is String ? raw.trim() : '';
+      if (path.isEmpty) continue;
+      if (path.startsWith('http://') || path.startsWith('https://')) return path;
+      final base = ApiConfig.normalizedBaseUrl;
+      return path.startsWith('/') ? '$base$path' : '$base/$path';
+    }
+    return null;
+  }
 
   /// The muscles the day's exercises train: each one once, in the order the
   /// session performs them, so the card names what he is about to work.
@@ -74,6 +91,7 @@ class ApiWeekPlanDataSource implements WeekPlanDataSource {
           // session is a label, which is why tapping it did nothing.
           assignmentId: row['assignment_id'] as String?,
           muscles: _musclesOf(row['exercises']),
+          firstStillUrl: _firstStill(row['exercises']),
         ));
       }
     }

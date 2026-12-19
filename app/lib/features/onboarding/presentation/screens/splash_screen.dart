@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/session/session_decision_store.dart';
 
 import '../../../../core/session/session_gate.dart';
 import '../../../../core/ui/navigation/app_routes.dart';
@@ -71,10 +74,10 @@ class _SplashScreenState extends State<SplashScreen> {
         ? const SessionDecision(SessionDestination.onboarding)
         : await gate.decide();
     if (!mounted) return;
-    unawaited(Navigator.of(context).pushReplacementNamed(
-      AppRoutes.routeFor(decision),
-      arguments: decision,
-    ));
+    // The router guards the screens that need a session; it reads this answer
+    // rather than asking the gate a second time.
+    SessionScope.maybeOf(context)?.record(decision);
+    context.go(AppRoutes.routeFor(decision), extra: decision);
   }
 
   @override

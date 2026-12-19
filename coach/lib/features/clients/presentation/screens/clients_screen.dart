@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/i18n/count_label.dart';
 import '../../../../core/ui/theme/app_colors.dart';
@@ -10,7 +11,7 @@ import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/coach_client.dart';
-import '../clients_controller.dart';
+import '../clients_cubit.dart';
 import 'client_detail_screen.dart';
 
 /// The coach's clients, with the one number he acts on: how much each of them
@@ -18,18 +19,18 @@ import 'client_detail_screen.dart';
 class ClientsScreen extends StatelessWidget {
   const ClientsScreen({super.key, this.controller, this.demo = false});
 
-  final ClientsController? controller;
+  final ClientsCubit? controller;
   final bool demo;
 
   @override
   Widget build(BuildContext context) {
     final controller = this.controller;
     if (controller == null) return _body(context, null);
-    return AnimatedBuilder(
-        animation: controller, builder: (_, __) => _body(context, controller));
+    return BlocBuilder<ClientsCubit, ClientsState>(
+        bloc: controller, builder: (_, __) => _body(context, controller));
   }
 
-  Widget _body(BuildContext context, ClientsController? controller) {
+  Widget _body(BuildContext context, ClientsCubit? controller) {
     final l = AppLocalizations.of(context);
     final clients = controller?.filtered ?? const <CoachClient>[];
     final busy = controller?.busy ?? false;
@@ -71,7 +72,7 @@ class ClientsScreen extends StatelessWidget {
   }
 
   Widget _search(
-      BuildContext context, AppLocalizations l, ClientsController? controller) {
+      BuildContext context, AppLocalizations l, ClientsCubit? controller) {
     return TextField(
       onChanged: controller?.search,
       style: AppTypography.label.copyWith(fontSize: 13.5),
@@ -87,7 +88,7 @@ class ClientsScreen extends StatelessWidget {
   Widget _content(
     BuildContext context,
     AppLocalizations l,
-    ClientsController? controller,
+    ClientsCubit? controller,
     List<CoachClient> clients,
     bool busy,
   ) {

@@ -9,11 +9,14 @@
 
 import 'dart:async';
 
+import 'package:go_router/go_router.dart';
+
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../core/error/app_exception.dart';
-import '../../../features/auth/presentation/auth_controller.dart';
+import '../../../features/auth/di/auth_module.dart';
+import '../../../features/auth/presentation/auth_cubit.dart';
 import '../../../features/catalogue/presentation/screens/all_exercises_screen.dart';
 import '../../../features/home/presentation/home_controller.dart';
 import '../../../features/home/presentation/screens/home_screen.dart';
@@ -39,7 +42,7 @@ export 'package:flutter/foundation.dart';
 export 'package:flutter/material.dart';
 export 'package:gym_app/l10n/generated/app_localizations.dart';
 
-export '../../../features/auth/presentation/auth_controller.dart';
+export '../../../features/auth/presentation/auth_cubit.dart';
 export '../../../features/auth/presentation/registration_controller.dart';
 export '../../../features/auth/presentation/screens/auth_screen.dart';
 export '../../../features/auth/presentation/screens/register_screen.dart';
@@ -49,7 +52,7 @@ export '../../../features/auth/presentation/screens/verify_email_screen.dart';
 export '../../../features/auth/presentation/signup_reason.dart';
 export '../../../features/catalogue/presentation/screens/all_exercises_screen.dart';
 export '../../../features/catalogue/presentation/screens/exercise_browse_screen.dart';
-export '../../../features/chat/presentation/chat_controller.dart';
+export '../../../features/chat/presentation/chat_thread_cubit.dart';
 export '../../../features/chat/presentation/screens/chat_screen.dart';
 export '../../../features/checkout/presentation/screens/checkout_screen.dart';
 export '../../../features/coaches/domain/entities/coach.dart';
@@ -122,9 +125,7 @@ Future<void> afterSignIn(BuildContext context) async {
   if (!context.mounted) return;
   // Nothing signed-out stays in the stack: back from the first screen closes
   // the app, it does not return to the sign-in form.
-  await Navigator.of(context).pushNamedAndRemoveUntil(
-      routeForDecision(decision), (_) => false,
-      arguments: decision);
+  context.go(routeForDecision(decision), extra: decision);
 }
 
 /// The bell and the list share one controller per screen, built from the
@@ -139,28 +140,27 @@ Widget profileMenuScreen(BuildContext context) => ProfileMenuScreen(
         avatarRepository: ServiceLocator.avatarRepository,
         updateProfile: ServiceLocator.updateProfile,
       )..load(),
-      onOpenInfo: () => Navigator.of(context).pushNamed(profileInfo),
-      onOpenTargets: () => Navigator.of(context).pushNamed(targets),
-      onOpenPushDay: () => Navigator.of(context).pushNamed(pushDay),
-      onOpenMeals: () => Navigator.of(context).pushNamed(mealLog),
+      onOpenInfo: () => context.push(profileInfo),
+      onOpenTargets: () => context.push(targets),
+      onOpenPushDay: () => context.push(pushDay),
+      onOpenMeals: () => context.push(mealLog),
       onOpenExerciseBrowse: () =>
-          Navigator.of(context).pushNamed(exerciseBrowse),
-      onOpenFormCheck: () => Navigator.of(context).pushNamed(formCheck),
-      onOpenCredits: () => Navigator.of(context).pushNamed(credits),
-      onOpenCoachChat: () => Navigator.of(context).pushNamed(chat),
-      onOpenMembership: () => Navigator.of(context).pushNamed(coaches),
-      onOpenNotifications: () => Navigator.of(context).pushNamed(notifications),
-      onOpenSupport: () => Navigator.of(context).pushNamed(support),
-      onOpenTerms: () => Navigator.of(context).pushNamed(terms),
-      onOpenPrivacy: () => Navigator.of(context).pushNamed(privacy),
-      onOpenLicenses: () => Navigator.of(context).pushNamed(licenses),
+          context.push(exerciseBrowse),
+      onOpenFormCheck: () => context.push(formCheck),
+      onOpenCredits: () => context.push(credits),
+      onOpenCoachChat: () => context.push(chat),
+      onOpenMembership: () => context.push(coaches),
+      onOpenNotifications: () => context.push(notifications),
+      onOpenSupport: () => context.push(support),
+      onOpenTerms: () => context.push(terms),
+      onOpenPrivacy: () => context.push(privacy),
+      onOpenLicenses: () => context.push(licenses),
       onClearData: () async {
         // This device only: the session, the local choices and the cache. No
         // request goes to the server, because nothing there is his to wipe.
         await ServiceLocator.clearDeviceData();
         if (context.mounted) {
-          unawaited(Navigator.of(context)
-              .pushNamedAndRemoveUntil(onboarding, (_) => false));
+          context.go(onboarding);
         }
       },
       onDeleteAccount: ServiceLocator.deleteAccount == null
@@ -180,15 +180,13 @@ Widget profileMenuScreen(BuildContext context) => ProfileMenuScreen(
         // what the device kept and put the walkthrough back.
         unawaited(ServiceLocator.clearDeviceData().then((_) {
           if (!context.mounted) return;
-          unawaited(Navigator.of(context)
-              .pushNamedAndRemoveUntil(onboarding, (_) => false));
+          context.go(onboarding);
         }));
       },
       onSignOut: () async {
-        await AuthController(signOut: ServiceLocator.signOut).signOut();
+        await AuthCubit(signOut: ServiceLocator.signOut).signOut();
         if (context.mounted) {
-          unawaited(Navigator.of(context)
-              .pushNamedAndRemoveUntil(onboarding, (_) => false));
+          context.go(onboarding);
         }
       },
     );
@@ -200,12 +198,11 @@ Widget profileScreen(BuildContext context) => ProfileScreen(
         avatarRepository: ServiceLocator.avatarRepository,
         updateProfile: ServiceLocator.updateProfile,
       ),
-      onOpenFormCheck: () => Navigator.of(context).pushNamed(formCheck),
+      onOpenFormCheck: () => context.push(formCheck),
       onSignOut: () async {
-        await AuthController(signOut: ServiceLocator.signOut).signOut();
+        await AuthCubit(signOut: ServiceLocator.signOut).signOut();
         if (context.mounted) {
-          unawaited(Navigator.of(context)
-              .pushNamedAndRemoveUntil(onboarding, (_) => false));
+          context.go(onboarding);
         }
       },
     );
@@ -224,7 +221,7 @@ Widget clientShell(
     // from the round button above the bar.
     floatingAction: ChatBubble(
       label: l.navChat,
-      onTap: () => Navigator.of(context).pushNamed(chat),
+      onTap: () => context.push(chat),
     ),
     initialIndex: initialIndex,
     tabs: clientTabs(
@@ -242,9 +239,9 @@ Widget clientShell(
         onOpenSession: (session) {
           final id = session.assignmentId;
           if (id == null || id.isEmpty) return;
-          Navigator.of(context).pushNamed(workoutDetail, arguments: WorkoutArgs(id));
+          context.push(workoutDetail, extra: WorkoutArgs(id));
         },
-        onBuildOwn: () => Navigator.of(context).pushNamed(ownPlanBuilder),
+        onBuildOwn: () => context.push(ownPlanBuilder),
       ),
       progress: ProgressScreen(
           controller: ProgressController(ServiceLocator.loadProgress)),
@@ -253,9 +250,7 @@ Widget clientShell(
       library: AllExercisesScreen(
         browse: ServiceLocator.browseCatalogue,
         favourites: ServiceLocator.favourites,
-        onOpen: (exercise) => Navigator.of(context).pushNamed(
-          exerciseDetail,
-          arguments: ExerciseArgs(
+        onOpen: (exercise) => context.push(exerciseDetail, extra: ExerciseArgs(
             name: exercise.name,
             targetMuscle: exercise.targetMuscle,
             secondaryMuscles: exercise.secondaryMuscles,
@@ -286,16 +281,15 @@ Widget clientHomeTab(
       controller: controller,
       notifications: bell,
       showTabBar: false,
-      onNotifications: () => Navigator.of(context).pushNamed(notifications),
-      onMessageCoach: () => Navigator.of(context).pushNamed(chat),
+      onNotifications: () => context.push(notifications),
+      onMessageCoach: () => context.push(chat),
       onOpenToday: (String assignmentId) async {
-        await Navigator.of(context)
-            .pushNamed(workoutDetail, arguments: assignmentId);
+        await context.push(workoutDetail, extra: assignmentId);
         // A finished session changes the ring and the streak.
         await controller.load();
       },
       onOpenCoaches: () async {
-        await Navigator.of(context).pushNamed(coaches);
+        await context.push(coaches);
         await controller.load();
       },
     );
@@ -304,13 +298,4 @@ NotificationsController notificationsController() =>
     NotificationsController(repository: ServiceLocator.notificationsRepository);
 
 /// One controller for the auth routes, built from the locator.
-AuthController authController() => AuthController(
-      loadCurrentUser: ServiceLocator.loadCurrentUser,
-      signIn: ServiceLocator.signIn,
-      signUp: ServiceLocator.signUp,
-      signOut: ServiceLocator.signOut,
-      verifyEmail: ServiceLocator.verifyEmail,
-      resendVerification: ServiceLocator.resendVerification,
-      forgotPassword: ServiceLocator.forgotPassword,
-      resetPassword: ServiceLocator.resetPassword,
-    );
+AuthCubit authCubit() => authContainer<AuthCubit>();

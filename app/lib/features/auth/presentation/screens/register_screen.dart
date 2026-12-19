@@ -4,7 +4,7 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../onboarding/presentation/widgets/questionnaire_scaffold.dart';
-import '../auth_controller.dart';
+import '../auth_cubit.dart';
 
 /// "Create Your Account" - step 1 of five.
 ///
@@ -23,7 +23,7 @@ class RegisterScreen extends StatefulWidget {
     this.initialName,
   });
 
-  final AuthController? controller;
+  final AuthCubit? controller;
 
   /// Called with a valid form: the caller keeps the details and moves on to the
   /// questionnaire. Nothing has been sent anywhere yet.
@@ -90,7 +90,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
 
     final controller = widget.controller;
-    if (controller == null || !controller.canSignUp) {
+    if (controller == null || !controller.state.canSignUp) {
       // No backend in this build: nothing can be created at the end either, and
       // the screen says so instead of letting the flow finish into nothing.
       setState(() => _notice = t.signUpNoBackend);

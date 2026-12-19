@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'package:flutter/services.dart';
-import 'package:gym_app/core/error/app_exception.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../core/services/document_picker.dart';
+import '../../../../core/services/video_compressor.dart';
 import '../../../../core/services/media_shrink.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -14,7 +14,11 @@ import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../domain/entities/chat_attachment.dart';
 import '../../domain/entities/chat_message.dart';
-import '../chat_controller.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../domain/chat_failure.dart';
+import '../chat_thread_cubit.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 /// The client's thread with his coach, from `chat_messages`.
 ///
@@ -25,13 +29,13 @@ import '../chat_controller.dart';
 class ChatScreen extends StatefulWidget {
   const ChatScreen({
     super.key,
-    this.controller,
+    this.cubit,
     this.coachName,
     this.onCheckInMeal,
     this.pickImage,
   });
 
-  final ChatController? controller;
+  final ChatThreadCubit? cubit;
   final String? coachName;
 
   /// Opens the meal check-in from the conversation. Null when the screen is
@@ -54,9 +58,9 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void initState() {
     super.initState();
-    final controller = widget.controller;
-    if (controller != null && !controller.isDemo) {
-      controller.load().then((_) {
+    final cubit = widget.cubit;
+    if (cubit != null && !cubit.state.isDemo) {
+      cubit.load().then((_) {
         if (mounted) setState(() => _loadedAt = DateTime.now());
       });
     }
@@ -69,24 +73,22 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   List<ChatMessage> get _messages =>
-      widget.controller?.messages ?? _demoMessages;
+      widget.cubit?.state.messages ?? _demoMessages;
 
   /// True when the read never reached the server. Anything else came back with
   /// an answer, and the answer is what the client needs to read.
-  bool _failureIsNetwork(Object failure) =>
-      failure is AppException &&
-      (failure.isNetwork || failure.code == 'timeout');
+  bool _failureIsNetwork(ChatFailure failure) => failure.isNetwork;
 
   /// What the server actually said, when it said anything.
-  String _refusalText(Object? failure) =>
-      failure is AppException ? failure.message : '$failure';
+  String _refusalText(ChatFailure? failure) =>
+      failure?.message ?? '';
 
   Future<void> _send() async {
     final body = _text.text.trim();
     if (body.isEmpty || _sending) return;
-    final controller = widget.controller;
+    final cubit = widget.cubit;
     setState(() => _sending = true);
-    if (controller == null || controller.isDemo) {
+    if (cubit == null || cubit.state.isDemo) {
       // Demo: nothing leaves the phone.
       setState(() => _sending = false);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -94,7 +96,7 @@ class _ChatScreenState extends State<ChatScreen> {
       );
       return;
     }
-    final ok = await controller.send(body);
+    final ok = await cubit.send(body);
     if (!mounted) return;
     setState(() {
       _sending = false;
@@ -179,7 +181,10 @@ class _ChatScreenState extends State<ChatScreen> {
       return null;
     }
     if (picked == null) return null;
-    final bytes = await picked.readAsBytes();
+    // The clip goes up at 720p: the same clip reads the same and uploads in a
+    // fraction of the time a raw recording takes.
+    final shrunk = await VideoCompressor.shrinkTo720(picked.path);
+    final bytes = shrunk ?? await picked.readAsBytes();
     if (bytes.length > DocumentPicker.maxVideoBytes) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -203,16 +208,16 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Future<void> _attach() async {
-    final controller = widget.controller;
+    final cubit = widget.cubit;
     final l = AppLocalizations.of(context);
-    if (controller == null || controller.isDemo) {
+    if (cubit == null || cubit.state.isDemo) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(l.demoNothingSaved)));
       return;
     }
     final attachment = await (widget.pickImage ?? _chooseAttachment)();
     if (attachment == null || !mounted) return;
-    final ok = await controller.sendAttachment(attachment);
+    final ok = await cubit.sendAttachment(attachment);
     if (!mounted) return;
     if (ok) {
       setState(() => _loadedAt = DateTime.now());
@@ -225,18 +230,20 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final controller = widget.controller;
-    final demo = controller == null || controller.isDemo;
-    if (controller == null) return _body(l, demo);
-    return AnimatedBuilder(
-        animation: controller, builder: (_, __) => _body(l, demo));
+    final cubit = widget.cubit;
+    final demo = cubit == null || cubit.state.isDemo;
+    if (cubit == null) return _body(l, demo, const ChatThreadState(isDemo: true));
+    return BlocBuilder<ChatThreadCubit, ChatThreadState>(
+      bloc: cubit,
+      builder: (_, state) => _body(l, demo, state),
+    );
   }
 
-  Widget _body(AppLocalizations l, bool demo) {
-    final controller = widget.controller;
-    final queued = controller?.queued ?? 0;
-    final typing = controller?.peerTyping ?? false;
-    final uploading = controller?.uploading ?? false;
+  Widget _body(AppLocalizations l, bool demo, ChatThreadState state) {
+    final cubit = widget.cubit;
+    final queued = state.queued;
+    final typing = state.peerTyping;
+    final uploading = state.uploading;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -267,7 +274,7 @@ class _ChatScreenState extends State<ChatScreen> {
             // Live: no line at all, because a live screen needs no apology.
             // If the socket drops, the thread stays and the line comes back
             // saying when it was last read.
-            if (!(controller?.live ?? false))
+            if (!state.live)
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Text(
@@ -281,20 +288,20 @@ class _ChatScreenState extends State<ChatScreen> {
                 ),
               ),
             Expanded(
-              child: controller?.failure != null
+              child: state.failure != null
                   ? Center(
                       child: LoadErrorState(
                         // The server's own answer when it gave one: a refused
                         // chat is not a dead connection, and saying so sends him
                         // to his Wi-Fi for a problem that is not there.
-                        title: _failureIsNetwork(controller!.failure!)
+                        title: _failureIsNetwork(state.failure!)
                             ? l.loadErrorTitle
                             : l.chatRefusedTitle,
-                        message: _failureIsNetwork(controller.failure!)
+                        message: _failureIsNetwork(state.failure!)
                             ? l.loadErrorBody
-                            : _refusalText(controller.failure),
+                            : _refusalText(state.failure),
                         retryLabel: l.retry,
-                        onRetry: controller.busy ? null : controller.load,
+                        onRetry: state.busy ? null : cubit!.load,
                       ),
                     )
                   : _messages.isEmpty
@@ -354,7 +361,7 @@ class _ChatScreenState extends State<ChatScreen> {
                               fontSize: 11.5, color: AppColors.textSecondary)),
                     ),
                     TextButton(
-                      onPressed: () => controller?.flushQueue(),
+                      onPressed: () => cubit?.flushQueue(),
                       style: TextButton.styleFrom(
                         minimumSize: const Size(0, 34),
                         padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -401,9 +408,9 @@ class _ChatScreenState extends State<ChatScreen> {
                         // A thread that never loaded has nowhere to send to, so
                         // the field is off until it does instead of taking the
                         // words and failing quietly.
-                        enabled: controller?.failure == null,
+                        enabled: state.failure == null,
                         style: AppTypography.label.copyWith(fontSize: 14),
-                        onChanged: (_) => controller?.notifyTyping(),
+                        onChanged: (_) => cubit?.notifyTyping(),
                         decoration: InputDecoration(
                           isDense: true,
                           border: InputBorder.none,
@@ -419,7 +426,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     height: 46,
                     width: 84,
                     child: ElevatedButton(
-                      onPressed: _sending || controller?.failure != null
+                      onPressed: _sending || state.failure != null
                           ? null
                           : _send,
                       style: ElevatedButton.styleFrom(
@@ -446,14 +453,101 @@ class _ChatScreenState extends State<ChatScreen> {
   /// True when the bubble is a picture or a clip rather than words around a
   /// file name.
   bool _showsMedia(ChatMessage message) =>
-      message.hasAttachment &&
-      message.mediaUrl != null &&
+      (message.hasAttachment || message.localBytes != null) &&
+      (message.mediaUrl != null || message.localBytes != null) &&
       (message.isImage || message.isVideo);
 
+  /// A long press on a bubble offers the two kinds of delete: hide it from this
+  /// side, or take it back from both. A message that never reached the server
+  /// has nothing to delete, and a demo thread has no server to ask.
+  Future<void> _showMessageMenu(ChatMessage message) async {
+    final cubit = widget.cubit;
+    if (cubit == null || cubit.state.isDemo) return;
+    if (message.id.startsWith('pending-')) return;
+    final l = AppLocalizations.of(context);
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ScriptText(l.chatDeleteTitle,
+                    style: AppTypography.label.copyWith(fontSize: 13)),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.visibility_off_outlined,
+                  size: 20, color: AppColors.textSecondary),
+              title: ScriptText(l.chatDeleteForMe,
+                  style: AppTypography.label.copyWith(fontSize: 14)),
+              onTap: () => Navigator.of(sheet).pop('me'),
+            ),
+            if (message.fromMe)
+              ListTile(
+                leading: const Icon(Icons.delete_outline, size: 20, color: AppColors.red),
+                title: ScriptText(l.chatDeleteForEveryone,
+                    style: AppTypography.label.copyWith(fontSize: 14, color: AppColors.red)),
+                onTap: () => Navigator.of(sheet).pop('everyone'),
+              ),
+            ListTile(
+              title: ScriptText(l.chatCancel,
+                  style: AppTypography.label.copyWith(
+                      fontSize: 14, color: AppColors.textSecondary)),
+              onTap: () => Navigator.of(sheet).pop('cancel'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || choice == null || choice == 'cancel') return;
+    await cubit.deleteMessage(message, forEveryone: choice == 'everyone');
+  }
+
+  /// A message that was taken back from both sides: one quiet row where it was,
+  /// because the conversation still needs to show that something was there.
+  Widget _deletedBubble(ChatMessage message) {
+    final l = AppLocalizations.of(context);
+    return Align(
+      alignment: message.fromMe
+          ? AlignmentDirectional.centerEnd
+          : AlignmentDirectional.centerStart,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceRaised,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.hairline),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.block, size: 14, color: AppColors.textSecondary),
+            const SizedBox(width: 6),
+            ScriptText(l.chatDeleted,
+                style: AppTypography.caption.copyWith(
+                    fontSize: 12,
+                    fontStyle: FontStyle.italic,
+                    color: AppColors.textSecondary)),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _bubble(ChatMessage message, {required bool showReceipts}) {
+    if (message.isDeleted) return _deletedBubble(message);
     final mine = message.fromMe;
     final media = _showsMedia(message);
-    return Align(
+    return GestureDetector(
+      onLongPress: () => _showMessageMenu(message),
+      child: Align(
       alignment: mine
           ? AlignmentDirectional.centerEnd
           : AlignmentDirectional.centerStart,
@@ -534,19 +628,63 @@ class _ChatScreenState extends State<ChatScreen> {
           ],
         ),
       ),
+      ),
     );
   }
 
   /// The picture or the clip itself, edge to edge in the bubble.
   Widget _media(ChatMessage message) {
     final l = AppLocalizations.of(context);
+    final local = message.localBytes;
+    if (local != null) {
+      // The file the user just picked, drawn from its own bytes: the picture is
+      // on screen while the upload is still running.
+      final progress = widget.cubit?.state.progressFor(message.clientToken);
+      if (message.isImage) {
+        return Stack(
+          children: [
+            Image.memory(local, width: 240, fit: BoxFit.cover),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: _uploadBar(progress, mine: message.fromMe),
+            ),
+          ],
+        );
+      }
+      return SizedBox(
+        width: 240,
+        height: 140,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 34),
+            Icon(Icons.videocam_outlined,
+                size: 22, color: message.fromMe ? Colors.white : const Color(0xFFDCDCDE)),
+            const SizedBox(height: 8),
+            Text(
+              l.chatSendingClip,
+              style: AppTypography.caption.copyWith(
+                  fontSize: 11, color: message.fromMe ? Colors.white : const Color(0xFFDCDCDE)),
+            ),
+            const Spacer(),
+            _uploadBar(progress, mine: message.fromMe),
+          ],
+        ),
+      );
+    }
     final url = message.mediaUrl!;
     if (message.isImage) {
-      return Image.network(
-        url,
+      // A picture in a thread is read more than once, so it is kept on the
+      // phone instead of fetched again on every rebuild.
+      return CachedNetworkImage(
+        imageUrl: url,
         width: 240,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => SizedBox(
+        memCacheWidth: 480,
+        placeholder: (_, __) => const SizedBox(width: 240, height: 140),
+        errorWidget: (_, __, ___) => SizedBox(
           width: 240,
           height: 140,
           child: Center(
@@ -573,6 +711,37 @@ class _ChatScreenState extends State<ChatScreen> {
     }
     return _fileRow(message.attachmentName ?? message.body,
         Icons.attach_file, mine: message.fromMe);
+  }
+
+  /// How much of the file has gone up: a bar and the number, never a spinner
+  /// that cannot say whether the upload is moving at all.
+  Widget _uploadBar(double? progress, {required bool mine}) {
+    final value = progress ?? 0;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
+      child: Row(
+        children: [
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 3,
+                backgroundColor:
+                    (mine ? Colors.white : Colors.black).withValues(alpha: 0.25),
+                valueColor: AlwaysStoppedAnimation<Color>(
+                    mine ? Colors.white : AppColors.red),
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text('${(value * 100).round()}%',
+              style: AppTypography.caption.copyWith(
+                  fontSize: 10,
+                  color: mine ? Colors.white : const Color(0xFFDCDCDE))),
+        ],
+      ),
+    );
   }
 
   Widget _fileRow(String name, IconData icon, {required bool mine}) {

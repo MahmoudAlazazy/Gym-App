@@ -69,7 +69,12 @@ class SessionGate {
 
     final AppUser? user;
     try {
-      user = await readUser();
+      final result = await readUser();
+      final failure = result.fold((failure) => failure, (_) => null);
+      if (failure != null) {
+        throw AppException(failure.message, code: failure.code);
+      }
+      user = result.fold((_) => null, (user) => user);
     } on AppException catch (e) {
       // A request that timed out or never left says nothing about the schema,
       // and it says nothing about his session either.

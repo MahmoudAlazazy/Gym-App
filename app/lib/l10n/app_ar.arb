@@ -1185,5 +1185,13 @@
   "restMinus": "−15",
   "restPlus": "+15",
   "restPick": "اختر وقت الراحة",
-  "restFinished": "خلص وقت الراحة"
+  "restFinished": "خلص وقت الراحة",
+  "chatSendingClip": "المقطع بيتبعت…",
+  "chatDeleteTitle": "حذف الرسالة",
+  "chatDeleteForMe": "حذف عندي",
+  "chatDeleteForEveryone": "حذف للطرفين",
+  "chatDeleted": "اتحذفت الرسالة",
+  "chatCancel": "إلغاء",
+  "addToSession": "أضف إلى جلسة",
+  "weeklyScheduleTitle": "جدول الأسبوع"
 }

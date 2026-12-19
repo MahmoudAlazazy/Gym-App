@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../features/auth/presentation/session_controller.dart';
-import '../../../features/chat/presentation/chat_controllers.dart';
+import '../../../features/auth/presentation/session_cubit.dart';
 import '../../../features/chat/presentation/screens/conversations_screen.dart';
-import '../../../features/clients/presentation/clients_controller.dart';
+import '../../../features/clients/presentation/clients_cubit.dart';
 import '../../../features/clients/presentation/screens/clients_screen.dart';
-import '../../../features/home/presentation/home_controller.dart';
+import '../../../features/home/presentation/home_cubit.dart';
 import '../../../features/home/presentation/screens/home_screen.dart';
-import '../../../features/meals/presentation/meals_controller.dart';
+import '../../../features/meals/presentation/meals_cubit.dart';
 import '../../../features/meals/presentation/screens/meal_library_screen.dart';
 import '../../../features/profile/presentation/profile_controller.dart';
 import '../../../features/profile/presentation/screens/profile_screen.dart';
@@ -15,6 +14,11 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../di/app_scope.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
+import '../../../features/chat/di/chat_module.dart';
+import '../../../features/chat/presentation/conversations_cubit.dart';
+import '../../../features/home/di/home_module.dart';
+import '../../../features/meals/di/meals_module.dart';
+import '../../../features/clients/di/clients_module.dart';
 
 /// One root tab: its icon, its label, and the screen it shows.
 class RootTab {
@@ -42,7 +46,7 @@ class RootTabScope extends InheritedWidget {
 class RootShell extends StatefulWidget {
   const RootShell({super.key, required this.session, required this.title});
 
-  final SessionController session;
+  final SessionCubit session;
   final String title;
 
   @override
@@ -50,41 +54,34 @@ class RootShell extends StatefulWidget {
 }
 
 class _RootShellState extends State<RootShell> {
-  HomeController? _home;
-  ClientsController? _clients;
-  MealsController? _meals;
-  ConversationsController? _conversations;
+  HomeCubit? _home;
+  ClientsCubit? _clients;
+  MealsCubit? _meals;
+  ConversationsCubit? _conversations;
   ProfileController? _profile;
   int _index = 0;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // The repositories come from an inherited scope, so they are read here and
-    // not in initState: reading an inherited widget during initState is an
-    // error, and it is the kind of error that only shows up when the shell is
-    // mounted by a test rather than by the app's own route.
+    // The state holders come from the container, which the scope fills when it
+    // is built. Reading the scope here and not in initState is what keeps a
+    // shell mounted by a test on the same path as one mounted by the app.
     if (_home != null) return;
-    final scope = AppScope.of(context);
-    _home = HomeController(
-      clients: scope.clients,
-      assignments: scope.assignments,
-      meals: scope.meals,
-      apiHome: scope.home,
-      clock: scope.clock,
-    )..load();
-    _clients = ClientsController(scope.clients)..load();
-    _meals = MealsController(scope.meals)..load();
-    _conversations = ConversationsController(scope.chat)..load();
+    AppScope.of(context);
+    _home = homeContainer<HomeCubit>()..load();
+    _clients = clientsContainer<ClientsCubit>()..load();
+    _meals = mealsContainer<MealsCubit>()..load();
+    _conversations = chatContainer<ConversationsCubit>()..load();
     _profile = ProfileController(widget.session);
   }
 
   @override
   void dispose() {
-    _home?.dispose();
-    _clients?.dispose();
-    _meals?.dispose();
-    _conversations?.dispose();
+    _home?.close();
+    _clients?.close();
+    _meals?.close();
+    _conversations?.close();
     _profile?.dispose();
     super.dispose();
   }
@@ -128,6 +125,9 @@ class _RootShellState extends State<RootShell> {
           // The chat shortcut on the dashboard is a door to the chat tab. Without
           // this it was a button that looked live and did nothing.
           onOpenChat: () => _select(3),
+          // "Manage clients" and the banner are doors to the clients tab, for
+          // the same reason: a tile that looks live must do something.
+          onOpenClients: () => _select(1),
         ),
       ),
       RootTab(
