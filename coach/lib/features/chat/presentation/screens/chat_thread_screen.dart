@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../../../core/di/app_scope.dart';
+import '../../../../core/services/image_compressor.dart';
 import '../../../../core/services/photo_picker.dart';
 import '../../../../core/services/voice_recorder.dart';
 import '../../../../core/ui/theme/app_colors.dart';
@@ -93,7 +94,11 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
   Future<void> _sendPhoto() async {
     final PickedPhoto? photo = await PhotoPickerService.pick();
     if (photo == null || !mounted) return;
-    await _controller?.queuePhoto(photo.bytes, photo.extension);
+    // A camera photo is several megabytes; the resized one reads the same and
+    // uploads in a fraction of the time.
+    final shrunk = await ImageCompressor.shrink(photo.bytes, photo.extension);
+    if (!mounted) return;
+    await _controller?.queuePhoto(shrunk.bytes, shrunk.extension);
     _scrollToEnd();
   }
 
