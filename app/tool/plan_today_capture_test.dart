@@ -14,7 +14,7 @@ import 'package:gym_app/features/plan/domain/entities/week_plan.dart';
 import 'package:gym_app/features/plan/domain/repositories/week_plan_repository.dart';
 import 'package:gym_app/features/plan/domain/usecases/load_week_plan.dart';
 import 'package:gym_app/features/plan/presentation/screens/your_plan_screen.dart';
-import 'package:gym_app/features/plan/presentation/week_plan_cubit.dart';
+import 'package:gym_app/features/plan/presentation/week_plan_controller.dart';
 import 'package:gym_app/core/network/api_client.dart';
 import 'package:gym_app/core/network/token_store.dart';
 import 'package:gym_app/features/workouts/data/datasources/api_workout_detail_source.dart';
@@ -109,7 +109,7 @@ void main() {
     addTearDown(tester.view.reset);
     final today = DateTime(2026, 12, 16, 14, 30);
     final controller =
-        WeekPlanCubit(LoadWeekPlan(_Week()), clock: () => today);
+        WeekPlanController(LoadWeekPlan(_Week()), clock: () => today);
     await controller.load();
     final nav = GlobalKey<NavigatorState>();
     await tester.pumpWidget(MaterialApp(
@@ -205,7 +205,7 @@ void main() {
 
     for (final code in const ['ar', 'en']) {
       final controller =
-          WeekPlanCubit(LoadWeekPlan(_Week()), clock: () => today);
+          WeekPlanController(LoadWeekPlan(_Week()), clock: () => today);
       await controller.load();
       await tester.pumpWidget(MaterialApp(
         key: ValueKey(code),

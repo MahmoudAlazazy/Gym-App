@@ -14,7 +14,7 @@ import 'package:gym_app/features/plan/domain/entities/week_plan.dart';
 import 'package:gym_app/features/plan/domain/repositories/week_plan_repository.dart';
 import 'package:gym_app/features/plan/domain/usecases/load_week_plan.dart';
 import 'package:gym_app/features/plan/presentation/screens/your_plan_screen.dart';
-import 'package:gym_app/features/plan/presentation/week_plan_cubit.dart';
+import 'package:gym_app/features/plan/presentation/week_plan_controller.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 class _FailingHome implements HomeRepository {
@@ -89,7 +89,7 @@ void main() {
   });
 
   testWidgets('plan failure', (tester) async {
-    final controller = WeekPlanCubit(LoadWeekPlan(_FailingPlan()));
+    final controller = WeekPlanController(LoadWeekPlan(_FailingPlan()));
     await controller.load();
     await shoot(tester, 'failure-plan', YourPlanScreen(controller: controller));
     expect(find.byType(YourPlanScreen), findsOneWidget);
