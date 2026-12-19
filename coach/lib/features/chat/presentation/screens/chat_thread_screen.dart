@@ -464,7 +464,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
 
   Widget _message(AppLocalizations l, ChatMessage message) {
     final mine = message.fromMe;
-    final label = mine ? '${l.chatYou} · ${DateLabels.time(message.sentAt)}' : _firstName(l);
+    final label = mine ? '${l.chatYou} · ${DateLabels.time(message.sentAt)}' : _senderName(l);
     final border = BorderSide(color: mine ? AppColors.red : const Color(0xFF3A3A3D), width: 2);
     final radius = mine
         ? const BorderRadiusDirectional.horizontal(start: Radius.circular(12))
@@ -477,9 +477,9 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
           ScriptText(
             label,
             style: AppTypography.caption.copyWith(
-              fontSize: 9.5,
+              fontSize: 10.5,
               fontWeight: FontWeight.w600,
-              color: mine ? const Color(0xFFFF5A60) : AppColors.textMuted,
+              color: mine ? const Color(0xFFFF5A60) : Colors.white70,
             ),
           ),
           const SizedBox(height: 4),
@@ -564,26 +564,18 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
     return '$minutes:$rest';
   }
 
-  String _firstName(AppLocalizations l) {
+  /// The client's whole name over his own bubbles. The first name alone was
+  /// too small to read and looked like a word of its own rather than a name.
+  String _senderName(AppLocalizations l) {
     final name = widget.clientName.trim();
-    if (name.isEmpty) return l.clientNoName;
-    return name.split(' ').first;
+    return name.isEmpty ? l.clientNoName : name;
   }
 
-  Widget _avatar(AppLocalizations l) {
-    final fallback = UserAvatar(name: widget.clientName.isEmpty ? l.clientNoName : widget.clientName, size: 36);
-    final url = widget.avatarUrl;
-    if (url == null || url.isEmpty) return fallback;
-    return ClipOval(
-      child: Image.network(
-        url,
-        width: 36,
-        height: 36,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stack) => fallback,
-      ),
-    );
-  }
+  Widget _avatar(AppLocalizations l) => UserAvatar(
+        name: widget.clientName.isEmpty ? l.clientNoName : widget.clientName,
+        photoUrl: widget.avatarUrl,
+        size: 36,
+      );
 }
 
 /// A recorded note: a play control, the clip's own length once it has loaded,
