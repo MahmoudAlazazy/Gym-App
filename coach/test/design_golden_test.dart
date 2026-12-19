@@ -15,7 +15,7 @@ import 'package:fit_club_coach/features/clients/presentation/screens/client_deta
 import 'package:fit_club_coach/features/clients/presentation/screens/clients_screen.dart';
 import 'package:fit_club_coach/features/home/presentation/home_cubit.dart';
 import 'package:fit_club_coach/features/home/presentation/screens/home_screen.dart';
-import 'package:fit_club_coach/features/meals/presentation/meals_controller.dart';
+import 'package:fit_club_coach/features/meals/presentation/meals_cubit.dart';
 import 'package:fit_club_coach/features/meals/presentation/screens/meal_editor_screen.dart';
 import 'package:fit_club_coach/features/meals/presentation/screens/meal_library_screen.dart';
 import 'package:fit_club_coach/features/profile/presentation/profile_controller.dart';
@@ -165,7 +165,7 @@ void main() {
 
   testWidgets('meal library', (tester) async {
     final demo = DemoBackend(instant: true, at: _fixedNow);
-    final meals = MealsController(demo);
+    final meals = MealsCubit(demo);
     await meals.load();
     await shoot(
       tester,

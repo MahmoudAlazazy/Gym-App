@@ -15,7 +15,7 @@ import '../../../../core/ui/widgets/section_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/meals_repository.dart';
 import '../../domain/coach_meal.dart';
-import '../meals_controller.dart';
+import '../meals_cubit.dart';
 
 /// Writes one meal: a name, its numbers, a photo, and where the numbers came
 /// from — the catalogue, a barcode scan, or the coach's own entry.
@@ -25,7 +25,7 @@ class MealEditorScreen extends StatefulWidget {
 
   final MealsRepository repository;
   final CoachMeal? meal;
-  final MealsController? controller;
+  final MealsCubit? controller;
 
   @override
   State<MealEditorScreen> createState() => _MealEditorScreenState();

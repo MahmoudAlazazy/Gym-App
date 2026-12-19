@@ -40,7 +40,7 @@ import 'package:fit_club_coach/features/clients/presentation/clients_controller.
 import 'package:fit_club_coach/features/clients/presentation/screens/client_detail_screen.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/clients_screen.dart';
 import 'package:fit_club_coach/features/meals/data/api_meals_repository.dart';
-import 'package:fit_club_coach/features/meals/presentation/meals_controller.dart';
+import 'package:fit_club_coach/features/meals/presentation/meals_cubit.dart';
 import 'package:fit_club_coach/features/meals/presentation/screens/meal_library_screen.dart';
 import 'package:fit_club_coach/core/di/app_scope.dart';
 import 'package:fit_club_coach/features/auth/presentation/screens/awaiting_approval_screen.dart';
@@ -284,7 +284,7 @@ void main() {
   });
 
   testWidgets('meal library, live', (tester) async {
-    final controller = MealsController(ApiMealsRepository(api()));
+    final controller = MealsCubit(ApiMealsRepository(api()));
     await tester.runAsync(() => controller.load());
     await _shoot(tester, 'meal-library', MealLibraryScreen(controller: controller));
   });

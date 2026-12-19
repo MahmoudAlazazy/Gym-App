@@ -6,7 +6,7 @@ import '../../../features/clients/presentation/clients_controller.dart';
 import '../../../features/clients/presentation/screens/clients_screen.dart';
 import '../../../features/home/presentation/home_cubit.dart';
 import '../../../features/home/presentation/screens/home_screen.dart';
-import '../../../features/meals/presentation/meals_controller.dart';
+import '../../../features/meals/presentation/meals_cubit.dart';
 import '../../../features/meals/presentation/screens/meal_library_screen.dart';
 import '../../../features/profile/presentation/profile_controller.dart';
 import '../../../features/profile/presentation/screens/profile_screen.dart';
@@ -17,6 +17,7 @@ import '../theme/app_typography.dart';
 import '../../../features/chat/di/chat_module.dart';
 import '../../../features/chat/presentation/conversations_cubit.dart';
 import '../../../features/home/di/home_module.dart';
+import '../../../features/meals/di/meals_module.dart';
 
 /// One root tab: its icon, its label, and the screen it shows.
 class RootTab {
@@ -54,7 +55,7 @@ class RootShell extends StatefulWidget {
 class _RootShellState extends State<RootShell> {
   HomeCubit? _home;
   ClientsController? _clients;
-  MealsController? _meals;
+  MealsCubit? _meals;
   ConversationsCubit? _conversations;
   ProfileController? _profile;
   int _index = 0;
@@ -70,7 +71,7 @@ class _RootShellState extends State<RootShell> {
     final scope = AppScope.of(context);
     _home = homeContainer<HomeCubit>()..load();
     _clients = ClientsController(scope.clients)..load();
-    _meals = MealsController(scope.meals)..load();
+    _meals = mealsContainer<MealsCubit>()..load();
     _conversations = chatContainer<ConversationsCubit>()..load();
     _profile = ProfileController(widget.session);
   }
@@ -79,7 +80,7 @@ class _RootShellState extends State<RootShell> {
   void dispose() {
     _home?.close();
     _clients?.dispose();
-    _meals?.dispose();
+    _meals?.close();
     _conversations?.close();
     _profile?.dispose();
     super.dispose();
