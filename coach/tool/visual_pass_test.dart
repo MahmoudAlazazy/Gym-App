@@ -14,7 +14,7 @@ import 'package:fit_club_coach/core/network/token_store.dart';
 import 'package:fit_club_coach/features/clients/data/api_clients_repository.dart';
 import 'package:fit_club_coach/features/clients/domain/client_detail.dart';
 import 'package:fit_club_coach/features/clients/domain/coach_client.dart';
-import 'package:fit_club_coach/features/clients/presentation/clients_controller.dart';
+import 'package:fit_club_coach/features/clients/presentation/clients_cubit.dart';
 import 'package:fit_club_coach/features/memberships/data/api_memberships_repository.dart';
 import 'package:fit_club_coach/features/memberships/domain/coach_plan.dart';
 import 'package:fit_club_coach/features/memberships/presentation/memberships_cubit.dart';
@@ -93,7 +93,7 @@ ClientDetail? _detail;
 
 Future<List<CoachClient>> liveClients(WidgetTester tester) async {
   if (_clients != null) return _clients!;
-  final controller = ClientsController(ApiClientsRepository(_api()));
+  final controller = ClientsCubit(ApiClientsRepository(_api()));
   await tester.runAsync(() => controller.load());
   expect(controller.clients, isNotEmpty, reason: 'live directory came back');
   return _clients = controller.clients;
@@ -111,7 +111,7 @@ Future<ClientDetail> liveDetail(WidgetTester tester) async {
   if (_detail != null) return _detail!;
   final clients = await liveClients(tester);
   final repo = ApiClientsRepository(_api());
-  final controller = ClientDetailController(repo, clients.first.id);
+  final controller = ClientDetailCubit(repo, clients.first.id);
   await tester.runAsync(() => controller.load());
   expect(controller.detail, isNotNull, reason: 'live detail came back');
   return _detail = controller.detail!;

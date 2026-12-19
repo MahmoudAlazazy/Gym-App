@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../features/auth/presentation/session_cubit.dart';
 import '../../../features/chat/presentation/screens/conversations_screen.dart';
-import '../../../features/clients/presentation/clients_controller.dart';
+import '../../../features/clients/presentation/clients_cubit.dart';
 import '../../../features/clients/presentation/screens/clients_screen.dart';
 import '../../../features/home/presentation/home_cubit.dart';
 import '../../../features/home/presentation/screens/home_screen.dart';
@@ -18,6 +18,7 @@ import '../../../features/chat/di/chat_module.dart';
 import '../../../features/chat/presentation/conversations_cubit.dart';
 import '../../../features/home/di/home_module.dart';
 import '../../../features/meals/di/meals_module.dart';
+import '../../../features/clients/di/clients_module.dart';
 
 /// One root tab: its icon, its label, and the screen it shows.
 class RootTab {
@@ -54,7 +55,7 @@ class RootShell extends StatefulWidget {
 
 class _RootShellState extends State<RootShell> {
   HomeCubit? _home;
-  ClientsController? _clients;
+  ClientsCubit? _clients;
   MealsCubit? _meals;
   ConversationsCubit? _conversations;
   ProfileController? _profile;
@@ -63,14 +64,13 @@ class _RootShellState extends State<RootShell> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // The repositories come from an inherited scope, so they are read here and
-    // not in initState: reading an inherited widget during initState is an
-    // error, and it is the kind of error that only shows up when the shell is
-    // mounted by a test rather than by the app's own route.
+    // The state holders come from the container, which the scope fills when it
+    // is built. Reading the scope here and not in initState is what keeps a
+    // shell mounted by a test on the same path as one mounted by the app.
     if (_home != null) return;
-    final scope = AppScope.of(context);
+    AppScope.of(context);
     _home = homeContainer<HomeCubit>()..load();
-    _clients = ClientsController(scope.clients)..load();
+    _clients = clientsContainer<ClientsCubit>()..load();
     _meals = mealsContainer<MealsCubit>()..load();
     _conversations = chatContainer<ConversationsCubit>()..load();
     _profile = ProfileController(widget.session);
@@ -79,7 +79,7 @@ class _RootShellState extends State<RootShell> {
   @override
   void dispose() {
     _home?.close();
-    _clients?.dispose();
+    _clients?.close();
     _meals?.close();
     _conversations?.close();
     _profile?.dispose();
