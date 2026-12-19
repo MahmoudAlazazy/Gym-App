@@ -38,9 +38,11 @@ class ChatRepositoryImpl implements ChatRepository {
 
   @override
   Future<void> sendAttachment(ChatAttachment attachment,
-      {String? clientToken}) async {
+      {String? clientToken,
+      void Function(double progress)? onProgress}) async {
     try {
-      await _remote.sendAttachment(attachment, clientToken: clientToken);
+      await _remote.sendAttachment(attachment,
+          clientToken: clientToken, onProgress: onProgress);
     } on StorageException catch (e) {
       throw AppException(e.message, code: e.statusCode ?? 'storage');
     } on PostgrestException catch (e) {

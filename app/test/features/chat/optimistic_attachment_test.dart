@@ -29,8 +29,10 @@ class _GatedRepository implements ChatRepository {
   }
 
   @override
-  Future<void> sendAttachment(ChatAttachment attachment, {String? clientToken}) async {
+  Future<void> sendAttachment(ChatAttachment attachment,
+      {String? clientToken, void Function(double progress)? onProgress}) async {
     attempts++;
+    onProgress?.call(0.5);
     final waiting = gate;
     if (waiting != null) await waiting.future;
     if (failFirst && attempts == 1) throw StateError('offline');

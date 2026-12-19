@@ -32,8 +32,13 @@ class SendChatAttachment {
 
   final ChatRepository _repository;
 
-  Future<void> call(ChatAttachment attachment, {String? clientToken}) =>
-      _repository.sendAttachment(attachment, clientToken: clientToken);
+  Future<void> call(
+    ChatAttachment attachment, {
+    String? clientToken,
+    void Function(double progress)? onProgress,
+  }) =>
+      _repository.sendAttachment(attachment,
+          clientToken: clientToken, onProgress: onProgress);
 }
 
 class WatchPeerTyping {

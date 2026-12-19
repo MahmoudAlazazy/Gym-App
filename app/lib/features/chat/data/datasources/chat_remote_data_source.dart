@@ -128,7 +128,8 @@ class ChatRemoteDataSource implements ChatSource {
 
   @override
   Future<void> sendAttachment(ChatAttachment attachment,
-      {String? clientToken}) async {
+      {String? clientToken,
+      void Function(double progress)? onProgress}) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null)
       throw StateError('No signed-in user; a file needs one.');

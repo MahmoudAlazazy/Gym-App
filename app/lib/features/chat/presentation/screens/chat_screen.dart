@@ -548,29 +548,38 @@ class _ChatScreenState extends State<ChatScreen> {
     if (local != null) {
       // The file the user just picked, drawn from its own bytes: the picture is
       // on screen while the upload is still running.
+      final progress = widget.controller?.progressFor(message.clientToken);
       if (message.isImage) {
-        return Image.memory(local, width: 240, fit: BoxFit.cover);
+        return Stack(
+          children: [
+            Image.memory(local, width: 240, fit: BoxFit.cover),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: _uploadBar(progress, mine: message.fromMe),
+            ),
+          ],
+        );
       }
       return SizedBox(
         width: 240,
         height: 140,
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white70),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l.chatSendingClip,
-                style: AppTypography.caption.copyWith(
-                    fontSize: 11, color: message.fromMe ? Colors.white : const Color(0xFFDCDCDE)),
-              ),
-            ],
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 34),
+            Icon(Icons.videocam_outlined,
+                size: 22, color: message.fromMe ? Colors.white : const Color(0xFFDCDCDE)),
+            const SizedBox(height: 8),
+            Text(
+              l.chatSendingClip,
+              style: AppTypography.caption.copyWith(
+                  fontSize: 11, color: message.fromMe ? Colors.white : const Color(0xFFDCDCDE)),
+            ),
+            const Spacer(),
+            _uploadBar(progress, mine: message.fromMe),
+          ],
         ),
       );
     }
@@ -607,6 +616,37 @@ class _ChatScreenState extends State<ChatScreen> {
     }
     return _fileRow(message.attachmentName ?? message.body,
         Icons.attach_file, mine: message.fromMe);
+  }
+
+  /// How much of the file has gone up: a bar and the number, never a spinner
+  /// that cannot say whether the upload is moving at all.
+  Widget _uploadBar(double? progress, {required bool mine}) {
+    final value = progress ?? 0;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
+      child: Row(
+        children: [
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 3,
+                backgroundColor:
+                    (mine ? Colors.white : Colors.black).withValues(alpha: 0.25),
+                valueColor: AlwaysStoppedAnimation<Color>(
+                    mine ? Colors.white : AppColors.red),
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text('${(value * 100).round()}%',
+              style: AppTypography.caption.copyWith(
+                  fontSize: 10,
+                  color: mine ? Colors.white : const Color(0xFFDCDCDE))),
+        ],
+      ),
+    );
   }
 
   Widget _fileRow(String name, IconData icon, {required bool mine}) {
