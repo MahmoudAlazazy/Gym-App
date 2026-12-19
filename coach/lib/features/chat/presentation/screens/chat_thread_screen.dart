@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
-import '../../../../core/di/app_scope.dart';
+import '../../di/chat_module.dart';
 import '../../../../core/services/image_compressor.dart';
 import '../../../../core/services/photo_picker.dart';
 import '../../../../core/services/voice_recorder.dart';
@@ -57,11 +57,12 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_controller != null) return;
+    // The thread's controller comes from the feature's own container, so a
+    // screen never builds its dependencies itself.
     final controller = widget.controller ??
-        ChatThreadController(
-          AppScope.of(context).chat,
-          clientId: widget.clientId,
-          clientName: widget.clientName,
+        chatContainer<ChatThreadController>(
+          param1: widget.clientId,
+          param2: widget.clientName,
         );
     _controller = controller;
     controller.load();
