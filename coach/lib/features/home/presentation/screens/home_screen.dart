@@ -80,7 +80,7 @@ class HomeScreen extends StatelessWidget {
               )
             else
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
                 sliver: SliverList.list(
                   children: [
                     _stats(context, l, controller),
@@ -101,59 +101,31 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  /// The pinned header: avatar, name, role and the bell, over the photo band
-  /// while it is open and on its own once it collapses.
+  /// The pinned header: the coach's photo and the bell, over the photo band
+  /// while it is open and on its own once it collapses. His name is written
+  /// once, in the greeting below it.
   Widget _appBar(BuildContext context, AppLocalizations l, HomeController? controller, String name) {
-    final profile = session?.profile;
     final hour = DateTime.now().hour;
-    final greeting = hour < 12 ? l.homeMorning : (hour < 18 ? l.homeAfternoon : l.homeEvening);
-    final role = (profile?.specialty ?? profile?.headline ?? l.coachRole).trim();
+    // Morning starts at 5, not at midnight: a coach opening the app at 2 in the
+    // morning is still in his evening, and "Good Morning" there reads wrong.
+    final greeting = (hour >= 5 && hour < 12)
+        ? l.homeMorning
+        : (hour >= 12 && hour < 18 ? l.homeAfternoon : l.homeEvening);
     final unread = controller?.unreadMessages ?? 0;
 
     return SliverAppBar(
       pinned: true,
-      expandedHeight: 248,
+      expandedHeight: 208,
       toolbarHeight: 58,
       elevation: 0,
       scrolledUnderElevation: 0,
       backgroundColor: AppColors.background,
       surfaceTintColor: Colors.transparent,
       automaticallyImplyLeading: false,
+      // The bar carries the coach's photo and the bell only: his name reads
+      // once, in the greeting under it, rather than twice on one screen.
       titleSpacing: 16,
-      title: Row(
-        children: [
-          _ringAvatar(name, size: 34),
-          const SizedBox(width: 9),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        name.isEmpty ? l.coachRole : name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.title.copyWith(fontSize: 14),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    const Icon(Icons.verified, size: 13, color: AppColors.red),
-                  ],
-                ),
-                Text(
-                  role.isEmpty ? l.coachRole : role,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.caption.copyWith(fontSize: 10, color: AppColors.textMuted),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+      title: _ringAvatar(name, size: 34),
       actions: [_bell(context, unread), const SizedBox(width: 12)],
       flexibleSpace: FlexibleSpaceBar(
         collapseMode: CollapseMode.parallax,
@@ -181,11 +153,19 @@ class HomeScreen extends StatelessWidget {
                     Text('$greeting \u{1F44B}',
                         style: AppTypography.subtitle.copyWith(fontSize: 17, color: const Color(0xFFEDEDED))),
                     const SizedBox(height: 3),
-                    Text(
-                      name.isEmpty ? l.homeTitle : '$name!',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.screenTitleFor(Directionality.of(context)).copyWith(fontSize: 34),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            name.isEmpty ? l.homeTitle : '$name!',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.screenTitleFor(Directionality.of(context)).copyWith(fontSize: 34),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        const Icon(Icons.verified, size: 19, color: AppColors.red),
+                      ],
                     ),
                   ],
                 ),
