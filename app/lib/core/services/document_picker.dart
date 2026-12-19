@@ -42,9 +42,8 @@ class StoredDocument {
 /// Opens the platform file picker for the document types the coach-docs bucket
 /// accepts. Cancelling is a normal outcome and returns null, not an error.
 ///
-/// Written against file_picker 11.0.3, pinned in pubspec.yaml: that version's
-/// `FilePicker.pickFiles` is a static returning `FilePickerResult?` and takes
-/// `withData`. Do not relax the pin without changing these two calls with it.
+/// Uses file_picker 13's list-returning API. The selected platform file exposes
+/// its bytes directly for upload.
 class DocumentPicker {
   const DocumentPicker();
 
@@ -64,15 +63,13 @@ class DocumentPicker {
   static const int maxVideoBytes = 10 * 1024 * 1024;
 
   Future<PickedDocument?> pickVideo() async {
-    final result = await FilePicker.pickFiles(
+    final files = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: videoExtensions,
-      withData: true,
     );
-    if (result == null || result.files.isEmpty) return null;
-    final file = result.files.first;
-    final bytes = file.bytes;
-    if (bytes == null) return null;
+    if (files.isEmpty) return null;
+    final file = files.first;
+    final bytes = await file.readAsBytes();
     return PickedDocument(
       name: file.name,
       extension: (file.extension ?? 'mp4').toLowerCase(),
@@ -81,15 +78,13 @@ class DocumentPicker {
   }
 
   Future<PickedDocument?> pick() async {
-    final result = await FilePicker.pickFiles(
+    final files = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: allowedExtensions,
-      withData: true,
     );
-    if (result == null || result.files.isEmpty) return null; // cancelled
-    final file = result.files.first;
-    final bytes = file.bytes;
-    if (bytes == null) return null;
+    if (files.isEmpty) return null; // cancelled
+    final file = files.first;
+    final bytes = await file.readAsBytes();
     return PickedDocument(
       name: file.name,
       extension: (file.extension ?? 'bin').toLowerCase(),

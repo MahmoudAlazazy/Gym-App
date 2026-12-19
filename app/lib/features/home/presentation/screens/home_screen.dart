@@ -123,7 +123,11 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     final controller = widget.controller;
     if (controller != null && !controller.isDemo) {
-      controller.load();
+      // Do not notify AnimatedBuilder while this State is still mounting.
+      // Controller.load() changes busy immediately and calls notifyListeners().
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) controller.load();
+      });
     }
   }
 
