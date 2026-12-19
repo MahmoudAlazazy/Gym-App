@@ -1431,12 +1431,17 @@ route({
   summary: 'Send a message to one client',
   auth: 'coach-approved',
   body: z.object({
-    body: z.string().trim().min(1).max(2000),
+    // A message that carries a picture or a clip has no words, so the text is
+    // optional: one of the two has to be there.
+    body: z.string().trim().max(2000).default(''),
     attachment_url: z.string().trim().max(500).optional(),
     attachment_type: z.enum(['image', 'video', 'audio']).optional(),
     // A recorded note's own length. The player cannot always read it from a
     // URL, so the sender stores the seconds it measured.
     attachment_duration_s: z.coerce.number().int().min(0).max(3600).optional(),
+  }).refine((value) => value.body.length > 0 || (value.attachment_url?.length ?? 0) > 0, {
+    message: 'A message needs words or a file',
+    path: ['body'],
   }),
   handler: async ({ params, body, user }: Ctx) => {
     await assertCoachOwnsClient(user!.id, params.clientId);
