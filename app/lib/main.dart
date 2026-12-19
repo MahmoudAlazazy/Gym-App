@@ -7,6 +7,7 @@ import 'core/config/config_error_app.dart';
 import 'core/network/api_config.dart';
 import 'core/di/service_locator.dart';
 import 'core/i18n/locale_controller.dart';
+import 'core/session/session_decision_store.dart';
 import 'features/chat/di/chat_module.dart';
 import 'core/session/deep_link.dart';
 import 'features/workouts/presentation/widgets/muscle_map_body.dart';
@@ -61,5 +62,5 @@ Future<void> main() async {
   // With neither an API address nor old-project credentials the app runs in demo
   // mode: no repositories, and the screens fall back to their local fixtures.
 
-  runApp(GymApp(locales: locales));
+  runApp(GymApp(locales: locales, decisions: SessionDecisionStore()));
 }

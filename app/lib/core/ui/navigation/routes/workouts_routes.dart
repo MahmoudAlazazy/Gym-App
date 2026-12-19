@@ -1,6 +1,8 @@
 // The workouts routes.
 
 import '../nav_support.dart';
+
+import 'package:go_router/go_router.dart';
 import '../route_paths.dart';
 import '../../../../features/catalogue/domain/entities/catalogue_exercise.dart';
 
@@ -53,9 +55,7 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
           // coach prescribed, so the sets he ticks there are the same rows.
           onOpenExercise: (exercise) async {
             final arabic = Localizations.localeOf(context).languageCode == 'ar';
-            await Navigator.of(context).pushNamed(
-              exerciseDetail,
-              arguments: ExerciseArgs(
+            await context.push(exerciseDetail, extra: ExerciseArgs(
                 // What he reads follows his language; the muscle map is fed the
                 // catalogue's own English muscle words, which is what it knows.
                 name: arabic && (exercise.nameAr?.trim().isNotEmpty ?? false)
@@ -104,9 +104,7 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
           controller: controller,
           // The play button opens the exercise itself, with the session it belongs
           // to, so the page can write the ticks for this assignment.
-          onOpenExercise: (exercise) => Navigator.of(context).pushNamed(
-            exerciseDetail,
-            arguments: ExerciseArgs(
+          onOpenExercise: (exercise) => context.push(exerciseDetail, extra: ExerciseArgs(
               // The name follows the page's language here too: opening the
               // exercise from today's session showed the English catalogue name
               // on an Arabic screen.
@@ -129,9 +127,7 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
             browse: ServiceLocator.browseCatalogue,
             onOpen: (Object? exercise) {
               if (exercise is! CatalogueExercise) return;
-              Navigator.of(context).pushNamed(
-                exerciseDetail,
-                arguments: ExerciseArgs(
+              context.push(exerciseDetail, extra: ExerciseArgs(
                   name: exercise.name,
                   targetMuscle: exercise.targetMuscle,
                   secondaryMuscles: exercise.secondaryMuscles,
@@ -152,8 +148,7 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
           entries: [
             NavEntry(
                 AppLocalizations.of(context).navMuscleMap,
-                () => Navigator.of(context)
-                    .pushNamed(muscleMap, arguments: args)),
+                () => context.push(muscleMap, extra: args)),
           ],
           child: ExerciseDetailScreen(
             name: args.name,

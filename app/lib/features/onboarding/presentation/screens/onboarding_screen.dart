@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'package:go_router/go_router.dart';
 import 'package:gym_app/core/ui/widgets/forward_arrow.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -57,7 +59,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           duration: const Duration(milliseconds: 260), curve: Curves.easeOut);
       return;
     }
-    Navigator.of(context).pushReplacementNamed(AppRoutes.signIn);
+    context.pushReplacement(AppRoutes.signIn);
   }
 
   @override
@@ -82,8 +84,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             right: 22,
             child: GestureDetector(
               onTap: widget.onSkip ??
-                  () => Navigator.of(context)
-                      .pushReplacementNamed(AppRoutes.signIn),
+                  () => context.pushReplacement(AppRoutes.signIn),
               child: ScriptText(l.skip,
                   style: AppTypography.label
                       .copyWith(fontSize: 16, fontWeight: FontWeight.w600)),
