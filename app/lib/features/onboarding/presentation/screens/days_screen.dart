@@ -8,7 +8,7 @@ import '../widgets/questionnaire_scaffold.dart';
 class DaysScreen extends StatefulWidget {
   const DaysScreen({super.key, this.controller, this.onNext});
 
-  final GoalProfileCubit? controller;
+  final GoalProfileController? controller;
   final VoidCallback? onNext;
 
   @override

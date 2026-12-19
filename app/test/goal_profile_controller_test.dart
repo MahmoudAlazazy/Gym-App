@@ -40,7 +40,7 @@ void main() {
         createdAt: DateTime(2026, 12, 13),
       ),
     );
-    final controller = GoalProfileCubit(load: LoadGoalProfile(repo));
+    final controller = GoalProfileController(load: LoadGoalProfile(repo));
     await controller.restore();
     expect(controller.answers.goal, FitnessGoal.buildMuscle);
     expect(controller.answers.daysPerWeek, 4);
@@ -49,7 +49,7 @@ void main() {
 
   test('a step is merged with what was answered before it is saved', () async {
     final repo = _FakeGoals();
-    final controller = GoalProfileCubit(save: SaveGoalAnswers(repo));
+    final controller = GoalProfileController(save: SaveGoalAnswers(repo));
     await controller.saveStep(const GoalAnswers(goal: FitnessGoal.loseWeight));
     await controller.saveStep(const GoalAnswers(daysPerWeek: 3));
     expect(repo.lastSaved?.goal, FitnessGoal.loseWeight);
@@ -60,7 +60,7 @@ void main() {
 
   test('the last step marks the questionnaire complete', () async {
     final repo = _FakeGoals();
-    final controller = GoalProfileCubit(save: SaveGoalAnswers(repo));
+    final controller = GoalProfileController(save: SaveGoalAnswers(repo));
     await controller.saveStep(
         const GoalAnswers(goal: FitnessGoal.getInShape, complete: true));
     expect(controller.isComplete, isTrue);
@@ -70,7 +70,7 @@ void main() {
   test('a failed save keeps the answers and records the error', () async {
     final repo = _FakeGoals(
         error: const AppException('permission denied', code: '42501'));
-    final controller = GoalProfileCubit(save: SaveGoalAnswers(repo));
+    final controller = GoalProfileController(save: SaveGoalAnswers(repo));
     final ok = await controller
         .saveStep(const GoalAnswers(experience: ExperienceLevel.advanced));
     expect(ok, isFalse);
