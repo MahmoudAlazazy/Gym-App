@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:math';
 
-import '../../../core/state/controller.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../domain/chat_failure.dart';
 import '../domain/entities/chat_attachment.dart';
 import '../domain/entities/chat_message.dart';
 import '../domain/usecases/chat_usecases.dart';
@@ -12,8 +14,62 @@ import '../domain/usecases/chat_usecases.dart';
 /// connects or drops later, so the screen always has the conversation even when
 /// realtime is down. [live] says which of the two is currently feeding it, and
 /// the screen only apologises for being stale when it actually is.
-class ChatController extends Controller {
-  ChatController({
+class ChatThreadState {
+  const ChatThreadState({
+    this.messages = const <ChatMessage>[],
+    this.live = false,
+    this.peerTyping = false,
+    this.queued = 0,
+    this.uploading = false,
+    this.busy = false,
+    this.failure,
+    this.isDemo = false,
+    this.canSendFiles = false,
+    this.uploadProgress = const <String, double>{},
+  });
+
+  final List<ChatMessage> messages;
+
+  /// True while realtime is feeding the list.
+  final bool live;
+
+  /// True while the other person is typing, from presence on the thread.
+  final bool peerTyping;
+
+  /// How many messages are waiting for the network.
+  final int queued;
+
+  /// True while a file is on its way to the bucket.
+  final bool uploading;
+
+  /// True while an async action the screen started is still running.
+  final bool busy;
+
+  /// The last failure, cleared by the next action.
+  final ChatFailure? failure;
+
+  /// True when the screen runs without a server: nothing leaves the phone.
+  final bool isDemo;
+
+  /// True when the screen can send a file: the bucket path needs a backend.
+  final bool canSendFiles;
+
+  /// How much of each file has gone up, by the token its message carries.
+  final Map<String, double> uploadProgress;
+
+  /// The share of a file that has been uploaded, for the bubble's own bar.
+  /// Null when the message carries no file.
+  double? progressFor(String? token) =>
+      token == null ? null : uploadProgress[token];
+}
+
+/// The chat feature's state holder: one per open thread.
+///
+/// Every call answers through a [ChatFailure] value rather than a throw, so the
+/// screen always has something to show, and the bubble on screen is always the
+/// message the server has.
+class ChatThreadCubit extends Cubit<ChatThreadState> {
+  ChatThreadCubit({
     LoadConversation? load,
     SendChatMessage? send,
     WatchConversation? watch,
@@ -27,7 +83,11 @@ class ChatController extends Controller {
         _sendAttachment = sendAttachment,
         _delete = delete,
         _watchTyping = watchTyping,
-        _setTyping = setTyping;
+        _setTyping = setTyping,
+        super(ChatThreadState(
+          isDemo: load == null || send == null,
+          canSendFiles: sendAttachment != null,
+        ));
 
   final LoadConversation? _load;
   final SendChatMessage? _send;
@@ -37,52 +97,84 @@ class ChatController extends Controller {
   final WatchPeerTyping? _watchTyping;
   final SetChatTyping? _setTyping;
 
-  List<ChatMessage> _messages = const [];
+  List<ChatMessage> _messages = const <ChatMessage>[];
 
   /// Messages typed while the network was away. They are shown, marked as not
   /// sent, and flushed in order when a send succeeds again.
-  final List<ChatMessage> _queue = [];
+  final List<ChatMessage> _queue = <ChatMessage>[];
   bool _flushing = false;
   StreamSubscription<List<ChatMessage>>? _subscription;
   StreamSubscription<bool>? _typingSubscription;
   bool _live = false;
   bool _peerTyping = false;
+  bool _busy = false;
+  ChatFailure? _failure;
+
   /// Files waiting for the network, by the token their message carries.
-  final Map<String, ChatAttachment> _pendingAttachments = {};
+  final Map<String, ChatAttachment> _pendingAttachments = <String, ChatAttachment>{};
 
   /// How much of each file has gone up, by the same token.
-  final Map<String, double> _uploadProgress = {};
+  final Map<String, double> _uploadProgress = <String, double>{};
 
-  /// The share of a file that has been uploaded, for the bubble's own bar.
-  /// Null when the message carries no file.
-  double? progressFor(String? token) =>
-      token == null ? null : _uploadProgress[token];
   bool _typingSent = false;
   Timer? _typingOff;
 
-  List<ChatMessage> get messages => _messages;
-  bool get isDemo => _load == null || _send == null;
+  void _emit() {
+    emit(ChatThreadState(
+      messages: List<ChatMessage>.unmodifiable(_messages),
+      live: _live,
+      peerTyping: _peerTyping,
+      queued: _queue.length,
+      uploading: _pendingAttachments.isNotEmpty,
+      busy: _busy,
+      failure: _failure,
+      isDemo: _load == null || _send == null,
+      canSendFiles: _sendAttachment != null,
+      uploadProgress: Map<String, double>.unmodifiable(_uploadProgress),
+    ));
+  }
 
-  /// True while realtime is feeding the list.
-  bool get live => _live;
+  /// Runs one action with [ChatThreadState.busy] set, recording whatever
+  /// failure it answers with. The screen decides how to show it.
+  Future<bool> _run(Future<ChatFailure?> Function() action) async {
+    if (_busy) return false;
+    _busy = true;
+    _failure = null;
+    _emit();
+    ChatFailure? failure;
+    try {
+      failure = await action();
+    } catch (error) {
+      failure = ChatFailure.from(error);
+    }
+    _busy = false;
+    _failure = failure;
+    _emit();
+    return failure == null;
+  }
 
-  /// How many messages are waiting for the network.
-  int get queued => _queue.length;
-
-  /// True while the other person is typing, from presence on the thread.
-  bool get peerTyping => _peerTyping;
-
-  /// True while a file is on its way to the bucket.
-  bool get uploading => _pendingAttachments.isNotEmpty;
-
-  /// True when the screen can send a file: the bucket path needs a backend.
-  bool get canSendFiles => _sendAttachment != null;
+  /// Re-reads the thread after a write, so the bubble on screen is the row the
+  /// server has even when realtime is down. A failed read leaves the list as it
+  /// is: the write itself already succeeded.
+  Future<void> _reload() async {
+    final useCase = _load;
+    if (useCase == null) return;
+    final result = await useCase();
+    result.fold((_) {}, (messages) => _messages = messages);
+  }
 
   Future<void> load() async {
     final useCase = _load;
     if (useCase == null) return;
-    await run(() async {
-      _messages = await useCase();
+    await _run(() async {
+      final result = await useCase();
+      return result.fold(
+        (failure) => failure,
+        (messages) {
+          _messages = messages;
+          return null;
+        },
+      );
     });
     _subscribe();
     _subscribeTyping();
@@ -96,17 +188,17 @@ class ChatController extends Controller {
       (messages) {
         _messages = messages;
         _live = true;
-        notifyListeners();
+        _emit();
       },
       onError: (Object _) {
         // The socket dropped. The conversation on screen stays, and the screen
         // goes back to saying when it was last read.
         _live = false;
-        notifyListeners();
+        _emit();
       },
       onDone: () {
         _live = false;
-        notifyListeners();
+        _emit();
       },
       cancelOnError: false,
     );
@@ -120,13 +212,13 @@ class ChatController extends Controller {
       (typing) {
         if (typing == _peerTyping) return;
         _peerTyping = typing;
-        notifyListeners();
+        _emit();
       },
       onError: (Object _) {
         // Presence is a hint. Losing it costs the hint, not the thread.
         if (_peerTyping) {
           _peerTyping = false;
-          notifyListeners();
+          _emit();
         }
       },
       cancelOnError: false,
@@ -170,16 +262,18 @@ class ChatController extends Controller {
       failed: true,
     );
     _queue.add(pending);
-    _messages = [..._messages, pending];
-    notifyListeners();
+    _messages = <ChatMessage>[..._messages, pending];
+    _emit();
 
-    final ok = await run(() async {
-      await useCase(trimmed, clientToken: token);
+    return _run(() async {
+      final result = await useCase(trimmed, clientToken: token);
+      if (result.isLeft()) {
+        return result.fold((failure) => failure, (_) => null);
+      }
       _queue.remove(pending);
-      _messages = await _load!.call();
+      await _reload();
+      return null;
     });
-    notifyListeners();
-    return ok;
   }
 
   /// Uploads a file and posts the message that carries it.
@@ -206,38 +300,43 @@ class ChatController extends Controller {
     );
     _queue.add(pending);
     _pendingAttachments[token] = attachment;
-    _messages = [..._messages, pending];
-    notifyListeners();
+    _messages = <ChatMessage>[..._messages, pending];
+    _emit();
 
-    final ok = await run(() async {
-      await useCase(
+    return _run(() async {
+      final result = await useCase(
         attachment,
         clientToken: token,
         onProgress: (progress) {
           _uploadProgress[token] = progress;
-          notifyListeners();
+          _emit();
         },
       );
+      if (result.isLeft()) {
+        return result.fold((failure) => failure, (_) => null);
+      }
       _queue.remove(pending);
       _pendingAttachments.remove(token);
       _uploadProgress.remove(token);
-      _messages = await _load!.call();
+      await _reload();
+      return null;
     });
-    notifyListeners();
-    return ok;
   }
 
   /// Takes a message back from both sides, or hides it from this one. The
   /// thread is re-read afterwards, so what is on screen is what the server has.
-  Future<bool> deleteMessage(ChatMessage message, {required bool forEveryone}) async {
+  Future<bool> deleteMessage(ChatMessage message,
+      {required bool forEveryone}) async {
     final useCase = _delete;
     if (useCase == null) return false;
-    final ok = await run(() async {
-      await useCase(message.id, forEveryone: forEveryone);
-      _messages = await _load!.call();
+    return _run(() async {
+      final result = await useCase(message.id, forEveryone: forEveryone);
+      if (result.isLeft()) {
+        return result.fold((failure) => failure, (_) => null);
+      }
+      await _reload();
+      return null;
     });
-    notifyListeners();
-    return ok;
   }
 
   /// Sends everything still queued, oldest first. Called by the retry on the
@@ -245,43 +344,49 @@ class ChatController extends Controller {
   Future<void> flushQueue() async {
     if (_flushing || _queue.isEmpty || _send == null) return;
     _flushing = true;
-    notifyListeners();
+    _emit();
     try {
       for (final message in List<ChatMessage>.from(_queue)) {
         final attachment = _pendingAttachments[message.clientToken];
-        final ok = await run(() async {
+        final ok = await _run(() async {
           if (attachment != null) {
-            await _sendAttachment!(
+            final result = await _sendAttachment!(
               attachment,
               clientToken: message.clientToken,
               onProgress: (progress) {
                 _uploadProgress[message.clientToken!] = progress;
-                notifyListeners();
+                _emit();
               },
             );
+            final failure = result.fold((failure) => failure, (_) => null);
+            if (failure != null) return failure;
             _pendingAttachments.remove(message.clientToken);
             _uploadProgress.remove(message.clientToken);
           } else {
-            await _send!(message.body, clientToken: message.clientToken);
+            final result =
+                await _send(message.body, clientToken: message.clientToken);
+            final failure = result.fold((failure) => failure, (_) => null);
+            if (failure != null) return failure;
           }
           _queue.remove(message);
-          _messages = await _load!.call();
+          await _reload();
+          return null;
         });
         if (!ok) break;
       }
     } finally {
       _flushing = false;
-      notifyListeners();
+      _emit();
     }
   }
 
   @override
-  void dispose() {
+  Future<void> close() async {
     _typingOff?.cancel();
-    if (_typingSent) _setTyping?.call(false);
-    _subscription?.cancel();
-    _typingSubscription?.cancel();
-    super.dispose();
+    if (_typingSent) unawaited(_setTyping?.call(false) ?? Future<void>.value());
+    await _subscription?.cancel();
+    await _typingSubscription?.cancel();
+    return super.close();
   }
 
   static String _uuid() {

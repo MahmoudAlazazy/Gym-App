@@ -76,7 +76,7 @@ void main() {
       baseUrl: 'https://api.example.test',
     ));
 
-    final thread = await source.conversation();
+    final thread = (await source.conversation()).getOrElse((_) => const []);
 
     expect(thread, hasLength(2));
     expect(thread[0].body, 'How did the squats feel?');

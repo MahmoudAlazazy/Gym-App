@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:gym_app/features/chat/domain/chat_failure.dart';
 import 'package:gym_app/features/chat/domain/entities/chat_attachment.dart';
 import 'package:gym_app/features/chat/domain/entities/chat_message.dart';
 import 'package:gym_app/features/chat/domain/repositories/chat_repository.dart';
 import 'package:gym_app/features/chat/domain/usecases/chat_usecases.dart';
-import 'package:gym_app/features/chat/presentation/chat_controller.dart';
+import 'package:gym_app/features/chat/presentation/chat_thread_cubit.dart';
 
 /// Live chat, and what happens when the socket is not there. The read on open
 /// has to work on its own, because a dropped socket must cost freshness, not
@@ -26,10 +28,13 @@ class _Fake implements ChatRepository {
   void drop() => _controller.addError(StateError('socket gone'));
 
   @override
-  Future<List<ChatMessage>> conversation() async => stored;
+  Future<Either<ChatFailure, List<ChatMessage>>> conversation() async =>
+      Right(stored);
 
   @override
-  Future<void> send(String body, {String? clientToken}) async {
+  Future<Either<ChatFailure, Unit>> send(String body,
+      {String? clientToken,
+      void Function(double)? onProgress}) async {
     stored = [
       ...stored,
       ChatMessage(
@@ -38,11 +43,13 @@ class _Fake implements ChatRepository {
           sentAt: DateTime(2026, 12, 14),
           fromMe: true),
     ];
+    return Right(unit);
   }
 
   @override
-  Future<void> sendAttachment(ChatAttachment attachment,
-      {String? clientToken}) async {
+  Future<Either<ChatFailure, Unit>> sendAttachment(ChatAttachment attachment,
+      {String? clientToken,
+      void Function(double)? onProgress}) async {
     stored = [
       ...stored,
       ChatMessage(
@@ -55,13 +62,21 @@ class _Fake implements ChatRepository {
         attachmentName: attachment.name,
       ),
     ];
+    return Right(unit);
+  }
+
+  @override
+  Future<Either<ChatFailure, Unit>> deleteMessage(String messageId,
+      {required bool forEveryone}) async {
+    stored = [for (final message in stored) if (message.id != messageId) message];
+    return Right(unit);
   }
 
   @override
   Stream<bool> peerTyping() => const Stream<bool>.empty();
 
   @override
-  Future<void> setTyping(bool typing) async {}
+  Future<Either<ChatFailure, Unit>> setTyping(bool typing) async => Right(unit);
 
   @override
   Stream<List<ChatMessage>> watch() {
@@ -70,7 +85,7 @@ class _Fake implements ChatRepository {
   }
 }
 
-ChatController _controller(_Fake fake) => ChatController(
+ChatThreadCubit _controller(_Fake fake) => ChatThreadCubit(
       load: LoadConversation(fake),
       send: SendChatMessage(fake),
       watch: WatchConversation(fake),
@@ -81,8 +96,8 @@ void main() {
     final fake = _Fake();
     final controller = _controller(fake);
     await controller.load();
-    expect(controller.messages, isEmpty);
-    expect(controller.live, isFalse, reason: 'nothing has arrived yet');
+    expect(controller.state.messages, isEmpty);
+    expect(controller.state.live, isFalse, reason: 'nothing has arrived yet');
 
     fake.push([
       ChatMessage(
@@ -93,9 +108,9 @@ void main() {
     ]);
     await Future<void>.delayed(Duration.zero);
 
-    expect(controller.live, isTrue);
-    expect(controller.messages.single.body, 'Ready for tomorrow?');
-    controller.dispose();
+    expect(controller.state.live, isTrue);
+    expect(controller.state.messages.single.body, 'Ready for tomorrow?');
+    controller.close();
   });
 
   test(
@@ -112,16 +127,16 @@ void main() {
           fromMe: false),
     ]);
     await Future<void>.delayed(Duration.zero);
-    expect(controller.live, isTrue);
+    expect(controller.state.live, isTrue);
 
     fake.drop();
     await Future<void>.delayed(Duration.zero);
 
-    expect(controller.live, isFalse,
+    expect(controller.state.live, isFalse,
         reason: 'the screen goes back to saying when it last read');
-    expect(controller.messages, hasLength(1),
+    expect(controller.state.messages, hasLength(1),
         reason: 'nothing is lost when the socket dies');
-    controller.dispose();
+    controller.close();
   });
 
   test('with no realtime at all the thread still opens', () async {
@@ -137,9 +152,9 @@ void main() {
     await controller.load();
     await Future<void>.delayed(Duration.zero);
 
-    expect(controller.messages.single.body, 'From before');
-    expect(controller.live, isFalse);
-    controller.dispose();
+    expect(controller.state.messages.single.body, 'From before');
+    expect(controller.state.live, isFalse);
+    controller.close();
   });
 
   test('sending keeps the words on screen even without realtime', () async {
@@ -149,7 +164,7 @@ void main() {
 
     final ok = await controller.send('On my way');
     expect(ok, isTrue);
-    expect(controller.messages.single.body, 'On my way');
-    controller.dispose();
+    expect(controller.state.messages.single.body, 'On my way');
+    controller.close();
   });
 }

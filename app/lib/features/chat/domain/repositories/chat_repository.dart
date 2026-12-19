@@ -1,9 +1,12 @@
+import 'package:fpdart/fpdart.dart';
+
+import '../chat_failure.dart';
 import '../entities/chat_attachment.dart';
 import '../entities/chat_message.dart';
 
 abstract interface class ChatRepository {
   /// The conversation between the signed-in client and his coach, oldest first.
-  Future<List<ChatMessage>> conversation();
+  Future<Either<ChatFailure, List<ChatMessage>>> conversation();
 
   /// Live updates for the same thread: the whole list again whenever a row
   /// changes. The screen reads once on open as well, so a dropped socket costs
@@ -15,24 +18,24 @@ abstract interface class ChatRepository {
   ///
   /// [clientToken] makes a retry of the same message the same row: the unique
   /// index on (sender, token) rejects the duplicate instead of posting it twice.
-  Future<void> send(String body, {String? clientToken});
+  Future<Either<ChatFailure, Unit>> send(String body, {String? clientToken});
 
   /// Uploads a file to the conversation's bucket and posts the row that points
   /// at it. The row is what the other side reads, so a failed insert takes the
   /// uploaded file back out of the bucket.
-  Future<void> sendAttachment(
+  Future<Either<ChatFailure, Unit>> sendAttachment(
     ChatAttachment attachment, {
     String? clientToken,
     void Function(double progress)? onProgress,
   });
 
   /// Takes a message back from both sides, or hides it from this one.
-  Future<void> deleteMessage(String messageId, {required bool forEveryone});
+  Future<Either<ChatFailure, Unit>> deleteMessage(String messageId, {required bool forEveryone});
 
   /// True while the other person in the thread has the screen open and is
   /// typing. Presence, not a row: it lives only while a screen is open.
   Stream<bool> peerTyping();
 
   /// Tells the other side whether this user is typing.
-  Future<void> setTyping(bool typing);
+  Future<Either<ChatFailure, Unit>> setTyping(bool typing);
 }

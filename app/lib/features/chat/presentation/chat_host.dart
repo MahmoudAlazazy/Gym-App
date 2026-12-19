@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../home/domain/usecases/load_home_overview.dart';
-import 'chat_controller.dart';
+import 'chat_thread_cubit.dart';
 import 'screens/chat_screen.dart';
 
 /// The chat, with the name of the person on the other side.
@@ -12,12 +12,12 @@ import 'screens/chat_screen.dart';
 class ChatHost extends StatefulWidget {
   const ChatHost({
     super.key,
-    this.controller,
+    this.cubit,
     this.loadOverview,
     this.onCheckInMeal,
   });
 
-  final ChatController? controller;
+  final ChatThreadCubit? cubit;
   final LoadHomeOverview? loadOverview;
   final VoidCallback? onCheckInMeal;
 
@@ -49,7 +49,7 @@ class _ChatHostState extends State<ChatHost> {
 
   @override
   Widget build(BuildContext context) => ChatScreen(
-        controller: widget.controller,
+        cubit: widget.cubit,
         coachName: _coachName,
         onCheckInMeal: widget.onCheckInMeal,
       );

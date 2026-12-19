@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:gym_app/features/chat/domain/chat_failure.dart';
 import 'package:gym_app/features/chat/domain/entities/chat_attachment.dart';
 import 'package:gym_app/features/chat/domain/entities/chat_message.dart';
 import 'package:gym_app/features/chat/domain/repositories/chat_repository.dart';
 import 'package:gym_app/features/chat/domain/usecases/chat_usecases.dart';
-import 'package:gym_app/features/chat/presentation/chat_controller.dart';
+import 'package:gym_app/features/chat/presentation/chat_thread_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 
 /// A repository whose attachment upload waits for the test, so the test can
 /// look at the thread while the file is still on its way.
@@ -17,19 +19,22 @@ class _GatedRepository implements ChatRepository {
   int attempts = 0;
 
   @override
-  Future<List<ChatMessage>> conversation() async => List<ChatMessage>.from(rows);
+  Future<Either<ChatFailure, List<ChatMessage>>> conversation() async =>
+      Right(List<ChatMessage>.from(rows));
 
   @override
   Stream<List<ChatMessage>> watch() => const Stream<List<ChatMessage>>.empty();
 
   @override
-  Future<void> send(String body, {String? clientToken}) async {
+  Future<Either<ChatFailure, Unit>> send(String body,
+      {String? clientToken}) async {
     rows.add(ChatMessage(
         id: 'server-${rows.length}', body: body, sentAt: DateTime(2026, 12, 19), fromMe: true));
+    return Right(unit);
   }
 
   @override
-  Future<void> sendAttachment(ChatAttachment attachment,
+  Future<Either<ChatFailure, Unit>> sendAttachment(ChatAttachment attachment,
       {String? clientToken, void Function(double progress)? onProgress}) async {
     attempts++;
     onProgress?.call(0.5);
@@ -45,18 +50,21 @@ class _GatedRepository implements ChatRepository {
       attachmentName: attachment.name,
       mediaUrl: 'https://example.test/clip.mp4',
     ));
+    return Right(unit);
   }
 
   @override
-  Future<void> deleteMessage(String messageId, {required bool forEveryone}) async {
+  Future<Either<ChatFailure, Unit>> deleteMessage(String messageId,
+      {required bool forEveryone}) async {
     rows.removeWhere((m) => m.id == messageId);
+    return Right(unit);
   }
 
   @override
   Stream<bool> peerTyping() => const Stream<bool>.empty();
 
   @override
-  Future<void> setTyping(bool typing) async {}
+  Future<Either<ChatFailure, Unit>> setTyping(bool typing) async => Right(unit);
 }
 
 ChatAttachment _clip() => ChatAttachment(
@@ -66,7 +74,7 @@ ChatAttachment _clip() => ChatAttachment(
       type: 'video',
     );
 
-ChatController _controller(_GatedRepository repo) => ChatController(
+ChatThreadCubit _controller(_GatedRepository repo) => ChatThreadCubit(
       load: LoadConversation(repo),
       send: SendChatMessage(repo),
       watch: WatchConversation(repo),
@@ -83,15 +91,15 @@ void main() {
     final sending = controller.sendAttachment(_clip());
 
     // On screen with the file's own bytes, and the upload still open.
-    expect(controller.messages, hasLength(1));
-    expect(controller.messages.single.localBytes, isNotNull);
-    expect(controller.uploading, isTrue);
+    expect(controller.state.messages, hasLength(1));
+    expect(controller.state.messages.single.localBytes, isNotNull);
+    expect(controller.state.uploading, isTrue);
 
     repo.gate!.complete();
     await sending;
 
-    expect(controller.messages.single.mediaUrl, 'https://example.test/clip.mp4');
-    expect(controller.uploading, isFalse);
+    expect(controller.state.messages.single.mediaUrl, 'https://example.test/clip.mp4');
+    expect(controller.state.uploading, isFalse);
   });
 
   test('a clip that fails stays with a retry, and the retry sends it', () async {
@@ -100,12 +108,12 @@ void main() {
 
     await controller.sendAttachment(_clip());
 
-    expect(controller.messages.single.failed, isTrue);
-    expect(controller.queued, 1);
+    expect(controller.state.messages.single.failed, isTrue);
+    expect(controller.state.queued, 1);
 
     await controller.flushQueue();
 
-    expect(controller.messages.single.failed, isFalse);
-    expect(controller.messages.single.mediaUrl, 'https://example.test/clip.mp4');
+    expect(controller.state.messages.single.failed, isFalse);
+    expect(controller.state.messages.single.mediaUrl, 'https://example.test/clip.mp4');
   });
 }

@@ -49,7 +49,7 @@ export '../../../features/auth/presentation/screens/verify_email_screen.dart';
 export '../../../features/auth/presentation/signup_reason.dart';
 export '../../../features/catalogue/presentation/screens/all_exercises_screen.dart';
 export '../../../features/catalogue/presentation/screens/exercise_browse_screen.dart';
-export '../../../features/chat/presentation/chat_controller.dart';
+export '../../../features/chat/presentation/chat_thread_cubit.dart';
 export '../../../features/chat/presentation/screens/chat_screen.dart';
 export '../../../features/checkout/presentation/screens/checkout_screen.dart';
 export '../../../features/coaches/domain/entities/coach.dart';

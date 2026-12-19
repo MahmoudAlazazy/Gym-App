@@ -1,6 +1,9 @@
 import 'dart:async';
 
+import 'package:fpdart/fpdart.dart';
+
 import '../../../../core/network/api_client.dart';
+import '../../domain/chat_failure.dart';
 import '../../domain/entities/chat_attachment.dart';
 import '../../domain/entities/chat_message.dart';
 import 'chat_source.dart';
@@ -34,7 +37,7 @@ class ApiChatSource implements ChatSource {
   }
 
   @override
-  Future<List<ChatMessage>> conversation() async {
+  Future<Either<ChatFailure, List<ChatMessage>>> conversation() => guardChat(() async {
     final me = await _me();
     final data = await _api.get('/api/v1/client/chat', query: {'limit': 100});
     final items = data is Map<String, dynamic>
@@ -43,14 +46,16 @@ class ApiChatSource implements ChatSource {
     return [
       for (final row in items.whereType<Map<String, dynamic>>()) _map(row, me),
     ];
-  }
+  });
 
   @override
   Stream<List<ChatMessage>> watch() async* {
     // First read straight away so the screen is never empty, then on a timer.
-    yield await conversation();
+    final opened = await conversation();
+    yield opened.getOrElse((_) => const <ChatMessage>[]);
     yield* Stream<List<ChatMessage>>.periodic(pollInterval)
         .asyncMap((_) => conversation())
+        .map((result) => result.getOrElse((_) => opened.getOrElse((_) => const <ChatMessage>[])))
         .handleError((Object _) {
       // A poll that fails leaves the last good list on screen; the next tick
       // tries again. A dropped read must not tear the thread down.
@@ -58,19 +63,22 @@ class ApiChatSource implements ChatSource {
   }
 
   @override
-  Future<void> send(String body, {String? clientToken}) async {
-    // The token is what makes a retry the same message instead of a second one:
-    // the API answers with the row it already wrote when the token repeats.
-    await _api.post('/api/v1/client/chat', body: {
-      'body': body,
-      if (clientToken != null) 'client_token': clientToken,
-    });
-  }
+  Future<Either<ChatFailure, Unit>> send(String body, {String? clientToken}) =>
+      guardChat(() async {
+        // The token is what makes a retry the same message instead of a second
+        // one: the API answers with the row it already wrote when it repeats.
+        await _api.post('/api/v1/client/chat', body: {
+          'body': body,
+          if (clientToken != null) 'client_token': clientToken,
+        });
+        return unit;
+      });
 
   @override
-  Future<void> sendAttachment(ChatAttachment attachment,
+  Future<Either<ChatFailure, Unit>> sendAttachment(ChatAttachment attachment,
       {String? clientToken,
-      void Function(double progress)? onProgress}) async {
+      void Function(double progress)? onProgress}) =>
+      guardChat(() async {
     final kind = attachment.type;
     if (kind != 'image' && kind != 'video') {
       throw UnsupportedError(
@@ -96,14 +104,18 @@ class ApiChatSource implements ChatSource {
       'attachment_type': kind,
       if (clientToken != null) 'client_token': clientToken,
     });
-  }
+    return unit;
+  });
 
   @override
-  Future<void> deleteMessage(String messageId, {required bool forEveryone}) async {
-    await _api.delete(
-      '/api/v1/client/chat/$messageId?scope=${forEveryone ? 'everyone' : 'me'}',
-    );
-  }
+  Future<Either<ChatFailure, Unit>> deleteMessage(String messageId,
+          {required bool forEveryone}) =>
+      guardChat(() async {
+        await _api.delete(
+          '/api/v1/client/chat/$messageId?scope=${forEveryone ? 'everyone' : 'me'}',
+        );
+        return unit;
+      });
 
   /// The API has no presence channel yet, so nothing is emitted and the typing
   /// indicator stays off. This is a gap in the API, not a decision to hide it.
@@ -111,7 +123,8 @@ class ApiChatSource implements ChatSource {
   Stream<bool> peerTyping() => const Stream<bool>.empty();
 
   @override
-  Future<void> setTyping(bool typing) async {}
+  Future<Either<ChatFailure, Unit>> setTyping(bool typing) async =>
+      const Right(unit);
 
   ChatMessage _map(Map<String, dynamic> row, String me) {
     DateTime? at(Object? value) =>

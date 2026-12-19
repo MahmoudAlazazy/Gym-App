@@ -7,12 +7,14 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
+import 'package:gym_app/features/chat/domain/chat_failure.dart';
 import 'package:gym_app/features/chat/domain/entities/chat_attachment.dart';
 import 'package:gym_app/features/chat/domain/entities/chat_message.dart';
 import 'package:gym_app/features/chat/domain/repositories/chat_repository.dart';
 import 'package:gym_app/features/chat/domain/usecases/chat_usecases.dart';
-import 'package:gym_app/features/chat/presentation/chat_controller.dart';
+import 'package:gym_app/features/chat/presentation/chat_thread_cubit.dart';
 import 'package:gym_app/features/chat/presentation/screens/chat_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -54,7 +56,7 @@ Future<void> _loadFonts() async {
 
 class _Thread implements ChatRepository {
   @override
-  Future<List<ChatMessage>> conversation() async => [
+  Future<Either<ChatFailure, List<ChatMessage>>> conversation() async => Right([
         ChatMessage(
           id: 'm2',
           body: 'الصورة دي من الجيم الصبح',
@@ -86,23 +88,31 @@ class _Thread implements ChatRepository {
           attachmentName: 'clip2.mp4',
           mediaUrl: 'https://fitclub-api-9nnt.onrender.com/api/v1/uploads/clip2',
         ),
-      ];
+      ]);
 
   @override
   Stream<List<ChatMessage>> watch() => const Stream.empty();
 
   @override
-  Future<void> send(String body, {String? clientToken}) async {}
+  Future<Either<ChatFailure, Unit>> send(String body,
+          {String? clientToken}) async =>
+      Right(unit);
 
   @override
-  Future<void> sendAttachment(ChatAttachment attachment,
-      {String? clientToken}) async {}
+  Future<Either<ChatFailure, Unit>> sendAttachment(ChatAttachment attachment,
+          {String? clientToken, void Function(double)? onProgress}) async =>
+      Right(unit);
+
+  @override
+  Future<Either<ChatFailure, Unit>> deleteMessage(String messageId,
+          {required bool forEveryone}) async =>
+      Right(unit);
 
   @override
   Stream<bool> peerTyping() => const Stream.empty();
 
   @override
-  Future<void> setTyping(bool typing) async {}
+  Future<Either<ChatFailure, Unit>> setTyping(bool typing) async => Right(unit);
 }
 
 void main() {
@@ -114,7 +124,7 @@ void main() {
   testWidgets('a photo and a clip sit in the bubble, nothing frames them',
       (tester) async {
     final thread = _Thread();
-    final controller = ChatController(
+    final controller = ChatThreadCubit(
       load: LoadConversation(thread),
       send: SendChatMessage(thread),
       watch: WatchConversation(thread),
@@ -137,7 +147,7 @@ void main() {
         locale: Locale(locale),
         supportedLocales: const [Locale('en'), Locale('ar')],
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: ChatScreen(controller: controller, coachName: 'Ahmed Shawky'),
+        home: ChatScreen(cubit: controller, coachName: 'Ahmed Shawky'),
       ));
       await tester.pump();
       // The photo is fetched through the fake client, which only answers inside

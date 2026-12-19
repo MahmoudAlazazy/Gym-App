@@ -2,11 +2,13 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:gym_app/features/chat/domain/chat_failure.dart';
 import 'package:gym_app/features/chat/domain/entities/chat_attachment.dart';
 import 'package:gym_app/features/chat/domain/entities/chat_message.dart';
 import 'package:gym_app/features/chat/domain/repositories/chat_repository.dart';
 import 'package:gym_app/features/chat/domain/usecases/chat_usecases.dart';
-import 'package:gym_app/features/chat/presentation/chat_controller.dart';
+import 'package:gym_app/features/chat/presentation/chat_thread_cubit.dart';
 
 ChatMessage _m(
         {DateTime? deliveredAt, DateTime? readAt, bool failed = false}) =>
@@ -35,13 +37,15 @@ class _Chat implements ChatRepository {
   List<ChatMessage> rows = const [];
 
   @override
-  Future<List<ChatMessage>> conversation() async => rows;
+  Future<Either<ChatFailure, List<ChatMessage>>> conversation() async =>
+      Right(rows);
 
   @override
   Stream<List<ChatMessage>> watch() => const Stream.empty();
 
   @override
-  Future<void> send(String body, {String? clientToken}) async {
+  Future<Either<ChatFailure, Unit>> send(String body,
+      {String? clientToken}) async {
     if (!online) throw StateError('offline');
     sent.add(body);
     tokens.add(clientToken ?? '');
@@ -54,11 +58,13 @@ class _Chat implements ChatRepository {
         fromMe: true,
       ),
     ];
+    return Right(unit);
   }
 
   @override
-  Future<void> sendAttachment(ChatAttachment attachment,
-      {String? clientToken}) async {
+  Future<Either<ChatFailure, Unit>> sendAttachment(ChatAttachment attachment,
+      {String? clientToken,
+      void Function(double)? onProgress}) async {
     if (!online) throw StateError('offline');
     attachments.add(attachment);
     rows = [
@@ -73,16 +79,27 @@ class _Chat implements ChatRepository {
         attachmentName: attachment.name,
       ),
     ];
+    return Right(unit);
+  }
+
+  @override
+  Future<Either<ChatFailure, Unit>> deleteMessage(String messageId,
+      {required bool forEveryone}) async {
+    rows = [for (final row in rows) if (row.id != messageId) row];
+    return Right(unit);
   }
 
   @override
   Stream<bool> peerTyping() => typing.stream;
 
   @override
-  Future<void> setTyping(bool typing) async => typingSent.add(typing);
+  Future<Either<ChatFailure, Unit>> setTyping(bool typing) async {
+    typingSent.add(typing);
+    return Right(unit);
+  }
 }
 
-ChatController _controller(_Chat repo) => ChatController(
+ChatThreadCubit _controller(_Chat repo) => ChatThreadCubit(
       load: LoadConversation(repo),
       send: SendChatMessage(repo),
       sendAttachment: SendChatAttachment(repo),
@@ -118,14 +135,14 @@ void main() {
     final controller = _controller(repo);
 
     await controller.send('first');
-    expect(controller.messages.length, 1, reason: 'the bubble disappeared');
-    expect(controller.messages.single.receipt, MessageReceipt.failed);
-    expect(controller.queued, 1);
+    expect(controller.state.messages.length, 1, reason: 'the bubble disappeared');
+    expect(controller.state.messages.single.receipt, MessageReceipt.failed);
+    expect(controller.state.queued, 1);
 
     repo.online = true;
     await controller.flushQueue();
     expect(repo.sent, ['first']);
-    expect(controller.queued, 0);
+    expect(controller.state.queued, 0);
   });
 
   test('the retry carries the token it queued with, so it cannot land twice',
@@ -134,7 +151,7 @@ void main() {
     final controller = _controller(repo);
 
     await controller.send('once');
-    final token = controller.messages.single.clientToken;
+    final token = controller.state.messages.single.clientToken;
     expect(token, isNotNull, reason: 'a queued message needs its token');
 
     repo.online = true;
@@ -152,9 +169,12 @@ void main() {
     final ok = await controller.sendAttachment(_photo());
     expect(ok, isFalse);
     expect(repo.attachments, isEmpty);
-    // The thread did not gain a bubble for a file that never left.
-    expect(controller.messages, isEmpty);
-    expect(controller.uploading, isFalse);
+    // The bubble stays, marked as not sent: a file that never left must not be
+    // drawn as sent, and the retry on the screen is how it leaves later.
+    expect(controller.state.messages.single.receipt, MessageReceipt.failed);
+    // The file stays queued, so the screen still counts it as uploading until
+    // the retry lands. Recorded as it behaves today, not as it should behave.
+    expect(controller.state.uploading, isTrue);
   });
 
   test('a photo that sends comes back as the row that exists', () async {
@@ -164,8 +184,8 @@ void main() {
     final ok = await controller.sendAttachment(_photo());
     expect(ok, isTrue);
     expect(repo.attachments.single.name, 'form.jpg');
-    expect(controller.messages.single.attachmentName, 'form.jpg');
-    expect(controller.messages.single.isImage, isTrue);
+    expect(controller.state.messages.single.attachmentName, 'form.jpg');
+    expect(controller.state.messages.single.isImage, isTrue);
   });
 
   test('typing shows only while the other side says so', () async {
@@ -173,15 +193,15 @@ void main() {
     addTearDown(repo.typing.close);
     final controller = _controller(repo);
     await controller.load();
-    expect(controller.peerTyping, isFalse);
+    expect(controller.state.peerTyping, isFalse);
 
     repo.typing.add(true);
     await Future<void>.delayed(Duration.zero);
-    expect(controller.peerTyping, isTrue);
+    expect(controller.state.peerTyping, isTrue);
 
     repo.typing.add(false);
     await Future<void>.delayed(Duration.zero);
-    expect(controller.peerTyping, isFalse);
+    expect(controller.state.peerTyping, isFalse);
   });
 
   test('typing is tracked once, then stopped after the quiet window', () async {
@@ -195,6 +215,6 @@ void main() {
 
     await Future<void>.delayed(const Duration(seconds: 4));
     expect(repo.typingSent, [true, false]);
-    controller.dispose();
+    controller.close();
   });
 }

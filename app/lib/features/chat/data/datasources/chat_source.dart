@@ -1,3 +1,6 @@
+import 'package:fpdart/fpdart.dart';
+
+import '../../domain/chat_failure.dart';
 import '../../domain/entities/chat_attachment.dart';
 import '../../domain/entities/chat_message.dart';
 
@@ -7,22 +10,22 @@ import '../../domain/entities/chat_message.dart';
 /// API one that serves the thread now. The repository above never learns which
 /// is behind it, so no screen can end up reading two authorities at once.
 abstract interface class ChatSource {
-  Future<List<ChatMessage>> conversation();
+  Future<Either<ChatFailure, List<ChatMessage>>> conversation();
 
   Stream<List<ChatMessage>> watch();
 
-  Future<void> send(String body, {String? clientToken});
+  Future<Either<ChatFailure, Unit>> send(String body, {String? clientToken});
 
-  Future<void> sendAttachment(
+  Future<Either<ChatFailure, Unit>> sendAttachment(
     ChatAttachment attachment, {
     String? clientToken,
     void Function(double progress)? onProgress,
   });
 
   /// Takes a message back from both sides, or hides it from this one.
-  Future<void> deleteMessage(String messageId, {required bool forEveryone});
+  Future<Either<ChatFailure, Unit>> deleteMessage(String messageId, {required bool forEveryone});
 
   Stream<bool> peerTyping();
 
-  Future<void> setTyping(bool typing);
+  Future<Either<ChatFailure, Unit>> setTyping(bool typing);
 }
