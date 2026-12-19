@@ -24,7 +24,7 @@ import 'package:gym_app/features/plan/data/datasources/api_week_plan_data_source
 import 'package:gym_app/features/plan/data/repositories/week_plan_repository_impl.dart';
 import 'package:gym_app/features/plan/domain/usecases/load_week_plan.dart';
 import 'package:gym_app/features/plan/presentation/screens/weekly_schedule_screen.dart';
-import 'package:gym_app/features/plan/presentation/plan_cubit.dart';
+import 'package:gym_app/features/plan/presentation/week_plan_controller.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 const _base = 'https://fitclub-api-9nnt.onrender.com';
@@ -249,7 +249,7 @@ void main() {
         tester,
         'live-week-schedule',
         WeeklyScheduleScreen(
-          controller: PlanCubit(load, clock: () => day ?? DateTime.now()),
+          controller: WeekPlanController(load, clock: () => day ?? DateTime.now()),
           clock: () => day ?? DateTime.now(),
         ));
   });

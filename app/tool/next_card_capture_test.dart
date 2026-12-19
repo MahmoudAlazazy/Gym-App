@@ -16,7 +16,7 @@ import 'package:gym_app/features/plan/domain/repositories/week_plan_repository.d
 import 'package:gym_app/features/plan/domain/entities/week_plan.dart';
 import 'package:gym_app/features/plan/domain/usecases/load_week_plan.dart';
 import 'package:gym_app/features/plan/presentation/screens/your_plan_screen.dart';
-import 'package:gym_app/features/plan/presentation/plan_cubit.dart';
+import 'package:gym_app/features/plan/presentation/week_plan_controller.dart';
 import 'package:gym_app/features/workouts/data/datasources/api_workout_detail_source.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_detail_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
@@ -98,7 +98,7 @@ void main() {
 
     for (final locale in const [Locale('ar'), Locale('en')]) {
       final code = locale.languageCode;
-      final controller = PlanCubit(LoadWeekPlan(_Fixed(week!)));
+      final controller = WeekPlanController(LoadWeekPlan(_Fixed(week!)));
       await tester.runAsync(() async {
         await controller.load();
       });

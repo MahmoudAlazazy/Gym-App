@@ -23,7 +23,7 @@ import '../../../features/home/presentation/screens/home_screen.dart';
 import '../../../features/notifications/presentation/notifications_controller.dart';
 import '../../../features/notifications/presentation/widgets/notification_announcer.dart';
 import '../../../features/plan/presentation/screens/your_plan_screen.dart';
-import '../../../features/plan/presentation/plan_cubit.dart';
+import '../../../features/plan/presentation/week_plan_controller.dart';
 import '../../../features/profile/presentation/profile_cubit.dart';
 import '../../../features/profile/presentation/screens/profile_menu_screen.dart';
 import '../../../features/profile/presentation/screens/profile_screen.dart';
@@ -37,7 +37,6 @@ import '../widgets/chat_bubble.dart';
 import 'route_paths.dart';
 import '../../../features/auth/presentation/registration_cubit.dart';
 import '../../../features/profile/di/profile_module.dart';
-import '../../../features/plan/di/plan_module.dart';
 
 export 'dart:async';
 
@@ -82,7 +81,7 @@ export '../../../features/onboarding/presentation/screens/onboarding_screen.dart
 export '../../../features/onboarding/presentation/screens/splash_screen.dart';
 export '../../../features/plan/presentation/screens/client_plan_screen.dart';
 export '../../../features/plan/presentation/screens/your_plan_screen.dart';
-export '../../../features/plan/presentation/plan_cubit.dart';
+export '../../../features/plan/presentation/week_plan_controller.dart';
 export '../../../features/profile/presentation/profile_cubit.dart';
 export '../../../features/content/data/datasources/api_content_source.dart';
 export '../../../features/content/presentation/screens/content_page_screen.dart';
@@ -228,7 +227,7 @@ Widget clientShell(
       // The plan is the page itself: no bar over it, and every card on it
       // opens the session it names.
       plan: YourPlanScreen(
-        controller: planContainer<PlanCubit>(),
+        controller: WeekPlanController(ServiceLocator.loadWeekPlan),
         onOpenSession: (session) {
           final id = session.assignmentId;
           if (id == null || id.isEmpty) return;

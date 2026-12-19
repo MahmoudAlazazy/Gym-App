@@ -5,8 +5,7 @@ import '../../../di/service_locator.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../features/plan/presentation/client_plan_host.dart';
 import '../../../../features/plan/presentation/screens/weekly_schedule_screen.dart';
-import '../../../../features/plan/di/plan_module.dart';
-import '../../../../features/plan/presentation/plan_cubit.dart';
+import '../../../../features/plan/presentation/week_plan_controller.dart';
 import '../nav_support.dart';
 import '../route_paths.dart';
 
@@ -14,7 +13,7 @@ Map<String, WidgetBuilder> get planRoutes => {
       // The week as a strip of days over the day's sessions, each with the
       // picture of the movement it opens with.
       weeklySchedule: (context) => WeeklyScheduleScreen(
-            controller: planContainer<PlanCubit>(),
+            controller: WeekPlanController(ServiceLocator.loadWeekPlan),
             onOpenSession: (session) {
               final id = session.assignmentId;
               if (id == null || id.isEmpty) return;
@@ -22,7 +21,7 @@ Map<String, WidgetBuilder> get planRoutes => {
             },
           ),
       yourPlan: (context) => YourPlanScreen(
-            controller: planContainer<PlanCubit>(),
+            controller: WeekPlanController(ServiceLocator.loadWeekPlan),
             onOpenSession: (session) {
               final id = session.assignmentId;
               if (id == null || id.isEmpty) return;
