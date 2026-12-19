@@ -5,6 +5,7 @@ import 'package:gym_app/core/error/app_exception.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../core/services/document_picker.dart';
+import '../../../../core/services/video_compressor.dart';
 import '../../../../core/services/media_shrink.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -179,7 +180,10 @@ class _ChatScreenState extends State<ChatScreen> {
       return null;
     }
     if (picked == null) return null;
-    final bytes = await picked.readAsBytes();
+    // The clip goes up at 720p: the same clip reads the same and uploads in a
+    // fraction of the time a raw recording takes.
+    final shrunk = await VideoCompressor.shrinkTo720(picked.path);
+    final bytes = shrunk ?? await picked.readAsBytes();
     if (bytes.length > DocumentPicker.maxVideoBytes) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(

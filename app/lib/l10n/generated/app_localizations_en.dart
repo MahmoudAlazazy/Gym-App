@@ -1,5 +1,5 @@
+// ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -75,7 +75,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exercisesEmpty => 'No exercise matches that.';
 
   @override
-  String get sessionLogEmpty => 'There are no exercises in this session yet. Your coach has not added them.';
+  String get sessionLogEmpty =>
+      'There are no exercises in this session yet. Your coach has not added them.';
 
   @override
   String get clientNameFallback => 'Unnamed client';
@@ -90,7 +91,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get macroFat => 'Fat';
 
   @override
-  String get targetsWhyBody => 'Energy = weight x (30 + 0.9 per training day), then the goal moves it (lose 20% off, get in shape 10% off, build 10% on). Protein is 2.0 g per kg when cutting and 1.8 otherwise, fat is 25% of the calories, carbohydrate is the rest.';
+  String get targetsWhyBody =>
+      'Energy = weight x (30 + 0.9 per training day), then the goal moves it (lose 20% off, get in shape 10% off, build 10% on). Protein is 2.0 g per kg when cutting and 1.8 otherwise, fat is 25% of the calories, carbohydrate is the rest.';
 
   @override
   String targetsWeightFallback(int kg) {
@@ -133,7 +135,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get foodSearchHint => 'Search a food';
 
   @override
-  String get foodSearchPrompt => 'Type at least two letters: the search is the club\'s own food catalogue.';
+  String get foodSearchPrompt =>
+      'Type at least two letters: the search is the club\'s own food catalogue.';
 
   @override
   String get foodSearchEmpty => 'Nothing in the catalogue matches that.';
@@ -185,13 +188,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get membershipCancelTitle => 'Cancel your membership?';
 
   @override
-  String get membershipCancelBody => 'It ends now, not at the end of the period you paid for: the rest of your time with this coach is gone, and he stops seeing you as a client. To come back you subscribe again with a new receipt. There is no undo.';
+  String get membershipCancelBody =>
+      'It ends now, not at the end of the period you paid for: the rest of your time with this coach is gone, and he stops seeing you as a client. To come back you subscribe again with a new receipt. There is no undo.';
 
   @override
   String get membershipCancelConfirm => 'Cancel it';
 
   @override
-  String get membershipCancelFailed => 'The membership could not be cancelled just now. Try again.';
+  String get membershipCancelFailed =>
+      'The membership could not be cancelled just now. Try again.';
 
   @override
   String get mealCheckIn => 'MEAL CHECK-IN';
@@ -298,7 +303,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get becomeCoachTitle => 'Become a Coach';
 
   @override
-  String get becomeCoachBody => 'Train clients on your own terms. Build the plans, set your price, and let the app handle the rest.';
+  String get becomeCoachBody =>
+      'Train clients on your own terms. Build the plans, set your price, and let the app handle the rest.';
 
   @override
   String get registerAsCoach => 'Register as a Coach';
@@ -340,7 +346,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verificationTitle => 'Payment receipt';
 
   @override
-  String get verificationBody => 'Upload a picture of the transfer receipt for your subscription. The admin reviews it before your account is approved.';
+  String get verificationBody =>
+      'Upload a picture of the transfer receipt for your subscription. The admin reviews it before your account is approved.';
 
   @override
   String get uploadDocument => 'Upload the receipt photo';
@@ -355,7 +362,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registrationSuccessful => 'Registration Successful!';
 
   @override
-  String get underReview => 'Your application is under review. You can use the app now, but you cannot take clients until it is approved.';
+  String get underReview =>
+      'Your application is under review. You can use the app now, but you cannot take clients until it is approved.';
 
   @override
   String get goToDashboard => 'Go to Dashboard';
@@ -466,7 +474,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createYourAccount => 'Create Your Account';
 
   @override
-  String get joinCommunity => 'Join the fitness community and start training today.';
+  String get joinCommunity =>
+      'Join the fitness community and start training today.';
 
   @override
   String get orContinueWith => 'or continue with';
@@ -541,7 +550,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openSource => 'Open source';
 
   @override
-  String get openSourceBody => 'Flutter and the packages listed in pubspec.yaml, under their own licences.';
+  String get openSourceBody =>
+      'Flutter and the packages listed in pubspec.yaml, under their own licences.';
 
   @override
   String get formCheckTitle => 'FORM CHECK';
@@ -652,7 +662,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assignToClient => 'Assign to client';
 
   @override
-  String get demoProgramNotSaved => 'Demo mode: this program was not saved or sent.';
+  String get demoProgramNotSaved =>
+      'Demo mode: this program was not saved or sent.';
 
   @override
   String get pushDayTitle => 'PUSH DAY';
@@ -847,13 +858,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whatHappensNext => 'WHAT HAPPENS NEXT';
 
   @override
-  String get nextStepTransfer => 'Transfer the amount to your coach, then keep the receipt.';
+  String get nextStepTransfer =>
+      'Transfer the amount to your coach, then keep the receipt.';
 
   @override
   String get nextStepUpload => 'Upload a picture of the receipt here.';
 
   @override
-  String get nextStepReview => 'An admin reviews it. The membership becomes active after approval.';
+  String get nextStepReview =>
+      'An admin reviews it. The membership becomes active after approval.';
 
   @override
   String get receiptSectionTitle => 'THE RECEIPT';
@@ -889,10 +902,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get waitingTitle => 'WAITING FOR REVIEW';
 
   @override
-  String get waitingBody => 'Your receipt is with the admin. The membership becomes active once it is approved.';
+  String get waitingBody =>
+      'Your receipt is with the admin. The membership becomes active once it is approved.';
 
   @override
-  String get demoReceiptNote => 'Demo: nothing was uploaded and nothing was saved.';
+  String get demoReceiptNote =>
+      'Demo: nothing was uploaded and nothing was saved.';
 
   @override
   String get pendingMembership => 'PENDING REVIEW';
@@ -914,7 +929,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get noTiersYet => 'No tiers yet. Memberships come from your coach, so this fills in once you have one.';
+  String get noTiersYet =>
+      'No tiers yet. Memberships come from your coach, so this fills in once you have one.';
 
   @override
   String get perMonthShort => ' / mo';
@@ -954,7 +970,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupNeededTitle => 'Setup not finished';
 
   @override
-  String get setupNeededBody => 'The app needs one more SQL file on your project before this screen can show real data. Open Supabase, SQL editor, and run this file:';
+  String get setupNeededBody =>
+      'The app needs one more SQL file on your project before this screen can show real data. Open Supabase, SQL editor, and run this file:';
 
   @override
   String get photoFailed => 'The photo did not upload. Try again.';
@@ -1034,7 +1051,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadErrorTitle => 'Could not reach the server';
 
   @override
-  String get loadErrorBody => 'Check your connection and try again. Nothing was lost.';
+  String get loadErrorBody =>
+      'Check your connection and try again. Nothing was lost.';
 
   @override
   String get specialtyStrength => 'Strength';
@@ -1058,13 +1076,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadSlowTitle => 'The server is taking a while';
 
   @override
-  String get loadSlowBody => 'The request took longer than expected. Try again in a moment. Nothing was lost.';
+  String get loadSlowBody =>
+      'The request took longer than expected. Try again in a moment. Nothing was lost.';
 
   @override
   String get loadServerTitle => 'Something went wrong on our side';
 
   @override
-  String get loadServerBody => 'The server returned an error. Try again shortly. Nothing was lost.';
+  String get loadServerBody =>
+      'The server returned an error. Try again shortly. Nothing was lost.';
 
   @override
   String get retry => 'Try again';
@@ -1087,7 +1107,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signOut => 'Sign out';
 
   @override
-  String get languageStoredOnDevice => 'Stored on this device. It stays after you close the app.';
+  String get languageStoredOnDevice =>
+      'Stored on this device. It stays after you close the app.';
 
   @override
   String get enterYourName => 'Enter your name.';
@@ -1102,34 +1123,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordsDoNotMatch => 'The two passwords do not match.';
 
   @override
-  String get confirmYourEmail => 'Check your email and confirm the address, then sign in.';
+  String get confirmYourEmail =>
+      'Check your email and confirm the address, then sign in.';
 
   @override
-  String get emailAlreadyUsed => 'This email already has an account. Sign in instead.';
+  String get emailAlreadyUsed =>
+      'This email already has an account. Sign in instead.';
 
   @override
-  String get passwordRejected => 'The server refused that password. Try a stronger one.';
+  String get passwordRejected =>
+      'The server refused that password. Try a stronger one.';
 
   @override
   String get signUpFailed => 'Could not create the account.';
 
   @override
-  String get signUpNoBackend => 'This build is not connected to the server, so no account was created.';
+  String get signUpNoBackend =>
+      'This build is not connected to the server, so no account was created.';
 
   @override
-  String get signUpRateLimited => 'Too many confirmation emails in a short time. Wait an hour and try again.';
+  String get signUpRateLimited =>
+      'Too many confirmation emails in a short time. Wait an hour and try again.';
 
   @override
-  String get signUpEmailRejected => 'The server rejected that email address. Try another one.';
+  String get signUpEmailRejected =>
+      'The server rejected that email address. Try another one.';
 
   @override
-  String get signUpNoConnection => 'We could not reach the server. Check the connection and try again.';
+  String get signUpNoConnection =>
+      'We could not reach the server. Check the connection and try again.';
 
   @override
   String get changeTheEmail => 'Change the email';
 
   @override
-  String get accountCreatedAnswersPending => 'Your account is created, but the answers did not save. Press again to finish.';
+  String get accountCreatedAnswersPending =>
+      'Your account is created, but the answers did not save. Press again to finish.';
 
   @override
   String get noReviewsYet => 'No reviews yet';
@@ -1232,7 +1261,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get progressRecent => 'Recent sessions';
 
   @override
-  String get progressEmpty => 'Nothing logged yet. Your sets appear here as soon as you finish one.';
+  String get progressEmpty =>
+      'Nothing logged yet. Your sets appear here as soon as you finish one.';
 
   @override
   String get weekdaySun => 'Sun';
@@ -1419,7 +1449,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeBackTitle => 'Welcome back';
 
   @override
-  String get signInSubtitle => 'Sign in to your account and pick up where you left off.';
+  String get signInSubtitle =>
+      'Sign in to your account and pick up where you left off.';
 
   @override
   String get signingIn => 'Signing in...';
@@ -1488,16 +1519,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statYearsUnit => 'yrs';
 
   @override
-  String get plansEmpty => 'This coach has not put a membership up for sale yet. Ask him, or pick another coach.';
+  String get plansEmpty =>
+      'This coach has not put a membership up for sale yet. Ask him, or pick another coach.';
 
   @override
-  String get plansFailed => 'The memberships could not be loaded. Check your connection and try again.';
+  String get plansFailed =>
+      'The memberships could not be loaded. Check your connection and try again.';
 
   @override
   String get membershipsBannerTitle => 'Your membership is with your coach';
 
   @override
-  String get membershipsBannerBody => 'He sets the tiers and the prices. A transfer receipt is reviewed before it counts.';
+  String get membershipsBannerBody =>
+      'He sets the tiers and the prices. A transfer receipt is reviewed before it counts.';
 
   @override
   String get nextPaymentLabel => 'NEXT PAYMENT';
@@ -1524,7 +1558,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bestValue => 'BEST VALUE';
 
   @override
-  String get demoCoachBio => 'Build muscle, burn fat and reach your fitness goals with personalized plans and expert guidance.';
+  String get demoCoachBio =>
+      'Build muscle, burn fat and reach your fitness goals with personalized plans and expert guidance.';
 
   @override
   String pricePerMonth(String price) {
@@ -1586,28 +1621,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formCheckNoteHint => 'What should he look at?';
 
   @override
-  String get formCheckHelper => 'Record the set or pick a clip you already filmed. Your coach checks the form and replies in chat.';
+  String get formCheckHelper =>
+      'Record the set or pick a clip you already filmed. Your coach checks the form and replies in chat.';
 
   @override
   String get formCheckReady => 'Ready to send';
 
   @override
-  String get formCheckUploadSlow => 'The clip took too long to upload. Try again on a better connection, or send a shorter clip.';
+  String get formCheckUploadSlow =>
+      'The clip took too long to upload. Try again on a better connection, or send a shorter clip.';
 
   @override
-  String get formCheckPreviewFailed => 'This clip cannot be played on this phone. You can still send it to your coach.';
+  String get formCheckPreviewFailed =>
+      'This clip cannot be played on this phone. You can still send it to your coach.';
 
   @override
-  String get formCheckTooBig => 'That clip is larger than 10 MB. Record it from the app, or pick a shorter clip.';
+  String get formCheckTooBig =>
+      'That clip is larger than 10 MB. Record it from the app, or pick a shorter clip.';
 
   @override
-  String get formCheckCameraDenied => 'Allow the camera for this app from the phone settings, then try again.';
+  String get formCheckCameraDenied =>
+      'Allow the camera for this app from the phone settings, then try again.';
 
   @override
-  String get formCheckMissingBucket => 'The clips bucket is not on this project yet. Run supabase/19-form-check-clips.sql, then try again.';
+  String get formCheckMissingBucket =>
+      'The clips bucket is not on this project yet. Run supabase/19-form-check-clips.sql, then try again.';
 
   @override
-  String get formCheckNoCoach => 'No coach is linked to your account yet, so there is nobody to send this to.';
+  String get formCheckNoCoach =>
+      'No coach is linked to your account yet, so there is nobody to send this to.';
 
   @override
   String get formCheckDemo => 'Demo mode: nothing was sent.';
@@ -1622,7 +1664,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formCheckNoClips => 'He has not sent a clip yet.';
 
   @override
-  String get formCheckNoBackend => 'Clips appear here once the app is connected.';
+  String get formCheckNoBackend =>
+      'Clips appear here once the app is connected.';
 
   @override
   String get formCheckFileGone => 'The file is no longer in storage.';
@@ -1646,34 +1689,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifAnnouncementTitle => 'A message from the FIT CLUB team';
 
   @override
-  String get notifApplicationApprovedTitle => 'Your coach application was approved';
+  String get notifApplicationApprovedTitle =>
+      'Your coach application was approved';
 
   @override
-  String get notifApplicationApprovedBody => 'You are a coach now. Your clients will show up in your list.';
+  String get notifApplicationApprovedBody =>
+      'You are a coach now. Your clients will show up in your list.';
 
   @override
-  String get notifApplicationRejectedTitle => 'Your coach application was refused';
+  String get notifApplicationRejectedTitle =>
+      'Your coach application was refused';
 
   @override
-  String get notifApplicationRejectedBody => 'You can apply again with the documents it asks for.';
+  String get notifApplicationRejectedBody =>
+      'You can apply again with the documents it asks for.';
 
   @override
   String get notifSubscriptionApprovedTitle => 'Your subscription is active';
 
   @override
-  String get notifSubscriptionApprovedBody => 'Your plan is on your account now.';
+  String get notifSubscriptionApprovedBody =>
+      'Your plan is on your account now.';
 
   @override
   String get notifSubscriptionRejectedTitle => 'Your receipt was refused';
 
   @override
-  String get notifSubscriptionRejectedBody => 'Send a clear photo of the receipt and try again.';
+  String get notifSubscriptionRejectedBody =>
+      'Send a clear photo of the receipt and try again.';
 
   @override
   String get notificationsTitle => 'Notifications';
 
   @override
-  String get notificationsEmpty => 'Nothing yet. Decisions on your application and your subscription land here.';
+  String get notificationsEmpty =>
+      'Nothing yet. Decisions on your application and your subscription land here.';
 
   @override
   String get notificationsMarkAllRead => 'Mark all read';
@@ -1682,7 +1732,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsUnread => 'unread';
 
   @override
-  String get notificationsNoBackend => 'Notifications appear here once the app is connected.';
+  String get notificationsNoBackend =>
+      'Notifications appear here once the app is connected.';
 
   @override
   String get newHere => 'New here?';
@@ -1863,7 +1914,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get checkoutParked => 'No payment provider is connected to the app yet. Nothing is charged and no card details are collected here; the way to pay today is a transfer, with the receipt sent to your coach.';
+  String get checkoutParked =>
+      'No payment provider is connected to the app yet. Nothing is charged and no card details are collected here; the way to pay today is a transfer, with the receipt sent to your coach.';
 
   @override
   String get pickerBodyPart => 'Body part';
@@ -1936,13 +1988,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get demoProgramTitle => 'Mahmoud - 4 week build';
 
   @override
-  String get clientPlanEmpty => 'Your coach has not sent a plan yet. It will appear here as soon as he does.';
+  String get clientPlanEmpty =>
+      'Your coach has not sent a plan yet. It will appear here as soon as he does.';
 
   @override
-  String get creditsIntro => 'Exercise clips are uploaded by coaches and hosted in our own storage. No third-party exercise media is redistributed in this app.';
+  String get creditsIntro =>
+      'Exercise clips are uploaded by coaches and hosted in our own storage. No third-party exercise media is redistributed in this app.';
 
   @override
-  String get creditsFlutter => 'Flutter and the packages listed in pubspec.yaml, each under its own licence.';
+  String get creditsFlutter =>
+      'Flutter and the packages listed in pubspec.yaml, each under its own licence.';
 
   @override
   String get sessionWord => 'Session';
@@ -1963,7 +2018,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalGeneralFitness => 'General fitness';
 
   @override
-  String get clientDetailNoAnswers => 'No answers yet. He has not filled the questionnaire, so there is nothing here to build a plan from.';
+  String get clientDetailNoAnswers =>
+      'No answers yet. He has not filled the questionnaire, so there is nothing here to build a plan from.';
 
   @override
   String get clientDetailNothingReported => 'Nothing reported.';
@@ -1996,7 +2052,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verifyEmailTitle => 'Confirm your email';
 
   @override
-  String get verifyEmailBody => 'We sent a six-digit code to your email address. Enter it here to finish creating your account.';
+  String get verifyEmailBody =>
+      'We sent a six-digit code to your email address. Enter it here to finish creating your account.';
 
   @override
   String get codeWord => 'Six-digit code';
@@ -2020,7 +2077,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get forgotTitle => 'Reset your password';
 
   @override
-  String get forgotBody => 'Enter the email on your account and we will send a six-digit code.';
+  String get forgotBody =>
+      'Enter the email on your account and we will send a six-digit code.';
 
   @override
   String get sendCode => 'Send the code';
@@ -2050,7 +2108,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusExpiredLabel => 'Ended';
 
   @override
-  String get manageSheetBody => 'A plan change is made with your coach. Send him a message and he will review it.';
+  String get manageSheetBody =>
+      'A plan change is made with your coach. Send him a message and he will review it.';
 
   @override
   String get workoutPlanLabel => 'WORKOUT PLAN';
@@ -2064,10 +2123,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get restDayBody => 'No workout is scheduled for today. Your coach will schedule your next session.';
+  String get restDayBody =>
+      'No workout is scheduled for today. Your coach will schedule your next session.';
 
   @override
-  String get sessionEmptyBody => 'Your coach has not added exercises to this session yet.';
+  String get sessionEmptyBody =>
+      'Your coach has not added exercises to this session yet.';
 
   @override
   String get openWorkout => 'Open session';
@@ -2085,7 +2146,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nextSessionsLabel => 'Your next sessions';
 
   @override
-  String get nothingScheduled => 'Your coach has not scheduled anything this week yet.';
+  String get nothingScheduled =>
+      'Your coach has not scheduled anything this week yet.';
 
   @override
   String get scheduledState => 'Scheduled';
@@ -2111,7 +2173,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get programmeFailed => 'We could not load your programme right now.';
 
   @override
-  String get programmeEmpty => 'Your coach has not put sessions in this week of the programme yet.';
+  String get programmeEmpty =>
+      'Your coach has not put sessions in this week of the programme yet.';
 
   @override
   String restBetweenSets(int seconds) {
@@ -2146,7 +2209,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionStartFailed => 'We could not start this session right now.';
 
   @override
-  String get sessionFinishFailed => 'We could not save the session. Your sets are safe; try again.';
+  String get sessionFinishFailed =>
+      'We could not save the session. Your sets are safe; try again.';
 
   @override
   String get doneWord => 'Done';
@@ -2326,13 +2390,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get membershipRequestSent => 'Request sent';
 
   @override
-  String get membershipRequestSentBody => 'Request sent. The club checks the transfer and starts the plan.';
+  String get membershipRequestSentBody =>
+      'Request sent. The club checks the transfer and starts the plan.';
 
   @override
   String get navMembershipDetail => 'Membership detail';
 
   @override
-  String get plansSessionExpired => 'Your session ended. Sign in again to see the memberships.';
+  String get plansSessionExpired =>
+      'Your session ended. Sign in again to see the memberships.';
 
   @override
   String get statWeekSuffix => ' / Week';
@@ -2385,7 +2451,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSaveNetwork => 'No connection. Nothing was saved.';
 
   @override
-  String get profileSaveInvalid => 'Check the name and the phone, then try again.';
+  String get profileSaveInvalid =>
+      'Check the name and the phone, then try again.';
 
   @override
   String get profileNameRequired => 'The name cannot be empty.';
@@ -2406,7 +2473,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noCoachPlanTitle => 'No plan from your coach';
 
   @override
-  String get noCoachPlanBody => 'Build your own: pick the exercises, set the sets, the reps and the weight, save it and start training.';
+  String get noCoachPlanBody =>
+      'Build your own: pick the exercises, set the sets, the reps and the weight, save it and start training.';
 
   @override
   String get buildOwnPlan => 'Build your own plan';
@@ -2457,7 +2525,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get waterGoalReached => 'goal reached';
 
   @override
-  String get waterSaveFailed => 'Could not save your water. Check your connection and tap again.';
+  String get waterSaveFailed =>
+      'Could not save your water. Check your connection and tap again.';
 
   @override
   String get allExercises => 'All exercises';
@@ -2484,7 +2553,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterFavourites => 'Favourites';
 
   @override
-  String get favouritesEmptyBody => 'Nothing saved yet. Tap the star on an exercise to keep it here.';
+  String get favouritesEmptyBody =>
+      'Nothing saved yet. Tap the star on an exercise to keep it here.';
 
   @override
   String get navLibrary => 'Library';
@@ -2493,13 +2563,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pushDayNoSession => 'No session today';
 
   @override
-  String get pushDayNoSessionBody => 'A rest day, or your coach has not scheduled one yet. It will show here as soon as he does.';
+  String get pushDayNoSessionBody =>
+      'A rest day, or your coach has not scheduled one yet. It will show here as soon as he does.';
 
   @override
   String get pushDayNoExercises => 'The session is still empty';
 
   @override
-  String get pushDayNoExercisesBody => 'Your coach made the session and has not put exercises in it yet. We do not show exercises that are not his.';
+  String get pushDayNoExercisesBody =>
+      'Your coach made the session and has not put exercises in it yet. We do not show exercises that are not his.';
 
   @override
   String get targetsProtein => 'Protein (g)';
@@ -2516,12 +2588,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String targetsMacroLine(Object carb, Object fat, Object kcal, Object protein) {
+  String targetsMacroLine(
+      Object carb, Object fat, Object kcal, Object protein) {
     return '$kcal kcal · $protein g protein · $carb g carbs · $fat g fat';
   }
 
   @override
-  String get targetsCoachSets => 'Your coach sets these numbers. You read them here.';
+  String get targetsCoachSets =>
+      'Your coach sets these numbers. You read them here.';
 
   @override
   String targetsSetBy(Object name) {
@@ -2529,10 +2603,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get targetsWaitingForCoach => 'Your coach has not set your numbers yet.';
+  String get targetsWaitingForCoach =>
+      'Your coach has not set your numbers yet.';
 
   @override
-  String get targetsNoCoach => 'You have no coach, so the app\'s suggestion is yours to accept.';
+  String get targetsNoCoach =>
+      'You have no coach, so the app\'s suggestion is yours to accept.';
 
   @override
   String get daySunFull => 'Sunday';
@@ -2592,7 +2668,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileDanger => 'DANGER ZONE';
 
   @override
-  String get profileSignOutBody => 'You will need your password to come back in.';
+  String get profileSignOutBody =>
+      'You will need your password to come back in.';
 
   @override
   String get profileFormCheck => 'Form check';
@@ -2631,13 +2708,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get termsTitle => 'Terms and conditions';
 
   @override
-  String get termsBody => 'FIT CLUB connects you with your coach. He sets the training and the numbers; the app carries them to you.\nYour membership is paid to your coach or the gym. The app records the membership, it does not take the money.\nCalories and macros are the app\'s suggestion until your coach approves them.\nTraining is your responsibility: stop if something hurts, and the app is not a substitute for a doctor.\nRefunds are agreed with your coach, not handled by the app.';
+  String get termsBody =>
+      'FIT CLUB connects you with your coach. He sets the training and the numbers; the app carries them to you.\nYour membership is paid to your coach or the gym. The app records the membership, it does not take the money.\nCalories and macros are the app\'s suggestion until your coach approves them.\nTraining is your responsibility: stop if something hurts, and the app is not a substitute for a doctor.\nRefunds are agreed with your coach, not handled by the app.';
 
   @override
   String get privacyTitle => 'Privacy policy';
 
   @override
-  String get privacyBody => 'We keep what you give us: your name, your phone, your questionnaire answers, and what you log in training and meals.\nYour data lives on the app\'s server, tied to your account. Your coach sees the part that belongs to your training.\nWe do not sell your data and we do not share it with anyone else.\nPhotos and clips you send for a form check are seen by your coach.\nYou can ask your coach or support to delete your account.';
+  String get privacyBody =>
+      'We keep what you give us: your name, your phone, your questionnaire answers, and what you log in training and meals.\nYour data lives on the app\'s server, tied to your account. Your coach sees the part that belongs to your training.\nWe do not sell your data and we do not share it with anyone else.\nPhotos and clips you send for a form check are seen by your coach.\nYou can ask your coach or support to delete your account.';
 
   @override
   String get supportTitle => 'Support and questions';
@@ -2649,25 +2728,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get faqRenewQ => 'How does my membership renew?';
 
   @override
-  String get faqRenewA => 'You renew from the memberships list. Payment is with your coach or the gym; the app only records the state.';
+  String get faqRenewA =>
+      'You renew from the memberships list. Payment is with your coach or the gym; the app only records the state.';
 
   @override
   String get faqCreditQ => 'What is a credit?';
 
   @override
-  String get faqCreditA => 'A credit is a session you hold with your coach. It shows on your membership.';
+  String get faqCreditA =>
+      'A credit is a session you hold with your coach. It shows on your membership.';
 
   @override
   String get faqLanguageQ => 'Where do I change the language?';
 
   @override
-  String get faqLanguageA => 'In My details, under preferences. The choice is kept on this device.';
+  String get faqLanguageA =>
+      'In My details, under preferences. The choice is kept on this device.';
 
   @override
   String get faqLibraryQ => 'Something looks wrong in the exercise library';
 
   @override
-  String get faqLibraryA => 'Send your coach a message with the exercise\'s name and what is wrong with it.';
+  String get faqLibraryA =>
+      'Send your coach a message with the exercise\'s name and what is wrong with it.';
 
   @override
   String get clearDataTitle => 'Clear this device\'s data';
@@ -2682,31 +2765,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAccountTitle => 'Delete your account';
 
   @override
-  String get deleteAccountBody => 'Your account is deleted on the server and cannot be used to sign in again, and every device signed into it is signed out at once. Your name, number and data disappear from your coach and from every search. The email and the phone stay bound to the deleted account, so you cannot open a new one with the same address. There is no undo.';
+  String get deleteAccountBody =>
+      'Your account is deleted on the server and cannot be used to sign in again, and every device signed into it is signed out at once. Your name, number and data disappear from your coach and from every search. The email and the phone stay bound to the deleted account, so you cannot open a new one with the same address. There is no undo.';
 
   @override
   String get deleteAccountPassword => 'Password';
 
   @override
-  String get deleteAccountPasswordNeeded => 'Type your password so we know it is you.';
+  String get deleteAccountPasswordNeeded =>
+      'Type your password so we know it is you.';
 
   @override
   String get deleteAccountConfirm => 'Delete account';
 
   @override
-  String get deleteAccountWrongPassword => 'That password is wrong. Nothing was deleted.';
+  String get deleteAccountWrongPassword =>
+      'That password is wrong. Nothing was deleted.';
 
   @override
-  String get deleteAccountCoachClients => 'You still have clients on an active subscription. Ask the admin to move them to another coach, then delete your account.';
+  String get deleteAccountCoachClients =>
+      'You still have clients on an active subscription. Ask the admin to move them to another coach, then delete your account.';
 
   @override
   String get deleteAccountAlready => 'This account is already deleted.';
 
   @override
-  String get deleteAccountFailed => 'The account could not be deleted just now. Try again in a moment.';
+  String get deleteAccountFailed =>
+      'The account could not be deleted just now. Try again in a moment.';
 
   @override
-  String get clearDataBody => 'This clears from this device: your session, so you are signed out; the language you chose; and any cached data. Nothing on the server is deleted: your workouts, meals, targets and membership stay exactly as they are.';
+  String get clearDataBody =>
+      'This clears from this device: your session, so you are signed out; the language you chose; and any cached data. Nothing on the server is deleted: your workouts, meals, targets and membership stay exactly as they are.';
 
   @override
   String get clearDataConfirm => 'Clear this device';
