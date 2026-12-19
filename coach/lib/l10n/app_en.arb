@@ -899,5 +899,9 @@
   "foodCatOther": "Other",
   "nutToday": "TODAY",
   "chatSending": "Sending…",
-  "chatSendFailed": "Not sent"
+  "chatSendFailed": "Not sent",
+  "chatDeleteTitle": "Delete message",
+  "chatDeleteForMe": "Delete for me",
+  "chatDeleteForEveryone": "Delete for both",
+  "chatDeleted": "This message was deleted"
 }

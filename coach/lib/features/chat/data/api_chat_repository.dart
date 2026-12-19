@@ -50,6 +50,7 @@ class ApiChatRepository implements ChatRepository {
           attachmentUrl: row['attachment_url'] as String?,
           attachmentType: row['attachment_type'] as String?,
           durationSeconds: (row['attachment_duration_s'] as num?)?.toInt(),
+          deletedAt: _at(row['deleted_at']),
         ),
     ];
   }
@@ -114,6 +115,14 @@ class ApiChatRepository implements ChatRepository {
     final url = data is Map<String, dynamic> ? data['url'] as String? : null;
     if (url == null) throw StateError('the upload returned no URL');
     return url;
+  }
+
+  @override
+  Future<void> deleteMessage(String clientId, String messageId,
+      {required bool forEveryone}) async {
+    await _api.delete(
+      '/api/v1/coach/chat/$clientId/$messageId?scope=${forEveryone ? 'everyone' : 'me'}',
+    );
   }
 
   @override

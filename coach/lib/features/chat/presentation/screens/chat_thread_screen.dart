@@ -547,14 +547,96 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
     );
   }
 
+  /// A long press offers the two kinds of delete. A message that never reached
+  /// the server has nothing to delete.
+  Future<void> _showMessageMenu(AppLocalizations l, ChatMessage message) async {
+    if (message.id.startsWith('local-')) return;
+    final controller = _controller;
+    if (controller == null) return;
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: AppColors.surfaceCard,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ScriptText(l.chatDeleteTitle,
+                    style: AppTypography.label.copyWith(fontSize: 13)),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.visibility_off_outlined,
+                  size: 20, color: AppColors.textMuted),
+              title: ScriptText(l.chatDeleteForMe,
+                  style: AppTypography.label.copyWith(fontSize: 14)),
+              onTap: () => Navigator.of(sheet).pop('me'),
+            ),
+            if (message.fromMe)
+              ListTile(
+                leading: const Icon(Icons.delete_outline, size: 20, color: AppColors.red),
+                title: ScriptText(l.chatDeleteForEveryone,
+                    style: AppTypography.label.copyWith(fontSize: 14, color: AppColors.red)),
+                onTap: () => Navigator.of(sheet).pop('everyone'),
+              ),
+            ListTile(
+              title: ScriptText(l.chatCancel,
+                  style: AppTypography.label.copyWith(
+                      fontSize: 14, color: AppColors.textMuted)),
+              onTap: () => Navigator.of(sheet).pop('cancel'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || choice == null || choice == 'cancel') return;
+    await controller.deleteMessage(message, forEveryone: choice == 'everyone');
+  }
+
+  /// A message taken back from both sides: one quiet row where it was.
+  Widget _deletedMessage(AppLocalizations l, ChatMessage message) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Align(
+          alignment: message.fromMe
+              ? AlignmentDirectional.centerEnd
+              : AlignmentDirectional.centerStart,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceCard,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.hairline),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.block, size: 14, color: AppColors.textDim),
+                const SizedBox(width: 6),
+                ScriptText(l.chatDeleted,
+                    style: AppTypography.caption.copyWith(
+                        fontSize: 12, fontStyle: FontStyle.italic, color: AppColors.textDim)),
+              ],
+            ),
+          ),
+        ),
+      );
+
   Widget _message(AppLocalizations l, ChatMessage message) {
+    if (message.isDeleted) return _deletedMessage(l, message);
     final mine = message.fromMe;
     final label = mine ? '${l.chatYou} · ${DateLabels.time(message.sentAt)}' : _senderName(l);
     final border = BorderSide(color: mine ? AppColors.red : const Color(0xFF3A3A3D), width: 2);
     final radius = mine
         ? const BorderRadiusDirectional.horizontal(start: Radius.circular(12))
         : const BorderRadiusDirectional.horizontal(end: Radius.circular(12));
-    return Padding(
+    return GestureDetector(
+      onLongPress: () => _showMessageMenu(l, message),
+      child: Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Column(
         crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
@@ -644,6 +726,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

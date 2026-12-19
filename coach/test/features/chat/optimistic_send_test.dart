@@ -56,6 +56,12 @@ class _GatedRepository implements ChatRepository {
       'https://example.test/note.m4a';
 
   @override
+  Future<void> deleteMessage(String clientId, String messageId,
+      {required bool forEveryone}) async {
+    sent.removeWhere((body) => body.isEmpty);
+  }
+
+  @override
   Future<void> markRead(String clientId) async {}
 }
 

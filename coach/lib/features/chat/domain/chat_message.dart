@@ -9,6 +9,7 @@ class ChatMessage {
     this.attachmentUrl,
     this.attachmentType,
     this.durationSeconds,
+    this.deletedAt,
   });
 
   final String id;
@@ -30,6 +31,12 @@ class ChatMessage {
   /// carried no clip, and on one sent before the length was stored; the bubble
   /// then asks the player instead.
   final int? durationSeconds;
+
+  /// When the message was taken back from both sides. The words and the file are
+  /// gone; the row stays so the thread can say a message was deleted there.
+  final DateTime? deletedAt;
+
+  bool get isDeleted => deletedAt != null;
 
   bool get isImage => attachmentType == 'image' && (attachmentUrl?.isNotEmpty ?? false);
 

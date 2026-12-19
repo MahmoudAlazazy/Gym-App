@@ -833,5 +833,9 @@
   "foodCatOther": "أخرى",
   "nutToday": "اليوم",
   "chatSending": "بيتبعت…",
-  "chatSendFailed": "متبعتتش"
+  "chatSendFailed": "متبعتتش",
+  "chatDeleteTitle": "حذف الرسالة",
+  "chatDeleteForMe": "حذف عندي",
+  "chatDeleteForEveryone": "حذف للطرفين",
+  "chatDeleted": "اتحذفت الرسالة"
 }
