@@ -1,32 +1,28 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/di/app_scope.dart';
-import '../../../../core/i18n/count_label.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
-import '../../../../core/ui/widgets/coach_header.dart';
 import '../../../../core/ui/widgets/load_states.dart';
-import '../../../../core/ui/widgets/row_chevron.dart';
-import '../../../../core/ui/widgets/screen_header.dart';
-import '../../../../core/ui/widgets/script_text.dart';
-import '../../../../core/ui/widgets/stat_tile.dart';
+import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/presentation/session_controller.dart';
+import '../../../clients/domain/coach_client.dart';
 import '../../../clients/presentation/screens/client_detail_screen.dart';
-import '../../../form_checks/presentation/screens/form_checks_screen.dart';
-import '../../../meals/presentation/screens/meal_editor_screen.dart';
+import '../../../programs/presentation/screens/plans_screen.dart';
 import '../../../programs/presentation/screens/program_editor_screen.dart';
 import '../../../programs/presentation/screens/programs_screen.dart';
-import '../../../sessions/domain/coach_session.dart';
-import '../../../sessions/presentation/widgets/assign_sheet.dart';
+import '../../../sessions/presentation/screens/session_editor_screen.dart';
 import '../home_controller.dart';
 
-/// The coach's dashboard: his numbers, his day, and the shortcuts he uses most.
+/// The coach's dashboard, drawn to the reference: his day at the top, the three
+/// numbers he opens the app for, the clients he is about to train, and the four
+/// things he does most.
 ///
-/// Every number is counted from the database on each load. With nothing
-/// connected the badge says DEMO, and with no clients the numbers are honestly
-/// zero rather than a filled-in sample.
+/// Every number on it is what the server counted on this load. A field the API
+/// does not send is simply not drawn: there is no placeholder and no zero where
+/// a real value belongs.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
@@ -34,12 +30,14 @@ class HomeScreen extends StatelessWidget {
     this.session,
     this.demo = false,
     this.onOpenChat,
+    this.onOpenClients,
   });
 
   final HomeController? controller;
   final SessionController? session;
   final bool demo;
   final VoidCallback? onOpenChat;
+  final VoidCallback? onOpenClients;
 
   @override
   Widget build(BuildContext context) {
@@ -51,71 +49,52 @@ class HomeScreen extends StatelessWidget {
   Widget _body(BuildContext context, HomeController? controller) {
     final l = AppLocalizations.of(context);
     final profile = session?.profile;
-    final name = profile?.displayName ?? '';
-    final busy = controller?.busy ?? false;
-    final failed = controller?.hasFailed ?? false;
+    final name = (profile?.fullName ?? '').trim();
 
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
+        top: false,
         child: RefreshIndicator(
           color: AppColors.red,
           backgroundColor: AppColors.surface,
           onRefresh: () async => controller?.load(),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
+            padding: EdgeInsets.zero,
             children: [
-              CoachHeader(
-                eyebrow: l.homeGreeting(
-                    name.isEmpty ? l.coachRole : '\u2068$name\u2069'),
-                title: l.homeTitle,
-                avatarName: name.isEmpty ? null : name,
-                avatarUrl: profile?.avatarUrl,
-                demo: demo,
-              ),
-              const SizedBox(height: 20),
-              if (failed)
-                LoadErrorState(
-                  title: l.loadErrorTitle,
-                  message: l.loadErrorBody,
-                  retryLabel: l.retry,
-                  onRetry: busy ? null : () => controller?.load(),
+              _hero(context, l, controller, name),
+              if (controller?.hasFailed ?? false)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+                  child: LoadErrorState(
+                    title: l.loadErrorTitle,
+                    message: l.loadErrorBody,
+                    retryLabel: l.retry,
+                    onRetry: (controller?.busy ?? false) ? null : () => controller?.load(),
+                  ),
                 )
               else ...[
-                _stats(context, l, controller),
-                const SizedBox(height: 12),
-                _formChecksCard(context, l, controller),
-                const SizedBox(height: 22),
-                SectionTitle(text: l.todaySessions),
-                const SizedBox(height: 12),
-                _todayList(context, l, controller),
-                const SizedBox(height: 22),
-                SectionTitle(text: l.quickActions),
-                const SizedBox(height: 12),
-                _shortcuts(context, l),
-                const SizedBox(height: 12),
-                _libraryCard(context, l),
-                if (controller?.next != null) ...[
-                  const SizedBox(height: 22),
-                  SectionTitle(text: l.nextUp),
-                  const SizedBox(height: 12),
-                  _nextCard(context, l, controller!.next!),
-                ],
-                if (demo) ...[
-                  const SizedBox(height: 20),
-                  Row(
-                    children: [
-                      const Icon(Icons.info_outline, size: 14, color: AppColors.textDim),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: ScriptText(l.demoNote,
-                            style: AppTypography.caption.copyWith(
-                                fontSize: 10.5, height: 1.5, color: AppColors.textDim)),
-                      ),
-                    ],
-                  ),
-                ],
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+                  child: _stats(context, l, controller),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                  child: _overview(context, l, controller),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+                  child: _clients(context, l, controller),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+                  child: _actions(context, l, controller),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
+                  child: _banner(context, l),
+                ),
               ],
             ],
           ),
@@ -124,385 +103,622 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _stats(BuildContext context, AppLocalizations l, HomeController? controller) {
-    // A read that failed is not an empty account: four zeros would tell him he
-    // has no clients and no sessions when the app simply did not reach the
-    // server. Say which one it is, and offer the one action that can fix it.
-    if (controller?.hasFailed ?? false) {
-      return LoadErrorState(
-        title: l.loadErrorTitle,
-        message: l.loadErrorBody,
-        retryLabel: l.retry,
-        onRetry: controller!.busy ? null : controller.load,
-      );
-    }
-    Widget tile(String value, String label, IconData icon, bool accent) => Expanded(
-          child: StatTile(value: value, label: label, icon: icon, accent: accent),
-        );
-    return Column(
-      children: [
-        Row(
-          children: [
-            tile('${controller?.activeClients ?? 0}',
-                CountLabel.clients(l, controller?.activeClients ?? 0),
-                Icons.people_outline_rounded, true),
-            const SizedBox(width: 10),
-            tile('${controller?.sessionsToday ?? 0}',
-                CountLabel.sessionsToday(l, controller?.sessionsToday ?? 0),
-                Icons.fitness_center_rounded, false),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            tile('${controller?.unreadMessages ?? 0}',
-                CountLabel.newMessages(l, controller?.unreadMessages ?? 0),
-                Icons.mark_chat_unread_outlined, false),
-            const SizedBox(width: 10),
-            tile('${controller?.mealsInLibrary ?? 0}',
-                CountLabel.mealsInLibrary(l, controller?.mealsInLibrary ?? 0),
-                Icons.restaurant_menu_rounded, false),
-          ],
-        ),
-      ],
-    );
-  }
+  // ---------------------------------------------------------------- header
 
-  Widget _todayList(BuildContext context, AppLocalizations l, HomeController? controller) {
-    final today = controller?.today ?? const <Assignment>[];
-    if (today.isEmpty) {
-      return _emptyCard(l.todayEmpty);
-    }
-    return Column(
-      children: [
-        for (var i = 0; i < today.length; i++) ...[
-          if (i > 0) const SizedBox(height: 10),
-          _sessionRow(context, l, today[i]),
-        ],
-      ],
-    );
-  }
+  Widget _hero(BuildContext context, AppLocalizations l, HomeController? controller, String name) {
+    final profile = session?.profile;
+    final hour = DateTime.now().hour;
+    final greeting = hour < 12 ? l.homeMorning : (hour < 18 ? l.homeAfternoon : l.homeEvening);
+    final role = (profile?.specialty ?? profile?.headline ?? l.coachRole).trim();
+    final unread = controller?.unreadMessages ?? 0;
 
-  Widget _sessionRow(BuildContext context, AppLocalizations l, Assignment assignment) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () async {
-        await Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => ClientDetailScreen(clientId: assignment.clientId),
-          ),
-        );
-        // Assigning a session from that screen changes today's count and the
-        // next session: the dashboard reads them again instead of going stale.
-        await controller?.load();
-      },
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.hairline),
-        ),
-        child: Row(
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ScriptText(DateLabels.time(assignment.scheduledFor),
-                    style: AppTypography.stat.copyWith(fontSize: 17)),
-                const SizedBox(height: 2),
-                ScriptText(l.today, style: AppTypography.caption.copyWith(fontSize: 10)),
-              ],
+    return SizedBox(
+      height: 306,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset('assets/images/home_coach.jpg', fit: BoxFit.cover, alignment: Alignment.topCenter),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xE6050505), Color(0x99050505), Color(0xFF050505)],
+                stops: [0.0, 0.55, 1.0],
+              ),
             ),
-            const SizedBox(width: 14),
-            Container(width: 2, height: 34, color: AppColors.red),
-            const SizedBox(width: 14),
-            Expanded(
+          ),
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ScriptText(
-                    assignment.clientName.isEmpty ? l.clientNoName : assignment.clientName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.title.copyWith(fontSize: 15),
-                  ),
-                  const SizedBox(height: 3),
-                  ScriptText(
-                    assignment.titleIn(l.localeName.startsWith('ar')).isEmpty
-                        ? l.noProgramYet
-                        : assignment.titleIn(l.localeName.startsWith('ar')),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.subtitle.copyWith(fontSize: 12),
-                  ),
-                ],
-              ),
-            ),
-            const RowChevron(),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _shortcuts(BuildContext context, AppLocalizations l) {
-    final scope = AppScope.of(context);
-    final items = <({String label, IconData icon, VoidCallback action})>[
-      (
-        label: l.quickAssign,
-        icon: Icons.assignment_turned_in_outlined,
-        // The sheet puts a session on a client's calendar, which is exactly
-        // what today's count and the next session are: reload on the way back.
-        action: () async {
-          await AssignSheet.show(context);
-          await controller?.load();
-        },
-      ),
-      (
-        label: l.quickProgram,
-        icon: Icons.calendar_view_week_outlined,
-        action: () async {
-          await Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const ProgramEditorScreen()),
-          );
-          await controller?.load();
-        },
-      ),
-      (
-        label: l.quickMeal,
-        icon: Icons.add_a_photo_outlined,
-        action: () async {
-          await Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => MealEditorScreen(repository: scope.meals)),
-          );
-          await controller?.load();
-        },
-      ),
-      (
-        label: l.quickChat,
-        icon: Icons.forum_outlined,
-        action: onOpenChat ?? () {},
-      ),
-    ];
-    return Row(
-      children: [
-        for (var i = 0; i < items.length; i++) ...[
-          if (i > 0) const SizedBox(width: 9),
-          Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: items[i].action,
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(8, 12, 8, 12),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.hairline),
-                ),
-                child: Column(
-                  children: [
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: const Color(0x1AE6171F),
-                        borderRadius: BorderRadius.circular(12),
+                  Row(
+                    children: [
+                      _bell(context, unread),
+                      const Spacer(),
+                      Flexible(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              l.coachRole,
+                              style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.textMuted),
+                            ),
+                            const SizedBox(height: 2),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    name.isEmpty ? l.coachRole : name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.title.copyWith(fontSize: 15.5),
+                                  ),
+                                ),
+                                const SizedBox(width: 5),
+                                const Icon(Icons.verified, size: 15, color: AppColors.red),
+                              ],
+                            ),
+                            if (role.isNotEmpty) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                role,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.caption.copyWith(fontSize: 10.5, color: AppColors.textMuted),
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
-                      child: Icon(items[i].icon, size: 19, color: AppColors.red),
-                    ),
-                    const SizedBox(height: 9),
-                    ScriptText(
-                      items[i].label,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      style: AppTypography.caption.copyWith(fontSize: 10.5, height: 1.35),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  /// The clips waiting on him. The client app promises the coach looks at the
-  /// form and answers, so the count has a door next to it instead of sitting
-  /// there as a number he cannot act on.
-  Widget _formChecksCard(BuildContext context, AppLocalizations l, HomeController? controller) {
-    final waiting = controller?.formChecksWaiting ?? 0;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () async {
-        await Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const FormChecksScreen()),
-        );
-        await controller?.load();
-      },
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: waiting > 0 ? AppColors.redDeep : AppColors.hairline),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: const Color(0x1AE6171F),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(Icons.videocam_outlined, size: 18, color: AppColors.red),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ScriptText(l.formChecksTitle,
-                      style: AppTypography.title.copyWith(fontSize: 14.5)),
-                  const SizedBox(height: 3),
-                  ScriptText(
-                    waiting == 0 ? l.formChecksNoneWaiting : l.formChecksWaitingCount(waiting),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.caption.copyWith(
-                      fontSize: 11,
-                      color: waiting == 0 ? AppColors.textSecondary : AppColors.red,
+                      const SizedBox(width: 10),
+                      _ringAvatar(name),
+                    ],
+                  ),
+                  const SizedBox(height: 22),
+                  Text(
+                    '$greeting \u{1F44B}',
+                    style: AppTypography.subtitle.copyWith(fontSize: 17, color: const Color(0xFFEDEDED)),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    name.isEmpty ? l.homeTitle : '$name!',
+                    maxLines: 2,
+                    style: AppTypography.screenTitleFor(Directionality.of(context)).copyWith(fontSize: 34),
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: 210,
+                    child: Text(
+                      l.bannerBody,
+                      style: AppTypography.caption.copyWith(fontSize: 12.5, height: 1.5, color: AppColors.textMuted),
                     ),
                   ),
                 ],
               ),
             ),
-            const RowChevron(),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _libraryCard(BuildContext context, AppLocalizations l) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () async {
-        await Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const ProgramsScreen()),
-        );
-        await controller?.load();
-      },
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.hairline),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: const Color(0x1AE6171F),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(Icons.library_books_outlined, size: 18, color: AppColors.red),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ScriptText(l.libraryCardTitle,
-                      style: AppTypography.title.copyWith(fontSize: 14.5)),
-                  const SizedBox(height: 3),
-                  ScriptText(l.libraryCardBody,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.caption.copyWith(fontSize: 11)),
-                ],
-              ),
-            ),
-            const RowChevron(),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _nextCard(BuildContext context, AppLocalizations l, Assignment next) {
+  Widget _bell(BuildContext context, int unread) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 15),
+      width: 42,
+      height: 42,
+      decoration: BoxDecoration(
+        color: const Color(0x66111111),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: AppColors.hairlineStrong),
+      ),
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          const Icon(Icons.notifications_none_rounded, size: 21, color: AppColors.textPrimary),
+          if (unread > 0)
+            Positioned(
+              top: -5,
+              right: -5,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                constraints: const BoxConstraints(minWidth: 17),
+                decoration: BoxDecoration(color: AppColors.red, borderRadius: BorderRadius.circular(9)),
+                child: Text(
+                  unread > 99 ? '99+' : '$unread',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontFamily: 'Inter', fontSize: 9.5, fontWeight: FontWeight.w700, color: Colors.white),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _ringAvatar(String name) {
+    return Container(
+      padding: const EdgeInsets.all(2),
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(colors: [AppColors.red, Color(0xFF7A0C11)]),
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(2),
+        decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.background),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            UserAvatar(name: name.isEmpty ? 'C' : name, size: 46),
+            Positioned(
+              bottom: 0,
+              right: 0,
+              child: Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: AppColors.greenBright,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.background, width: 2),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ------------------------------------------------------------- the numbers
+
+  Widget _stats(BuildContext context, AppLocalizations l, HomeController? controller) {
+    final total = controller?.totalClients ?? 0;
+    final plans = controller?.activePlans ?? 0;
+    final adherence = controller?.adherencePct ?? 0;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: _statCard(Icons.people_alt_rounded, '$total', l.statTotalClients)),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _statCard(
+            Icons.fitness_center_rounded,
+            '$plans',
+            l.statActivePlans,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const PlansScreen()),
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(child: _statCard(Icons.event_available_rounded, '$adherence%', l.statAdherence)),
+      ],
+    );
+  }
+
+  Widget _statCard(IconData icon, String value, String label, {VoidCallback? onTap}) {
+    final card = Container(
+      padding: const EdgeInsets.fromLTRB(10, 14, 10, 13),
+      decoration: BoxDecoration(
+        color: const Color(0xFF121212),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.hairline),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, size: 20, color: AppColors.red),
+          const SizedBox(height: 8),
+          Text(value, style: AppTypography.stat.copyWith(fontSize: 24, height: 1.05)),
+          const SizedBox(height: 5),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.textSecondary),
+          ),
+        ],
+      ),
+    );
+    if (onTap == null) return card;
+    return GestureDetector(onTap: onTap, behavior: HitTestBehavior.opaque, child: card);
+  }
+
+  // ---------------------------------------------------------------- the day
+
+  Widget _overview(BuildContext context, AppLocalizations l, HomeController? controller) {
+    final today = controller?.today ?? const [];
+    final clients = {for (final row in today) row.clientId}.length;
+    final minutes = controller?.estimatedMinutes ?? 0;
+    final now = DateTime.now();
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [Color(0xFF1B0C0E), AppColors.surface],
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [Color(0xFF1C0A0C), Color(0xFF0E0E0E)],
         ),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0x55E6171F)),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ScriptText(
-                  next.titleIn(l.localeName.startsWith('ar')).isEmpty
-                      ? l.noProgramYet
-                      : next.titleIn(l.localeName.startsWith('ar')),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.title.copyWith(fontSize: 16),
-                ),
-                const SizedBox(height: 5),
-                ScriptText(
-                  '${next.clientName.isEmpty ? l.clientNoName : next.clientName} · '
-                  '${DateLabels.day(l, next.scheduledFor)}',
-                  style: AppTypography.subtitle.copyWith(fontSize: 12),
-                ),
-              ],
-            ),
+          Row(
+            children: [
+              Container(width: 3, height: 15, color: AppColors.red),
+              const SizedBox(width: 8),
+              Text(l.todaysOverview, style: AppTypography.sectionTitle.copyWith(fontSize: 15)),
+            ],
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: AppColors.red,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: ScriptText(DateLabels.time(next.scheduledFor),
-                style: AppTypography.label
-                    .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700, color: Colors.white)),
+          const SizedBox(height: 13),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _dateChip(l, now),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l.todaysSessionsTitle, style: AppTypography.title.copyWith(fontSize: 13.5)),
+                    const SizedBox(height: 7),
+                    _line(Icons.people_alt_rounded, l.clientsCountLabel(clients)),
+                    const SizedBox(height: 5),
+                    _line(Icons.schedule_rounded, l.estimatedTimeLabel(_duration(l, minutes))),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              _scheduleButton(context, l),
+            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _emptyCard(String message) {
+  Widget _dateChip(AppLocalizations l, DateTime day) {
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      width: 56,
+      padding: const EdgeInsets.symmetric(vertical: 7),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.hairline),
+        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF01A22), Color(0xFFB31119)]),
+        borderRadius: BorderRadius.circular(13),
       ),
-      child: Row(
+      child: Column(
         children: [
-          const Icon(Icons.event_available_outlined, size: 18, color: AppColors.textDim),
-          const SizedBox(width: 10),
-          Expanded(
-            child: ScriptText(message,
-                style: AppTypography.subtitle.copyWith(fontSize: 12.5, height: 1.45)),
+          Text(
+            DateLabels.weekday(l, day.weekday).toUpperCase(),
+            style: const TextStyle(fontFamily: 'Inter', fontSize: 9, fontWeight: FontWeight.w700, color: Colors.white, letterSpacing: .4),
+          ),
+          Text(
+            '${day.day}',
+            style: const TextStyle(fontFamily: 'Inter', fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white, height: 1.15),
+          ),
+          Text(
+            DateLabels.month(l, day.month).toUpperCase(),
+            style: const TextStyle(fontFamily: 'Inter', fontSize: 9, fontWeight: FontWeight.w700, color: Colors.white, letterSpacing: .4),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _line(IconData icon, String text) {
+    return Row(
+      children: [
+        Icon(icon, size: 14, color: AppColors.textMuted),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.caption.copyWith(fontSize: 11.5, color: const Color(0xFFD6D6D8))),
+        ),
+      ],
+    );
+  }
+
+  Widget _scheduleButton(BuildContext context, AppLocalizations l) {
+    return GestureDetector(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const ProgramsScreen(initialIndex: 1)),
+      ),
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(colors: [Color(0xFFF01A22), Color(0xFFC91521)]),
+          borderRadius: BorderRadius.circular(11),
+        ),
+        child: Row(
+          children: [
+            Text(l.viewSchedule, style: const TextStyle(fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
+            const SizedBox(width: 4),
+            const Icon(Icons.chevron_right_rounded, size: 15, color: Colors.white),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _duration(AppLocalizations l, int minutes) {
+    if (minutes <= 0) return '0';
+    final hours = minutes ~/ 60;
+    final rest = minutes % 60;
+    final parts = <String>[
+      if (hours > 0) l.durationHours('$hours'),
+      if (rest > 0) l.durationMinutes('$rest'),
+    ];
+    return parts.join(' ');
+  }
+
+  // -------------------------------------------------------------- the clients
+
+  Widget _clients(BuildContext context, AppLocalizations l, HomeController? controller) {
+    final clients = controller?.topClients ?? const <CoachClient>[];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(width: 3, height: 15, color: AppColors.red),
+            const SizedBox(width: 8),
+            Text(l.yourClients, style: AppTypography.sectionTitle.copyWith(fontSize: 15)),
+            const Spacer(),
+            GestureDetector(
+              onTap: onOpenClients,
+              behavior: HitTestBehavior.opaque,
+              child: Row(
+                children: [
+                  Text(l.viewAll, style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.red)),
+                  const Icon(Icons.chevron_right_rounded, size: 16, color: AppColors.red),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (clients.isEmpty)
+          Text(l.clientsEmpty, style: AppTypography.caption.copyWith(fontSize: 12, height: 1.5))
+        else
+          Row(
+            children: [
+              for (var i = 0; i < clients.length; i++) ...[
+                if (i > 0) const SizedBox(width: 10),
+                Expanded(child: _clientCell(context, l, clients[i])),
+              ],
+              for (var i = clients.length; i < 4; i++) ...[
+                const SizedBox(width: 10),
+                const Expanded(child: SizedBox()),
+              ],
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _clientCell(BuildContext context, AppLocalizations l, CoachClient client) {
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    final name = (client.fullName ?? '').trim();
+    final plan = client.planNameIn(arabic) ?? client.programTitleIn(arabic) ?? '';
+    return GestureDetector(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => ClientDetailScreen(clientId: client.id)),
+      ),
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        children: [
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(1.5),
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(colors: [Color(0x99E6171F), Color(0x227A0C11)]),
+                ),
+                child: UserAvatar(name: name.isEmpty ? '?' : name, size: 52),
+              ),
+              Positioned(
+                bottom: 1,
+                right: 1,
+                child: Container(
+                  width: 11,
+                  height: 11,
+                  decoration: BoxDecoration(
+                    color: AppColors.greenBright,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.background, width: 2),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 7),
+          Text(
+            name.isEmpty ? l.clientNoName : name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: AppTypography.caption.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+          ),
+          if (plan.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(
+              plan,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: AppTypography.caption.copyWith(fontSize: 10, color: AppColors.greenBright),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // ------------------------------------------------------------ the shortcuts
+
+  Widget _actions(BuildContext context, AppLocalizations l, HomeController? controller) {
+    final scope = AppScope.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(width: 3, height: 15, color: AppColors.red),
+            const SizedBox(width: 8),
+            Text(l.quickActions, style: AppTypography.sectionTitle.copyWith(fontSize: 15)),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: _actionTile(
+                Icons.assignment_outlined,
+                l.quickCreatePlan,
+                () async {
+                  await Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const ProgramEditorScreen()),
+                  );
+                  await controller?.load();
+                },
+              ),
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: _actionTile(
+                Icons.fitness_center_rounded,
+                l.quickAddExercise,
+                () async {
+                  await Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const SessionEditorScreen()),
+                  );
+                  await controller?.load();
+                },
+              ),
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: _actionTile(
+                Icons.groups_rounded,
+                l.quickManageClients,
+                () => onOpenClients?.call(),
+              ),
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: _actionTile(
+                Icons.chat_bubble_rounded,
+                l.quickChatLabel,
+                () => onOpenChat?.call(),
+              ),
+            ),
+          ],
+        ),
+        if (scope.demo) const SizedBox.shrink(),
+      ],
+    );
+  }
+
+  Widget _actionTile(IconData icon, String label, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        height: 74,
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+        decoration: BoxDecoration(
+          color: const Color(0xFF121212),
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(color: AppColors.hairline),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 20, color: AppColors.red),
+            const SizedBox(height: 7),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.caption.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------- the banner
+
+  Widget _banner(BuildContext context, AppLocalizations l) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(18),
+      child: SizedBox(
+        height: 128,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset('assets/images/coach_card.jpg', fit: BoxFit.cover, alignment: Alignment.centerLeft),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [Color(0xCC050505), Color(0xF2050505)],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    l.bannerTitle,
+                    textAlign: TextAlign.end,
+                    style: AppTypography.title.copyWith(fontSize: 16, color: AppColors.textPrimary),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l.bannerBody,
+                    textAlign: TextAlign.end,
+                    style: AppTypography.caption.copyWith(fontSize: 11.5, color: AppColors.textSecondary),
+                  ),
+                  const SizedBox(height: 10),
+                  GestureDetector(
+                    onTap: () => onOpenClients?.call(),
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(colors: [Color(0xFFF01A22), Color(0xFFC91521)]),
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(l.bannerCta, style: const TextStyle(fontFamily: 'Inter', fontSize: 11.5, fontWeight: FontWeight.w700, color: Colors.white)),
+                          const SizedBox(width: 4),
+                          const Icon(Icons.chevron_right_rounded, size: 15, color: Colors.white),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

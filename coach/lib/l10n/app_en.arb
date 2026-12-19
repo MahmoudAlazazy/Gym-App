@@ -339,7 +339,7 @@
       }
     }
   },
-  "clientsCountLabel": "{count} clients",
+  "clientsCountLabel": "{count, plural, =0{No clients} one{{count} Client} other{{count} Clients}}",
   "@clientsCountLabel": {
     "placeholders": {
       "count": {
@@ -634,7 +634,7 @@
   "formCheckAnsweredOn": "Answered {when}",
   "formCheckVideoFailed": "The clip could not be played here.",
   "formCheckLoadingClip": "Opening the clip...",
-  "plansTitle": "My plans",
+  "plansTitle": "Workout Plans",
   "plansEmpty": "No tier yet. A client picks one of these to join you.",
   "plansNotConnected": "Plans appear here once the app is connected.",
   "plansNew": "New plan",
@@ -708,5 +708,64 @@
   "nutPer100": "per 100 g",
   "nutSave": "Save",
   "nutCancel": "Cancel",
-  "nutRemove": "Remove"
+  "nutRemove": "Remove",
+  "homeMorning": "Good Morning",
+  "homeAfternoon": "Good Afternoon",
+  "homeEvening": "Good Evening",
+  "statTotalClients": "Total Clients",
+  "statActivePlans": "Active Plans",
+  "statAdherence": "Client Adherence",
+  "todaysOverview": "Today's Overview",
+  "todaysSessionsTitle": "Today's Sessions",
+  "estimatedTimeLabel": "Estimated Time: {value}",
+  "viewSchedule": "View Schedule",
+  "yourClients": "Your Clients",
+  "viewAll": "View All",
+  "quickCreatePlan": "Create Plan",
+  "quickAddExercise": "Add Exercise",
+  "quickManageClients": "Manage Clients",
+  "quickChatLabel": "Chat",
+  "bannerTitle": "Stronger Together",
+  "bannerBody": "Guide your clients. Achieve more.",
+  "bannerCta": "Start Coaching",
+  "durationHours": "{h}h",
+  "durationMinutes": "{m}m",
+  "plansSubtitle": "Create and manage training plans",
+  "plansSearchHint": "Search plans",
+  "plansFilterAll": "All",
+  "plansFilterActive": "Active",
+  "plansFilterExpired": "Expired",
+  "plansCreate": "Create New Plan",
+  "plansWeeks": "{count, plural, one{{count} Week} other{{count} Weeks}}",
+  "plansDaysPerWeek": "{count, plural, =0{No days set} one{{count} Day/Week} other{{count} Days/Week}}",
+  "plansAssignedTo": "{count, plural, =0{Not assigned yet} one{Assigned to: {count} Client} other{Assigned to: {count} Clients}}",
+  "plansEmptyTitle": "No plans yet",
+  "plansEmptyBody": "Create your first training plan, then assign its sessions to a client.",
+  "plansNoMatch": "No plan matches this search",
+  "plansEdit": "Edit",
+  "plansAssign": "Assign",
+  "plansSortTooltip": "Sort",
+  "plansSortNewest": "Newest first",
+  "plansSortName": "Name (A-Z)",
+  "@plansWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@plansDaysPerWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@plansAssignedTo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

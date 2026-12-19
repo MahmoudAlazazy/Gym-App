@@ -128,6 +128,9 @@ class _RootShellState extends State<RootShell> {
           // The chat shortcut on the dashboard is a door to the chat tab. Without
           // this it was a button that looked live and did nothing.
           onOpenChat: () => _select(3),
+          // "Manage clients" and the banner are doors to the clients tab, for
+          // the same reason: a tile that looks live must do something.
+          onOpenClients: () => _select(1),
         ),
       ),
       RootTab(
