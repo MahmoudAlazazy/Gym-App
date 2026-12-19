@@ -127,9 +127,135 @@ class ChatThreadController extends Controller {
     return ok;
   }
 
+  /* ------------------------- what is on its way ------------------------- */
+
+  /// Messages the coach has sent that the server has not confirmed yet.
+  ///
+  /// The screen draws them the moment he taps send, so the words or the clip
+  /// appear at once and the upload finishes behind them. A row leaves this list
+  /// when the server has it, and stays with [PendingMessage.failed] when it does
+  /// not, so a retry is a tap on the same bubble instead of retyping.
+  List<PendingMessage> _pending = const [];
+  List<PendingMessage> get pending => _pending;
+
+  int _pendingCounter = 0;
+  String _nextLocalId() => 'local-${_clock().microsecondsSinceEpoch}-${_pendingCounter++}';
+
+  Future<void> queueText(String body) async {
+    final text = body.trim();
+    if (text.isEmpty) return;
+    final local = PendingMessage(localId: _nextLocalId(), body: text);
+    _pending = [..._pending, local];
+    notifyListeners();
+    await _deliver(local);
+  }
+
+  Future<void> queuePhoto(List<int> bytes, String extension) async {
+    final local = PendingMessage(
+      localId: _nextLocalId(),
+      body: '',
+      attachmentType: 'image',
+      extension: extension,
+      localBytes: bytes,
+    );
+    _pending = [..._pending, local];
+    notifyListeners();
+    await _deliver(local);
+  }
+
+  Future<void> queueVoice(List<int> bytes, String extension, {int? seconds}) async {
+    final local = PendingMessage(
+      localId: _nextLocalId(),
+      body: '',
+      attachmentType: 'audio',
+      extension: extension,
+      seconds: seconds,
+      localBytes: bytes,
+    );
+    _pending = [..._pending, local];
+    notifyListeners();
+    await _deliver(local);
+  }
+
+  /// Sends a row that failed before, in place, keeping its position.
+  Future<void> retry(PendingMessage local) async {
+    if (!local.failed) return;
+    _replace(local.localId, local.copyWith(failed: false));
+    await _deliver(_pending.firstWhere((p) => p.localId == local.localId));
+  }
+
+  Future<void> _deliver(PendingMessage local) async {
+    try {
+      String? url;
+      final bytes = local.localBytes;
+      if (bytes != null) {
+        url = local.attachmentType == 'image'
+            ? await _repo.uploadChatPhoto(bytes: bytes, extension: local.extension ?? 'jpg')
+            : await _repo.uploadVoice(bytes: bytes, extension: local.extension ?? 'm4a');
+      }
+      await _repo.send(
+        clientId: clientId,
+        body: local.body,
+        attachmentUrl: url,
+        attachmentType: local.attachmentType,
+        attachmentDurationSeconds: local.seconds,
+      );
+      _pending = _pending.where((p) => p.localId != local.localId).toList();
+      _messages = await _repo.loadThread(clientId);
+      _loadedAt = _clock();
+      notifyListeners();
+    } catch (_) {
+      _replace(local.localId, local.copyWith(failed: true));
+    }
+  }
+
+  void _replace(String localId, PendingMessage next) {
+    _pending = [
+      for (final p in _pending) if (p.localId == localId) next else p,
+    ];
+    notifyListeners();
+  }
+
   @override
   void dispose() {
     _subscription?.cancel();
     super.dispose();
   }
+}
+
+/// A message on its way: what the coach sent, drawn at once and held on screen
+/// until the server has it. It carries the file itself when it has one, so the
+/// picture is on screen before the upload has finished.
+class PendingMessage {
+  const PendingMessage({
+    required this.localId,
+    required this.body,
+    this.attachmentType,
+    this.extension,
+    this.seconds,
+    this.localBytes,
+    this.failed = false,
+  });
+
+  final String localId;
+  final String body;
+  final String? attachmentType;
+  final String? extension;
+  final int? seconds;
+  final List<int>? localBytes;
+  final bool failed;
+
+  bool get isImage => attachmentType == 'image' && localBytes != null;
+  bool get isAudio => attachmentType == 'audio';
+  bool get isVideo => attachmentType == 'video';
+
+  PendingMessage copyWith({bool? failed}) => PendingMessage(
+        localId: localId,
+        body: body,
+        attachmentType: attachmentType,
+        extension: extension,
+        seconds: seconds,
+        localBytes: localBytes,
+        failed: failed ?? this.failed,
+      );
 }

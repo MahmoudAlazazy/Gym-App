@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
@@ -45,7 +46,6 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
   final _text = TextEditingController();
   final _scroll = ScrollController();
   ChatThreadController? _controller;
-  bool _sending = false;
   bool _landedOnNewest = false;
   final VoiceRecorder _recorder = VoiceRecorder();
   Timer? _tick;
@@ -76,50 +76,32 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
     super.dispose();
   }
 
+  /// Puts the words on screen at once and lets the send finish behind them. A
+  /// send that fails stays in the thread as a row with a retry, so nothing the
+  /// coach wrote is lost and nothing has to be typed twice.
   Future<void> _send() async {
-    final l = AppLocalizations.of(context);
     final body = _text.text.trim();
-    if (body.isEmpty || _sending) return;
-    setState(() => _sending = true);
-    final ok = await _controller?.send(body) ?? false;
-    if (!mounted) return;
-    setState(() => _sending = false);
-    if (ok) {
-      _text.clear();
-      _scrollToEnd();
-    } else {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: ScriptText(l.chatFailed)));
-    }
+    if (body.isEmpty) return;
+    _text.clear();
+    await _controller?.queueText(body);
+    _scrollToEnd();
   }
 
   /// Picks a picture, uploads it, and sends it. Nothing is sent when the pick
   /// is cancelled or the upload fails: the thread says what happened instead of
   /// showing a message that points at nothing.
   Future<void> _sendPhoto() async {
-    if (_sending) return;
-    final l = AppLocalizations.of(context);
     final PickedPhoto? photo = await PhotoPickerService.pick();
     if (photo == null || !mounted) return;
-    setState(() => _sending = true);
-    final ok = await _controller?.sendPhoto(photo.bytes, photo.extension) ?? false;
-    if (!mounted) return;
-    setState(() => _sending = false);
-    if (ok) {
-      _scrollToEnd();
-    } else {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: ScriptText(l.chatAttachFailed)));
-    }
+    await _controller?.queuePhoto(photo.bytes, photo.extension);
+    _scrollToEnd();
   }
 
   /// Starts recording a note. The microphone may be refused, and a phone with
   /// no recorder writes no file; both are said out loud instead of a timer that
   /// counts for nothing.
   Future<void> _startRecording() async {
-    if (_recording || _sending) return;
+    if (_recording) return;
     final l = AppLocalizations.of(context);
     bool started;
     try {
@@ -168,17 +150,8 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
         ..showSnackBar(SnackBar(content: ScriptText(l.chatVoiceFailed)));
       return;
     }
-    setState(() => _sending = true);
-    final ok = await _controller?.sendVoice(bytes, 'm4a', seconds: seconds) ?? false;
-    if (!mounted) return;
-    setState(() => _sending = false);
-    if (ok) {
-      _scrollToEnd();
-    } else {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: ScriptText(l.chatVoiceFailed)));
-    }
+    await _controller?.queueVoice(bytes, 'm4a', seconds: seconds);
+    _scrollToEnd();
   }
 
   void _scrollToEnd() {
@@ -266,7 +239,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
                         onRetry: controller.busy ? null : controller.load,
                       ),
                     )
-                  : messages.isEmpty
+                  : messages.isEmpty && controller.pending.isEmpty
                       ? Center(
                           child: EmptyState(
                             icon: Icons.chat_bubble_outline_rounded,
@@ -276,7 +249,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
                       : ListView(
                           controller: _scroll,
                           padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                          children: _timeline(l, messages),
+                          children: _timeline(l, messages, controller.pending),
                         ),
             ),
             Container(
@@ -333,7 +306,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
                   : Row(
                 children: [
                   GestureDetector(
-                    onTap: _sending ? null : _sendPhoto,
+                    onTap: _sendPhoto,
                     behavior: HitTestBehavior.opaque,
                     child: Container(
                       height: 46,
@@ -348,7 +321,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
                   ),
                   const SizedBox(width: 6),
                   GestureDetector(
-                    onTap: _sending ? null : _startRecording,
+                    onTap: _startRecording,
                     behavior: HitTestBehavior.opaque,
                     child: Container(
                       height: 46,
@@ -394,24 +367,16 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
                   ),
                   const SizedBox(width: 8),
                   GestureDetector(
-                    onTap: _sending ? null : _send,
+                    onTap: _send,
                     behavior: HitTestBehavior.opaque,
                     child: Container(
                       height: 46,
                       width: 46,
                       decoration: BoxDecoration(
-                        color: _sending ? AppColors.surfaceRaised : AppColors.red,
+                        color: AppColors.red,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: _sending
-                          ? const Center(
-                              child: SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                              ),
-                            )
-                          : const Icon(Icons.send_rounded, size: 18, color: Colors.white),
+                      child: const Icon(Icons.send_rounded, size: 18, color: Colors.white),
                     ),
                   ),
                 ],
@@ -428,7 +393,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
   /// right. A picture the client sent is drawn at the message's own width; a
   /// clip is a tile with the file it points at, never a still from a video we
   /// do not have.
-  List<Widget> _timeline(AppLocalizations l, List<ChatMessage> messages) {
+  List<Widget> _timeline(AppLocalizations l, List<ChatMessage> messages, List<PendingMessage> pending) {
     final rows = <Widget>[];
     String? lastDay;
     for (var i = 0; i < messages.length; i++) {
@@ -440,7 +405,122 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
       }
       rows.add(_message(l, message));
     }
+    // What the coach just sent sits under the last confirmed message, in the
+    // order he sent it, until the server has each one.
+    for (final local in pending) {
+      rows.add(_pendingBubble(l, local));
+    }
     return rows;
+  }
+
+  /// A message that is on its way. It looks like the bubble it will become, and
+  /// says quietly that it is still going. One that failed says so and offers
+  /// the retry on the bubble itself.
+  Widget _pendingBubble(AppLocalizations l, PendingMessage local) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          ScriptText(
+            '${l.chatYou} · ${local.failed ? l.chatSendFailed : l.chatSending}',
+            style: AppTypography.caption.copyWith(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+              color: local.failed ? AppColors.red : Colors.white70,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Container(
+            constraints: const BoxConstraints(maxWidth: 300),
+            decoration: BoxDecoration(
+              color: const Color(0x1AE6171F),
+              borderRadius: const BorderRadiusDirectional.horizontal(start: Radius.circular(12)),
+              border: BorderDirectional(
+                top: BorderSide(color: const Color(0x4DE6171F)),
+                bottom: BorderSide(color: const Color(0x4DE6171F)),
+                start: BorderSide.none,
+                end: BorderSide(color: local.failed ? AppColors.red : AppColors.red, width: 2),
+              ),
+            ),
+            padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (local.isImage)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.memory(
+                      Uint8List.fromList(local.localBytes!),
+                      width: 220,
+                      fit: BoxFit.cover,
+                    ),
+                  )
+                else if (local.isAudio)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.mic_rounded, size: 16, color: Colors.white70),
+                      const SizedBox(width: 8),
+                      ScriptText(
+                        '${l.chatVoiceNote} · ${_clockText(local.seconds)}',
+                        style: AppTypography.caption.copyWith(fontSize: 10, color: Colors.white70),
+                      ),
+                    ],
+                  )
+                else
+                  ScriptText(
+                    local.body,
+                    style: AppTypography.bodyText.copyWith(fontSize: 13.5, color: Colors.white),
+                  ),
+                if (local.failed)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: GestureDetector(
+                      onTap: () => _controller?.retry(local),
+                      behavior: HitTestBehavior.opaque,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.refresh_rounded, size: 14, color: AppColors.red),
+                          const SizedBox(width: 4),
+                          ScriptText(l.retry,
+                              style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.red)),
+                        ],
+                      ),
+                    ),
+                  )
+                else
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SizedBox(
+                          width: 10,
+                          height: 10,
+                          child: CircularProgressIndicator(strokeWidth: 1.5, color: Colors.white54),
+                        ),
+                        const SizedBox(width: 6),
+                        ScriptText(l.chatSending,
+                            style: AppTypography.caption.copyWith(fontSize: 10, color: Colors.white54)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 2),
+        ],
+      ),
+    );
+  }
+
+  String _clockText(int? seconds) {
+    if (seconds == null) return '--:--';
+    final m = (seconds ~/ 60).toString().padLeft(2, '0');
+    final s = (seconds % 60).toString().padLeft(2, '0');
+    return '$m:$s';
   }
 
   Widget _dayDivider(AppLocalizations l, String day, DateTime at, {required bool first}) {
