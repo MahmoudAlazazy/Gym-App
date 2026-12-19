@@ -5,7 +5,7 @@ import 'package:gym_app/core/error/app_exception.dart';
 import 'package:gym_app/features/plan/domain/entities/week_plan.dart';
 import 'package:gym_app/features/plan/domain/repositories/week_plan_repository.dart';
 import 'package:gym_app/features/plan/domain/usecases/load_week_plan.dart';
-import 'package:gym_app/features/plan/presentation/week_plan_cubit.dart';
+import 'package:gym_app/features/plan/presentation/week_plan_controller.dart';
 
 class _FakePlan implements WeekPlanRepository {
   _FakePlan({this.plan, this.error});
@@ -48,7 +48,7 @@ WeekPlan _week() => WeekPlan(
 
 void main() {
   test('loads the week and highlights the first session not done', () async {
-    final controller = WeekPlanCubit(
+    final controller = WeekPlanController(
       LoadWeekPlan(_FakePlan(plan: _week())),
       clock: () => DateTime(2026, 12, 14, 8),
     );
@@ -59,7 +59,7 @@ void main() {
   });
 
   test('selecting a day changes what the screen lists', () async {
-    final controller = WeekPlanCubit(
+    final controller = WeekPlanController(
       LoadWeekPlan(_FakePlan(plan: _week())),
       clock: () => DateTime(2026, 12, 14, 8),
     );
@@ -78,7 +78,7 @@ void main() {
   });
 
   test('a failed read is recorded', () async {
-    final controller = WeekPlanCubit(
+    final controller = WeekPlanController(
       LoadWeekPlan(
           _FakePlan(error: const AppException('no plan', code: 'backend'))),
     );
