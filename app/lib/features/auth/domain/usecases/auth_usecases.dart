@@ -1,3 +1,6 @@
+import 'package:fpdart/fpdart.dart';
+
+import '../auth_failure.dart';
 import '../entities/app_user.dart';
 import '../repositories/auth_repository.dart';
 
@@ -7,7 +10,8 @@ class LoadCurrentUser {
 
   final AuthRepository _repository;
 
-  Future<AppUser?> call() => _repository.currentUser();
+  Future<Either<AuthFailure, AppUser?>> call() =>
+      guardAuth(_repository.currentUser);
 }
 
 class SignIn {
@@ -15,8 +19,9 @@ class SignIn {
 
   final AuthRepository _repository;
 
-  Future<AppUser> call({required String email, required String password}) =>
-      _repository.signIn(email: email, password: password);
+  Future<Either<AuthFailure, AppUser>> call(
+          {required String email, required String password}) =>
+      guardAuth(() => _repository.signIn(email: email, password: password));
 }
 
 class SignUp {
@@ -24,18 +29,18 @@ class SignUp {
 
   final AuthRepository _repository;
 
-  Future<SignUpOutcome> call({
+  Future<Either<AuthFailure, SignUpOutcome>> call({
     required String email,
     required String password,
     String? fullName,
     String? phone,
   }) =>
-      _repository.signUp(
-        email: email,
-        password: password,
-        fullName: fullName,
-        phone: phone,
-      );
+      guardAuth(() => _repository.signUp(
+            email: email,
+            password: password,
+            fullName: fullName,
+            phone: phone,
+          ));
 }
 
 /// Save the parts of his own account he can change.
@@ -44,8 +49,9 @@ class UpdateProfile {
 
   final AuthRepository _repository;
 
-  Future<AppUser> call({String? fullName, String? phone}) =>
-      _repository.updateProfile(fullName: fullName, phone: phone);
+  Future<Either<AuthFailure, AppUser>> call({String? fullName, String? phone}) =>
+      guardAuth(
+          () => _repository.updateProfile(fullName: fullName, phone: phone));
 }
 
 class SignOut {
@@ -53,7 +59,11 @@ class SignOut {
 
   final AuthRepository _repository;
 
-  Future<void> call() => _repository.signOut();
+  Future<Either<AuthFailure, Unit>> call() =>
+      guardAuth(() async {
+        await _repository.signOut();
+        return unit;
+      });
 }
 
 /// Finish the signup with the code from the email.
@@ -64,8 +74,11 @@ class DeleteAccount {
 
   final AuthRepository _repository;
 
-  Future<void> call({required String password}) =>
-      _repository.deleteAccount(password: password);
+  Future<Either<AuthFailure, Unit>> call({required String password}) =>
+      guardAuth(() async {
+        await _repository.deleteAccount(password: password);
+        return unit;
+      });
 }
 
 class VerifyEmail {
@@ -73,8 +86,9 @@ class VerifyEmail {
 
   final AuthRepository _repository;
 
-  Future<AppUser> call({required String email, required String code}) =>
-      _repository.verifyEmail(email: email, code: code);
+  Future<Either<AuthFailure, AppUser>> call(
+          {required String email, required String code}) =>
+      guardAuth(() => _repository.verifyEmail(email: email, code: code));
 }
 
 /// Ask for a fresh code.
@@ -83,8 +97,11 @@ class ResendVerification {
 
   final AuthRepository _repository;
 
-  Future<void> call({required String email}) =>
-      _repository.resendVerification(email: email);
+  Future<Either<AuthFailure, Unit>> call({required String email}) =>
+      guardAuth(() async {
+        await _repository.resendVerification(email: email);
+        return unit;
+      });
 }
 
 /// Email a password reset code.
@@ -93,8 +110,11 @@ class ForgotPassword {
 
   final AuthRepository _repository;
 
-  Future<void> call({required String email}) =>
-      _repository.forgotPassword(email: email);
+  Future<Either<AuthFailure, Unit>> call({required String email}) =>
+      guardAuth(() async {
+        await _repository.forgotPassword(email: email);
+        return unit;
+      });
 }
 
 /// Set a new password with the emailed code.
@@ -103,11 +123,14 @@ class ResetPassword {
 
   final AuthRepository _repository;
 
-  Future<void> call({
+  Future<Either<AuthFailure, Unit>> call({
     required String email,
     required String code,
     required String newPassword,
   }) =>
-      _repository.resetPassword(
-          email: email, code: code, newPassword: newPassword);
+      guardAuth(() async {
+        await _repository.resetPassword(
+            email: email, code: code, newPassword: newPassword);
+        return unit;
+      });
 }

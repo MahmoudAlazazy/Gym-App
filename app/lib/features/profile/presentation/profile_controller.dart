@@ -100,8 +100,11 @@ class ProfileController extends Controller {
     _saved = false;
     var ok = false;
     await run(() async {
-      final user =
+      final result =
           await useCase(fullName: fullName.trim(), phone: phone.trim());
+      final user = result.fold(
+          (failure) => throw AppException(failure.message, code: failure.code),
+          (user) => user);
       _user = user;
       _avatarUrl = user.avatarUrl;
       ok = true;
@@ -123,7 +126,12 @@ class ProfileController extends Controller {
     final useCase = loadCurrentUser;
     if (useCase == null) return;
     await run(() async {
-      final user = await useCase();
+      final result = await useCase();
+      final failure = result.fold((failure) => failure, (_) => null);
+      if (failure != null) {
+        throw AppException(failure.message, code: failure.code);
+      }
+      final user = result.fold((_) => null, (user) => user);
       _user = user;
       _avatarUrl = user?.avatarUrl;
       if (user == null) return;

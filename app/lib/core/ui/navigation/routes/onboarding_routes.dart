@@ -15,7 +15,7 @@ Map<String, WidgetBuilder> get onboardingRoutes => {
         final navigator = Navigator.of(context);
         final draft = ServiceLocator.registrationDraft..restore();
         final goals = GoalProfileController(initial: draft.answers);
-        final auth = authController();
+        final auth = authCubit();
         final registration = RegistrationController(
           auth: auth,
           draft: draft,

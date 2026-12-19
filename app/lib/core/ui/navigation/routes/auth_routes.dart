@@ -9,7 +9,7 @@ Map<String, WidgetBuilder> get authRoutes => {
       auth: (context) {
         final draft = ServiceLocator.registrationDraft..restore();
         return AuthScreen(
-          controller: authController(),
+          controller: authCubit(),
           onSignedUp: (fullName, email, password) {
             draft.keep(fullName: fullName, email: email, password: password);
             context.pushReplacement(questionnaire);
@@ -18,7 +18,7 @@ Map<String, WidgetBuilder> get authRoutes => {
         );
       },
       signIn: (context) => SignInScreen(
-            controller: authController(),
+            controller: authCubit(),
             // The gate decides, so signing in here lands where a reopened app
             // would: the coach list for a client with answers on file.
             onSignedIn: () => unawaited(afterSignIn(context)),
@@ -32,7 +32,7 @@ Map<String, WidgetBuilder> get authRoutes => {
       register: (context) {
         final draft = ServiceLocator.registrationDraft..restore();
         return RegisterScreen(
-          controller: authController(),
+          controller: authCubit(),
           initialName: draft.fullName.isEmpty ? null : draft.fullName,
           initialEmail: draft.email.isEmpty ? null : draft.email,
           onContinue: (fullName, email, password) {
@@ -44,11 +44,11 @@ Map<String, WidgetBuilder> get authRoutes => {
         );
       },
       resetPassword: (context) => ResetPasswordScreen(
-            controller: authController(),
+            controller: authCubit(),
             onSignedIn: () => unawaited(afterSignIn(context)),
           ),
       verifyEmail: (context) => VerifyEmailScreen(
-            controller: authController(),
+            controller: authCubit(),
             onVerified: () => context.go(coaches),
           ),
     };

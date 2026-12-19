@@ -8,6 +8,7 @@ import 'core/network/api_config.dart';
 import 'core/di/service_locator.dart';
 import 'core/i18n/locale_controller.dart';
 import 'core/session/session_decision_store.dart';
+import 'features/auth/di/auth_module.dart';
 import 'features/chat/di/chat_module.dart';
 import 'core/session/deep_link.dart';
 import 'features/workouts/presentation/widgets/muscle_map_body.dart';
@@ -50,6 +51,7 @@ Future<void> main() async {
     // The chat feature reads its cubit from the container; registering it here
     // keeps the screen free of the wiring.
     registerChatModule(chatContainer);
+    registerAuthModule(authContainer);
     if (AppConfig.isBackendConfigured) {
       // Opened from the confirmation email: finish the sign-in before the first
       // frame, so the session gate sends the person to the questionnaire rather

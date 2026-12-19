@@ -8,7 +8,7 @@ import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/features/auth/domain/entities/app_user.dart';
 import 'package:gym_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:gym_app/features/auth/domain/usecases/auth_usecases.dart';
-import 'package:gym_app/features/auth/presentation/auth_controller.dart';
+import 'package:gym_app/features/auth/presentation/auth_cubit.dart';
 import 'package:gym_app/features/auth/presentation/screens/register_screen.dart';
 import 'package:gym_app/features/auth/presentation/screens/reset_password_screen.dart';
 import 'package:gym_app/features/auth/presentation/screens/sign_in_screen.dart';
@@ -93,9 +93,9 @@ class _Server implements AuthRepository {
   Future<void> signOut() async {}
 }
 
-AuthController _controller({bool mailFails = false}) {
+AuthCubit _controller({bool mailFails = false}) {
   final server = _Server(mailFails: mailFails);
-  return AuthController(
+  return AuthCubit(
     signIn: SignIn(server),
     signUp: SignUp(server),
     signOut: SignOut(server),

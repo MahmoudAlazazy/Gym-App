@@ -8,7 +8,7 @@ import 'package:gym_app/features/auth/domain/entities/app_user.dart';
 import 'package:gym_app/features/auth/domain/registration_draft.dart';
 import 'package:gym_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:gym_app/features/auth/domain/usecases/auth_usecases.dart';
-import 'package:gym_app/features/auth/presentation/auth_controller.dart';
+import 'package:gym_app/features/auth/presentation/auth_cubit.dart';
 import 'package:gym_app/features/auth/presentation/registration_controller.dart';
 import 'package:gym_app/features/auth/presentation/screens/register_screen.dart';
 import 'package:gym_app/features/memberships/domain/entities/membership_plan.dart';
@@ -223,7 +223,7 @@ void main() {
     // 1. Fill the form. Nothing is created yet: the details are held.
     final draft = RegistrationDraft();
     await tester.pumpWidget(_app(RegisterScreen(
-      controller: AuthController(signUp: SignUp(_AuthAdapter(backend))),
+      controller: AuthCubit(signUp: SignUp(_AuthAdapter(backend))),
       onContinue: (fullName, email, password) =>
           draft.keep(fullName: fullName, email: email, password: password),
     )));
@@ -239,7 +239,7 @@ void main() {
     // 2. Answer the questionnaire, all four steps.
     var finished = false;
     final goals = GoalProfileController(initial: draft.answers);
-    final auth = AuthController(signUp: SignUp(_AuthAdapter(backend)));
+    final auth = AuthCubit(signUp: SignUp(_AuthAdapter(backend)));
     final registration = RegistrationController(
       auth: auth,
       draft: draft,
