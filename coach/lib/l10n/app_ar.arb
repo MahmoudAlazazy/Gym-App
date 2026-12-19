@@ -816,5 +816,19 @@
   "chatCancel": "إلغاء",
   "chatSendVoice": "إرسال",
   "chatMicDenied": "الميكروفون غير مسموح. اسمح به من إعدادات الهاتف وحاول مرة أخرى.",
-  "chatVoiceFailed": "لم تُرسل الرسالة الصوتية. تحقق من الاتصال وحاول مرة أخرى."
+  "chatVoiceFailed": "لم تُرسل الرسالة الصوتية. تحقق من الاتصال وحاول مرة أخرى.",
+  "foodCatAll": "الكل",
+  "foodCatChicken": "دواجن",
+  "foodCatMeat": "لحوم",
+  "foodCatFish": "أسماك",
+  "foodCatEggs": "بيض",
+  "foodCatDairy": "ألبان",
+  "foodCatGrains": "نشويات",
+  "foodCatVegetables": "خضار",
+  "foodCatFruits": "فواكه",
+  "foodCatNuts": "مكسرات",
+  "foodCatDrinks": "مشروبات",
+  "foodCatSweets": "حلويات",
+  "foodCatFats": "زيوت ودهون",
+  "foodCatOther": "أخرى"
 }
