@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../di/chat_module.dart';
@@ -18,6 +19,7 @@ import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/chat_message.dart';
 import '../chat_controllers.dart';
+import '../chat_thread_cubit.dart';
 
 /// One thread with one client.
 ///
@@ -37,7 +39,7 @@ class ChatThreadScreen extends StatefulWidget {
   final String clientId;
   final String clientName;
   final String? avatarUrl;
-  final ChatThreadController? controller;
+  final ChatThreadCubit? controller;
 
   @override
   State<ChatThreadScreen> createState() => _ChatThreadScreenState();
@@ -46,7 +48,7 @@ class ChatThreadScreen extends StatefulWidget {
 class _ChatThreadScreenState extends State<ChatThreadScreen> {
   final _text = TextEditingController();
   final _scroll = ScrollController();
-  ChatThreadController? _controller;
+  ChatThreadCubit? _cubit;
   bool _landedOnNewest = false;
   final VoiceRecorder _recorder = VoiceRecorder();
   Timer? _tick;
@@ -56,21 +58,21 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_controller != null) return;
-    // The thread's controller comes from the feature's own container, so a
-    // screen never builds its dependencies itself.
-    final controller = widget.controller ??
-        chatContainer<ChatThreadController>(
+    if (_cubit != null) return;
+    // The thread's cubit comes from the feature's own container, so a screen
+    // never builds its dependencies itself.
+    final cubit = widget.controller ??
+        chatContainer<ChatThreadCubit>(
           param1: widget.clientId,
           param2: widget.clientName,
         );
-    _controller = controller;
-    controller.load();
+    _cubit = cubit;
+    cubit.load();
   }
 
   @override
   void dispose() {
-    if (widget.controller == null) _controller?.dispose();
+    if (widget.controller == null) _cubit?.close();
     _tick?.cancel();
     _recorder.dispose();
     _text.dispose();
@@ -85,7 +87,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
     final body = _text.text.trim();
     if (body.isEmpty) return;
     _text.clear();
-    await _controller?.queueText(body);
+    await _cubit?.queueText(body);
     _scrollToEnd();
   }
 
@@ -99,7 +101,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
     // uploads in a fraction of the time.
     final shrunk = await ImageCompressor.shrink(photo.bytes, photo.extension);
     if (!mounted) return;
-    await _controller?.queuePhoto(shrunk.bytes, shrunk.extension);
+    await _cubit?.queuePhoto(shrunk.bytes, shrunk.extension);
     _scrollToEnd();
   }
 
@@ -156,7 +158,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
         ..showSnackBar(SnackBar(content: ScriptText(l.chatVoiceFailed)));
       return;
     }
-    await _controller?.queueVoice(bytes, 'm4a', seconds: seconds);
+    await _cubit?.queueVoice(bytes, 'm4a', seconds: seconds);
     _scrollToEnd();
   }
 
@@ -173,17 +175,17 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final controller = _controller;
-    if (controller == null) return const SizedBox.shrink();
-    return AnimatedBuilder(
-      animation: controller,
-      builder: (context, _) => _body(context, controller),
+    final cubit = _cubit;
+    if (cubit == null) return const SizedBox.shrink();
+    return BlocBuilder<ChatThreadCubit, ChatThreadState>(
+      bloc: cubit,
+      builder: (context, state) => _body(context, cubit, state),
     );
   }
 
-  Widget _body(BuildContext context, ChatThreadController controller) {
+  Widget _body(BuildContext context, ChatThreadCubit cubit, ChatThreadState state) {
     final l = AppLocalizations.of(context);
-    final messages = controller.messages;
+    final messages = state.messages;
 
     // A thread opens on its newest message, not on its first one. The list has
     // no size until the first frame with rows in it, so the jump waits for it.
@@ -236,16 +238,16 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
               ),
             ),
             Expanded(
-              child: controller.hasFailed && messages.isEmpty
+              child: state.hasFailed && messages.isEmpty
                   ? Center(
                       child: LoadErrorState(
                         title: l.loadErrorTitle,
                         message: l.loadErrorBody,
                         retryLabel: l.retry,
-                        onRetry: controller.busy ? null : controller.load,
+                        onRetry: state.busy ? null : cubit.load,
                       ),
                     )
-                  : messages.isEmpty && controller.pending.isEmpty
+                  : messages.isEmpty && state.pending.isEmpty
                       ? Center(
                           child: EmptyState(
                             icon: Icons.chat_bubble_outline_rounded,
@@ -255,7 +257,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
                       : ListView(
                           controller: _scroll,
                           padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                          children: _timeline(l, messages, controller.pending),
+                          children: _timeline(l, messages, state.pending),
                         ),
             ),
             Container(
@@ -486,7 +488,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: GestureDetector(
-                      onTap: () => _controller?.retry(local),
+                      onTap: () => _cubit?.retry(local),
                       behavior: HitTestBehavior.opaque,
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -564,8 +566,8 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
   /// the server has nothing to delete.
   Future<void> _showMessageMenu(AppLocalizations l, ChatMessage message) async {
     if (message.id.startsWith('local-')) return;
-    final controller = _controller;
-    if (controller == null) return;
+    final cubit = _cubit;
+    if (cubit == null) return;
     final choice = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: AppColors.surfaceCard,
@@ -608,7 +610,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
       ),
     );
     if (!mounted || choice == null || choice == 'cancel') return;
-    await controller.deleteMessage(message, forEveryone: choice == 'everyone');
+    await cubit.deleteMessage(message, forEveryone: choice == 'everyone');
   }
 
   /// A message taken back from both sides: one quiet row where it was.

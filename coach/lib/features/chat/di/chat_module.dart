@@ -1,7 +1,8 @@
 import 'package:get_it/get_it.dart';
 
 import '../data/chat_repository.dart';
-import '../presentation/chat_controllers.dart';
+import '../presentation/conversations_cubit.dart';
+import '../presentation/chat_thread_cubit.dart';
 
 /// The chat feature's own registrations.
 ///
@@ -12,18 +13,18 @@ void registerChatModule(GetIt getIt, {required ChatRepository repository}) {
   if (getIt.isRegistered<ChatRepository>()) getIt.unregister<ChatRepository>();
   getIt.registerSingleton<ChatRepository>(repository);
 
-  if (getIt.isRegistered<ConversationsController>()) {
-    getIt.unregister<ConversationsController>();
+  if (getIt.isRegistered<ConversationsCubit>()) {
+    getIt.unregister<ConversationsCubit>();
   }
-  getIt.registerFactory<ConversationsController>(
-    () => ConversationsController(getIt<ChatRepository>()),
+  getIt.registerFactory<ConversationsCubit>(
+    () => ConversationsCubit(getIt<ChatRepository>()),
   );
 
-  if (getIt.isRegistered<ChatThreadController>()) {
-    getIt.unregister<ChatThreadController>();
+  if (getIt.isRegistered<ChatThreadCubit>()) {
+    getIt.unregister<ChatThreadCubit>();
   }
-  getIt.registerFactoryParam<ChatThreadController, String, String>(
-    (clientId, clientName) => ChatThreadController(
+  getIt.registerFactoryParam<ChatThreadCubit, String, String>(
+    (clientId, clientName) => ChatThreadCubit(
       getIt<ChatRepository>(),
       clientId: clientId,
       clientName: clientName,

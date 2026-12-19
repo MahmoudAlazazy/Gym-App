@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../features/auth/presentation/session_controller.dart';
-import '../../../features/chat/presentation/chat_controllers.dart';
 import '../../../features/chat/presentation/screens/conversations_screen.dart';
 import '../../../features/clients/presentation/clients_controller.dart';
 import '../../../features/clients/presentation/screens/clients_screen.dart';
@@ -16,6 +15,7 @@ import '../../di/app_scope.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import '../../../features/chat/di/chat_module.dart';
+import '../../../features/chat/presentation/conversations_cubit.dart';
 
 /// One root tab: its icon, its label, and the screen it shows.
 class RootTab {
@@ -54,7 +54,7 @@ class _RootShellState extends State<RootShell> {
   HomeController? _home;
   ClientsController? _clients;
   MealsController? _meals;
-  ConversationsController? _conversations;
+  ConversationsCubit? _conversations;
   ProfileController? _profile;
   int _index = 0;
 
@@ -76,7 +76,7 @@ class _RootShellState extends State<RootShell> {
     )..load();
     _clients = ClientsController(scope.clients)..load();
     _meals = MealsController(scope.meals)..load();
-    _conversations = chatContainer<ConversationsController>()..load();
+    _conversations = chatContainer<ConversationsCubit>()..load();
     _profile = ProfileController(widget.session);
   }
 
@@ -85,7 +85,7 @@ class _RootShellState extends State<RootShell> {
     _home?.dispose();
     _clients?.dispose();
     _meals?.dispose();
-    _conversations?.dispose();
+    _conversations?.close();
     _profile?.dispose();
     super.dispose();
   }

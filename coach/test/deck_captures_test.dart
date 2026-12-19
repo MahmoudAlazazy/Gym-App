@@ -13,7 +13,7 @@ import 'package:fit_club_coach/features/auth/presentation/screens/onboarding_scr
 import 'package:fit_club_coach/features/auth/presentation/screens/sign_in_screen.dart';
 import 'package:fit_club_coach/features/auth/presentation/screens/splash_screen.dart';
 import 'package:fit_club_coach/features/auth/presentation/session_controller.dart';
-import 'package:fit_club_coach/features/chat/presentation/chat_controllers.dart';
+import 'package:fit_club_coach/features/chat/presentation/chat_thread_cubit.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/chat_thread_screen.dart';
 import 'package:fit_club_coach/features/clients/presentation/clients_controller.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/client_detail_screen.dart';
@@ -203,7 +203,7 @@ void main() {
 
   testWidgets('05 chat', (tester) async {
     final backend = SeededBackend();
-    final thread = ChatThreadController(
+    final thread = ChatThreadCubit(
       backend,
       clientId: 'client-a',
       clientName: 'نور الشربيني',

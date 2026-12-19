@@ -6,7 +6,8 @@ import 'package:fit_club_coach/core/di/app_scope.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
 import 'package:fit_club_coach/features/auth/presentation/screens/sign_in_screen.dart';
 import 'package:fit_club_coach/features/auth/presentation/session_controller.dart';
-import 'package:fit_club_coach/features/chat/presentation/chat_controllers.dart';
+import 'package:fit_club_coach/features/chat/presentation/conversations_cubit.dart';
+import 'package:fit_club_coach/features/chat/presentation/chat_thread_cubit.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/chat_thread_screen.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/conversations_screen.dart';
 import 'package:fit_club_coach/features/clients/presentation/clients_controller.dart';
@@ -187,7 +188,7 @@ void main() {
 
   testWidgets('conversations', (tester) async {
     final demo = DemoBackend(instant: true, at: _fixedNow);
-    final conversations = ConversationsController(demo);
+    final conversations = ConversationsCubit(demo);
     await conversations.load();
     await shoot(
       tester,
@@ -199,7 +200,7 @@ void main() {
 
   testWidgets('chat thread', (tester) async {
     final demo = DemoBackend(instant: true, at: _fixedNow);
-    final thread = ChatThreadController(demo, clientId: 'c1', clientName: 'أحمد سيد', clock: () => _fixedNow);
+    final thread = ChatThreadCubit(demo, clientId: 'c1', clientName: 'أحمد سيد', clock: () => _fixedNow);
     await thread.load();
     await shoot(
       tester,
