@@ -579,9 +579,14 @@ route({
          from api.workouts w where w.coach_id = $1 order by w.created_at desc`,
       [user!.id],
     );
+    // The catalogue carries each exercise's picture; the row only points at it.
+    // Joined here so a session list costs one request and still draws the
+    // exercise thumbnails, instead of a lookup per exercise.
     const exercises = await q<any>(
-      `select e.workout_id, e.name, e.sets, e.reps, e.rest_seconds, e.target_muscle, e.notes
+      `select e.workout_id, e.name, e.sets, e.reps, e.rest_seconds, e.target_muscle, e.notes,
+              c.media_path, c.media_clip_path
          from api.workout_exercises e join api.workouts w on w.id = e.workout_id
+         left join api.exercise_catalogue c on c.id = e.catalogue_id
         where w.coach_id = $1 order by e.position_index, e.created_at`,
       [user!.id],
     );
@@ -659,9 +664,13 @@ route({
   auth: 'coach-approved',
   handler: async ({ params, user }: Ctx) => {
     const workout = await workoutOwned(user!.id, params.id);
-    const exercises = await q<any>(`select * from api.workout_exercises where workout_id = $1 order by position_index, created_at`, [
-      workout.id,
-    ]);
+    const exercises = await q<any>(
+      `select e.*, c.media_path, c.media_clip_path
+         from api.workout_exercises e
+         left join api.exercise_catalogue c on c.id = e.catalogue_id
+        where e.workout_id = $1 order by e.position_index, e.created_at`,
+      [workout.id],
+    );
     return { workout, exercises };
   },
 });
