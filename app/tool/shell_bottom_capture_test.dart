@@ -1,4 +1,5 @@
 // The bottom of every tab: the page runs to the bar, and the round chat button
+import 'dart:convert';
 // floats over it instead of owning a strip of its own above the bar.
 //
 //   flutter test --no-pub tool/shell_bottom_capture_test.dart --update-goldens
@@ -25,6 +26,7 @@ import 'package:gym_app/features/plan/domain/usecases/load_week_plan.dart';
 import 'package:gym_app/features/plan/presentation/screens/your_plan_screen.dart';
 import 'package:gym_app/features/plan/presentation/week_plan_controller.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
+import 'stills_overrides.dart';
 
 Future<void> _loadFonts() async {
   Future<void> load(String family, List<String> assets) async {
@@ -128,11 +130,11 @@ class _BellRepo implements NotificationsRepository {
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    HttpOverrides.global = null;
     await _loadFonts();
   });
 
   testWidgets('every tab ends at the bar', (tester) async {
+    useStills();
     tester.view.physicalSize = const Size(672, 1456);
     tester.view.devicePixelRatio = 2.0;
     // A phone with a gesture bar: the bar owns that strip, nothing else does.
@@ -224,4 +226,14 @@ void main() {
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('goldens/shell-bottom-library.png'));
   });
+}
+
+/// Serves every image request from the png copies on disk, so a capture draws
+/// the same picture on every run instead of waiting on the network.
+void useStills() {
+  final stills = jsonDecode(File('/tmp/stills/index.json').readAsStringSync())
+      as Map<String, dynamic>;
+  HttpOverrides.global = StillsOverrides(
+      StillsClient({for (final e in stills.entries) e.key: e.value as String}));
+  addTearDown(() => HttpOverrides.global = null);
 }
