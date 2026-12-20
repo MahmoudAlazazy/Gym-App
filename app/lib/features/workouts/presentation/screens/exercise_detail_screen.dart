@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../data/datasources/api_session_source.dart';
+import '../../data/rest_preference.dart';
 import '../widgets/exercise_media_panel.dart';
 import '../widgets/exercise_title.dart';
 import '../widgets/exercise_muscle_views.dart';
@@ -35,6 +35,7 @@ class ExerciseDetailScreen extends StatefulWidget {
     this.targetMuscle,
     this.secondaryMuscles = const [],
     this.assignmentId,
+    this.restPreference = const RestPreference(),
     this.workoutExerciseId,
     this.sets = 0,
     this.reps = '',
@@ -66,6 +67,9 @@ class ExerciseDetailScreen extends StatefulWidget {
   /// The assignment this exercise belongs to, when the page was opened from a
   /// plan. Null in the catalogue, where there is nothing to log against.
   final String? assignmentId;
+
+  /// Where the rest length he picked is remembered.
+  final RestPreference restPreference;
 
   /// The `workout_exercises` row the set logs are written against.
   final String? workoutExerciseId;
@@ -115,8 +119,6 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   /// A rest length he chose for this exercise, kept on the device so the next
   /// set rests for it too. The coach's prescription on the server is his own and
   /// is not rewritten from here.
-  static const String _restKeyPrefix = 'rest_seconds:';
-
   bool get _inSession =>
       widget.assignmentId != null && widget.assignmentId!.isNotEmpty;
 
@@ -276,8 +278,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
       setState(() => exercise.restSeconds = length);
       final id = exercise.workoutExerciseId;
       if (id != null && id.isNotEmpty) {
-        unawaited(SharedPreferences.getInstance()
-            .then((prefs) => prefs.setInt('$_restKeyPrefix$id', length)));
+        unawaited(widget.restPreference.write(id, length));
       }
     }
     if (_restEndsAt != null) {
@@ -298,8 +299,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   Future<void> _loadSavedRest() async {
     final id = _exercise?.workoutExerciseId;
     if (id == null || id.isEmpty) return;
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getInt('$_restKeyPrefix$id');
+    final saved = await widget.restPreference.read(id);
     if (saved == null || !mounted) return;
     setState(() {
       _exercise?.restSeconds = saved;
