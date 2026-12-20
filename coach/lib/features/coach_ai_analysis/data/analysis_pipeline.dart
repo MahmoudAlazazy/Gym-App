@@ -202,11 +202,17 @@ class AnalysisPipeline {
       }
       try {
         await frames.close();
-      } catch (_) {}
+      } catch (_) {
+        // Same rule: the decoder is being let go, and a refusal to close it is
+        // not something the coach can act on.
+      }
       if (downloaded != null) {
         try {
           await downloader.discard(downloaded);
-        } catch (_) {}
+        } catch (_) {
+          // The clip stays in the app's own cache directory when the discard
+          // fails; the next run clears it. Nothing to tell the coach mid-run.
+        }
       }
     }
   }

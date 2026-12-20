@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/data/write_result.dart';
 
+import '../../../core/error/app_exception.dart';
 import '../domain/coach_session.dart';
 
 /// The coach's sessions: a `workouts` row and its exercises.
@@ -31,7 +32,9 @@ class SupabaseSessionsRepository implements SessionsRepository {
 
   String get _coachId {
     final id = _db.auth.currentUser?.id;
-    if (id == null) throw StateError('not signed in');
+    if (id == null) {
+      throw const AppException('Your session ended. Sign in again.', code: 'session_expired');
+    }
     return id;
   }
 
