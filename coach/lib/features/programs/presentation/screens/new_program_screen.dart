@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/di/app_scope.dart';
 import '../../../../core/error/app_exception.dart';
+import '../../../../core/error/coach_error_text.dart';
 import '../../../../core/network/api_config.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -170,19 +171,21 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
       Navigator.of(context).pop(true);
     } on AppException catch (error) {
       if (!mounted) return;
+      debugPrint('program save failed: $error');
       setState(() {
         _saving = false;
         _error = programId == null
-            ? l.newProgramSaveFailed(error.message)
-            : l.newProgramDaysNotSaved(error.message);
+            ? l.newProgramSaveFailed(coachErrorText(l, error))
+            : l.newProgramDaysNotSaved(coachErrorText(l, error));
       });
     } catch (error) {
       if (!mounted) return;
+      debugPrint('program save failed: $error');
       setState(() {
         _saving = false;
         _error = programId == null
-            ? l.newProgramSaveFailed('$error')
-            : l.newProgramDaysNotSaved('$error');
+            ? l.newProgramSaveFailed(coachErrorText(l, error))
+            : l.newProgramDaysNotSaved(coachErrorText(l, error));
       });
     }
   }
@@ -666,7 +669,9 @@ class _CataloguePickerState extends State<_CataloguePicker> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = error is AppException ? error.message : '$error';
+        // The catalogue did not load: say that, not what the socket said.
+        debugPrint('catalogue load failed: $error');
+        _error = coachErrorText(AppLocalizations.of(context), error);
       });
     }
   }

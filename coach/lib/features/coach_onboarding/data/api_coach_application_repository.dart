@@ -1,4 +1,5 @@
 
+import '../../../core/error/app_exception.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/token_store.dart';
 import '../domain/entities/coach_application.dart';
@@ -111,20 +112,50 @@ class ApiCoachApplicationRepository implements CoachApplicationRepository {
   /// without it would leave the flow unable to finish what it started.
   @override
   Future<bool> createAccount({required String email, required String password}) async {
-    final data = await _api.post(
-      '/api/v1/auth/register',
-      authenticated: false,
-      body: {'email': email.trim(), 'password': password, 'role': 'coach'},
-    );
+    final address = email.trim();
+    final Object? data;
+    try {
+      data = await _api.post(
+        '/api/v1/auth/register',
+        authenticated: false,
+        body: {'email': address, 'password': password, 'role': 'coach'},
+      );
+    } on AppException catch (error) {
+      if (error.code != 'email_already_registered') rethrow;
+      // The address already has an account. If it is his - the same password
+      // opens it - the flow carries on with that account instead of dead-ending
+      // on a step that can never succeed: a first attempt that got as far as
+      // creating the account and no further leaves exactly this state behind.
+      return await _signInInstead(address, password);
+    }
+    return _keepTokens(data);
+  }
+
+  /// The second half of a registration whose address is taken: prove the account
+  /// is his, and continue on it. A wrong password here is not a new account, so
+  /// the original answer stands and the screen says the address is taken.
+  Future<bool> _signInInstead(String email, String password) async {
+    try {
+      final data = await _api.post(
+        '/api/v1/auth/login',
+        authenticated: false,
+        body: {'email': email, 'password': password},
+      );
+      return await _keepTokens(data);
+    } on AppException {
+      return false;
+    }
+  }
+
+  /// Keeps the pair the API answered with, so the document upload and the
+  /// application that follow ride on that bearer.
+  Future<bool> _keepTokens(Object? data) async {
     if (data is! Map<String, dynamic>) return false;
     final tokens = data['tokens'] is Map<String, dynamic>
         ? data['tokens'] as Map<String, dynamic>
         : data;
     final access = tokens['access_token'];
     if (access is! String || access.isEmpty) return false;
-    // The pair is what keeps him signed in, but a server that answers with the
-    // access token alone still signed him in: keep what came back rather than
-    // failing a registration that succeeded.
     final refresh = tokens['refresh_token'];
     await _tokens.save(accessToken: access, refreshToken: refresh is String ? refresh : '');
     return true;
