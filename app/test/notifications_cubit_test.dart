@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_app/features/notifications/data/datasources/notifications_gateway.dart';
 import 'package:gym_app/features/notifications/data/repositories/notifications_repository_impl.dart';
 import 'package:gym_app/features/notifications/domain/entities/app_notification.dart';
-import 'package:gym_app/features/notifications/presentation/notifications_controller.dart';
+import 'package:gym_app/features/notifications/presentation/notifications_cubit.dart';
 
 /// The bell, the badge and the list, without a server: newest first, the count
 /// following the same rows, a mark-read that writes read_at and nothing else,
@@ -78,18 +78,18 @@ void main() {
       row('2', 'application_approved'),
       row('1', 'subscription_approved', readAt: '2026-12-13T00:00:00Z'),
     ]);
-    final controller = NotificationsController(
+    final controller = NotificationsCubit(
         repository: NotificationsRepositoryImpl(gateway));
     await controller.load();
 
-    expect(controller.items.map((n) => n.id), ['2', '1']);
+    expect(controller.state.items.map((n) => n.id), ['2', '1']);
     expect(controller.unreadCount, 1);
     expect(controller.hasUnread, isTrue);
   });
 
   test('marking one read writes read_at alone and moves the badge', () async {
     final gateway = _Gateway([row('1', 'application_approved')]);
-    final controller = NotificationsController(
+    final controller = NotificationsCubit(
         repository: NotificationsRepositoryImpl(gateway));
     await controller.load();
     expect(controller.unreadCount, 1);
@@ -106,7 +106,7 @@ void main() {
   test('a refused mark-read puts the unread state back', () async {
     final gateway = _Gateway([row('1', 'application_approved')])
       ..updateFails = true;
-    final controller = NotificationsController(
+    final controller = NotificationsCubit(
         repository: NotificationsRepositoryImpl(gateway));
     await controller.load();
 
@@ -120,7 +120,7 @@ void main() {
     final gateway = _Gateway(
         [row('1', 'application_approved', readAt: '2026-12-13T00:00:00Z')]);
     addTearDown(gateway.close);
-    final controller = NotificationsController(
+    final controller = NotificationsCubit(
         repository: NotificationsRepositoryImpl(gateway));
     await controller.load();
     controller.watch();
@@ -133,8 +133,8 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(controller.unreadCount, 1);
-    expect(controller.items.first.kind, NotificationKind.subscriptionRejected);
-    expect(controller.items.first.body, 'The photo was cut off');
+    expect(controller.state.items.first.kind, NotificationKind.subscriptionRejected);
+    expect(controller.state.items.first.body, 'The photo was cut off');
   });
 
   test('a kind this build does not know still shows the row it was given', () {
@@ -169,9 +169,9 @@ void main() {
 
   test('with no backend the screen is told, and nothing pretends to load',
       () async {
-    final controller = NotificationsController();
+    final controller = NotificationsCubit();
     await controller.load();
     expect(controller.isDemo, isTrue);
-    expect(controller.items, isEmpty);
+    expect(controller.state.items, isEmpty);
   });
 }

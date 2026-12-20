@@ -9,7 +9,7 @@ import 'package:gym_app/features/notifications/data/repositories/notifications_r
 import 'package:gym_app/features/notifications/domain/entities/app_notification.dart';
 import 'package:gym_app/features/notifications/domain/repositories/notification_presenter.dart';
 import 'package:gym_app/features/notifications/presentation/notification_copy.dart';
-import 'package:gym_app/features/notifications/presentation/notifications_controller.dart';
+import 'package:gym_app/features/notifications/presentation/notifications_cubit.dart';
 import 'package:gym_app/features/notifications/presentation/widgets/notification_announcer.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -94,7 +94,7 @@ void main() {
   group('a row that lands while the app is open', () {
     test('the list he already had is not news', () async {
       final gateway = _Gateway([row('1')]);
-      final controller = NotificationsController(
+      final controller = NotificationsCubit(
           repository: NotificationsRepositoryImpl(gateway));
       await controller.load();
       controller.watch();
@@ -109,7 +109,7 @@ void main() {
 
     test('a new unread row is announced once, and only once', () async {
       final gateway = _Gateway([row('1')]);
-      final controller = NotificationsController(
+      final controller = NotificationsCubit(
           repository: NotificationsRepositoryImpl(gateway));
       await controller.load();
       controller.watch();
@@ -128,7 +128,7 @@ void main() {
 
     test('a row that was already read is not announced', () async {
       final gateway = _Gateway([row('1')]);
-      final controller = NotificationsController(
+      final controller = NotificationsCubit(
           repository: NotificationsRepositoryImpl(gateway));
       await controller.load();
       controller.watch();
@@ -147,7 +147,7 @@ void main() {
     testWidgets('hands a live row to the phone in his own language',
         (tester) async {
       final gateway = _Gateway([row('1')]);
-      final controller = NotificationsController(
+      final controller = NotificationsCubit(
           repository: NotificationsRepositoryImpl(gateway));
       await controller.load();
       final presenter = _RecordingPresenter();

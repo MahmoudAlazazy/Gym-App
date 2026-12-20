@@ -18,7 +18,7 @@ import 'package:gym_app/features/home/domain/repositories/home_repository.dart';
 import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
 import 'package:gym_app/features/home/presentation/home_cubit.dart';
 import 'package:gym_app/features/notifications/domain/repositories/notifications_repository.dart';
-import 'package:gym_app/features/notifications/presentation/notifications_controller.dart';
+import 'package:gym_app/features/notifications/presentation/notifications_cubit.dart';
 import 'package:gym_app/features/plan/domain/entities/week_plan.dart';
 import 'package:gym_app/features/plan/domain/repositories/week_plan_repository.dart';
 import 'package:gym_app/features/plan/domain/usecases/load_week_plan.dart';
@@ -188,7 +188,7 @@ void main() {
               l: l,
               home: clientHomeTab(context,
                   controller: home,
-                  bell: NotificationsController(repository: _BellRepo())),
+                  bell: NotificationsCubit(repository: _BellRepo())),
               coaches: const SizedBox.shrink(),
               plan: YourPlanScreen(controller: week, clock: () => today),
               progress: const SizedBox.shrink(),

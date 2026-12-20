@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
-import '../notifications_controller.dart';
+import '../notifications_cubit.dart';
 
 /// The bell in the home header, with the unread count on it.
 ///
@@ -11,7 +11,7 @@ import '../notifications_controller.dart';
 class NotificationBell extends StatelessWidget {
   const NotificationBell({super.key, this.controller, this.onTap});
 
-  final NotificationsController? controller;
+  final NotificationsCubit? controller;
   final VoidCallback? onTap;
 
   @override

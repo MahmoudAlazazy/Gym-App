@@ -50,7 +50,7 @@ import 'package:gym_app/features/memberships/domain/usecases/load_membership_off
 import 'package:gym_app/features/memberships/presentation/screens/membership_detail_screen.dart';
 import 'package:gym_app/features/notifications/data/datasources/notifications_gateway.dart';
 import 'package:gym_app/features/notifications/data/repositories/notifications_repository_impl.dart';
-import 'package:gym_app/features/notifications/presentation/notifications_controller.dart';
+import 'package:gym_app/features/notifications/presentation/notifications_cubit.dart';
 import 'package:gym_app/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:gym_app/features/onboarding/domain/entities/goal_profile.dart';
 import 'package:gym_app/features/onboarding/presentation/questionnaire_flow.dart';
@@ -374,7 +374,7 @@ Map<String, Widget Function(BuildContext)> allScreens() => {
             },
           ),
       'notifications': (_) => NotificationsScreen(
-          controller: NotificationsController(
+          controller: NotificationsCubit(
               repository: NotificationsRepositoryImpl(_Notifications()))),
       'coaches': (_) => CoachesScreen(
           controller: CoachesCubit(LoadCoaches(_Directory()))),

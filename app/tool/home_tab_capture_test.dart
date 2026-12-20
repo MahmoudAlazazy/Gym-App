@@ -21,7 +21,7 @@ import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
 import 'package:gym_app/features/home/presentation/home_cubit.dart';
 import 'package:gym_app/core/ui/navigation/nav_support.dart';
 import 'package:gym_app/features/notifications/domain/repositories/notifications_repository.dart';
-import 'package:gym_app/features/notifications/presentation/notifications_controller.dart';
+import 'package:gym_app/features/notifications/presentation/notifications_cubit.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 Future<void> _loadFonts() async {
@@ -110,8 +110,8 @@ class _Directory implements CoachDirectoryRepository {
   Future<Coach?> byId(String id) async => _coaches.first;
 }
 
-NotificationsController _demoBell() =>
-    NotificationsController(repository: _BellRepo());
+NotificationsCubit _demoBell() =>
+    NotificationsCubit(repository: _BellRepo());
 
 class _BellRepo implements NotificationsRepository {
   @override

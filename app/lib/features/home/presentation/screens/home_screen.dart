@@ -12,7 +12,7 @@ import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../data/api_water_repository.dart';
 import '../../data/water_reminder.dart';
 import '../widgets/water_tracker.dart';
-import '../../../notifications/presentation/notifications_controller.dart';
+import '../../../notifications/presentation/notifications_cubit.dart';
 import '../../../notifications/presentation/widgets/notification_bell.dart';
 import '../../domain/energy_estimate.dart';
 import '../../../nutrition/data/api_nutrition_repository.dart';
@@ -57,7 +57,7 @@ class HomeScreen extends StatefulWidget {
   final bool showTabBar;
 
   /// The bell's count. Null in a golden, where there is no backend.
-  final NotificationsController? notifications;
+  final NotificationsCubit? notifications;
   final VoidCallback? onNotifications;
 
   /// Opens today's workout. Null in a golden, where nothing is tapped.
