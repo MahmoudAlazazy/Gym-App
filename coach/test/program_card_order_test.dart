@@ -7,12 +7,14 @@ import 'package:fit_club_coach/features/programs/presentation/screens/programs_s
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/frozen_clock.dart';
 
 /// What a reader sees on the program card's fact line, checked two ways:
 /// the facts keep their order, and inside a fact the number sits where Arabic
 /// puts it. A mirrored line passes a centre-to-centre test, so the second check
 /// measures the glyph boxes themselves rather than the widget tree.
 void main() {
+  freezeClock();
   testWidgets('the program facts keep their order in Arabic', (tester) async {
     tester.view.physicalSize = const Size(672, 1456);
     tester.view.devicePixelRatio = 2.0;

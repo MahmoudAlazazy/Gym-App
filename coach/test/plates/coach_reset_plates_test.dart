@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/frozen_clock.dart';
 import '../support/material_icon_font.dart';
 
 /// The coach sign-in with the forgot link, and the coach reset screen, at a real
@@ -54,6 +55,7 @@ Future<void> _loadFonts() async {
 }
 
 void main() {
+  freezeClock();
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     await _loadFonts();

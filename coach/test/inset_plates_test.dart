@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/frozen_clock.dart';
 import 'support/material_icon_font.dart';
 
 /// The auth screens at a real phone size with the insets a real phone reports:
@@ -59,6 +60,7 @@ Future<void> _loadFonts() async {
 }
 
 void main() {
+  freezeClock();
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     await _loadFonts();

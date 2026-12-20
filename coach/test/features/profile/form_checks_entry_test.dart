@@ -8,6 +8,7 @@ import 'package:fit_club_coach/features/profile/presentation/screens/profile_scr
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/frozen_clock.dart';
 
 /// The coach's way into the form-check queue.
 ///
@@ -15,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// opens the list: it is on the profile, it carries the same label the client
 /// app uses, and tapping it lands on FormChecksScreen.
 void main() {
+  freezeClock();
   testWidgets('the profile opens the form-check list', (tester) async {
     final demo = DemoBackend(instant: true, at: DateTime(2026, 12, 14, 18, 30));
     final session = SessionCubit(demo);

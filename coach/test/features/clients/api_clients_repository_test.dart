@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import '../../support/frozen_clock.dart';
+
 ApiClientsRepository _repo() => ApiClientsRepository(ApiClient(
       tokenStore: InMemoryTokenStore(),
       baseUrl: 'https://api.example.test',
@@ -64,6 +66,9 @@ ApiClientsRepository _repo() => ApiClientsRepository(ApiClient(
     ));
 
 void main() {
+  // The page splits its assignments against the day it is read on, so the
+  // moment is pinned: 16 December is ahead of it and 10 December is behind it.
+  freezeClock(DateTime(2026, 12, 14, 9));
   test('the roster carries the plan, the programme, the week and the answers', () async {
     final clients = await _repo().loadClients();
     final c = clients.single;

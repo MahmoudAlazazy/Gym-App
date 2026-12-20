@@ -6,8 +6,8 @@ import 'dart:io';
 import 'package:fit_club_coach/core/di/app_scope.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
 import 'package:fit_club_coach/features/auth/presentation/session_cubit.dart';
-import 'package:fit_club_coach/features/chat/presentation/conversations_cubit.dart';
 import 'package:fit_club_coach/features/chat/presentation/chat_thread_cubit.dart';
+import 'package:fit_club_coach/features/chat/presentation/conversations_cubit.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/chat_thread_screen.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/conversations_screen.dart';
 import 'package:fit_club_coach/features/clients/presentation/clients_cubit.dart';
@@ -24,6 +24,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures/seeded_backend.dart';
+import 'support/frozen_clock.dart';
 
 /// Every coach screen rendered from known rows rather than from the demo list:
 /// the numbers on screen are the numbers in the fixture, and each state has its
@@ -69,6 +70,7 @@ Future<void> _loadFonts() async {
 }
 
 void main() {
+  freezeClock();
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     await _loadFonts();

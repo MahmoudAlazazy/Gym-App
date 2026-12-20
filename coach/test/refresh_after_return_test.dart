@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/seeded_backend.dart';
+import 'support/frozen_clock.dart';
 
 /// A session assigned from a client's screen changes today's count and the next
 /// session, so the dashboard has to read them again when he comes back to it.
@@ -24,6 +25,7 @@ class _CountingBackend extends SeededBackend {
 }
 
 void main() {
+  freezeClock();
   setUp(() => SharedPreferences.setMockInitialValues({'coach_walkthrough_seen': true}));
 
   testWidgets('the dashboard reloads its numbers after a client screen', (tester) async {

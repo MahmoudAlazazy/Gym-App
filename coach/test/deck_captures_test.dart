@@ -33,6 +33,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures/seeded_backend.dart';
+import 'support/frozen_clock.dart';
 import 'support/material_icon_font.dart';
 
 /// The six captures the deck uses, rendered from the real widgets at the same
@@ -120,6 +121,7 @@ class _WaitingBackend extends SeededBackend {
 }
 
 void main() {
+  freezeClock();
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     await _loadFonts();

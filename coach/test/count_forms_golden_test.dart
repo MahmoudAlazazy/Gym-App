@@ -10,6 +10,7 @@ import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/frozen_clock.dart';
 
 /// Every counting branch on one screen: 0, 1, 2, 3 and 11 for each counted
 /// noun the coach sees, so a wrong form is visible rather than argued about.
@@ -42,6 +43,7 @@ Future<void> _loadFonts() async {
 }
 
 void main() {
+  freezeClock();
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     await _loadFonts();

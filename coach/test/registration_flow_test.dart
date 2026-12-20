@@ -6,6 +6,7 @@ import 'package:fit_club_coach/features/coach_onboarding/presentation/coach_appl
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/frozen_clock.dart';
 
 /// Registration lives in the coach app now, so these pin where it opens and what
 /// it writes: the same coach_applications row, and never a status of its own.
@@ -27,6 +28,7 @@ Widget _app(CoachApplicationRepository repository) => MaterialApp(
     );
 
 void main() {
+  freezeClock();
   testWidgets('with an account, registration opens on the first step', (tester) async {
     tester.view.physicalSize = const Size(672, 1456);
     tester.view.devicePixelRatio = 2.0;

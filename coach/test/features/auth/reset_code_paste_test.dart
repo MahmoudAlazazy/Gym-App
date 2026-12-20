@@ -4,15 +4,17 @@
 // out of Gmail with a space or a dash still works, and a code already on the
 // clipboard is offered instead of retyped. The demo server only accepts the
 // right six digits, so a code that reaches it with a space in it fails the test.
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:fit_club_coach/core/demo/demo_backend.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
 import 'package:fit_club_coach/features/auth/domain/reset_code.dart';
 import 'package:fit_club_coach/features/auth/presentation/screens/coach_reset_password_screen.dart';
 import 'package:fit_club_coach/features/auth/presentation/session_cubit.dart';
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/frozen_clock.dart';
 
 /// The demo server, with the code it was handed written down, so a test can see
 /// exactly what the screen sent.
@@ -44,6 +46,7 @@ Future<void> _pump(WidgetTester tester, Widget screen) async {
 }
 
 void main() {
+  freezeClock();
   test('a pasted code keeps its digits and drops the rest', () {
     expect(normalizeResetCode('123456'), '123456');
     expect(normalizeResetCode('123 456'), '123456');

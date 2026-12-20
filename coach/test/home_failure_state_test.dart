@@ -7,10 +7,12 @@ import 'package:fit_club_coach/features/home/presentation/screens/home_screen.da
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/frozen_clock.dart';
 
 /// A dashboard whose read failed must say so. Four zeros mean "this coach has
 /// nobody", which is a different sentence from "we could not reach the server".
 void main() {
+  freezeClock();
   testWidgets('a failed dashboard read says so instead of showing zeros', (tester) async {
     tester.view.physicalSize = const Size(672, 1456);
     tester.view.devicePixelRatio = 2.0;

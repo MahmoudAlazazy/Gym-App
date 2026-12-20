@@ -23,6 +23,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/frozen_clock.dart';
 import 'support/material_icon_font.dart';
 
 Future<void> _loadFonts() async {
@@ -62,6 +63,7 @@ Future<void> _loadFonts() async {
 final DateTime _fixedNow = DateTime(2026, 12, 14, 18, 30);
 
 void main() {
+  freezeClock();
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     await _loadFonts();

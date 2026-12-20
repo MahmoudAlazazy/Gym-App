@@ -6,8 +6,8 @@ import 'package:fit_club_coach/core/di/app_scope.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
 import 'package:fit_club_coach/features/auth/presentation/screens/sign_in_screen.dart';
 import 'package:fit_club_coach/features/auth/presentation/session_cubit.dart';
-import 'package:fit_club_coach/features/chat/presentation/conversations_cubit.dart';
 import 'package:fit_club_coach/features/chat/presentation/chat_thread_cubit.dart';
+import 'package:fit_club_coach/features/chat/presentation/conversations_cubit.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/chat_thread_screen.dart';
 import 'package:fit_club_coach/features/chat/presentation/screens/conversations_screen.dart';
 import 'package:fit_club_coach/features/clients/presentation/clients_cubit.dart';
@@ -28,6 +28,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/frozen_clock.dart';
 import 'support/material_icon_font.dart';
 
 /// Design regression tests.
@@ -78,6 +79,7 @@ Future<void> _loadFonts() async {
 final DateTime _fixedNow = DateTime(2026, 12, 14, 18, 30);
 
 void main() {
+  freezeClock();
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     await _loadFonts();

@@ -1,3 +1,4 @@
+import 'package:fit_club_coach/core/utils/app_clock.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../domain/coach_session.dart';
@@ -40,7 +41,7 @@ class SupabaseAssignmentsRepository implements AssignmentsRepository {
   @override
   Future<List<Assignment>> loadUpcoming({int limit = 20}) async {
     final coachId = _coachId;
-    final today = DateTime.now();
+    final today = AppClock.now();
     final from = _day(DateTime(today.year, today.month, today.day));
     final rows = await _db
         .from('workout_assignments')
@@ -109,7 +110,7 @@ class SupabaseAssignmentsRepository implements AssignmentsRepository {
     DateTime? date,
     String? programId,
   }) async {
-    final when = date ?? DateTime.now();
+    final when = date ?? AppClock.now();
     await _db.from('workout_assignments').insert({
       'coach_id': _coachId,
       'client_id': clientId,
@@ -117,7 +118,7 @@ class SupabaseAssignmentsRepository implements AssignmentsRepository {
       if (programId != null) 'program_id': programId,
       'scheduled_for': _day(when),
       'status': 'scheduled',
-      'sent_at': DateTime.now().toUtc().toIso8601String(),
+      'sent_at': AppClock.now().toUtc().toIso8601String(),
     });
   }
 

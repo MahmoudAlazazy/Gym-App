@@ -1,3 +1,5 @@
+import 'package:fit_club_coach/core/utils/app_clock.dart';
+
 import '../../../core/network/api_client.dart';
 import '../../sessions/domain/coach_session.dart';
 
@@ -81,7 +83,7 @@ class ApiHomeSource {
 
   Assignment _assignment(Map<String, dynamic> row) {
     DateTime parse(Object? value) =>
-        value is String ? (DateTime.tryParse(value)?.toLocal() ?? DateTime.now()) : DateTime.now();
+        value is String ? (DateTime.tryParse(value)?.toLocal() ?? AppClock.now()) : AppClock.now();
     return Assignment(
       id: row['id'] as String? ?? '',
       clientId: row['client_id'] as String? ?? '',

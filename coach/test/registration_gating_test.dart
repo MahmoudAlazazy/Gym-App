@@ -8,6 +8,7 @@ import 'package:fit_club_coach/features/coach_onboarding/presentation/coach_appl
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/frozen_clock.dart';
 
 /// The coach registration is gated on the whole flow: no account until the last
 /// step is submitted, and the create call counted at the repository - the same
@@ -117,6 +118,7 @@ Future<void> _tap(WidgetTester tester, String label) async {
 }
 
 void main() {
+  freezeClock();
   testWidgets('the account form creates nobody, it only carries on', (tester) async {
     tester.view.physicalSize = const Size(900, 1800);
     tester.view.devicePixelRatio = 1.0;

@@ -1,3 +1,4 @@
+import 'package:fit_club_coach/core/utils/app_clock.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/error/app_exception.dart';
@@ -87,7 +88,7 @@ class SupabaseClientsRepository implements ClientsRepository {
     final answers = results[4] as Map<String, ClientAnswers>;
     final chat = results[5] as Map<String, _ChatSummary>;
 
-    final today = DateTime.now();
+    final today = AppClock.now();
     final monday = DateTime(today.year, today.month, today.day)
         .subtract(Duration(days: today.weekday - 1));
 
@@ -148,7 +149,7 @@ class SupabaseClientsRepository implements ClientsRepository {
     final rows = results[0] as List<_AssignmentRow>;
     final meals = results[1] as List<MealCheckIn>;
 
-    final today = DateTime.now();
+    final today = AppClock.now();
     final startOfDay = DateTime(today.year, today.month, today.day);
     final upcoming = rows
         .where((a) => a.status == 'scheduled' || a.status == 'in_progress')
