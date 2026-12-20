@@ -32,7 +32,7 @@ import 'package:gym_app/features/checkout/presentation/screens/checkout_screen.d
 import 'package:gym_app/features/coaches/domain/entities/coach.dart';
 import 'package:gym_app/features/coaches/domain/repositories/coach_directory_repository.dart';
 import 'package:gym_app/features/coaches/domain/usecases/load_coaches.dart';
-import 'package:gym_app/features/coaches/presentation/coaches_controller.dart';
+import 'package:gym_app/features/coaches/presentation/coaches_cubit.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coach_profile_screen.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coaches_screen.dart';
 import 'package:gym_app/features/credits/presentation/screens/credits_screen.dart';
@@ -377,7 +377,7 @@ Map<String, Widget Function(BuildContext)> allScreens() => {
           controller: NotificationsController(
               repository: NotificationsRepositoryImpl(_Notifications()))),
       'coaches': (_) => CoachesScreen(
-          controller: CoachesController(LoadCoaches(_Directory()))),
+          controller: CoachesCubit(LoadCoaches(_Directory()))),
       'coach-profile': (c) => CoachProfileScreen(
             name: 'Ahmed Khaled',
             photoAsset: 'assets/images/coach1.jpg',

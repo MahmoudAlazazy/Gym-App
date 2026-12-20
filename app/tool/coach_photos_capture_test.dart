@@ -21,7 +21,7 @@ import 'package:gym_app/features/coaches/data/datasources/api_coach_data_source.
 import 'package:gym_app/features/coaches/data/repositories/coach_directory_repository_impl.dart';
 import 'package:gym_app/features/coaches/domain/entities/coach.dart';
 import 'package:gym_app/features/coaches/domain/usecases/load_coaches.dart';
-import 'package:gym_app/features/coaches/presentation/coaches_controller.dart';
+import 'package:gym_app/features/coaches/presentation/coaches_cubit.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coach_profile_screen.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coaches_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
@@ -96,7 +96,7 @@ void main() {
           refreshToken: 'unused');
     });
     final directory = CoachDirectoryRepositoryImpl(ApiCoachDataSource(api));
-    final controller = CoachesController(LoadCoaches(directory));
+    final controller = CoachesCubit(LoadCoaches(directory));
     late List<Coach> coaches;
     await tester.runAsync(() async {
       await controller.load();

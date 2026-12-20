@@ -13,7 +13,7 @@ import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/features/coaches/domain/entities/coach.dart';
 import 'package:gym_app/features/coaches/domain/repositories/coach_directory_repository.dart';
 import 'package:gym_app/features/coaches/domain/usecases/load_coaches.dart';
-import 'package:gym_app/features/coaches/presentation/coaches_controller.dart';
+import 'package:gym_app/features/coaches/presentation/coaches_cubit.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coaches_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -108,7 +108,7 @@ void main() {
 
     // The screen starts the read itself, so the first call it makes is the
     // one that fails.
-    final controller = CoachesController(LoadCoaches(_Flaky()));
+    final controller = CoachesCubit(LoadCoaches(_Flaky()));
 
     await tester.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,

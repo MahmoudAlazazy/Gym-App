@@ -18,7 +18,7 @@ Map<String, WidgetBuilder> get coachesRoutes => {
               controller: HomeCubit(ServiceLocator.loadHomeOverview),
               bell: bell),
           coaches: CoachesScreen(
-            controller: CoachesController(ServiceLocator.loadCoaches),
+            controller: CoachesCubit(ServiceLocator.loadCoaches),
           ),
         );
       },

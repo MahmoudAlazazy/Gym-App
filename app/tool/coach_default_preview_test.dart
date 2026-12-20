@@ -19,7 +19,7 @@ import 'package:gym_app/features/coaches/data/datasources/api_coach_data_source.
 import 'package:gym_app/features/coaches/data/repositories/coach_directory_repository_impl.dart';
 import 'package:gym_app/features/coaches/domain/entities/coach.dart';
 import 'package:gym_app/features/coaches/domain/usecases/load_coaches.dart';
-import 'package:gym_app/features/coaches/presentation/coaches_controller.dart';
+import 'package:gym_app/features/coaches/presentation/coaches_cubit.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coach_profile_screen.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coaches_screen.dart';
 import 'package:gym_app/features/home/domain/entities/home_overview.dart';
@@ -114,7 +114,7 @@ Future<void> _shoot(WidgetTester tester, String name, Widget screen,
 class _CoachesInShell extends StatelessWidget {
   const _CoachesInShell(this.controller);
 
-  final CoachesController controller;
+  final CoachesCubit controller;
 
   @override
   Widget build(BuildContext context) {
@@ -206,7 +206,7 @@ void main() {
       coaches = await CoachDirectoryRepositoryImpl(ApiCoachDataSource(api))
           .listed(limit: 50);
     });
-    final controller = CoachesController(
+    final controller = CoachesCubit(
         LoadCoaches(CoachDirectoryRepositoryImpl(ApiCoachDataSource(api))));
     await tester.runAsync(controller.load);
     await _shoot(tester, 'pv-coach-default-list', _CoachesInShell(controller),

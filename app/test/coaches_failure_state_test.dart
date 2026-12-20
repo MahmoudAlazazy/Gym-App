@@ -5,7 +5,7 @@ import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/features/coaches/domain/entities/coach.dart';
 import 'package:gym_app/features/coaches/domain/repositories/coach_directory_repository.dart';
 import 'package:gym_app/features/coaches/domain/usecases/load_coaches.dart';
-import 'package:gym_app/features/coaches/presentation/coaches_controller.dart';
+import 'package:gym_app/features/coaches/presentation/coaches_cubit.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coaches_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -42,7 +42,7 @@ const _coach = Coach(
     clientsCount: 42,
     priceMinor: 150000);
 
-Future<void> pump(WidgetTester tester, CoachesController controller) async {
+Future<void> pump(WidgetTester tester, CoachesCubit controller) async {
   await tester.pumpWidget(MaterialApp(
     theme: AppTheme.dark,
     locale: const Locale('ar'),
@@ -57,7 +57,7 @@ void main() {
   testWidgets('a failed read shows the retry, never the empty line',
       (tester) async {
     final repo = _Repo([const AppException('slow', code: 'timeout')]);
-    await pump(tester, CoachesController(LoadCoaches(repo)));
+    await pump(tester, CoachesCubit(LoadCoaches(repo)));
 
     final l = AppLocalizations.of(tester.element(find.byType(CoachesScreen)));
     expect(find.text(l.coachesEmpty), findsNothing);
@@ -70,7 +70,7 @@ void main() {
       const AppException('slow', code: 'timeout'),
       const [_coach],
     ]);
-    await pump(tester, CoachesController(LoadCoaches(repo)));
+    await pump(tester, CoachesCubit(LoadCoaches(repo)));
 
     final l = AppLocalizations.of(tester.element(find.byType(CoachesScreen)));
     await tester.tap(find.text(l.retry));
@@ -82,7 +82,7 @@ void main() {
 
   testWidgets('a real empty answer still says it is empty', (tester) async {
     final repo = _Repo([const <Coach>[]]);
-    await pump(tester, CoachesController(LoadCoaches(repo)));
+    await pump(tester, CoachesCubit(LoadCoaches(repo)));
 
     final l = AppLocalizations.of(tester.element(find.byType(CoachesScreen)));
     expect(find.text(l.coachesEmpty), findsOneWidget);

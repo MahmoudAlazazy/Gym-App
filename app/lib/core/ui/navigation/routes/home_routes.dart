@@ -20,7 +20,7 @@ Map<String, WidgetBuilder> get homeRoutes => {
               home: clientHomeTab(context,
                   controller: homeController, bell: bell),
               coaches: CoachesScreen(
-                  controller: CoachesController(ServiceLocator.loadCoaches)),
+                  controller: CoachesCubit(ServiceLocator.loadCoaches)),
             );
           },
         );

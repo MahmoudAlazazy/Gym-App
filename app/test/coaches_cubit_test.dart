@@ -5,7 +5,7 @@ import 'package:gym_app/core/error/app_exception.dart';
 import 'package:gym_app/features/coaches/domain/entities/coach.dart';
 import 'package:gym_app/features/coaches/domain/repositories/coach_directory_repository.dart';
 import 'package:gym_app/features/coaches/domain/usecases/load_coaches.dart';
-import 'package:gym_app/features/coaches/presentation/coaches_controller.dart';
+import 'package:gym_app/features/coaches/presentation/coaches_cubit.dart';
 
 class _FakeDirectory implements CoachDirectoryRepository {
   _FakeDirectory({this.rows = const [], this.error});
@@ -44,16 +44,16 @@ void main() {
 
   test('loads the listed coaches', () async {
     final controller =
-        CoachesController(LoadCoaches(_FakeDirectory(rows: coaches)));
+        CoachesCubit(LoadCoaches(_FakeDirectory(rows: coaches)));
     await controller.load();
-    expect(controller.coaches.length, 2);
-    expect(controller.busy, isFalse);
-    expect(controller.failure, isNull);
+    expect(controller.state.coaches.length, 2);
+    expect(controller.state.busy, isFalse);
+    expect(controller.state.failure, isNull);
   });
 
   test('passes the search and the specialty filter to the use case', () async {
     final directory = _FakeDirectory(rows: coaches);
-    final controller = CoachesController(LoadCoaches(directory));
+    final controller = CoachesCubit(LoadCoaches(directory));
     await controller.search('strength');
     expect(directory.lastQuery, 'strength');
     await controller.filter('Strength');
@@ -61,19 +61,19 @@ void main() {
   });
 
   test('a failure is recorded and the list is left alone', () async {
-    final controller = CoachesController(LoadCoaches(
+    final controller = CoachesCubit(LoadCoaches(
         _FakeDirectory(error: const AppException('boom', code: '42501'))));
     await controller.load();
-    expect(controller.coaches, isEmpty);
-    expect(controller.failure, isA<AppException>());
-    expect(controller.busy, isFalse);
+    expect(controller.state.coaches, isEmpty);
+    expect(controller.state.failure, isA<AppException>());
+    expect(controller.state.busy, isFalse);
   });
 
   test('with no backend it reports demo and loads nothing', () async {
-    final controller = CoachesController(null);
+    final controller = CoachesCubit(null);
     expect(controller.isDemo, isTrue);
     await controller.load();
-    expect(controller.coaches, isEmpty);
-    expect(controller.failure, isNull);
+    expect(controller.state.coaches, isEmpty);
+    expect(controller.state.failure, isNull);
   });
 }
