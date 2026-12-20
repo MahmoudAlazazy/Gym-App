@@ -11,7 +11,7 @@ import '../../../../core/services/video_picker.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/demo_badge.dart';
-import '../../data/repositories/form_check_repository_impl.dart';
+import '../../domain/repositories/form_check_repository.dart';
 import 'dart:async';
 
 import '../form_check_send_cubit.dart';
@@ -202,9 +202,9 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
     final l = AppLocalizations.of(context);
     if (failure is AppException) {
       switch (failure.code) {
-        case FormCheckRepositoryImpl.missingBucket:
+        case FormCheckRepository.missingBucket:
           return l.formCheckMissingBucket;
-        case FormCheckRepositoryImpl.noCoach:
+        case FormCheckRepository.noCoach:
           return l.formCheckNoCoach;
         case 'demo':
           return l.formCheckDemo;

@@ -10,7 +10,7 @@ import '../datasources/form_check_gateway.dart';
 /// The form-check repository: one upload, one row, and errors that say which of
 /// the two failed.
 ///
-/// The codes matter to the screens: [missingBucket] means file 19 was never run
+/// The codes matter to the screens: [FormCheckRepository.missingBucket] means file 19 was never run
 /// on this project, and the screen names that file instead of showing a storage
 /// error nobody can act on.
 class FormCheckRepositoryImpl implements FormCheckRepository {
@@ -18,8 +18,6 @@ class FormCheckRepositoryImpl implements FormCheckRepository {
 
   final FormCheckGateway _gateway;
 
-  static const String missingBucket = 'clips_bucket_missing';
-  static const String noCoach = 'no_coach';
   static const String notSignedIn = 'not_signed_in';
 
   @override
@@ -54,7 +52,7 @@ class FormCheckRepositoryImpl implements FormCheckRepository {
     }
     final coachId = await _gateway.coachOf(userId);
     if (coachId == null) {
-      throw const AppException('This client has no coach yet.', code: noCoach);
+      throw const AppException('This client has no coach yet.', code: FormCheckRepository.noCoach);
     }
     try {
       final id = await _gateway.insertClip(

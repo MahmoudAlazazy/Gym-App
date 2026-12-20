@@ -7,6 +7,12 @@ import '../entities/form_check_clip.dart';
 /// reuses the file already in the bucket instead of uploading it twice, so one
 /// clip can never become two rows.
 abstract interface class FormCheckRepository {
+  /// The bucket the clips live in is not on the server yet.
+  static const String missingBucket = 'clips_bucket_missing';
+
+  /// This client has no coach, so there is nobody to send a clip to.
+  static const String noCoach = 'no_coach';
+
   /// Stores the file in the private clips bucket and returns its path.
   Future<String> uploadClip(PickedDocument clip);
 
