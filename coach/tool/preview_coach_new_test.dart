@@ -13,8 +13,8 @@ import 'package:fit_club_coach/features/form_checks/presentation/form_checks_cub
 import 'package:fit_club_coach/features/form_checks/presentation/screens/form_checks_screen.dart';
 import 'package:fit_club_coach/features/memberships/data/api_memberships_repository.dart';
 import 'package:fit_club_coach/features/memberships/presentation/memberships_cubit.dart';
+import 'package:fit_club_coach/features/memberships/presentation/screens/membership_plans_screen.dart';
 import 'package:fit_club_coach/features/memberships/presentation/screens/memberships_screen.dart';
-import 'package:fit_club_coach/features/memberships/presentation/screens/plans_screen.dart';
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -163,6 +163,6 @@ void main() {
     }));
     final controller = MembershipsCubit(repo);
     await controller.loadPlans();
-    await _shoot(tester, 'pv-coach-plans', PlansScreen(controller: controller));
+    await _shoot(tester, 'pv-coach-plans', MembershipPlansScreen(controller: controller));
   });
 }

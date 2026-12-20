@@ -10,8 +10,8 @@ import 'package:fit_club_coach/features/memberships/data/memberships_repository.
 import 'package:fit_club_coach/features/memberships/domain/coach_plan.dart';
 import 'package:fit_club_coach/features/memberships/domain/coach_subscription.dart';
 import 'package:fit_club_coach/features/memberships/presentation/memberships_cubit.dart';
+import 'package:fit_club_coach/features/memberships/presentation/screens/membership_plans_screen.dart';
 import 'package:fit_club_coach/features/memberships/presentation/screens/memberships_screen.dart';
-import 'package:fit_club_coach/features/memberships/presentation/screens/plans_screen.dart';
 import 'package:fit_club_coach/features/nutrition/nutrition_plan_screen.dart';
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -99,7 +99,7 @@ void main() {
   testWidgets('plans', (tester) async {
     final cubit = MembershipsCubit(_Memberships());
     await cubit.loadPlans();
-    await shoot(tester, PlansScreen(controller: cubit));
+    await shoot(tester, MembershipPlansScreen(controller: cubit));
     await cubit.close();
   });
 

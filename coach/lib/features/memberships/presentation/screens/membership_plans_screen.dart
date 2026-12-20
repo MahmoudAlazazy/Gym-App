@@ -15,16 +15,16 @@ import '../memberships_cubit.dart';
 
 /// The tiers he sells. What a client picks on his profile comes from here, so
 /// this is where a price is set.
-class PlansScreen extends StatefulWidget {
-  const PlansScreen({super.key, this.controller});
+class MembershipPlansScreen extends StatefulWidget {
+  const MembershipPlansScreen({super.key, this.controller});
 
   final MembershipsCubit? controller;
 
   @override
-  State<PlansScreen> createState() => _PlansScreenState();
+  State<MembershipPlansScreen> createState() => _MembershipPlansScreenState();
 }
 
-class _PlansScreenState extends State<PlansScreen> {
+class _MembershipPlansScreenState extends State<MembershipPlansScreen> {
   MembershipsCubit? _controller;
 
   @override

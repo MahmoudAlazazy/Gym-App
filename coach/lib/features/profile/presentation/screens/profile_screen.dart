@@ -15,8 +15,8 @@ import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/presentation/session_cubit.dart';
 import '../../../form_checks/presentation/screens/form_checks_screen.dart';
+import '../../../memberships/presentation/screens/membership_plans_screen.dart';
 import '../../../memberships/presentation/screens/memberships_screen.dart';
-import '../../../memberships/presentation/screens/plans_screen.dart';
 import '../profile_cubit.dart';
 
 /// The coach's own account: how he appears to his clients, and the two things
@@ -221,7 +221,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             icon: Icons.sell_outlined,
                             label: l.plansTitle,
                             body: l.plansEntryBody,
-                            open: () => const PlansScreen(),
+                            open: () => const MembershipPlansScreen(),
                           ),
                           const SizedBox(height: 10),
                           _entry(

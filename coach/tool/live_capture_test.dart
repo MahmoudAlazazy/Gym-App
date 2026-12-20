@@ -38,8 +38,8 @@ import 'package:fit_club_coach/features/meals/presentation/meals_cubit.dart';
 import 'package:fit_club_coach/features/meals/presentation/screens/meal_library_screen.dart';
 import 'package:fit_club_coach/features/memberships/data/api_memberships_repository.dart';
 import 'package:fit_club_coach/features/memberships/presentation/memberships_cubit.dart';
+import 'package:fit_club_coach/features/memberships/presentation/screens/membership_plans_screen.dart';
 import 'package:fit_club_coach/features/memberships/presentation/screens/memberships_screen.dart';
-import 'package:fit_club_coach/features/memberships/presentation/screens/plans_screen.dart';
 import 'package:fit_club_coach/features/nutrition/api_nutrition_repository.dart';
 import 'package:fit_club_coach/features/nutrition/nutrition_plan.dart';
 import 'package:fit_club_coach/features/nutrition/nutrition_plan_screen.dart';
@@ -222,7 +222,7 @@ void main() {
   testWidgets('plans, live', (tester) async {
     final controller = MembershipsCubit(ApiMembershipsRepository(api()));
     await tester.runAsync(() => controller.loadPlans());
-    await _shoot(tester, 'plans', PlansScreen(controller: controller));
+    await _shoot(tester, 'plans', MembershipPlansScreen(controller: controller));
   });
 
   testWidgets('memberships, live', (tester) async {

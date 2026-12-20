@@ -9,7 +9,7 @@ import 'package:fit_club_coach/features/memberships/data/memberships_repository.
 import 'package:fit_club_coach/features/memberships/domain/coach_plan.dart';
 import 'package:fit_club_coach/features/memberships/domain/coach_subscription.dart';
 import 'package:fit_club_coach/features/memberships/presentation/memberships_cubit.dart';
-import 'package:fit_club_coach/features/memberships/presentation/screens/plans_screen.dart';
+import 'package:fit_club_coach/features/memberships/presentation/screens/membership_plans_screen.dart';
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -143,7 +143,7 @@ void main() {
         locale: Locale(code),
         supportedLocales: const [Locale('en'), Locale('ar')],
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: PlansScreen(controller: controller),
+        home: MembershipPlansScreen(controller: controller),
       ));
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp),

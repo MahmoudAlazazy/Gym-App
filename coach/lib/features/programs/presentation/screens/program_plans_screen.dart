@@ -25,16 +25,16 @@ import 'program_editor_screen.dart';
 ///
 /// There is no completion ring here. The API returns no per-plan adherence, so
 /// a ring would be a figure nobody measured.
-class PlansScreen extends StatefulWidget {
-  const PlansScreen({super.key});
+class ProgramPlansScreen extends StatefulWidget {
+  const ProgramPlansScreen({super.key});
 
   @override
-  State<PlansScreen> createState() => _PlansScreenState();
+  State<ProgramPlansScreen> createState() => _ProgramPlansScreenState();
 }
 
 enum _PlanFilter { all, active, expired }
 
-class _PlansScreenState extends State<PlansScreen> {
+class _ProgramPlansScreenState extends State<ProgramPlansScreen> {
   ProgramsCubit? _programs;
   final TextEditingController _search = TextEditingController();
   _PlanFilter _filter = _PlanFilter.all;
