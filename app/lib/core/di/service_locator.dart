@@ -47,7 +47,6 @@ import '../../features/home/domain/usecases/load_home_overview.dart';
 import '../../features/meals/data/datasources/api_meal_data_source.dart';
 import '../../features/catalogue/data/datasources/api_favourites_source.dart';
 import '../../features/meals/data/datasources/api_food_search.dart';
-import '../../features/meals/data/datasources/meal_remote_data_source.dart';
 import '../../features/meals/data/repositories/meal_repository_impl.dart';
 import '../../features/home/data/api_water_repository.dart';
 import '../../features/home/data/water_reminder.dart';
@@ -148,11 +147,7 @@ abstract final class ServiceLocator {
           ? ApiCatalogueDataSource(CachedApiClient(apiClient))
           : CatalogueRemoteDataSource(client!),
     );
-    _mealRepository = MealRepositoryImpl(
-      ApiConfig.isConfigured
-          ? ApiMealDataSource(apiClient)
-          : MealRemoteDataSource(client!),
-    );
+    _mealRepository = MealRepositoryImpl(ApiMealDataSource(apiClient));
     // The nutrition plan is the coach's, read through the API on the same
     // account: there is no local copy of it to fall back to.
     _nutritionRepository =

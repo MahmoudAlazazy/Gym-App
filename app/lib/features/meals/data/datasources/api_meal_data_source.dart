@@ -2,7 +2,7 @@ import '../../../../core/network/api_client.dart';
 import '../../domain/entities/meal_entry.dart';
 import '../../domain/entities/nutrition_target.dart';
 import '../../../../core/network/mime_type.dart';
-import 'meal_remote_data_source.dart';
+import 'meal_data_source.dart';
 
 /// The client's food log through the FIT CLUB API.
 ///
@@ -11,7 +11,7 @@ import 'meal_remote_data_source.dart';
 /// uploaded and stored on the entry it belongs to; and a row logged before the
 /// portion fields existed has no amount or unit, so the portion falls back to
 /// the grams it does have.
-class ApiMealDataSource implements MealRemoteDataSource {
+class ApiMealDataSource implements MealDataSource {
   const ApiMealDataSource(this._api);
 
   final ApiClient _api;
