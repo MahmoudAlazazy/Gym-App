@@ -89,6 +89,7 @@ The 33 failures had three causes, none of them a broken screen:
 | --- | --- | --- |
 | 6.1 | Form checks: `FormChecksController` (a `ChangeNotifier` with mutable fields) became `FormChecksCubit` over an immutable `FormChecksState` with `initial / loading / ready / error`, and the two screens read it through `BlocBuilder` | done |
 | 6.2 | Chat: `ConversationsController` was dead code beside the existing `ConversationsCubit`; removed with the file renamed after the class it still holds | done — `d87c0390` |
+| 6.4 | Profile: `ProfileController` was the last `ChangeNotifier` holding a screen's state; it is `ProfileCubit` over an immutable `ProfileState` now | done |
 | 6.3 | Analysis: `AnalysisController` became `AnalysisCubit` over an immutable `AnalysisState`; the pipeline's progress callbacks emit new states instead of mutating fields, and the workspace reads it through `BlocBuilder` | done |
 
 ### Phase 7 — the large screens

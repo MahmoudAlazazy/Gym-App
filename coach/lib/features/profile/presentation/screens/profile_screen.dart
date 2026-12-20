@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/i18n/locale_controller.dart';
 import '../../../../core/i18n/locale_scope.dart';
@@ -16,7 +17,7 @@ import '../../../auth/presentation/session_cubit.dart';
 import '../../../form_checks/presentation/screens/form_checks_screen.dart';
 import '../../../memberships/presentation/screens/memberships_screen.dart';
 import '../../../memberships/presentation/screens/plans_screen.dart';
-import '../profile_controller.dart';
+import '../profile_cubit.dart';
 
 /// The coach's own account: how he appears to his clients, and the two things
 /// he changes most — his numbers and the language.
@@ -28,7 +29,7 @@ class ProfileScreen extends StatefulWidget {
     this.demo = false,
   });
 
-  final ProfileController controller;
+  final ProfileCubit controller;
   final SessionCubit session;
   final bool demo;
 
@@ -103,8 +104,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: AnimatedBuilder(
-          animation: widget.controller,
+        child: BlocBuilder<ProfileCubit, ProfileState>(
+          bloc: widget.controller,
           builder: (context, _) => ListView(
             padding: EdgeInsets.zero,
             children: [

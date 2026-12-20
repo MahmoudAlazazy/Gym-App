@@ -24,7 +24,7 @@ import 'package:fit_club_coach/features/coach_onboarding/presentation/screens/co
 import 'package:fit_club_coach/features/coach_onboarding/presentation/screens/coach_registration_success_screen.dart';
 import 'package:fit_club_coach/features/home/presentation/home_cubit.dart';
 import 'package:fit_club_coach/features/home/presentation/screens/home_screen.dart';
-import 'package:fit_club_coach/features/profile/presentation/profile_controller.dart';
+import 'package:fit_club_coach/features/profile/presentation/profile_cubit.dart';
 import 'package:fit_club_coach/features/profile/presentation/screens/profile_screen.dart';
 import 'package:fit_club_coach/features/programs/presentation/screens/program_editor_screen.dart';
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
@@ -227,7 +227,7 @@ void main() {
     await shoot(
       tester,
       'coach-06-profile',
-      ProfileScreen(controller: ProfileController(session), session: session),
+      ProfileScreen(controller: ProfileCubit(session), session: session),
       backend,
     );
   });

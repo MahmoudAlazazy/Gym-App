@@ -14,7 +14,7 @@ import 'package:fit_club_coach/features/home/presentation/home_cubit.dart';
 import 'package:fit_club_coach/features/home/presentation/screens/home_screen.dart';
 import 'package:fit_club_coach/features/meals/presentation/meals_cubit.dart';
 import 'package:fit_club_coach/features/meals/presentation/screens/meal_library_screen.dart';
-import 'package:fit_club_coach/features/profile/presentation/profile_controller.dart';
+import 'package:fit_club_coach/features/profile/presentation/profile_cubit.dart';
 import 'package:fit_club_coach/features/profile/presentation/screens/profile_screen.dart';
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -169,7 +169,7 @@ void main() {
     final session = SessionCubit(demo);
     await session.restore();
     await shoot(tester, 'profile',
-        ProfileScreen(controller: ProfileController(session), session: session, demo: true),
+        ProfileScreen(controller: ProfileCubit(session), session: session, demo: true),
         backend: demo);
   });
 }

@@ -3,7 +3,7 @@ import 'package:fit_club_coach/core/di/app_scope.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
 import 'package:fit_club_coach/features/auth/presentation/session_cubit.dart';
 import 'package:fit_club_coach/features/form_checks/presentation/screens/form_checks_screen.dart';
-import 'package:fit_club_coach/features/profile/presentation/profile_controller.dart';
+import 'package:fit_club_coach/features/profile/presentation/profile_cubit.dart';
 import 'package:fit_club_coach/features/profile/presentation/screens/profile_screen.dart';
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -37,7 +37,7 @@ void main() {
           supportedLocales: const [Locale('en'), Locale('ar')],
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           home: ProfileScreen(
-            controller: ProfileController(session),
+            controller: ProfileCubit(session),
             session: session,
             demo: true,
           ),
