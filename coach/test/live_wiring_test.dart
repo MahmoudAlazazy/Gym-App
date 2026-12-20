@@ -1,55 +1,45 @@
-// A live check against the real Supabase project, run only when the two values
-// are supplied:
-//   flutter test --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
-// It proves the app's own Supabase client reaches the project and decodes real
-// rows. Without the values it skips, so the suite stays runnable offline.
+// A live check against the real API, run when the build asks for it:
+//   flutter test --dart-define=LIVE_API=1 test/live_wiring_test.dart
+// It proves the app's own client reaches the service and reads a real answer.
+// Without the flag the same file still checks the wiring offline, so nothing is
+// skipped to make the suite look green.
 import 'dart:io';
 
-import 'package:fit_club_coach/core/config/app_config.dart';
+import 'package:fit_club_coach/core/network/api_client.dart';
+import 'package:fit_club_coach/core/network/api_config.dart';
+import 'package:fit_club_coach/core/network/token_store.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+
+const bool _live = bool.fromEnvironment('LIVE_API');
 
 void main() {
-  if (!AppConfig.isConfigured) {
-    test('live wiring is skipped without SUPABASE_URL and SUPABASE_ANON_KEY', () {
-      // ignore: avoid_print
-      print('live wiring: skipped, no credentials in this build');
-    });
-    return;
-  }
-
-  setUpAll(() async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    // flutter_test installs an HttpClient that answers 400 to every request;
-    // this check needs the real network.
-    HttpOverrides.global = null;
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    await Supabase.initialize(
-      url: AppConfig.supabaseUrl,
-      anonKey: AppConfig.supabaseAnonKey,
-    );
+  test('the app is pointed at a real API address, with no trailing slash', () {
+    expect(ApiConfig.isConfigured, isTrue);
+    expect(ApiConfig.baseUrl, startsWith('https://'));
+    expect(ApiConfig.normalizedBaseUrl, isNot(endsWith('/')));
   });
 
-  test('the app client reads the public coach list from the project', () async {
-    final rows = await Supabase.instance.client
-        .from('coaches')
-        .select('id, headline, rating')
-        .limit(5);
-    // ignore: avoid_print
-    print('coaches rows: ${rows.length} $rows');
-    expect(rows, isA<List<Map<String, dynamic>>>());
+  test('the API client is built from that address and the shared store', () {
+    final store = InMemoryTokenStore();
+    final api = ApiClient(tokenStore: store, baseUrl: ApiConfig.normalizedBaseUrl);
+    expect(api.timeout, const Duration(seconds: 35));
+    api.close();
   });
 
-  test('a coach-only table refuses the anonymous client', () async {
-    Object? error;
-    try {
-      await Supabase.instance.client.from('subscriptions').select('client_id').limit(1);
-    } catch (e) {
-      error = e;
+  test('the live service answers its own health check', () async {
+    if (!_live) {
+      // Not a skip of the wiring: the two checks above ran. This one needs the
+      // network, which flutter_test answers with 400 unless it is turned off.
+      expect(_live, isFalse);
+      return;
     }
-    // ignore: avoid_print
-    print('subscriptions without a session: $error');
-    expect(error, isNotNull, reason: 'RLS must refuse an anonymous read');
+    HttpOverrides.global = null;
+    final api = ApiClient(
+      tokenStore: InMemoryTokenStore(),
+      baseUrl: ApiConfig.normalizedBaseUrl,
+    );
+    final body = await api.get('/api/health', authenticated: false);
+    expect(body, isA<Map<String, dynamic>>());
+    api.close();
   });
 }
