@@ -7,7 +7,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/catalogue_exercise.dart';
 import '../../domain/usecases/browse_catalogue.dart';
 import '../exercise_terms.dart';
-import '../../data/datasources/api_favourites_source.dart';
+import '../../domain/favourites_source.dart';
 import '../widgets/exercise_card.dart';
 
 /// The muscle chips, in the order the page shows them. Arms and legs are one
@@ -46,7 +46,7 @@ class AllExercisesScreen extends StatefulWidget {
 
   /// The saved list, on the server. Null with no backend, which is also what
   /// hides the heart.
-  final ApiFavouritesSource? favourites;
+  final FavouritesSource? favourites;
 
   static const List<MuscleFilter> filters = [
     MuscleFilter(['chest']),
