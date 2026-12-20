@@ -8,7 +8,9 @@ import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../catalogue/presentation/exercise_terms.dart';
 import '../../../home/domain/entities/home_overview.dart';
-import '../../../home/presentation/home_controller.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../home/presentation/home_cubit.dart';
 
 /// "PUSH DAY" as his reference draws it: the plan pill at the top, the session's
 /// title in the display face with the coach under it, the muscles it trains, the
@@ -24,7 +26,7 @@ class PushDayScreen extends StatelessWidget {
     this.onOpenExercise,
   });
 
-  final HomeController? controller;
+  final HomeCubit? controller;
 
   /// Opens one exercise of the session. Null in a capture, which taps nothing.
   final void Function(WorkoutExercise exercise)? onOpenExercise;
@@ -32,16 +34,19 @@ class PushDayScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = controller;
-    if (c == null) return _body(context, null);
-    return AnimatedBuilder(animation: c, builder: (_, __) => _body(context, c));
+    if (c == null) return _body(context, null, null);
+    return BlocBuilder<HomeCubit, HomeState>(
+      bloc: c,
+      builder: (_, state) => _body(context, c, state),
+    );
   }
 
-  Widget _body(BuildContext context, HomeController? c) {
+  Widget _body(BuildContext context, HomeCubit? c, HomeState? state) {
     final l = AppLocalizations.of(context);
-    final today = c?.overview?.today;
-    final coach = c?.overview?.coach?.name;
-    final busy = c?.busy ?? false;
-    final failed = c?.failure != null;
+    final today = state?.overview?.today;
+    final coach = state?.overview?.coach?.name;
+    final busy = state?.busy ?? false;
+    final failed = state?.failure != null;
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
     // The session carries no picture of its own, so the hero is the picture of
     // the movement the session opens with, and never a stock photo of something

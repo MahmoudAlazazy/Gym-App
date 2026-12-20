@@ -8,7 +8,7 @@ import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/features/home/domain/entities/home_overview.dart';
 import 'package:gym_app/features/home/domain/repositories/home_repository.dart';
 import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
-import 'package:gym_app/features/home/presentation/home_controller.dart';
+import 'package:gym_app/features/home/presentation/home_cubit.dart';
 import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
 import 'package:gym_app/features/plan/domain/entities/week_plan.dart';
 import 'package:gym_app/features/plan/domain/repositories/week_plan_repository.dart';
@@ -80,7 +80,7 @@ void main() {
   }
 
   testWidgets('home failure', (tester) async {
-    final controller = HomeController(LoadHomeOverview(_FailingHome()));
+    final controller = HomeCubit(LoadHomeOverview(_FailingHome()));
     await controller.load();
     await shoot(tester, 'failure-home', HomeScreen(controller: controller));
     // The shot is of this screen's own entry point, not a shared error widget.
