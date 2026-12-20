@@ -78,12 +78,14 @@ The 33 failures had three causes, none of them a broken screen:
 | # | Item | Status |
 | --- | --- | --- |
 | 9.1 | `flutter analyze` | 0 findings |
-| 9.2 | `flutter test` | 196 passed, 0 failed |
+| 9.2 | `flutter test` | 221 passed, 0 failed |
 | 9.3 | The journey tests walked the old dashboard: the shortcuts moved and the library card is gone, so they now use the shortcuts that replaced it | fixed |
 | 9.4 | `states_test` expected copy the dashboard no longer writes | fixed |
+| 9.13 | `session_restore_test` had a case named "the retry reads the session again and opens the app" that never tapped retry and asserted one read — a name promising coverage it did not have. The retry is now covered where it lives (9.12) and this case is named for what it pins | fixed |
 | 9.5 | `count-forms.png` differed only by antialiasing (the isolated diff is the same text ghosted); re-recorded | fixed |
 | 9.6 | The analysis workspace has a golden now (`test/goldens/analysis-workspace.png`) as well as its five cases | added |
 | 9.11 | Five screens were drawn nowhere in the suite: memberships, plans, the form-check list, the nutrition plan and the coach registration form. `test/screens_render_test.dart` draws each at a narrow phone's width, where an overflow fails the test | added — all five came out clean |
+| 9.12 | `session_unreachable_screen` was the one screen in the app nothing drew: a coach whose server did not answer keeps his token, so this is deliberately not sign-in, and no test had ever rendered it. Three cases now go through the real gate: the Arabic copy and no sign-in screen, the English copy, and the retry reading the session again and landing on the dashboard. No layout defect found | added |
 | 9.10 | `form_check_screen` had no test. Three cases now cover it: opening a clip marks it watched, a reply reaches the repository and the screen says it went, and a refused reply says it did not. No layout defect found on this one | added |
 | 9.9 | `program_detail_screen` had no test. Two cases now pin it (the program it names, and its weeks), and the first run found two more `RenderFlex` overflows: 39px on the status line and 63px on the bottom bar's two buttons | fixed — `Flexible` around the status line, and both buttons shrink their label; before/after in `docs/visual-baseline-coach/program-detail/` |
 | 9.8 | `new_program_screen` was the largest screen with no test of its own. Four cases now cover what it says when a save cannot go ahead, the days it starts with, and adding a day. Not covered yet: the catalogue picker's own selection flow | added |
@@ -111,11 +113,23 @@ The 33 failures had three causes, none of them a broken screen:
 Each split moves code and changes no widget: the goldens for that screen are the
 check, and they passed unchanged.
 
-### Phase 5 — networking and DI — the three remaining controllers, Phase 7 — the large screens, Phase 8 — performance, Phase 9 — suite, Phase 10 — report
+### Phase 5 — networking and DI, Phase 8 — performance, Phase 10 — the final report
 
-Not started. The large screens, measured: `chat_thread_screen.dart` 919,
-`analysis_workspace_screen.dart` 897, `new_program_screen.dart` 855,
-`nutrition_plan_screen.dart` 830, `home_screen.dart` 810.
+These three are open. Nothing above claims them: the phases before them are
+done, and this block says what is left so the checklist is not read as
+"everything".
+
+- **Phase 5, networking:** the coach talks to one API client; there is no
+  second HTTP client and no automatic retry on a non-idempotent call. The DI
+  registrations still need the audit section 11 asks for: one registration per
+  type, lifetimes, no hidden dependencies.
+- **Phase 8, performance:** the overflows and the large screens are done, but
+  nothing has been profiled and no dispose has been audited across the
+  stateful screens.
+- **Phase 10, the final report:** `docs/coach-remediation-report.md` is written
+  as the work landed and covers sections 1–9 and 14. Section 17 also asks for a
+  score "by the same criteria" as the original audit; that audit is not in this
+  repository, so no score is written rather than a made-up one.
 
 ## Visual references
 

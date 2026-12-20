@@ -49,7 +49,8 @@ void main() {
     expect(controller.stage, SessionStage.signedOut);
   });
 
-  test('the retry reads the session again and opens the app', () async {
+  test('one failed read leaves him on the unreachable stage, not signed out',
+      () async {
     final repo = _Repo(const AppException('slow', code: 'timeout'));
     final controller = SessionCubit(repo);
     await controller.restore();
