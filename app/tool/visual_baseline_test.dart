@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coach_profile_screen.dart';
 import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
+import 'package:gym_app/features/memberships/domain/entities/membership_plan.dart';
+import 'package:gym_app/features/memberships/presentation/screens/membership_detail_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/exercise_detail_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -131,5 +133,40 @@ void main() {
 
   testWidgets('home', (tester) async {
     await shoot(tester, 'home', _file, const HomeScreen());
+  });
+
+  // The same two tiers the golden uses, so the two pictures can be read side by
+  // side.
+  testWidgets('membership detail', (tester) async {
+    await shoot(
+      tester,
+      'membership-detail',
+      _file,
+      const MembershipDetailScreen(
+        coachName: 'Ahmed Khaled',
+        plans: [
+          MembershipPlan(
+            id: 'demo-pro',
+            coachId: 'demo-coach',
+            name: 'Pro',
+            priceMinor: 129900,
+            intervalMonths: 3,
+            description: 'Program plus a monthly review.',
+            sessionsPerMonth: 4,
+            features: ['Everything in Basic', 'Monthly check-in with your coach'],
+          ),
+          MembershipPlan(
+            id: 'demo-basic',
+            coachId: 'demo-coach',
+            name: 'Basic',
+            priceMinor: 45000,
+            intervalMonths: 1,
+            sessionsPerMonth: 4,
+            features: ['4 sessions', 'Weekly follow-up'],
+          ),
+        ],
+        demo: true,
+      ),
+    );
   });
 }

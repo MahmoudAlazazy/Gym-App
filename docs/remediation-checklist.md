@@ -106,7 +106,8 @@ work until the owner has seen it.
 ## Open
 
 | Item | Where | Status |
-|---|---|---|---|
+|---|---|---|
+| The demo badge on the subscription screen | `lib/features/memberships/presentation/screens/membership_detail_screen.dart` | Removed at the owner's request, header only, with the 44pt slot kept so the title stays centred. The three membership goldens and the Arabic tour's memberships golden are re-recorded; that change is the requested one. Evidence: `docs/visual-baseline/membership-detail/` before and after. |---|
 | The demo badge on the membership screen broke mid-word ("DEM / O - / not / save / d") | `lib/features/memberships/presentation/screens/membership_detail_screen.dart` (`_header`) | Fixed. The badge sat in a fixed 44pt slot meant for the back chevron; it now takes the width its words need, the title stays on one line and the two never overlap. The three membership goldens were re-recorded for it, which is the intended change. |
 |---|---|---|
 | The chat screen is 1069 lines (was 1428) | `lib/features/chat/presentation/screens/chat_screen.dart` | Started. The clip bubble, the clip page and the voice note moved to `widgets/chat_media_widgets.dart` in `3b835c85` with the chat golden unchanged. The bubble, media, attachment and recording bar are still inside the screen. |

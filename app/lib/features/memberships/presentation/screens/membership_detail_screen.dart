@@ -5,7 +5,6 @@ import '../../../../core/error/app_exception.dart';
 import '../../../../core/services/document_picker.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
-import '../../../../core/ui/widgets/demo_badge.dart';
 import '../../../../core/ui/widgets/receipt_picker.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../domain/entities/membership_plan.dart';
@@ -372,13 +371,9 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.title.copyWith(fontSize: 17)),
           ),
-          if (widget.demo)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 8),
-              child: DemoBadge(text: l.demoBadge),
-            )
-          else
-            const SizedBox(width: 44),
+          // The demo badge is gone from this header at the owner's request. The
+          // slot stays so the title keeps the centre it always had.
+          const SizedBox(width: 44),
         ],
       ),
     );
