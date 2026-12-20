@@ -8,12 +8,7 @@
 //   flutter test --no-pub tool/meal_photo_states_test.dart --update-goldens
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
-import 'package:flutter/painting.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:fit_club_coach/core/network/api_client.dart';
 import 'package:fit_club_coach/core/network/token_store.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
@@ -22,6 +17,9 @@ import 'package:fit_club_coach/features/clients/domain/client_detail.dart';
 import 'package:fit_club_coach/features/clients/presentation/clients_cubit.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/client_detail_screen.dart';
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import '../test/support/material_icon_font.dart';
 

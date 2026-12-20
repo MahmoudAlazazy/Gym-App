@@ -8,14 +8,14 @@ import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../programs/di/programs_module.dart';
+import '../../../sessions/di/sessions_module.dart';
 import '../../../sessions/domain/coach_session.dart';
 import '../../../sessions/presentation/sessions_cubit.dart';
 import '../../../sessions/presentation/widgets/assign_sheet.dart';
 import '../../domain/training_program.dart';
 import '../programs_cubit.dart';
 import 'program_editor_screen.dart';
-import '../../../programs/di/programs_module.dart';
-import '../../../sessions/di/sessions_module.dart';
 
 /// One program, week by week, as a timeline of its training days.
 ///

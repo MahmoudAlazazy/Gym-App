@@ -1,6 +1,5 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
-
 import 'package:fpdart/fpdart.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../domain/chat_failure.dart';
 import '../domain/chat_message.dart';
@@ -187,6 +186,7 @@ class SupabaseChatRepository implements ChatRepository {
         throw StateError('Deleting a message needs the API; this build has no server.');
       });
 
+  @override
   Future<Either<ChatFailure, Unit>> markRead(String clientId) => guardChat(() async {
     final coachId = _coachId;
     await _db

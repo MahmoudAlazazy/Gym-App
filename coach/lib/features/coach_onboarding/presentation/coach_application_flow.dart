@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/error/coach_error_text.dart';
 import '../../../core/services/document_picker.dart';
 import '../../../core/ui/theme/app_colors.dart';
 import '../../../core/ui/widgets/script_text.dart';
-import '../../../core/error/coach_error_text.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/coach_application_repository.dart';
-import 'screens/coach_verify_email_screen.dart';
 import '../domain/entities/coach_application.dart';
 import 'screens/account_screen.dart';
 import 'screens/coach_registration_screen.dart';
 import 'screens/coach_registration_success_screen.dart';
+import 'screens/coach_verify_email_screen.dart';
 
 /// Registration, end to end: the entry screen, the account when there is none,
 /// the three steps, and the success screen that sends him to sign-in.

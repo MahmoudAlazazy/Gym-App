@@ -1,8 +1,7 @@
+import 'package:fit_club_coach/core/ui/theme/app_colors.dart';
+import 'package:fit_club_coach/core/ui/theme/app_typography.dart';
+import 'package:fit_club_coach/core/ui/widgets/script_text.dart';
 import 'package:flutter/material.dart';
-
-import '../lib/core/ui/theme/app_colors.dart';
-import '../lib/core/ui/theme/app_typography.dart';
-import '../lib/core/ui/widgets/script_text.dart';
 
 enum PreviewStatus { approved, pending, rejected, retired }
 
@@ -140,12 +139,15 @@ class PlansCardPreview extends StatelessWidget {
 
   IconData _iconFor(String feature) {
     final f = feature.toLowerCase();
-    if (f.contains('session') || f.contains('حصة'))
+    if (f.contains('session') || f.contains('حصة')) {
       return Icons.fitness_center_rounded;
-    if (f.contains('follow') || f.contains('متابعة'))
+    }
+    if (f.contains('follow') || f.contains('متابعة')) {
       return Icons.event_repeat_rounded;
-    if (f.contains('nutrition') || f.contains('أكل'))
+    }
+    if (f.contains('nutrition') || f.contains('أكل')) {
       return Icons.restaurant_rounded;
+    }
     return Icons.check_circle_outline_rounded;
   }
 

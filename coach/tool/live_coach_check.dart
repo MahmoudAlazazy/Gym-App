@@ -5,7 +5,6 @@
 //
 // Every step prints PASS or FAIL with the reason, so a screen that would break
 // on real data shows up here before it shows up on a phone.
-import 'package:flutter_test/flutter_test.dart';
 import 'package:fit_club_coach/core/network/api_client.dart';
 import 'package:fit_club_coach/core/network/token_store.dart';
 import 'package:fit_club_coach/features/auth/data/api_coach_repository.dart';
@@ -19,6 +18,7 @@ import 'package:fit_club_coach/features/programs/domain/training_program.dart';
 import 'package:fit_club_coach/features/sessions/data/api_assignments_repository.dart';
 import 'package:fit_club_coach/features/sessions/data/api_sessions_repository.dart';
 import 'package:fit_club_coach/features/sessions/domain/coach_session.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 const _base = 'https://fitclub-api-9nnt.onrender.com';
 const _email = 'demo.coach1@fitclub-demo.test';

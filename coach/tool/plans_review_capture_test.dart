@@ -4,17 +4,16 @@
 //   flutter test --no-pub tool/plans_review_capture_test.dart --update-goldens
 import 'dart:io';
 
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
-import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
-
 import 'package:fit_club_coach/features/memberships/data/memberships_repository.dart';
 import 'package:fit_club_coach/features/memberships/domain/coach_plan.dart';
 import 'package:fit_club_coach/features/memberships/domain/coach_subscription.dart';
 import 'package:fit_club_coach/features/memberships/presentation/memberships_cubit.dart';
 import 'package:fit_club_coach/features/memberships/presentation/screens/plans_screen.dart';
+import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import 'plans_card_preview.dart';
 

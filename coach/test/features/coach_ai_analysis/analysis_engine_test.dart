@@ -350,7 +350,7 @@ void main() {
     ];
 
     test('only what he accepted reaches the client', () {
-      var review = CoachReview(formCheckId: 'clip-8')
+      final review = const CoachReview(formCheckId: 'clip-8')
           .decide('squat_shallow_depth', FindingDecision.accepted)
           .decide('squat_forward_lean', FindingDecision.rejected);
       final message = review.approvedFeedback(
@@ -363,7 +363,7 @@ void main() {
     });
 
     test('his wording wins over the rule\'s', () {
-      final review = CoachReview(formCheckId: 'clip-9')
+      final review = const CoachReview(formCheckId: 'clip-9')
           .decide('squat_shallow_depth', FindingDecision.accepted)
           .edit('squat_shallow_depth', 'انزل أعمق شوية');
       final message = review.approvedFeedback(
@@ -376,7 +376,7 @@ void main() {
     });
 
     test('nothing kept and nothing written is not a message', () {
-      final review = CoachReview(formCheckId: 'clip-10')
+      final review = const CoachReview(formCheckId: 'clip-10')
           .decide('squat_shallow_depth', FindingDecision.rejected);
       expect(
         review.approvedFeedback(issues, line: (issue) => 'x', stamp: (ms) => 'y'),
@@ -385,7 +385,7 @@ void main() {
     });
 
     test('a mark is kept with its own timestamp', () {
-      final review = CoachReview(formCheckId: 'clip-11')
+      final review = const CoachReview(formCheckId: 'clip-11')
           .addMark(const TimestampMark(timestampMs: 5000, note: 'شوف الركبة هنا'));
       final message = review.approvedFeedback(
         issues,

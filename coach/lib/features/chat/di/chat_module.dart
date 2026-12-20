@@ -1,8 +1,8 @@
 import 'package:get_it/get_it.dart';
 
 import '../data/chat_repository.dart';
-import '../presentation/conversations_cubit.dart';
 import '../presentation/chat_thread_cubit.dart';
+import '../presentation/conversations_cubit.dart';
 
 /// The chat feature's own registrations.
 ///

@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../../features/auth/presentation/session_cubit.dart';
+import '../../../features/chat/di/chat_module.dart';
+import '../../../features/chat/presentation/conversations_cubit.dart';
 import '../../../features/chat/presentation/screens/conversations_screen.dart';
+import '../../../features/clients/di/clients_module.dart';
 import '../../../features/clients/presentation/clients_cubit.dart';
 import '../../../features/clients/presentation/screens/clients_screen.dart';
+import '../../../features/home/di/home_module.dart';
 import '../../../features/home/presentation/home_cubit.dart';
 import '../../../features/home/presentation/screens/home_screen.dart';
+import '../../../features/meals/di/meals_module.dart';
 import '../../../features/meals/presentation/meals_cubit.dart';
 import '../../../features/meals/presentation/screens/meal_library_screen.dart';
 import '../../../features/profile/presentation/profile_controller.dart';
@@ -14,11 +19,6 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../di/app_scope.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
-import '../../../features/chat/di/chat_module.dart';
-import '../../../features/chat/presentation/conversations_cubit.dart';
-import '../../../features/home/di/home_module.dart';
-import '../../../features/meals/di/meals_module.dart';
-import '../../../features/clients/di/clients_module.dart';
 
 /// One root tab: its icon, its label, and the screen it shows.
 class RootTab {

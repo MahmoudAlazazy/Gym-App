@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -8,8 +9,6 @@ import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/chat_message.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-
 import '../conversations_cubit.dart';
 import 'chat_thread_screen.dart';
 

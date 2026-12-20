@@ -1,9 +1,12 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:fpdart/fpdart.dart';
+
 import '../../features/auth/data/coach_repository.dart';
 import '../../features/auth/domain/coach_profile.dart';
 import '../../features/chat/data/chat_repository.dart';
+import '../../features/chat/domain/chat_failure.dart';
 import '../../features/chat/domain/chat_message.dart';
 import '../../features/clients/data/clients_repository.dart';
 import '../../features/clients/domain/client_answers.dart';
@@ -20,9 +23,6 @@ import '../../features/programs/domain/training_program.dart';
 import '../../features/sessions/data/assignments_repository.dart';
 import '../../features/sessions/data/sessions_repository.dart';
 import '../../features/sessions/domain/coach_session.dart';
-import 'package:fpdart/fpdart.dart';
-
-import '../../features/chat/domain/chat_failure.dart';
 
 /// The app with no backend.
 ///

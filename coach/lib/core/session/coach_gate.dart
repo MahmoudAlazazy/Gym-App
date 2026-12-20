@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../features/auth/di/auth_module.dart';
 import '../../features/auth/presentation/screens/awaiting_approval_screen.dart';
 import '../../features/auth/presentation/screens/not_a_coach_screen.dart';
 import '../../features/auth/presentation/screens/onboarding_screen.dart';
@@ -11,7 +12,6 @@ import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/auth/presentation/session_cubit.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../ui/navigation/root_shell.dart';
-import '../../features/auth/di/auth_module.dart';
 
 /// Decides what the app opens on: the splash while the stored session is read,
 /// the walkthrough the first time this install runs, sign-in when there is no
