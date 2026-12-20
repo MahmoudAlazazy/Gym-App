@@ -15,7 +15,7 @@ import 'package:gym_app/features/chat/presentation/screens/chat_screen.dart';
 import 'package:gym_app/features/coaches/domain/entities/coach.dart';
 import 'package:gym_app/features/coaches/domain/repositories/coach_directory_repository.dart';
 import 'package:gym_app/features/coaches/domain/usecases/load_coaches.dart';
-import 'package:gym_app/features/coaches/presentation/coaches_controller.dart';
+import 'package:gym_app/features/coaches/presentation/coaches_cubit.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coach_profile_screen.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coaches_screen.dart';
 import 'package:gym_app/features/form_check/presentation/screens/form_check_screen.dart';
@@ -364,7 +364,7 @@ void main() {
         NotificationsScreen(controller: controller));
   });
   testWidgets('coaches', (tester) async {
-    final controller = CoachesController(LoadCoaches(_Directory()));
+    final controller = CoachesCubit(LoadCoaches(_Directory()));
     await controller.load();
     await _shoot(
         tester, 'client-coaches', CoachesScreen(controller: controller));

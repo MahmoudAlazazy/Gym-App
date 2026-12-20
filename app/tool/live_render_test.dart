@@ -17,7 +17,7 @@ import 'package:gym_app/features/auth/data/datasources/auth_api_data_source.dart
 import 'package:gym_app/features/coaches/data/datasources/api_coach_data_source.dart';
 import 'package:gym_app/features/coaches/data/repositories/coach_directory_repository_impl.dart';
 import 'package:gym_app/features/coaches/domain/entities/coach.dart';
-import 'package:gym_app/features/coaches/presentation/coaches_controller.dart';
+import 'package:gym_app/features/coaches/presentation/coaches_cubit.dart';
 import 'package:gym_app/features/coaches/domain/usecases/load_coaches.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coaches_screen.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coach_profile_screen.dart';
@@ -181,7 +181,7 @@ void main() {
     expect(live.plans.length, 3);
 
     // What a client lands on the moment he signs in: the coaches list.
-    final coachesController = CoachesController(LoadCoaches(
+    final coachesController = CoachesCubit(LoadCoaches(
         CoachDirectoryRepositoryImpl(ApiCoachDataSource(live.api))));
     await tester.runAsync(coachesController.load);
     // In the shell, because the coaches list is the first tab after signing in
@@ -340,7 +340,7 @@ class _Live {
 class _CoachesInShell extends StatelessWidget {
   const _CoachesInShell(this.controller);
 
-  final CoachesController controller;
+  final CoachesCubit controller;
 
   @override
   Widget build(BuildContext context) {

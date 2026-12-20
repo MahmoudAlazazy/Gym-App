@@ -13,7 +13,9 @@ import '../../../../core/ui/widgets/app_chip.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../domain/entities/coach.dart';
-import '../coaches_controller.dart';
+import 'dart:async';
+
+import '../coaches_cubit.dart';
 import '../specialty_labels.dart';
 import 'coach_profile_screen.dart';
 
@@ -61,7 +63,7 @@ class CoachesScreen extends StatefulWidget {
 
   /// When the app is running against a backend this is the real directory; the
   /// goldens and the design review pass nothing and keep the demo list.
-  final CoachesController? controller;
+  final CoachesCubit? controller;
 
   /// The demo directory the design review and the goldens use. Every card has
   /// a real coach behind it, so a tap opens that coach and not a stranger.
@@ -125,9 +127,11 @@ class _CoachesScreenState extends State<CoachesScreen> {
     // in flight stayed on screen for good, and the demo coaches with it.
     final controller = widget.controller;
     if (controller == null) return;
-    controller.addListener(_onDirectoryChanged);
+    _subscription = controller.stream.listen((_) => _onDirectoryChanged());
     controller.load();
   }
+
+  StreamSubscription<CoachesState>? _subscription;
 
   void _onDirectoryChanged() {
     if (mounted) setState(() {});
@@ -135,7 +139,7 @@ class _CoachesScreenState extends State<CoachesScreen> {
 
   @override
   void dispose() {
-    widget.controller?.removeListener(_onDirectoryChanged);
+    _subscription?.cancel();
     _debounce?.cancel();
     _search.dispose();
     super.dispose();
@@ -208,7 +212,7 @@ class _CoachesScreenState extends State<CoachesScreen> {
     if (controller == null) {
       return widget.coaches ?? CoachesScreen.demoCoaches(l);
     }
-    return controller.coaches.map((c) => _card(c, l)).toList();
+    return controller.state.coaches.map((c) => _card(c, l)).toList();
   }
 
   List<CoachCardData> _cards(AppLocalizations l) {
@@ -325,7 +329,7 @@ class _CoachesScreenState extends State<CoachesScreen> {
                   ? Center(
                       child: Padding(
                         padding: const EdgeInsets.all(28),
-                        child: widget.controller?.busy == true
+                        child: widget.controller?.state.busy == true
                             ? const SizedBox(
                                 width: 22,
                                 height: 22,
@@ -333,10 +337,10 @@ class _CoachesScreenState extends State<CoachesScreen> {
                                     strokeWidth: 2, color: AppColors.red))
                             // A failed read is not an empty directory: the two
                             // look nothing alike to the person reading them.
-                            : widget.controller?.failure != null
+                            : widget.controller?.state.failure != null
                                 ? Builder(builder: (context) {
                                     final text = loadFailureText(
-                                        l, widget.controller!.failure);
+                                        l, widget.controller!.state.failure);
                                     return LoadErrorState(
                                       title: text.title,
                                       message: text.message,

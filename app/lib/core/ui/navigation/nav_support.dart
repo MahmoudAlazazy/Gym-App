@@ -57,7 +57,7 @@ export '../../../features/chat/presentation/chat_thread_cubit.dart';
 export '../../../features/chat/presentation/screens/chat_screen.dart';
 export '../../../features/checkout/presentation/screens/checkout_screen.dart';
 export '../../../features/coaches/domain/entities/coach.dart';
-export '../../../features/coaches/presentation/coaches_controller.dart';
+export '../../../features/coaches/presentation/coaches_cubit.dart';
 export '../../../features/coaches/presentation/screens/coach_profile_screen.dart';
 export '../../../features/coaches/presentation/screens/coaches_screen.dart';
 export '../../../features/credits/presentation/screens/credits_screen.dart';
