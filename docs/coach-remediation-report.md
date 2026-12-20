@@ -109,6 +109,29 @@ check, and they passed unchanged.
   created there.
 - DI: repositories singleton, cubits factory, the shell closes what it builds.
 
+## Proof it still works against the real server
+
+The app has no other authority now, so the check is against the deployed API with
+a real approved coach's token:
+
+```
+GET /api/v1/coach/me            -> 200
+GET /api/v1/coach/clients       -> 200
+GET /api/v1/coach/conversations -> 200
+GET /api/v1/coach/form-checks   -> 200
+GET /api/v1/coach/sessions      -> 200
+GET /api/v1/coach/meals         -> 200
+GET /api/v1/coach/home          -> 200
+```
+
+and the app's own screens were rendered from that same server:
+`flutter test --no-pub tool/live_capture_test.dart` → 14 screens, all passing,
+with the coach's real dashboard, clients, inbox, clips, meals and memberships in
+them (`coach/tool/goldens/live/`).
+
+A coach whose application is not approved answers 403 `coach_not_approved`, which
+is the screen the app already shows for him.
+
 ## Test results
 
 ```
