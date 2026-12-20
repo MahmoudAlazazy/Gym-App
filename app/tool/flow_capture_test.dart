@@ -20,6 +20,7 @@ import 'package:gym_app/features/plan/presentation/week_plan_cubit.dart';
 import 'package:gym_app/features/workouts/data/datasources/api_workout_detail_source.dart';
 import 'package:gym_app/features/workouts/presentation/screens/exercise_detail_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_detail_screen.dart';
+import 'package:gym_app/features/workouts/presentation/workout_detail_cubit.dart';
 import 'package:gym_app/features/workouts/presentation/widgets/muscle_map_body.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -125,7 +126,7 @@ void main() {
     await shoot('flow-coach-1-plans', YourPlanScreen(controller: week));
 
     final coachController =
-        WorkoutDetailController(detailSource, coachAssignment);
+        WorkoutDetailCubit(detailSource, coachAssignment);
     await tester.runAsync(coachController.load);
     await shoot(
       'flow-coach-2-plan',
@@ -159,7 +160,7 @@ void main() {
     );
 
     // The same two screens for the workout he built himself.
-    final ownController = WorkoutDetailController(detailSource, ownAssignment);
+    final ownController = WorkoutDetailCubit(detailSource, ownAssignment);
     await tester.runAsync(ownController.load);
     await shoot(
       'flow-mine-1-plan',

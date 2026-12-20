@@ -19,6 +19,7 @@ import 'package:gym_app/features/plan/presentation/screens/your_plan_screen.dart
 import 'package:gym_app/features/plan/presentation/week_plan_cubit.dart';
 import 'package:gym_app/features/workouts/data/datasources/api_workout_detail_source.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_detail_screen.dart';
+import 'package:gym_app/features/workouts/presentation/workout_detail_cubit.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 Future<void> _loadFonts() async {
@@ -111,7 +112,7 @@ void main() {
         home: YourPlanScreen(
           controller: controller,
           onOpenSession: (session) {
-            final detail = WorkoutDetailController(
+            final detail = WorkoutDetailCubit(
                 ApiWorkoutDetailSource(api), session.assignmentId!);
             Navigator.of(tester.element(find.byType(YourPlanScreen))).push(
               MaterialPageRoute(
@@ -139,7 +140,7 @@ void main() {
 
       // That page, with the session loaded from the server. The read starts
       // inside runAsync, because a request started in the fake clock never lands.
-      final detail = WorkoutDetailController(
+      final detail = WorkoutDetailCubit(
           ApiWorkoutDetailSource(api), next.assignmentId!);
       await tester.runAsync(() async {
         await tester.pumpWidget(MaterialApp(
@@ -159,7 +160,7 @@ void main() {
         // while it pumps, and a capture of empty squares is a capture that lies.
         final context = tester.element(find.byType(WorkoutDetailScreen));
         final urls = <String>{
-          for (final exercise in detail.detail?.exercises ?? const <dynamic>[])
+          for (final exercise in detail.state.detail?.exercises ?? const <dynamic>[])
             if (exercise.mediaUrl != null) exercise.mediaUrl! as String,
         };
         for (final url in urls) {

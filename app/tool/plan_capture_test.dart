@@ -13,6 +13,7 @@ import 'package:gym_app/core/network/token_store.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/features/workouts/data/datasources/api_workout_detail_source.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_detail_screen.dart';
+import 'package:gym_app/features/workouts/presentation/workout_detail_cubit.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 Future<void> _loadFonts() async {
@@ -77,7 +78,7 @@ void main() {
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
 
-    final controller = WorkoutDetailController(source, assignmentId);
+    final controller = WorkoutDetailCubit(source, assignmentId);
     await tester.runAsync(() async => controller.load());
     await tester.runAsync(() async {
       await tester.pumpWidget(MaterialApp(
