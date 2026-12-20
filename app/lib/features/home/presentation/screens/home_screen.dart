@@ -10,7 +10,7 @@ import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../data/api_water_repository.dart';
-import '../../data/water_reminder.dart';
+import '../../domain/water_reminders.dart';
 import '../widgets/home_donut_painter.dart';
 import '../widgets/home_stat_card.dart';
 import '../widgets/water_tracker.dart';
@@ -75,7 +75,7 @@ class HomeScreen extends StatefulWidget {
 
   /// The phone's water reminders. Null where there is no notification surface,
   /// such as a golden.
-  final WaterReminder? waterReminder;
+  final WaterReminders? waterReminder;
 
   /// Opens the conversation with the coach. Null in a golden.
   final VoidCallback? onMessageCoach;

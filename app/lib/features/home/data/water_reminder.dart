@@ -1,4 +1,6 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+
+import '../domain/water_reminders.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
@@ -19,7 +21,7 @@ import 'package:timezone/timezone.dart' as tz;
 /// repeat, because a repeat cannot skip a single day: cancelling it to respect
 /// a finished day would cancel tomorrow too. The cost is that if he never opens
 /// the app for two days the reminders stop until he does.
-class WaterReminder {
+class WaterReminder implements WaterReminders {
   WaterReminder({FlutterLocalNotificationsPlugin? plugin})
       : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
@@ -129,6 +131,7 @@ class WaterReminder {
   /// reaches home rather than when he happens to touch a cup: a reminder he
   /// never hears about is the same as no reminder. A refusal is final until the
   /// phone's own settings change it, so it is not asked again.
+  @override
   Future<bool> askOnFirstRun() async {
     final prefs = await SharedPreferences.getInstance();
     if (prefs.getBool(_askedKey) ?? false) return await notificationsEnabled();
@@ -169,6 +172,7 @@ class WaterReminder {
   }
 
   /// Clears what is set and arms the next two days, unless today is finished.
+  @override
   Future<void> sync({
     required int cups,
     required int goal,
