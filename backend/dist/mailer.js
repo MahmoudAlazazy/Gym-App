@@ -309,18 +309,20 @@ function codeBlock(code) {
  */
 function verificationEmail(p) {
     const hello = p.name ? `Hi ${esc(p.name)},` : 'Hi,';
-    const roleLine = p.role === 'coach' ? 'حساب مدرب / coach account' : 'حساب عميل / client account';
+    // English only, in both languages' blocks: the role is a word in the sentence
+    // he reads first, and a half-Arabic line is neither language.
+    const roleLine = p.role === 'coach' ? 'coach account' : 'client account';
     const text = [
         `${hello}`,
         ``,
-        `Confirm your ${env_1.env.appName} email to finish creating your account (${roleLine}).`,
+        `Confirm your ${env_1.env.appName} email to finish creating your ${roleLine}.`,
         `Your code:`,
         ``,
         `${p.code}`,
         ``,
         `The code expires in ${p.minutes} minutes. If you did not sign up, ignore this email.`,
         ``,
-        `أكّد بريدك لإكمال إنشاء الحساب (${roleLine}). الكود:`,
+        `أكّد بريدك لإكمال إنشاء حسابك. الكود:`,
         ``,
         `${p.code}`,
         `صلاحية الكود ${p.minutes} دقيقة.`,
