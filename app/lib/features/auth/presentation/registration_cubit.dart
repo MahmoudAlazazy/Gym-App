@@ -1,4 +1,5 @@
-import '../../../core/state/controller.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../../onboarding/domain/entities/goal_profile.dart';
 import '../../onboarding/domain/usecases/goal_usecases.dart';
 import '../domain/registration_draft.dart';
@@ -16,39 +17,50 @@ enum RegistrationResult {
   failed,
 }
 
+/// The end of a registration, as one immutable value.
+class RegistrationState {
+  const RegistrationState({
+    this.result = RegistrationResult.failed,
+    this.busy = false,
+    this.failure,
+  });
+
+  const RegistrationState.initial() : this();
+
+  final RegistrationResult result;
+  final bool busy;
+  final Object? failure;
+}
+
 /// Creates the account at the end of registration, not at the start.
 ///
 /// The order matters: sign up, then store the answers, because the answers need
 /// the session the sign-up returns. A retry after a failed answer-save does not
 /// sign up again, so a second user can never appear from pressing the button
 /// twice.
-class RegistrationController extends Controller {
-  RegistrationController({
+class RegistrationCubit extends Cubit<RegistrationState> {
+  RegistrationCubit({
     required AuthCubit auth,
     required RegistrationDraft draft,
     SaveGoalAnswers? saveAnswers,
   })  : _auth = auth,
         _draft = draft,
-        _saveAnswers = saveAnswers;
+        _saveAnswers = saveAnswers,
+        super(const RegistrationState.initial());
 
   final AuthCubit _auth;
   final RegistrationDraft _draft;
   final SaveGoalAnswers? _saveAnswers;
 
-  RegistrationResult _result = RegistrationResult.failed;
-
-  RegistrationResult get result => _result;
-
   /// The failure the screen should explain: the sign-up's own reason when the
-  /// account was not created, otherwise this controller's (the answer save).
-  Object? get failureReason => _auth.state.failure ?? failure;
+  /// account was not created, otherwise this cubit's (the answer save).
+  Object? get failureReason => _auth.state.failure ?? state.failure;
 
   Future<RegistrationResult> submit(GoalAnswers answers) async {
-    _result = RegistrationResult.failed;
     _draft.keepAnswers(answers);
     if (!_draft.hasCredentials) {
-      notifyListeners();
-      return _result;
+      emit(const RegistrationState());
+      return RegistrationResult.failed;
     }
 
     if (_auth.state.user == null) {
@@ -58,30 +70,31 @@ class RegistrationController extends Controller {
         fullName: _draft.fullName,
       );
       if (!signedUp) {
-        notifyListeners();
-        return _result;
+        emit(const RegistrationState());
+        return RegistrationResult.failed;
       }
       if (_auth.state.needsConfirmation) {
-        _result = RegistrationResult.needsConfirmation;
-        notifyListeners();
-        return _result;
+        emit(const RegistrationState(
+            result: RegistrationResult.needsConfirmation));
+        return RegistrationResult.needsConfirmation;
       }
     }
 
     final save = _saveAnswers;
     if (save != null) {
-      final stored = await run(() => save(answers));
-      if (!stored) {
+      emit(const RegistrationState(busy: true));
+      try {
+        await save(answers);
+      } catch (e) {
         // The account exists at this point. Keep the draft so the next press
         // only retries this save.
-        notifyListeners();
-        return _result;
+        emit(RegistrationState(failure: e));
+        return RegistrationResult.failed;
       }
     }
 
     _draft.clear();
-    _result = RegistrationResult.created;
-    notifyListeners();
-    return _result;
+    emit(const RegistrationState(result: RegistrationResult.created));
+    return RegistrationResult.created;
   }
 }

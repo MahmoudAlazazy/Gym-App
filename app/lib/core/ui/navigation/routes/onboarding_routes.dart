@@ -16,7 +16,7 @@ Map<String, WidgetBuilder> get onboardingRoutes => {
         final draft = ServiceLocator.registrationDraft..restore();
         final goals = GoalProfileCubit(initial: draft.answers);
         final auth = authCubit();
-        final registration = RegistrationController(
+        final registration = RegistrationCubit(
           auth: auth,
           draft: draft,
           saveAnswers: ServiceLocator.saveGoalAnswers,
