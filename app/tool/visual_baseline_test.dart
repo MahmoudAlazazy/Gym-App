@@ -104,6 +104,7 @@ void main() {
     Size physical = const Size(672, 1456),
     Locale? locale,
     bool settle = true,
+    bool perLocale = false,
   }) async {
     tester.view.physicalSize = physical;
     tester.view.devicePixelRatio = 2.0;
@@ -136,9 +137,13 @@ void main() {
     } else {
       await tester.pump(const Duration(milliseconds: 200));
     }
+    // A screen shot in two languages writes two files, or the second run
+    // silently overwrites the first.
+    final suffix =
+        perLocale ? (locale?.languageCode == 'ar' ? '-ar' : '-en') : '';
     await expectLater(
       find.byType(MaterialApp),
-      matchesGoldenFile('../../docs/visual-baseline/$name/$file.png'),
+      matchesGoldenFile('../../docs/visual-baseline/$name/$file$suffix.png'),
     );
   }
 
@@ -245,89 +250,89 @@ void main() {
   testWidgets('progress loading - english', (tester) async {
     await shoot(tester, 'progress-loading', _file,
         ProgressScreen(controller: _loadingProgress()),
-        settle: false);
+        settle: false, perLocale: true);
   });
 
   testWidgets('progress loading - arabic', (tester) async {
     await shoot(tester, 'progress-loading', _file,
         ProgressScreen(controller: _loadingProgress()),
         locale: const Locale('ar'),
-        settle: false);
+        settle: false, perLocale: true);
   });
 
   testWidgets('progress empty - english', (tester) async {
     await shoot(tester, 'progress-empty', _file,
-        ProgressScreen(controller: _emptyProgress()));
+        ProgressScreen(controller: _emptyProgress()), perLocale: true);
   });
 
   testWidgets('progress empty - arabic', (tester) async {
     await shoot(tester, 'progress-empty', _file,
         ProgressScreen(controller: _emptyProgress()),
-        locale: const Locale('ar'));
+        locale: const Locale('ar'), perLocale: true);
   });
   // The same two states for the home and the plan screens.
   testWidgets('home loading - english', (tester) async {
     await shoot(tester, 'home-loading', _file,
-        HomeScreen(controller: _loadingHome()), settle: false);
+        HomeScreen(controller: _loadingHome()), settle: false, perLocale: true);
   });
 
   testWidgets('home loading - arabic', (tester) async {
     await shoot(tester, 'home-loading', _file, HomeScreen(controller: _loadingHome()),
-        locale: const Locale('ar'), settle: false);
+        locale: const Locale('ar'), settle: false, perLocale: true);
   });
 
   testWidgets('home empty - english', (tester) async {
-    await shoot(tester, 'home-empty', _file, HomeScreen(controller: _nothingHome()));
+    await shoot(tester, 'home-empty', _file, HomeScreen(controller: _nothingHome()), perLocale: true);
   });
 
   testWidgets('home empty - arabic', (tester) async {
     await shoot(tester, 'home-empty', _file, HomeScreen(controller: _nothingHome()),
-        locale: const Locale('ar'));
+        locale: const Locale('ar'), perLocale: true);
   });
 
   testWidgets('plan loading - english', (tester) async {
     await shoot(tester, 'plan-loading', _file,
-        YourPlanScreen(controller: _loadingPlan()), settle: false);
+        YourPlanScreen(controller: _loadingPlan()), settle: false, perLocale: true);
   });
 
   testWidgets('plan loading - arabic', (tester) async {
     await shoot(tester, 'plan-loading', _file,
         YourPlanScreen(controller: _loadingPlan()),
-        locale: const Locale('ar'), settle: false);
+        locale: const Locale('ar'), settle: false, perLocale: true);
   });
 
   testWidgets('plan empty - english', (tester) async {
-    await shoot(tester, 'plan-empty', _file, YourPlanScreen(controller: _nothingPlan()));
+    await shoot(tester, 'plan-empty', _file, YourPlanScreen(controller: _nothingPlan()), perLocale: true);
   });
 
   testWidgets('plan empty - arabic', (tester) async {
     await shoot(tester, 'plan-empty', _file, YourPlanScreen(controller: _nothingPlan()),
-        locale: const Locale('ar'));
+        locale: const Locale('ar'), perLocale: true);
   });
 
   // The chat with a coach he has not written to yet, and the same thread while
   // the first read is still running.
   testWidgets('chat empty - english', (tester) async {
     await shoot(tester, 'chat-empty', _file,
-        ChatScreen(coachName: 'Ahmed Khaled', cubit: _emptyChat()));
+        ChatScreen(coachName: 'Ahmed Khaled', cubit: _emptyChat()), perLocale: true);
   });
 
   testWidgets('chat empty - arabic', (tester) async {
     await shoot(tester, 'chat-empty', _file,
         ChatScreen(coachName: 'Ahmed Khaled', cubit: _emptyChat()),
-        locale: const Locale('ar'));
+        locale: const Locale('ar'), perLocale: true);
   });
 
   testWidgets('chat loading - english', (tester) async {
     await shoot(tester, 'chat-loading', _file,
         ChatScreen(coachName: 'Ahmed Khaled', cubit: _loadingChat()),
-        settle: false);
+        settle: false, perLocale: true);
   });
 
   testWidgets('chat loading - arabic', (tester) async {
     await shoot(tester, 'chat-loading', _file,
         ChatScreen(coachName: 'Ahmed Khaled', cubit: _loadingChat()),
-        locale: const Locale('ar'), settle: false);
+        locale: const Locale('ar'), settle: false, perLocale: true);
   });
 }
 
