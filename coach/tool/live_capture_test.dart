@@ -27,7 +27,7 @@ import 'package:fit_club_coach/features/clients/presentation/screens/client_deta
 import 'package:fit_club_coach/features/clients/presentation/screens/clients_screen.dart';
 import 'package:fit_club_coach/features/coach_onboarding/presentation/screens/coach_registration_screen.dart';
 import 'package:fit_club_coach/features/form_checks/data/api_form_checks_repository.dart';
-import 'package:fit_club_coach/features/form_checks/presentation/form_checks_controller.dart';
+import 'package:fit_club_coach/features/form_checks/presentation/form_checks_cubit.dart';
 import 'package:fit_club_coach/features/form_checks/presentation/screens/form_checks_screen.dart';
 import 'package:fit_club_coach/features/home/data/api_home_source.dart';
 import 'package:fit_club_coach/features/home/presentation/home_cubit.dart';
@@ -233,7 +233,7 @@ void main() {
   });
 
   testWidgets('form checks, live', (tester) async {
-    final controller = FormChecksController(ApiFormChecksRepository(api()));
+    final controller = FormChecksCubit(ApiFormChecksRepository(api()));
     await tester.runAsync(() => controller.load());
     await _shoot(
         tester, 'form-checks', FormChecksScreen(controller: controller));

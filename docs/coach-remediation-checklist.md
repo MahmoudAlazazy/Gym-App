@@ -42,7 +42,8 @@ The 33 failures had three causes, none of them a broken screen:
 | 1.4 | The client-detail split test was dated against the real day, so a fixture from 16 December fell into the past | `test/features/clients/api_clients_repository_test.dart` | done — `68afa42a`, clock pinned |
 | 1.5 | The profile screen was rewritten inside a password-reset commit (`3def03a4`), with no before/after reference | `lib/features/profile/presentation/screens/profile_screen.dart` | done — `1fc24752`, back to the approved shape |
 | 1.6 | The DEMO badge drew on every header screen and on the profile | `coach_header.dart`, `profile_screen.dart`, `demo_badge.dart` | done — `1fc24752`, widget and its two strings removed |
-| 1.7 | `conversations_screen.dart:95` still draws a hard-coded `DEMO` chip that is not the badge widget | `lib/features/chat/presentation/screens/conversations_screen.dart` | open — needs the owner's word |
+| 1.7 | `conversations_screen.dart:95` drew a hard-coded `DEMO` chip that was not the badge widget | `lib/features/chat/presentation/screens/conversations_screen.dart` | done — `d9e47694` |
+| 1.8 | The app carried eight Supabase repositories, a Supabase service, a write helper and the `supabase_flutter` dependency, all unreachable once `ApiConfig` is set | `lib/features/*/data`, `core/supabase`, `core/data`, `main.dart`, `pubspec.yaml` | done — `cd7456e6` |
 
 ### Phase 2 — P0: session and auth
 
@@ -70,7 +71,7 @@ The 33 failures had three causes, none of them a broken screen:
 | 4.1 | `coachErrorText` already turns every API code into one Arabic sentence, and the screens use it | verified |
 | 4.2 | Two empty `catch (_) {}` blocks in the analysis pipeline swallowed a close and a discard without saying why | fixed |
 | 4.3 | The Supabase fallback repositories threw `StateError('not signed in')`, which the screens cannot classify | fixed — now `AppException(code: 'session_expired')` |
-| 4.4 | The Supabase repositories are unreachable when `ApiConfig` is set, which production always is; removing them is a separate decision, because the app currently ships a no-API path on purpose | open — needs the owner's word |
+| 4.4 | The Supabase fallback repositories threw errors the screens could not classify | resolved by removing them entirely — `cd7456e6` |
 
 ### Phase 9 — the suite, as it stands
 
@@ -82,7 +83,15 @@ The 33 failures had three causes, none of them a broken screen:
 | 9.4 | `states_test` expected copy the dashboard no longer writes | fixed |
 | 9.5 | `count-forms.png` differed only by antialiasing (the isolated diff is the same text ghosted); re-recorded | fixed |
 
-### Phase 5 — networking and DI, Phase 6 — the three remaining controllers, Phase 7 — the large screens, Phase 8 — performance, Phase 9 — suite, Phase 10 — report
+### Phase 6 — state management
+
+| # | Item | Status |
+| --- | --- | --- |
+| 6.1 | Form checks: `FormChecksController` (a `ChangeNotifier` with mutable fields) became `FormChecksCubit` over an immutable `FormChecksState` with `initial / loading / ready / error`, and the two screens read it through `BlocBuilder` | done |
+| 6.2 | Chat: `ConversationsController` and the thread cubit | open |
+| 6.3 | Analysis: `AnalysisController` | open — event-driven, so the decision is Cubit or Bloc on its merits |
+
+### Phase 5 — networking and DI — the three remaining controllers, Phase 7 — the large screens, Phase 8 — performance, Phase 9 — suite, Phase 10 — report
 
 Not started. The large screens, measured: `chat_thread_screen.dart` 919,
 `analysis_workspace_screen.dart` 897, `new_program_screen.dart` 855,

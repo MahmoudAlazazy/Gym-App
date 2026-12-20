@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/app_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
@@ -11,7 +12,7 @@ import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/form_check.dart';
-import '../form_checks_controller.dart';
+import '../form_checks_cubit.dart';
 import 'form_check_screen.dart';
 
 /// The clips his clients sent him to look at.
@@ -22,14 +23,14 @@ import 'form_check_screen.dart';
 class FormChecksScreen extends StatefulWidget {
   const FormChecksScreen({super.key, this.controller});
 
-  final FormChecksController? controller;
+  final FormChecksCubit? controller;
 
   @override
   State<FormChecksScreen> createState() => _FormChecksScreenState();
 }
 
 class _FormChecksScreenState extends State<FormChecksScreen> {
-  FormChecksController? _controller;
+  FormChecksCubit? _controller;
 
   @override
   void initState() {
@@ -47,13 +48,13 @@ class _FormChecksScreenState extends State<FormChecksScreen> {
     if (_controller != null) return;
     final repo = AppScope.of(context).formChecks;
     if (repo == null) return;
-    _controller = FormChecksController(repo);
+    _controller = FormChecksCubit(repo);
     _controller!.load();
   }
 
   @override
   void dispose() {
-    if (widget.controller == null) _controller?.dispose();
+    if (widget.controller == null) _controller?.close();
     super.dispose();
   }
 
@@ -61,12 +62,15 @@ class _FormChecksScreenState extends State<FormChecksScreen> {
   Widget build(BuildContext context) {
     final controller = _controller;
     if (controller == null) return _body(context, null);
-    return AnimatedBuilder(animation: controller, builder: (_, __) => _body(context, controller));
+    return BlocBuilder<FormChecksCubit, FormChecksState>(
+      bloc: controller,
+      builder: (_, __) => _body(context, controller),
+    );
   }
 
-  Widget _body(BuildContext context, FormChecksController? controller) {
+  Widget _body(BuildContext context, FormChecksCubit? controller) {
     final l = AppLocalizations.of(context);
-    final checks = controller?.checks ?? const <FormCheck>[];
+    final checks = controller?.state.checks ?? const <FormCheck>[];
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -86,7 +90,7 @@ class _FormChecksScreenState extends State<FormChecksScreen> {
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: AppColors.hairline),
                         ),
-                        child: ScriptText('${controller.waiting.length}',
+                        child: ScriptText('${controller.state.waiting.length}',
                             style: AppTypography.title
                                 .copyWith(fontSize: 15, color: AppColors.textSecondary)),
                       ),
@@ -102,7 +106,7 @@ class _FormChecksScreenState extends State<FormChecksScreen> {
   Widget _content(
     BuildContext context,
     AppLocalizations l,
-    FormChecksController? controller,
+    FormChecksCubit? controller,
     List<FormCheck> checks,
   ) {
     if (controller == null) {
@@ -114,13 +118,13 @@ class _FormChecksScreenState extends State<FormChecksScreen> {
         ),
       );
     }
-    if (controller.hasFailed && checks.isEmpty) {
+    if (controller.state.failed && checks.isEmpty) {
       return Center(
         child: LoadErrorState(
           title: l.loadErrorTitle,
           message: l.loadErrorBody,
           retryLabel: l.retry,
-          onRetry: controller.busy ? null : () => controller.load(),
+          onRetry: controller.state.busy ? null : () => controller.load(),
         ),
       );
     }
@@ -144,7 +148,7 @@ class _FormChecksScreenState extends State<FormChecksScreen> {
   Widget _card(
     BuildContext context,
     AppLocalizations l,
-    FormChecksController controller,
+    FormChecksCubit controller,
     FormCheck check,
   ) {
     final answered = check.isAnswered;

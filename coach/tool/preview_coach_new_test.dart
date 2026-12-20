@@ -9,7 +9,7 @@ import 'package:fit_club_coach/core/network/api_client.dart';
 import 'package:fit_club_coach/core/network/token_store.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
 import 'package:fit_club_coach/features/form_checks/data/api_form_checks_repository.dart';
-import 'package:fit_club_coach/features/form_checks/presentation/form_checks_controller.dart';
+import 'package:fit_club_coach/features/form_checks/presentation/form_checks_cubit.dart';
 import 'package:fit_club_coach/features/form_checks/presentation/screens/form_checks_screen.dart';
 import 'package:fit_club_coach/features/memberships/data/api_memberships_repository.dart';
 import 'package:fit_club_coach/features/memberships/presentation/memberships_cubit.dart';
@@ -109,7 +109,7 @@ void main() {
         ],
       },
     }));
-    final controller = FormChecksController(repo);
+    final controller = FormChecksCubit(repo);
     await controller.load();
     await _shoot(tester, 'pv-coach-form-checks', FormChecksScreen(controller: controller));
   });
