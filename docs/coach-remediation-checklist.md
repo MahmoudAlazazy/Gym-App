@@ -83,6 +83,7 @@ The 33 failures had three causes, none of them a broken screen:
 | 9.4 | `states_test` expected copy the dashboard no longer writes | fixed |
 | 9.5 | `count-forms.png` differed only by antialiasing (the isolated diff is the same text ghosted); re-recorded | fixed |
 | 9.6 | The analysis workspace has a golden now (`test/goldens/analysis-workspace.png`) as well as its five cases | added |
+| 9.8 | `new_program_screen` was the largest screen with no test of its own. Four cases now cover what it says when a save cannot go ahead, the days it starts with, and adding a day. Not covered yet: the catalogue picker's own selection flow | added |
 | 9.7 | The analysis workspace had never been rendered in a test. It is now: five cases over its states, and the first run found two `RenderFlex` overflows (43px on the player controls, 236px on a finding's decision row) | fixed — `Flexible` around the two texts, before/after in `docs/visual-baseline-coach/analysis-workspace/` |
 
 ### Phase 6 — state management
