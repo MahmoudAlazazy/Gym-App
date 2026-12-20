@@ -5,6 +5,7 @@ import 'package:gym_app/core/error/app_exception.dart';
 import 'package:gym_app/core/services/document_picker.dart';
 import 'package:gym_app/features/form_check/data/datasources/form_check_gateway.dart';
 import 'package:gym_app/features/form_check/data/repositories/form_check_repository_impl.dart';
+import 'package:gym_app/features/form_check/domain/repositories/form_check_repository.dart';
 import 'package:gym_app/features/form_check/domain/entities/form_check_clip.dart';
 import 'package:gym_app/features/form_check/domain/usecases/form_check_usecases.dart';
 import 'package:gym_app/features/form_check/presentation/coach_clips_cubit.dart';
@@ -164,7 +165,7 @@ void main() {
 
     expect(await controller.send(), isFalse);
     expect((controller.failure as AppException).code,
-        FormCheckRepositoryImpl.missingBucket);
+        FormCheckRepository.missingBucket);
     expect(gateway.rows, isEmpty);
   });
 

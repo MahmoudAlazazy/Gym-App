@@ -5,6 +5,7 @@ import 'package:gym_app/core/error/app_exception.dart';
 import 'package:gym_app/core/services/document_picker.dart';
 import 'package:gym_app/features/form_check/data/datasources/form_check_gateway.dart';
 import 'package:gym_app/features/form_check/data/repositories/form_check_repository_impl.dart';
+import 'package:gym_app/features/form_check/domain/repositories/form_check_repository.dart';
 import 'package:gym_app/features/form_check/domain/entities/form_check_clip.dart';
 
 /// The four things that can go wrong when a client sends a form-check clip, and
@@ -123,7 +124,7 @@ void main() {
       await repo.uploadClip(_clip);
       fail('the upload should have thrown');
     } on AppException catch (e) {
-      expect(e.code, FormCheckRepositoryImpl.missingBucket);
+      expect(e.code, FormCheckRepository.missingBucket);
     }
   });
 
@@ -143,7 +144,7 @@ void main() {
       await repo.saveClip(storagePath: path, exerciseName: 'Deadlift');
       fail('should have thrown');
     } on AppException catch (e) {
-      expect(e.code, FormCheckRepositoryImpl.noCoach);
+      expect(e.code, FormCheckRepository.noCoach);
     }
     expect(gateway.insertedPaths, isEmpty);
   });
