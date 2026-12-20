@@ -8,7 +8,7 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../data/datasources/api_session_source.dart';
-import '../widgets/exercise_clip_player.dart';
+import '../widgets/exercise_media_panel.dart';
 import '../widgets/exercise_title.dart';
 import '../widgets/muscle_map_body.dart';
 import '../widgets/muscle_slug_mapper.dart';
@@ -148,10 +148,6 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
     unawaited(widget.restAlarm?.cancel() ?? Future<void>.value());
     super.dispose();
   }
-
-  bool get _hasMedia => widget.mediaUrl != null && widget.mediaUrl!.isNotEmpty;
-  bool get _hasClip =>
-      widget.mediaClipUrl != null && widget.mediaClipUrl!.isNotEmpty;
 
   /// The session begins with the first set he ticks. There is no start button
   /// on the plan any more, and starting is idempotent on the API, so a session
@@ -366,7 +362,10 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                 children: [
-                  _mediaArea(context),
+                  ExerciseMediaPanel(
+                    mediaUrl: widget.mediaUrl,
+                    mediaClipUrl: widget.mediaClipUrl,
+                  ),
                   const SizedBox(height: 16),
                   if (exercise != null)
                     // The session card, the same widget the live session draws.
@@ -644,57 +643,6 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
     );
   }
 
-  Widget _mediaArea(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 4 / 3,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (_hasClip)
-              ExerciseClipPlayer(
-                url: widget.mediaClipUrl!,
-                posterUrl: _hasMedia ? widget.mediaUrl : null,
-              )
-            else if (_hasMedia)
-              Image.network(widget.mediaUrl!, fit: BoxFit.cover)
-            else
-              ColoredBox(
-                color: AppColors.surface,
-                child: Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.videocam_off_outlined,
-                          size: 34, color: AppColors.textDim),
-                      const SizedBox(height: 10),
-                      Text(AppLocalizations.of(context).noDemoYet,
-                          style: AppTypography.subtitle.copyWith(fontSize: 13)),
-                    ],
-                  ),
-                ),
-              ),
-            if (_hasMedia && !_hasClip)
-              const Center(
-                child: Icon(Icons.play_circle_fill,
-                    size: 58, color: Color(0xE6FFFFFF)),
-              ),
-            Positioned(
-              left: 12,
-              bottom: 12,
-              child: _pill(
-                icon: Icons.close_fullscreen,
-                label: AppLocalizations.of(context).minimize,
-                onTap: () => Navigator.of(context).maybePop(),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Set<String> get _primarySlugs =>
       muscleSlugs([if (widget.targetMuscle != null) widget.targetMuscle!]);
   Set<String> get _secondarySlugs => muscleSlugs(widget.secondaryMuscles);
@@ -744,32 +692,6 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
           ScriptText(label,
               style: AppTypography.caption.copyWith(color: AppColors.textDim)),
         ],
-      ),
-    );
-  }
-
-  Widget _pill(
-      {required IconData icon,
-      required String label,
-      required VoidCallback onTap}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: const Color(0xCC000000),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.hairlineStrong),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 14, color: Colors.white),
-            const SizedBox(width: 6),
-            ScriptText(label,
-                style: AppTypography.label.copyWith(fontSize: 12)),
-          ],
-        ),
       ),
     );
   }

@@ -56,6 +56,10 @@ Future<void> _loadFonts() async {
   ]);
 }
 
+/// 'before' or 'after': which side of the change is being recorded. Pass it with
+///   flutter test tool/visual_baseline_test.dart --update-goldens --dart-define=BASELINE_FILE=after
+const _file = String.fromEnvironment('BASELINE_FILE', defaultValue: 'before');
+
 void main() {
   setUpAll(_loadFonts);
 
@@ -92,7 +96,7 @@ void main() {
     await shoot(
         tester,
         'exercise-detail',
-        'before',
+        _file,
         const ExerciseDetailScreen(
           name: 'Barbell Bench Press',
           bodyPart: 'chest',
