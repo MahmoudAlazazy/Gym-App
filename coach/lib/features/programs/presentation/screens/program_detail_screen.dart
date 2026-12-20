@@ -423,7 +423,7 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
               ),
               child: Row(
                 children: [
-                  _thumb(exercises[i]),
+                  _thumb(context, exercises[i]),
                   const SizedBox(width: 9),
                   Expanded(
                     child: ScriptText(
@@ -456,7 +456,7 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
 
   /// The exercise's own catalogue picture. A row with no catalogue entry keeps
   /// an empty tile: a borrowed photo would be a different exercise.
-  Widget _thumb(SessionExercise exercise) {
+  Widget _thumb(BuildContext context, SessionExercise exercise) {
     final path = exercise.mediaPath;
     return ClipRRect(
       borderRadius: BorderRadius.circular(8),
@@ -471,6 +471,8 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
             : Image.network(
                 '${ApiConfig.normalizedBaseUrl}$path',
                 fit: BoxFit.cover,
+                cacheWidth:
+                    (40 * MediaQuery.of(context).devicePixelRatio).round(),
                 errorBuilder: (context, error, stack) => Container(
                   color: AppColors.surfaceAlt,
                   child: const Icon(Icons.image_not_supported_outlined, size: 15, color: AppColors.textDim),

@@ -78,6 +78,10 @@ class ReceiptPicker extends StatelessWidget {
                       width: 96,
                       height: 120,
                       fit: BoxFit.cover,
+                      // The bytes are the camera's own: a receipt preview is
+                      // 96 wide on screen, so that is what is decoded.
+                      cacheWidth:
+                          (96 * MediaQuery.of(context).devicePixelRatio).round(),
                     ),
                   ),
                   const SizedBox(width: 12),

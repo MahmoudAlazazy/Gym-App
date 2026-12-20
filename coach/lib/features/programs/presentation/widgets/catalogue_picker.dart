@@ -272,6 +272,8 @@ class CatalogueThumb extends StatelessWidget {
             : Image.network(
                 '${ApiConfig.normalizedBaseUrl}$value',
                 fit: BoxFit.cover,
+                cacheWidth:
+                    (size * MediaQuery.of(context).devicePixelRatio).round(),
                 errorBuilder: (context, error, stack) => Container(
                   color: AppColors.surfaceAlt,
                   child: const Icon(Icons.image_not_supported_outlined,

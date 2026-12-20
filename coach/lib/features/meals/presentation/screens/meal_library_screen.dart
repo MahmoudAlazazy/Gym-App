@@ -150,7 +150,10 @@ class MealLibraryScreen extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: photo == null
                   ? const Icon(Icons.restaurant_outlined, size: 20, color: AppColors.textDim)
-                  : Image.network(photo, fit: BoxFit.cover),
+                  : Image.network(photo,
+                      fit: BoxFit.cover,
+                      cacheWidth:
+                          (56 * MediaQuery.of(context).devicePixelRatio).round()),
             ),
             const SizedBox(width: 12),
             Expanded(

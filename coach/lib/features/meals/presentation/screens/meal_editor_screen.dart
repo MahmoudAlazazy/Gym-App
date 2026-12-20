@@ -429,6 +429,14 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
     );
   }
 
+  /// The card is as wide as the screen and 168 tall, so that is the most the
+  /// screen can show: decoding the camera's own resolution holds ~48 MB of
+  /// pixels for one preview.
+  int _photoDecodeWidth(BuildContext context) =>
+      (MediaQuery.of(context).size.width *
+              MediaQuery.of(context).devicePixelRatio)
+          .round();
+
   Widget _photoCard(BuildContext context, AppLocalizations l) {
     final bytes = _photoBytes;
     final url = _existingPhotoUrl;
@@ -447,9 +455,11 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
           fit: StackFit.expand,
           children: [
             if (bytes != null)
-              Image.memory(bytes, fit: BoxFit.cover)
+              Image.memory(bytes,
+                  fit: BoxFit.cover, cacheWidth: _photoDecodeWidth(context))
             else if (url != null)
-              Image.network(url, fit: BoxFit.cover)
+              Image.network(url,
+                  fit: BoxFit.cover, cacheWidth: _photoDecodeWidth(context))
             else
               const ColoredBox(
                 color: AppColors.surfaceDeep,

@@ -559,7 +559,11 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
                                   fit: StackFit.expand,
                                   children: [
                                     Image.network(meal.photoUrl!,
-                                        fit: BoxFit.cover),
+                                        fit: BoxFit.cover,
+                                        cacheWidth: (104 *
+                                                MediaQuery.of(context)
+                                                    .devicePixelRatio)
+                                            .round()),
                                     // The wrong photo can be the client's own
                                     // mistake; the coach can take it off without
                                     // touching the entry.
