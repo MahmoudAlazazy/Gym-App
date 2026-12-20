@@ -6,6 +6,16 @@ const util_1 = require("../util");
 const http_1 = require("../http");
 const notify_1 = require("../notify");
 const domain_1 = require("../domain");
+/// A file a deleted message carried is not kept. Only a URL this API served is
+/// touched: anything else belongs to someone else and is left alone.
+async function dropUploadFor(url) {
+    if (!url)
+        return;
+    const match = /\/uploads\/([0-9a-f-]{36})$/i.exec(url);
+    if (!match)
+        return;
+    await (0, db_1.q)(`delete from api.uploads where id = $1`, [match[1]]);
+}
 const uuid = zod_1.z.string().uuid();
 /* ------------------------------ profile + application (pending coaches allowed) ------------------------------ */
 (0, http_1.route)({
@@ -17,6 +27,10 @@ const uuid = zod_1.z.string().uuid();
     auth: 'coach',
     handler: async ({ user }) => {
         const coach = await (0, db_1.one)(`select * from api.coaches where user_id = $1`, [user.id]);
+        // The figure on the coach row is written by the admin routes and goes stale;
+        // the home summary counts the same rows live, so the profile counts them the
+        // same way instead of showing a second, older number.
+        const counted = await (0, db_1.one)(`select count(*)::int as active from api.subscriptions where coach_id = $1 and status in ('active','past_due')`, [user.id]);
         const application = await (0, db_1.one)(`select * from api.coach_applications where coach_id = $1 order by created_at desc limit 1`, [user.id]);
         const plans = await (0, db_1.q)(`select id, name, price_cents, currency, interval_months, is_active from api.plans where coach_id = $1`, [
             user.id,
@@ -30,7 +44,7 @@ const uuid = zod_1.z.string().uuid();
                 phone: profile?.phone ?? null,
                 avatar_url: profile?.avatar_url ?? null,
             },
-            coach,
+            coach: coach ? { ...coach, clients_count: Number(counted?.active ?? 0) } : coach,
             // The row carries its own submitted_at now: a draft has never been sent,
             // so it stays null instead of borrowing created_at.
             application: application ?? null,
@@ -310,6 +324,25 @@ const uuid = zod_1.z.string().uuid();
     },
 });
 (0, http_1.route)({
+    method: 'patch',
+    path: '/api/coach/clients/:clientId/meals/:mealId',
+    tag: 'Coach',
+    summary: 'Take the photo off a meal the client logged',
+    description: 'A photo attached to a check-in can be the wrong one. The coach can take it off the entry; the entry and its numbers stay, so the day is not lost.',
+    auth: 'coach-approved',
+    body: zod_1.z.object({ photo_url: zod_1.z.null() }),
+    handler: async ({ params, body, user }) => {
+        await (0, domain_1.assertCoachOwnsClient)(user.id, params.clientId);
+        const row = await (0, db_1.one)(`update api.meal_entries
+          set photo_url = $3
+        where id = $1 and client_id = $2
+        returning id, client_id, eaten_on, meal_slot, name, photo_url`, [params.mealId, params.clientId, body.photo_url]);
+        if (!row)
+            throw (0, util_1.notFound)('No such meal entry for that client');
+        return row;
+    },
+});
+(0, http_1.route)({
     method: 'get',
     path: '/api/coach/clients/:id/progress',
     tag: 'Coach',
@@ -499,8 +532,13 @@ const uuid = zod_1.z.string().uuid();
                 where a.workout_id = w.id and a.coach_id = $1
                   and a.scheduled_for >= date_trunc('week', current_date)::date) as assigned_this_week
          from api.workouts w where w.coach_id = $1 order by w.created_at desc`, [user.id]);
-        const exercises = await (0, db_1.q)(`select e.workout_id, e.name, e.sets, e.reps, e.rest_seconds, e.target_muscle, e.notes
+        // The catalogue carries each exercise's picture; the row only points at it.
+        // Joined here so a session list costs one request and still draws the
+        // exercise thumbnails, instead of a lookup per exercise.
+        const exercises = await (0, db_1.q)(`select e.workout_id, e.name, e.sets, e.reps, e.rest_seconds, e.target_muscle, e.notes,
+              c.media_path, c.media_clip_path
          from api.workout_exercises e join api.workouts w on w.id = e.workout_id
+         left join api.exercise_catalogue c on c.id = e.catalogue_id
         where w.coach_id = $1 order by e.position_index, e.created_at`, [user.id]);
         const byWorkout = new Map();
         for (const exercise of exercises) {
@@ -564,9 +602,10 @@ const uuid = zod_1.z.string().uuid();
     auth: 'coach-approved',
     handler: async ({ params, user }) => {
         const workout = await (0, domain_1.workoutOwned)(user.id, params.id);
-        const exercises = await (0, db_1.q)(`select * from api.workout_exercises where workout_id = $1 order by position_index, created_at`, [
-            workout.id,
-        ]);
+        const exercises = await (0, db_1.q)(`select e.*, c.media_path, c.media_clip_path
+         from api.workout_exercises e
+         left join api.exercise_catalogue c on c.id = e.catalogue_id
+        where e.workout_id = $1 order by e.position_index, e.created_at`, [workout.id]);
         return { workout, exercises };
     },
 });
@@ -1206,6 +1245,117 @@ const uuid = zod_1.z.string().uuid();
         return { form_check: row };
     },
 });
+/* --------------------------- form-check analysis --------------------------- */
+/**
+ * The clip's stored analysis and the coach's review of it.
+ *
+ * Both are read together because the screen needs both: the report to show and
+ * the review to continue. A clip that has never been analysed answers with two
+ * nulls rather than a 404, because "not analysed yet" is a state of the clip and
+ * not an error.
+ */
+(0, http_1.route)({
+    method: 'get',
+    path: '/api/coach/form-checks/:id/analysis',
+    tag: 'Coach',
+    summary: 'The stored analysis and review for one of my clips',
+    auth: 'coach-approved',
+    handler: async ({ params, user }) => {
+        const clip = await (0, db_1.one)(`select id from api.form_checks where id = $1 and coach_id = $2`, [
+            params.id,
+            user.id,
+        ]);
+        if (!clip)
+            throw (0, util_1.notFound)('No such clip for this coach');
+        const row = await (0, db_1.one)(`select report, review, created_at, reviewed_at from api.form_check_analyses
+        where form_check_id = $1 and coach_id = $2`, [params.id, user.id]);
+        return { report: row?.report ?? null, review: row?.review ?? null };
+    },
+});
+/**
+ * Stores an analysis.
+ *
+ * The report is written by the coach's own phone, so the server does not
+ * re-derive it; it validates the shape and the exercise, and refuses a body that
+ * is not an analysis. Writing the same clip twice replaces the row: a re-run is a
+ * new reading of the same clip, not a second analysis to choose between.
+ */
+(0, http_1.route)({
+    method: 'put',
+    path: '/api/coach/form-checks/:id/analysis',
+    tag: 'Coach',
+    summary: 'Store an analysis for one of my clips',
+    auth: 'coach-approved',
+    body: zod_1.z.object({
+        exercise_id: zod_1.z.string().trim().min(1).max(40),
+        exercise_label: zod_1.z.string().trim().max(80).optional(),
+        status: zod_1.z.enum(['pending', 'downloading', 'processing', 'completed', 'failed', 'reviewed']),
+        model_version: zod_1.z.string().trim().max(80).optional(),
+        analysis_version: zod_1.z.coerce.number().int().min(1).max(1000).optional(),
+        confidence: zod_1.z.coerce.number().min(0).max(1).optional(),
+        issues: zod_1.z.array(zod_1.z.unknown()).max(200).optional(),
+        limitations: zod_1.z.array(zod_1.z.unknown()).max(50).optional(),
+        repetitions: zod_1.z.array(zod_1.z.unknown()).max(500).optional(),
+    }).passthrough(),
+    handler: async ({ params, body, user }) => {
+        const clip = await (0, db_1.one)(`select id from api.form_checks where id = $1 and coach_id = $2`, [
+            params.id,
+            user.id,
+        ]);
+        if (!clip)
+            throw (0, util_1.notFound)('No such clip for this coach');
+        const row = await (0, db_1.one)(`insert into api.form_check_analyses
+         (form_check_id, coach_id, exercise_id, status, model_version, analysis_version, report)
+       values ($1,$2,$3,$4,$5,$6,$7::jsonb)
+       on conflict (form_check_id) do update set
+         exercise_id = excluded.exercise_id,
+         status = excluded.status,
+         model_version = excluded.model_version,
+         analysis_version = excluded.analysis_version,
+         report = excluded.report
+       returning form_check_id, created_at`, [
+            params.id,
+            user.id,
+            body.exercise_id,
+            body.status,
+            body.model_version ?? null,
+            body.analysis_version ?? 1,
+            JSON.stringify(body),
+        ]);
+        return { stored: true, created_at: row?.created_at ?? null };
+    },
+});
+/**
+ * Stores the coach's review: what he accepted, what he rejected, his own
+ * wording and the moments he marked.
+ *
+ * This is still not the message. The message itself goes to the client through
+ * the clip's own reply, in the chat, so there is one path to a client and not
+ * two. The review is kept so a coach who closes the app finds his work where he
+ * left it.
+ */
+(0, http_1.route)({
+    method: 'put',
+    path: '/api/coach/form-checks/:id/analysis/review',
+    tag: 'Coach',
+    summary: 'Store my review of a clip\'s analysis',
+    auth: 'coach-approved',
+    body: zod_1.z.object({
+        findings: zod_1.z.array(zod_1.z.unknown()).max(200).optional(),
+        marks: zod_1.z.array(zod_1.z.unknown()).max(200).optional(),
+        notes: zod_1.z.string().max(4000).optional(),
+        approved_at: zod_1.z.string().trim().max(40).optional(),
+    }).passthrough(),
+    handler: async ({ params, body, user }) => {
+        const row = await (0, db_1.one)(`update api.form_check_analyses
+          set review = $3::jsonb, reviewed_at = now()
+        where form_check_id = $1 and coach_id = $2
+        returning form_check_id, reviewed_at`, [params.id, user.id, JSON.stringify(body)]);
+        if (!row)
+            throw (0, util_1.notFound)('This clip has no stored analysis to review');
+        return { stored: true, reviewed_at: row.reviewed_at };
+    },
+});
 (0, http_1.route)({
     method: 'get',
     path: '/api/coach/chat/:clientId',
@@ -1221,7 +1371,12 @@ const uuid = zod_1.z.string().uuid();
             args.push(query.before);
             clause = `and created_at < $${args.length}`;
         }
-        const items = await (0, db_1.q)(`select * from api.chat_messages where client_id = $1 and coach_id = $2 ${clause} order by created_at desc limit ${query.limit}`, args);
+        const items = await (0, db_1.q)(`select * from api.chat_messages m
+        where client_id = $1 and coach_id = $2 ${clause}
+          and not exists (
+            select 1 from api.chat_message_hides h
+             where h.message_id = m.id and h.user_id = $2)
+        order by created_at desc limit ${query.limit}`, args);
         await (0, db_1.q)(`update api.chat_messages set read_at = now() where client_id = $1 and coach_id = $2 and sender_id <> $2 and read_at is null`, [params.clientId, user.id]);
         return { items: items.reverse() };
     },
@@ -1233,14 +1388,22 @@ const uuid = zod_1.z.string().uuid();
     summary: 'Send a message to one client',
     auth: 'coach-approved',
     body: zod_1.z.object({
-        body: zod_1.z.string().trim().min(1).max(2000),
+        // A message that carries a picture or a clip has no words, so the text is
+        // optional: one of the two has to be there.
+        body: zod_1.z.string().trim().max(2000).default(''),
         attachment_url: zod_1.z.string().trim().max(500).optional(),
-        attachment_type: zod_1.z.enum(['image', 'video']).optional(),
+        attachment_type: zod_1.z.enum(['image', 'video', 'audio']).optional(),
+        // A recorded note's own length. The player cannot always read it from a
+        // URL, so the sender stores the seconds it measured.
+        attachment_duration_s: zod_1.z.coerce.number().int().min(0).max(3600).optional(),
+    }).refine((value) => value.body.length > 0 || (value.attachment_url?.length ?? 0) > 0, {
+        message: 'A message needs words or a file',
+        path: ['body'],
     }),
     handler: async ({ params, body, user }) => {
         await (0, domain_1.assertCoachOwnsClient)(user.id, params.clientId);
-        const row = await (0, db_1.one)(`insert into api.chat_messages (client_id, coach_id, sender_id, body, attachment_url, attachment_type)
-       values ($1,$2,$3,$4,$5,$6) returning *`, [params.clientId, user.id, user.id, body.body, body.attachment_url ?? null, body.attachment_type ?? null]);
+        const row = await (0, db_1.one)(`insert into api.chat_messages (client_id, coach_id, sender_id, body, attachment_url, attachment_type, attachment_duration_s)
+       values ($1,$2,$3,$4,$5,$6,$7) returning *`, [params.clientId, user.id, user.id, body.body, body.attachment_url ?? null, body.attachment_type ?? null, body.attachment_duration_s ?? null]);
         await (0, notify_1.notify)({
             userId: params.clientId,
             kind: 'chat.message',
@@ -1249,6 +1412,35 @@ const uuid = zod_1.z.string().uuid();
             data: { coach_id: user.id, message_id: row.id },
         });
         return { message: row };
+    },
+});
+(0, http_1.route)({
+    method: 'delete',
+    path: '/api/coach/chat/:clientId/:messageId',
+    tag: 'Coach',
+    summary: 'Delete a message, for me or for both sides',
+    description: 'for_me hides it from my thread only. everyone takes it back from both: the words and the file go, and the other side sees that a message was deleted.',
+    auth: 'coach-approved',
+    query: zod_1.z.object({ scope: zod_1.z.enum(['me', 'everyone']).default('me') }),
+    handler: async ({ params, query, user }) => {
+        await (0, domain_1.assertCoachOwnsClient)(user.id, params.clientId);
+        const row = await (0, db_1.one)(`select * from api.chat_messages where id = $1 and client_id = $2 and coach_id = $3`, [params.messageId, params.clientId, user.id]);
+        if (!row)
+            throw (0, util_1.notFound)('No such message in this thread');
+        if (query.scope === 'me') {
+            await (0, db_1.q)(`insert into api.chat_message_hides (message_id, user_id) values ($1, $2)
+         on conflict do nothing`, [row.id, user.id]);
+            return { status: 'hidden', id: row.id };
+        }
+        if (row.sender_id !== user.id) {
+            throw (0, util_1.forbidden)('Only the sender can delete a message for both sides.', 'not_sender');
+        }
+        const updated = await (0, db_1.one)(`update api.chat_messages
+          set body = '', attachment_url = null, attachment_type = null,
+              attachment_duration_s = null, deleted_at = now(), deleted_by = $2
+        where id = $1 returning *`, [row.id, user.id]);
+        await dropUploadFor(row.attachment_url);
+        return { status: 'deleted', message: updated };
     },
 });
 /* ------------------------------ money ------------------------------ */
@@ -1301,7 +1493,21 @@ const uuid = zod_1.z.string().uuid();
     summary: 'Everything the coach home screen shows',
     auth: 'coach-approved',
     handler: async ({ user }) => {
-        const clients = await (0, db_1.one)(`select count(*)::int as active from api.subscriptions where coach_id = $1 and status = 'active'`, [user.id]);
+        const clients = await (0, db_1.one)(`select count(*)::int as active,
+              count(*) filter (where status in ('active','past_due'))::int as total
+         from api.subscriptions where coach_id = $1 and status in ('active','past_due')`, [user.id]);
+        // Adherence is what the server counted, never a number the app made up:
+        // completed sessions over every session booked in the last 30 days, and
+        // zero when nothing was booked at all.
+        const adherence = await (0, db_1.one)(`select count(*) filter (where status = 'completed')::int as done,
+              count(*)::int as assigned
+         from api.sessions
+        where coach_id = $1 and status <> 'canceled'
+          and starts_at >= now() - interval '30 days' and starts_at <= now()`, [user.id]);
+        // The day's booked time, from the same rows the list draws.
+        const booked = await (0, db_1.one)(`select coalesce(sum(extract(epoch from (ends_at - starts_at))), 0)::int as seconds
+         from api.sessions
+        where coach_id = $1 and starts_at::date = current_date and status = 'scheduled'`, [user.id]);
         const pending = await (0, db_1.one)(`select count(*)::int as pending from api.subscriptions where coach_id = $1 and status = 'pending'`, [user.id]);
         // The home screen draws a session row from exactly these fields, so the
         // payload carries them all rather than making the app invent the rest.
@@ -1322,12 +1528,22 @@ const uuid = zod_1.z.string().uuid();
         const unread = await (0, db_1.one)(`select count(*)::text as count from api.chat_messages where coach_id = $1 and sender_id <> $1 and read_at is null`, [user.id]);
         const formChecks = await (0, db_1.one)(`select count(*)::text as count from api.form_checks where coach_id = $1 and status = 'pending'`, [user.id]);
         const plans = await (0, db_1.one)(`select count(*)::text as count from api.plans where coach_id = $1`, [user.id]);
+        const activePlans = await (0, db_1.one)(`select count(*)::text as count from api.plans where coach_id = $1 and is_active`, [user.id]);
         const paid = await (0, db_1.one)(`select coalesce(sum(amount_cents),0)::bigint as gross_cents, count(*)::int as payments,
               coalesce(min(currency),'EGP') as currency
          from api.payments
         where coach_id = $1 and status = 'paid' and created_at >= date_trunc('month', now())`, [user.id]);
         return {
-            clients,
+            clients: {
+                active: Number(clients?.active ?? 0),
+                total: Number(clients?.total ?? 0),
+            },
+            adherence_pct: Number(adherence?.assigned ?? 0) > 0
+                ? Math.round((Number(adherence.done) * 100) / Number(adherence.assigned))
+                : 0,
+            adherence_window_days: 30,
+            estimated_minutes: Math.round(Number(booked?.seconds ?? 0) / 60),
+            active_plans: Number(activePlans?.count ?? 0),
             pending_subscriptions: Number(pending?.pending ?? 0),
             today_sessions: todaySessions,
             next_session: nextSession,

@@ -14,7 +14,7 @@ import {
   rotateRefreshToken,
   verifyPassword,
 } from '../auth';
-import { inlineLogoId, logoImage, passwordResetEmail, sendMail, verificationEmail } from '../mailer';
+import { passwordResetEmail, sendMail, verificationEmail } from '../mailer';
 import { clientIp, rateLimit } from '../ratelimit';
 
 const emailSchema = z.string().trim().toLowerCase().email().max(200);
@@ -111,16 +111,6 @@ const changePasswordBody = z.object({
   new_password: passwordSchema,
 });
 
-/**
- * The link a person clicks has to point at the route the server actually serves.
- * Every route is mounted under the version prefix (see versionedPath), so a link
- * built from the bare `/api/...` path answers 404 and the email looks broken even
- * though the code inside it still works.
- */
-export function verificationLink(token: string): string {
-  return `${env.publicBaseUrl}${versionedPath('/api/auth/verify-email/confirm')}?token=${token}`;
-}
-
 async function createVerifiedAccount(
   email: string,
   passwordHash: string,
@@ -154,7 +144,7 @@ route({
   tag: 'Auth',
   summary: 'Sign up: creates the account, or emails a code first when verification is required',
   description:
-    'With `REQUIRE_EMAIL_VERIFICATION=true` the account is **not** created here: it is created only when the emailed code or link is used (POST /api/auth/verify-email). With it false (the launch-phase setting, used because no sender is verified yet) the account is created and marked active immediately, the answer carries the token pair, and the email address is **unverified** until verification is switched back on.',
+    'With `REQUIRE_EMAIL_VERIFICATION=true` the account is **not** created here: it is created only when the emailed code is entered (POST /api/auth/verify-email). With it false (the launch-phase setting, used because no sender is verified yet) the account is created and marked active immediately, the answer carries the token pair, and the email address is **unverified** until verification is switched back on.',
   auth: 'public',
   body: registerBody,
   responses: { '409': 'That email already has an account', '429': 'Too many attempts' },
@@ -233,7 +223,6 @@ route({
     const mail = verificationEmail({
       name: body.full_name ?? null,
       code,
-      link: verificationLink(token),
       minutes: env.verificationCodeTtlMinutes,
       role: body.role,
     });
@@ -242,7 +231,7 @@ route({
     return {
       status: sent.delivered ? 'verification_sent' : 'verification_not_sent',
       message: sent.delivered
-        ? 'Check your inbox. Enter the 6-digit code in the app, or open the link in the email, to finish creating the account.'
+        ? 'Check your inbox. Enter the 6-digit code in the app to finish creating the account.'
         : 'The confirmation email could not be sent right now. Try "resend" in a minute.',
       email: body.email,
       role: body.role,
@@ -394,7 +383,6 @@ route({
     const mail = verificationEmail({
       name: pending.full_name,
       code,
-      link: verificationLink(token),
       minutes: env.verificationCodeTtlMinutes,
       role: pending.role,
     });
@@ -572,19 +560,12 @@ route({
       // The mail carries the digits only: the new password is chosen in the app,
       // so nothing here sends him to a browser page. The token is still stored
       // because the row keeps one, and POST /auth/reset-password accepts it.
-      const logo = logoImage();
-      const logoCid = inlineLogoId();
       const mail = passwordResetEmail({
         name: user.full_name,
         code,
         minutes: env.passwordResetTtlMinutes,
-        logoCid,
       });
-      const delivery = await sendMail({
-        to: user.email,
-        ...mail,
-        inline: logoCid && logo ? [logo] : undefined,
-      });
+      const delivery = await sendMail({ to: user.email, ...mail });
       // The address exists and the mail really did not leave. Saying "on the way"
       // here would leave a real person waiting for a code that is not coming, so
       // this is the one case that answers with an error. An address with no

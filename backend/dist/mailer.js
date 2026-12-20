@@ -262,13 +262,16 @@ async function sendMail(opts) {
         return { delivered: false, transport: mode, error: err?.message || String(err) };
     }
 }
-function shell(inner) {
+function shell(inner, options = {}) {
+    const footer = options.footerUrl === false
+        ? `<p style="font-size:12px;color:#8a8f98;margin:0">${env_1.env.appName}</p>`
+        : `<p style="font-size:12px;color:#8a8f98;margin:0">${env_1.env.appName} · ${env_1.env.publicBaseUrl}</p>`;
     return `<!doctype html><html><body style="margin:0;background:#0f1115;padding:24px;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
   <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:14px;padding:28px;color:#12151c">
     <div style="font-size:13px;letter-spacing:.18em;color:#8a8f98;font-weight:700">${env_1.env.appName}</div>
     ${inner}
     <hr style="border:none;border-top:1px solid #eceef2;margin:24px 0 12px" />
-    <p style="font-size:12px;color:#8a8f98;margin:0">${env_1.env.appName} · ${env_1.env.publicBaseUrl}</p>
+    ${footer}
   </div></body></html>`;
 }
 /** A person's name goes into HTML mail, so it is escaped like any other input. */
@@ -282,6 +285,28 @@ function esc(value) {
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
 }
+/**
+ * The six digits, as text a person can select with a thumb.
+ *
+ * They are a plain text node in a monospace face on their own line: not an
+ * image, not inside a link, and not split by markup, so a long press selects
+ * exactly the digits. A table carries the background because Gmail drops some
+ * block styling but keeps a table cell, and the select rules are repeated
+ * because a client that sets user-select:none on its own wrapper otherwise
+ * takes the code away from the person it was sent to.
+ */
+function codeBlock(code) {
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 20px;border-collapse:separate">
+      <tr><td align="center" style="background:#f4f6fa;border-radius:12px;padding:18px 10px;-webkit-user-select:text;user-select:text">
+        <div style="-webkit-user-select:text;user-select:text;cursor:text;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono','Courier New',monospace;font-size:34px;line-height:40px;letter-spacing:.16em;font-weight:700;color:#12151c">${code}</div>
+      </td></tr>
+    </table>`;
+}
+/**
+ * The code and nothing clickable: the person types the six digits in the app.
+ * No link, no button, and no address in the footer, so nothing in the message
+ * can be tapped by mistake or forwarded as a way in.
+ */
 function verificationEmail(p) {
     const hello = p.name ? `Hi ${esc(p.name)},` : 'Hi,';
     const roleLine = p.role === 'coach' ? 'حساب مدرب / coach account' : 'حساب عميل / client account';
@@ -289,48 +314,48 @@ function verificationEmail(p) {
         `${hello}`,
         ``,
         `Confirm your ${env_1.env.appName} email to finish creating your account (${roleLine}).`,
-        `Your code: ${p.code}`,
-        `Or open this link: ${p.link}`,
+        `Your code:`,
         ``,
-        `The code and link expire in ${p.minutes} minutes. If you did not sign up, ignore this email.`,
+        `${p.code}`,
         ``,
-        `أكّد بريدك لإكمال إنشاء الحساب (${roleLine}). الكود: ${p.code}`,
-        `أو افتح الرابط: ${p.link}`,
+        `The code expires in ${p.minutes} minutes. If you did not sign up, ignore this email.`,
+        ``,
+        `أكّد بريدك لإكمال إنشاء الحساب (${roleLine}). الكود:`,
+        ``,
+        `${p.code}`,
         `صلاحية الكود ${p.minutes} دقيقة.`,
     ].join('\n');
     const html = shell(`
     <h2 style="font-size:20px;margin:14px 0 6px">Confirm your email</h2>
     <p style="color:#4a5058;font-size:14px;margin:0 0 18px">${hello} finish creating your ${roleLine}.</p>
-    <div style="font-size:34px;letter-spacing:.32em;font-weight:800;background:#f4f6fa;border-radius:12px;padding:16px;text-align:center">${p.code}</div>
-    <p style="text-align:center;margin:18px 0"><a href="${p.link}" style="background:#12151c;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-size:14px;display:inline-block">Confirm and continue</a></p>
-    <p style="color:#8a8f98;font-size:12px;margin:0 0 16px;text-align:center">Or paste this link in a browser:<br/>${p.link}</p>
+    <p style="color:#4a5058;font-size:13px;margin:0 0 2px">Your code</p>
+    ${codeBlock(p.code)}
+    <p style="color:#8a8f98;font-size:12px;margin:0 0 16px;text-align:center">Press and hold the code to copy it, then paste it in the app.<br/>اضغط مطولًا على الكود لنسخه ثم الصقه في التطبيق.</p>
     <p style="color:#8a8f98;font-size:13px;margin:0 0 6px">Expires in ${p.minutes} minutes.</p>
     <hr style="border:none;border-top:1px solid #eceef2;margin:18px 0" />
     <p style="direction:rtl;color:#4a5058;font-size:14px;margin:0 0 6px">أكّد بريدك لإكمال إنشاء حسابك. الكود فوق، والصلاحية ${p.minutes} دقيقة.</p>
-  `);
+  `, { footerUrl: false });
     return { subject: `${env_1.env.appName}: confirm your email (${p.code})`, text, html };
 }
 function passwordResetEmail(p) {
     const hello = p.name ? `Hi ${esc(p.name)},` : 'Hi,';
+    // This is the message that went out at 06:37 with the link taken out: four
+    // lines and the code, no second language, no instruction line, no image, and
+    // no address in the footer.
     const text = [
         hello,
         ``,
         `Reset your ${env_1.env.appName} password.`,
         `Your code: ${p.code}`,
-        `Or open this link: ${p.link}`,
         ``,
         `Expires in ${p.minutes} minutes. If this was not you, ignore this email.`,
-        ``,
-        `إعادة تعيين كلمة السر. الكود: ${p.code}`,
-        `الرابط: ${p.link}`,
     ].join('\n');
     const html = shell(`
     <h2 style="font-size:20px;margin:14px 0 6px">Reset your password</h2>
-    <p style="color:#4a5058;font-size:14px;margin:0 0 18px">${hello} use the code or the link below.</p>
-    <div style="font-size:34px;letter-spacing:.32em;font-weight:800;background:#f4f6fa;border-radius:12px;padding:16px;text-align:center">${p.code}</div>
-    <p style="text-align:center;margin:18px 0"><a href="${p.link}" style="background:#12151c;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-size:14px;display:inline-block">Choose a new password</a></p>
-    <p style="color:#8a8f98;font-size:12px;margin:0;text-align:center">Expires in ${p.minutes} minutes.</p>
-  `);
+    <p style="color:#4a5058;font-size:14px;margin:0 0 18px">${hello} use the code below.</p>
+    <div style="font-size:34px;letter-spacing:.32em;font-weight:800;background:#f4f6fa;border-radius:12px;padding:16px;text-align:center;-webkit-user-select:text;user-select:text;cursor:text">${p.code}</div>
+    <p style="color:#8a8f98;font-size:12px;margin:18px 0 0;text-align:center">Expires in ${p.minutes} minutes.</p>
+  `, { footerUrl: false });
     return { subject: `${env_1.env.appName}: reset your password (${p.code})`, text, html };
 }
 function coachDecisionEmail(p) {

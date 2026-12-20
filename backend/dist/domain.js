@@ -13,9 +13,14 @@ const util_1 = require("./util");
 async function commission() {
     const row = await (0, db_1.one)(`select value from api.settings where key = 'commission'`);
     const v = row?.value ?? {};
+    // The basis is which kind of money the platform takes its cut from. It is
+    // stored with the rates and null until an admin picks one, so nothing is
+    // deducted on a guess.
+    const basis = v.basis === 'coach_subscription' || v.basis === 'client_payment' || v.basis === 'both' ? v.basis : null;
     return {
         coach_subscription_percent: Number(v.coach_subscription_percent ?? 10),
         client_payment_percent: Number(v.client_payment_percent ?? 10),
+        basis,
     };
 }
 /**

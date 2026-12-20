@@ -87,7 +87,8 @@ const uuid = zod_1.z.string().uuid();
         const total = await (0, db_1.one)(`select count(*)::text as count from api.users u ${clause}`, params);
         const items = await (0, db_1.q)(`select u.id, u.email, u.role, u.full_name, u.phone, u.avatar_url, u.status, u.email_verified_at, u.created_at,
               c.approval_status as coach_status, c.is_listed as coach_listed,
-              (select count(*)::int from api.subscriptions s where s.coach_id = u.id and s.status = 'active') as active_subscriptions,
+              (select count(*)::int from api.subscriptions s join api.users cu on cu.id = s.client_id
+                where s.coach_id = u.id and s.status = 'active' and cu.deleted_at is null) as active_subscriptions,
               (select s.status from api.subscriptions s where s.client_id = u.id
                 order by (s.status = 'active') desc, s.created_at desc limit 1) as subscription_status,
               (select p.name from api.subscriptions s join api.plans p on p.id = s.plan_id where s.client_id = u.id
@@ -277,12 +278,15 @@ const uuid = zod_1.z.string().uuid();
     body: zod_1.z.object({
         coach_subscription_percent: zod_1.z.coerce.number().min(0).max(100).optional(),
         client_payment_percent: zod_1.z.coerce.number().min(0).max(100).optional(),
+        basis: zod_1.z.enum(['coach_subscription', 'client_payment', 'both']).nullable().optional(),
     }),
     handler: async ({ body, user }) => {
         const current = await (0, domain_1.commission)();
         const next = {
             coach_subscription_percent: body.coach_subscription_percent ?? current.coach_subscription_percent,
             client_payment_percent: body.client_payment_percent ?? current.client_payment_percent,
+            // An explicit null clears the basis; leaving it out keeps the stored one.
+            basis: body.basis === undefined ? current.basis : body.basis,
         };
         await (0, db_1.q)(`insert into api.settings (key, value, updated_by, updated_at) values ('commission', $1::jsonb, $2, now())
        on conflict (key) do update set value = excluded.value, updated_by = excluded.updated_by, updated_at = now()`, [JSON.stringify(next), user.id]);

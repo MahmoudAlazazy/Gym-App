@@ -6,6 +6,16 @@ const util_1 = require("../util");
 const http_1 = require("../http");
 const domain_1 = require("../domain");
 const notify_1 = require("../notify");
+/// A file a deleted message carried is not kept. Only a URL this API served is
+/// touched: anything else belongs to someone else and is left alone.
+async function dropUploadFor(url) {
+    if (!url)
+        return;
+    const match = /\/uploads\/([0-9a-f-]{36})$/i.exec(url);
+    if (!match)
+        return;
+    await (0, db_1.q)(`delete from api.uploads where id = $1`, [match[1]]);
+}
 const uuid = zod_1.z.string().uuid();
 /* ------------------------------ home ------------------------------ */
 (0, http_1.route)({
@@ -548,10 +558,17 @@ const uuid = zod_1.z.string().uuid();
         // it without a second round trip per day.
         const workoutIds = [...new Set(days.map((d) => d.workout_id).filter((id) => Boolean(id)))];
         const exerciseRows = workoutIds.length
-            ? await (0, db_1.q)(`select id, workout_id, name, sets, reps, rest_seconds, target_muscle, position_index
-             from api.workout_exercises
-            where workout_id = any($1::uuid[])
-            order by position_index, created_at`, [workoutIds])
+            ? await (0, db_1.q)(
+            // The catalogue row is joined for its still: a session card shows the
+            // first movement's picture, and it comes from the catalogue rather
+            // than from a copy kept on the plan.
+            `select we.id, we.workout_id, we.name, we.sets, we.reps, we.rest_seconds,
+                  we.target_muscle, we.position_index, we.catalogue_id,
+                  c.media_path as catalogue_media_path
+             from api.workout_exercises we
+             left join api.exercise_catalogue c on c.id = we.catalogue_id
+            where we.workout_id = any($1::uuid[])
+            order by we.position_index, we.created_at`, [workoutIds])
             : [];
         const byWorkout = new Map();
         for (const exercise of exerciseRows) {
@@ -859,6 +876,72 @@ const uuid = zod_1.z.string().uuid();
     },
 });
 (0, http_1.route)({
+    method: 'patch',
+    path: '/api/client/meals/:id',
+    tag: 'Client',
+    summary: 'Change a meal I logged, or drop its photo',
+    description: 'A photo attached to a logged meal can be wrong. Sending null removes it; the entry itself stays.',
+    auth: 'client',
+    body: zod_1.z.object({
+        photo_url: zod_1.z.string().trim().max(500).nullable().optional(),
+        name: zod_1.z.string().trim().min(1).max(120).optional(),
+        note: zod_1.z.string().trim().max(500).nullable().optional(),
+    }),
+    handler: async ({ params, body, user }) => {
+        const sets = [];
+        const args = [];
+        for (const [column, value] of [
+            ['photo_url', body.photo_url],
+            ['name', body.name],
+            ['note', body.note],
+        ]) {
+            if (value !== undefined) {
+                args.push(value);
+                sets.push(`${column} = $${args.length}`);
+            }
+        }
+        if (!sets.length)
+            throw (0, util_1.badRequest)('Nothing to change');
+        args.push(params.id, user.id);
+        const rows = await (0, db_1.q)(`update api.meal_entries set ${sets.join(', ')}
+        where id = $${args.length - 1} and client_id = $${args.length} returning *`, args);
+        if (!rows.length)
+            throw (0, util_1.notFound)('No such meal entry');
+        return { meal: rows[0] };
+    },
+});
+(0, http_1.route)({
+    method: 'delete',
+    path: '/api/client/chat/:messageId',
+    tag: 'Client',
+    summary: 'Delete a message, for me or for both sides',
+    description: 'for_me hides it from my thread only. everyone takes it back from both: the words and the file go, and the coach sees that a message was deleted.',
+    auth: 'client',
+    query: zod_1.z.object({ scope: zod_1.z.enum(['me', 'everyone']).default('me') }),
+    handler: async ({ params, query, user }) => {
+        const coachId = await (0, domain_1.myCoachId)(user.id);
+        if (!coachId)
+            throw (0, util_1.forbidden)('You have no active coach yet.', 'no_coach');
+        const row = await (0, db_1.one)(`select * from api.chat_messages where id = $1 and client_id = $2 and coach_id = $3`, [params.messageId, user.id, coachId]);
+        if (!row)
+            throw (0, util_1.notFound)('No such message in this thread');
+        if (query.scope === 'me') {
+            await (0, db_1.q)(`insert into api.chat_message_hides (message_id, user_id) values ($1, $2)
+         on conflict do nothing`, [row.id, user.id]);
+            return { status: 'hidden', id: row.id };
+        }
+        if (row.sender_id !== user.id) {
+            throw (0, util_1.forbidden)('Only the sender can delete a message for both sides.', 'not_sender');
+        }
+        const updated = await (0, db_1.one)(`update api.chat_messages
+          set body = '', attachment_url = null, attachment_type = null,
+              attachment_duration_s = null, deleted_at = now(), deleted_by = $2
+        where id = $1 returning *`, [row.id, user.id]);
+        await dropUploadFor(row.attachment_url);
+        return { status: 'deleted', message: updated };
+    },
+});
+(0, http_1.route)({
     method: 'delete',
     path: '/api/client/meals/:id',
     tag: 'Client',
@@ -918,7 +1001,12 @@ const uuid = zod_1.z.string().uuid();
             params.push(query.before);
             clause = `and created_at < $${params.length}`;
         }
-        const items = await (0, db_1.q)(`select * from api.chat_messages where client_id = $1 and coach_id = $2 ${clause} order by created_at desc limit ${query.limit}`, params);
+        const items = await (0, db_1.q)(`select * from api.chat_messages m
+        where client_id = $1 and coach_id = $2 ${clause}
+          and not exists (
+            select 1 from api.chat_message_hides h
+             where h.message_id = m.id and h.user_id = $1)
+        order by created_at desc limit ${query.limit}`, params);
         await (0, db_1.q)(`update api.chat_messages set read_at = now() where client_id = $1 and coach_id = $2 and sender_id <> $1 and read_at is null`, [
             user.id,
             coachId,
@@ -932,14 +1020,23 @@ const uuid = zod_1.z.string().uuid();
     tag: 'Client',
     summary: 'Send a message to my coach',
     auth: 'client',
-    body: zod_1.z.object({
-        body: zod_1.z.string().trim().min(1).max(2000),
+    body: zod_1.z
+        .object({
+        body: zod_1.z.string().trim().max(2000),
         attachment_url: zod_1.z.string().trim().max(500).optional(),
-        attachment_type: zod_1.z.enum(['image', 'video']).optional(),
+        attachment_type: zod_1.z.enum(['image', 'video', 'audio']).optional(),
+        // A recorded note is timed by the phone that recorded it: the row keeps
+        // that length so the bubble can show it before the player has read the
+        // file, the same way the coach's own notes carry theirs.
+        attachment_duration_s: zod_1.z.coerce.number().int().min(0).max(3600).optional(),
         // The same token twice is the same message: a retry after a timeout the
         // server never saw as a failure answers with the row already written
         // instead of posting it again.
         client_token: zod_1.z.string().trim().min(8).max(80).optional(),
+    })
+        // A file is a message on its own: a voice note has no words to type.
+        .refine((value) => value.body.length > 0 || (value.attachment_url?.length ?? 0) > 0, {
+        message: 'Send words or a file.',
     }),
     handler: async ({ body, user }) => {
         const coachId = await (0, domain_1.myCoachId)(user.id);
@@ -947,14 +1044,26 @@ const uuid = zod_1.z.string().uuid();
             throw (0, util_1.forbidden)('You have no active coach yet.', 'no_coach');
         const token = body.client_token ?? null;
         try {
-            const row = await (0, db_1.one)(`insert into api.chat_messages (client_id, coach_id, sender_id, body, attachment_url, attachment_type, client_token)
-         values ($1,$2,$3,$4,$5,$6,$7) returning *`, [user.id, coachId, user.id, body.body, body.attachment_url ?? null, body.attachment_type ?? null, token]);
+            const row = await (0, db_1.one)(`insert into api.chat_messages (client_id, coach_id, sender_id, body, attachment_url, attachment_type, attachment_duration_s, client_token)
+         values ($1,$2,$3,$4,$5,$6,$7,$8) returning *`, [
+                user.id,
+                coachId,
+                user.id,
+                body.body,
+                body.attachment_url ?? null,
+                body.attachment_type ?? null,
+                body.attachment_duration_s ?? null,
+                token,
+            ]);
             // The row is the record; the notification is what tells him it arrived.
             await (0, notify_1.notify)({
                 userId: coachId,
                 kind: 'chat.message',
                 title: 'رسالة جديدة من عميل',
-                body: body.body.slice(0, 140),
+                // A note has no words to quote, so the notification names it instead of
+                // arriving empty.
+                body: body.body.slice(0, 140) ||
+                    (body.attachment_type === 'audio' ? 'رسالة صوتية' : 'مرفق'),
                 data: { client_id: user.id, message_id: row.id },
             });
             return { message: row, duplicate: false };

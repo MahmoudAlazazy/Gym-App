@@ -1,10 +1,9 @@
-// The link in the email has to open the page the server actually serves.
+// Neither mail may carry a link.
 //
-// Both mail templates used to build their link from the bare `/api/...` path
-// while every route is mounted under the version prefix, so the reset link and
-// the confirmation link answered 404 the moment a real person clicked them.
-// This drives the real handlers with the memory transport, takes the link out of
-// the message that would have been sent, and opens it.
+// The reset mail stopped carrying one first, and the confirmation mail kept a
+// "Confirm and continue" button plus an "Or paste this link in a browser" line
+// until he asked for both to go: the code is typed in the app, so nothing in
+// either message is clickable and nothing points at the site.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -20,15 +19,6 @@ process.env.PUBLIC_BASE_URL = 'https://api.fitclub.test';
 const { bootApp, call, makeDb } = await import('./helpers.mjs');
 const mailer = await import('../dist/mailer.js');
 await mailer.initMailer();
-
-const VERSIONED = /\/api\/v1\/auth\//;
-
-/** The one link inside a message, as a path the test can open. */
-function linkPath(text) {
-  const found = text.match(/https:\/\/api\.fitclub\.test(\/api\/[^\s<"]+)/);
-  assert.ok(found, 'the message carries a link to the API');
-  return found[1];
-}
 
 test('the reset email carries the code and no link to a browser page', async () => {
   const db = makeDb([
@@ -55,14 +45,9 @@ test('the reset email carries the code and no link to a browser page', async () 
     assert.doesNotMatch(mail.html, /reset-password/, 'no browser page is offered');
     assert.doesNotMatch(mail.text, /reset-password/, 'no route is named in the mail');
 
-    // The mark travels inside the message: no remote image to allow, no broken
-    // logo in a reader that blocks them.
-    assert.ok(mail.inline && mail.inline.length === 1, 'one image rides with the message');
-    const logo = mail.inline[0];
-    assert.equal(logo.contentType, 'image/png');
-    assert.ok(logo.base64.length > 1000, 'the image bytes are there');
-    assert.match(mail.html, new RegExp(`cid:${logo.contentId}`), 'the html points at the inline image');
-    assert.doesNotMatch(mail.html, /<img[^>]+src="https?:/i, 'no remote image');
+    // No image, no attachment, no inline part: the message is text and the code.
+    assert.equal(mail.inline, undefined, 'nothing rides inside the message');
+    assert.doesNotMatch(mail.html, /<img[^>]+src="cid:/i, 'no inline image is referenced');
 
     const code = mail.text.match(/Your code: (\d{6})/);
     assert.ok(code, 'the text part carries the code');
@@ -76,26 +61,10 @@ test('the reset email carries the code and no link to a browser page', async () 
   }
 });
 
-test('the confirmation email links to the versioned page, and that page opens', async () => {
+test('the confirmation email carries the code and nothing clickable', async () => {
   const db = makeDb([
     { match: 'from api.users where lower(email) = $1 and deleted_at is null', rows: [] },
     { match: 'insert into api.pending_registrations', rows: [] },
-    {
-      match: 'from api.pending_registrations where token_hash = $1',
-      rows: [
-        {
-          id: 'p-1',
-          email: 'confirm@example.com',
-          password_hash: 'hash',
-          full_name: 'Confirm Test',
-          role: 'client',
-          phone: null,
-          expires_at: new Date(Date.now() + 600_000).toISOString(),
-        },
-      ],
-    },
-    { match: 'insert into api.users', rows: [{ id: 'u-2', email: 'confirm@example.com', role: 'client', full_name: 'Confirm Test', status: 'active' }] },
-    { match: 'delete from api.pending_registrations', rows: [] },
   ]);
   const { server, base } = await bootApp(db);
   try {
@@ -106,15 +75,24 @@ test('the confirmation email links to the versioned page, and that page opens', 
     });
     assert.equal(registered.status, 200, registered.text);
     assert.equal(registered.json.data.status, 'verification_sent');
+    assert.doesNotMatch(registered.json.data.message, /link/i, 'the answer does not promise a link');
 
     const outbox = mailer.mailOutbox();
     assert.equal(outbox.length, 1, 'exactly one message was handed to the transport');
-    const path = linkPath(outbox[0].text);
-    assert.match(path, VERSIONED, `the link points at the served route, not ${path}`);
+    const mail = outbox[0];
 
-    const page = await call(base, path);
-    assert.equal(page.status, 200, page.text);
-    assert.match(page.text, /Email confirmed/, 'the link confirms the address');
+    // No button, no address to paste, no site address in the footer.
+    assert.doesNotMatch(mail.html, /<a\s|href=/i, 'the html carries no link');
+    assert.doesNotMatch(mail.text, /https?:\/\//, 'the text part carries no link');
+    assert.doesNotMatch(mail.html, /paste this link/i, 'no paste-the-link line');
+    assert.doesNotMatch(mail.html, /fitclub\.test/, 'no site address in the footer');
+    assert.doesNotMatch(mail.text, /fitclub\.test/, 'no site address in the text');
+    assert.doesNotMatch(mail.html, /<img[^>]+src="cid:/i, 'nothing rides inside the message');
+
+    // The code stands on its own line, in both languages, and is the same code.
+    const own = mail.text.split('\n').map((l) => l.trim()).filter((l) => /^\d{6}$/.test(l));
+    assert.equal(own.length, 2, 'the code is on its own line in each language block');
+    assert.ok(mail.html.includes(own[0]), 'the html carries the same code');
   } finally {
     server.close();
   }

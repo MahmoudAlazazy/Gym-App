@@ -30,7 +30,7 @@ const upload = (0, multer_1.default)({
  * /api/uploads/<id>; that path still serves the same bytes, because those URLs
  * are already stored in profiles, receipts and meal rows.
  */
-async function sendUpload(rawId, res) {
+async function sendUpload(rawId, res, range) {
     const id = zod_1.z.string().uuid().safeParse(rawId);
     if (!id.success)
         throw (0, util_1.notFound)('No such file');
@@ -43,9 +43,60 @@ async function sendUpload(rawId, res) {
     // script, no frame, and a name that cannot be guessed from the URL.
     res.setHeader('Content-Security-Policy', (0, security_1.fileCsp)());
     res.setHeader('Content-Disposition', `inline; filename="${row.id}.${extensionFor(row.mime)}"`);
+    // A player asks for a byte range before it plays a clip; a server that cannot
+    // answer leaves the bigger ones stuck on a black screen.
+    res.setHeader('Accept-Ranges', 'bytes');
+    const total = row.data.length;
+    const asked = range ? parseRange(range, total) : null;
+    if (asked) {
+        const chunk = row.data.subarray(asked.start, asked.end + 1);
+        res.status(206);
+        res.setHeader('Content-Range', `bytes ${asked.start}-${asked.end}/${total}`);
+        res.setHeader('Content-Length', String(chunk.length));
+        res.end(chunk);
+        return;
+    }
     res.status(200).send(row.data);
 }
-const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'video/mp4', 'video/quicktime', 'application/pdf'];
+/// The one range form a media player sends: `bytes=start-end`, either end
+/// optional. Anything else is served whole, which every client accepts.
+function parseRange(header, total) {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
+    if (!match)
+        return null;
+    const [, rawStart, rawEnd] = match;
+    if (!rawStart && !rawEnd)
+        return null;
+    let start;
+    let end;
+    if (!rawStart) {
+        const last = Number(rawEnd);
+        if (!Number.isFinite(last) || last <= 0)
+            return null;
+        start = Math.max(0, total - last);
+        end = total - 1;
+    }
+    else {
+        start = Number(rawStart);
+        end = rawEnd ? Number(rawEnd) : total - 1;
+    }
+    if (!Number.isFinite(start) || !Number.isFinite(end))
+        return null;
+    if (start < 0 || start >= total || end < start)
+        return null;
+    return { start, end: Math.min(end, total - 1) };
+}
+const ALLOWED = [
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'image/heic',
+    'video/mp4',
+    'video/quicktime',
+    'audio/mp4',
+    'audio/mpeg',
+    'application/pdf',
+];
 (0, http_1.route)({
     method: 'post',
     path: '/api/uploads',
@@ -99,7 +150,7 @@ const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'video/m
     summary: 'Read an uploaded file',
     description: 'Public by unguessable id so an <img> tag can load it without a token.',
     auth: 'public',
-    handler: async ({ params, res }) => sendUpload(params.id, res),
+    handler: async ({ params, res, req }) => sendUpload(params.id, res, req.headers.range),
 });
 (0, http_1.route)({
     method: 'delete',

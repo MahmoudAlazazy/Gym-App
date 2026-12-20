@@ -6,14 +6,6 @@ import { env } from './env';
 type Mode = 'smtp' | 'brevo' | 'mailjet' | 'elasticemail' | 'ethereal' | 'memory' | 'log';
 
 /** A message the memory transport kept instead of sending. */
-/** One image that travels inside the message instead of being fetched. */
-export interface InlineImage {
-  filename: string;
-  contentType: string;
-  contentId: string;
-  base64: string;
-}
-
 export interface CapturedMail {
   to: string;
   subject: string;
@@ -125,13 +117,7 @@ export interface SendResult {
   error?: string;
 }
 
-async function sendViaBrevo(opts: {
-  to: string;
-  subject: string;
-  text: string;
-  html: string;
-  inline?: InlineImage[];
-}): Promise<SendResult> {
+async function sendViaBrevo(opts: { to: string; subject: string; text: string; html: string }): Promise<SendResult> {
   const from = fromAddress();
   const match = from.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
   const sender = match ? { name: match[1] || env.appName, email: match[2] } : { name: env.appName, email: from };
@@ -149,18 +135,6 @@ async function sendViaBrevo(opts: {
         subject: opts.subject,
         htmlContent: opts.html,
         textContent: opts.text,
-        // Brevo's field is `attachment`, and an inline image is matched by the
-        // attachment's name, so the html points at cid:<filename>. A capital
-        // `Attachment` is accepted without complaint and silently dropped, which
-        // is how the mark went missing the first time.
-        ...(opts.inline && opts.inline.length
-          ? {
-              attachment: opts.inline.map((image) => ({
-                name: image.filename,
-                content: image.base64,
-              })),
-            }
-          : {}),
       }),
       signal: AbortSignal.timeout(10_000),
     });
@@ -178,13 +152,7 @@ async function sendViaBrevo(opts: {
   }
 }
 
-async function sendViaMailjet(opts: {
-  to: string;
-  subject: string;
-  text: string;
-  html: string;
-  inline?: InlineImage[];
-}): Promise<SendResult> {
+async function sendViaMailjet(opts: { to: string; subject: string; text: string; html: string }): Promise<SendResult> {
   const from = fromAddress();
   const match = from.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
   const sender = match
@@ -235,13 +203,7 @@ async function sendViaMailjet(opts: {
   }
 }
 
-async function sendViaElasticEmail(opts: {
-  to: string;
-  subject: string;
-  text: string;
-  html: string;
-  inline?: InlineImage[];
-}): Promise<SendResult> {
+async function sendViaElasticEmail(opts: { to: string; subject: string; text: string; html: string }): Promise<SendResult> {
   try {
     const res = await fetch(env.elasticEmailApiUrl, {
       method: 'POST',
@@ -277,47 +239,7 @@ async function sendViaElasticEmail(opts: {
   }
 }
 
-/**
- * The club's mark, as a small PNG that rides inside the message.
- *
- * A remote image is blocked until the person allows it, and a broken logo is
- * worse than none, so the file is attached and referenced by Content-ID. It is
- * read once and kept: every message carries the same bytes.
- */
-const LOGO_CID = 'fitclub-logo.png';
-let logoCache: InlineImage | null | undefined;
-
-export function logoImage(): InlineImage | null {
-  if (logoCache !== undefined) return logoCache;
-  try {
-    const file = path.join(process.cwd(), 'assets', 'fitclub-logo.png');
-    logoCache = {
-      filename: 'fitclub-logo.png',
-      contentType: 'image/png',
-      contentId: LOGO_CID,
-      base64: fs.readFileSync(file).toString('base64'),
-    };
-  } catch {
-    // No file in this build: the mail goes out without the mark rather than
-    // with a broken image.
-    logoCache = null;
-  }
-  return logoCache;
-}
-
-/** The Content-ID the HTML points at, when this transport can carry an image. */
-export function inlineLogoId(): string | null {
-  const carries = mode === 'brevo' || mode === 'smtp' || mode === 'ethereal' || mode === 'memory';
-  return carries && logoImage() ? LOGO_CID : null;
-}
-
-export async function sendMail(opts: {
-  to: string;
-  subject: string;
-  text: string;
-  html: string;
-  inline?: InlineImage[];
-}): Promise<SendResult> {
+export async function sendMail(opts: { to: string; subject: string; text: string; html: string }): Promise<SendResult> {
   if (mode === 'memory') {
     outbox.push({ ...opts });
     return { delivered: true, transport: 'memory', message_id: `memory-${outbox.length}` };
@@ -342,12 +264,6 @@ export async function sendMail(opts: {
       subject: opts.subject,
       text: opts.text,
       html: opts.html,
-      attachments: (opts.inline ?? []).map((image) => ({
-        filename: image.filename,
-        content: Buffer.from(image.base64, 'base64'),
-        contentType: image.contentType,
-        cid: image.contentId,
-      })),
     });
     const preview = mode === 'ethereal' ? nodemailer.getTestMessageUrl(info) || undefined : undefined;
     return { delivered: true, transport: mode, message_id: info.messageId, preview_url: preview };
@@ -357,15 +273,13 @@ export async function sendMail(opts: {
   }
 }
 
-function shell(inner: string, options: { footerUrl?: boolean; logo?: string } = {}): string {
-  const logo = options.logo ?? '';
+function shell(inner: string, options: { footerUrl?: boolean } = {}): string {
   const footer =
     options.footerUrl === false
       ? `<p style="font-size:12px;color:#8a8f98;margin:0">${env.appName}</p>`
       : `<p style="font-size:12px;color:#8a8f98;margin:0">${env.appName} · ${env.publicBaseUrl}</p>`;
   return `<!doctype html><html><body style="margin:0;background:#0f1115;padding:24px;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
   <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:14px;padding:28px;color:#12151c">
-    ${logo}
     <div style="font-size:13px;letter-spacing:.18em;color:#8a8f98;font-weight:700">${env.appName}</div>
     ${inner}
     <hr style="border:none;border-top:1px solid #eceef2;margin:24px 0 12px" />
@@ -402,7 +316,12 @@ function codeBlock(code: string): string {
     </table>`;
 }
 
-export function verificationEmail(p: { name?: string | null; code: string; link: string; minutes: number; role: string }) {
+/**
+ * The code and nothing clickable: the person types the six digits in the app.
+ * No link, no button, and no address in the footer, so nothing in the message
+ * can be tapped by mistake or forwarded as a way in.
+ */
+export function verificationEmail(p: { name?: string | null; code: string; minutes: number; role: string }) {
   const hello = p.name ? `Hi ${esc(p.name)},` : 'Hi,';
   const roleLine = p.role === 'coach' ? 'حساب مدرب / coach account' : 'حساب عميل / client account';
   const text = [
@@ -413,14 +332,11 @@ export function verificationEmail(p: { name?: string | null; code: string; link:
     ``,
     `${p.code}`,
     ``,
-    `Or open this link: ${p.link}`,
-    ``,
-    `The code and link expire in ${p.minutes} minutes. If you did not sign up, ignore this email.`,
+    `The code expires in ${p.minutes} minutes. If you did not sign up, ignore this email.`,
     ``,
     `أكّد بريدك لإكمال إنشاء الحساب (${roleLine}). الكود:`,
     ``,
     `${p.code}`,
-    `أو افتح الرابط: ${p.link}`,
     `صلاحية الكود ${p.minutes} دقيقة.`,
   ].join('\n');
   const html = shell(`
@@ -429,25 +345,20 @@ export function verificationEmail(p: { name?: string | null; code: string; link:
     <p style="color:#4a5058;font-size:13px;margin:0 0 2px">Your code</p>
     ${codeBlock(p.code)}
     <p style="color:#8a8f98;font-size:12px;margin:0 0 16px;text-align:center">Press and hold the code to copy it, then paste it in the app.<br/>اضغط مطولًا على الكود لنسخه ثم الصقه في التطبيق.</p>
-    <p style="text-align:center;margin:18px 0"><a href="${p.link}" style="background:#12151c;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-size:14px;display:inline-block">Confirm and continue</a></p>
-    <p style="color:#8a8f98;font-size:12px;margin:0 0 16px;text-align:center">Or paste this link in a browser:<br/>${p.link}</p>
     <p style="color:#8a8f98;font-size:13px;margin:0 0 6px">Expires in ${p.minutes} minutes.</p>
     <hr style="border:none;border-top:1px solid #eceef2;margin:18px 0" />
     <p style="direction:rtl;color:#4a5058;font-size:14px;margin:0 0 6px">أكّد بريدك لإكمال إنشاء حسابك. الكود فوق، والصلاحية ${p.minutes} دقيقة.</p>
-  `);
+  `,
+    { footerUrl: false },
+  );
   return { subject: `${env.appName}: confirm your email (${p.code})`, text, html };
 }
 
-export function passwordResetEmail(p: {
-  name?: string | null;
-  code: string;
-  minutes: number;
-  logoCid?: string | null;
-}) {
+export function passwordResetEmail(p: { name?: string | null; code: string; minutes: number }) {
   const hello = p.name ? `Hi ${esc(p.name)},` : 'Hi,';
-  // This is the message that went out at 06:37, with the link taken out and the
-  // mark added. Nothing else: no second language, no instruction line, and the
-  // footer carries no address.
+  // This is the message that went out at 06:37 with the link taken out: four
+  // lines and the code, no second language, no instruction line, no image, and
+  // no address in the footer.
   const text = [
     hello,
     ``,
@@ -456,10 +367,6 @@ export function passwordResetEmail(p: {
     ``,
     `Expires in ${p.minutes} minutes. If this was not you, ignore this email.`,
   ].join('\n');
-  const logo = p.logoCid
-    ? `<div style="text-align:center;margin:0 0 6px"><img src="cid:${p.logoCid}" width="72" height="72" alt="${env.appName}"
-         style="display:inline-block;background:#ffffff;border:0;outline:none;text-decoration:none" /></div>`
-    : '';
   const html = shell(
     `
     <h2 style="font-size:20px;margin:14px 0 6px">Reset your password</h2>
@@ -467,7 +374,7 @@ export function passwordResetEmail(p: {
     <div style="font-size:34px;letter-spacing:.32em;font-weight:800;background:#f4f6fa;border-radius:12px;padding:16px;text-align:center;-webkit-user-select:text;user-select:text;cursor:text">${p.code}</div>
     <p style="color:#8a8f98;font-size:12px;margin:18px 0 0;text-align:center">Expires in ${p.minutes} minutes.</p>
   `,
-    { footerUrl: false, logo },
+    { footerUrl: false },
   );
   return { subject: `${env.appName}: reset your password (${p.code})`, text, html };
 }
