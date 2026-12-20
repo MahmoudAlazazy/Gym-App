@@ -10,6 +10,7 @@ import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/frozen_clock.dart';
 
 /// A coach has to be approved before he can work. These tests pin what the app
 /// does with each state of `public.coach_applications`: the waiting screen, and
@@ -55,6 +56,7 @@ Widget _app(CoachProfile profile, Locale locale) => AppScope.demo(
     );
 
 void main() {
+  freezeClock();
   setUp(() => SharedPreferences.setMockInitialValues({'coach_walkthrough_seen': true}));
 
   Future<void> pump(WidgetTester tester, CoachProfile profile, Locale locale) async {

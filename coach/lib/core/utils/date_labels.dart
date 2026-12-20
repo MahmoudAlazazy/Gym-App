@@ -1,4 +1,5 @@
 import '../../l10n/generated/app_localizations.dart';
+import 'app_clock.dart';
 
 /// How the app writes a date: "النهاردة", "بكرة", or "14 ديسمبر".
 ///
@@ -7,7 +8,7 @@ import '../../l10n/generated/app_localizations.dart';
 /// a person reads it.
 abstract final class DateLabels {
   static String day(AppLocalizations l, DateTime date) {
-    final now = DateTime.now();
+    final now = AppClock.now();
     final today = DateTime(now.year, now.month, now.day);
     final day = DateTime(date.year, date.month, date.day);
     final diff = day.difference(today).inDays;

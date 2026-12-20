@@ -7,6 +7,7 @@ import '../../../../core/ui/widgets/app_chip.dart';
 import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
 import '../../../../core/ui/widgets/script_text.dart';
+import '../../../../core/utils/app_clock.dart';
 import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../clients/domain/coach_client.dart';
@@ -41,7 +42,7 @@ class _AssignSheetState extends State<AssignSheet> {
   List<CoachSession> _sessions = const [];
   String? _clientId;
   String? _sessionId;
-  DateTime _date = DateTime.now();
+  DateTime _date = AppClock.now();
   bool _loading = true;
   bool _saving = false;
   Object? _failure;
@@ -104,8 +105,8 @@ class _AssignSheetState extends State<AssignSheet> {
     final picked = await showDatePicker(
       context: context,
       initialDate: _date,
-      firstDate: DateTime.now().subtract(const Duration(days: 1)),
-      lastDate: DateTime.now().add(const Duration(days: 120)),
+      firstDate: AppClock.now().subtract(const Duration(days: 1)),
+      lastDate: AppClock.now().add(const Duration(days: 120)),
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
           colorScheme: const ColorScheme.dark(

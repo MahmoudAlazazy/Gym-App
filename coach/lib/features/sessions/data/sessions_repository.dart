@@ -1,3 +1,4 @@
+import 'package:fit_club_coach/core/utils/app_clock.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/data/write_result.dart';
@@ -60,7 +61,7 @@ class SupabaseSessionsRepository implements SessionsRepository {
     final exercises = results[0] as List<Map<String, dynamic>>;
     final assignments = results[1] as List<Map<String, dynamic>>;
 
-    final today = DateTime.now();
+    final today = AppClock.now();
     final monday = DateTime(today.year, today.month, today.day)
         .subtract(Duration(days: today.weekday - 1));
 

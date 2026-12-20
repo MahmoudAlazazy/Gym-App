@@ -1,3 +1,5 @@
+import 'package:fit_club_coach/core/utils/app_clock.dart';
+
 import '../../../core/network/api_client.dart';
 import '../domain/coach_session.dart';
 import 'assignments_repository.dart';
@@ -25,13 +27,13 @@ class ApiAssignmentsRepository implements AssignmentsRepository {
       final date = DateTime.tryParse(text.substring(0, 10));
       if (date != null) return DateTime(date.year, date.month, date.day);
     }
-    return DateTime.now();
+    return AppClock.now();
   }
 
   Assignment _assignment(Map<String, dynamic> row) {
     final scheduledFor = _day(row['scheduled_for']);
     final status = row['status'] as String? ?? 'scheduled';
-    final today = DateTime.now();
+    final today = AppClock.now();
     final startOfToday = DateTime(today.year, today.month, today.day);
     return Assignment(
       id: row['id'] as String? ?? '',
@@ -60,7 +62,7 @@ class ApiAssignmentsRepository implements AssignmentsRepository {
   @override
   Future<List<Assignment>> loadUpcoming({int limit = 20}) async {
     final data = await _api.get('/api/v1/coach/assignments', query: {
-      'from': _date(DateTime.now()),
+      'from': _date(AppClock.now()),
       'sort': 'asc',
       'limit': limit,
     });
@@ -77,7 +79,7 @@ class ApiAssignmentsRepository implements AssignmentsRepository {
     await _api.post('/api/v1/coach/assignments', body: {
       'client_id': clientId,
       'workout_id': workoutId,
-      'scheduled_for': _date(date ?? DateTime.now()),
+      'scheduled_for': _date(date ?? AppClock.now()),
       if (programId != null) 'program_id': programId,
     });
   }

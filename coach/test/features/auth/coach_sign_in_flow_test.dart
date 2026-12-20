@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import '../../support/frozen_clock.dart';
 
 /// The sign-in screen talking to the API repository, so the seam is proven at the
 /// level the coach actually touches: type the email and the password, tap, and
@@ -87,6 +88,7 @@ Future<void> _signIn(WidgetTester tester, SessionCubit session) async {
 }
 
 void main() {
+  freezeClock();
   testWidgets('an approved coach signing in through the API reaches the app', (tester) async {
     final session = _session(_server(approval: 'approved', isCoach: true));
 

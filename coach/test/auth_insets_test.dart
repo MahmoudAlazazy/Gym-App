@@ -10,6 +10,7 @@ import 'package:fit_club_coach/features/coach_onboarding/presentation/screens/co
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/frozen_clock.dart';
 
 /// The status bar and the home indicator are the system's, not ours: no auth
 /// screen may draw a control under them. A real phone reports a 47pt status bar
@@ -75,6 +76,7 @@ void _expectClearOfSystemBars(WidgetTester tester) {
 }
 
 void main() {
+  freezeClock();
   testWidgets('sign-in keeps its header clear of the status bar', (tester) async {
     final session = SessionCubit(DemoBackend(instant: true));
     await _pump(tester, SignInScreen(session: session));

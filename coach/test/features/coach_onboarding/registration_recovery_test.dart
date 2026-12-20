@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:fit_club_coach/core/error/app_exception.dart';
 import 'package:fit_club_coach/core/network/api_client.dart';
 import 'package:fit_club_coach/core/network/token_store.dart';
 import 'package:fit_club_coach/features/coach_onboarding/data/api_coach_application_repository.dart';
@@ -7,26 +8,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-/// A registration whose address is already taken.
+/// Creating the coach account.
 ///
-/// The account is created on the last step of the flow, before the document and
-/// the application go up, so an attempt that stops after the account exists
-/// leaves exactly this state behind: the next try can never register again. The
-/// repository answers it by proving the account is his - the same password opens
-/// it - and carrying on, and refuses to adopt an account that is somebody else's.
+/// The account is created after the emailed code, so an address that is already
+/// taken means a real account that belongs to somebody, not a half-finished
+/// attempt of his own. The repository does not try to prove the account is his
+/// by signing in with the password he just typed: it reports the address as
+/// taken and leaves the screen to say so.
 
 const String _register = '/api/v1/auth/register';
-const String _login = '/api/v1/auth/login';
 
-http.Client _client({
-  required Map<String, Object?> Function() onRegister,
-  required Map<String, Object?> Function() onLogin,
-}) =>
-    MockClient((request) async {
-      final body = request.url.path == _register ? onRegister() : onLogin();
-      final status = body['status'] as int;
-      final payload = body['body'];
-      return http.Response(jsonEncode(payload), status,
+http.Client _client(Map<String, Object?> Function() onRegister) => MockClient((request) async {
+      if (request.url.path != _register) {
+        return http.Response('{"error":{"code":"not_found"}}', 404,
+            headers: {'content-type': 'application/json'});
+      }
+      final body = onRegister();
+      return http.Response(jsonEncode(body['body']), body['status'] as int,
           headers: {'content-type': 'application/json'});
     });
 
@@ -40,47 +38,55 @@ Map<String, Object?> _taken() => {
       },
     };
 
-Map<String, Object?> _tokens() => {
-      'status': 200,
+Map<String, Object?> _created() => {
+      'status': 201,
       'body': {
-        'data': {'access_token': 'a-token', 'refresh_token': 'a-refresh'}
+        'data': {
+          'access_token': 'a-token',
+          'refresh_token': 'a-refresh',
+          'user': {'id': 'u1', 'email': 'coach@fitclub.app', 'role': 'coach'},
+        }
       },
     };
 
-Map<String, Object?> _wrongPassword() => {
-      'status': 401,
-      'body': {
-        'error': {'code': 'unauthorized', 'message': 'Wrong email or password.'}
-      },
-    };
+ApiCoachApplicationRepository _repository(http.Client client, SessionAwareTokenStore store) =>
+    ApiCoachApplicationRepository(
+      ApiClient(tokenStore: store, httpClient: client),
+      store,
+    );
 
 void main() {
-  test('a taken address with the right password continues the registration',
-      () async {
+  test('a taken address comes back as a taken address, and no session is kept', () async {
     final store = SessionAwareTokenStore(InMemoryTokenStore());
-    final repository = ApiCoachApplicationRepository(
-      ApiClient(
-        tokenStore: store,
-        httpClient: _client(onRegister: _taken, onLogin: _tokens),
-      ),
-      store,
-    );
+    final repository = _repository(_client(_taken), store);
 
-    expect(await repository.createAccount(email: 'coach@fitclub.app', password: 'right-one'), isTrue);
-    expect(repository.hasSession, isTrue, reason: 'the session was not kept');
+    await expectLater(
+      repository.createAccount(email: 'coach@fitclub.app', password: 'right-one'),
+      throwsA(isA<AppException>().having((e) => e.code, 'code', 'email_already_registered')),
+    );
+    expect(repository.hasSession, isFalse, reason: 'a refused account must not leave a session behind');
   });
 
-  test('a taken address with a wrong password adopts nothing', () async {
+  test('a fresh address creates the account and keeps the session it returns', () async {
     final store = SessionAwareTokenStore(InMemoryTokenStore());
-    final repository = ApiCoachApplicationRepository(
-      ApiClient(
-        tokenStore: store,
-        httpClient: _client(onRegister: _taken, onLogin: _wrongPassword),
-      ),
-      store,
-    );
+    final repository = _repository(_client(_created), store);
 
-    expect(await repository.createAccount(email: 'coach@fitclub.app', password: 'guess'), isFalse);
-    expect(repository.hasSession, isFalse);
+    expect(await repository.createAccount(email: 'coach@fitclub.app', password: 'right-one'), isTrue);
+    expect(repository.hasSession, isTrue, reason: 'the document upload rides on this bearer');
+  });
+
+  test('the address is trimmed and the role is the coach role', () async {
+    late Map<String, dynamic> sent;
+    final client = MockClient((request) async {
+      sent = jsonDecode(request.body) as Map<String, dynamic>;
+      return http.Response(jsonEncode(_created()['body']), 201,
+          headers: {'content-type': 'application/json'});
+    });
+    final store = SessionAwareTokenStore(InMemoryTokenStore());
+
+    await _repository(client, store).createAccount(email: '  coach@fitclub.app ', password: 'right-one');
+
+    expect(sent['email'], 'coach@fitclub.app');
+    expect(sent['role'], 'coach');
   });
 }

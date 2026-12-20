@@ -1,3 +1,5 @@
+import 'package:fit_club_coach/core/utils/app_clock.dart';
+
 import '../../../core/network/api_client.dart';
 import '../../sessions/domain/coach_session.dart';
 import '../domain/client_answers.dart';
@@ -105,7 +107,7 @@ class ApiClientsRepository implements ClientsRepository {
   /// a programme that has run past its last week reports its last week.
   int? _weekOf(DateTime? started, int? weeks) {
     if (started == null) return null;
-    final days = DateTime.now().difference(started).inDays;
+    final days = AppClock.now().difference(started).inDays;
     final week = days < 0 ? 1 : (days ~/ 7) + 1;
     if (weeks != null && weeks > 0 && week > weeks) return weeks;
     return week;
@@ -124,7 +126,7 @@ class ApiClientsRepository implements ClientsRepository {
     final rows = (map['recent_assignments'] as List<dynamic>? ?? const <dynamic>[])
         .whereType<Map<String, dynamic>>()
         .toList();
-    final today = DateTime.now();
+    final today = AppClock.now();
     final startOfDay = DateTime(today.year, today.month, today.day);
     final upcoming = <Assignment>[];
     final done = <Assignment>[];
@@ -166,7 +168,7 @@ class ApiClientsRepository implements ClientsRepository {
           MealCheckIn(
             id: row['id'] as String? ?? '',
             mealType: row['meal_slot'] as String? ?? '',
-            takenAt: _date(row['eaten_on']) ?? _date(row['created_at']) ?? DateTime.now(),
+            takenAt: _date(row['eaten_on']) ?? _date(row['created_at']) ?? AppClock.now(),
             note: row['note'] as String?,
             calories: _int(row['energy_kcal']),
             photoUrl: row['photo_url'] as String?,

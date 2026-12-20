@@ -5,6 +5,7 @@ import 'package:fit_club_coach/features/clients/presentation/screens/client_deta
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/frozen_clock.dart';
 
 /// The coach's decision on a client's numbers: a suggestion is shown with the
 /// inputs it came from, and approving it makes it the target the client is on.
@@ -23,6 +24,7 @@ Widget _app(DemoBackend backend, String clientId) => AppScope.demo(
     );
 
 void main() {
+  freezeClock();
   testWidgets('a suggestion is shown with its inputs, and approving it makes it his target',
       (tester) async {
     tester.view.physicalSize = const Size(900, 2600);
