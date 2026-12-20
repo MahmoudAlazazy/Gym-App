@@ -64,12 +64,13 @@ test('the reset email carries the code and no link to a browser page', async () 
     assert.match(mail.html, new RegExp(`cid:${logo.contentId}`), 'the html points at the inline image');
     assert.doesNotMatch(mail.html, /<img[^>]+src="https?:/i, 'no remote image');
 
-    const code = mail.text.match(/^\s*(\d{6})\s*$/m);
-    assert.ok(code, 'the code is a line of its own');
+    const code = mail.text.match(/Your code: (\d{6})/);
+    assert.ok(code, 'the text part carries the code');
     assert.ok(mail.html.includes(code[1]), 'the html carries the same code');
     // The message is the mark and the digits: no instruction line either.
     assert.doesNotMatch(mail.html, /forgot password screen|Enter it/i, 'no instruction line');
     assert.doesNotMatch(mail.text, /forgot password screen|Enter it/i, 'no instruction line');
+    assert.doesNotMatch(mail.text, /[\u0600-\u06FF]/, 'no second language block');
   } finally {
     server.close();
   }
