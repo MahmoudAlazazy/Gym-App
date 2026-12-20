@@ -11,7 +11,7 @@ import 'package:gym_app/core/ui/widgets/script_text.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../data/datasources/api_content_source.dart';
+import '../../domain/content_source.dart';
 import '../../domain/content_page.dart';
 
 /// A page the admin writes, read from the server by its slug.
@@ -24,7 +24,7 @@ class ContentPageHost extends StatefulWidget {
       {super.key, required this.slug, this.source, this.header});
 
   final String slug;
-  final ApiContentSource? source;
+  final ContentSource? source;
 
   /// An affordance the page cannot carry in text, such as the way into the
   /// chat with his coach.
