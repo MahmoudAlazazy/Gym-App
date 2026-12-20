@@ -16,6 +16,7 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../memberships/domain/entities/membership_plan.dart';
 import '../specialty_labels.dart';
+import '../widgets/coach_stat_tile.dart';
 import '../../../memberships/domain/usecases/load_membership_offers.dart';
 import '../../../memberships/presentation/widgets/membership_card.dart';
 import '../../../memberships/domain/usecases/load_coach_plans.dart';
@@ -350,7 +351,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                 children: [
                   if (widget.coach?.yearsExperience != null)
                     Expanded(
-                      child: _statTile(
+                      child: CoachStatTile(
                           icon: Icons.calendar_today_outlined,
                           value: ScriptText.isolateRuns(
                               Formatters.count(widget.coach!.yearsExperience!)),
@@ -362,7 +363,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                     const SizedBox(width: 10),
                   if ((widget.coach?.clientsCount ?? 0) > 0)
                     Expanded(
-                      child: _statTile(
+                      child: CoachStatTile(
                           icon: Icons.people_alt_outlined,
                           value: ScriptText.isolateRuns(
                               Formatters.count(widget.coach!.clientsCount)),
@@ -375,7 +376,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                       // One value, not a number with a stray slash over
                       // a caption: "4 / week" reads as one figure, the
                       // way the other two tiles read as one.
-                      child: _statTile(
+                      child: CoachStatTile(
                         icon: Icons.fitness_center_rounded,
                         value: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -735,43 +736,4 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
       ? value.toStringAsFixed(0)
       : value.toStringAsFixed(1);
 
-  Widget _statTile(
-      {required IconData icon, required Object value, String? caption}) {
-    return Container(
-      height: 81,
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.hairline),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 21, color: Colors.white),
-          const SizedBox(height: 6),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 3),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: value is Widget
-                  ? DefaultTextStyle.merge(
-                      style: AppTypography.stat, child: value)
-                  : Text('$value', style: AppTypography.stat),
-            ),
-          ),
-          if (caption != null) ...[
-            const SizedBox(height: 2),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: ScriptText(caption,
-                    style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
 }
