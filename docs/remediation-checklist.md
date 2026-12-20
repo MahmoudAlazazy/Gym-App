@@ -124,6 +124,25 @@ work until the owner has seen it.
   newest resolvable one. No CVE data is available offline, so nothing is claimed
   about their safety.
 
+## Visual baseline rule (from the owner, 20 December)
+
+A golden only proves a screen has not moved since it was last recorded, and the
+record can be wrong: the subscription screen's golden was already out of date
+with its own code when the repo was imported, so 49 green goldens said nothing
+about the design being the owner's.
+
+Before touching a screen in a refactor phase:
+
+1. Record it as it is now, same widget, same fixture, same viewport, into
+   `docs/visual-baseline/<screen>/before.png`
+   (`flutter test tool/visual_baseline_test.dart --update-goldens`).
+2. Make the change.
+3. Record it again as `<screen>/after.png` and compare against the **baseline**,
+   not the golden. Any visible difference stops the work and goes to the owner,
+   unless he approved that difference by name.
+4. Send the baseline path, the after path and the comparison result with the
+   phase report.
+
 ## How each change is checked
 
 1. `flutter analyze` with zero errors.
