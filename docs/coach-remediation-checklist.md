@@ -88,8 +88,8 @@ The 33 failures had three causes, none of them a broken screen:
 | # | Item | Status |
 | --- | --- | --- |
 | 6.1 | Form checks: `FormChecksController` (a `ChangeNotifier` with mutable fields) became `FormChecksCubit` over an immutable `FormChecksState` with `initial / loading / ready / error`, and the two screens read it through `BlocBuilder` | done |
-| 6.2 | Chat: `ConversationsController` and the thread cubit | open |
-| 6.3 | Analysis: `AnalysisController` | open — event-driven, so the decision is Cubit or Bloc on its merits |
+| 6.2 | Chat: `ConversationsController` was dead code beside the existing `ConversationsCubit`; removed with the file renamed after the class it still holds | done — `d87c0390` |
+| 6.3 | Analysis: `AnalysisController` became `AnalysisCubit` over an immutable `AnalysisState`; the pipeline's progress callbacks emit new states instead of mutating fields, and the workspace reads it through `BlocBuilder` | done |
 
 ### Phase 5 — networking and DI — the three remaining controllers, Phase 7 — the large screens, Phase 8 — performance, Phase 9 — suite, Phase 10 — report
 
