@@ -26,7 +26,6 @@ import '../../features/chat/data/repositories/chat_repository_impl.dart';
 import '../../features/chat/domain/repositories/chat_repository.dart';
 import '../../features/chat/domain/usecases/chat_usecases.dart';
 import '../../features/coaches/data/datasources/api_coach_data_source.dart';
-import '../../features/coaches/data/datasources/coach_remote_data_source.dart';
 import '../../features/coaches/data/repositories/coach_directory_repository_impl.dart';
 import '../../features/coaches/domain/repositories/coach_directory_repository.dart';
 import '../../features/coaches/domain/usecases/load_coaches.dart';
@@ -164,11 +163,8 @@ abstract final class ServiceLocator {
     // app's and throws the same AppException the screens already handle.
     _goalProfileRepository = ApiGoalProfileDataSource(apiClient);
     _attributionRepository = ApiAttributionDataSource(apiClient);
-    _coachDirectoryRepository = CoachDirectoryRepositoryImpl(
-      ApiConfig.isConfigured
-          ? ApiCoachDataSource(apiClient)
-          : CoachRemoteDataSource(client!),
-    );
+    _coachDirectoryRepository =
+        CoachDirectoryRepositoryImpl(ApiCoachDataSource(apiClient));
     _authRepository = AuthRepositoryImpl(
       ApiConfig.isConfigured
           ? AuthApiDataSource(apiClient, tokenStore)
