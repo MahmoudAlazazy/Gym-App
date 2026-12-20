@@ -1,4 +1,3 @@
-import 'package:fpdart/fpdart.dart';
 import 'package:fit_club_coach/core/demo/demo_backend.dart';
 import 'package:fit_club_coach/features/chat/domain/chat_failure.dart';
 import 'package:fit_club_coach/features/chat/domain/chat_message.dart';
@@ -8,6 +7,7 @@ import 'package:fit_club_coach/features/clients/domain/coach_client.dart';
 import 'package:fit_club_coach/features/meals/domain/coach_meal.dart';
 import 'package:fit_club_coach/features/programs/domain/training_program.dart';
 import 'package:fit_club_coach/features/sessions/domain/coach_session.dart';
+import 'package:fpdart/fpdart.dart';
 
 /// Known rows, written out here rather than taken from the demo backend's own
 /// list, so a screen is proven to render what it is handed.

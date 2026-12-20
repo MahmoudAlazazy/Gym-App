@@ -308,10 +308,12 @@ class _PlansScreenState extends State<PlansScreen> {
     if (f.contains('session') || f.contains('حصة') || f.contains('حصص')) {
       return Icons.fitness_center_rounded;
     }
-    if (f.contains('follow') || f.contains('متابعة'))
+    if (f.contains('follow') || f.contains('متابعة')) {
       return Icons.event_repeat_rounded;
-    if (f.contains('nutrition') || f.contains('أكل'))
+    }
+    if (f.contains('nutrition') || f.contains('أكل')) {
       return Icons.restaurant_rounded;
+    }
     return Icons.check_circle_outline_rounded;
   }
 

@@ -10,14 +10,14 @@ import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../programs/di/programs_module.dart';
+import '../../../sessions/di/sessions_module.dart';
 import '../../../sessions/domain/coach_session.dart';
 import '../../../sessions/presentation/screens/session_editor_screen.dart';
 import '../../../sessions/presentation/sessions_cubit.dart';
 import '../../domain/training_program.dart';
 import '../programs_cubit.dart';
 import 'program_editor_screen.dart';
-import '../../../programs/di/programs_module.dart';
-import '../../../sessions/di/sessions_module.dart';
 
 /// The coach's library: the programs he wrote and the sessions they are built
 /// from. One screen with two sides, because a program is a grid of sessions and

@@ -1,8 +1,8 @@
 
 import '../../../core/network/api_client.dart';
+import '../../../core/network/mime_type.dart';
 import '../../../core/network/token_store.dart';
 import '../domain/entities/coach_application.dart';
-import '../../../core/network/mime_type.dart';
 import 'coach_application_repository.dart';
 
 /// The coach's application through the API.

@@ -1,8 +1,8 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:fit_club_coach/core/error/app_exception.dart';
 import 'package:fit_club_coach/features/auth/data/coach_repository.dart';
 import 'package:fit_club_coach/features/auth/domain/coach_profile.dart';
 import 'package:fit_club_coach/features/auth/presentation/session_cubit.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 /// A stored session that cannot be read is not a session that ended.
 ///

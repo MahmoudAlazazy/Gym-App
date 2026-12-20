@@ -13,6 +13,7 @@ import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../chat/presentation/screens/chat_thread_screen.dart';
+import '../../../nutrition/nutrition_plan_screen.dart';
 import '../../../sessions/domain/coach_session.dart';
 import '../../../sessions/presentation/widgets/assign_sheet.dart';
 import '../../domain/client_answers.dart';
@@ -21,7 +22,6 @@ import '../../domain/coach_client.dart';
 import '../../domain/nutrition_targets.dart';
 import '../answer_labels.dart';
 import '../clients_cubit.dart';
-import '../../../nutrition/nutrition_plan_screen.dart';
 import '../widgets/target_sheet.dart';
 
 /// One client: what he answered, what he is running, what is coming, and what

@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
 import '../../../core/network/api_client.dart';
-import '../domain/coach_meal.dart';
 import '../../../core/network/mime_type.dart';
+import '../domain/coach_meal.dart';
 import 'meals_repository.dart';
 
 /// The coach's meal library and the food catalogue behind it, through the API.

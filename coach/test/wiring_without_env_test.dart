@@ -1,8 +1,8 @@
+import 'package:fit_club_coach/core/di/app_scope.dart';
+import 'package:fit_club_coach/core/network/api_config.dart';
+import 'package:fit_club_coach/features/auth/data/api_coach_repository.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fit_club_coach/core/di/app_scope.dart';
-import 'package:fit_club_coach/features/auth/data/api_coach_repository.dart';
-import 'package:fit_club_coach/core/network/api_config.dart';
 
 /// A clone, `flutter pub get`, `flutter run`: no dart-define, no env.json.
 /// These are the facts that make that flow talk to the API instead of the demo

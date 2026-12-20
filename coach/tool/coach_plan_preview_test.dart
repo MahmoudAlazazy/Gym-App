@@ -5,9 +5,6 @@
 //   flutter test tool/coach_plan_preview_test.dart --update-goldens
 import 'dart:io';
 
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:fit_club_coach/core/network/api_client.dart';
 import 'package:fit_club_coach/core/network/token_store.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
@@ -18,6 +15,9 @@ import 'package:fit_club_coach/features/nutrition/nutrition_plan_screen.dart';
 import 'package:fit_club_coach/features/sessions/domain/coach_session.dart';
 import 'package:fit_club_coach/features/sessions/presentation/screens/session_editor_screen.dart';
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 const _base = 'https://fitclub-api-9nnt.onrender.com';
 const _email = 'demo.coach1@fitclub-demo.test';
@@ -118,8 +118,8 @@ void main() {
     await _shoot(
       tester,
       'pv-coach-session-editor',
-      SessionEditorScreen(
-        session: const CoachSession(
+      const SessionEditorScreen(
+        session: CoachSession(
           id: 'preview',
           title: 'Push Day',
           exercises: [

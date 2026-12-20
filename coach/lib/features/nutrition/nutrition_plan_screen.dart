@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../l10n/generated/app_localizations.dart';
-
 import '../../core/di/app_scope.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_config.dart';
@@ -13,6 +11,7 @@ import '../../core/ui/widgets/primary_button.dart';
 import '../../core/ui/widgets/screen_header.dart';
 import '../../core/ui/widgets/script_text.dart';
 import '../../core/ui/widgets/section_card.dart';
+import '../../l10n/generated/app_localizations.dart';
 import 'api_nutrition_repository.dart';
 import 'food_category.dart';
 import 'nutrition_plan.dart';

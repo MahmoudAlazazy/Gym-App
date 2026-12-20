@@ -1,12 +1,11 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:just_audio/just_audio.dart';
 
-import '../../di/chat_module.dart';
 import '../../../../core/services/image_compressor.dart';
 import '../../../../core/services/photo_picker.dart';
 import '../../../../core/services/voice_recorder.dart';
@@ -18,6 +17,7 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../di/chat_module.dart';
 import '../../domain/chat_message.dart';
 import '../chat_controllers.dart';
 import '../chat_thread_cubit.dart';
