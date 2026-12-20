@@ -8,7 +8,6 @@ import '../../../../core/services/media_shrink.dart';
 import '../../../../core/services/video_picker.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
-import '../../../../core/ui/widgets/demo_badge.dart';
 import '../../domain/entities/coach_meal.dart';
 import '../../domain/entities/meal_check_in_draft.dart';
 import '../../domain/entities/meal_entry.dart';
@@ -81,8 +80,6 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
   late final _note = TextEditingController(text: widget.initialNote ?? '');
   final _calories = TextEditingController();
   CoachMeal? _picked;
-
-  bool get _live => widget.onSend != null;
 
   @override
   void dispose() {
@@ -332,11 +329,6 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
               ),
               child: Column(
                 children: [
-                  if (!_live)
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
-                      child: DemoBadge(),
-                    ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
                     child: SizedBox(

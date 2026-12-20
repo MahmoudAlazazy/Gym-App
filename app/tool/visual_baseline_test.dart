@@ -9,6 +9,13 @@ import 'package:gym_app/features/coaches/presentation/screens/coach_profile_scre
 import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
 import 'package:gym_app/features/memberships/domain/entities/membership_plan.dart';
 import 'package:gym_app/features/memberships/presentation/screens/membership_detail_screen.dart';
+import 'package:gym_app/features/chat/presentation/screens/chat_screen.dart';
+import 'package:gym_app/features/form_check/presentation/screens/form_check_screen.dart';
+import 'package:gym_app/features/meals/presentation/screens/meal_check_in_screen.dart';
+import 'package:gym_app/features/meals/presentation/screens/meal_log_screen.dart';
+import 'package:gym_app/features/notifications/presentation/screens/notifications_screen.dart';
+import 'package:gym_app/features/progress/presentation/screens/progress_screen.dart';
+import 'package:gym_app/features/workouts/presentation/screens/workout_builder_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/exercise_detail_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -168,5 +175,38 @@ void main() {
         demo: true,
       ),
     );
+  });
+
+  // The screens that carry the demo badge. Recorded before the badge comes off
+  // and after, so the only difference on the page is the badge itself.
+  testWidgets('meal log', (tester) async {
+    await shoot(tester, 'meal-log', _file, const MealLogScreen());
+  });
+
+  testWidgets('meal check in', (tester) async {
+    await shoot(
+        tester, 'meal-check-in', _file,
+        const MealCheckInScreen(coachName: 'Ahmed Khaled'));
+  });
+
+  testWidgets('workout builder', (tester) async {
+    await shoot(tester, 'workout-builder', _file, const WorkoutBuilderScreen());
+  });
+
+  testWidgets('notifications', (tester) async {
+    await shoot(tester, 'notifications', _file, const NotificationsScreen());
+  });
+
+  testWidgets('form check', (tester) async {
+    await shoot(tester, 'form-check', _file, const FormCheckScreen());
+  });
+
+  testWidgets('progress', (tester) async {
+    await shoot(tester, 'progress', _file, const ProgressScreen());
+  });
+
+  testWidgets('chat', (tester) async {
+    await shoot(tester, 'chat', _file,
+        const ChatScreen(coachName: 'Ahmed Khaled'));
   });
 }

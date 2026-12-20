@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
-import '../../../../core/ui/widgets/demo_badge.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../domain/entities/workout_draft.dart';
 import '../../domain/plan_seed.dart';
@@ -157,10 +156,6 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
                               style:
                                   AppTypography.title.copyWith(fontSize: 19)),
                         ),
-                        if (widget.createWorkout == null) ...[
-                          const SizedBox(width: 8),
-                          const DemoBadge(),
-                        ],
                       ],
                     ),
                   ),
