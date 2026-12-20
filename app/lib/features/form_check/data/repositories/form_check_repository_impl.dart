@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/services/document_picker.dart';
@@ -35,8 +34,6 @@ class FormCheckRepositoryImpl implements FormCheckRepository {
       await _gateway.uploadBytes(
           path: path, bytes: clip.bytes, extension: clip.extension);
       return path;
-    } on StorageException catch (e) {
-      throw AppException(e.message, code: _code(e));
     } catch (e) {
       throw AppException(e.toString(), code: 'unknown');
     }
@@ -74,8 +71,6 @@ class FormCheckRepositoryImpl implements FormCheckRepository {
         durationSeconds: durationSeconds,
         note: note,
       );
-    } on PostgrestException catch (e) {
-      throw AppException(e.message, code: e.code ?? 'backend');
     } catch (e) {
       throw AppException(e.toString(), code: 'unknown');
     }
@@ -85,13 +80,6 @@ class FormCheckRepositoryImpl implements FormCheckRepository {
   Future<List<CoachClip>> clipsForClient(String clientId) async {
     try {
       return await _gateway.clipsForClient(clientId);
-    } on PostgrestException catch (e) {
-      if (e.code == '42703' || e.message.contains('watched_at')) {
-        // File 22 adds watched_at; without it the list still loads, minus the
-        // watched state, rather than failing outright.
-        throw AppException(e.message, code: 'missing_watched_column');
-      }
-      throw AppException(e.message, code: e.code ?? 'backend');
     } catch (e) {
       throw AppException(e.toString(), code: 'unknown');
     }
@@ -101,8 +89,6 @@ class FormCheckRepositoryImpl implements FormCheckRepository {
   Future<String> signedUrl(String storagePath) async {
     try {
       return await _gateway.createSignedUrl(storagePath);
-    } on StorageException catch (e) {
-      throw AppException(e.message, code: _code(e));
     } catch (e) {
       throw AppException(e.toString(), code: 'unknown');
     }
@@ -112,23 +98,9 @@ class FormCheckRepositoryImpl implements FormCheckRepository {
   Future<void> markWatched(String clipId) async {
     try {
       await _gateway.markWatched(clipId);
-    } on PostgrestException catch (e) {
-      throw AppException(e.message, code: e.code ?? 'backend');
     } catch (e) {
       throw AppException(e.toString(), code: 'unknown');
     }
-  }
-
-  /// A missing bucket is the one storage failure with an action behind it: run
-  /// supabase/19-form-check-clips.sql.
-  static String _code(StorageException e) {
-    final message = e.message.toLowerCase();
-    if (message.contains('bucket not found') ||
-        message.contains('bucket') && message.contains('not found') ||
-        e.statusCode == '404') {
-      return missingBucket;
-    }
-    return e.statusCode ?? 'storage';
   }
 }
 
