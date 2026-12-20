@@ -95,6 +95,20 @@ Commits: `ed81c089`, `f7e315df`, `de223a11`, `16300837`, `d5f2d24f`, `47e01fbe`,
 `3b204ad0`, `19a5a323`, `afaca700`, `daab8fb7`, `1db058f5`, `f59bf9db`,
 `e09fba68`.
 
+### Large screens
+
+Split one commit per screen, each with a picture taken before and after:
+chat 1428 → 740 (`3b835c85`, `4fd39057`), membership detail 866 → 627
+(`4268dde8`), exercise detail 788 → 667 (`6bda445a`, `8ef4a81b`), coach
+profile 777 → 739 (`5befe192`), home 775 → 711 (`53f95e0c`).
+
+### Layers
+
+The domain no longer imports Flutter (`41eca95f`), six screens depend on domain
+contracts instead of data implementations (`9c06449a`, `22513447`, `0df8fa30`,
+`85640a54`, `86f8c019`, `4c38e3f0`), and storage left the presentation layer
+(`bf7db4a4`).
+
 ### UI baseline
 
 Goldens re-recorded from `461fbacb`, the commit before this work started, in
@@ -109,11 +123,8 @@ work until the owner has seen it.
 |---|---|---|
 | Sample data reaching a real user | Fixed for the progress screen: `_stateSummary ?? _demoSummary(...)` drew a made-up fortnight while the first read ran and after a failure. A live read with no answer is now `ProgressSummary.empty` plus the app's own spinner, and an answered-but-empty read is the existing `EmptyState` with `progressEmpty`. Home and plan already had the guard (`controller != null && !controller.isDemo && state == null` → failure / spinner / empty); chat's demo thread only renders when the screen is built with no cubit at all. Pictures: `docs/visual-baseline/<screen>-loading` and `<screen>-empty`, both languages. |
 | The demo badge across the client app | Removed from every client screen that had it, at the owner's request: meal log, meal check-in, workout builder, notifications, form-check, progress, chat (the subscription screen was done first, `9f1de071`). No other change on any screen. The goldens that showed the badge are re-recorded, which the owner approved by name. Evidence: `docs/visual-baseline/<screen>/before.png` and `after.png` for each. The coach app still has it in `coach/lib/core/ui/widgets/coach_header.dart` and `coach/lib/features/profile/presentation/screens/profile_screen.dart`; it was not touched. |
-| The demo badge on the subscription screen | `lib/features/memberships/presentation/screens/membership_detail_screen.dart` | Removed at the owner's request, header only, with the 44pt slot kept so the title stays centred. The three membership goldens and the Arabic tour's memberships golden are re-recorded; that change is the requested one. Evidence: `docs/visual-baseline/membership-detail/` before and after. |---|
 | The demo badge on the membership screen broke mid-word ("DEM / O - / not / save / d") | `lib/features/memberships/presentation/screens/membership_detail_screen.dart` (`_header`) | Fixed. The badge sat in a fixed 44pt slot meant for the back chevron; it now takes the width its words need, the title stays on one line and the two never overlap. The three membership goldens were re-recorded for it, which is the intended change. |
 |---|---|---|
-| The chat screen is 1069 lines (was 1428) | `lib/features/chat/presentation/screens/chat_screen.dart` | Started. The clip bubble, the clip page and the voice note moved to `widgets/chat_media_widgets.dart` in `3b835c85` with the chat golden unchanged. The bubble, media, attachment and recording bar are still inside the screen. |
-| Other large presentation files (866, 788, 777, 775 lines) | `membership_detail_screen.dart`, `exercise_detail_screen.dart`, `coach_profile_screen.dart`, `home_screen.dart` | Open, same treatment, only where a real seam exists. |
 | `test/qa_walk_test.dart` fails (splash, chat, meal check-in) | `test/qa_walk_test.dart` | Fails identically at `461fbacb`, before this work. Not caused by the remediation. |
 | The whole suite cannot run in one pass | `test/` | Runs in chunks of about 20 files at `-j 3`; higher parallelism crashes the Dart compiler. Environment, not code. |
 | ~~`'supabase/schema.sql'` text in the missing-file screen~~ | `lib/core/session/session_gate.dart`, `lib/core/ui/navigation/routes/support_routes.dart` | Done in `bd907c01`, approved by the owner: the box shows a translated sentence, the real reference (`backend/migrations`) and the provider's words sit in the muted line. Two goldens added for the screen. |
