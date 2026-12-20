@@ -188,7 +188,7 @@ written rather than a made-up one.
 | --- | --- | --- |
 | A | Three image sites have no fallback when a photo fails to load | the owner's word: it changes the failure state he sees |
 | B | `coach/supabase/*.sql` still in the repo | the owner's word |
-| C | The greeting's emoji | the owner's word |
+| C | ~~The greeting's emoji~~ | **decided, 21 Dec 2026: the emoji stays.** The owner's words: «لا متمسحش الايموجي». Nothing was changed, and nothing will be |
 | D | The save-button validation message in `new_program_screen` sits inside the scroll, away from the button that does nothing | the owner's word; a before/after is ready |
 | E | A failed refresh clears the tokens but does not send the coach to sign-in until the next restore | the owner's word: forcing a sign-out on the spot changes the flow |
 | F | Section 17's score | the original audit is not in this repository; a score would be invented |
