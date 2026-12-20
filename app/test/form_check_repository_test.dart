@@ -6,7 +6,6 @@ import 'package:gym_app/core/services/document_picker.dart';
 import 'package:gym_app/features/form_check/data/datasources/form_check_gateway.dart';
 import 'package:gym_app/features/form_check/data/repositories/form_check_repository_impl.dart';
 import 'package:gym_app/features/form_check/domain/entities/form_check_clip.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// The four things that can go wrong when a client sends a form-check clip, and
 /// the one that must never happen: one clip becoming two rows.
@@ -41,10 +40,10 @@ class _Gateway implements FormCheckGateway {
   }) async {
     calls.add('upload:$path');
     if (bucketMissing) {
-      throw const StorageException('Bucket not found', statusCode: '404');
+      throw const AppException('Bucket not found', code: 'clips_bucket_missing');
     }
     if (uploadFails) {
-      throw const StorageException('network unreachable', statusCode: '500');
+      throw const AppException('network unreachable');
     }
     uploadedPaths.add(path);
   }

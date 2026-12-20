@@ -34,6 +34,8 @@ class FormCheckRepositoryImpl implements FormCheckRepository {
       await _gateway.uploadBytes(
           path: path, bytes: clip.bytes, extension: clip.extension);
       return path;
+    } on AppException {
+      rethrow;
     } catch (e) {
       throw AppException(e.toString(), code: 'unknown');
     }
@@ -71,6 +73,8 @@ class FormCheckRepositoryImpl implements FormCheckRepository {
         durationSeconds: durationSeconds,
         note: note,
       );
+    } on AppException {
+      rethrow;
     } catch (e) {
       throw AppException(e.toString(), code: 'unknown');
     }
@@ -80,6 +84,8 @@ class FormCheckRepositoryImpl implements FormCheckRepository {
   Future<List<CoachClip>> clipsForClient(String clientId) async {
     try {
       return await _gateway.clipsForClient(clientId);
+    } on AppException {
+      rethrow;
     } catch (e) {
       throw AppException(e.toString(), code: 'unknown');
     }
@@ -89,6 +95,8 @@ class FormCheckRepositoryImpl implements FormCheckRepository {
   Future<String> signedUrl(String storagePath) async {
     try {
       return await _gateway.createSignedUrl(storagePath);
+    } on AppException {
+      rethrow;
     } catch (e) {
       throw AppException(e.toString(), code: 'unknown');
     }
@@ -98,6 +106,8 @@ class FormCheckRepositoryImpl implements FormCheckRepository {
   Future<void> markWatched(String clipId) async {
     try {
       await _gateway.markWatched(clipId);
+    } on AppException {
+      rethrow;
     } catch (e) {
       throw AppException(e.toString(), code: 'unknown');
     }
