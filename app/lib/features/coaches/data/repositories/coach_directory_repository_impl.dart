@@ -22,6 +22,8 @@ class CoachDirectoryRepositoryImpl implements CoachDirectoryRepository {
   Future<T> _guard<T>(Future<T> Function() run) async {
     try {
       return await run();
+    } on AppException {
+      rethrow;
     } catch (e) {
       throw AppException(e.toString(), code: 'unknown');
     }
