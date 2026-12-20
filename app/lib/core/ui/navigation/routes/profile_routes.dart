@@ -64,7 +64,7 @@ Map<String, WidgetBuilder> get profileRoutes => {
       // One shell, one bar, five siblings: the client's root tabs swap in
       // place and each keeps its own state.
       formCheck: (_) => FormCheckScreen(
-            controller: FormCheckSendController(
+            controller: FormCheckSendCubit(
               upload: ServiceLocator.uploadFormCheckClip,
               save: ServiceLocator.saveFormCheckClip,
             ),
