@@ -142,7 +142,13 @@ class SessionCubit extends Cubit<SessionState> {
   }
 
   Future<void> signOut() async {
-    await _repo.signOut();
+    try {
+      await _repo.signOut();
+    } catch (_) {
+      // The repository clears the stored pair before it tries to revoke it, so
+      // a revoke that fails leaves nothing behind. Swallowing it here means a
+      // coach with a bad connection still leaves the app when he asks to.
+    }
     emit(const SessionState(stage: SessionStage.signedOut));
   }
 
@@ -210,14 +216,19 @@ class SessionCubit extends Cubit<SessionState> {
   /// coach who has just been approved gets in without reinstalling the app.
   Future<void> refresh() => restore();
 
+  /// What a failed sign-in was.
+  ///
+  /// The API's own code decides, not the wording of its message: a message is
+  /// copy, it changes, and a network failure that happens to say "password"
+  /// would otherwise read as a wrong password.
   SignInFailure _classify(Object error) {
-    final text = error.toString().toLowerCase();
-    if (text.contains('invalid') ||
-        text.contains('credential') ||
-        text.contains('password')) {
+    if (error is AppException) {
+      if (error.code == 'role_forbidden' || error.code == 'coach_not_approved') {
+        return SignInFailure.notCoach;
+      }
+      if (error.isNetwork || error.code == 'timeout') return SignInFailure.network;
       return SignInFailure.invalidCredentials;
     }
-    if (text.contains('profile row')) return SignInFailure.invalidCredentials;
     return SignInFailure.network;
   }
 }

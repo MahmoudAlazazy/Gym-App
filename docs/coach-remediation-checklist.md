@@ -48,11 +48,12 @@ The 33 failures had three causes, none of them a broken screen:
 
 | # | Check | Status |
 | --- | --- | --- |
-| 2.1 | Tokens live in the secure store, never in shared preferences | open — `core/network/secure_token_store.dart` to audit |
-| 2.2 | One refresh at a time; a failed refresh ends the session once, not per request | open — `api_client.dart` |
-| 2.3 | A refused token clears the session and lands on sign-in, once | open |
-| 2.4 | Sign-out clears the token pair and the cached account data | open |
-| 2.5 | No token reaches a log or an error message | open |
+| 2.1 | Tokens live in the secure store, never in shared preferences | verified — `SecureTokenStore` writes to the keystore with `encryptedSharedPreferences: true`; nothing reads a token from `SharedPreferences` |
+| 2.2 | One refresh at a time; a failed refresh ends the session once, not per request | verified — `_refreshOnce` hands every caller the same future; a failed refresh clears the pair and the 401 path reports the end once |
+| 2.3 | An upload refused for an expired token refreshes and goes again, once | fixed — `api_client.dart`, `test/core/network/upload_refresh_test.dart` |
+| 2.4 | Sign-out clears the token pair and the cached account data, and lands signed out even when the revoke fails | fixed — `SessionCubit.signOut`, `test/features/auth/session_signout_test.dart` |
+| 2.5 | A failed sign-in is classified by the API's code, not by the wording of its message | fixed — `SessionCubit._classify` |
+| 2.6 | No token reaches a log or an error message | verified — no `print`/`debugPrint` of a token; the six `debugPrint` calls in screens print an exception only |
 
 ### Phase 3 — cache isolation, Phase 4 — one error type, Phase 5 — networking and DI, Phase 6 — the three remaining controllers, Phase 7 — the large screens, Phase 8 — performance, Phase 9 — suite, Phase 10 — report
 
