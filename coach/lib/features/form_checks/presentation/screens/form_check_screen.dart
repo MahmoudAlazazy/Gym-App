@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../../core/di/app_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
@@ -9,6 +10,13 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../coach_ai_analysis/data/analysis_pipeline.dart';
+import '../../../coach_ai_analysis/data/pose_detector.dart';
+import '../../../coach_ai_analysis/data/video_downloader.dart';
+import '../../../coach_ai_analysis/data/video_frame_source.dart';
+import '../../../coach_ai_analysis/domain/exercise_spec.dart';
+import '../../../coach_ai_analysis/presentation/analysis_controller.dart';
+import '../../../coach_ai_analysis/presentation/screens/analysis_workspace_screen.dart';
 import '../../domain/form_check.dart';
 import '../form_checks_controller.dart';
 
@@ -158,6 +166,13 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                   ),
                 ),
               ],
+              if (AppScope.of(context).analysis != null) ...[
+                const SizedBox(height: 16),
+                PrimaryButton(
+                  label: l.formCheckAnalyze,
+                  onPressed: () => _openAnalysis(check),
+                ),
+              ],
               const SizedBox(height: 18),
               ScriptText(l.formCheckReplyLabel,
                   style: AppTypography.label.copyWith(
@@ -206,6 +221,39 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
     if (text.isEmpty) return false;
     // Nothing changed since the last answer is not something to send again.
     return text != (check.reply ?? '').trim();
+  }
+
+  /// Opens the analysis workspace on this clip.
+  ///
+  /// The analysis is built here rather than in the scope because the pipeline is
+  /// device machinery with no configuration: a decoder, the pose model, and the
+  /// clip's own downloader. The stored reports come from the scope, so a build
+  /// with no server does not offer a button that cannot save.
+  Future<void> _openAnalysis(FormCheck check) async {
+    final repository = AppScope.of(context).analysis;
+    if (repository == null) return;
+    final controller = AnalysisController(
+      formCheckId: check.id,
+      videoUrl: check.videoUrl ?? '',
+      pipeline: AnalysisPipeline(
+        frames: DeviceVideoFrameSource(),
+        detector: MediaPipePoseDetector(),
+        downloader: DeviceVideoDownloader(),
+      ),
+      repository: repository,
+      exercise: ExerciseSpec.match(check.exercise),
+      arabic: Localizations.localeOf(context).languageCode == 'ar',
+    );
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AnalysisWorkspaceScreen(
+          formCheck: check,
+          controller: controller,
+          onSend: (body) => widget.controller.answer(id: check.id, body: body),
+        ),
+      ),
+    );
+    controller.dispose();
   }
 
   Future<void> _send(FormCheck check) async {
