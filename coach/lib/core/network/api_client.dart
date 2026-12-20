@@ -223,7 +223,7 @@ class ApiClient {
   /// the same one every call uses, and the error envelope is unwrapped the same
   /// way, so a caller never sees a status code.
   Future<Object?> uploadFile(String path,
-      {required List<int> bytes, required String filename, String? contentType}) async {
+      {required List<int> bytes, required String filename, String? contentType, bool isRetry = false}) async {
     final token = await _tokens.readAccessToken();
     final request = http.MultipartRequest('POST', _uri(path));
     request.headers['Accept'] = 'application/json';
@@ -247,6 +247,18 @@ class ApiClient {
       throw const AppException('No connection. Check your internet and try again.', code: 'network');
     }
     final response = await http.Response.fromStream(streamed);
+    // A file that was refused for an expired token was never stored, so the
+    // same upload can go again once with the fresh token. A second refusal is
+    // the answer, and nothing is repeated after that.
+    if (response.statusCode == 401 && !isRetry) {
+      final refreshed = await _refreshOnce();
+      if (refreshed) {
+        return uploadFile(path,
+            bytes: bytes, filename: filename, contentType: contentType, isRetry: true);
+      }
+      onSessionExpired?.call();
+      throw const AppException('Your session ended. Sign in again.', code: 'session_expired');
+    }
     final decoded = _decode(response.body);
     if (response.statusCode >= 200 && response.statusCode < 300) {
       if (decoded is Map<String, dynamic> && decoded.containsKey('data')) {
