@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
-import 'package:gym_app/features/meals/data/datasources/api_food_search.dart';
+import 'package:gym_app/features/meals/domain/entities/food_hit.dart';
 import 'package:gym_app/features/meals/presentation/screens/food_search_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
