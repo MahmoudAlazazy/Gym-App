@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/chat_repository.dart';
 import '../domain/chat_message.dart';
-import 'chat_controllers.dart';
+import 'pending_message.dart';
 
 /// Everything the thread shows: what the server has, what is still on its way,
 /// and which of the two the screen is reading from.

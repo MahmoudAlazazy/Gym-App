@@ -1,28 +1,4 @@
-import 'dart:async';
 
-import '../../../core/state/controller.dart';
-import '../data/chat_repository.dart';
-import '../domain/chat_message.dart';
-
-/// The coach's inbox: one row per client with the last word and the unread
-/// count.
-class ConversationsController extends Controller {
-  ConversationsController(this._repo);
-
-  final ChatRepository _repo;
-
-  List<Conversation> _conversations = const [];
-  List<Conversation> get conversations => _conversations;
-
-  int get unreadTotal => _conversations.fold(0, (sum, c) => sum + c.unread);
-
-  Future<void> load() async {
-    await run(() async {
-      final result = await _repo.loadConversations();
-      _conversations = result.getOrElse((_) => _conversations);
-    });
-  }
-}
 
 /// A message on its way: what the coach sent, drawn at once and held on screen
 /// until the server has it. It carries the file itself when it has one, so the
