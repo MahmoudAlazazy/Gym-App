@@ -175,9 +175,15 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
                   children: [
                     _statusPill(l, program.isActive),
                     const SizedBox(width: 8),
-                    ScriptText(
-                      '${l.plansWeeks(program.weeks)} · ${l.plansDaysPerWeek(program.daysPerWeek)}',
-                      style: AppTypography.caption.copyWith(fontSize: 10.5, color: AppColors.textSecondary),
+                    // The pill is a fixed width; the line beside it is not, and
+                    // at a narrow phone it ran 39 pixels past the edge.
+                    Flexible(
+                      child: ScriptText(
+                        '${l.plansWeeks(program.weeks)} · ${l.plansDaysPerWeek(program.daysPerWeek)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.caption.copyWith(fontSize: 10.5, color: AppColors.textSecondary),
+                      ),
                     ),
                   ],
                 ),
@@ -521,39 +527,56 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
               ],
             ),
           ),
-          GestureDetector(
-            onTap: () => AssignSheet.show(context),
-            child: Container(
-              height: 40,
-              padding: const EdgeInsets.symmetric(horizontal: 15),
-              decoration: BoxDecoration(color: AppColors.red, borderRadius: BorderRadius.circular(12)),
-              child: Row(
-                children: [
-                  const Icon(Icons.add_rounded, size: 16, color: Colors.white),
-                  const SizedBox(width: 6),
-                  Text(
-                    l.programAssignClient,
-                    style: AppTypography.label.copyWith(fontSize: 11.5, color: Colors.white),
-                  ),
-                ],
+          // The two buttons and the count share one row. At a narrow phone the
+          // labels ran 63 pixels past the edge, so each button can shrink and
+          // its label scales down instead of overflowing.
+          Flexible(
+            child: GestureDetector(
+              onTap: () => AssignSheet.show(context),
+              child: Container(
+                height: 40,
+                padding: const EdgeInsets.symmetric(horizontal: 15),
+                decoration:
+                    BoxDecoration(color: AppColors.red, borderRadius: BorderRadius.circular(12)),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.add_rounded, size: 16, color: Colors.white),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          l.programAssignClient,
+                          style: AppTypography.label.copyWith(fontSize: 11.5, color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
           const SizedBox(width: 9),
-          GestureDetector(
-            onTap: () => _openEditor(context, program),
-            child: Container(
-              height: 40,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceAlt,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.hairlineStrong),
-              ),
-              child: Center(
-                child: Text(
-                  l.programEdit,
-                  style: AppTypography.label.copyWith(fontSize: 11.5, color: AppColors.textPrimary),
+          Flexible(
+            child: GestureDetector(
+              onTap: () => _openEditor(context, program),
+              child: Container(
+                height: 40,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceAlt,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.hairlineStrong),
+                ),
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      l.programEdit,
+                      style: AppTypography.label.copyWith(fontSize: 11.5, color: AppColors.textPrimary),
+                    ),
+                  ),
                 ),
               ),
             ),
