@@ -8,7 +8,7 @@ actually run.
 Scope is the client app only. The coach app, the web console and the backend are
 out of scope for this list.
 
-Last updated at `fc760d74` (main and backend).
+Last updated at `bd907c01` (main and backend).
 
 ## P0 items
 
@@ -107,12 +107,20 @@ work until the owner has seen it.
 
 | Item | Where | Status |
 |---|---|---|
-| The chat screen is 1428 lines | `lib/features/chat/presentation/screens/chat_screen.dart` | Open. Split into internal widgets with no visual change (directive section 10). |
+| The chat screen is 1069 lines (was 1428) | `lib/features/chat/presentation/screens/chat_screen.dart` | Started. The clip bubble, the clip page and the voice note moved to `widgets/chat_media_widgets.dart` in `3b835c85` with the chat golden unchanged. The bubble, media, attachment and recording bar are still inside the screen. |
 | Other large presentation files (866, 788, 777, 775 lines) | `membership_detail_screen.dart`, `exercise_detail_screen.dart`, `coach_profile_screen.dart`, `home_screen.dart` | Open, same treatment, only where a real seam exists. |
 | `test/qa_walk_test.dart` fails (splash, chat, meal check-in) | `test/qa_walk_test.dart` | Fails identically at `461fbacb`, before this work. Not caused by the remediation. |
 | The whole suite cannot run in one pass | `test/` | Runs in chunks of about 20 files at `-j 3`; higher parallelism crashes the Dart compiler. Environment, not code. |
-| `'supabase/schema.sql'` text in the missing-file screen | `lib/core/session/session_gate.dart`, `lib/core/ui/navigation/routes/support_routes.dart` | Waiting on the owner: it is UI copy, so it is not touched without his word. |
+| ~~`'supabase/schema.sql'` text in the missing-file screen~~ | `lib/core/session/session_gate.dart`, `lib/core/ui/navigation/routes/support_routes.dart` | Done in `bd907c01`, approved by the owner: the box shows a translated sentence, the real reference (`backend/migrations`) and the provider's words sit in the muted line. Two goldens added for the screen. |
 | Legal and support page copy is still a draft flagged "needs review" | content API, `pages` table | Waiting on the owner. The screens already read `/api/v1/content/pages/{slug}`. |
+
+## Quality gates run so far
+
+- `flutter analyze`: zero errors.
+- `flutter build web --release --no-wasm-dry-run`: `✓ Built build/web` in 46.8s.
+- `flutter pub outdated`: 11 dependencies are pinned to versions older than the
+  newest resolvable one. No CVE data is available offline, so nothing is claimed
+  about their safety.
 
 ## How each change is checked
 
