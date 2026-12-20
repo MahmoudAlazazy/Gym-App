@@ -2,14 +2,14 @@ import 'dart:typed_data';
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/mime_type.dart';
-import 'avatar_supabase_gateway.dart';
+import 'avatar_data_source.dart';
 
 /// The profile photo through the FIT CLUB API.
 ///
 /// Two calls, in this order: the bytes go to the upload endpoint, then the
 /// profile is pointed at the returned URL. The URL is what the app stores and
 /// shows, so a replaced photo is a new URL and cannot be served from a cache.
-class ApiAvatarGateway implements AvatarSupabaseGateway {
+class ApiAvatarGateway implements AvatarDataSource {
   const ApiAvatarGateway(this._api);
 
   final ApiClient _api;
