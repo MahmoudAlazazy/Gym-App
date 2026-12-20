@@ -16,6 +16,7 @@ import '../../domain/exercise_spec.dart';
 import '../analysis_cubit.dart';
 import '../analysis_text.dart';
 import '../widgets/analysis_findings.dart';
+import '../widgets/analysis_review_section.dart';
 import '../widgets/analysis_timeline.dart';
 import '../widgets/pose_overlay.dart';
 
@@ -55,7 +56,6 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
   Duration _position = Duration.zero;
   final TextEditingController _notes = TextEditingController();
   final TextEditingController _mark = TextEditingController();
-  String? _sendingError;
 
   AnalysisCubit get _controller => widget.controller;
 
@@ -515,7 +515,13 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
           ),
         ],
         const SizedBox(height: 12),
-        _review(l, text, report),
+        AnalysisReviewSection(
+          cubit: _controller,
+          text: text,
+          position: _position,
+          onSeek: _seek,
+          onSend: widget.onSend,
+        ),
       ],
     ];
   }
@@ -583,167 +589,6 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
           ),
         ),
       );
-
-  Widget _smallAction(String label, bool active, VoidCallback onTap) => GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-            color: active ? AppColors.redGlow : Colors.transparent,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: active ? AppColors.red : AppColors.hairline),
-          ),
-          child: ScriptText(
-            label,
-            style: AppTypography.caption.copyWith(
-              fontSize: 11,
-              color: active ? AppColors.textPrimary : AppColors.textSecondary,
-            ),
-          ),
-        ),
-      );
-
-  Widget _review(AppLocalizations l, AnalysisText text, AnalysisReport report) {
-    final marks = _controller.review.marks;
-    final canSend = (_controller.hasAccepted || _notes.text.trim().isNotEmpty || marks.isNotEmpty) &&
-        !_controller.busy;
-    return SectionCard(
-      title: l.analysisYourReview,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: ScriptText(
-                  l.analysisMarkHint,
-                  style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.textDim),
-                ),
-              ),
-              const SizedBox(width: 8),
-              _smallAction(l.analysisMarkMoment, false, () async {
-                final position = _position;
-                final note = _mark.text.trim();
-                if (note.isEmpty) {
-                  // The field is the sentence for the moment; with nothing
-                  // written there is nothing to mark.
-                  return;
-                }
-                _controller.addMark(position.inMilliseconds, note);
-                _mark.clear();
-                setState(() {});
-              }),
-            ],
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _mark,
-            maxLength: 300,
-            style: AppTypography.bodyText.copyWith(fontSize: 13),
-            decoration: InputDecoration(
-              hintText: l.analysisMarkPlaceholder,
-              counterText: '',
-              contentPadding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-            ),
-          ),
-          for (final mark in marks)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Row(
-                children: [
-                  GestureDetector(
-                    onTap: () => _seek(Duration(milliseconds: mark.timestampMs)),
-                    child: ScriptText(
-                      text.stamp(mark.timestampMs),
-                      style: AppTypography.caption
-                          .copyWith(fontSize: 11, color: AppColors.red),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: ScriptText(
-                      mark.note,
-                      style: AppTypography.bodyText.copyWith(fontSize: 12.5),
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () => _controller.removeMark(mark.timestampMs),
-                    child: const Icon(Icons.close_rounded, size: 15, color: AppColors.textDim),
-                  ),
-                ],
-              ),
-            ),
-          const SizedBox(height: 14),
-          ScriptText(
-            l.analysisNotesLabel,
-            style: AppTypography.label
-                .copyWith(fontSize: 10.5, letterSpacing: 1.1, color: AppColors.textMuted),
-          ),
-          const SizedBox(height: 6),
-          TextField(
-            controller: _notes,
-            minLines: 3,
-            maxLines: 6,
-            maxLength: 2000,
-            onChanged: (value) {
-              _controller.setNotes(value);
-              setState(() {});
-            },
-            style: AppTypography.bodyText.copyWith(fontSize: 13),
-            decoration: InputDecoration(
-              hintText: l.analysisNotesHint,
-              counterText: '',
-              contentPadding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-            ),
-          ),
-          const SizedBox(height: 12),
-          PrimaryButton(
-            label: _controller.busy
-                ? l.analysisSending
-                : (_controller.review.hasApproved ? l.analysisSendAgain : l.analysisSend),
-            onPressed: canSend ? () => _send(text, report) : null,
-          ),
-          if (_controller.sent) ...[
-            const SizedBox(height: 8),
-            ScriptText(
-              l.analysisSent,
-              style: AppTypography.caption
-                  .copyWith(fontSize: 12, color: AppColors.greenBright),
-            ),
-          ],
-          if (_sendingError != null) ...[
-            const SizedBox(height: 8),
-            ScriptText(
-              _sendingError!,
-              style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.red),
-            ),
-          ],
-          if (_controller.notStored) ...[
-            const SizedBox(height: 8),
-            ScriptText(
-              l.analysisNotStored,
-              style: AppTypography.caption.copyWith(fontSize: 11.5, color: AppColors.textDim),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Future<void> _send(AnalysisText text, AnalysisReport report) async {
-    final message = _controller.buildMessage(text);
-    final l = AppLocalizations.of(context);
-    if (message == null) {
-      setState(() => _sendingError = l.analysisNeedDecision);
-      return;
-    }
-    setState(() => _sendingError = null);
-    final ok = await _controller.send(message, deliver: widget.onSend);
-    if (!mounted) return;
-    if (!ok) {
-      setState(() => _sendingError = l.analysisSendFailed);
-    }
-  }
 
   String _stamp(int ms) {
     final total = (ms / 1000).floor();
