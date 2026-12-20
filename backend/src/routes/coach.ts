@@ -1430,6 +1430,127 @@ route({
   },
 });
 
+/* --------------------------- form-check analysis --------------------------- */
+
+/**
+ * The clip's stored analysis and the coach's review of it.
+ *
+ * Both are read together because the screen needs both: the report to show and
+ * the review to continue. A clip that has never been analysed answers with two
+ * nulls rather than a 404, because "not analysed yet" is a state of the clip and
+ * not an error.
+ */
+route({
+  method: 'get',
+  path: '/api/coach/form-checks/:id/analysis',
+  tag: 'Coach',
+  summary: 'The stored analysis and review for one of my clips',
+  auth: 'coach-approved',
+  handler: async ({ params, user }: Ctx) => {
+    const clip = await one<any>(`select id from api.form_checks where id = $1 and coach_id = $2`, [
+      params.id,
+      user!.id,
+    ]);
+    if (!clip) throw notFound('No such clip for this coach');
+    const row = await one<any>(
+      `select report, review, created_at, reviewed_at from api.form_check_analyses
+        where form_check_id = $1 and coach_id = $2`,
+      [params.id, user!.id],
+    );
+    return { report: row?.report ?? null, review: row?.review ?? null };
+  },
+});
+
+/**
+ * Stores an analysis.
+ *
+ * The report is written by the coach's own phone, so the server does not
+ * re-derive it; it validates the shape and the exercise, and refuses a body that
+ * is not an analysis. Writing the same clip twice replaces the row: a re-run is a
+ * new reading of the same clip, not a second analysis to choose between.
+ */
+route({
+  method: 'put',
+  path: '/api/coach/form-checks/:id/analysis',
+  tag: 'Coach',
+  summary: 'Store an analysis for one of my clips',
+  auth: 'coach-approved',
+  body: z.object({
+    exercise_id: z.string().trim().min(1).max(40),
+    exercise_label: z.string().trim().max(80).optional(),
+    status: z.enum(['pending', 'downloading', 'processing', 'completed', 'failed', 'reviewed']),
+    model_version: z.string().trim().max(80).optional(),
+    analysis_version: z.coerce.number().int().min(1).max(1000).optional(),
+    confidence: z.coerce.number().min(0).max(1).optional(),
+    issues: z.array(z.unknown()).max(200).optional(),
+    limitations: z.array(z.unknown()).max(50).optional(),
+    repetitions: z.array(z.unknown()).max(500).optional(),
+  }).passthrough(),
+  handler: async ({ params, body, user }: Ctx) => {
+    const clip = await one<any>(`select id from api.form_checks where id = $1 and coach_id = $2`, [
+      params.id,
+      user!.id,
+    ]);
+    if (!clip) throw notFound('No such clip for this coach');
+    const row = await one<any>(
+      `insert into api.form_check_analyses
+         (form_check_id, coach_id, exercise_id, status, model_version, analysis_version, report)
+       values ($1,$2,$3,$4,$5,$6,$7::jsonb)
+       on conflict (form_check_id) do update set
+         exercise_id = excluded.exercise_id,
+         status = excluded.status,
+         model_version = excluded.model_version,
+         analysis_version = excluded.analysis_version,
+         report = excluded.report
+       returning form_check_id, created_at`,
+      [
+        params.id,
+        user!.id,
+        body.exercise_id,
+        body.status,
+        body.model_version ?? null,
+        body.analysis_version ?? 1,
+        JSON.stringify(body),
+      ],
+    );
+    return { stored: true, created_at: row?.created_at ?? null };
+  },
+});
+
+/**
+ * Stores the coach's review: what he accepted, what he rejected, his own
+ * wording and the moments he marked.
+ *
+ * This is still not the message. The message itself goes to the client through
+ * the clip's own reply, in the chat, so there is one path to a client and not
+ * two. The review is kept so a coach who closes the app finds his work where he
+ * left it.
+ */
+route({
+  method: 'put',
+  path: '/api/coach/form-checks/:id/analysis/review',
+  tag: 'Coach',
+  summary: 'Store my review of a clip\'s analysis',
+  auth: 'coach-approved',
+  body: z.object({
+    findings: z.array(z.unknown()).max(200).optional(),
+    marks: z.array(z.unknown()).max(200).optional(),
+    notes: z.string().max(4000).optional(),
+    approved_at: z.string().trim().max(40).optional(),
+  }).passthrough(),
+  handler: async ({ params, body, user }: Ctx) => {
+    const row = await one<any>(
+      `update api.form_check_analyses
+          set review = $3::jsonb, reviewed_at = now()
+        where form_check_id = $1 and coach_id = $2
+        returning form_check_id, reviewed_at`,
+      [params.id, user!.id, JSON.stringify(body)],
+    );
+    if (!row) throw notFound('This clip has no stored analysis to review');
+    return { stored: true, reviewed_at: row.reviewed_at };
+  },
+});
+
 route({
   method: 'get',
   path: '/api/coach/chat/:clientId',

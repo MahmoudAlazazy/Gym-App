@@ -18,6 +18,8 @@ import '../../features/clients/data/api_clients_repository.dart';
 import '../../features/clients/data/clients_repository.dart';
 import '../../features/coach_onboarding/data/api_coach_application_repository.dart';
 import '../../features/coach_onboarding/data/coach_application_repository.dart';
+import '../../features/coach_ai_analysis/data/api_analysis_repository.dart';
+import '../../features/coach_ai_analysis/domain/analysis_repository.dart';
 import '../../features/form_checks/data/api_form_checks_repository.dart';
 import '../../features/form_checks/data/form_checks_repository.dart';
 import '../../features/home/data/api_home_source.dart';
@@ -59,6 +61,7 @@ class AppScope extends InheritedWidget {
     required this.chat,
     this.catalogue,
     this.formChecks,
+    this.analysis,
     this.memberships,
     required this.demo,
     this.home,
@@ -94,6 +97,10 @@ class AppScope extends InheritedWidget {
   /// The clips clients sent him. Null when the app is on the demo backend: the
   /// screen says so rather than offering an empty list that looks like none.
   final FormChecksRepository? formChecks;
+
+  /// Where a clip's analysis and the coach's review of it are stored. Null in
+  /// demo mode, where there is no server to store them on.
+  final AnalysisRepository? analysis;
 
   /// His tiers, his clients' memberships and what he earned. Null on the demo
   /// backend, where there is no money to read.
@@ -136,6 +143,16 @@ class AppScope extends InheritedWidget {
   static FormChecksRepository? _formChecksRepository() {
     if (!ApiConfig.isConfigured) return null;
     return ApiFormChecksRepository(ApiClient(
+      tokenStore: tokens,
+      baseUrl: ApiConfig.normalizedBaseUrl,
+    ));
+  }
+
+  /// Analyses live on the same server as the clips: a coach reads and writes
+  /// only his own, by the clip's id.
+  static AnalysisRepository? _analysisRepository() {
+    if (!ApiConfig.isConfigured) return null;
+    return ApiAnalysisRepository(ApiClient(
       tokenStore: tokens,
       baseUrl: ApiConfig.normalizedBaseUrl,
     ));
@@ -266,6 +283,7 @@ class AppScope extends InheritedWidget {
       chat: chat,
       catalogue: ApiConfig.isConfigured ? ApiCatalogueRepository(api) : null,
       formChecks: _formChecksRepository(),
+      analysis: _analysisRepository(),
       memberships: _membershipsRepository(),
       demo: false,
       child: child,
