@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/features/coaches/presentation/screens/coach_profile_screen.dart';
+import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/exercise_detail_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -83,6 +84,18 @@ void main() {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: screen,
     ));
+    // A bundled picture has no bytes until it is decoded, and a frame captured
+    // before that shows a hole where the coach's photo is. The golden harness
+    // does this too; without it the baseline was a screen with no photo.
+    await tester.runAsync(() async {
+      for (final element in find.byType(Image).evaluate()) {
+        await precacheImage(
+          (element.widget as Image).image,
+          element,
+          onError: (Object _, StackTrace? __) {},
+        );
+      }
+    });
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     await expectLater(
@@ -114,5 +127,9 @@ void main() {
 
   testWidgets('coach profile', (tester) async {
     await shoot(tester, 'coach-profile', _file, const CoachProfileScreen());
+  });
+
+  testWidgets('home', (tester) async {
+    await shoot(tester, 'home', _file, const HomeScreen());
   });
 }
