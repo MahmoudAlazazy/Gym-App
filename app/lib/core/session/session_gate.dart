@@ -103,6 +103,14 @@ class SessionGate {
         if (_isMissingTable(e)) {
           return SessionDecision.missing(goalProfileFile, detail: e.message);
         }
+      } on AppException {
+        // The account is known and signed in; the answers are not readable.
+        // Asking someone who has already answered to answer again is the wrong
+        // answer, and a read that failed is not a missing questionnaire: he
+        // goes into the app, where the questionnaire is one screen away. Before
+        // this, the failure escaped decide() and the sign-in left him on the
+        // form he had just filled in.
+        return const SessionDecision(SessionDestination.clientStart);
       }
     }
 
