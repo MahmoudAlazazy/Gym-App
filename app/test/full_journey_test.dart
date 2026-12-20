@@ -9,7 +9,7 @@ import 'package:gym_app/features/auth/domain/registration_draft.dart';
 import 'package:gym_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:gym_app/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:gym_app/features/auth/presentation/auth_cubit.dart';
-import 'package:gym_app/features/auth/presentation/registration_controller.dart';
+import 'package:gym_app/features/auth/presentation/registration_cubit.dart';
 import 'package:gym_app/features/auth/presentation/screens/register_screen.dart';
 import 'package:gym_app/features/memberships/domain/entities/membership_plan.dart';
 import 'package:gym_app/features/memberships/domain/repositories/membership_repository.dart';
@@ -244,7 +244,7 @@ void main() {
     var finished = false;
     final goals = GoalProfileCubit(initial: draft.answers);
     final auth = AuthCubit(signUp: SignUp(_AuthAdapter(backend)));
-    final registration = RegistrationController(
+    final registration = RegistrationCubit(
       auth: auth,
       draft: draft,
       saveAnswers: SaveGoalAnswers(_GoalsAdapter(backend)),

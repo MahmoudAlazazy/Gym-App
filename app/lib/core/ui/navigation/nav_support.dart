@@ -44,7 +44,7 @@ export 'package:flutter/material.dart';
 export 'package:gym_app/l10n/generated/app_localizations.dart';
 
 export '../../../features/auth/presentation/auth_cubit.dart';
-export '../../../features/auth/presentation/registration_controller.dart';
+export '../../../features/auth/presentation/registration_cubit.dart';
 export '../../../features/auth/presentation/screens/auth_screen.dart';
 export '../../../features/auth/presentation/screens/register_screen.dart';
 export '../../../features/auth/presentation/screens/reset_password_screen.dart';
