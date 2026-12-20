@@ -3,7 +3,7 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../domain/entities/goal_profile.dart';
-import '../goal_profile_controller.dart';
+import '../goal_profile_cubit.dart';
 import '../widgets/questionnaire_scaffold.dart';
 
 /// "Your Fitness Goal" — his reference, step 2, with weight, height and age
@@ -11,7 +11,7 @@ import '../widgets/questionnaire_scaffold.dart';
 class GoalScreen extends StatefulWidget {
   const GoalScreen({super.key, this.controller, this.onNext});
 
-  final GoalProfileController? controller;
+  final GoalProfileCubit? controller;
 
   /// Called once the step is saved (or, with no backend, once the person has
   /// answered). The flow moves on; the screen does not know where to.
@@ -31,7 +31,7 @@ class _GoalScreenState extends State<GoalScreen> {
   @override
   void initState() {
     super.initState();
-    final answers = widget.controller?.answers;
+    final answers = widget.controller?.state.answers;
     if (answers != null) {
       final goal = answers.goal;
       final index = goal == null ? -1 : _goalValues.indexOf(goal);

@@ -17,7 +17,7 @@ import 'package:gym_app/features/memberships/presentation/screens/membership_det
 import 'package:gym_app/features/onboarding/domain/entities/goal_profile.dart';
 import 'package:gym_app/features/onboarding/domain/repositories/goal_profile_repository.dart';
 import 'package:gym_app/features/onboarding/domain/usecases/goal_usecases.dart';
-import 'package:gym_app/features/onboarding/presentation/goal_profile_controller.dart';
+import 'package:gym_app/features/onboarding/presentation/goal_profile_cubit.dart';
 import 'package:gym_app/features/onboarding/presentation/questionnaire_flow.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -242,7 +242,7 @@ void main() {
 
     // 2. Answer the questionnaire, all four steps.
     var finished = false;
-    final goals = GoalProfileController(initial: draft.answers);
+    final goals = GoalProfileCubit(initial: draft.answers);
     final auth = AuthCubit(signUp: SignUp(_AuthAdapter(backend)));
     final registration = RegistrationController(
       auth: auth,
@@ -252,7 +252,7 @@ void main() {
     await tester.pumpWidget(_app(QuestionnaireFlow(
       controller: goals,
       onFinish: () async {
-        final result = await registration.submit(goals.answers);
+        final result = await registration.submit(goals.state.answers);
         return result == RegistrationResult.created ? null : 'failed';
       },
       onDone: () => finished = true,

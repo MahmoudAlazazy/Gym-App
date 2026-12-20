@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../domain/entities/goal_profile.dart';
-import '../goal_profile_controller.dart';
+import '../goal_profile_cubit.dart';
 import '../widgets/questionnaire_scaffold.dart';
 
 /// "How many days per week can you work out?" — his reference, step 3.
 class DaysScreen extends StatefulWidget {
   const DaysScreen({super.key, this.controller, this.onNext});
 
-  final GoalProfileController? controller;
+  final GoalProfileCubit? controller;
   final VoidCallback? onNext;
 
   @override
@@ -24,7 +24,7 @@ class _DaysScreenState extends State<DaysScreen> {
   @override
   void initState() {
     super.initState();
-    final days = widget.controller?.answers.daysPerWeek;
+    final days = widget.controller?.state.answers.daysPerWeek;
     if (days != null) {
       final index = _values.indexOf(days);
       if (index >= 0) _selected = index;
