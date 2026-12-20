@@ -79,6 +79,7 @@ The 33 failures had three causes, none of them a broken screen:
 | --- | --- | --- |
 | 9.1 | `flutter analyze` | 0 findings |
 | 9.2 | `flutter test` | 226 passed, 0 failed |
+| 9.3 | `flutter build web --release` | succeeds, 101.8s |
 | 9.3 | The journey tests walked the old dashboard: the shortcuts moved and the library card is gone, so they now use the shortcuts that replaced it | fixed |
 | 9.4 | `states_test` expected copy the dashboard no longer writes | fixed |
 | 9.13 | `session_restore_test` had a case named "the retry reads the session again and opens the app" that never tapped retry and asserted one read — a name promising coverage it did not have. The retry is now covered where it lives (9.12) and this case is named for what it pins | fixed |
@@ -138,12 +139,49 @@ check, and they passed unchanged.
 | 5.4 | `ApiClient.onSessionExpired` and `onTokensChanged` are never passed by any caller, so a refresh that fails clears the tokens but tells no one: the screen shows the session-ended line and the app signs out at the next restore. Making it sign out on the spot is a workflow change, so it is left for the owner | open |
 | 5.5 | A doc comment for the chat repository had been pasted above the coach repository, so one method carried two descriptions and the other none | fixed |
 
+### Phase 13 — security audit
+
+| # | Item | Status |
+| --- | --- | --- |
+| 13.1 | Tokens: `SecureTokenStore` writes them to the platform keystore (Keychain, EncryptedSharedPreferences), never to plain preferences. The only in-memory copy is the session flag on `SessionAwareTokenStore`, which is a boolean | verified |
+| 13.2 | No token, password or response body reaches a log: the seven `debugPrint` calls are all inside catch blocks and print the app's own `AppException`, which carries a code and one Arabic-ready sentence, never headers or the server's payload | verified |
+| 13.3 | Every URL is https; there is no `http://` in `lib/` | verified |
+| 13.4 | No secret is in the app: no key, token or password literal in `lib/`. The API address has a default in `ApiConfig` and nothing else is baked in | verified |
+| 13.5 | Client-side gating: the gate refuses a non-coach and an unapproved coach before any screen is built, and the server refuses the same calls independently. Nothing in the app treats its own check as authorization | verified |
+| 13.6 | Uploads: the picker accepts an image or a PDF and nothing else, and the API rejects the rest. Backend security itself is outside this audit: the backend source is not in this repository | verified with that limit |
+
 ### Phase 10 — the final report
 
 `docs/coach-remediation-report.md` is written as the work landed and covers
 sections 1–9, 12 and 14. Section 17 also asks for a score "by the same criteria"
 as the original audit; that audit is not in this repository, so no score is
 written rather than a made-up one.
+
+### Phase 16 — final acceptance
+
+| Gate | Result |
+| --- | --- |
+| `flutter analyze` | 0 findings |
+| `flutter test` | 226 passed, 0 failed |
+| `flutter build web --release` | succeeds |
+| Visual regressions | every golden in the suite passes unchanged; each changed screen has a before/after under `docs/visual-baseline-coach/` |
+| P0 auth and session | fixed: the session survives a server that did not answer, a refused token signs out, and the refresh is one per app |
+| P0 error handling | one `AppException` with the server's code, one Arabic sentence per code, no empty catch, no raw `StateError` |
+| P0 cache isolation | fixed in Phase 3; the coach reads only his own rows and nothing is cached across accounts |
+| Clean architecture | presentation holds no repository construction and no business logic; one documented exception: two widgets read `ApiConfig.normalizedBaseUrl` to build a media URL |
+| Security | audited, section above; backend security not claimed |
+| Production readiness | the coach app is ready to run against the API; open items are listed below and none of them blocks a release |
+
+**Open, and what each needs:**
+
+| # | Item | What it needs |
+| --- | --- | --- |
+| A | Three image sites have no fallback when a photo fails to load | the owner's word: it changes the failure state he sees |
+| B | `coach/supabase/*.sql` still in the repo | the owner's word |
+| C | The greeting's emoji | the owner's word |
+| D | The save-button validation message in `new_program_screen` sits inside the scroll, away from the button that does nothing | the owner's word; a before/after is ready |
+| E | A failed refresh clears the tokens but does not send the coach to sign-in until the next restore | the owner's word: forcing a sign-out on the spot changes the flow |
+| F | Section 17's score | the original audit is not in this repository; a score would be invented |
 
 ## Visual references
 
