@@ -19,8 +19,8 @@ import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../di/chat_module.dart';
 import '../../domain/chat_message.dart';
-import '../chat_controllers.dart';
 import '../chat_thread_cubit.dart';
+import '../pending_message.dart';
 
 /// One thread with one client.
 ///
