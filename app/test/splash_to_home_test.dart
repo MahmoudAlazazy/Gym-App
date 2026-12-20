@@ -5,6 +5,8 @@ import 'package:gym_app/core/session/session_gate.dart';
 import 'package:gym_app/core/ui/navigation/app_router.dart';
 import 'package:gym_app/core/ui/navigation/route_paths.dart' as paths;
 import 'package:gym_app/core/ui/theme/app_theme.dart';
+import 'package:get_it/get_it.dart';
+import 'package:gym_app/features/auth/presentation/auth_cubit.dart';
 import 'package:gym_app/features/auth/presentation/screens/verify_email_screen.dart';
 import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
 import 'package:gym_app/features/onboarding/presentation/screens/onboarding_screen.dart';
@@ -67,6 +69,15 @@ Future<void> _pastTheSplash(WidgetTester tester) async {
 }
 
 void main() {
+  setUp(() {
+    // The questionnaire and the confirmation screens ask the locator for their
+    // controller. Without a backend in a test it is the demo one, which renders
+    // the same screen.
+    if (!GetIt.instance.isRegistered<AuthCubit>()) {
+      GetIt.instance.registerFactory<AuthCubit>(() => AuthCubit());
+    }
+  });
+
   testWidgets('a visitor lands on the walkthrough', (tester) async {
     await _pumpApp(
       tester,
