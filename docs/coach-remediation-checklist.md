@@ -90,6 +90,8 @@ The 33 failures had three causes, none of them a broken screen:
 | 9.14 | The exercise sheet prefilled the weight field with the row's own label, unit and all ("42.5 كجم"), and saving read that field with `double.tryParse`, which answers null for it. So opening an exercise to correct its sets and pressing save **silently dropped the weight**: the row came back with no kilos. The field's first number is the weight now, and `test/session_weight_test.dart` drives the sheet through the screen to hold it | fixed |
 | 9.15 | The two membership screens looked the scope up in `initState`, where an inherited widget is not available yet. Both are pushed **bare** from the profile entry and the dashboard shortcut, so the coach's own path is the one that throws; every test that drew them handed them a controller and never took it. They look the scope up in `didChangeDependencies` now, and `test/memberships_open_test.dart` opens both with no controller, plus a live-shaped scope to prove the tiers really load | fixed |
 | 9.16 | The rest of the screens the app pushes bare — form checks, the plan cards, the programs screen on its plan tab, a program, a client, a thread — are opened with no controller in `test/screens_open_bare_test.dart`, and form checks is also opened with a live-shaped scope to prove its cubit loads through it. None of them has the defect the membership screens had | added |
+| 9.17 | Twelve golden **failure** images (master, test, masked and isolated diffs of three plates, ~9.9 MB) were committed under `test/plates/failures/`, and nothing reads them: they are what Flutter writes when a golden comparison fails. Removed from the tree, and the folder is ignored the same way `test/failures/` already was | fixed |
+
 
 
 
