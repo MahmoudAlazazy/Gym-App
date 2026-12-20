@@ -149,6 +149,18 @@ async function sendViaBrevo(opts: {
         subject: opts.subject,
         htmlContent: opts.html,
         textContent: opts.text,
+        // Brevo's field is `attachment`, and an inline image is matched by the
+        // attachment's name, so the html points at cid:<filename>. A capital
+        // `Attachment` is accepted without complaint and silently dropped, which
+        // is how the mark went missing the first time.
+        ...(opts.inline && opts.inline.length
+          ? {
+              attachment: opts.inline.map((image) => ({
+                name: image.filename,
+                content: image.base64,
+              })),
+            }
+          : {}),
       }),
       signal: AbortSignal.timeout(10_000),
     });
@@ -248,18 +260,6 @@ async function sendViaElasticEmail(opts: {
             { ContentType: 'PlainText', Content: opts.text, Charset: 'utf-8' },
           ],
         },
-        // Brevo's field is `attachment`, and it matches an inline image by the
-        // attachment's name, so the html points at cid:<filename>. (A capital
-        // `Attachment` is accepted without complaint and silently dropped, which
-        // is how the mark went missing the first time.)
-        ...(opts.inline && opts.inline.length
-          ? {
-              attachment: opts.inline.map((image) => ({
-                name: image.filename,
-                content: image.base64,
-              })),
-            }
-          : {}),
       }),
       signal: AbortSignal.timeout(10_000),
     });
