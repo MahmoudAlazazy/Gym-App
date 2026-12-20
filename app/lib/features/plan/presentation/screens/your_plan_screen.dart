@@ -8,7 +8,9 @@ import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/utils/week_days.dart';
 import '../../domain/entities/week_plan.dart';
-import '../week_plan_controller.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../week_plan_cubit.dart';
 
 /// Reference: "YOUR PLAN" - centred title with the coach under it, a week
 /// strip with the selected day in red, then the week's sessions: the next one
@@ -28,7 +30,7 @@ class YourPlanScreen extends StatefulWidget {
   /// fixed day so the strip can be checked against a known date.
   final DateTime Function()? clock;
 
-  final WeekPlanController? controller;
+  final WeekPlanCubit? controller;
 
   /// Opens the session he tapped. Only rows that carry an assignment are
   /// tappable; a rest day or a label has nothing to open.
@@ -123,8 +125,11 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
     }
   }
 
-  WeekPlan get _view =>
-      widget.controller?.plan ?? _demoWeek(AppLocalizations.of(context));
+  WeekPlan? _statePlan;
+  bool _busy = false;
+  Object? _failure;
+
+  WeekPlan get _view => _statePlan ?? _demoWeek(AppLocalizations.of(context));
 
   /// "45 دقيقة · 4 تمارين", built from what is known: a part with no data is
   /// left out rather than shown as a zero, and the words come from the language.
@@ -166,9 +171,14 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
   Widget build(BuildContext context) {
     final controller = widget.controller;
     if (controller == null) return _body(context);
-    return AnimatedBuilder(
-      animation: controller,
-      builder: (context, _) => _body(context),
+    return BlocBuilder<WeekPlanCubit, WeekPlanState>(
+      bloc: controller,
+      builder: (context, state) {
+        _statePlan = state.plan;
+        _busy = state.busy;
+        _failure = state.failure;
+        return _body(context);
+      },
     );
   }
 
@@ -177,8 +187,8 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
     // to the sample sessions and shows them as his own plan, which is worse than
     // saying the app could not reach the server.
     final controller = widget.controller;
-    if (controller != null && !controller.isDemo && controller.plan == null) {
-      final failed = controller.failure != null;
+    if (controller != null && !controller.isDemo && _statePlan == null) {
+      final failed = _failure != null;
       return Scaffold(
         backgroundColor: AppColors.background,
         body: SafeArea(
@@ -186,15 +196,15 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
             child: failed
                 ? Builder(builder: (context) {
                     final l = AppLocalizations.of(context);
-                    final text = loadFailureText(l, controller.failure);
+                    final text = loadFailureText(l, _failure);
                     return LoadErrorState(
                       title: text.title,
                       message: text.message,
                       retryLabel: l.retry,
-                      onRetry: controller.busy ? null : controller.load,
+                      onRetry: _busy ? null : controller.load,
                     );
                   })
-                : controller.busy
+                : _busy
                     // A read that is still running is a spinner. A read that
                     // finished with nothing is not: it is a client whose coach
                     // has not sent a programme yet, and a spinner there spins
