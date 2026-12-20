@@ -44,7 +44,7 @@ void main() {
     final screens =
         lib.where((f) => f.path.contains('/presentation/screens/')).toList();
     // The guard against a silently empty scan: raise it when a screen lands.
-    expect(screens.length, 42);
+    expect(screens.length, 43);
 
     final missing = <String>[];
     for (final file in screens) {
