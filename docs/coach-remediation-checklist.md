@@ -155,6 +155,8 @@ check, and they passed unchanged.
 | 13.4 | No secret is in the app: no key, token or password literal in `lib/`. The API address has a default in `ApiConfig` and nothing else is baked in | verified |
 | 13.5 | Client-side gating: the gate refuses a non-coach and an unapproved coach before any screen is built, and the server refuses the same calls independently. Nothing in the app treats its own check as authorization | verified |
 | 13.6 | Uploads: the picker accepts an image or a PDF and nothing else, and the API rejects the rest. Backend security itself is outside this audit: the backend source is not in this repository | verified with that limit |
+| 13.7 | Live round trip after the single-client change: `dart run tool/live_smoke.dart <token-file>` sends `me`, `home`, `clients`, `programs`, `sessions`, `meals`, `form-checks` and `conversations` through the app's own `ApiClient` against `https://fitclub-api-9nnt.onrender.com`. All eight answered with data | verified |
+
 
 ### Phase 10 — the final report
 
