@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../core/error/app_exception.dart';
+import '../../../core/session/session_decision_store.dart';
 import '../../../features/auth/di/auth_module.dart';
 import '../../../features/auth/presentation/auth_cubit.dart';
 import '../../../features/catalogue/presentation/screens/all_exercises_screen.dart';
@@ -120,9 +121,14 @@ String routeForDecision(SessionDecision decision) =>
       SessionDestination.unreachable => unreachable,
     };
 
-Future<void> afterSignIn(BuildContext context) async {
-  final decision = await ServiceLocator.sessionGate.decide();
+Future<void> afterSignIn(BuildContext context, {SessionGate? gate}) async {
+  final decision = await (gate ?? ServiceLocator.sessionGate).decide();
   if (!context.mounted) return;
+  // The router guards every screen that needs a session, and it reads the last
+  // decision instead of asking again. A sign-in that left the splash's answer in
+  // place would be walked straight back out to the walkthrough, so the new
+  // answer is recorded before anything navigates.
+  SessionScope.maybeOf(context)?.record(decision);
   // Nothing signed-out stays in the stack: back from the first screen closes
   // the app, it does not return to the sign-in form.
   context.go(routeForDecision(decision), extra: decision);

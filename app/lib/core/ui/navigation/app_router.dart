@@ -12,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import '../../di/service_locator.dart';
 import '../../session/session_decision_store.dart';
 import '../../session/session_gate.dart';
+import '../../session/session_holder.dart';
 import '../../../features/onboarding/presentation/screens/splash_screen.dart';
 import 'app_routes.dart';
 import 'nav_support.dart' show routeForDecision;
@@ -65,7 +66,13 @@ GoRouter createAppRouter({
       // Nothing decided yet: the splash is still on screen and will hand over
       // with the answer. Nothing to guard.
       if (decision == null) return null;
-      if (decision.destination == SessionDestination.onboarding) {
+      // The splash's answer is about the launch, not about now. A person who
+      // signed in after it (or confirmed his address, or reset his password)
+      // has a session, and the walkthrough he is being sent to is the screen he
+      // has just left: the guard would put a signed-in account back outside the
+      // app it just opened. Only a session-less visitor is turned away.
+      if (decision.destination == SessionDestination.onboarding &&
+          !SessionHolder.instance.isSignedIn) {
         return routeForDecision(decision);
       }
       return null;
