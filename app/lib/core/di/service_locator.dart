@@ -30,10 +30,8 @@ import '../../features/coaches/data/datasources/coach_remote_data_source.dart';
 import '../../features/coaches/data/repositories/coach_directory_repository_impl.dart';
 import '../../features/coaches/domain/repositories/coach_directory_repository.dart';
 import '../../features/coaches/domain/usecases/load_coaches.dart';
-import '../../features/credits/data/datasources/attribution_remote_data_source.dart';
 import '../../features/credits/data/datasources/api_attribution_data_source.dart';
 import '../../features/credits/domain/usecases/load_attributions.dart';
-import '../../features/credits/data/repositories/attribution_repository_impl.dart';
 import '../../features/credits/domain/repositories/attribution_repository.dart';
 import '../../features/form_check/data/datasources/api_form_check_gateway.dart';
 import '../../features/form_check/data/datasources/form_check_supabase_gateway.dart';
@@ -72,8 +70,6 @@ import '../../features/notifications/data/repositories/notifications_repository_
 import '../../features/onboarding/data/datasources/api_goal_profile_data_source.dart';
 import '../../features/notifications/domain/repositories/notification_presenter.dart';
 import '../../features/notifications/domain/repositories/notifications_repository.dart';
-import '../../features/onboarding/data/datasources/goal_profile_remote_data_source.dart';
-import '../../features/onboarding/data/repositories/goal_profile_repository_impl.dart';
 import '../../features/onboarding/domain/repositories/goal_profile_repository.dart';
 import '../../features/onboarding/domain/usecases/goal_usecases.dart';
 import '../../features/plan/data/datasources/api_week_plan_data_source.dart';
@@ -96,9 +92,6 @@ import '../../features/targets/data/repositories/targets_repository_impl.dart';
 import '../../features/targets/domain/repositories/targets_repository.dart';
 import '../../features/targets/domain/usecases/target_usecases.dart';
 import '../../features/workouts/data/datasources/api_exercise_data_source.dart';
-import '../../features/workouts/data/datasources/workout_remote_data_source.dart';
-import '../../features/workouts/data/repositories/session_repository_impl.dart';
-import '../../features/workouts/data/repositories/workout_repository_impl.dart';
 import '../../features/workouts/domain/repositories/exercise_repository.dart';
 import '../../features/workouts/domain/repositories/session_repository.dart';
 import '../../features/workouts/domain/repositories/workout_repository.dart';
@@ -173,23 +166,11 @@ abstract final class ServiceLocator {
     // browse screen caches it: the library, the picker and a plan row all read
     // the same rows, so they cannot disagree.
     _exerciseRepository = ApiExerciseDataSource(CachedApiClient(apiClient));
-    // The workout library, the sessions and the attribution read the old project
-    // directly and have no API source yet: they are built only where those
-    // credentials exist, and the screens that need them say so when they do not.
-    if (client != null) {
-      final workoutRemote = WorkoutRemoteDataSource(client);
-      _workoutRepository = WorkoutRepositoryImpl(workoutRemote);
-      _sessionRepository = SessionRepositoryImpl(workoutRemote);
-      _goalProfileRepository =
-          GoalProfileRepositoryImpl(GoalProfileRemoteDataSource(client));
-      _attributionRepository = ApiConfig.isConfigured
-          ? ApiAttributionDataSource(apiClient)
-          : AttributionRepositoryImpl(AttributionRemoteDataSource(client));
-    } else {
-      // The API source implements the repository itself: it maps the API's
-      // goal names to the app's and throws the same AppException.
-      _goalProfileRepository = ApiGoalProfileDataSource(apiClient);
-    }
+    // The goal profile and the attribution are API reads too. The source
+    // implements the repository itself: it maps the API's goal names to the
+    // app's and throws the same AppException the screens already handle.
+    _goalProfileRepository = ApiGoalProfileDataSource(apiClient);
+    _attributionRepository = ApiAttributionDataSource(apiClient);
     _coachDirectoryRepository = CoachDirectoryRepositoryImpl(
       ApiConfig.isConfigured
           ? ApiCoachDataSource(apiClient)
