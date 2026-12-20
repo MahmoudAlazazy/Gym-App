@@ -23,15 +23,24 @@ class QuestionnaireScaffold extends StatelessWidget {
     this.showSteps = true,
     this.footer,
     this.backdrop,
+    this.subtitleWidget,
+    this.showAction = true,
   });
 
   /// 1-based step number, out of five.
   final int step;
   final String title;
   final String? subtitle;
+
+  /// A subtitle that is not plain grey text, such as the confirmation line,
+  /// which keeps the subtitle's place under the title.
+  final Widget? subtitleWidget;
   final Widget child;
   final String actionLabel;
   final VoidCallback? onAction;
+
+  /// False on a screen that has nothing left to submit.
+  final bool showAction;
   final bool showBack;
   final bool showArrow;
 
@@ -75,7 +84,10 @@ class QuestionnaireScaffold extends StatelessWidget {
             Text(title,
                 style: AppTypography.title
                     .copyWith(fontSize: 26, letterSpacing: -0.5, height: 1.15)),
-            if (subtitle != null) ...[
+            if (subtitleWidget != null) ...[
+              const SizedBox(height: 6),
+              subtitleWidget!,
+            ] else if (subtitle != null) ...[
               const SizedBox(height: 6),
               Text(subtitle!,
                   style: AppTypography.subtitle.copyWith(fontSize: 13)),
@@ -97,7 +109,7 @@ class QuestionnaireScaffold extends StatelessWidget {
                       children: [
                         child,
                         const SizedBox(height: 20),
-                        _action(context),
+                        if (showAction) _action(context),
                         if (footer != null) ...[
                           const SizedBox(height: 12),
                           footer!

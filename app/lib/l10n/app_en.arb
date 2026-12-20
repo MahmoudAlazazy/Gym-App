@@ -1249,5 +1249,6 @@
   "passwordRule": "At least 6 characters",
   "passwordsDontMatch": "The two passwords do not match.",
   "resetSavePassword": "Save the password",
-  "resetChanged": "Password changed. Sign in with the new one."
+  "resetChanged": "Password changed. Sign in with the new one.",
+  "resetChangedTitle": "Password changed"
 }

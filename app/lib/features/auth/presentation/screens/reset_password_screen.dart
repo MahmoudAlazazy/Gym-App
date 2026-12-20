@@ -178,7 +178,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   Widget _fieldError(String? message) => message == null
       ? const SizedBox.shrink()
       : Padding(
-          padding: const EdgeInsets.only(top: 6, left: 14),
+          // start, not left: in Arabic the line starts at the right edge,
+          // and a physical left padding leaves its first letter clipped there.
+          padding: const EdgeInsetsDirectional.only(top: 6, start: 14),
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             child: Text(message,
@@ -190,12 +192,19 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final titles = [t.forgotTitle, t.resetCodeTitle, t.resetTitle, t.resetTitle];
-    final subtitles = [
+    // The confirmation is its own state: it says the password changed, so it
+    // takes its own title and its own line, not the ask for a new password.
+    final titles = [
+      t.forgotTitle,
+      t.resetCodeTitle,
+      t.resetTitle,
+      t.resetChangedTitle,
+    ];
+    final subtitles = <String?>[
       t.forgotBody,
       t.resetCodeBody,
       _email.text.trim(),
-      _email.text.trim(),
+      null,
     ];
     final actions = [t.sendCode, t.codeContinue, t.resetSavePassword, ''];
     final onAction = switch (_step) {
@@ -213,15 +222,22 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       actionLabel: actions[_step],
       onAction: (_busy || _step == 3) ? null : onAction,
       showArrow: false,
+      // Nothing is left to submit once the password has changed, so the
+      // confirmation carries no button at all rather than a red empty one.
+      showAction: _step < 3,
+      subtitleWidget: _step == 3
+          ? Padding(
+              // Clear of the title's descenders, which sit lower than the
+              // box the title measures.
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(t.resetChanged,
+                  textAlign: TextAlign.center,
+                  style: AppTypography.subtitle
+                      .copyWith(fontSize: 13, color: AppColors.green)),
+            )
+          : null,
       footer: Column(
         children: [
-          if (_step == 3) ...[
-            const SizedBox(height: 4),
-            Text(t.resetChanged,
-                textAlign: TextAlign.center,
-                style: AppTypography.caption
-                    .copyWith(fontSize: 12, color: AppColors.green)),
-          ],
           if (_problem != null) ...[
             const SizedBox(height: 4),
             Text(_problem!,
@@ -273,7 +289,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               autofillHints: const <String>[AutofillHints.oneTimeCode],
               inputFormatters: resetCodeFormatters,
             ),
-          ] else ...[
+          ] else if (_step == 2) ...[
             QField(
               icon: Icons.lock_outline,
               hint: t.newPasswordWord,
@@ -284,7 +300,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             ),
             _fieldError(_passwordProblem),
             Padding(
-              padding: const EdgeInsets.only(top: 4, left: 14),
+              padding: const EdgeInsetsDirectional.only(top: 4, start: 14),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(t.passwordRule,

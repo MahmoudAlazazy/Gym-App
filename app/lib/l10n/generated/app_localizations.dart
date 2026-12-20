@@ -5374,6 +5374,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Password changed. Sign in with the new one.'**
   String get resetChanged;
+
+  /// No description provided for @resetChangedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed'**
+  String get resetChangedTitle;
 }
 
 class _AppLocalizationsDelegate

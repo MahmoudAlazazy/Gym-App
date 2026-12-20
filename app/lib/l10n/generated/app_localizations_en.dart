@@ -2889,4 +2889,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetChanged => 'Password changed. Sign in with the new one.';
+
+  @override
+  String get resetChangedTitle => 'Password changed';
 }

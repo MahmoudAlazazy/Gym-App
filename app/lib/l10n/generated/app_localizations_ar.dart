@@ -2898,4 +2898,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get resetChanged =>
       'تم تغيير كلمة السر. سجّل الدخول بكلمة السر الجديدة.';
+
+  @override
+  String get resetChangedTitle => 'تم تغيير كلمة السر';
 }
