@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../session/session_holder.dart';
 import 'api_client.dart';
 
 /// A small, honest read cache in front of [ApiClient].
@@ -75,10 +76,15 @@ class CachedApiClient {
 
   ApiCache get cache => _cache;
 
+  /// Every key carries the account it was read for. Two accounts signing in
+  /// one after the other therefore cannot see each other's rows: the second
+  /// account's keys are different keys, not hits.
   String _key(String path, Map<String, dynamic>? query) {
-    if (query == null || query.isEmpty) return path;
-    final keys = query.keys.toList()..sort();
-    return '$path?${keys.map((k) => '$k=${query[k]}').join('&')}';
+    final owner = SessionHolder.instance.userId ?? 'anonymous';
+    final tail = query == null || query.isEmpty
+        ? ''
+        : '?${(query.keys.toList()..sort()).map((k) => '$k=${query[k]}').join('&')}';
+    return '$owner|$path$tail';
   }
 
   /// Cached value when it is still fresh, otherwise the network.

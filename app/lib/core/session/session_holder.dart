@@ -21,7 +21,13 @@ class SessionHolder {
     _userId = userId;
   }
 
+  /// Called after the id is cleared, so whoever holds per-account data (the
+  /// read cache) can drop it. The cache is the reason this exists: a second
+  /// account must never be answered from the first one's rows.
+  static void Function()? onSignedOut;
+
   void signedOut() {
     _userId = null;
+    onSignedOut?.call();
   }
 }
