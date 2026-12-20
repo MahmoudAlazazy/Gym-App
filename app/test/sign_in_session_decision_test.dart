@@ -1,8 +1,12 @@
 import 'dart:convert';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_app/core/network/api_client.dart';
+import 'package:gym_app/core/network/secure_token_store.dart';
 import 'package:gym_app/core/network/token_store.dart';
+import 'package:gym_app/core/ui/navigation/nav_support.dart' show routeForDecision;
 import 'package:gym_app/core/session/session_gate.dart';
 import 'package:gym_app/features/auth/data/datasources/auth_api_data_source.dart';
 import 'package:gym_app/features/auth/data/repositories/auth_repository_impl.dart';
@@ -17,6 +21,39 @@ import 'package:http/testing.dart';
 /// The payloads are the ones the live API answers with, so a change to a key
 /// name or an envelope shape shows up here as the wrong destination rather than
 /// as a person being walked back into the questionnaire after signing in.
+/// The keystore as the bug met it on the phone: the write is accepted and the
+/// next read in the same launch comes back empty, so the app has no user right
+/// after a sign-in that worked.
+class _ForgottenKeystore extends FlutterSecureStoragePlatform {
+  @override
+  Future<void> write(
+      {required String key,
+      required String value,
+      required Map<String, String> options}) async {}
+
+  @override
+  Future<String?> read(
+          {required String key, required Map<String, String> options}) async =>
+      null;
+
+  @override
+  Future<bool> containsKey(
+          {required String key, required Map<String, String> options}) async =>
+      false;
+
+  @override
+  Future<void> delete(
+      {required String key, required Map<String, String> options}) async {}
+
+  @override
+  Future<Map<String, String>> readAll(
+          {required Map<String, String> options}) async =>
+      {};
+
+  @override
+  Future<void> deleteAll({required Map<String, String> options}) async {}
+}
+
 void main() {
   const user = {
     'id': '5f3361fa-5df1-4572-968c-16a10641ce20',
@@ -145,5 +182,58 @@ void main() {
     await w.signIn(email: 'client@fitclub.app', password: 'x');
     final decision = await w.gate.decide();
     expect(decision.destination, SessionDestination.clientQuestionnaire);
+  });
+
+  test('a token the keystore does not hand back still opens the app', () async {
+    FlutterSecureStoragePlatform.instance = _ForgottenKeystore();
+    final store = SecureTokenStore();
+    // The cache is per process; a case that ran before must not leave a token
+    // behind and hide the failure this covers.
+    await store.clear();
+
+    final client = MockClient((request) async {
+      final path = request.url.path;
+      Object? data;
+      if (path.endsWith('/auth/login')) {
+        data = {
+          'access_token': 'access-1',
+          'refresh_token': 'refresh-1',
+          'token_type': 'bearer',
+          'expires_in': 900,
+          'refresh_expires_in': 2592000,
+          'user': user,
+        };
+      } else if (path.endsWith('/auth/me')) {
+        data = {'user': user, 'coach': null, 'subscription': null};
+      } else if (path.endsWith('/client/goal-profile')) {
+        data = {
+          'latest': goalRow,
+          'history': [goalRow],
+        };
+      } else {
+        return http.Response('{"error":{"code":"not_found","message":"no"}}', 404);
+      }
+      return http.Response(jsonEncode({'data': data}), 200,
+          headers: {'content-type': 'application/json'});
+    });
+
+    final api = ApiClient(
+        tokenStore: store, httpClient: client, baseUrl: 'https://api.test');
+    final auth = AuthRepositoryImpl(AuthApiDataSource(api, store));
+    final gate = SessionGate(
+      loadCurrentUser: LoadCurrentUser(auth),
+      loadGoalProfile: LoadGoalProfile(ApiGoalProfileDataSource(api)),
+    );
+
+    final result = await SignIn(auth)(email: 'client@fitclub.app', password: 'x');
+    expect(result.isRight(), isTrue, reason: 'the sign-in itself succeeds');
+    expect(await FlutterSecureStorage().read(key: 'fitclub.access_token'), isNull,
+        reason: 'the keystore hands nothing back, which is the phone this broke on');
+
+    final decision = await gate.decide();
+    expect(decision.destination, SessionDestination.clientStart,
+        reason: 'a token the keystore lost is not a signed-out session');
+    expect(routeForDecision(decision), '/home',
+        reason: 'the walkthrough is where the sign-in used to end up');
   });
 }
