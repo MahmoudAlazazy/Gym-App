@@ -39,8 +39,9 @@ void main() {
     await tester.pumpWidget(_app(DemoBackend(instant: true, at: _now, empty: true)));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('لا توجد جلسات مسندة اليوم'), findsOneWidget);
-    expect(find.textContaining('لا يوجد عملاء'), findsOneWidget);
+    // A day with nothing booked says that once, in the day's own card; the
+    // client count moved to the clients tab when the dashboard was drawn again.
+    expect(find.textContaining('لا حصص اليوم'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey<String>('nav-1')));
     await tester.pumpAndSettle();

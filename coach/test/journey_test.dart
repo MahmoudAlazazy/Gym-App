@@ -208,7 +208,11 @@ void main() {
     await tester.pumpWidget(_app(DemoBackend(instant: true, at: _now)));
     await _signIn(tester);
 
-    await tester.tap(find.text('برنامج جديد'));
+    // The shortcuts row sits under the day's card and is off the first screen.
+    await tester.scrollUntilVisible(find.text('إنشاء برنامج'), 200,
+        scrollable: find.byType(Scrollable).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إنشاء برنامج'));
     await tester.pumpAndSettle();
     expect(find.text('الأسابيع'), findsOneWidget);
 
@@ -236,19 +240,12 @@ void main() {
     await tester.pumpWidget(_app(DemoBackend(instant: true, at: _now)));
     await _signIn(tester);
 
-    // Programs and sessions live behind the library card on the dashboard,
-    // which now sits below the form-check card and can be off the first screen.
-    // The dashboard is one vertical scroll view with a horizontal row inside
-    // it; the page is the last of the two.
-    await tester.scrollUntilVisible(find.text('البرامج والجلسات'), 200,
+    // A new session starts from the dashboard's own shortcut, which sits under
+    // the day's card and is off the first screen at this size.
+    await tester.scrollUntilVisible(find.text('إضافة تمرين'), 200,
         scrollable: find.byType(Scrollable).last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('البرامج والجلسات'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('الجلسات'));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byIcon(Icons.add).first);
+    await tester.tap(find.text('إضافة تمرين'));
     await tester.pumpAndSettle();
     expect(find.text('جلسة جديدة'), findsOneWidget);
 

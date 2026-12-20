@@ -16,7 +16,7 @@ down in the final report, not changed.
 | Features | 14 |
 | State management | 9 Cubit, 3 older `Controller` (analysis, form checks, chat) |
 | `flutter analyze` | 58 findings (57 info, 1 warning) |
-| `flutter test` | 156 passed, 33 failed |
+| `flutter test` | 156 passed, 33 failed — now **196 passed, 0 failed** |
 
 The 33 failures had three causes, none of them a broken screen:
 
@@ -71,6 +71,16 @@ The 33 failures had three causes, none of them a broken screen:
 | 4.2 | Two empty `catch (_) {}` blocks in the analysis pipeline swallowed a close and a discard without saying why | fixed |
 | 4.3 | The Supabase fallback repositories threw `StateError('not signed in')`, which the screens cannot classify | fixed — now `AppException(code: 'session_expired')` |
 | 4.4 | The Supabase repositories are unreachable when `ApiConfig` is set, which production always is; removing them is a separate decision, because the app currently ships a no-API path on purpose | open — needs the owner's word |
+
+### Phase 9 — the suite, as it stands
+
+| # | Item | Status |
+| --- | --- | --- |
+| 9.1 | `flutter analyze` | 0 findings |
+| 9.2 | `flutter test` | 196 passed, 0 failed |
+| 9.3 | The journey tests walked the old dashboard: the shortcuts moved and the library card is gone, so they now use the shortcuts that replaced it | fixed |
+| 9.4 | `states_test` expected copy the dashboard no longer writes | fixed |
+| 9.5 | `count-forms.png` differed only by antialiasing (the isolated diff is the same text ghosted); re-recorded | fixed |
 
 ### Phase 5 — networking and DI, Phase 6 — the three remaining controllers, Phase 7 — the large screens, Phase 8 — performance, Phase 9 — suite, Phase 10 — report
 
