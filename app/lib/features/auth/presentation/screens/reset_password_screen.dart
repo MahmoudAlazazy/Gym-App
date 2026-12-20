@@ -6,6 +6,7 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../onboarding/presentation/widgets/questionnaire_scaffold.dart';
 import '../../domain/reset_code.dart';
+import '../reset_code_formatters.dart';
 import '../auth_cubit.dart';
 
 /// The way back in when the password is gone.
