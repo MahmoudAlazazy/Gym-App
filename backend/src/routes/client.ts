@@ -1216,31 +1216,52 @@ route({
   tag: 'Client',
   summary: 'Send a message to my coach',
   auth: 'client',
-  body: z.object({
-    body: z.string().trim().min(1).max(2000),
-    attachment_url: z.string().trim().max(500).optional(),
-    attachment_type: z.enum(['image', 'video', 'audio']).optional(),
-    // The same token twice is the same message: a retry after a timeout the
-    // server never saw as a failure answers with the row already written
-    // instead of posting it again.
-    client_token: z.string().trim().min(8).max(80).optional(),
-  }),
+  body: z
+    .object({
+      body: z.string().trim().max(2000),
+      attachment_url: z.string().trim().max(500).optional(),
+      attachment_type: z.enum(['image', 'video', 'audio']).optional(),
+      // A recorded note is timed by the phone that recorded it: the row keeps
+      // that length so the bubble can show it before the player has read the
+      // file, the same way the coach's own notes carry theirs.
+      attachment_duration_s: z.coerce.number().int().min(0).max(3600).optional(),
+      // The same token twice is the same message: a retry after a timeout the
+      // server never saw as a failure answers with the row already written
+      // instead of posting it again.
+      client_token: z.string().trim().min(8).max(80).optional(),
+    })
+    // A file is a message on its own: a voice note has no words to type.
+    .refine((value) => value.body.length > 0 || (value.attachment_url?.length ?? 0) > 0, {
+      message: 'Send words or a file.',
+    }),
   handler: async ({ body, user }: Ctx) => {
     const coachId = await myCoachId(user!.id);
     if (!coachId) throw forbidden('You have no active coach yet.', 'no_coach');
     const token = body.client_token ?? null;
     try {
       const row = await one<any>(
-        `insert into api.chat_messages (client_id, coach_id, sender_id, body, attachment_url, attachment_type, client_token)
-         values ($1,$2,$3,$4,$5,$6,$7) returning *`,
-        [user!.id, coachId, user!.id, body.body, body.attachment_url ?? null, body.attachment_type ?? null, token],
+        `insert into api.chat_messages (client_id, coach_id, sender_id, body, attachment_url, attachment_type, attachment_duration_s, client_token)
+         values ($1,$2,$3,$4,$5,$6,$7,$8) returning *`,
+        [
+          user!.id,
+          coachId,
+          user!.id,
+          body.body,
+          body.attachment_url ?? null,
+          body.attachment_type ?? null,
+          body.attachment_duration_s ?? null,
+          token,
+        ],
       );
       // The row is the record; the notification is what tells him it arrived.
       await notify({
         userId: coachId,
         kind: 'chat.message',
         title: 'رسالة جديدة من عميل',
-        body: body.body.slice(0, 140),
+        // A note has no words to quote, so the notification names it instead of
+        // arriving empty.
+        body: body.body.slice(0, 140) ||
+          (body.attachment_type === 'audio' ? 'رسالة صوتية' : 'مرفق'),
         data: { client_id: user!.id, message_id: row.id },
       });
       return { message: row, duplicate: false };
