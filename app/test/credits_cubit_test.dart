@@ -5,7 +5,7 @@ import 'package:gym_app/core/error/app_exception.dart';
 import 'package:gym_app/features/credits/domain/entities/exercise_attribution.dart';
 import 'package:gym_app/features/credits/domain/repositories/attribution_repository.dart';
 import 'package:gym_app/features/credits/domain/usecases/load_attributions.dart';
-import 'package:gym_app/features/credits/presentation/credits_controller.dart';
+import 'package:gym_app/features/credits/presentation/credits_cubit.dart';
 
 class _FakeAttributions implements AttributionRepository {
   _FakeAttributions({this.rows = const [], this.error});
@@ -22,7 +22,7 @@ class _FakeAttributions implements AttributionRepository {
 
 void main() {
   test('loads one row per source', () async {
-    final controller = CreditsController(
+    final controller = CreditsCubit(
       LoadAttributions(_FakeAttributions(rows: const [
         ExerciseAttribution(
           source: 'RepDB',
@@ -32,8 +32,8 @@ void main() {
       ])),
     );
     await controller.load();
-    expect(controller.attributions.single.source, 'RepDB');
-    expect(controller.attributions.single.noticeMissing, isFalse);
+    expect(controller.state.attributions.single.source, 'RepDB');
+    expect(controller.state.attributions.single.noticeMissing, isFalse);
   });
 
   test('a source with no notice is reported as missing one', () {
@@ -42,12 +42,12 @@ void main() {
   });
 
   test('a failed read is recorded', () async {
-    final controller = CreditsController(
+    final controller = CreditsCubit(
       LoadAttributions(_FakeAttributions(
           error: const AppException('boom', code: 'backend'))),
     );
     await controller.load();
-    expect(controller.attributions, isEmpty);
-    expect(controller.failure, isA<AppException>());
+    expect(controller.state.attributions, isEmpty);
+    expect(controller.state.failure, isA<AppException>());
   });
 }
