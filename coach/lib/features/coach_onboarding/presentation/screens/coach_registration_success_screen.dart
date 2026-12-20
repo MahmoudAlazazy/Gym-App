@@ -39,11 +39,12 @@ class CoachRegistrationSuccessScreen extends StatelessWidget {
             children: [
               const ArtworkBackdrop(image: _artwork, frameAspect: _artworkAspect),
               // The copy lives in the dark band his artwork leaves between the
-              // badge and the barbell: from 47% to 69% of the height, so it never
-              // reaches the badge's glow above or the barbell below.
+              // badge and the barbell. The badge's glow reaches further down than
+              // the circle itself, so the band starts at 52%, below the glow, and
+              // ends at 73%, above the barbell.
               Positioned(
-                top: h * 0.47,
-                bottom: h * 0.31,
+                top: h * 0.52,
+                bottom: h * 0.27,
                 left: 28,
                 right: 28,
                 // Short screens and long Arabic copy: the band scales its own

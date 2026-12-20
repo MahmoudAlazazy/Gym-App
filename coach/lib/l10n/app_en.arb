@@ -976,5 +976,6 @@
   "verifyEmailAction": "Create the account",
   "verifyEmailRejected": "That code is wrong or has expired.",
   "resendCode": "Send the code again",
-  "emailTaken": "That address already has an account. Sign in."
+  "emailTaken": "That address already has an account. Sign in.",
+  "resetChangedTitle": "Password changed"
 }

@@ -169,7 +169,12 @@ class _CoachResetPasswordScreenState extends State<CoachResetPasswordScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final busy = widget.session.busy;
-    final titles = [l.forgotTitle, l.resetCodeTitle, l.resetTitle, l.resetTitle];
+    final titles = [
+      l.forgotTitle,
+      l.resetCodeTitle,
+      l.resetTitle,
+      l.resetChangedTitle,
+    ];
     final subtitles = [
       l.forgotBody,
       l.resetCodeBody,
@@ -244,26 +249,38 @@ class _CoachResetPasswordScreenState extends State<CoachResetPasswordScreen> {
                                     style: AppTypography.screenTitleFor(
                                         Directionality.of(context))),
                                 const SizedBox(height: 10),
-                                // The Arabic body wraps to two or three lines and
-                                // the script face draws taller than its box, so
-                                // the field below needs the room to clear it.
                                 // The script face paints taller than the box it
                                 // measures, so the body gets a fixed height to
                                 // paint into and the field below cannot land on
-                                // the last line.
-                                SizedBox(
-                                  height: 78,
-                                  width: double.infinity,
-                                  child: Align(
-                                    alignment: AlignmentDirectional.topStart,
-                                    child: ScriptText(
-                                      subtitles[_step],
-                                      style: AppTypography.subtitle
-                                          .copyWith(fontSize: 13, height: 1.6),
+                                // the last line. The confirmation step has no
+                                // body: its line belongs under the title.
+                                if (_step < 3) ...[
+                                  SizedBox(
+                                    height: 78,
+                                    width: double.infinity,
+                                    child: Align(
+                                      alignment: AlignmentDirectional.topStart,
+                                      child: ScriptText(
+                                        subtitles[_step],
+                                        style: AppTypography.subtitle
+                                            .copyWith(fontSize: 13, height: 1.6),
+                                      ),
                                     ),
                                   ),
-                                ),
-                                const SizedBox(height: 30),
+                                  const SizedBox(height: 30),
+                                ] else ...[
+                                  // The script title paints below its box, so
+                                  // the confirmation line starts clear of the
+                                  // title's descenders.
+                                  const SizedBox(height: 34),
+                                  ScriptText(l.resetChanged,
+                                      textAlign: TextAlign.center,
+                                      style: AppTypography.subtitle.copyWith(
+                                          fontSize: 14,
+                                          height: 1.6,
+                                          color: AppColors.green)),
+                                  const SizedBox(height: 24),
+                                ],
                                 // The address is an input on the first step and a
                                 // statement in the subtitle after it, never both.
                                 if (_step == 0)
@@ -320,19 +337,12 @@ class _CoachResetPasswordScreenState extends State<CoachResetPasswordScreen> {
                                   _fieldError(_confirmProblem),
                                 ],
                                 const SizedBox(height: 24),
-                                PrimaryButton(
-                                  label: actions[_step],
-                                  onPressed: (busy || _step == 3)
-                                      ? null
-                                      : onAction,
-                                ),
-                                if (_step == 3) ...[
-                                  const SizedBox(height: 12),
-                                  ScriptText(l.resetChanged,
-                                      style: AppTypography.caption.copyWith(
-                                          fontSize: 12,
-                                          color: AppColors.green)),
-                                ],
+                                if (_step < 3)
+                                  PrimaryButton(
+                                    label: actions[_step],
+                                    onPressed: busy ? null : onAction,
+                                  ),
+
                                 if (_problem != null) ...[
                                   const SizedBox(height: 12),
                                   ScriptText(_problem!,
