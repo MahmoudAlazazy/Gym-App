@@ -1,14 +1,16 @@
 import '../../../../core/network/api_client.dart';
 import '../../domain/content_page.dart';
+import '../../domain/content_source.dart';
 
 /// Content pages over the FIT CLUB API: the admin writes them, the app reads
 /// them. An unpublished page is a 404 here, which the screen shows as its own
 /// empty state rather than an invented page.
-class ApiContentSource {
+class ApiContentSource implements ContentSource {
   const ApiContentSource(this._api);
 
   final ApiClient _api;
 
+  @override
   Future<ContentPage?> bySlug(String slug) async {
     final data = await _api.get('/api/v1/content/pages/$slug');
     final page = data is Map<String, dynamic> ? data['page'] : null;
