@@ -18,7 +18,7 @@ import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/features/progress/data/datasources/api_progress_data_source.dart';
 import 'package:gym_app/features/progress/data/repositories/progress_repository_impl.dart';
 import 'package:gym_app/features/progress/domain/usecases/load_progress.dart';
-import 'package:gym_app/features/progress/presentation/progress_controller.dart';
+import 'package:gym_app/features/progress/presentation/progress_cubit.dart';
 import 'package:gym_app/features/progress/presentation/screens/progress_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -89,16 +89,16 @@ void main() {
     await tokens.save(accessToken: token, refreshToken: 'unused');
     final api = ApiClient(tokenStore: tokens, baseUrl: _base);
 
-    final controller = ProgressController(
+    final controller = ProgressCubit(
       LoadProgress(ProgressRepositoryImpl(ApiProgressDataSource(api))),
     );
     await tester.runAsync(() async {
       await controller.load();
     });
-    expect(controller.failure, isNull,
+    expect(controller.state.failure, isNull,
         reason:
-            'the live read must succeed for a real capture: ${controller.failure}');
-    final summary = controller.summary;
+            'the live read must succeed for a real capture: ${controller.state.failure}');
+    final summary = controller.state.summary;
     expect(summary, isNotNull, reason: 'the live summary must come back');
     expect(summary!.sessions, isNotEmpty,
         reason: 'the capture must show real sessions, not the empty state');

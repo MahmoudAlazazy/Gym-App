@@ -8,7 +8,9 @@ import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/utils/week_days.dart';
 import '../../domain/entities/progress_summary.dart';
-import '../progress_controller.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../progress_cubit.dart';
 
 /// Progress: what was actually logged, from `workout_logs`.
 ///
@@ -18,7 +20,7 @@ import '../progress_controller.dart';
 class ProgressScreen extends StatefulWidget {
   const ProgressScreen({super.key, this.controller});
 
-  final ProgressController? controller;
+  final ProgressCubit? controller;
 
   @override
   State<ProgressScreen> createState() => _ProgressScreenState();
@@ -34,22 +36,28 @@ class _ProgressScreenState extends State<ProgressScreen> {
     }
   }
 
+  /// The last summary the cubit emitted. The helpers below read it the way the
+  /// old controller getter was read, so the widgets stay exactly as they were.
+  ProgressSummary? _stateSummary;
+  bool _busy = false;
+
   ProgressSummary get _view =>
-      widget.controller?.summary ?? _demoSummary(AppLocalizations.of(context));
+      _stateSummary ?? _demoSummary(AppLocalizations.of(context));
 
   @override
   Widget build(BuildContext context) {
     final controller = widget.controller;
     if (controller == null || controller.isDemo) return _body(demo: true);
-    return AnimatedBuilder(
-      animation: controller,
-      builder: (context, _) => _body(demo: false),
+    return BlocBuilder<ProgressCubit, ProgressState>(
+      bloc: controller,
+      builder: (context, state) => _body(demo: false, state: state),
     );
   }
 
-  Widget _body({required bool demo}) {
+  Widget _body({required bool demo, ProgressState? state}) {
+    _stateSummary = state?.summary;
+    _busy = state?.busy ?? false;
     final l = AppLocalizations.of(context);
-    final controller = widget.controller;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -71,8 +79,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 ],
               ),
               const SizedBox(height: 18),
-              if (controller?.failure != null)
-                _error(l, loadFailureText(l, controller!.failure).message)
+              if (state?.failure != null)
+                _error(l, loadFailureText(l, state!.failure!).message)
               else if (_view.isEmpty)
                 _empty(l)
               else ...[
@@ -271,7 +279,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
           title: l.loadErrorTitle,
           message: message,
           retryLabel: l.retry,
-          onRetry: widget.controller?.busy ?? true
+          onRetry: _busy
               ? null
               : () => widget.controller!.load(),
         ),
