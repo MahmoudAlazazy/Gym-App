@@ -9,7 +9,7 @@ output is quoted. Nothing here is a plan: it is what changed.
 | | Before | After |
 | --- | --- | --- |
 | `flutter analyze` | 58 findings (57 info, 1 warning) | **0** |
-| `flutter test` | 156 passed, 33 failed | **226 passed, 0 failed** |
+| `flutter test` | 156 passed, 33 failed | **228 passed, 0 failed** |
 | State holders | 9 Cubits + 4 `ChangeNotifier` controllers (form checks, chat inbox, analysis, profile) | **13 Cubits, 0 controllers** |
 | Backend | API when configured, Supabase otherwise, with eight Supabase repositories shipped | **API only**; `supabase_flutter` removed |
 | HTTP clients | eleven `ApiClient`s, so "one refresh for the whole app" was one per feature | **one client**, shared by every repository, held by a test |
@@ -38,6 +38,15 @@ passwords, with no before/after reference. The owner was shown both pictures and
 asked for the earlier one; the screen is back to the shape he approved, and the
 DEMO badge that was on it is gone. Commit `1fc24752`,
 `docs/visual-baseline-coach/profile/{before,after}.png`.
+
+### 2b. A weight that disappeared on save
+
+The session editor's exercise sheet prefilled the weight field with the label
+the row shows, unit included, and read it back with `double.tryParse`. A number
+followed by a unit parses to null, so correcting an exercise's sets and saving
+dropped its weight without a word: the client was handed the session without
+the kilos. The field is read for the number it holds now, and the sheet is
+driven end to end in `test/session_weight_test.dart`.
 
 ### 3. P0 — session and tokens
 

@@ -78,7 +78,7 @@ The 33 failures had three causes, none of them a broken screen:
 | # | Item | Status |
 | --- | --- | --- |
 | 9.1 | `flutter analyze` | 0 findings |
-| 9.2 | `flutter test` | 226 passed, 0 failed |
+| 9.2 | `flutter test` | 228 passed, 0 failed |
 | 9.3 | `flutter build web --release` | succeeds, 101.8s |
 | 9.3 | The journey tests walked the old dashboard: the shortcuts moved and the library card is gone, so they now use the shortcuts that replaced it | fixed |
 | 9.4 | `states_test` expected copy the dashboard no longer writes | fixed |
@@ -87,6 +87,8 @@ The 33 failures had three causes, none of them a broken screen:
 | 9.6 | The analysis workspace has a golden now (`test/goldens/analysis-workspace.png`) as well as its five cases | added |
 | 9.11 | Five screens were drawn nowhere in the suite: memberships, plans, the form-check list, the nutrition plan and the coach registration form. `test/screens_render_test.dart` draws each at a narrow phone's width, where an overflow fails the test | added — all five came out clean |
 | 9.12 | `session_unreachable_screen` was the one screen in the app nothing drew: a coach whose server did not answer keeps his token, so this is deliberately not sign-in, and no test had ever rendered it. Three cases now go through the real gate: the Arabic copy and no sign-in screen, the English copy, and the retry reading the session again and landing on the dashboard. No layout defect found | added |
+| 9.14 | The exercise sheet prefilled the weight field with the row's own label, unit and all ("42.5 كجم"), and saving read that field with `double.tryParse`, which answers null for it. So opening an exercise to correct its sets and pressing save **silently dropped the weight**: the row came back with no kilos. The field's first number is the weight now, and `test/session_weight_test.dart` drives the sheet through the screen to hold it | fixed |
+
 | 9.10 | `form_check_screen` had no test. Three cases now cover it: opening a clip marks it watched, a reply reaches the repository and the screen says it went, and a refused reply says it did not. No layout defect found on this one | added |
 | 9.9 | `program_detail_screen` had no test. Two cases now pin it (the program it names, and its weeks), and the first run found two more `RenderFlex` overflows: 39px on the status line and 63px on the bottom bar's two buttons | fixed — `Flexible` around the status line, and both buttons shrink their label; before/after in `docs/visual-baseline-coach/program-detail/` |
 | 9.8 | `new_program_screen` was the largest screen with no test of its own. Four cases now cover what it says when a save cannot go ahead, the days it starts with, and adding a day. Not covered yet: the catalogue picker's own selection flow | added |
