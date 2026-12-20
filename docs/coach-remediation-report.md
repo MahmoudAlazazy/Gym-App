@@ -9,9 +9,10 @@ output is quoted. Nothing here is a plan: it is what changed.
 | | Before | After |
 | --- | --- | --- |
 | `flutter analyze` | 58 findings (57 info, 1 warning) | **0** |
-| `flutter test` | 156 passed, 33 failed | **223 passed, 0 failed** |
+| `flutter test` | 156 passed, 33 failed | **226 passed, 0 failed** |
 | State holders | 9 Cubits + 4 `ChangeNotifier` controllers (form checks, chat inbox, analysis, profile) | **13 Cubits, 0 controllers** |
 | Backend | API when configured, Supabase otherwise, with eight Supabase repositories shipped | **API only**; `supabase_flutter` removed |
+| HTTP clients | eleven `ApiClient`s, so "one refresh for the whole app" was one per feature | **one client**, shared by every repository, held by a test |
 | Clock | screens read the device clock directly, so the same code rendered differently every day | one `AppClock`, pinned in every render test |
 | Screenshots | goldens older than the code, failing for their own reasons | re-baselined, and a before/after baseline per screen under `docs/visual-baseline-coach/` |
 | Pictures on screen | nine decoded at the resolution they were uploaded at, while drawn at 40–240px | **each decoded at the size it is drawn**, held by a test |

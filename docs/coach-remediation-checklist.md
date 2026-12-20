@@ -78,7 +78,7 @@ The 33 failures had three causes, none of them a broken screen:
 | # | Item | Status |
 | --- | --- | --- |
 | 9.1 | `flutter analyze` | 0 findings |
-| 9.2 | `flutter test` | 223 passed, 0 failed |
+| 9.2 | `flutter test` | 226 passed, 0 failed |
 | 9.3 | The journey tests walked the old dashboard: the shortcuts moved and the library card is gone, so they now use the shortcuts that replaced it | fixed |
 | 9.4 | `states_test` expected copy the dashboard no longer writes | fixed |
 | 9.13 | `session_restore_test` had a case named "the retry reads the session again and opens the app" that never tapped retry and asserted one read — a name promising coverage it did not have. The retry is now covered where it lives (9.12) and this case is named for what it pins | fixed |
@@ -128,18 +128,22 @@ check, and they passed unchanged.
 | 8.3 | Controllers, scroll controllers, animation controllers and stream subscriptions across every stateful screen: each has a `dispose`, and `ChatThreadCubit` cancels its thread subscription in `close()` | verified — nothing leaking |
 | 8.4 | Profiling on a device | not done — no device, and section 12 asks for optimisation only where a measurement or the analysis finds a real problem; 8.1 came from the analysis |
 
-### Phase 5 — networking and DI, Phase 10 — the final report
+### Phase 5 — networking and DI
 
-These two are open. Nothing above claims them.
+| # | Item | Status |
+| --- | --- | --- |
+| 5.1 | `ApiClient` keeps its in-flight refresh on a field, so its promise of "one refresh for the whole app" only holds while the app builds one client. `AppScope.live` built **eleven**: every repository factory made its own, and `nutrition_plan_screen` made a twelfth inside a screen. Ten screens on an expired token were ten refreshes, ten connection pools and ten chances to race. Every repository now takes `AppScope.api`, the single client the scope holds | fixed |
+| 5.2 | `test/api_client_refresh_test.dart` proves it two ways: five concurrent reads on an expired token cause exactly one refresh and all five succeed on the new one; and a refresh that cannot happen ends the session once instead of repeating. It then fails if any file in `lib/` constructs a second `ApiClient` — the guard is what found the one in the nutrition screen | added |
+| 5.3 | DI registrations: seven feature modules, all registering into `GetIt.instance` (the seven "containers" are aliases of one). Each module unregisters before registering, so a scope built twice does not leave a stale repository behind. Nothing is registered twice for the same type, and the chain is container → repository → client → token store with no cycle | verified |
+| 5.4 | `ApiClient.onSessionExpired` and `onTokensChanged` are never passed by any caller, so a refresh that fails clears the tokens but tells no one: the screen shows the session-ended line and the app signs out at the next restore. Making it sign out on the spot is a workflow change, so it is left for the owner | open |
+| 5.5 | A doc comment for the chat repository had been pasted above the coach repository, so one method carried two descriptions and the other none | fixed |
 
-- **Phase 5, networking:** the coach talks to one API client; there is no
-  second HTTP client and no automatic retry on a non-idempotent call. The DI
-  registrations still need the audit section 11 asks for: one registration per
-  type, lifetimes, no hidden dependencies.
-- **Phase 10, the final report:** `docs/coach-remediation-report.md` is written
-  as the work landed and covers sections 1–9, 12 and 14. Section 17 also asks
-  for a score "by the same criteria" as the original audit; that audit is not
-  in this repository, so no score is written rather than a made-up one.
+### Phase 10 — the final report
+
+`docs/coach-remediation-report.md` is written as the work landed and covers
+sections 1–9, 12 and 14. Section 17 also asks for a score "by the same criteria"
+as the original audit; that audit is not in this repository, so no score is
+written rather than a made-up one.
 
 ## Visual references
 
