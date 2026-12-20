@@ -159,7 +159,9 @@ class _CoachResetPasswordScreenState extends State<CoachResetPasswordScreen> {
   Widget _fieldError(String? message) => message == null
       ? const SizedBox.shrink()
       : Padding(
-          padding: const EdgeInsets.only(top: 6, left: 14),
+          // start, not left: in Arabic the line starts at the right edge, and
+          // a physical left padding leaves its first letter clipped there.
+          padding: const EdgeInsetsDirectional.only(top: 6, start: 14),
           child: ScriptText(message,
               style: AppTypography.caption
                   .copyWith(fontSize: 11.5, color: AppColors.red)),
@@ -319,8 +321,8 @@ class _CoachResetPasswordScreenState extends State<CoachResetPasswordScreen> {
                                     height: 34,
                                     width: double.infinity,
                                     child: Padding(
-                                      padding: const EdgeInsets.only(
-                                          top: 6, left: 14),
+                                      padding: const EdgeInsetsDirectional.only(
+                                          top: 6, start: 14),
                                       child: ScriptText(l.passwordRule,
                                           style: AppTypography.caption.copyWith(
                                               fontSize: 11,
