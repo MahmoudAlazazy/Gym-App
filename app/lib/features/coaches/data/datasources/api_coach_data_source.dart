@@ -1,7 +1,7 @@
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/network/api_client.dart';
 import '../../domain/entities/coach.dart';
-import 'coach_remote_data_source.dart';
+import 'coach_data_source.dart';
 
 /// The coach directory over the FIT CLUB API.
 ///
@@ -9,7 +9,7 @@ import 'coach_remote_data_source.dart';
 /// admin approved him and he is marked listed - so this side does not filter
 /// again. The cheapest active plan comes with each card as `from_price_cents`,
 /// which is what the card shows instead of a price the client cannot buy.
-class ApiCoachDataSource implements CoachRemoteDataSource {
+class ApiCoachDataSource implements CoachDataSource {
   const ApiCoachDataSource(this._api);
 
   final ApiClient _api;
