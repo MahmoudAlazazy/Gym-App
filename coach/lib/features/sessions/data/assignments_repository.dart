@@ -1,6 +1,7 @@
 import 'package:fit_club_coach/core/utils/app_clock.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/error/app_exception.dart';
 import '../domain/coach_session.dart';
 
 /// Putting a session on a client's calendar.
@@ -24,7 +25,9 @@ class SupabaseAssignmentsRepository implements AssignmentsRepository {
 
   String get _coachId {
     final id = _db.auth.currentUser?.id;
-    if (id == null) throw StateError('not signed in');
+    if (id == null) {
+      throw const AppException('Your session ended. Sign in again.', code: 'session_expired');
+    }
     return id;
   }
 

@@ -55,7 +55,24 @@ The 33 failures had three causes, none of them a broken screen:
 | 2.5 | A failed sign-in is classified by the API's code, not by the wording of its message | fixed — `SessionCubit._classify` |
 | 2.6 | No token reaches a log or an error message | verified — no `print`/`debugPrint` of a token; the six `debugPrint` calls in screens print an exception only |
 
-### Phase 3 — cache isolation, Phase 4 — one error type, Phase 5 — networking and DI, Phase 6 — the three remaining controllers, Phase 7 — the large screens, Phase 8 — performance, Phase 9 — suite, Phase 10 — report
+### Phase 3 — cache isolation
+
+| # | Check | Status |
+| --- | --- | --- |
+| 3.1 | The only account data held between reads is `ApiCoachRepository._cached`, and it is dropped on sign-out and on a refused token | verified |
+| 3.2 | Nothing account-specific is written to `SharedPreferences`; the only keys there are the walkthrough flag and the language | verified |
+| 3.3 | Image and clip files live under a per-run cache directory, not a per-account store | verified |
+
+### Phase 4 — one error type
+
+| # | Finding | Status |
+| --- | --- | --- |
+| 4.1 | `coachErrorText` already turns every API code into one Arabic sentence, and the screens use it | verified |
+| 4.2 | Two empty `catch (_) {}` blocks in the analysis pipeline swallowed a close and a discard without saying why | fixed |
+| 4.3 | The Supabase fallback repositories threw `StateError('not signed in')`, which the screens cannot classify | fixed — now `AppException(code: 'session_expired')` |
+| 4.4 | The Supabase repositories are unreachable when `ApiConfig` is set, which production always is; removing them is a separate decision, because the app currently ships a no-API path on purpose | open — needs the owner's word |
+
+### Phase 5 — networking and DI, Phase 6 — the three remaining controllers, Phase 7 — the large screens, Phase 8 — performance, Phase 9 — suite, Phase 10 — report
 
 Not started. The large screens, measured: `chat_thread_screen.dart` 919,
 `analysis_workspace_screen.dart` 897, `new_program_screen.dart` 855,
