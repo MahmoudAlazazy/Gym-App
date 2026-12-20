@@ -61,8 +61,6 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
-  # tool/smoke_test.dart runs on the plain Dart VM against the live project.
-  supabase: ^2.5.0
   flutter_launcher_icons: 0.13.1
   # The sign-in tests stand in for the phone's keystore, so they name its
   # platform interface instead of reaching through flutter_secure_storage.

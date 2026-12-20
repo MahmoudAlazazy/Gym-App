@@ -102,8 +102,8 @@ Future<void> _loadFonts() async {
   ]);
 }
 
-/// The live catalogue rows, fetched from the project itself
-/// (tool/fetch_catalogue_fixture.dart writes this file).
+/// The catalogue rows the screens are drawn with, kept as a fixture so the
+/// goldens do not need a backend to render.
 List<CatalogueExercise> _liveCatalogue() {
   final raw =
       jsonDecode(File('test/fixtures/catalogue_live.json').readAsStringSync())
