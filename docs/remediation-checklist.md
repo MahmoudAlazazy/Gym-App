@@ -8,7 +8,7 @@ actually run.
 Scope is the client app only. The coach app, the web console and the backend are
 out of scope for this list.
 
-Last updated at `bd907c01` (main and backend).
+Last updated at the badge fix (main and backend).
 
 ## P0 items
 
@@ -106,6 +106,8 @@ work until the owner has seen it.
 ## Open
 
 | Item | Where | Status |
+|---|---|---|---|
+| The demo badge on the membership screen broke mid-word ("DEM / O - / not / save / d") | `lib/features/memberships/presentation/screens/membership_detail_screen.dart` (`_header`) | Fixed. The badge sat in a fixed 44pt slot meant for the back chevron; it now takes the width its words need, the title stays on one line and the two never overlap. The three membership goldens were re-recorded for it, which is the intended change. |
 |---|---|---|
 | The chat screen is 1069 lines (was 1428) | `lib/features/chat/presentation/screens/chat_screen.dart` | Started. The clip bubble, the clip page and the voice note moved to `widgets/chat_media_widgets.dart` in `3b835c85` with the chat golden unchanged. The bubble, media, attachment and recording bar are still inside the screen. |
 | Other large presentation files (866, 788, 777, 775 lines) | `membership_detail_screen.dart`, `exercise_detail_screen.dart`, `coach_profile_screen.dart`, `home_screen.dart` | Open, same treatment, only where a real seam exists. |

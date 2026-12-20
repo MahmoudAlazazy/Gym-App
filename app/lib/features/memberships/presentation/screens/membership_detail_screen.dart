@@ -412,6 +412,10 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.hairline)),
       ),
+      // The badge is wider than the 44pt slot the back chevron needs, and a
+      // fixed slot squeezed it until it broke mid-word ("DEM / O - / not").
+      // It now takes the width its own words need, the title stays on one
+      // line, and the two never sit on top of each other.
       child: Row(
         children: [
           SizedBox(
@@ -424,17 +428,17 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
           Expanded(
             child: Text(l.membershipDetailTitle,
                 textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: AppTypography.title.copyWith(fontSize: 17)),
           ),
-          SizedBox(
-            width: 44,
-            child: widget.demo
-                ? Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: DemoBadge(text: l.demoBadge),
-                  )
-                : null,
-          ),
+          if (widget.demo)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 8),
+              child: DemoBadge(text: l.demoBadge),
+            )
+          else
+            const SizedBox(width: 44),
         ],
       ),
     );
