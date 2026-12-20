@@ -40,7 +40,10 @@ test('the reset mail carries the code as selectable monospace text', () => {
   // The plain-text alternative puts the code alone on its own line.
   const lines = mail.text.split('\n').map((line) => line.trim());
   assert.ok(lines.includes(CODE), 'the code is a line by itself in the text part');
-  assert.ok(lines.some((line) => /^Your code:?$/.test(line)), 'the text part labels the code');
+  assert.ok(
+    lines.some((line) => /password reset code:?$/i.test(line)),
+    'the text part labels the code',
+  );
 
   // A long press copies the six digits and nothing else.
   const selected = mail.html.match(/<div[^>]*>\s*(\d{6})\s*<\/div>/);
