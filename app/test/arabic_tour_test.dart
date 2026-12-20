@@ -30,7 +30,7 @@ import 'package:gym_app/features/memberships/domain/usecases/load_membership_off
 import 'package:gym_app/features/memberships/presentation/screens/membership_detail_screen.dart';
 import 'package:gym_app/features/notifications/data/datasources/notifications_gateway.dart';
 import 'package:gym_app/features/notifications/data/repositories/notifications_repository_impl.dart';
-import 'package:gym_app/features/notifications/presentation/notifications_controller.dart';
+import 'package:gym_app/features/notifications/presentation/notifications_cubit.dart';
 import 'package:gym_app/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:gym_app/features/onboarding/presentation/questionnaire_flow.dart';
 import 'package:gym_app/features/onboarding/presentation/screens/onboarding_screen.dart';
@@ -336,7 +336,7 @@ void main() {
   testWidgets('form check',
       (t) => _shoot(t, 'client-form-check', const FormCheckScreen()));
   testWidgets('notifications', (tester) async {
-    final controller = NotificationsController(
+    final controller = NotificationsCubit(
         repository: NotificationsRepositoryImpl(_Notifications([
       _row('1', 'announcement',
           body: 'الجيم هيتقفل يوم الخميس الساعة 10 بالليل.'),
@@ -350,14 +350,14 @@ void main() {
         NotificationsScreen(controller: controller));
   });
   testWidgets('notifications empty', (tester) async {
-    final controller = NotificationsController(
+    final controller = NotificationsCubit(
         repository: NotificationsRepositoryImpl(_Notifications(const [])));
     await controller.load();
     await _shoot(tester, 'client-notifications-empty',
         NotificationsScreen(controller: controller));
   });
   testWidgets('notifications failed', (tester) async {
-    final controller = NotificationsController(
+    final controller = NotificationsCubit(
         repository: NotificationsRepositoryImpl(_Failing()));
     await controller.load();
     await _shoot(tester, 'client-notifications-failed',

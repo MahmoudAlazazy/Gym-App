@@ -27,7 +27,7 @@ import 'package:gym_app/features/memberships/domain/entities/membership_plan.dar
 import 'package:gym_app/features/memberships/presentation/screens/membership_detail_screen.dart';
 import 'package:gym_app/features/notifications/data/datasources/notifications_gateway.dart';
 import 'package:gym_app/features/notifications/data/repositories/notifications_repository_impl.dart';
-import 'package:gym_app/features/notifications/presentation/notifications_controller.dart';
+import 'package:gym_app/features/notifications/presentation/notifications_cubit.dart';
 import 'package:gym_app/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:gym_app/features/onboarding/domain/entities/goal_profile.dart';
 import 'package:gym_app/features/onboarding/presentation/screens/days_screen.dart';
@@ -1024,6 +1024,6 @@ class _DemoNotificationsGateway implements NotificationsGateway {
   Future<void> deleteDeviceToken(String token) async {}
 }
 
-NotificationsController _demoNotifications() => NotificationsController(
+NotificationsCubit _demoNotifications() => NotificationsCubit(
       repository: NotificationsRepositoryImpl(_DemoNotificationsGateway()),
     );

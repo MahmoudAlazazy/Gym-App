@@ -5,7 +5,7 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../domain/repositories/notification_presenter.dart';
 import '../notification_copy.dart';
-import '../notifications_controller.dart';
+import '../notifications_cubit.dart';
 
 /// Puts a live row on the phone's shade while he is inside the app.
 ///
@@ -25,7 +25,7 @@ class NotificationAnnouncer extends StatefulWidget {
   final Widget child;
 
   /// Null in a golden or a demo build, where there is no feed to follow.
-  final NotificationsController? controller;
+  final NotificationsCubit? controller;
 
   /// Null when this platform has no notification surface.
   final NotificationPresenter? presenter;
@@ -35,26 +35,32 @@ class NotificationAnnouncer extends StatefulWidget {
 }
 
 class _NotificationAnnouncerState extends State<NotificationAnnouncer> {
+  StreamSubscription<NotificationsState>? _subscription;
+
   @override
   void initState() {
     super.initState();
-    widget.controller?.addListener(_announce);
+    _subscribe(widget.controller);
     widget.controller?.watch();
+  }
+
+  void _subscribe(NotificationsCubit? controller) {
+    _subscription = controller?.stream.listen((_) => _announce());
   }
 
   @override
   void didUpdateWidget(NotificationAnnouncer oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != widget.controller) {
-      oldWidget.controller?.removeListener(_announce);
-      widget.controller?.addListener(_announce);
+      _subscription?.cancel();
+      _subscribe(widget.controller);
       widget.controller?.watch();
     }
   }
 
   @override
   void dispose() {
-    widget.controller?.removeListener(_announce);
+    _subscription?.cancel();
     super.dispose();
   }
 

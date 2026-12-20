@@ -1,3 +1,5 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -9,7 +11,7 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../domain/entities/app_notification.dart';
 import '../notification_copy.dart';
 import '../notification_time.dart';
-import '../notifications_controller.dart';
+import '../notifications_cubit.dart';
 
 /// His decisions, in one list: coach application and subscription, approved or
 /// refused. The words come from the kind, so an Arabic reader never gets the
@@ -18,7 +20,7 @@ class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key, this.controller});
 
   /// Null means this build has no backend, and the screen says so.
-  final NotificationsController? controller;
+  final NotificationsCubit? controller;
 
   @override
   State<NotificationsScreen> createState() => _NotificationsScreenState();
@@ -39,8 +41,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     // The list is filled by an async read that starts in initState, so the
     // screen has to follow the controller: without this a first load that fails
     // after the first frame left "nothing yet" on screen for ever.
-    return ListenableBuilder(
-      listenable: controller,
+    return BlocBuilder<NotificationsCubit, NotificationsState>(
+      bloc: controller,
       builder: (context, _) => _body(context),
     );
   }
@@ -170,7 +172,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         NotificationKind.unknown => AppColors.textDim,
       };
 
-  Widget _tile(AppLocalizations l, NotificationsController controller,
+  Widget _tile(AppLocalizations l, NotificationsCubit controller,
       AppNotification n) {
     final copy = NotificationCopy.of(l, n);
     final unread = n.isUnread;

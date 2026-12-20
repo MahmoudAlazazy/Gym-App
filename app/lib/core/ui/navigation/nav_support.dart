@@ -21,7 +21,7 @@ import '../../../features/auth/presentation/auth_cubit.dart';
 import '../../../features/catalogue/presentation/screens/all_exercises_screen.dart';
 import '../../../features/home/presentation/home_cubit.dart';
 import '../../../features/home/presentation/screens/home_screen.dart';
-import '../../../features/notifications/presentation/notifications_controller.dart';
+import '../../../features/notifications/presentation/notifications_cubit.dart';
 import '../../../features/notifications/presentation/widgets/notification_announcer.dart';
 import '../../../features/plan/presentation/screens/your_plan_screen.dart';
 import '../../../features/plan/presentation/week_plan_cubit.dart';
@@ -69,7 +69,7 @@ export '../../../features/meals/domain/entities/meal_entry.dart';
 export '../../../features/meals/presentation/screens/meal_check_in_screen.dart';
 export '../../../features/memberships/domain/entities/membership_plan.dart';
 export '../../../features/memberships/presentation/screens/membership_detail_screen.dart';
-export '../../../features/notifications/presentation/notifications_controller.dart';
+export '../../../features/notifications/presentation/notifications_cubit.dart';
 export '../../../features/notifications/presentation/screens/notifications_screen.dart';
 export '../../../features/notifications/presentation/widgets/notification_announcer.dart';
 export '../../../features/onboarding/domain/entities/goal_profile.dart';
@@ -219,7 +219,7 @@ Widget clientShell(
   required Widget home,
   required Widget coaches,
   int initialIndex = 0,
-  required NotificationsController bell,
+  required NotificationsCubit bell,
 }) {
   final l = AppLocalizations.of(context);
   return RootShell(
@@ -281,7 +281,7 @@ Widget clientShell(
 Widget clientHomeTab(
   BuildContext context, {
   required HomeCubit controller,
-  required NotificationsController bell,
+  required NotificationsCubit bell,
 }) =>
     HomeScreen(
       controller: controller,
@@ -300,8 +300,8 @@ Widget clientHomeTab(
       },
     );
 
-NotificationsController notificationsController() =>
-    NotificationsController(repository: ServiceLocator.notificationsRepository);
+NotificationsCubit notificationsController() =>
+    NotificationsCubit(repository: ServiceLocator.notificationsRepository);
 
 /// One controller for the auth routes, built from the locator.
 AuthCubit authCubit() => authContainer<AuthCubit>();
