@@ -113,6 +113,12 @@ The 33 failures had three causes, none of them a broken screen:
 Each split moves code and changes no widget: the goldens for that screen are the
 check, and they passed unchanged.
 
+### Phase 3b — naming
+
+| # | Item | Status |
+| --- | --- | --- |
+| 3b.1 | Two different screens were both `PlansScreen` in a file both called `plans_screen.dart`: the subscription tiers the coach sells, and the plan cards over his programs. Every file that used one had to be read to know which. They are `MembershipPlansScreen` and `ProgramPlansScreen`, in `membership_plans_screen.dart` and `program_plans_screen.dart`; no widget changed | fixed |
+
 ### Phase 8 — performance and memory
 
 | # | Item | Status |

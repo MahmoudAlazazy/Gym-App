@@ -11,8 +11,8 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/presentation/session_cubit.dart';
 import '../../../clients/domain/coach_client.dart';
 import '../../../clients/presentation/screens/client_detail_screen.dart';
-import '../../../programs/presentation/screens/plans_screen.dart';
 import '../../../programs/presentation/screens/program_editor_screen.dart';
+import '../../../programs/presentation/screens/program_plans_screen.dart';
 import '../../../sessions/presentation/screens/session_editor_screen.dart';
 import '../home_cubit.dart';
 import '../widgets/home_overview_card.dart';
@@ -282,7 +282,7 @@ class HomeScreen extends StatelessWidget {
               '$plans',
               l.statActivePlans,
               onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const PlansScreen()),
+                MaterialPageRoute<void>(builder: (_) => const ProgramPlansScreen()),
               ),
             ),
           ),
