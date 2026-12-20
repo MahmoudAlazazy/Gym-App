@@ -27,6 +27,7 @@ const NAV: NavItem[] = [
   { to: '/notifications', get label() { return t('الإشعارات'); }, icon: 'bell', adminOnly: true },
   { to: '/people', get label() { return t('الحسابات'); }, icon: 'id-card', adminOnly: true },
   { to: '/settings', get label() { return t('الإعدادات'); }, icon: 'alert', adminOnly: true },
+  { to: '/pages', get label() { return t('الصفحات'); }, icon: 'id-card', adminOnly: true },
 ];
 
 export function AppShell() {
