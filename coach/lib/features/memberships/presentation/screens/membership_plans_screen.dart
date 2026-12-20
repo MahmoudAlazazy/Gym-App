@@ -31,13 +31,19 @@ class _MembershipPlansScreenState extends State<MembershipPlansScreen> {
   void initState() {
     super.initState();
     _controller = widget.controller;
-    if (_controller == null) {
-      final repo = AppScope.of(context).memberships;
-      if (repo != null) {
-        _controller = MembershipsCubit(repo);
-        _controller!.loadPlans();
-      }
-    }
+  }
+
+  /// The screen is pushed bare from the profile and the dashboard, so it finds
+  /// its own cubit in the scope. That lookup cannot happen in `initState`: an
+  /// inherited widget is not available there, and asking for it throws.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_controller != null) return;
+    final repo = AppScope.of(context).memberships;
+    if (repo == null) return;
+    _controller = MembershipsCubit(repo);
+    _controller!.loadPlans();
   }
 
   @override

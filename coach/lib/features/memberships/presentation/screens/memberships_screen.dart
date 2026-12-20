@@ -35,13 +35,18 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
   void initState() {
     super.initState();
     _controller = widget.controller;
-    if (_controller == null) {
-      final repo = AppScope.of(context).memberships;
-      if (repo != null) {
-        _controller = MembershipsCubit(repo);
-        _controller!.loadMemberships();
-      }
-    }
+  }
+
+  /// Same as the tiers screen: pushed bare, so it finds its cubit in the scope,
+  /// and that lookup belongs after `initState`.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_controller != null) return;
+    final repo = AppScope.of(context).memberships;
+    if (repo == null) return;
+    _controller = MembershipsCubit(repo);
+    _controller!.loadMemberships();
   }
 
   @override
