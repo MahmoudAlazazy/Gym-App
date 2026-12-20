@@ -3,8 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/di/app_scope.dart';
-import '../../core/network/api_client.dart';
-import '../../core/network/api_config.dart';
 import '../../core/ui/theme/app_colors.dart';
 import '../../core/ui/theme/app_typography.dart';
 import '../../core/ui/widgets/primary_button.dart';
@@ -20,10 +18,10 @@ import 'widgets/food_search_sheet.dart';
 /// The words this screen adds. Kept beside the screen rather than in the arb
 /// files so the plan feature lands whole; both languages are here, so an English
 /// build does not show Arabic.
-ApiNutritionRepository defaultNutritionRepository() => ApiNutritionRepository(ApiClient(
-      tokenStore: AppScope.tokens,
-      baseUrl: ApiConfig.normalizedBaseUrl,
-    ));
+ApiNutritionRepository defaultNutritionRepository() =>
+    // The client the rest of the app shares: a second one would be a second
+    // token refresh on the same expired session.
+    ApiNutritionRepository(AppScope.api);
 
 /// One client's nutrition plan, built out of the food catalogue.
 ///

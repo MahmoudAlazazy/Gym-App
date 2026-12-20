@@ -122,103 +122,70 @@ class AppScope extends InheritedWidget {
     // cannot disagree with the tokens that are actually on the device.
     final tokens = AppScope.tokens;
     return ApiCoachRepository(
-      api: ApiClient(tokenStore: tokens, baseUrl: ApiConfig.normalizedBaseUrl),
+      api: api,
       tokens: tokens,
     );
   }
 
   static ApiHomeSource? _homeSource() {
     if (!ApiConfig.isConfigured) return null;
-    return ApiHomeSource(ApiClient(
-      tokenStore: tokens,
-      baseUrl: ApiConfig.normalizedBaseUrl,
-    ));
+    return ApiHomeSource(api);
   }
 
   /// Form checks have no Supabase twin: the client app sends clips through the
   /// API, so the coach reads the same rows there.
   static FormChecksRepository? _formChecksRepository() {
     if (!ApiConfig.isConfigured) return null;
-    return ApiFormChecksRepository(ApiClient(
-      tokenStore: tokens,
-      baseUrl: ApiConfig.normalizedBaseUrl,
-    ));
+    return ApiFormChecksRepository(api);
   }
 
   /// Analyses live on the same server as the clips: a coach reads and writes
   /// only his own, by the clip's id.
   static AnalysisRepository? _analysisRepository() {
     if (!ApiConfig.isConfigured) return null;
-    return ApiAnalysisRepository(ApiClient(
-      tokenStore: tokens,
-      baseUrl: ApiConfig.normalizedBaseUrl,
-    ));
+    return ApiAnalysisRepository(api);
   }
 
   static MembershipsRepository? _membershipsRepository() {
     if (!ApiConfig.isConfigured) return null;
-    return ApiMembershipsRepository(ApiClient(
-      tokenStore: tokens,
-      baseUrl: ApiConfig.normalizedBaseUrl,
-    ));
+    return ApiMembershipsRepository(api);
   }
 
   static CoachApplicationRepository _applicationRepository() {
-    return ApiCoachApplicationRepository(
-      ApiClient(tokenStore: tokens, baseUrl: ApiConfig.normalizedBaseUrl),
-      tokens,
-    );
+    return ApiCoachApplicationRepository(api, tokens);
   }
 
   static SessionsRepository _sessionsRepository() {
-    return ApiSessionsRepository(ApiClient(
-      tokenStore: tokens,
-      baseUrl: ApiConfig.normalizedBaseUrl,
-    ));
+    return ApiSessionsRepository(api);
   }
 
   static AssignmentsRepository _assignmentsRepository() {
-    return ApiAssignmentsRepository(ApiClient(
-      tokenStore: tokens,
-      baseUrl: ApiConfig.normalizedBaseUrl,
-    ));
+    return ApiAssignmentsRepository(api);
   }
 
   static ProgramsRepository _programsRepository() {
-    return ApiProgramsRepository(ApiClient(
-      tokenStore: tokens,
-      baseUrl: ApiConfig.normalizedBaseUrl,
-    ));
+    return ApiProgramsRepository(api);
   }
 
   static ClientsRepository _clientsRepository() {
-    return ApiClientsRepository(ApiClient(
-      tokenStore: tokens,
-      baseUrl: ApiConfig.normalizedBaseUrl,
-    ));
+    return ApiClientsRepository(api);
   }
 
   static MealsRepository _mealsRepository() {
-    return ApiMealsRepository(ApiClient(
-      tokenStore: tokens,
-      baseUrl: ApiConfig.normalizedBaseUrl,
-    ));
+    return ApiMealsRepository(api);
   }
 
-  /// The chat repository this build should use. Public so the chat feature's
-  /// own container can be given the same one the scope holds, instead of
-  /// building a second client that would read with a different token.
   /// The account's repository, built the same way the scope builds it, so the
   /// container can hold the session before the widget tree exists.
   static CoachRepository coachRepository() => _coachRepository();
 
+  /// The chat repository this build should use. Public so the chat feature's
+  /// own container can be given the same one the scope holds, instead of
+  /// building a second client that would read with a different token.
   static ChatRepository chatRepository() => _chatRepository();
 
   static ChatRepository _chatRepository() {
-    return ApiChatRepository(ApiClient(
-      tokenStore: tokens,
-      baseUrl: ApiConfig.normalizedBaseUrl,
-    ));
+    return ApiChatRepository(api);
   }
 
   static AppScope? maybeOf(BuildContext context) =>
@@ -230,9 +197,16 @@ class AppScope extends InheritedWidget {
 
   /// The API client every surface shares. One client, one store: a token saved
   /// by any screen is the token every other screen sees.
+  ///
+  /// Every repository in `live()` is built over this one, and nothing else
+  /// constructs an `ApiClient`. That is what makes the refresh in
+  /// `ApiClient._refreshOnce` a single refresh for the whole app: the guard is
+  /// a field on the client, so a second client would be a second refresh, and
+  /// ten screens on an expired token would fire ten of them.
   static ApiClient? _api;
 
-  static ApiClient get api => _api ??= ApiClient(tokenStore: tokens, baseUrl: ApiConfig.normalizedBaseUrl);
+  static ApiClient get api =>
+      _api ??= ApiClient(tokenStore: tokens, baseUrl: ApiConfig.normalizedBaseUrl);
 
   /// Wires the real project when it is configured, the demo backend when it is
   /// not.
