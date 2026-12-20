@@ -910,5 +910,6 @@
   "verifyEmailAction": "أنشئ الحساب",
   "verifyEmailRejected": "الكود غير صحيح أو انتهت صلاحيته.",
   "resendCode": "أرسل الكود مرة أخرى",
-  "emailTaken": "هذا البريد له حساب بالفعل. سجّل الدخول."
+  "emailTaken": "هذا البريد له حساب بالفعل. سجّل الدخول.",
+  "resetChangedTitle": "تم تغيير كلمة السر"
 }
