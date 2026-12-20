@@ -293,6 +293,11 @@ abstract final class ServiceLocator {
   static ApiClient? get apiClient => _apiClient;
 
   static Future<void> clearDeviceData() async {
+    // The session goes first: it is what the cached reads were keyed by, so
+    // dropping the id and the cache together means nothing from this account
+    // can be read back on this device afterwards.
+    SessionHolder.instance.signedOut();
+    cache.clear();
     await _tokenStore?.clear();
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
