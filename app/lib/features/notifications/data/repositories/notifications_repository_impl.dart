@@ -19,6 +19,8 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
     try {
       final rows = await _gateway.selectRows();
       return [for (final row in rows) notificationFromRow(row)];
+    } on AppException {
+      rethrow;
     } catch (e) {
       throw AppException(e.toString(), code: 'unknown');
     }
@@ -44,6 +46,8 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
   Future<void> markRead(String id) async {
     try {
       await _gateway.updateReadAt(id, DateTime.now());
+    } on AppException {
+      rethrow;
     } catch (e) {
       throw AppException(e.toString(), code: 'unknown');
     }
@@ -58,6 +62,8 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
     try {
       await _gateway.upsertDeviceToken(
           userId: userId, token: token, platform: platform);
+    } on AppException {
+      rethrow;
     } catch (e) {
       throw AppException(e.toString(), code: 'unknown');
     }
@@ -67,6 +73,8 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
   Future<void> forgetDeviceToken(String token) async {
     try {
       await _gateway.deleteDeviceToken(token);
+    } on AppException {
+      rethrow;
     } catch (e) {
       throw AppException(e.toString(), code: 'unknown');
     }

@@ -12,6 +12,8 @@ class WeekPlanRepositoryImpl implements WeekPlanRepository {
   Future<WeekPlan?> current({required DateTime today}) async {
     try {
       return await _remote.current(today: today);
+    } on AppException {
+      rethrow;
     } catch (e) {
       throw AppException(e.toString(), code: 'unknown');
     }

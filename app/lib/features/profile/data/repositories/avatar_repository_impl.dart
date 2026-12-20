@@ -16,6 +16,8 @@ class AvatarRepositoryImpl implements AvatarRepository {
       {required Uint8List bytes, required String extension}) async {
     try {
       return await _gateway.upload(bytes: bytes, extension: extension);
+    } on AppException {
+      rethrow;
     } catch (e) {
       throw AppException(e.toString(), code: 'unknown');
     }
