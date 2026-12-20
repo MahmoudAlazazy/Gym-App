@@ -4,7 +4,6 @@ import 'dart:typed_data';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:just_audio/just_audio.dart';
 
 import '../../../../core/services/image_compressor.dart';
 import '../../../../core/services/photo_picker.dart';
@@ -21,6 +20,8 @@ import '../../di/chat_module.dart';
 import '../../domain/chat_message.dart';
 import '../chat_thread_cubit.dart';
 import '../pending_message.dart';
+import '../widgets/chat_day_divider.dart';
+import '../widgets/chat_voice_note.dart';
 
 /// One thread with one client.
 ///
@@ -410,7 +411,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
       final day = DateLabels.day(l, message.sentAt);
       if (day != lastDay) {
         lastDay = day;
-        rows.add(_dayDivider(l, day, message.sentAt, first: i == 0));
+        rows.add(chatDayDivider(l, day, message.sentAt, first: i == 0));
       }
       rows.add(_message(l, message));
     }
@@ -542,25 +543,6 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
     final m = (seconds ~/ 60).toString().padLeft(2, '0');
     final s = (seconds % 60).toString().padLeft(2, '0');
     return '$m:$s';
-  }
-
-  Widget _dayDivider(AppLocalizations l, String day, DateTime at, {required bool first}) {
-    return Padding(
-      padding: EdgeInsets.only(top: first ? 2 : 14, bottom: 10),
-      child: Row(
-        children: [
-          const Expanded(child: Divider(height: 1, thickness: 1, color: AppColors.hairline)),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: ScriptText(
-              '${day.toUpperCase()} · ${DateLabels.time(at)}',
-              style: AppTypography.caption.copyWith(fontSize: 9, color: AppColors.textDim, letterSpacing: .4),
-            ),
-          ),
-          const Expanded(child: Divider(height: 1, thickness: 1, color: AppColors.hairline)),
-        ],
-      ),
-    );
   }
 
   /// A long press offers the two kinds of delete. A message that never reached
@@ -718,7 +700,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
                 ],
                 if (message.isAudio) ...[
                   const SizedBox(height: 7),
-                  _VoiceNote(
+                  ChatVoiceNote(
                     url: message.attachmentUrl!,
                     mine: mine,
                     label: l.chatVoiceNote,
@@ -784,136 +766,3 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
       );
 }
 
-/// A recorded note: a play control, the clip's own length once it has loaded,
-/// and the progress of what is playing. The length comes from the file, not
-/// from a number typed beside it.
-class _VoiceNote extends StatefulWidget {
-  const _VoiceNote({
-    required this.url,
-    required this.mine,
-    required this.label,
-    this.knownSeconds,
-  });
-
-  final String url;
-  final bool mine;
-  final String label;
-
-  /// The length the sender's recorder measured. Used when the player has not
-  /// reported one, so a note never shows an empty length in its own bubble.
-  final int? knownSeconds;
-
-  @override
-  State<_VoiceNote> createState() => _VoiceNoteState();
-}
-
-class _VoiceNoteState extends State<_VoiceNote> {
-  final AudioPlayer _player = AudioPlayer();
-  Duration? _length;
-  bool _playing = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    // The length can arrive after setUrl: a browser reports it once it has read
-    // the file's header, not when the address is handed over. Listening for it
-    // is what turns "--:--" into the clip's real length on the web build.
-    _player.durationStream.listen((value) {
-      if (mounted && value != null && value > Duration.zero) setState(() => _length = value);
-    });
-    try {
-      final length = await _player.setUrl(widget.url);
-      if (mounted && length != null && length > Duration.zero) setState(() => _length = length);
-    } catch (_) {
-      // A clip that will not load keeps the control disabled; the bubble says
-      // nothing about a length it does not have.
-    }
-    _player.playerStateStream.listen((state) {
-      if (!mounted) return;
-      setState(() => _playing = state.playing && state.processingState != ProcessingState.completed);
-      if (state.processingState == ProcessingState.completed) _player.seek(Duration.zero);
-    });
-  }
-
-  @override
-  void dispose() {
-    _player.dispose();
-    super.dispose();
-  }
-
-  String _format(Duration? value) {
-    final known = value ?? (widget.knownSeconds == null ? null : Duration(seconds: widget.knownSeconds!));
-    if (known == null) return '--:--';
-    final minutes = known.inMinutes.toString().padLeft(2, '0');
-    final seconds = (known.inSeconds % 60).toString().padLeft(2, '0');
-    return '$minutes:$seconds';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final accent = widget.mine ? Colors.white : AppColors.red;
-    return GestureDetector(
-      onTap: () async {
-        if (_player.processingState == ProcessingState.loading) return;
-        if (_playing) {
-          await _player.pause();
-        } else {
-          await _player.play();
-        }
-      },
-      behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        width: 190,
-        child: Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(color: accent.withValues(alpha: 0.16), shape: BoxShape.circle),
-              child: Icon(_playing ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 18, color: accent),
-            ),
-            const SizedBox(width: 9),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  StreamBuilder<Duration>(
-                    stream: _player.positionStream,
-                    builder: (context, snapshot) {
-                      final position = snapshot.data ?? Duration.zero;
-                      final total = _length ?? Duration.zero;
-                      final value = total.inMilliseconds == 0
-                          ? 0.0
-                          : (position.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0);
-                      return ClipRRect(
-                        borderRadius: BorderRadius.circular(3),
-                        child: LinearProgressIndicator(
-                          value: value,
-                          minHeight: 3,
-                          backgroundColor: accent.withValues(alpha: 0.25),
-                          valueColor: AlwaysStoppedAnimation<Color>(accent),
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 5),
-                  ScriptText(
-                    '${widget.label} · ${_format(_length)}',
-                    style: AppTypography.caption.copyWith(
-                      fontSize: 9.5,
-                      color: widget.mine ? Colors.white70 : AppColors.textMuted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
