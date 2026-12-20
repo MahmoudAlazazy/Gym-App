@@ -5,7 +5,7 @@ import 'package:gym_app/core/error/app_exception.dart';
 import 'package:gym_app/features/home/domain/entities/home_overview.dart';
 import 'package:gym_app/features/home/domain/repositories/home_repository.dart';
 import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
-import 'package:gym_app/features/home/presentation/home_controller.dart';
+import 'package:gym_app/features/home/presentation/home_cubit.dart';
 
 class _FakeHome implements HomeRepository {
   _FakeHome({this.error});
@@ -35,14 +35,14 @@ class _FakeHome implements HomeRepository {
 void main() {
   test('loads the overview for the day the clock gives it', () async {
     final repo = _FakeHome();
-    final controller = HomeController(
+    final controller = HomeCubit(
       LoadHomeOverview(repo),
       clock: () => DateTime(2026, 12, 14, 9, 30),
     );
     await controller.load();
     expect(repo.askedFor, DateTime(2026, 12, 14, 9, 30));
-    expect(controller.overview?.today?.title, 'Push Day');
-    expect(controller.overview?.progress.completedDays, 3);
+    expect(controller.state.overview?.today?.title, 'Push Day');
+    expect(controller.state.overview?.progress.completedDays, 3);
   });
 
   test('the progress fraction is null when there is no target', () async {
@@ -55,20 +55,20 @@ void main() {
   });
 
   test('a failed read is recorded and leaves no overview', () async {
-    final controller = HomeController(
+    final controller = HomeCubit(
       LoadHomeOverview(
           _FakeHome(error: const AppException('boom', code: 'backend'))),
     );
     await controller.load();
-    expect(controller.overview, isNull);
-    expect(controller.failure, isA<AppException>());
+    expect(controller.state.overview, isNull);
+    expect(controller.state.failure, isA<AppException>());
   });
 
   test('with no use case it reports demo', () async {
-    final controller = HomeController(null);
+    final controller = HomeCubit(null);
     expect(controller.isDemo, isTrue);
     await controller.load();
-    expect(controller.overview, isNull);
-    expect(controller.busy, isFalse);
+    expect(controller.state.overview, isNull);
+    expect(controller.state.busy, isFalse);
   });
 }

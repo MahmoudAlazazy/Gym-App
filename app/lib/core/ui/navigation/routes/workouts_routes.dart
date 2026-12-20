@@ -104,9 +104,8 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
       pushDay: (context) {
         // The session the server holds for today, with the coach it belongs to and
         // the exercises in it. Start opens that same assignment.
-        final controller = HomeController(ServiceLocator.loadHomeOverview)
-          ..load();
-        final overview = controller.overview;
+        final controller = HomeCubit(ServiceLocator.loadHomeOverview)..load();
+        final overview = controller.state.overview;
         return PushDayScreen(
           controller: controller,
           // The play button opens the exercise itself, with the session it belongs

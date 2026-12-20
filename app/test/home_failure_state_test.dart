@@ -4,7 +4,7 @@ import 'package:gym_app/core/error/app_exception.dart';
 import 'package:gym_app/features/home/domain/entities/home_overview.dart';
 import 'package:gym_app/features/home/domain/repositories/home_repository.dart';
 import 'package:gym_app/features/home/domain/usecases/load_home_overview.dart';
-import 'package:gym_app/features/home/presentation/home_controller.dart';
+import 'package:gym_app/features/home/presentation/home_cubit.dart';
 import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -24,9 +24,9 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
 
-    final controller = HomeController(LoadHomeOverview(_Failing()));
+    final controller = HomeCubit(LoadHomeOverview(_Failing()));
     await controller.load();
-    expect(controller.failure, isNotNull);
+    expect(controller.state.failure, isNotNull);
 
     await tester.pumpWidget(MaterialApp(
       locale: const Locale('en'),

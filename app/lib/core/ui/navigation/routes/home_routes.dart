@@ -1,3 +1,5 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+
 // The home routes.
 
 import '../nav_support.dart';
@@ -6,11 +8,11 @@ import '../route_paths.dart';
 Map<String, WidgetBuilder> get homeRoutes => {
       home: (context) {
         final bell = notificationsController()..load();
-        final homeController = HomeController(ServiceLocator.loadHomeOverview);
+        final homeController = HomeCubit(ServiceLocator.loadHomeOverview);
         // Home is the first tab and the one that opens; until he has a coach
         // the coaches list sits beside it as its own tab.
-        return AnimatedBuilder(
-          animation: homeController,
+        return BlocBuilder<HomeCubit, HomeState>(
+          bloc: homeController,
           builder: (context, _) {
             return clientShell(
               context,

@@ -20,7 +20,9 @@ import '../../../nutrition/domain/nutrition_plan.dart';
 import '../../../nutrition/presentation/food_pick.dart';
 import '../../../nutrition/presentation/nutrition_plan_screen.dart';
 import '../../domain/entities/home_overview.dart';
-import '../home_controller.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../home_cubit.dart';
 
 /// Reference: "Home" - greeting header, coach card with a Message button,
 /// today's workout row, weekly progress (donut + two stats) and the tab bar.
@@ -44,7 +46,7 @@ class HomeScreen extends StatefulWidget {
     this.waterReminder,
   });
 
-  final HomeController? controller;
+  final HomeCubit? controller;
 
   /// The tab bar is navigation, not decoration: 0 home, 1 plan, 2 progress,
   /// 3 chat, 4 profile. Null in a golden, where nothing is tapped.
@@ -131,16 +133,26 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  HomeOverview get _view =>
-      widget.controller?.overview ?? _demoOverview(context);
+  /// The overview the cubit last emitted, read the way the controller getter
+  /// was read so the widgets below stay untouched.
+  HomeOverview? _stateOverview;
+  bool _busy = false;
+  Object? _failure;
+
+  HomeOverview get _view => _stateOverview ?? _demoOverview(context);
 
   @override
   Widget build(BuildContext context) {
     final controller = widget.controller;
     if (controller == null) return _body(context);
-    return AnimatedBuilder(
-      animation: controller,
-      builder: (context, _) => _body(context),
+    return BlocBuilder<HomeCubit, HomeState>(
+      bloc: controller,
+      builder: (context, state) {
+        _stateOverview = state.overview;
+        _busy = state.busy;
+        _failure = state.failure;
+        return _body(context);
+      },
     );
   }
 
@@ -150,10 +162,8 @@ class _HomeScreenState extends State<HomeScreen> {
     // workout and a calorie figure that are nobody's, and the client cannot tell
     // them from his own.
     final controller = widget.controller;
-    if (controller != null &&
-        !controller.isDemo &&
-        controller.overview == null) {
-      final failed = controller.failure != null;
+    if (controller != null && !controller.isDemo && _stateOverview == null) {
+      final failed = _failure != null;
       return Scaffold(
         backgroundColor: AppColors.background,
         body: SafeArea(
@@ -163,9 +173,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     title: AppLocalizations.of(context).loadErrorTitle,
                     message: AppLocalizations.of(context).loadErrorBody,
                     retryLabel: AppLocalizations.of(context).retry,
-                    onRetry: controller.busy ? null : controller.load,
+                    onRetry: _busy ? null : controller.load,
                   )
-                : controller.busy
+                : _busy
                     ? const SizedBox(
                         width: 26,
                         height: 26,
@@ -207,7 +217,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   // screen shows an empty week and no workout, which reads as
                   // "you have nothing today" when the app never reached the
                   // server.
-                  if (widget.controller?.failure != null)
+                  if (_failure != null)
                     _failureBanner(context),
                   _header(),
                   const SizedBox(height: 26),
@@ -271,9 +281,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(width: 8),
           GestureDetector(
-            onTap: widget.controller?.busy ?? false
-                ? null
-                : () => widget.controller?.load(),
+            onTap: _busy ? null : () => widget.controller?.load(),
             child: Text(t.retry,
                 style: AppTypography.caption
                     .copyWith(fontSize: 12, color: AppColors.gold)),
