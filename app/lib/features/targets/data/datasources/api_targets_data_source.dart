@@ -3,7 +3,7 @@ import '../../../../core/network/json_number.dart';
 import '../../domain/entities/nutrition_target.dart';
 import '../../domain/entities/targets_view.dart';
 import '../../domain/entities/target_suggestion.dart';
-import 'targets_remote_data_source.dart';
+import 'targets_data_source.dart';
 
 /// Nutrition targets through the FIT CLUB API.
 ///
@@ -11,7 +11,7 @@ import 'targets_remote_data_source.dart';
 /// on, and a suggestion is only a suggestion until a coach approves it. The API
 /// stores the inputs the suggestion was worked out from next to it, so the coach
 /// can judge the numbers rather than trust them.
-class ApiTargetsDataSource implements TargetsRemoteDataSource {
+class ApiTargetsDataSource implements TargetsDataSource {
   const ApiTargetsDataSource(this._api);
 
   final ApiClient _api;
