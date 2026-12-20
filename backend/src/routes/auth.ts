@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { q, one } from '../db';
 import { env } from '../env';
 import { ApiError, addMinutes, badRequest, conflict, idempotent, randomCode, randomToken, requestKey, sha256, unauthorized } from '../util';
-import { Ctx, route } from '../http';
+import { Ctx, route, versionedPath } from '../http';
 import {
   AuthUser,
   getUserById,
@@ -76,11 +76,17 @@ const changePasswordBody = z.object({
   new_password: passwordSchema,
 });
 
-function verificationLink(token: string): string {
-  return `${env.publicBaseUrl}/api/auth/verify-email/confirm?token=${token}`;
+/**
+ * The link a person clicks has to point at the route the server actually serves.
+ * Every route is mounted under the version prefix (see versionedPath), so a link
+ * built from the bare `/api/...` path answers 404 and the email looks broken even
+ * though the code inside it still works.
+ */
+export function verificationLink(token: string): string {
+  return `${env.publicBaseUrl}${versionedPath('/api/auth/verify-email/confirm')}?token=${token}`;
 }
-function resetLink(token: string): string {
-  return `${env.publicBaseUrl}/api/auth/reset-password/confirm?token=${token}`;
+export function resetLink(token: string): string {
+  return `${env.publicBaseUrl}${versionedPath('/api/auth/reset-password/confirm')}?token=${token}`;
 }
 
 async function createVerifiedAccount(
@@ -608,7 +614,7 @@ route({
   path: '/api/auth/reset-password/confirm',
   tag: 'Auth',
   summary: 'Open the reset link from the email (browser page)',
-  description: 'Shows a small form that posts the new password to /api/auth/reset-password with the token.',
+  description: 'Shows a small form that posts the new password to the versioned reset route with the token.',
   auth: 'public',
   query: z.object({ token: z.string().min(10) }),
   handler: async ({ query, res }: Ctx) => {
@@ -630,7 +636,7 @@ route({
                  e.preventDefault();
                  const msg = document.getElementById('msg');
                  msg.textContent = 'Saving...';
-                 const r = await fetch('/api/auth/reset-password', {
+                 const r = await fetch(${JSON.stringify(versionedPath('/api/auth/reset-password'))}, {
                    method: 'POST', headers: { 'Content-Type': 'application/json' },
                    body: JSON.stringify({ token: ${JSON.stringify(query.token)}, password: document.getElementById('pw').value })
                  });

@@ -44,7 +44,10 @@ test('a send carries the client token to the insert', async () => {
     assert.equal(res.json.data.duplicate, false);
     const insert = db.calls.find((c) => c.text.includes('insert into api.chat_messages'));
     assert.ok(insert.text.includes('client_token'), 'the column is written');
-    assert.equal(insert.params[6], TOKEN, 'the token reaches the row');
+    // The column list is (client_id, coach_id, sender_id, body, attachment_url,
+    // attachment_type, attachment_duration_s, client_token): the voice-note
+    // length sits in front of the token, so the token is the last parameter.
+    assert.equal(insert.params[insert.params.length - 1], TOKEN, 'the token reaches the row');
   } finally {
     server.close();
   }
