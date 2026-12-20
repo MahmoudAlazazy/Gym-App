@@ -25,7 +25,7 @@ import '../../../features/notifications/presentation/notifications_cubit.dart';
 import '../../../features/notifications/presentation/widgets/notification_announcer.dart';
 import '../../../features/plan/presentation/screens/your_plan_screen.dart';
 import '../../../features/plan/presentation/week_plan_cubit.dart';
-import '../../../features/profile/presentation/profile_controller.dart';
+import '../../../features/profile/presentation/profile_cubit.dart';
 import '../../../features/profile/presentation/screens/profile_menu_screen.dart';
 import '../../../features/profile/presentation/screens/profile_screen.dart';
 import '../../../features/progress/presentation/progress_cubit.dart';
@@ -81,7 +81,7 @@ export '../../../features/onboarding/presentation/screens/splash_screen.dart';
 export '../../../features/plan/presentation/screens/client_plan_screen.dart';
 export '../../../features/plan/presentation/screens/your_plan_screen.dart';
 export '../../../features/plan/presentation/week_plan_cubit.dart';
-export '../../../features/profile/presentation/profile_controller.dart';
+export '../../../features/profile/presentation/profile_cubit.dart';
 export '../../../features/content/data/datasources/api_content_source.dart';
 export '../../../features/content/presentation/screens/content_page_screen.dart';
 export '../../../features/legal/presentation/screens/legal_document_screen.dart';
@@ -140,7 +140,7 @@ Future<void> afterSignIn(BuildContext context, {SessionGate? gate}) async {
 /// the account screens, and the one row that ends the session. Every row opens
 /// a screen the app ships.
 Widget profileMenuScreen(BuildContext context) => ProfileMenuScreen(
-      controller: ProfileController(
+      controller: ProfileCubit(
         loadCurrentUser: ServiceLocator.loadCurrentUser,
         loadOffers: ServiceLocator.loadMembershipOffers,
         avatarRepository: ServiceLocator.avatarRepository,
@@ -198,7 +198,7 @@ Widget profileMenuScreen(BuildContext context) => ProfileMenuScreen(
     );
 
 Widget profileScreen(BuildContext context) => ProfileScreen(
-      controller: ProfileController(
+      controller: ProfileCubit(
         loadCurrentUser: ServiceLocator.loadCurrentUser,
         loadOffers: ServiceLocator.loadMembershipOffers,
         avatarRepository: ServiceLocator.avatarRepository,
