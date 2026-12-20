@@ -12,6 +12,10 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 /// An account that can be saved, and remembers what it was asked to save.
 class _Auth implements AuthRepository {
+  @override
+  Future<void> verifyResetCode(
+      {required String email, required String code}) async {}
+
   _Auth({this.error});
 
   final Object? error;

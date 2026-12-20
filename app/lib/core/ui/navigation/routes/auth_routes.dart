@@ -19,6 +19,7 @@ Map<String, WidgetBuilder> get authRoutes => {
       },
       signIn: (context) => SignInScreen(
             controller: authCubit(),
+            initialEmail: ServiceLocator.takeSignInEmail(),
             // The gate decides, so signing in here lands where a reopened app
             // would: the coach list for a client with answers on file.
             onSignedIn: () => unawaited(afterSignIn(context)),
@@ -43,9 +44,14 @@ Map<String, WidgetBuilder> get authRoutes => {
               context.pushReplacement(signIn),
         );
       },
+      // The reset ends at the sign-in form with the address already filled in:
+      // the person signs in with the password he just chose, so he sees it work.
       resetPassword: (context) => ResetPasswordScreen(
             controller: authCubit(),
-            onSignedIn: () => unawaited(afterSignIn(context)),
+            onFinished: (email) {
+              ServiceLocator.prefillSignIn(email);
+              context.pushReplacement(signIn);
+            },
           ),
       verifyEmail: (context) => VerifyEmailScreen(
             controller: authCubit(),

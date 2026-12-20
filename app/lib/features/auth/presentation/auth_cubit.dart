@@ -50,6 +50,7 @@ class AuthCubit extends Cubit<AuthState> {
     VerifyEmail? verifyEmail,
     ResendVerification? resendVerification,
     ForgotPassword? forgotPassword,
+    VerifyResetCode? verifyResetCode,
     ResetPassword? resetPassword,
   })  : _loadCurrentUser = loadCurrentUser,
         _signIn = signIn,
@@ -58,6 +59,7 @@ class AuthCubit extends Cubit<AuthState> {
         _verifyEmail = verifyEmail,
         _resendVerification = resendVerification,
         _forgotPassword = forgotPassword,
+        _verifyResetCode = verifyResetCode,
         _resetPassword = resetPassword,
         super(AuthState(
           isDemo: loadCurrentUser == null,
@@ -71,6 +73,7 @@ class AuthCubit extends Cubit<AuthState> {
   final VerifyEmail? _verifyEmail;
   final ResendVerification? _resendVerification;
   final ForgotPassword? _forgotPassword;
+  final VerifyResetCode? _verifyResetCode;
   final ResetPassword? _resetPassword;
 
   AppUser? _user;
@@ -221,6 +224,18 @@ class AuthCubit extends Cubit<AuthState> {
           return null;
         },
       );
+    });
+  }
+
+  /// Checks the emailed code on its own, so the screen can move on to the new
+  /// password only once the code is known to be right.
+  Future<bool> verifyResetCode(String code) async {
+    final useCase = _verifyResetCode;
+    final email = _pendingEmail;
+    if (useCase == null || email == null) return false;
+    return _run(() async {
+      final result = await useCase(email: email, code: code);
+      return result.fold((failure) => failure, (_) => null);
     });
   }
 

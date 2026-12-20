@@ -119,11 +119,22 @@ class AuthApiDataSource implements AuthDataSource {
   }
 
   @override
-  @override
   Future<void> forgotPassword({required String email}) async {
     await _api.post(
       '/api/v1/auth/forgot-password',
       body: {'email': email.trim()},
+      authenticated: false,
+    );
+  }
+
+  /// The code is checked before the app asks for a password, so a wrong or
+  /// expired code is refused while it is still on screen.
+  @override
+  Future<void> verifyResetCode(
+      {required String email, required String code}) async {
+    await _api.post(
+      '/api/v1/auth/verify-reset-code',
+      body: {'email': email.trim(), 'code': code.trim()},
       authenticated: false,
     );
   }

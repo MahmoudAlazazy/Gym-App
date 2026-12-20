@@ -292,6 +292,24 @@ function esc(value: string | null | undefined): string {
     .replace(/'/g, '&#39;');
 }
 
+/**
+ * The six digits, as text a person can select with a thumb.
+ *
+ * They are a plain text node in a monospace face on their own line: not an
+ * image, not inside a link, and not split by markup, so a long press selects
+ * exactly the digits. A table carries the background because Gmail drops some
+ * block styling but keeps a table cell, and the select rules are repeated
+ * because a client that sets user-select:none on its own wrapper otherwise
+ * takes the code away from the person it was sent to.
+ */
+function codeBlock(code: string): string {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 20px;border-collapse:separate">
+      <tr><td align="center" style="background:#f4f6fa;border-radius:12px;padding:18px 10px;-webkit-user-select:text;user-select:text">
+        <div style="-webkit-user-select:text;user-select:text;cursor:text;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono','Courier New',monospace;font-size:34px;line-height:40px;letter-spacing:.16em;font-weight:700;color:#12151c">${code}</div>
+      </td></tr>
+    </table>`;
+}
+
 export function verificationEmail(p: { name?: string | null; code: string; link: string; minutes: number; role: string }) {
   const hello = p.name ? `Hi ${esc(p.name)},` : 'Hi,';
   const roleLine = p.role === 'coach' ? 'حساب مدرب / coach account' : 'حساب عميل / client account';
@@ -299,19 +317,26 @@ export function verificationEmail(p: { name?: string | null; code: string; link:
     `${hello}`,
     ``,
     `Confirm your ${env.appName} email to finish creating your account (${roleLine}).`,
-    `Your code: ${p.code}`,
+    `Your code:`,
+    ``,
+    `${p.code}`,
+    ``,
     `Or open this link: ${p.link}`,
     ``,
     `The code and link expire in ${p.minutes} minutes. If you did not sign up, ignore this email.`,
     ``,
-    `أكّد بريدك لإكمال إنشاء الحساب (${roleLine}). الكود: ${p.code}`,
+    `أكّد بريدك لإكمال إنشاء الحساب (${roleLine}). الكود:`,
+    ``,
+    `${p.code}`,
     `أو افتح الرابط: ${p.link}`,
     `صلاحية الكود ${p.minutes} دقيقة.`,
   ].join('\n');
   const html = shell(`
     <h2 style="font-size:20px;margin:14px 0 6px">Confirm your email</h2>
     <p style="color:#4a5058;font-size:14px;margin:0 0 18px">${hello} finish creating your ${roleLine}.</p>
-    <div style="font-size:34px;letter-spacing:.32em;font-weight:800;background:#f4f6fa;border-radius:12px;padding:16px;text-align:center">${p.code}</div>
+    <p style="color:#4a5058;font-size:13px;margin:0 0 2px">Your code</p>
+    ${codeBlock(p.code)}
+    <p style="color:#8a8f98;font-size:12px;margin:0 0 16px;text-align:center">Press and hold the code to copy it, then paste it in the app.<br/>اضغط مطولًا على الكود لنسخه ثم الصقه في التطبيق.</p>
     <p style="text-align:center;margin:18px 0"><a href="${p.link}" style="background:#12151c;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-size:14px;display:inline-block">Confirm and continue</a></p>
     <p style="color:#8a8f98;font-size:12px;margin:0 0 16px;text-align:center">Or paste this link in a browser:<br/>${p.link}</p>
     <p style="color:#8a8f98;font-size:13px;margin:0 0 6px">Expires in ${p.minutes} minutes.</p>
@@ -321,26 +346,37 @@ export function verificationEmail(p: { name?: string | null; code: string; link:
   return { subject: `${env.appName}: confirm your email (${p.code})`, text, html };
 }
 
-export function passwordResetEmail(p: { name?: string | null; code: string; link: string; minutes: number }) {
-  const hello = p.name ? `Hi ${esc(p.name)},` : 'Hi,';
+export function passwordResetEmail(p: { name?: string | null; code: string; minutes: number }) {
+  const hello = p.name ? `Hi ${p.name},` : 'Hi,';
+  // No link on purpose. The new password is chosen inside the app, so the mail
+  // carries the six digits and nothing that sends him to a browser page.
   const text = [
     hello,
     ``,
     `Reset your ${env.appName} password.`,
-    `Your code: ${p.code}`,
-    `Or open this link: ${p.link}`,
+    `Your code:`,
     ``,
+    `${p.code}`,
+    ``,
+    `Enter it in the app on the forgot password screen, then choose a new password.`,
     `Expires in ${p.minutes} minutes. If this was not you, ignore this email.`,
     ``,
-    `إعادة تعيين كلمة السر. الكود: ${p.code}`,
-    `الرابط: ${p.link}`,
+    `إعادة تعيين كلمة السر. الكود:`,
+    ``,
+    `${p.code}`,
+    ``,
+    `اكتبه في التطبيق في شاشة نسيت كلمة السر، ثم اختر كلمة سر جديدة.`,
+    `صلاحية الكود ${p.minutes} دقيقة.`,
   ].join('\n');
   const html = shell(`
     <h2 style="font-size:20px;margin:14px 0 6px">Reset your password</h2>
-    <p style="color:#4a5058;font-size:14px;margin:0 0 18px">${hello} use the code or the link below.</p>
-    <div style="font-size:34px;letter-spacing:.32em;font-weight:800;background:#f4f6fa;border-radius:12px;padding:16px;text-align:center">${p.code}</div>
-    <p style="text-align:center;margin:18px 0"><a href="${p.link}" style="background:#12151c;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-size:14px;display:inline-block">Choose a new password</a></p>
-    <p style="color:#8a8f98;font-size:12px;margin:0;text-align:center">Expires in ${p.minutes} minutes.</p>
+    <p style="color:#4a5058;font-size:14px;margin:0 0 2px">${hello} here is your code.</p>
+    <p style="color:#4a5058;font-size:13px;margin:0 0 2px">Your code</p>
+    ${codeBlock(p.code)}
+    <p style="color:#8a8f98;font-size:12px;margin:0 0 16px;text-align:center">Press and hold the code to copy it, then paste it in the app.<br/>اضغط مطولًا على الكود لنسخه ثم الصقه في التطبيق.</p>
+    <p style="color:#4a5058;font-size:14px;margin:0 0 6px">Enter it on the forgot password screen in the ${env.appName} app, then choose a new password there. The code expires in ${p.minutes} minutes.</p>
+    <hr style="border:none;border-top:1px solid #eceef2;margin:18px 0" />
+    <p style="direction:rtl;color:#4a5058;font-size:14px;margin:0">اكتب الكود في التطبيق في شاشة نسيت كلمة السر ثم اختر كلمة سر جديدة. صلاحية الكود ${p.minutes} دقيقة.</p>
   `);
   return { subject: `${env.appName}: reset your password (${p.code})`, text, html };
 }

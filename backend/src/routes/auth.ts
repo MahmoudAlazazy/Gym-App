@@ -18,6 +18,41 @@ import { passwordResetEmail, sendMail, verificationEmail } from '../mailer';
 import { clientIp, rateLimit } from '../ratelimit';
 
 const emailSchema = z.string().trim().toLowerCase().email().max(200);
+
+/**
+ * The reset row behind an email and a code.
+ *
+ * Both the step that only checks the code and the step that finally sets the
+ * password go through here, so a wrong code is counted once wherever it is
+ * tried, and the ceiling on attempts cannot be sidestepped by trying the other
+ * endpoint.
+ */
+async function resetRowForCode(email: string, code: string): Promise<any> {
+  const user = await one<any>(`select id from api.users where lower(email) = $1`, [email]);
+  const reset = user
+    ? await one<any>(
+        `select * from api.password_resets where user_id = $1 and consumed_at is null order by created_at desc limit 1`,
+        [user.id],
+      )
+    : null;
+  if (!reset) throw badRequest('Reset code is invalid. Ask for a new email.');
+  if (new Date(reset.expires_at).getTime() < Date.now()) {
+    throw badRequest('That reset code expired. Ask for a new email.');
+  }
+  if (sha256(code) !== reset.code_hash) {
+    const attempts = Number(reset.attempts ?? 0) + 1;
+    await q(`update api.password_resets set attempts = $2 where id = $1`, [reset.id, attempts]);
+    if (attempts >= MAX_RESET_ATTEMPTS) {
+      // The code space is a million wide; without a ceiling this endpoint was a
+      // slow but complete brute force against a real account.
+      await q(`update api.password_resets set consumed_at = now() where id = $1`, [reset.id]);
+      throw new ApiError(429, 'too_many_attempts', 'Too many wrong codes. Ask for a new reset email.');
+    }
+    throw badRequest('That reset code is not correct.');
+  }
+  return reset;
+}
+
 // Matches the rule the client app already enforces on its form (6 characters).
 const passwordSchema = z.string().min(6, 'Password must be at least 6 characters').max(72);
 
@@ -84,9 +119,6 @@ const changePasswordBody = z.object({
  */
 export function verificationLink(token: string): string {
   return `${env.publicBaseUrl}${versionedPath('/api/auth/verify-email/confirm')}?token=${token}`;
-}
-export function resetLink(token: string): string {
-  return `${env.publicBaseUrl}${versionedPath('/api/auth/reset-password/confirm')}?token=${token}`;
 }
 
 async function createVerifiedAccount(
@@ -537,10 +569,12 @@ route({
         `insert into api.password_resets (user_id, code_hash, token_hash, expires_at) values ($1,$2,$3,$4)`,
         [user.id, sha256(code), sha256(token), addMinutes(env.passwordResetTtlMinutes).toISOString()],
       );
+      // The mail carries the digits only: the new password is chosen in the app,
+      // so nothing here sends him to a browser page. The token is still stored
+      // because the row keeps one, and POST /auth/reset-password accepts it.
       const mail = passwordResetEmail({
         name: user.full_name,
         code,
-        link: resetLink(token),
         minutes: env.passwordResetTtlMinutes,
       });
       const delivery = await sendMail({ to: user.email, ...mail });
@@ -579,24 +613,7 @@ route({
     if (body.token) {
       reset = await one<any>(`select * from api.password_resets where token_hash = $1 and consumed_at is null`, [sha256(body.token)]);
     } else if (body.email && body.code) {
-      const user = await one<any>(`select id from api.users where lower(email) = $1`, [body.email]);
-      if (user) {
-        reset = await one<any>(
-          `select * from api.password_resets where user_id = $1 and consumed_at is null order by created_at desc limit 1`,
-          [user.id],
-        );
-        if (reset && sha256(body.code) !== reset.code_hash) {
-          const attempts = Number(reset.attempts ?? 0) + 1;
-          await q(`update api.password_resets set attempts = $2 where id = $1`, [reset.id, attempts]);
-          if (attempts >= MAX_RESET_ATTEMPTS) {
-            // The code space is a million wide; without a ceiling the endpoint
-            // was a slow but complete brute force against a real account.
-            await q(`update api.password_resets set consumed_at = now() where id = $1`, [reset.id]);
-            throw new ApiError(429, 'too_many_attempts', 'Too many wrong codes. Ask for a new reset email.');
-          }
-          throw badRequest('That reset code is not correct.');
-        }
-      }
+      reset = await resetRowForCode(body.email, body.code);
     }
     if (!reset) throw badRequest('Reset code or link is invalid. Ask for a new email.');
     if (new Date(reset.expires_at).getTime() < Date.now()) throw badRequest('That reset code expired. Ask for a new email.');
@@ -610,43 +627,19 @@ route({
 });
 
 route({
-  method: 'get',
-  path: '/api/auth/reset-password/confirm',
+  method: 'post',
+  path: '/api/auth/verify-reset-code',
   tag: 'Auth',
-  summary: 'Open the reset link from the email (browser page)',
-  description: 'Shows a small form that posts the new password to the versioned reset route with the token.',
+  summary: 'Check a reset code before the app asks for the new password',
+  description:
+    'The app collects the code on its own screen and only then asks for the new password twice. Checking here means a wrong code is refused while the code is on screen, not after a password has been typed.',
   auth: 'public',
-  query: z.object({ token: z.string().min(10) }),
-  handler: async ({ query, res }: Ctx) => {
-    const reset = await one<any>(`select id, expires_at, consumed_at from api.password_resets where token_hash = $1`, [sha256(query.token)]);
-    const valid = reset && !reset.consumed_at && new Date(reset.expires_at).getTime() > Date.now();
-    res.status(200).send(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>New password · ${env.appName}</title></head>
-    <body style="margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:#0f1115;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px">
-      <div style="max-width:440px;background:#fff;border-radius:16px;padding:28px;width:100%">
-        <div style="font-size:12px;letter-spacing:.2em;color:#8a8f98;font-weight:700">${env.appName}</div>
-        <h1 style="font-size:20px;margin:12px 0 6px">Choose a new password</h1>
-        ${valid
-          ? `<form id="f"><input id="pw" type="password" minlength="8" required placeholder="New password"
-               style="width:100%;padding:12px;border:1px solid #dfe3ea;border-radius:10px;font-size:15px;margin:12px 0" />
-             <button type="submit" style="width:100%;padding:12px;border:0;border-radius:10px;background:#12151c;color:#fff;font-size:15px">Save password</button>
-             <p id="msg" style="font-size:14px;color:#4a5058"></p></form>
-             <script>
-               document.getElementById('f').addEventListener('submit', async (e) => {
-                 e.preventDefault();
-                 const msg = document.getElementById('msg');
-                 msg.textContent = 'Saving...';
-                 const r = await fetch(${JSON.stringify(versionedPath('/api/auth/reset-password'))}, {
-                   method: 'POST', headers: { 'Content-Type': 'application/json' },
-                   body: JSON.stringify({ token: ${JSON.stringify(query.token)}, password: document.getElementById('pw').value })
-                 });
-                 const j = await r.json().catch(() => ({}));
-                 msg.textContent = r.ok ? 'Password saved. Open the app and log in.' : (j?.error?.message || 'Could not save. Ask for a new link.');
-                 if (r.ok) document.getElementById('f').innerHTML = '<p style="color:#12a150;font-size:15px">Password saved. You can close this page.</p>';
-               });
-             </script>`
-          : `<p style="color:#d93f3f;font-size:15px">This link expired or was already used. Ask for a new reset email from the app.</p>`}
-      </div></body></html>`);
+  body: z.object({ email: emailSchema, code: z.string().trim().regex(/^\d{4,8}$/, 'Enter the six digits from the email') }),
+  responses: { '400': 'Code invalid or expired', '429': 'Too many wrong codes' },
+  handler: async ({ body, req }: Ctx) => {
+    rateLimit(`verify-reset:${clientIp(req)}`, 20, 15 * 60_000);
+    const reset = await resetRowForCode(body.email, body.code);
+    return { status: 'code_accepted', expires_at: reset.expires_at };
   },
 });
 

@@ -30,15 +30,10 @@ function linkPath(text) {
   return found[1];
 }
 
-test('the reset email links to the versioned page, and that page opens', async () => {
+test('the reset email carries the code and no link to a browser page', async () => {
   const db = makeDb([
     { match: 'from api.users where lower(email) = $1', rows: [{ id: 'u-1', email: 'reset@example.com', full_name: 'Reset Test' }] },
     { match: 'insert into api.password_resets', rows: [] },
-    // The confirm page looks the token up before it renders the form.
-    {
-      match: 'from api.password_resets where token_hash = $1',
-      rows: [{ id: 'r-1', expires_at: new Date(Date.now() + 600_000).toISOString(), consumed_at: null }],
-    },
   ]);
   const { server, base } = await bootApp(db);
   try {
@@ -48,19 +43,22 @@ test('the reset email links to the versioned page, and that page opens', async (
       body: { email: 'reset@example.com' },
     });
     assert.equal(sent.status, 200, sent.text);
-    assert.equal(sent.json.data.status, 'reset_email_sent');
 
     const outbox = mailer.mailOutbox();
     assert.equal(outbox.length, 1, 'exactly one message was handed to the transport');
-    const path = linkPath(outbox[0].text);
-    assert.match(path, VERSIONED, `the link points at the served route, not ${path}`);
-    assert.match(linkPath(outbox[0].html), VERSIONED, 'the html body carries the same link');
+    const mail = outbox[0];
+    // The new password is chosen in the app. A link would send him to a browser
+    // page instead, which is the thing this flow is not.
+    assert.doesNotMatch(mail.text, /https?:\/\//, 'the text part carries no link');
+    // The footer names the API host as text; what must not be there is a link.
+    assert.doesNotMatch(mail.html, /<a\s|href=/i, 'the html carries no link');
+    assert.doesNotMatch(mail.html, /reset-password/, 'no browser page is offered');
+    assert.doesNotMatch(mail.text, /reset-password/, 'no route is named in the mail');
 
-    const page = await call(base, path);
-    assert.equal(page.status, 200, page.text);
-    assert.match(page.text, /Choose a new password/, 'the link renders the reset form');
-    // The form has to post to the versioned route too, or saving the password fails.
-    assert.match(page.text, /"\/api\/v1\/auth\/reset-password"/, 'the form posts to the versioned route');
+    const code = mail.text.match(/^\s*(\d{6})\s*$/m);
+    assert.ok(code, 'the code is a line of its own');
+    assert.ok(mail.html.includes(code[1]), 'the html carries the same code');
+    assert.match(mail.html, /forgot password screen/, 'the mail says where to type it');
   } finally {
     server.close();
   }

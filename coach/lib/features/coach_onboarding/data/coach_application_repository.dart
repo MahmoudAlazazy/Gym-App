@@ -30,6 +30,13 @@ abstract class CoachApplicationRepository {
   /// a session afterwards; false means the project wants the email confirmed
   /// first.
   Future<bool> createAccount({required String email, required String password});
+
+  /// Finishes the signup with the code from the mail. True means the account
+  /// now exists and the session is kept.
+  Future<bool> verifyEmailCode({required String email, required String code});
+
+  /// Sends a fresh code to an address that is still waiting.
+  Future<void> resendVerificationCode(String email);
 }
 
 class SupabaseCoachApplicationRepository implements CoachApplicationRepository {
@@ -105,6 +112,21 @@ class SupabaseCoachApplicationRepository implements CoachApplicationRepository {
     final response = await _db.auth.signUp(email: email.trim(), password: password);
     return response.session != null;
   }
+
+  @override
+  Future<bool> verifyEmailCode(
+      {required String email, required String code}) async {
+    final response = await _db.auth.verifyOTP(
+      type: OtpType.signup,
+      email: email.trim(),
+      token: code.trim(),
+    );
+    return response.session != null;
+  }
+
+  @override
+  Future<void> resendVerificationCode(String email) =>
+      _db.auth.resend(type: OtpType.signup, email: email.trim());
 
   /// The exact row the app writes. It carries no status: the column defaults to
   /// 'draft' and the transition guard only lets the app ask for draft or pending.

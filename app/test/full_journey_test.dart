@@ -128,6 +128,10 @@ class _Backend {
 
 class _AuthAdapter implements AuthRepository {
   @override
+  Future<void> verifyResetCode(
+      {required String email, required String code}) async {}
+
+  @override
   Future<void> deleteAccount({required String password}) async {}
 
   @override

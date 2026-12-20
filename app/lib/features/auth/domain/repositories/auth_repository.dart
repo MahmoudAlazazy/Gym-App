@@ -23,6 +23,9 @@ abstract interface class AuthRepository {
   /// Emails a password reset code and link.
   Future<void> forgotPassword({required String email});
 
+  /// Checks the emailed code on its own, before a new password is asked for.
+  Future<void> verifyResetCode({required String email, required String code});
+
   /// Sets a new password with the emailed code. The caller signs in after it.
   Future<void> resetPassword({
     required String email,

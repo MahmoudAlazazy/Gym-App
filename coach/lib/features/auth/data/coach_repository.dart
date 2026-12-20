@@ -20,7 +20,10 @@ abstract class CoachRepository {
   /// Emails a six-digit recovery code to a coach address.
   Future<void> forgotPassword(String email);
 
-  /// Sets a new password from that code. The caller loads the session after it.
+  /// Checks the code on its own, before the app asks for a new password.
+  Future<void> verifyResetCode({required String email, required String code});
+
+  /// Sets a new password from that code. The caller signs in after it.
   Future<void> resetPassword({
     required String email,
     required String code,
@@ -76,16 +79,27 @@ class SupabaseCoachRepository implements CoachRepository {
       _db.auth.resetPasswordForEmail(email.trim());
 
   @override
-  Future<void> resetPassword({
-    required String email,
-    required String code,
-    required String newPassword,
-  }) async {
+  Future<void> verifyResetCode(
+      {required String email, required String code}) async {
+    // Supabase spends the code here and leaves a recovery session behind, which
+    // is what lets the password be changed on the next step.
     await _db.auth.verifyOTP(
       type: OtpType.recovery,
       email: email.trim(),
       token: code.trim(),
     );
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    // A code is single use: verify it only when the screen did not already.
+    if (_db.auth.currentSession == null) {
+      await verifyResetCode(email: email, code: code);
+    }
     await _db.auth.updateUser(UserAttributes(password: newPassword));
   }
 

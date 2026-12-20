@@ -547,6 +547,18 @@ class DemoBackend
   }
 
   @override
+  Future<bool> verifyEmailCode(
+      {required String email, required String code}) async {
+    await _wait();
+    return code == '123456';
+  }
+
+  @override
+  Future<void> resendVerificationCode(String email) async {
+    await _wait();
+  }
+
+  @override
   Future<CoachProfile?> loadSignedIn() async {
     // The session read is not part of the failing-reads mode: that mode is for
     // proving what a screen does when its data does not come back, and the app
@@ -573,6 +585,15 @@ class DemoBackend
   @override
   Future<void> forgotPassword(String email) async {
     _resetEmail = email.trim();
+  }
+
+  @override
+  Future<void> verifyResetCode(
+      {required String email, required String code}) async {
+    await _wait();
+    if (code != '123456' || email.trim() != _resetEmail) {
+      throw StateError('invalid code');
+    }
   }
 
   @override

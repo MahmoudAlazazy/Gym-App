@@ -64,3 +64,46 @@ test('signup emails a six-digit code, and the same code finishes the account', a
     server.close();
   }
 });
+
+test('the code is checked on its own before the app asks for a password', async () => {
+  // The app collects the code on its own screen, so a wrong code has to be
+  // refused there rather than after the person has typed a new password twice.
+  const crypto = await import('node:crypto');
+  const sha256 = (value) => crypto.createHash('sha256').update(value).digest('hex');
+  const CODE = '424242';
+  const row = {
+    id: 'r-1',
+    user_id: 'u-1',
+    code_hash: sha256(CODE),
+    token_hash: 'unused',
+    attempts: 0,
+    expires_at: new Date(Date.now() + 600_000).toISOString(),
+    consumed_at: null,
+  };
+  const db = makeDb([
+    { match: 'from api.users where lower(email) = $1', rows: [{ id: 'u-1', email: 'verify@example.com', full_name: 'V' }] },
+    { match: 'insert into api.password_resets', rows: [] },
+    { match: 'select * from api.password_resets where user_id = $1', rows: [row] },
+  ]);
+  const { server, base } = await bootApp(db);
+  try {
+    const good = await call(base, '/api/v1/auth/verify-reset-code', {
+      method: 'POST',
+      body: { email: 'verify@example.com', code: CODE },
+    });
+    assert.equal(good.status, 200, good.text);
+    assert.equal(good.json.data.status, 'code_accepted');
+
+    const wrong = await call(base, '/api/v1/auth/verify-reset-code', {
+      method: 'POST',
+      body: { email: 'verify@example.com', code: '000000' },
+    });
+    assert.equal(wrong.status, 400, wrong.text);
+    // The wrong try is counted, so the final step cannot be used to guess.
+    const bumped = db.calls.find((c) => c.text.includes('set attempts = $2'));
+    assert.ok(bumped, 'a wrong code raises the attempt count');
+    assert.equal(Number(bumped.params[1]), 1);
+  } finally {
+    server.close();
+  }
+});

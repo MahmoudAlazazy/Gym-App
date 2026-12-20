@@ -101,7 +101,27 @@ class SessionCubit extends Cubit<SessionState> {
     }
   }
 
-  /// Sets the new password and opens the session, so a reset ends signed in.
+  /// Checks the emailed code on its own, so the screen asks for a new password
+  /// only once the code is known to be right.
+  Future<bool> verifyResetCode(String code) async {
+    final email = state.resetEmail;
+    if (email == null) return false;
+    emit(SessionState(
+        stage: state.stage, profile: state.profile, busy: true));
+    try {
+      await _repo.verifyResetCode(email: email, code: code);
+      emit(SessionState(
+          stage: state.stage, profile: state.profile, resetEmail: email));
+      return true;
+    } catch (_) {
+      emit(SessionState(
+          stage: state.stage, profile: state.profile, resetEmail: email));
+      return false;
+    }
+  }
+
+  /// Sets the new password. No session is opened: he signs in himself with the
+  /// password he just chose, on the form the screen returns him to.
   Future<bool> resetPassword(
       {required String code, required String newPassword}) async {
     final email = state.resetEmail;
@@ -111,9 +131,9 @@ class SessionCubit extends Cubit<SessionState> {
     try {
       await _repo.resetPassword(
           email: email, code: code, newPassword: newPassword);
-      final profile = await _repo.loadSignedIn();
-      _apply(profile, busy: false);
-      return state.stage == SessionStage.ready;
+      emit(SessionState(
+          stage: state.stage, profile: state.profile, resetEmail: email));
+      return true;
     } catch (_) {
       emit(SessionState(
           stage: state.stage, profile: state.profile, resetEmail: email));

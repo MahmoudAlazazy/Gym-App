@@ -14,6 +14,10 @@ import 'package:gym_app/features/onboarding/domain/usecases/goal_usecases.dart';
 
 class _Auth implements AuthRepository {
   @override
+  Future<void> verifyResetCode(
+      {required String email, required String code}) async {}
+
+  @override
   Future<void> deleteAccount({required String password}) async {}
 
   @override

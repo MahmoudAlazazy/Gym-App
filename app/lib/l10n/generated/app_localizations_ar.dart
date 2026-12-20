@@ -2872,4 +2872,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chatVoiceUnavailable => 'الرسالة دي مش بتشتغل.';
+
+  @override
+  String get pasteCode => 'الصق الكود';
+
+  @override
+  String get resetCodeTitle => 'أدخل الكود';
+
+  @override
+  String get resetCodeBody =>
+      'أرسلنا كودًا من ٦ أرقام إلى بريدك. اكتبه هنا أو الصقه.';
+
+  @override
+  String get codeContinue => 'متابعة';
+
+  @override
+  String get passwordRule => '٦ أحرف على الأقل';
+
+  @override
+  String get passwordsDontMatch => 'كلمتا السر غير متطابقتين.';
+
+  @override
+  String get resetSavePassword => 'احفظ كلمة السر';
+
+  @override
+  String get resetChanged =>
+      'تم تغيير كلمة السر. سجّل الدخول بكلمة السر الجديدة.';
 }

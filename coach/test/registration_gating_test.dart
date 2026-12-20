@@ -19,6 +19,8 @@ class _Recording implements CoachApplicationRepository {
   @override
   final bool hasSession;
 
+  final List<String> verified = <String>[];
+
   int created = 0;
   int uploads = 0;
   int saves = 0;
@@ -50,6 +52,16 @@ class _Recording implements CoachApplicationRepository {
     created++;
     return true;
   }
+
+  @override
+  Future<bool> verifyEmailCode(
+      {required String email, required String code}) async {
+    verified.add(code);
+    return code == '123456';
+  }
+
+  @override
+  Future<void> resendVerificationCode(String email) async {}
 }
 
 /// The same application with the document still to be chosen.

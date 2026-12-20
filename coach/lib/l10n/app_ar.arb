@@ -895,5 +895,20 @@
   "errTooMany": "محاولات كتير. استنى دقيقة وجرّب تاني.",
   "errFileTooLarge": "الملف أكبر من المسموح. صغّره وجرّب تاني.",
   "errUpload": "الملف مطلعش. جرّب تاني.",
-  "errPickDocument": "الملف مش مقروء. جرّب ملف تاني."
+  "errPickDocument": "الملف مش مقروء. جرّب ملف تاني.",
+  "pasteCode": "الصق الكود",
+  "resetCodeTitle": "أدخل الكود",
+  "resetCodeBody": "أرسلنا كودًا من ٦ أرقام إلى بريدك. اكتبه هنا أو الصقه.",
+  "codeContinue": "متابعة",
+  "passwordRule": "٦ أحرف على الأقل",
+  "passwordsDontMatch": "كلمتا السر غير متطابقتين.",
+  "resetSavePassword": "احفظ كلمة السر",
+  "resetChanged": "تم تغيير كلمة السر. سجّل الدخول بكلمة السر الجديدة.",
+  "confirmNewPasswordLabel": "تأكيد كلمة السر",
+  "verifyEmailTitle": "أكّد بريدك",
+  "verifyEmailBody": "أرسلنا كودًا من ٦ أرقام إلى بريدك. اكتبه لإنشاء الحساب.",
+  "verifyEmailAction": "أنشئ الحساب",
+  "verifyEmailRejected": "الكود غير صحيح أو انتهت صلاحيته.",
+  "resendCode": "أرسل الكود مرة أخرى",
+  "emailTaken": "هذا البريد له حساب بالفعل. سجّل الدخول."
 }

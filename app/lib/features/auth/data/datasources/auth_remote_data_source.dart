@@ -107,13 +107,24 @@ class AuthRemoteDataSource implements AuthDataSource {
       _client.auth.resetPasswordForEmail(email.trim());
 
   @override
+  Future<void> verifyResetCode(
+      {required String email, required String code}) async {
+    // Supabase spends the code here and leaves a recovery session behind, which
+    // is what lets the password be changed on the next step.
+    await _client.auth.verifyOTP(
+        type: OtpType.recovery, email: email.trim(), token: code.trim());
+  }
+
+  @override
   Future<void> resetPassword({
     required String email,
     required String code,
     required String newPassword,
   }) async {
-    await _client.auth.verifyOTP(
-        type: OtpType.recovery, email: email.trim(), token: code.trim());
+    // A code is single use: verify it only when the screen did not already.
+    if (_client.auth.currentSession == null) {
+      await verifyResetCode(email: email, code: code);
+    }
     await _client.auth.updateUser(UserAttributes(password: newPassword));
   }
 

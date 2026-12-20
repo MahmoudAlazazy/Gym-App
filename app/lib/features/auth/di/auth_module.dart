@@ -17,6 +17,7 @@ void registerAuthModule(GetIt getIt) {
   _put<VerifyEmail>(getIt, ServiceLocator.verifyEmail);
   _put<ResendVerification>(getIt, ServiceLocator.resendVerification);
   _put<ForgotPassword>(getIt, ServiceLocator.forgotPassword);
+  _put<VerifyResetCode>(getIt, ServiceLocator.verifyResetCode);
   _put<ResetPassword>(getIt, ServiceLocator.resetPassword);
 
   if (getIt.isRegistered<AuthCubit>()) getIt.unregister<AuthCubit>();
@@ -29,6 +30,7 @@ void registerAuthModule(GetIt getIt) {
       verifyEmail: _of<VerifyEmail>(getIt),
       resendVerification: _of<ResendVerification>(getIt),
       forgotPassword: _of<ForgotPassword>(getIt),
+      verifyResetCode: _of<VerifyResetCode>(getIt),
       resetPassword: _of<ResetPassword>(getIt),
     ),
   );

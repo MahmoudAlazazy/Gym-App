@@ -1200,5 +1200,13 @@
   "chatRecording": "بيسجل…",
   "chatRecordingFull": "وصل للحد الأقصى، بيتبعت…",
   "chatVoiceNote": "رسالة صوتية",
-  "chatVoiceUnavailable": "الرسالة دي مش بتشتغل."
+  "chatVoiceUnavailable": "الرسالة دي مش بتشتغل.",
+  "pasteCode": "الصق الكود",
+  "resetCodeTitle": "أدخل الكود",
+  "resetCodeBody": "أرسلنا كودًا من ٦ أرقام إلى بريدك. اكتبه هنا أو الصقه.",
+  "codeContinue": "متابعة",
+  "passwordRule": "٦ أحرف على الأقل",
+  "passwordsDontMatch": "كلمتا السر غير متطابقتين.",
+  "resetSavePassword": "احفظ كلمة السر",
+  "resetChanged": "تم تغيير كلمة السر. سجّل الدخول بكلمة السر الجديدة."
 }

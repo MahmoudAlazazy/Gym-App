@@ -135,7 +135,10 @@ class _SignInScreenState extends State<SignInScreen> {
                           builder: (_) => ResetPasswordScreen(
                             controller: widget.controller,
                             initialEmail: _email.text.trim(),
-                            onSignedIn: widget.onSignedIn,
+                            // The form underneath already holds the address, so
+                            // a finished reset comes back to it and he signs in
+                            // with the password he just chose.
+                            onFinished: (_) => Navigator.of(context).pop(),
                           ),
                         ),
                       ),
