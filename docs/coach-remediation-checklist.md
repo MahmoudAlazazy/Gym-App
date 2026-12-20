@@ -78,7 +78,7 @@ The 33 failures had three causes, none of them a broken screen:
 | # | Item | Status |
 | --- | --- | --- |
 | 9.1 | `flutter analyze` | 0 findings |
-| 9.2 | `flutter test` | 221 passed, 0 failed |
+| 9.2 | `flutter test` | 223 passed, 0 failed |
 | 9.3 | The journey tests walked the old dashboard: the shortcuts moved and the library card is gone, so they now use the shortcuts that replaced it | fixed |
 | 9.4 | `states_test` expected copy the dashboard no longer writes | fixed |
 | 9.13 | `session_restore_test` had a case named "the retry reads the session again and opens the app" that never tapped retry and asserted one read — a name promising coverage it did not have. The retry is now covered where it lives (9.12) and this case is named for what it pins | fixed |
@@ -113,23 +113,27 @@ The 33 failures had three causes, none of them a broken screen:
 Each split moves code and changes no widget: the goldens for that screen are the
 check, and they passed unchanged.
 
-### Phase 5 — networking and DI, Phase 8 — performance, Phase 10 — the final report
+### Phase 8 — performance and memory
 
-These three are open. Nothing above claims them: the phases before them are
-done, and this block says what is left so the checklist is not read as
-"everything".
+| # | Item | Status |
+| --- | --- | --- |
+| 8.1 | Nine pictures were decoded at the resolution they were uploaded at while drawn at 40–240px: the client's avatar on the dashboard, a meal thumbnail in the library, the exercise tile in a program, the catalogue thumbnail, the meal photo in the editor and in a client's file, the receipt preview in coach registration, and a photo that is still sending in a chat. A 3000x4000 phone photo is 12M pixels: about 46 MB decoded for a 40px tile, and the image cache holds 100 MB, so a handful evicted everything. Each now decodes at the size it is drawn; `UserAvatar` and the chat thread already did this, so this is the rule applied where it was missed | fixed |
+| 8.2 | A guard holds it: `test/image_decode_test.dart` draws one tile for real and asserts it asks for `40 × devicePixelRatio`, then reads every `Image.network`, `Image.memory` and `CachedNetworkImage` call in `lib/` and fails on any without a decode size. It found two the first pass over the code had missed | added |
+| 8.3 | Controllers, scroll controllers, animation controllers and stream subscriptions across every stateful screen: each has a `dispose`, and `ChatThreadCubit` cancels its thread subscription in `close()` | verified — nothing leaking |
+| 8.4 | Profiling on a device | not done — no device, and section 12 asks for optimisation only where a measurement or the analysis finds a real problem; 8.1 came from the analysis |
+
+### Phase 5 — networking and DI, Phase 10 — the final report
+
+These two are open. Nothing above claims them.
 
 - **Phase 5, networking:** the coach talks to one API client; there is no
   second HTTP client and no automatic retry on a non-idempotent call. The DI
   registrations still need the audit section 11 asks for: one registration per
   type, lifetimes, no hidden dependencies.
-- **Phase 8, performance:** the overflows and the large screens are done, but
-  nothing has been profiled and no dispose has been audited across the
-  stateful screens.
 - **Phase 10, the final report:** `docs/coach-remediation-report.md` is written
-  as the work landed and covers sections 1–9 and 14. Section 17 also asks for a
-  score "by the same criteria" as the original audit; that audit is not in this
-  repository, so no score is written rather than a made-up one.
+  as the work landed and covers sections 1–9, 12 and 14. Section 17 also asks
+  for a score "by the same criteria" as the original audit; that audit is not
+  in this repository, so no score is written rather than a made-up one.
 
 ## Visual references
 

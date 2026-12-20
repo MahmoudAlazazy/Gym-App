@@ -467,6 +467,8 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
                       Uint8List.fromList(local.localBytes!),
                       width: 220,
                       fit: BoxFit.cover,
+                      cacheWidth:
+                          (220 * MediaQuery.of(context).devicePixelRatio).round(),
                     ),
                   )
                 else if (local.isAudio)

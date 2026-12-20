@@ -403,7 +403,7 @@ class HomeScreen extends StatelessWidget {
                   gradient: LinearGradient(
                       colors: [Color(0x99E6171F), Color(0x227A0C11)]),
                 ),
-                child: _clientPhoto(name, client.avatarUrl),
+                child: _clientPhoto(context, name, client.avatarUrl),
               ),
               Positioned(
                 bottom: 1,
@@ -449,7 +449,7 @@ class HomeScreen extends StatelessWidget {
 
   /// The client's own photo. The initial is only the fallback when the row has
   /// no picture, never the way a client is drawn by default.
-  Widget _clientPhoto(String name, String? url) {
+  Widget _clientPhoto(BuildContext context, String name, String? url) {
     final fallback = UserAvatar(name: name.isEmpty ? '?' : name, size: 52);
     if (url == null || url.isEmpty) return fallback;
     return ClipOval(
@@ -458,6 +458,9 @@ class HomeScreen extends StatelessWidget {
         width: 52,
         height: 52,
         fit: BoxFit.cover,
+        // Drawn at 52: decoding at the size it was uploaded holds megabytes of
+        // pixels for a thumbnail. `UserAvatar` already follows this rule.
+        cacheWidth: (52 * MediaQuery.of(context).devicePixelRatio).round(),
         errorBuilder: (context, error, stack) => fallback,
       ),
     );
