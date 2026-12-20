@@ -28,6 +28,7 @@ import 'package:fit_club_coach/features/meals/presentation/meals_cubit.dart';
 import 'package:fit_club_coach/features/meals/presentation/screens/meal_library_screen.dart';
 import 'package:fit_club_coach/features/profile/presentation/profile_cubit.dart';
 import 'package:fit_club_coach/features/profile/presentation/screens/profile_screen.dart';
+import 'package:fit_club_coach/features/programs/presentation/screens/program_detail_screen.dart';
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -273,6 +274,11 @@ void main() {
       ),
     );
     await cubit.close();
+  });
+
+  testWidgets('program detail', (tester) async {
+    final demo = DemoBackend(instant: true, at: _fixedNow);
+    await shoot(tester, 'program-detail', const ProgramDetailScreen(programId: 'p1'), backend: demo);
   });
 
   testWidgets('profile', (tester) async {

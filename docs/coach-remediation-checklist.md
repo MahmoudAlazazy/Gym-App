@@ -83,6 +83,7 @@ The 33 failures had three causes, none of them a broken screen:
 | 9.4 | `states_test` expected copy the dashboard no longer writes | fixed |
 | 9.5 | `count-forms.png` differed only by antialiasing (the isolated diff is the same text ghosted); re-recorded | fixed |
 | 9.6 | The analysis workspace has a golden now (`test/goldens/analysis-workspace.png`) as well as its five cases | added |
+| 9.9 | `program_detail_screen` had no test. Two cases now pin it (the program it names, and its weeks), and the first run found two more `RenderFlex` overflows: 39px on the status line and 63px on the bottom bar's two buttons | fixed — `Flexible` around the status line, and both buttons shrink their label; before/after in `docs/visual-baseline-coach/program-detail/` |
 | 9.8 | `new_program_screen` was the largest screen with no test of its own. Four cases now cover what it says when a save cannot go ahead, the days it starts with, and adding a day. Not covered yet: the catalogue picker's own selection flow | added |
 | 9.7 | The analysis workspace had never been rendered in a test. It is now: five cases over its states, and the first run found two `RenderFlex` overflows (43px on the player controls, 236px on a finding's decision row) | fixed — `Flexible` around the two texts, before/after in `docs/visual-baseline-coach/analysis-workspace/` |
 
