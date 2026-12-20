@@ -99,8 +99,8 @@ The 33 failures had three causes, none of them a broken screen:
 | 7.1 | `chat_thread_screen.dart` | 919 | 768 | the voice note (`ChatVoiceNote`) and the day divider (`chatDayDivider`) |
 | 7.2 | `analysis_workspace_screen.dart` | 897 | — | not started |
 | 7.3 | `new_program_screen.dart` | 855 | — | not started |
-| 7.4 | `nutrition_plan_screen.dart` | 830 | — | not started |
-| 7.5 | `home_screen.dart` | 810 | — | not started |
+| 7.4 | `nutrition_plan_screen.dart` | 830 | 634 | the food search sheet, and the one-decimal rounding both halves share |
+| 7.5 | `home_screen.dart` | 810 | 643 | the day card (`HomeOverviewCard`) |
 
 Each split moves code and changes no widget: the goldens for that screen are the
 check, and they passed unchanged.
