@@ -14,7 +14,6 @@ process.env.PUBLIC_BASE_URL = 'https://api.fitclub.test';
 const { passwordResetEmail, verificationEmail } = await import('../dist/mailer.js');
 
 const CODE = '540053';
-const LINK = 'https://api.fitclub.test/api/v1/auth/reset-password/confirm?token=abc';
 
 /** The piece of HTML that holds the code, with its attributes. */
 function codeElement(html) {
@@ -45,7 +44,7 @@ test('the reset mail carries the code as selectable monospace text', () => {
 });
 
 test('the confirmation mail carries the code the same way', () => {
-  const mail = verificationEmail({ name: 'Test', code: CODE, link: LINK, minutes: 60, role: 'client' });
+  const mail = verificationEmail({ name: 'Test', code: CODE, minutes: 60, role: 'client' });
 
   const element = codeElement(mail.html);
   assert.match(element, /user-select:\s*text/);
