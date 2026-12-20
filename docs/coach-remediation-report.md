@@ -9,7 +9,7 @@ output is quoted. Nothing here is a plan: it is what changed.
 | | Before | After |
 | --- | --- | --- |
 | `flutter analyze` | 58 findings (57 info, 1 warning) | **0** |
-| `flutter test` | 156 passed, 33 failed | **198 passed, 0 failed** |
+| `flutter test` | 156 passed, 33 failed | **213 passed, 0 failed** |
 | State holders | 9 Cubits + 4 `ChangeNotifier` controllers (form checks, chat inbox, analysis, profile) | **13 Cubits, 0 controllers** |
 | Backend | API when configured, Supabase otherwise, with eight Supabase repositories shipped | **API only**; `supabase_flutter` removed |
 | Clock | screens read the device clock directly, so the same code rendered differently every day | one `AppClock`, pinned in every render test |
@@ -99,7 +99,23 @@ check, and they passed unchanged.
   profile and every header screen: removed on the owner's instruction
   (`d9e47694`, `1fc24752`).
 
-### 9. What was checked and found sound
+### 9. Screens that had never been drawn in a test
+
+Four screens had no test at all. Writing one for each found real layout defects
+in three of them, all the same kind: a row that overflowed at a narrow phone's
+width, which nobody could see because nobody had rendered the screen.
+
+| Screen | What the first run found | Fixed by |
+| --- | --- | --- |
+| `analysis_workspace_screen` | 43px on the player controls, 236px on a finding's decision row | `Flexible` around the two texts |
+| `program_detail_screen` | 39px on the status line, 63px on the bottom bar's two buttons | `Flexible` around the line, and the buttons scale their labels down |
+| `new_program_screen` | no overflow; four cases over its validation and its days | — |
+| `form_check_screen` | nothing | — |
+
+Each fix is recorded with a before/after picture under
+`docs/visual-baseline-coach/`.
+
+### 10. What was checked and found sound
 
 - Token storage: keystore, no plain preferences anywhere.
 - Account data between reads: one cached profile, dropped on sign-out and on a
@@ -136,7 +152,7 @@ is the screen the app already shows for him.
 
 ```
 flutter analyze   → No issues found!
-flutter test      → +203: All tests passed!
+flutter test      → +213: All tests passed!
 flutter build web --release → ✓ Built build/web
 ```
 
