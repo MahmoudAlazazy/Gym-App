@@ -73,7 +73,7 @@ export '../../../features/notifications/presentation/notifications_controller.da
 export '../../../features/notifications/presentation/screens/notifications_screen.dart';
 export '../../../features/notifications/presentation/widgets/notification_announcer.dart';
 export '../../../features/onboarding/domain/entities/goal_profile.dart';
-export '../../../features/onboarding/presentation/goal_profile_controller.dart';
+export '../../../features/onboarding/presentation/goal_profile_cubit.dart';
 export '../../../features/onboarding/presentation/questionnaire_flow.dart';
 export '../../../features/onboarding/presentation/screens/journey_screens.dart';
 export '../../../features/onboarding/presentation/screens/onboarding_screen.dart';

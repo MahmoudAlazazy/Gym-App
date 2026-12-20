@@ -14,7 +14,7 @@ Map<String, WidgetBuilder> get onboardingRoutes => {
         final t = AppLocalizations.of(context);
         final navigator = Navigator.of(context);
         final draft = ServiceLocator.registrationDraft..restore();
-        final goals = GoalProfileController(initial: draft.answers);
+        final goals = GoalProfileCubit(initial: draft.answers);
         final auth = authCubit();
         final registration = RegistrationController(
           auth: auth,
@@ -24,7 +24,7 @@ Map<String, WidgetBuilder> get onboardingRoutes => {
         return QuestionnaireFlow(
           controller: goals,
           onFinish: () async {
-            final result = await registration.submit(goals.answers);
+            final result = await registration.submit(goals.state.answers);
             switch (result) {
               case RegistrationResult.created:
                 return null;
@@ -37,7 +37,7 @@ Map<String, WidgetBuilder> get onboardingRoutes => {
                     builder: (_) => VerifyEmailScreen(
                       controller: auth,
                       onVerified: () => unawaited(() async {
-                        await registration.submit(goals.answers);
+                        await registration.submit(goals.state.answers);
                         context.go(coaches);
                       }()),
                     ),

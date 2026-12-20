@@ -4,7 +4,7 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../domain/entities/goal_profile.dart';
-import '../goal_profile_controller.dart';
+import '../goal_profile_cubit.dart';
 import '../widgets/questionnaire_scaffold.dart';
 
 /// "Any Injuries or Preferred Time?" — step 5. The parent message described
@@ -13,7 +13,7 @@ import '../widgets/questionnaire_scaffold.dart';
 class InjuriesScreen extends StatefulWidget {
   const InjuriesScreen({super.key, this.controller, this.onFinish});
 
-  final GoalProfileController? controller;
+  final GoalProfileCubit? controller;
 
   /// Called once the answers are saved as complete. Both rows are optional, so
   /// this is reachable without typing anything - which is what "optional" means.
@@ -31,7 +31,7 @@ class _InjuriesScreenState extends State<InjuriesScreen> {
   @override
   void initState() {
     super.initState();
-    final answers = widget.controller?.answers;
+    final answers = widget.controller?.state.answers;
     if (answers?.injuries != null) _injuries.text = answers!.injuries!;
     if (answers?.preferredTime != null) _time.text = answers!.preferredTime!;
   }

@@ -6,7 +6,7 @@ import 'package:gym_app/core/error/app_exception.dart';
 import 'package:gym_app/features/onboarding/domain/entities/goal_profile.dart';
 import 'package:gym_app/features/onboarding/domain/repositories/goal_profile_repository.dart';
 import 'package:gym_app/features/onboarding/domain/usecases/goal_usecases.dart';
-import 'package:gym_app/features/onboarding/presentation/goal_profile_controller.dart';
+import 'package:gym_app/features/onboarding/presentation/goal_profile_cubit.dart';
 
 class _FakeGoals implements GoalProfileRepository {
   _FakeGoals({this.stored, this.error});
@@ -40,43 +40,43 @@ void main() {
         createdAt: DateTime(2026, 12, 13),
       ),
     );
-    final controller = GoalProfileController(load: LoadGoalProfile(repo));
+    final controller = GoalProfileCubit(load: LoadGoalProfile(repo));
     await controller.restore();
-    expect(controller.answers.goal, FitnessGoal.buildMuscle);
-    expect(controller.answers.daysPerWeek, 4);
-    expect(controller.isComplete, isFalse);
+    expect(controller.state.answers.goal, FitnessGoal.buildMuscle);
+    expect(controller.state.answers.daysPerWeek, 4);
+    expect(controller.state.isComplete, isFalse);
   });
 
   test('a step is merged with what was answered before it is saved', () async {
     final repo = _FakeGoals();
-    final controller = GoalProfileController(save: SaveGoalAnswers(repo));
+    final controller = GoalProfileCubit(save: SaveGoalAnswers(repo));
     await controller.saveStep(const GoalAnswers(goal: FitnessGoal.loseWeight));
     await controller.saveStep(const GoalAnswers(daysPerWeek: 3));
     expect(repo.lastSaved?.goal, FitnessGoal.loseWeight);
     expect(repo.lastSaved?.daysPerWeek, 3);
-    expect(controller.answers.goal, FitnessGoal.loseWeight);
-    expect(controller.answers.daysPerWeek, 3);
+    expect(controller.state.answers.goal, FitnessGoal.loseWeight);
+    expect(controller.state.answers.daysPerWeek, 3);
   });
 
   test('the last step marks the questionnaire complete', () async {
     final repo = _FakeGoals();
-    final controller = GoalProfileController(save: SaveGoalAnswers(repo));
+    final controller = GoalProfileCubit(save: SaveGoalAnswers(repo));
     await controller.saveStep(
         const GoalAnswers(goal: FitnessGoal.getInShape, complete: true));
-    expect(controller.isComplete, isTrue);
-    expect(controller.completedAt, isNotNull);
+    expect(controller.state.isComplete, isTrue);
+    expect(controller.state.completedAt, isNotNull);
   });
 
   test('a failed save keeps the answers and records the error', () async {
     final repo = _FakeGoals(
         error: const AppException('permission denied', code: '42501'));
-    final controller = GoalProfileController(save: SaveGoalAnswers(repo));
+    final controller = GoalProfileCubit(save: SaveGoalAnswers(repo));
     final ok = await controller
         .saveStep(const GoalAnswers(experience: ExperienceLevel.advanced));
     expect(ok, isFalse);
-    expect(controller.answers.experience, ExperienceLevel.advanced);
-    expect(controller.isComplete, isFalse);
-    expect(controller.failure, isA<AppException>());
+    expect(controller.state.answers.experience, ExperienceLevel.advanced);
+    expect(controller.state.isComplete, isFalse);
+    expect(controller.state.failure, isA<AppException>());
   });
 
   test('a step merges rather than replacing what was answered before it', () {

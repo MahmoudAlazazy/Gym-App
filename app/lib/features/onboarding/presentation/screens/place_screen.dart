@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../domain/entities/goal_profile.dart';
-import '../goal_profile_controller.dart';
+import '../goal_profile_cubit.dart';
 import '../widgets/questionnaire_scaffold.dart';
 
 /// "Where do you work out?" — his reference, step 4.
 class PlaceScreen extends StatefulWidget {
   const PlaceScreen({super.key, this.controller, this.onNext});
 
-  final GoalProfileController? controller;
+  final GoalProfileCubit? controller;
   final VoidCallback? onNext;
 
   @override
@@ -21,7 +21,7 @@ class _PlaceScreenState extends State<PlaceScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.controller?.answers.environment == TrainingEnvironment.home) {
+    if (widget.controller?.state.answers.environment == TrainingEnvironment.home) {
       _selected = 1;
     }
   }

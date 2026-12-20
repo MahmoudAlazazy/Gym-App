@@ -14,7 +14,7 @@ import 'package:gym_app/features/auth/presentation/screens/register_screen.dart'
 import 'package:gym_app/features/onboarding/data/datasources/api_goal_profile_data_source.dart';
 import 'package:gym_app/features/onboarding/domain/entities/goal_profile.dart';
 import 'package:gym_app/features/onboarding/domain/usecases/goal_usecases.dart';
-import 'package:gym_app/features/onboarding/presentation/goal_profile_controller.dart';
+import 'package:gym_app/features/onboarding/presentation/goal_profile_cubit.dart';
 import 'package:gym_app/features/onboarding/presentation/questionnaire_flow.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import 'package:http/http.dart' as http;
@@ -122,7 +122,7 @@ void main() {
     expect(draft.hasCredentials, isTrue);
     expect(wire.calls, isEmpty, reason: 'the form itself sends nothing');
 
-    final goals = GoalProfileController(initial: draft.answers);
+    final goals = GoalProfileCubit(initial: draft.answers);
     final registration = RegistrationController(
       auth: auth,
       draft: draft,
@@ -132,7 +132,7 @@ void main() {
     await tester.pumpWidget(_app(QuestionnaireFlow(
       controller: goals,
       onFinish: () async {
-        final result = await registration.submit(goals.answers);
+        final result = await registration.submit(goals.state.answers);
         return result == RegistrationResult.created ? null : 'failed';
       },
       onDone: () => done = true,
@@ -198,7 +198,7 @@ void main() {
           fullName: 'Live Proof',
           email: 'taken@example.test',
           password: 'Str0ngPassw0rd');
-    final goals = GoalProfileController();
+    final goals = GoalProfileCubit();
     final registration = RegistrationController(
       auth: auth,
       draft: draft,
