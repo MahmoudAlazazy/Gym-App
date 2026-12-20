@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:just_audio/just_audio.dart';
 import 'package:video_player/video_player.dart';
 import 'package:flutter/services.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
@@ -6,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../core/services/document_picker.dart';
 import '../../../../core/services/video_compressor.dart';
 import '../../../../core/services/media_shrink.dart';
+import '../../../../core/services/voice_recorder.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/demo_badge.dart';
@@ -31,6 +35,7 @@ class ChatScreen extends StatefulWidget {
     super.key,
     this.cubit,
     this.coachName,
+
     this.pickImage,
   });
 
@@ -53,6 +58,18 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _sending = false;
   DateTime? _loadedAt;
 
+  /// The microphone, and the state of one note being recorded. The recorder is
+  /// opened on the first recording rather than with the screen, so reading a
+  /// thread never asks for the microphone.
+  final VoiceRecorder _recorder = VoiceRecorder();
+  Timer? _recordTick;
+  bool _recording = false;
+  int _recordedSeconds = 0;
+
+  /// The longest note this composer records. A chat note is a sentence, not a
+  /// call: at three minutes it stops itself and sends what it has.
+  static const int _maxVoiceSeconds = 180;
+
   @override
   void initState() {
     super.initState();
@@ -66,8 +83,106 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   void dispose() {
+    _recordTick?.cancel();
+    _recorder.dispose();
     _text.dispose();
     super.dispose();
+  }
+
+  /// Starts a note. A refused microphone and a phone with no recorder both end
+  /// here, said out loud, instead of a timer that counts for nothing.
+  Future<void> _startRecording() async {
+    if (_recording || _sending) return;
+    final l = AppLocalizations.of(context);
+    bool started;
+    try {
+      started = await _recorder.start();
+    } catch (_) {
+      started = false;
+    }
+    if (!mounted) return;
+    if (!started) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l.chatMicDenied)));
+      return;
+    }
+    setState(() {
+      _recording = true;
+      _recordedSeconds = 0;
+    });
+    _recordTick?.cancel();
+    _recordTick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() => _recordedSeconds += 1);
+      // The cap is the composer's own rule, so it is enforced here and not by
+      // the phone: the note is sent as it stands rather than lost.
+      if (_recordedSeconds >= _maxVoiceSeconds) _sendRecording();
+    });
+  }
+
+  Future<void> _cancelRecording() async {
+    _recordTick?.cancel();
+    await _recorder.cancel();
+    if (!mounted) return;
+    setState(() {
+      _recording = false;
+      _recordedSeconds = 0;
+    });
+  }
+
+  Future<void> _sendRecording() async {
+    final l = AppLocalizations.of(context);
+    final cubit = widget.cubit;
+    _recordTick?.cancel();
+    final seconds = _recordedSeconds;
+    if (mounted) setState(() => _recording = false);
+    Uint8List? bytes;
+    try {
+      bytes = await _recorder.stop();
+    } catch (_) {
+      bytes = null;
+    }
+    if (!mounted) return;
+    setState(() => _recordedSeconds = 0);
+    // A tap on the microphone and straight off it is a file of nothing, and a
+    // note the phone could not write is the same case: say so, send nothing.
+    if (bytes == null || seconds < 1) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l.chatVoiceFailed)));
+      return;
+    }
+    if (cubit == null || cubit.state.isDemo) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l.demoNothingSaved)));
+      return;
+    }
+    final attachment = ChatAttachment(
+      name: 'note.m4a',
+      bytes: bytes,
+      // The phone records AAC in an MP4 container; the API stores that as
+      // audio/mp4 and every player on both sides reads it.
+      mime: 'audio/mp4',
+      type: 'audio',
+      seconds: seconds,
+    );
+    final ok = await cubit.sendAttachment(attachment);
+    if (!mounted) return;
+    if (ok) {
+      setState(() => _loadedAt = DateTime.now());
+    } else {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l.chatVoiceFailed)));
+    }
+  }
+
+  String _clockText(int seconds) {
+    final minutes = (seconds ~/ 60).toString().padLeft(2, '0');
+    final rest = (seconds % 60).toString().padLeft(2, '0');
+    return '$minutes:$rest';
   }
 
   List<ChatMessage> get _messages =>
@@ -371,7 +486,9 @@ class _ChatScreenState extends State<ChatScreen> {
                 color: AppColors.surface,
                 border: Border(top: BorderSide(color: AppColors.hairline)),
               ),
-              child: Row(
+              child: _recording
+                  ? _recordingBar(l)
+                  : Row(
                 children: [
                   IconButton(
                     onPressed: uploading ? null : _attach,
@@ -384,6 +501,14 @@ class _ChatScreenState extends State<ChatScreen> {
                           )
                         : const Icon(Icons.add_photo_alternate_outlined,
                             size: 21, color: AppColors.textSecondary),
+                  ),
+                  // The one control this composer gained: hold the room, speak,
+                  // then send or throw the note away.
+                  IconButton(
+                    onPressed: uploading ? null : _startRecording,
+                    tooltip: l.chatRecordVoice,
+                    icon: const Icon(Icons.mic_none_rounded,
+                        size: 21, color: AppColors.textSecondary),
                   ),
                   Expanded(
                     child: Container(
@@ -441,12 +566,70 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  /// True when the bubble is a picture or a clip rather than words around a
-  /// file name.
+  /// What the composer turns into while a note is being recorded: the elapsed
+  /// time, the fact that it is recording, a way to throw it away, and a way to
+  /// send it. The text field is not shown, because nothing typed now would be
+  /// part of the note.
+  Widget _recordingBar(AppLocalizations l) {
+    final atCap = _recordedSeconds >= _maxVoiceSeconds;
+    return Row(
+      children: [
+        Container(
+          width: 10,
+          height: 10,
+          decoration:
+              const BoxDecoration(color: AppColors.red, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 9),
+        Text(_clockText(_recordedSeconds),
+            style: AppTypography.label.copyWith(fontSize: 14)),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+              atCap ? l.chatRecordingFull : l.chatRecording,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.caption.copyWith(
+                  fontSize: 11, color: AppColors.textSecondary)),
+        ),
+        GestureDetector(
+          onTap: _cancelRecording,
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: AppColors.field,
+              borderRadius: BorderRadius.circular(11),
+              border: Border.all(color: AppColors.hairline),
+            ),
+            alignment: Alignment.center,
+            child: Text(l.chatCancel,
+                style: AppTypography.caption.copyWith(fontSize: 11.5)),
+          ),
+        ),
+        const SizedBox(width: 8),
+        GestureDetector(
+          onTap: _sendRecording,
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            height: 40,
+            width: 46,
+            decoration: BoxDecoration(
+                color: AppColors.red, borderRadius: BorderRadius.circular(11)),
+            child: const Icon(Icons.send_rounded, size: 17, color: Colors.white),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// True when the bubble is a picture, a clip or a note rather than words
+  /// around a file name.
   bool _showsMedia(ChatMessage message) =>
       (message.hasAttachment || message.localBytes != null) &&
       (message.mediaUrl != null || message.localBytes != null) &&
-      (message.isImage || message.isVideo);
+      (message.isImage || message.isVideo || message.isAudio);
 
   /// A long press on a bubble offers the two kinds of delete: hide it from this
   /// side, or take it back from both. A message that never reached the server
@@ -627,6 +810,20 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget _media(ChatMessage message) {
     final l = AppLocalizations.of(context);
     final local = message.localBytes;
+    if (message.isAudio) {
+      // The note the user just recorded is on screen while it uploads, timed by
+      // the recorder; the one that came back from the server plays.
+      if (local != null) {
+        return _pendingNote(message, l);
+      }
+      return _VoiceNote(
+        url: message.mediaUrl!,
+        mine: message.fromMe,
+        label: l.chatVoiceNote,
+        knownSeconds: message.attachmentDurationS,
+        unavailable: l.chatVoiceUnavailable,
+      );
+    }
     if (local != null) {
       // The file the user just picked, drawn from its own bytes: the picture is
       // on screen while the upload is still running.
@@ -702,6 +899,40 @@ class _ChatScreenState extends State<ChatScreen> {
     }
     return _fileRow(message.attachmentName ?? message.body,
         Icons.attach_file, mine: message.fromMe);
+  }
+
+  /// The note on its way up: the length it recorded and how much of it has
+  /// gone. It is a row and not a player because there is nothing to play yet.
+  Widget _pendingNote(ChatMessage message, AppLocalizations l) {
+    final mine = message.fromMe;
+    final ink = mine ? Colors.white : const Color(0xFFDCDCDE);
+    final progress = widget.cubit?.state.progressFor(message.clientToken);
+    return SizedBox(
+      width: 210,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 2),
+            child: Row(
+              children: [
+                Icon(Icons.mic_none_rounded, size: 18, color: ink),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '${l.chatVoiceNote} · ${_clockText(message.attachmentDurationS ?? 0)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.caption.copyWith(fontSize: 11, color: ink),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          _uploadBar(progress, mine: mine),
+        ],
+      ),
+    );
   }
 
   /// How much of the file has gone up: a bar and the number, never a spinner
@@ -1027,6 +1258,168 @@ class _ClipPageState extends State<_ClipPage> {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 12, vertical: 8)),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A recorded note: a play control, the note's own length once the player has
+/// read the file, and how far it has played. The length shown before that is
+/// the one the sender's recorder measured, so a note never sits there with an
+/// empty time; a note the phone cannot decode says so instead of looking dead.
+class _VoiceNote extends StatefulWidget {
+  const _VoiceNote({
+    required this.url,
+    required this.mine,
+    required this.label,
+    required this.unavailable,
+    this.knownSeconds,
+  });
+
+  final String url;
+  final bool mine;
+  final String label;
+  final String unavailable;
+  final int? knownSeconds;
+
+  @override
+  State<_VoiceNote> createState() => _VoiceNoteState();
+}
+
+class _VoiceNoteState extends State<_VoiceNote> {
+  final AudioPlayer _player = AudioPlayer();
+  Duration? _length;
+  bool _playing = false;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    _player.durationStream.listen((value) {
+      if (mounted && value != null && value > Duration.zero) {
+        setState(() => _length = value);
+      }
+    });
+    try {
+      final length = await _player.setUrl(widget.url);
+      if (mounted && length != null && length > Duration.zero) {
+        setState(() => _length = length);
+      }
+    } catch (_) {
+      // A file that will not load is said out loud: a control that does
+      // nothing when tapped reads as a broken screen, not a broken file.
+      if (mounted) setState(() => _failed = true);
+    }
+    _player.playerStateStream.listen((state) {
+      if (!mounted) return;
+      setState(() => _playing =
+          state.playing && state.processingState != ProcessingState.completed);
+      if (state.processingState == ProcessingState.completed) {
+        _player.seek(Duration.zero);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _player.dispose();
+    super.dispose();
+  }
+
+  String _format(Duration? value) {
+    final known = value ??
+        (widget.knownSeconds == null ? null : Duration(seconds: widget.knownSeconds!));
+    if (known == null) return '--:--';
+    final minutes = known.inMinutes.toString().padLeft(2, '0');
+    final seconds = (known.inSeconds % 60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = widget.mine ? Colors.white : AppColors.red;
+    if (_failed) {
+      return SizedBox(
+        width: 190,
+        child: Row(
+          children: [
+            Icon(Icons.mic_off_rounded, size: 18, color: accent),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(widget.unavailable,
+                  style: AppTypography.caption.copyWith(
+                      fontSize: 10, color: accent)),
+            ),
+          ],
+        ),
+      );
+    }
+    return GestureDetector(
+      onTap: () async {
+        if (_player.processingState == ProcessingState.loading) return;
+        if (_playing) {
+          await _player.pause();
+        } else {
+          await _player.play();
+        }
+      },
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        width: 190,
+        child: Row(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.16), shape: BoxShape.circle),
+              child: Icon(_playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                  size: 18, color: accent),
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  StreamBuilder<Duration>(
+                    stream: _player.positionStream,
+                    builder: (context, snapshot) {
+                      final position = snapshot.data ?? Duration.zero;
+                      final total = _length ?? Duration.zero;
+                      final value = total.inMilliseconds == 0
+                          ? 0.0
+                          : (position.inMilliseconds / total.inMilliseconds)
+                              .clamp(0.0, 1.0);
+                      return ClipRRect(
+                        borderRadius: BorderRadius.circular(3),
+                        child: LinearProgressIndicator(
+                          value: value,
+                          minHeight: 3,
+                          backgroundColor: accent.withValues(alpha: 0.25),
+                          valueColor: AlwaysStoppedAnimation<Color>(accent),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    '${widget.label} · ${_format(_length)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.caption.copyWith(
+                      fontSize: 9.5,
+                      color: widget.mine ? Colors.white70 : AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),

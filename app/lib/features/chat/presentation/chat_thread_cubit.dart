@@ -302,6 +302,7 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
       attachmentType: attachment.type,
       attachmentName: attachment.name,
       attachmentBytes: attachment.bytes.length,
+      attachmentDurationS: attachment.seconds,
       localBytes: attachment.bytes,
     );
     _queue.add(pending);

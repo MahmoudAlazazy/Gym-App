@@ -80,9 +80,9 @@ class ApiChatSource implements ChatSource {
       void Function(double progress)? onProgress}) =>
       guardChat(() async {
     final kind = attachment.type;
-    if (kind != 'image' && kind != 'video') {
+    if (kind != 'image' && kind != 'video' && kind != 'audio') {
       throw UnsupportedError(
-          'The chat endpoint takes images and videos; a "$kind" file has no field yet.');
+          'The chat endpoint takes pictures, clips and recorded notes; a "$kind" file has no field yet.');
     }
     // The type travels with the bytes: a multipart part with no type is sent as
     // application/octet-stream, and a server that filters on type refuses it.
@@ -99,9 +99,12 @@ class ApiChatSource implements ChatSource {
         uploaded is Map<String, dynamic> ? uploaded['url'] as String? : null;
     if (url == null) throw StateError('The upload returned no URL.');
     await _api.post('/api/v1/client/chat', body: {
-      'body': attachment.name,
+      // A note is the recording, not its file name: the row carries no words,
+      // so the other side shows a player and not a line of text.
+      'body': kind == 'audio' ? '' : attachment.name,
       'attachment_url': url,
       'attachment_type': kind,
+      if (attachment.seconds != null) 'attachment_duration_s': attachment.seconds,
       if (clientToken != null) 'client_token': clientToken,
     });
     return unit;
@@ -139,6 +142,7 @@ class ApiChatSource implements ChatSource {
       readAt: at(row['read_at']),
       attachmentPath: url,
       attachmentType: row['attachment_type'] as String?,
+      attachmentDurationS: (row['attachment_duration_s'] as num?)?.toInt(),
       // Uploads come back as a full URL from the API, so there is nothing to
       // sign: the link is the file.
       mediaUrl: url,
