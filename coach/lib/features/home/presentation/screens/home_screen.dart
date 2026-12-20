@@ -440,13 +440,21 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _line(IconData icon, String text) {
+    // As many lines as the sentence needs: "No sessions today" is longer than
+    // the Arabic and was cut to "No ses…" beside the schedule button. The row
+    // still takes one line when the text fits, so nothing moves for a day that
+    // has sessions.
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 14, color: AppColors.textMuted),
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: Icon(icon, size: 14, color: AppColors.textMuted),
+        ),
         const SizedBox(width: 6),
         Expanded(
           child: Text(text,
-              maxLines: 1,
+              maxLines: 3,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.caption
                   .copyWith(fontSize: 11.5, color: const Color(0xFFD6D6D8))),
