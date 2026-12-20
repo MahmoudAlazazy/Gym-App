@@ -6,7 +6,7 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../domain/entities/form_check_clip.dart';
-import '../coach_clips_controller.dart';
+import '../coach_clips_cubit.dart';
 
 /// The clips one client sent, newest first, on his detail screen.
 ///
@@ -20,7 +20,7 @@ class CoachClipsCard extends StatefulWidget {
 
   /// Null means this build has no backend: the card says so rather than
   /// pretending the client sent nothing.
-  final CoachClipsController? controller;
+  final CoachClipsCubit? controller;
 
   @override
   State<CoachClipsCard> createState() => _CoachClipsCardState();
@@ -57,7 +57,7 @@ class _CoachClipsCardState extends State<CoachClipsCard> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final controller = widget.controller;
-    final clips = controller?.clips ?? const <CoachClip>[];
+    final clips = controller?.state.clips ?? const <CoachClip>[];
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
@@ -88,8 +88,8 @@ class _CoachClipsCardState extends State<CoachClipsCard> {
   }
 
   Widget _row(
-      CoachClip clip, AppLocalizations l, CoachClipsController controller) {
-    final missing = controller.playbackFailurePath == clip.storagePath;
+      CoachClip clip, AppLocalizations l, CoachClipsCubit controller) {
+    final missing = controller.state.playbackFailurePath == clip.storagePath;
     final opening = _opening == clip.id;
     final parts = <String>[
       _date(clip.recordedAt),

@@ -7,7 +7,7 @@ import 'package:gym_app/features/form_check/data/datasources/form_check_gateway.
 import 'package:gym_app/features/form_check/data/repositories/form_check_repository_impl.dart';
 import 'package:gym_app/features/form_check/domain/entities/form_check_clip.dart';
 import 'package:gym_app/features/form_check/domain/usecases/form_check_usecases.dart';
-import 'package:gym_app/features/form_check/presentation/coach_clips_controller.dart';
+import 'package:gym_app/features/form_check/presentation/coach_clips_cubit.dart';
 import 'package:gym_app/features/form_check/presentation/form_check_send_controller.dart';
 
 /// Sending a clip: the happy path, an upload that fails, a row insert that fails
@@ -198,9 +198,9 @@ void main() {
           recordedAt: DateTime(2026, 12, 14),
         );
 
-    CoachClipsController controller(_FakeGateway gateway) {
+    CoachClipsCubit controller(_FakeGateway gateway) {
       final repository = FormCheckRepositoryImpl(gateway);
-      return CoachClipsController(
+      return CoachClipsCubit(
         load: LoadClientClips(repository),
         signUrl: SignClipUrl(repository),
         markWatched: MarkClipWatched(repository),
@@ -214,10 +214,10 @@ void main() {
       final coach = controller(gateway);
 
       await coach.loadFor('client-1');
-      expect(coach.clips.map((c) => c.id), ['a', 'b']);
+      expect(coach.state.clips.map((c) => c.id), ['a', 'b']);
 
       await coach.loadFor('client-2');
-      expect(coach.clips.map((c) => c.id), ['c']);
+      expect(coach.state.clips.map((c) => c.id), ['c']);
     });
 
     test('opening a clip signs a private link and records the watch', () async {
@@ -226,10 +226,10 @@ void main() {
       final coach = controller(gateway);
       await coach.loadFor('client-1');
 
-      final url = await coach.open(coach.clips.single);
+      final url = await coach.open(coach.state.clips.single);
       expect(url, 'https://example.invalid/client-1/a.mp4');
       expect(gateway.watched, ['a']);
-      expect(coach.clips.single.watched, isTrue);
+      expect(coach.state.clips.single.watched, isTrue);
     });
 
     test('a file that is gone marks the row instead of breaking the list',
@@ -240,9 +240,9 @@ void main() {
       await coach.loadFor('client-1');
 
       await expectLater(
-          coach.open(coach.clips.single), throwsA(isA<AppException>()));
-      expect(coach.playbackFailurePath, 'client-1/a.mp4');
-      expect(coach.clips.length, 1);
+          coach.open(coach.state.clips.single), throwsA(isA<AppException>()));
+      expect(coach.state.playbackFailurePath, 'client-1/a.mp4');
+      expect(coach.state.clips.length, 1);
     });
   });
 }
