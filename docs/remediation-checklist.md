@@ -116,6 +116,23 @@ work until the owner has seen it.
 | ~~`'supabase/schema.sql'` text in the missing-file screen~~ | `lib/core/session/session_gate.dart`, `lib/core/ui/navigation/routes/support_routes.dart` | Done in `bd907c01`, approved by the owner: the box shows a translated sentence, the real reference (`backend/migrations`) and the provider's words sit in the muted line. Two goldens added for the screen. |
 | Legal and support page copy is still a draft flagged "needs review" | content API, `pages` table | Waiting on the owner. The screens already read `/api/v1/content/pages/{slug}`. |
 
+## Audits that were read-only
+
+**Memory and lifecycle (section 12).** Every file that creates a
+`TextEditingController`, a `StreamSubscription`, a `VideoPlayerController` or an
+`AudioPlayer` was checked for a matching teardown. The two cubits that hold
+subscriptions (`notifications_cubit`, `chat_thread_cubit`) cancel them in
+`close()`, and the video picker disposes its controller. No undisposed
+controller was found by this check. No rebuild profiling was possible here: there
+is no profiler in this environment, so nothing is claimed about frame timings.
+
+**Logging and secrets (section 13).** The app has two `debugPrint` calls, one for
+the rest timer and one for a failed catalogue read; neither carries a token, a
+header or a URL. Tokens live in the platform keystore, the read cache is scoped
+to the account, and no error message contains credentials. `flutter pub outdated`
+reports 11 packages pinned older than the newest resolvable version; there is no
+offline CVE data here, so no claim is made about their safety.
+
 ## Quality gates run so far
 
 - `flutter analyze`: zero errors.
