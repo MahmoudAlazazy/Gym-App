@@ -1,12 +1,12 @@
 import '../../domain/entities/meal_entry.dart';
 import '../../domain/entities/nutrition_target.dart';
 import '../../domain/repositories/meal_repository.dart';
-import '../datasources/meal_remote_data_source.dart';
+import '../datasources/meal_data_source.dart';
 
 class MealRepositoryImpl implements MealRepository {
   const MealRepositoryImpl(this._remote);
 
-  final MealRemoteDataSource _remote;
+  final MealDataSource _remote;
 
   @override
   Future<List<MealEntry>> entriesForDay(DateTime day) =>
