@@ -34,8 +34,11 @@ class ApiCoachDataSource implements CoachDataSource {
         reviewsCount: _int(row['reviews_count']) ?? 0,
         clientsCount: _int(row['clients_count']) ?? 0,
         sessionsPerWeek: (row['sessions_per_week'] as num?)?.toDouble(),
-        avatarUrl: row['avatar_url'] as String?,
-        coverUrl: row['cover_url'] as String?,
+        // A coach who uploaded one picture has one picture: the card and the
+        // hero both use whatever he gave, so neither is ever empty because the
+        // other column happened to be null.
+        avatarUrl: (row['avatar_url'] ?? row['cover_url']) as String?,
+        coverUrl: (row['cover_url'] ?? row['avatar_url']) as String?,
         priceMinor: _int(row['from_price_cents'] ?? row['price_cents']),
         isSubscribed: row['is_subscribed'] == true,
       );
