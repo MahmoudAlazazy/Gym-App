@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import '../../../../core/network/api_client.dart';
 import '../../domain/entities/membership_plan.dart';
 import '../../../../core/network/mime_type.dart';
-import 'membership_remote_data_source.dart';
+import 'membership_data_source.dart';
 
 /// Membership through the FIT CLUB API.
 ///
@@ -11,7 +11,7 @@ import 'membership_remote_data_source.dart';
 /// one more call: that coach's active plans. A client with nothing yet has no
 /// coach to price, and the API is not asked for a public price list because a
 /// plan belongs to a coach.
-class ApiMembershipDataSource implements MembershipRemoteDataSource {
+class ApiMembershipDataSource implements MembershipDataSource {
   const ApiMembershipDataSource(this._api);
 
   final ApiClient _api;

@@ -56,7 +56,6 @@ import '../../features/meals/domain/repositories/meal_repository.dart';
 import '../../features/meals/domain/usecases/meal_usecases.dart';
 import '../../features/memberships/data/datasources/api_coach_plans_source.dart';
 import '../../features/memberships/data/datasources/api_membership_data_source.dart';
-import '../../features/memberships/data/datasources/membership_remote_data_source.dart';
 import '../../features/memberships/data/repositories/membership_repository_impl.dart';
 import '../../features/memberships/domain/repositories/coach_plans_source.dart';
 import '../../features/memberships/domain/repositories/membership_repository.dart';
@@ -190,11 +189,8 @@ abstract final class ServiceLocator {
           ? ApiWeekPlanDataSource(CachedApiClient(apiClient))
           : WeekPlanRemoteDataSource(client!),
     );
-    _membershipRepository = MembershipRepositoryImpl(
-      ApiConfig.isConfigured
-          ? ApiMembershipDataSource(apiClient)
-          : MembershipRemoteDataSource(client!),
-    );
+    _membershipRepository =
+        MembershipRepositoryImpl(ApiMembershipDataSource(apiClient));
     // One coach's tiers, asked for by the coach the client opened. The API is the
     // only place a price list exists, so this has no Supabase twin.
     _coachPlansSource =
