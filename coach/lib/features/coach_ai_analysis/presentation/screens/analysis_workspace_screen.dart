@@ -12,10 +12,10 @@ import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../form_checks/domain/form_check.dart';
 import '../../domain/analysis_report.dart';
-import '../../domain/coach_review.dart';
 import '../../domain/exercise_spec.dart';
 import '../analysis_cubit.dart';
 import '../analysis_text.dart';
+import '../widgets/analysis_findings.dart';
 import '../widgets/analysis_timeline.dart';
 import '../widgets/pose_overlay.dart';
 
@@ -483,7 +483,7 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        _findings(l, text, report),
+        AnalysisFindings(cubit: _controller, text: text, report: report, onSeek: _seek),
         if (report.positives.isNotEmpty || report.improvements.isNotEmpty) ...[
           const SizedBox(height: 12),
           SectionCard(
@@ -584,132 +584,6 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
         ),
       );
 
-  Widget _findings(AppLocalizations l, AnalysisText text, AnalysisReport report) {
-    final issues = report.orderedIssues;
-    return SectionCard(
-      title: l.analysisFindings,
-      child: issues.isEmpty
-          ? ScriptText(
-              l.analysisNoFindings,
-              style: AppTypography.bodyText.copyWith(fontSize: 13, color: AppColors.textSecondary),
-            )
-          : Column(
-              children: [
-                for (final issue in issues) _findingTile(l, text, issue),
-              ],
-            ),
-    );
-  }
-
-  Widget _findingTile(AppLocalizations l, AnalysisText text, FormIssue issue) {
-    final decision = _controller.review.decisionFor(issue.code);
-    final edited = _controller.review.findings[issue.code]?.editedText;
-    final color = switch (issue.severity) {
-      IssueSeverity.major => AppColors.red,
-      IssueSeverity.moderate => AppColors.gold,
-      IssueSeverity.note => AppColors.textDim,
-    };
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceInset,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: decision == FindingDecision.accepted
-              ? AppColors.red.withValues(alpha: 0.45)
-              : AppColors.hairline,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 6,
-                height: 6,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: ScriptText(
-                  text.issueTitle(issue.code),
-                  style: AppTypography.label.copyWith(fontSize: 13.5),
-                ),
-              ),
-              GestureDetector(
-                onTap: () => _seek(Duration(milliseconds: issue.timestampMs)),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: AppColors.redGlow,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    text.stamp(issue.timestampMs),
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 10.5,
-                      fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          ScriptText(
-            edited ?? text.issueDetail(issue),
-            style: AppTypography.bodyText
-                .copyWith(fontSize: 12.5, color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              // Flexible for the same reason as the stamp above: three actions
-              // sit to the right of it, and on a narrow phone the line was pushed
-              // past the edge.
-              Flexible(
-                child: ScriptText(
-                  '${text.severity(issue.severity)} · ${l.analysisConfidence} ${(issue.confidence * 100).round()}%',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.caption.copyWith(fontSize: 10.5, color: AppColors.textDim),
-                ),
-              ),
-              const SizedBox(width: 6),
-              _smallAction(
-                l.analysisAccept,
-                decision == FindingDecision.accepted,
-                () => _controller.decide(
-                  issue.code,
-                  decision == FindingDecision.accepted
-                      ? FindingDecision.pending
-                      : FindingDecision.accepted,
-                ),
-              ),
-              const SizedBox(width: 6),
-              _smallAction(
-                l.analysisReject,
-                decision == FindingDecision.rejected,
-                () => _controller.decide(
-                  issue.code,
-                  decision == FindingDecision.rejected
-                      ? FindingDecision.pending
-                      : FindingDecision.rejected,
-                ),
-              ),
-              const SizedBox(width: 6),
-              _smallAction(l.analysisEdit, false, () => _editIssue(text, issue)),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _smallAction(String label, bool active, VoidCallback onTap) => GestureDetector(
         onTap: onTap,
         child: Container(
@@ -728,40 +602,6 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
           ),
         ),
       );
-
-  Future<void> _editIssue(AnalysisText text, FormIssue issue) async {
-    final existing = _controller.review.findings[issue.code]?.editedText;
-    final controller = TextEditingController(text: existing ?? '');
-    final l = AppLocalizations.of(context);
-    final result = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        title: Text(l.analysisEditTitle, style: AppTypography.title.copyWith(fontSize: 16)),
-        content: TextField(
-          controller: controller,
-          minLines: 3,
-          maxLines: 6,
-          autofocus: true,
-          style: AppTypography.bodyText.copyWith(fontSize: 13),
-          decoration: InputDecoration(hintText: text.findingLine(issue)),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(l.cancel, style: AppTypography.label.copyWith(fontSize: 13)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(controller.text),
-            child: Text(l.analysisSave, style: AppTypography.label.copyWith(fontSize: 13)),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
-    if (result == null) return;
-    _controller.editFinding(issue.code, result);
-  }
 
   Widget _review(AppLocalizations l, AnalysisText text, AnalysisReport report) {
     final marks = _controller.review.marks;

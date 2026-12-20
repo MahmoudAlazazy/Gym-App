@@ -99,7 +99,7 @@ The 33 failures had three causes, none of them a broken screen:
 | # | File | Lines before | After | What moved |
 | --- | --- | --- | --- | --- |
 | 7.1 | `chat_thread_screen.dart` | 919 | 768 | the voice note (`ChatVoiceNote`) and the day divider (`chatDayDivider`) |
-| 7.2 | `analysis_workspace_screen.dart` | 897 | — | the widget test is in (`test/features/coach_ai_analysis/analysis_workspace_test.dart`, 5 cases) and it found two real overflows, both fixed. The split itself is still open: the sections reach back into the screen's seek, notes and send state, and a first attempt broke compilation, so it was reverted rather than shipped half-done |
+| 7.2 | `analysis_workspace_screen.dart` | 897 | 752 | the findings list and the decision on each one (`AnalysisFindings`), after five widget cases and a golden were in place to catch a mistake |
 | 7.3 | `new_program_screen.dart` | 855 | 585 | the catalogue picker and the catalogue thumbnail |
 | 7.4 | `nutrition_plan_screen.dart` | 830 | 634 | the food search sheet, and the one-decimal rounding both halves share |
 | 7.5 | `home_screen.dart` | 810 | 643 | the day card (`HomeOverviewCard`) |
