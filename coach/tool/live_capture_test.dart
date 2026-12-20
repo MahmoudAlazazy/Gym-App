@@ -43,7 +43,7 @@ import 'package:fit_club_coach/features/memberships/presentation/screens/plans_s
 import 'package:fit_club_coach/features/nutrition/api_nutrition_repository.dart';
 import 'package:fit_club_coach/features/nutrition/nutrition_plan.dart';
 import 'package:fit_club_coach/features/nutrition/nutrition_plan_screen.dart';
-import 'package:fit_club_coach/features/profile/presentation/profile_controller.dart';
+import 'package:fit_club_coach/features/profile/presentation/profile_cubit.dart';
 import 'package:fit_club_coach/features/profile/presentation/screens/profile_screen.dart';
 import 'package:fit_club_coach/features/sessions/data/api_assignments_repository.dart';
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
@@ -244,7 +244,7 @@ void main() {
     await tester.runAsync(() => session.restore());
     expect(session.profile, isNotNull);
     await _shoot(tester, 'profile',
-        ProfileScreen(controller: ProfileController(session), session: session));
+        ProfileScreen(controller: ProfileCubit(session), session: session));
   });
 
   testWidgets('nutrition plan, live', (tester) async {

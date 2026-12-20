@@ -13,7 +13,7 @@ import '../../../features/home/presentation/screens/home_screen.dart';
 import '../../../features/meals/di/meals_module.dart';
 import '../../../features/meals/presentation/meals_cubit.dart';
 import '../../../features/meals/presentation/screens/meal_library_screen.dart';
-import '../../../features/profile/presentation/profile_controller.dart';
+import '../../../features/profile/presentation/profile_cubit.dart';
 import '../../../features/profile/presentation/screens/profile_screen.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../di/app_scope.dart';
@@ -58,7 +58,7 @@ class _RootShellState extends State<RootShell> {
   ClientsCubit? _clients;
   MealsCubit? _meals;
   ConversationsCubit? _conversations;
-  ProfileController? _profile;
+  ProfileCubit? _profile;
   int _index = 0;
 
   @override
@@ -73,7 +73,7 @@ class _RootShellState extends State<RootShell> {
     _clients = clientsContainer<ClientsCubit>()..load();
     _meals = mealsContainer<MealsCubit>()..load();
     _conversations = chatContainer<ConversationsCubit>()..load();
-    _profile = ProfileController(widget.session);
+    _profile = ProfileCubit(widget.session);
   }
 
   @override
@@ -82,7 +82,7 @@ class _RootShellState extends State<RootShell> {
     _clients?.close();
     _meals?.close();
     _conversations?.close();
-    _profile?.dispose();
+    _profile?.close();
     super.dispose();
   }
 
