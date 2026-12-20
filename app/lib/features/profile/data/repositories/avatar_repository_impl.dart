@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/error/app_exception.dart';
 import '../../domain/repositories/avatar_repository.dart';
@@ -17,10 +16,8 @@ class AvatarRepositoryImpl implements AvatarRepository {
       {required Uint8List bytes, required String extension}) async {
     try {
       return await _gateway.upload(bytes: bytes, extension: extension);
-    } on StorageException catch (e) {
-      throw AppException(e.message, code: 'storage');
-    } on PostgrestException catch (e) {
-      throw AppException(e.message, code: e.code ?? 'backend');
+    } catch (e) {
+      throw AppException(e.toString(), code: 'unknown');
     }
   }
 }

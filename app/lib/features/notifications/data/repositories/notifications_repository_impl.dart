@@ -1,5 +1,3 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
-
 import '../../../../core/error/app_exception.dart';
 import '../../domain/entities/app_notification.dart';
 import '../../domain/repositories/notifications_repository.dart';
@@ -21,8 +19,6 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
     try {
       final rows = await _gateway.selectRows();
       return [for (final row in rows) notificationFromRow(row)];
-    } on PostgrestException catch (e) {
-      throw AppException(e.message, code: _code(e));
     } catch (e) {
       throw AppException(e.toString(), code: 'unknown');
     }
@@ -48,8 +44,6 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
   Future<void> markRead(String id) async {
     try {
       await _gateway.updateReadAt(id, DateTime.now());
-    } on PostgrestException catch (e) {
-      throw AppException(e.message, code: _code(e));
     } catch (e) {
       throw AppException(e.toString(), code: 'unknown');
     }
@@ -64,8 +58,6 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
     try {
       await _gateway.upsertDeviceToken(
           userId: userId, token: token, platform: platform);
-    } on PostgrestException catch (e) {
-      throw AppException(e.message, code: _code(e));
     } catch (e) {
       throw AppException(e.toString(), code: 'unknown');
     }
@@ -75,19 +67,8 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
   Future<void> forgetDeviceToken(String token) async {
     try {
       await _gateway.deleteDeviceToken(token);
-    } on PostgrestException catch (e) {
-      throw AppException(e.message, code: _code(e));
     } catch (e) {
       throw AppException(e.toString(), code: 'unknown');
     }
-  }
-
-  /// A missing table is the one failure with an action behind it: run the
-  /// notifications SQL on the project.
-  static String _code(PostgrestException e) {
-    if (e.code == '42P01' || e.message.contains('does not exist')) {
-      return missingTable;
-    }
-    return e.code ?? 'backend';
   }
 }

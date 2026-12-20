@@ -1,5 +1,3 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
-
 import '../../../../core/error/app_exception.dart';
 import '../../domain/entities/app_user.dart';
 import '../../domain/repositories/auth_repository.dart';
@@ -73,10 +71,6 @@ class AuthRepositoryImpl implements AuthRepository {
       return await run();
     } on AppException {
       rethrow;
-    } on AuthException catch (e) {
-      throw AppException(e.message, code: e.code ?? 'auth');
-    } on PostgrestException catch (e) {
-      throw AppException(e.message, code: e.code ?? 'backend');
     } catch (e) {
       throw AppException(e.toString(), code: 'unknown');
     }
