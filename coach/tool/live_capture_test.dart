@@ -190,7 +190,7 @@ void main() {
     await _shoot(
         tester,
         'home',
-        AppScope.live(null,
+        AppScope.live(
             child: HomeScreen(controller: home, session: session)));
   });
 

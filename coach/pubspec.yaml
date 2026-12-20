@@ -12,7 +12,6 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
-  supabase_flutter: ^2.5.0
   shared_preferences: ^2.5.3
   flutter_secure_storage: ^9.2.2
   image_picker: 1.1.2

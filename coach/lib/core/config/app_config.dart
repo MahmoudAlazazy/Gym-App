@@ -1,10 +1,11 @@
 /// Where the app finds its backend.
 ///
-/// Both values come from the build, never from a file in the repository:
-///   flutter run --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
-/// With either one missing the app runs in demo mode, which reads nothing and
-/// saves nothing, and every screen that would show a number says so.
+/// The console and the coach app talk to the FIT CLUB API and nothing else; the
+/// address lives in `ApiConfig`, and a build with no address runs the demo
+/// wiring, which reads nothing and saves nothing.
 abstract final class AppConfig {
+  /// Kept for the builds that still pass the old flags: a build that only sets
+  /// the Supabase pair has no API address, so it runs in demo mode.
   static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const String supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
