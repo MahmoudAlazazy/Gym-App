@@ -1,0 +1,217 @@
+import { useEffect, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { readPage, readPages, savePage, type ContentPageDraft, type ContentPageRow } from '../../data/pages';
+import { formatTimestamp } from '../../lib/format';
+import { Badge } from '../../ui/Badge';
+import { Button } from '../../ui/Button';
+import { Card, CardHeader } from '../../ui/Card';
+import { EmptyState } from '../../ui/EmptyState';
+import { Field, Input, Textarea } from '../../ui/Field';
+import { Notice } from '../../ui/Notice';
+import { ScreenHeader } from '../../ui/ScreenHeader';
+import { Skeleton } from '../../ui/Skeleton';
+import { cn } from '../../lib/cn';
+import { t } from '../../lib/copy';
+
+const EMPTY: ContentPageDraft = {
+  title_ar: '',
+  title_en: '',
+  body_ar: '',
+  body_en: '',
+  published: false,
+};
+
+/**
+ * The pages the client app shows as they are: privacy, terms, support.
+ *
+ * The console writes both languages and decides whether a page is published.
+ * An unpublished page is a 404 to the app, which shows its own empty state, so
+ * nothing half-written ever reaches a person.
+ */
+export default function PagesPage() {
+  const queryClient = useQueryClient();
+  const pages = useQuery({ queryKey: ['content-pages'], queryFn: readPages });
+  const [slug, setSlug] = useState<string | null>(null);
+  const [draft, setDraft] = useState<ContentPageDraft>(EMPTY);
+  const [saved, setSaved] = useState(false);
+
+  const rows: ContentPageRow[] = pages.data ?? [];
+  const selected = rows.find((row) => row.slug === slug) ?? null;
+
+  const page = useQuery({
+    queryKey: ['content-page', slug],
+    queryFn: () => readPage(slug as string),
+    enabled: slug !== null,
+  });
+
+  useEffect(() => {
+    const loaded = page.data;
+    if (!loaded) {
+      if (slug !== null && page.data === null) setDraft(EMPTY);
+      return;
+    }
+    setDraft({
+      title_ar: loaded.title_ar,
+      title_en: loaded.title_en,
+      body_ar: loaded.body_ar,
+      body_en: loaded.body_en,
+      published: loaded.published,
+    });
+  }, [page.data, slug]);
+
+  const save = useMutation({
+    mutationFn: () => savePage(slug as string, draft),
+    onSuccess: async () => {
+      setSaved(true);
+      await queryClient.invalidateQueries({ queryKey: ['content-pages'] });
+      await queryClient.invalidateQueries({ queryKey: ['content-page', slug] });
+    },
+  });
+
+  if (pages.isPending) {
+    return (
+      <div className="space-y-6">
+        <ScreenHeader eyebrow={t('المحتوى')} title={t('الصفحات')} />
+        <Skeleton className="h-64 w-full rounded-card" />
+      </div>
+    );
+  }
+
+  if (pages.isError) {
+    return <EmptyState icon="alert" title={t('تعذّرت قراءة الصفحات')} body={pages.error.message} />;
+  }
+
+  const canSave =
+    slug !== null &&
+    draft.title_ar.trim().length >= 2 &&
+    draft.title_en.trim().length >= 2 &&
+    draft.body_ar.trim().length >= 2 &&
+    draft.body_en.trim().length >= 2;
+
+  return (
+    <div className="space-y-6">
+      <ScreenHeader eyebrow={t('المحتوى')} title={t('الصفحات')} />
+
+      {rows.length === 0 ? (
+        <EmptyState
+          icon="id-card"
+          title={t('مفيش صفحات لسه')}
+          body={t('الصفحات بتتكتب من هنا: الخصوصية والشروط والدعم.')}
+        />
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
+          <Card className="p-0">
+            <CardHeader label={t('كل الصفحات')} />
+            <ul className="divide-y divide-hairline">
+              {rows.map((row) => (
+                <li key={row.slug}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSaved(false);
+                      setSlug(row.slug);
+                    }}
+                    className={cn(
+                      'flex w-full items-center justify-between gap-3 px-4 py-3 text-start',
+                      row.slug === slug ? 'bg-surface' : 'bg-transparent',
+                    )}
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm text-fg">{row.title_ar || row.slug}</span>
+                      <span className="block truncate text-xs text-fg-secondary">{row.slug}</span>
+                    </span>
+                    <Badge tone={row.published ? 'green' : 'neutral'}>
+                      {row.published ? t('منشورة') : t('مسودة')}
+                    </Badge>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </Card>
+
+          <Card className="space-y-4">
+            <CardHeader
+              label={selected ? selected.title_ar || selected.slug : t('اختار صفحة')}
+              action={
+                selected ? (
+                  <span className="text-xs text-fg-secondary">
+                    {t('آخر تحديث')} · {formatTimestamp(selected.updated_at)}
+                  </span>
+                ) : null
+              }
+            />
+            {selected === null ? (
+              <p className="px-4 pb-4 text-sm text-fg-secondary">
+                {t('اختار صفحة من القائمة عشان تعدّلها.')}
+              </p>
+            ) : page.isPending ? (
+              <Skeleton className="h-64 w-full rounded-card" />
+            ) : (
+              <div className="space-y-4 px-4 pb-4">
+                <Field label={t('العنوان بالعربي')} htmlFor="title-ar">
+                  <Input
+                    id="title-ar"
+                    value={draft.title_ar}
+                    onChange={(event) => setDraft({ ...draft, title_ar: event.target.value })}
+                  />
+                </Field>
+                <Field label={t('العنوان بالإنجليزي')} htmlFor="title-en">
+                  <Input
+                    id="title-en"
+                    dir="ltr"
+                    value={draft.title_en}
+                    onChange={(event) => setDraft({ ...draft, title_en: event.target.value })}
+                  />
+                </Field>
+                <Field label={t('النص بالعربي')} htmlFor="body-ar">
+                  <Textarea
+                    id="body-ar"
+                    rows={8}
+                    value={draft.body_ar}
+                    onChange={(event) => setDraft({ ...draft, body_ar: event.target.value })}
+                  />
+                </Field>
+                <Field label={t('النص بالإنجليزي')} htmlFor="body-en">
+                  <Textarea
+                    id="body-en"
+                    dir="ltr"
+                    rows={8}
+                    value={draft.body_en}
+                    onChange={(event) => setDraft({ ...draft, body_en: event.target.value })}
+                  />
+                </Field>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button
+                    type="button"
+                    loading={save.isPending}
+                    disabled={!canSave}
+                    onClick={() => save.mutate()}
+                  >
+                    {draft.published ? t('حفظ ونشر') : t('حفظ كمسودة')}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    disabled={!canSave || save.isPending}
+                    onClick={() => {
+                      const next = { ...draft, published: !draft.published };
+                      setDraft(next);
+                      void savePage(selected.slug, next).then(async () => {
+                        setSaved(true);
+                        await queryClient.invalidateQueries({ queryKey: ['content-pages'] });
+                      });
+                    }}
+                  >
+                    {draft.published ? t('إلغاء النشر') : t('نشر')}
+                  </Button>
+                  {saved ? <Notice tone="info">{t('اتحفظت')}</Notice> : null}
+                  {save.isError ? <Notice tone="error">{save.error.message}</Notice> : null}
+                </div>
+              </div>
+            )}
+          </Card>
+        </div>
+      )}
+    </div>
+  );
+}

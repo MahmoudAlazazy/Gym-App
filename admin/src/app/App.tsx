@@ -26,6 +26,7 @@ const ApplicationsPage = lazy(() => import('../features/applications/Application
 const SubscriptionReceiptsPage = lazy(() => import('../features/receipts/SubscriptionReceiptsPage'));
 const NotificationsPage = lazy(() => import('../features/notifications/NotificationsPage'));
 const SettingsPage = lazy(() => import('../features/settings/SettingsPage'));
+const PagesPage = lazy(() => import('../features/pages/PagesPage'));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -82,6 +83,7 @@ export function App() {
                 <Route path="/receipts" element={admin(<SubscriptionReceiptsPage />)} />
                 <Route path="/notifications" element={admin(<NotificationsPage />)} />
                 <Route path="/settings" element={admin(<SettingsPage />)} />
+                <Route path="/pages" element={admin(<PagesPage />)} />
                 <Route path="*" element={<NotFoundPage />} />
               </Route>
             </Route>
