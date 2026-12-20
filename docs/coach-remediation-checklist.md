@@ -82,6 +82,7 @@ The 33 failures had three causes, none of them a broken screen:
 | 9.3 | The journey tests walked the old dashboard: the shortcuts moved and the library card is gone, so they now use the shortcuts that replaced it | fixed |
 | 9.4 | `states_test` expected copy the dashboard no longer writes | fixed |
 | 9.5 | `count-forms.png` differed only by antialiasing (the isolated diff is the same text ghosted); re-recorded | fixed |
+| 9.6 | The analysis workspace had never been rendered in a test. It is now: five cases over its states, and the first run found two `RenderFlex` overflows (43px on the player controls, 236px on a finding's decision row) | fixed — `Flexible` around the two texts, before/after in `docs/visual-baseline-coach/analysis-workspace/` |
 
 ### Phase 6 — state management
 
@@ -97,7 +98,7 @@ The 33 failures had three causes, none of them a broken screen:
 | # | File | Lines before | After | What moved |
 | --- | --- | --- | --- | --- |
 | 7.1 | `chat_thread_screen.dart` | 919 | 768 | the voice note (`ChatVoiceNote`) and the day divider (`chatDayDivider`) |
-| 7.2 | `analysis_workspace_screen.dart` | 897 | — | held: every section of it reads the screen's own fields (the mark note, the play position, the send error), so splitting it means passing six values and three callbacks, and no golden covers this screen. It needs a widget test of its own first, otherwise the split is done blind |
+| 7.2 | `analysis_workspace_screen.dart` | 897 | — | the widget test is in (`test/features/coach_ai_analysis/analysis_workspace_test.dart`, 5 cases) and it found two real overflows, both fixed. The split itself is still open: the sections reach back into the screen's seek, notes and send state, and a first attempt broke compilation, so it was reverted rather than shipped half-done |
 | 7.3 | `new_program_screen.dart` | 855 | 585 | the catalogue picker and the catalogue thumbnail |
 | 7.4 | `nutrition_plan_screen.dart` | 830 | 634 | the food search sheet, and the one-decimal rounding both halves share |
 | 7.5 | `home_screen.dart` | 810 | 643 | the day card (`HomeOverviewCard`) |

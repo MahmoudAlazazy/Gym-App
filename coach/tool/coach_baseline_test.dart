@@ -10,6 +10,18 @@ import 'package:fit_club_coach/features/chat/presentation/screens/conversations_
 import 'package:fit_club_coach/features/clients/presentation/clients_cubit.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/client_detail_screen.dart';
 import 'package:fit_club_coach/features/clients/presentation/screens/clients_screen.dart';
+import 'package:fit_club_coach/features/coach_ai_analysis/data/analysis_pipeline.dart';
+import 'package:fit_club_coach/features/coach_ai_analysis/data/pose_detector.dart';
+import 'package:fit_club_coach/features/coach_ai_analysis/data/video_downloader.dart';
+import 'package:fit_club_coach/features/coach_ai_analysis/data/video_frame_source.dart';
+import 'package:fit_club_coach/features/coach_ai_analysis/domain/analysis_report.dart';
+import 'package:fit_club_coach/features/coach_ai_analysis/domain/analysis_repository.dart';
+import 'package:fit_club_coach/features/coach_ai_analysis/domain/coach_review.dart';
+import 'package:fit_club_coach/features/coach_ai_analysis/domain/exercise_spec.dart';
+import 'package:fit_club_coach/features/coach_ai_analysis/domain/pose.dart';
+import 'package:fit_club_coach/features/coach_ai_analysis/presentation/analysis_cubit.dart';
+import 'package:fit_club_coach/features/coach_ai_analysis/presentation/screens/analysis_workspace_screen.dart';
+import 'package:fit_club_coach/features/form_checks/domain/form_check.dart';
 import 'package:fit_club_coach/features/home/presentation/home_cubit.dart';
 import 'package:fit_club_coach/features/home/presentation/screens/home_screen.dart';
 import 'package:fit_club_coach/features/meals/presentation/meals_cubit.dart';
@@ -79,6 +91,73 @@ final DateTime _fixedNow = DateTime(2026, 12, 14, 18, 30);
 
 /// Which side of a change this run is photographing: `before` or `after`.
 const String label = String.fromEnvironment('BASELINE_LABEL', defaultValue: 'before');
+
+class _NoFrames implements VideoFrameSource {
+  @override
+  Future<VideoClipInfo> open(String path, {int maxDimension = 640}) async => throw UnimplementedError();
+
+  @override
+  Stream<RgbaFrame> sample({required double sampleFps, bool Function()? isCancelled}) async* {}
+
+  @override
+  Future<void> close() async {}
+}
+
+class _NoDetector implements PoseDetector {
+  @override
+  Future<void> open() async {}
+
+  @override
+  Future<PoseFrame> detect(RgbaFrame frame) async => throw UnimplementedError();
+
+  @override
+  Future<void> close() async {}
+}
+
+class _NoDownloader implements VideoDownloader {
+  @override
+  Future<String> fetch(String url,
+          {required String intoFileName,
+          void Function(double progress)? onProgress,
+          bool Function()? isCancelled}) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> discard(String path) async {}
+}
+
+class _RecordRepository implements AnalysisRepository {
+  @override
+  Future<AnalysisRecord> load(String formCheckId) async => AnalysisRecord(
+        report: AnalysisReport.fromJson(formCheckId, {
+          'exercise_id': 'squat',
+          'exercise_label': 'سكوات',
+          'status': 'completed',
+          'sampled_frames': 24,
+          'pose_frames': 21,
+          'confidence': 0.82,
+          'repetitions': [
+            {'index': 1, 'start_ms': 0, 'end_ms': 1400, 'depth_angle': 92.0},
+            {'index': 2, 'start_ms': 1600, 'end_ms': 3000, 'depth_angle': 88.0},
+          ],
+          'issues': [
+            {
+              'code': 'knee_travel',
+              'severity': 'moderate',
+              'label': 'الركبة بتدخل لجوه',
+              'detail': 'الركبة بتميل لجوه في آخر التكرار.',
+            },
+          ],
+        }),
+        review: const CoachReview(formCheckId: 'clip-1', notes: 'ركّز على دفع الركبة لبره.'),
+      );
+
+  @override
+  Future<void> saveReport(AnalysisReport report) async {}
+
+  @override
+  Future<void> saveReview(CoachReview review) async {}
+}
 
 void main() {
   freezeClock();
@@ -162,6 +241,38 @@ void main() {
     final conversations = ConversationsCubit(demo);
     await conversations.load();
     await shoot(tester, 'conversations', ConversationsScreen(controller: conversations, demo: true), backend: demo);
+  });
+
+  testWidgets('analysis workspace', (tester) async {
+    final cubit = AnalysisCubit(
+      formCheckId: 'clip-1',
+      videoUrl: 'https://example.test/clip.mp4',
+      pipeline: AnalysisPipeline(
+        frames: _NoFrames(),
+        detector: _NoDetector(),
+        downloader: _NoDownloader(),
+      ),
+      repository: _RecordRepository(),
+      exercise: ExerciseSpec.match('سكوات'),
+    );
+    await cubit.load();
+    await shoot(
+      tester,
+      'analysis-workspace',
+      AnalysisWorkspaceScreen(
+        formCheck: const FormCheck(
+          id: 'clip-1',
+          clientId: 'c1',
+          clientName: 'أحمد سيد',
+          exercise: 'سكوات',
+          videoUrl: 'https://example.test/clip.mp4',
+          status: 'answered',
+        ),
+        controller: cubit,
+        onSend: (_) async => true,
+      ),
+    );
+    await cubit.close();
   });
 
   testWidgets('profile', (tester) async {
