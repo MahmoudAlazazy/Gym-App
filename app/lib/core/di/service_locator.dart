@@ -120,11 +120,17 @@ abstract final class ServiceLocator {
   static AvatarRepository? _avatarRepository;
 
   /// Call once from main(), before the first frame.
+  /// The read cache every [CachedApiClient] in the app shares, so one place
+  /// can drop it when the account changes or the session ends.
+  static final ApiCache cache = ApiCache();
+
   static void init() {
     // The API is the only backend: its address has a default, so a plain
     // `flutter run` on a fresh clone is wired, and a build without it runs on
     // the local fixtures instead of half a backend.
     if (!ApiConfig.isConfigured) return;
+    // Signing out (or a session ending) drops every cached row with the id.
+    SessionHolder.onSignedOut = cache.clear;
     final tokenStore = SecureTokenStore();
     _tokenStore = tokenStore;
     final apiClient = ApiClient(
@@ -136,7 +142,7 @@ abstract final class ServiceLocator {
     );
     _apiClient = apiClient;
     _catalogueRepository =
-        CatalogueRepositoryImpl(ApiCatalogueDataSource(CachedApiClient(apiClient)));
+        CatalogueRepositoryImpl(ApiCatalogueDataSource(CachedApiClient(apiClient, cache: cache)));
     _mealRepository = MealRepositoryImpl(ApiMealDataSource(apiClient));
     // The nutrition plan is the coach's, read through the API on the same
     // account: there is no local copy of it to fall back to.
@@ -148,7 +154,7 @@ abstract final class ServiceLocator {
     // The exercise catalogue is reference data on the API, cached like the
     // browse screen caches it: the library, the picker and a plan row all read
     // the same rows, so they cannot disagree.
-    _exerciseRepository = ApiExerciseDataSource(CachedApiClient(apiClient));
+    _exerciseRepository = ApiExerciseDataSource(CachedApiClient(apiClient, cache: cache));
     // The goal profile and the attribution are API reads too. The source
     // implements the repository itself: it maps the API's goal names to the
     // app's and throws the same AppException the screens already handle.
@@ -158,9 +164,9 @@ abstract final class ServiceLocator {
         CoachDirectoryRepositoryImpl(ApiCoachDataSource(apiClient));
     _authRepository = AuthRepositoryImpl(AuthApiDataSource(apiClient, tokenStore));
     _homeRepository =
-        HomeRepositoryImpl(ApiHomeDataSource(CachedApiClient(apiClient)));
+        HomeRepositoryImpl(ApiHomeDataSource(CachedApiClient(apiClient, cache: cache)));
     _weekPlanRepository =
-        WeekPlanRepositoryImpl(ApiWeekPlanDataSource(CachedApiClient(apiClient)));
+        WeekPlanRepositoryImpl(ApiWeekPlanDataSource(CachedApiClient(apiClient, cache: cache)));
     _membershipRepository =
         MembershipRepositoryImpl(ApiMembershipDataSource(apiClient));
     // One coach's tiers, asked for by the coach the client opened. The API is the
