@@ -7,7 +7,7 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
-import '../../data/datasources/api_food_search.dart';
+import '../../domain/entities/food_hit.dart';
 import '../../domain/entities/meal_entry.dart';
 import '../../domain/food_category.dart';
 
