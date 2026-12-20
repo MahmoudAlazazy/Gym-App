@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
@@ -13,7 +14,7 @@ import '../../../form_checks/domain/form_check.dart';
 import '../../domain/analysis_report.dart';
 import '../../domain/coach_review.dart';
 import '../../domain/exercise_spec.dart';
-import '../analysis_controller.dart';
+import '../analysis_cubit.dart';
 import '../analysis_text.dart';
 import '../widgets/analysis_timeline.dart';
 import '../widgets/pose_overlay.dart';
@@ -33,7 +34,7 @@ class AnalysisWorkspaceScreen extends StatefulWidget {
   });
 
   final FormCheck formCheck;
-  final AnalysisController controller;
+  final AnalysisCubit controller;
 
   /// The existing clip reply: the reviewed text reaches the client through the
   /// same endpoint the answer always used, so there is no second way to message
@@ -56,7 +57,7 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
   final TextEditingController _mark = TextEditingController();
   String? _sendingError;
 
-  AnalysisController get _controller => widget.controller;
+  AnalysisCubit get _controller => widget.controller;
 
   @override
   void initState() {
@@ -123,8 +124,8 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
+    return BlocBuilder<AnalysisCubit, AnalysisState>(
+      bloc: widget.controller,
       builder: (context, _) => _body(context),
     );
   }

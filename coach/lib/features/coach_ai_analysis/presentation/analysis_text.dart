@@ -1,7 +1,7 @@
 import '../data/analysis_pipeline.dart';
 import '../domain/analysis_report.dart';
 import '../domain/exercise_spec.dart';
-import 'analysis_controller.dart';
+import 'analysis_cubit.dart';
 
 /// The words the analysis uses, in the coach's language.
 ///

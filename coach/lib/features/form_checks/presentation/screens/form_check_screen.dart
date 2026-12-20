@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:video_player/video_player.dart';
@@ -16,7 +18,7 @@ import '../../../coach_ai_analysis/data/pose_detector.dart';
 import '../../../coach_ai_analysis/data/video_downloader.dart';
 import '../../../coach_ai_analysis/data/video_frame_source.dart';
 import '../../../coach_ai_analysis/domain/exercise_spec.dart';
-import '../../../coach_ai_analysis/presentation/analysis_controller.dart';
+import '../../../coach_ai_analysis/presentation/analysis_cubit.dart';
 import '../../../coach_ai_analysis/presentation/screens/analysis_workspace_screen.dart';
 import '../../domain/form_check.dart';
 import '../form_checks_cubit.dart';
@@ -233,7 +235,7 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
   Future<void> _openAnalysis(FormCheck check) async {
     final repository = AppScope.of(context).analysis;
     if (repository == null) return;
-    final controller = AnalysisController(
+    final controller = AnalysisCubit(
       formCheckId: check.id,
       videoUrl: check.videoUrl ?? '',
       pipeline: AnalysisPipeline(
@@ -254,7 +256,7 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
         ),
       ),
     );
-    controller.dispose();
+    unawaited(controller.close());
   }
 
   Future<void> _send(FormCheck check) async {

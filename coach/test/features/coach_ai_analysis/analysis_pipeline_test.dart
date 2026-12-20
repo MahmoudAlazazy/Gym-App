@@ -10,7 +10,7 @@ import 'package:fit_club_coach/features/coach_ai_analysis/domain/analysis_reposi
 import 'package:fit_club_coach/features/coach_ai_analysis/domain/coach_review.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/domain/exercise_spec.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/domain/pose.dart';
-import 'package:fit_club_coach/features/coach_ai_analysis/presentation/analysis_controller.dart';
+import 'package:fit_club_coach/features/coach_ai_analysis/presentation/analysis_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A side-on body at a given knee angle, in a 9:16 frame.
@@ -276,7 +276,7 @@ void main() {
   });
 
   group('controller', () {
-    AnalysisController build(_FakeRepository repository) => AnalysisController(
+    AnalysisCubit build(_FakeRepository repository) => AnalysisCubit(
           formCheckId: 'clip-6',
           videoUrl: 'https://example.test/clip.mp4',
           pipeline: AnalysisPipeline(
