@@ -5,7 +5,7 @@ import 'package:gym_app/core/error/app_exception.dart';
 import 'package:gym_app/features/plan/domain/entities/week_plan.dart';
 import 'package:gym_app/features/plan/domain/repositories/week_plan_repository.dart';
 import 'package:gym_app/features/plan/domain/usecases/load_week_plan.dart';
-import 'package:gym_app/features/plan/presentation/week_plan_controller.dart';
+import 'package:gym_app/features/plan/presentation/week_plan_cubit.dart';
 
 class _FakePlan implements WeekPlanRepository {
   _FakePlan({this.plan, this.error});
@@ -48,24 +48,24 @@ WeekPlan _week() => WeekPlan(
 
 void main() {
   test('loads the week and highlights the first session not done', () async {
-    final controller = WeekPlanController(
+    final controller = WeekPlanCubit(
       LoadWeekPlan(_FakePlan(plan: _week())),
       clock: () => DateTime(2026, 12, 14, 8),
     );
     await controller.load();
-    expect(controller.plan?.weekIndex, 2);
-    expect(controller.plan?.nextUp?.title, 'Push Day');
+    expect(controller.state.plan?.weekIndex, 2);
+    expect(controller.state.plan?.nextUp?.title, 'Push Day');
     expect(controller.selectedDay, DateTime(2026, 12, 14));
   });
 
   test('selecting a day changes what the screen lists', () async {
-    final controller = WeekPlanController(
+    final controller = WeekPlanCubit(
       LoadWeekPlan(_FakePlan(plan: _week())),
       clock: () => DateTime(2026, 12, 14, 8),
     );
     await controller.load();
     controller.selectDay(DateTime(2026, 12, 15, 18));
-    expect(controller.plan?.on(controller.selectedDay).single.done, isTrue);
+    expect(controller.state.plan?.on(controller.selectedDay).single.done, isTrue);
   });
 
   test('a session with no duration or exercises has nothing to add', () {
@@ -78,12 +78,12 @@ void main() {
   });
 
   test('a failed read is recorded', () async {
-    final controller = WeekPlanController(
+    final controller = WeekPlanCubit(
       LoadWeekPlan(
           _FakePlan(error: const AppException('no plan', code: 'backend'))),
     );
     await controller.load();
-    expect(controller.plan, isNull);
-    expect(controller.failure, isA<AppException>());
+    expect(controller.state.plan, isNull);
+    expect(controller.state.failure, isA<AppException>());
   });
 }

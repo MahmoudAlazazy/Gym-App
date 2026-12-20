@@ -17,7 +17,7 @@ import 'package:gym_app/features/plan/domain/repositories/week_plan_repository.d
 import 'package:gym_app/features/plan/domain/entities/week_plan.dart';
 import 'package:gym_app/features/plan/domain/usecases/load_week_plan.dart';
 import 'package:gym_app/features/plan/presentation/screens/your_plan_screen.dart';
-import 'package:gym_app/features/plan/presentation/week_plan_controller.dart';
+import 'package:gym_app/features/plan/presentation/week_plan_cubit.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 Future<void> _loadFonts() async {
@@ -77,7 +77,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     Future<void> shoot(String name, WeekPlan? plan) async {
-      final controller = WeekPlanController(
+      final controller = WeekPlanCubit(
         LoadWeekPlan(_Fixed(source, plan)),
       );
       await tester.runAsync(() async {
