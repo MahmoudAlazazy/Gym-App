@@ -16,7 +16,6 @@
   "notCoachTitle": "This is not a coach account",
   "notCoachBody": "The coach app opens for a coach account only. Sign in with the account you coach with.",
   "backToSignIn": "Back to sign-in",
-  "demoBadge": "DEMO",
   "demoNote": "No backend is connected: these are sample rows and nothing is saved.",
   "loadErrorTitle": "Couldn't load",
   "loadErrorBody": "The read did not come back. Try again.",
@@ -378,7 +377,6 @@
   "fullNameLabel": "Full name",
   "libraryCardTitle": "Programs and sessions",
   "libraryCardBody": "Every program and session you wrote, in one place.",
-  "demoBadgeNote": "DEMO · not saved",
   "trainingWeekdays": "Training days: {days}",
   "noTrainingDays": "No training days set",
   "@trainingWeekdays": {

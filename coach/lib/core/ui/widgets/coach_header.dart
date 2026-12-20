@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../l10n/generated/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
-import 'demo_badge.dart';
 import 'script_text.dart';
 import 'user_avatar.dart';
 
@@ -50,10 +48,6 @@ class CoachHeader extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (demo) ...[
-                    const SizedBox(width: 8),
-                    DemoBadge(text: AppLocalizations.of(context).demoBadgeNote),
-                  ],
                 ],
               ),
               const SizedBox(height: 5),

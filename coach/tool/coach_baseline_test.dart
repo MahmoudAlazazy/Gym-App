@@ -1,0 +1,175 @@
+@Tags(['golden'])
+library;
+
+import 'package:fit_club_coach/core/demo/demo_backend.dart';
+import 'package:fit_club_coach/core/di/app_scope.dart';
+import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
+import 'package:fit_club_coach/features/auth/presentation/session_cubit.dart';
+import 'package:fit_club_coach/features/chat/presentation/conversations_cubit.dart';
+import 'package:fit_club_coach/features/chat/presentation/screens/conversations_screen.dart';
+import 'package:fit_club_coach/features/clients/presentation/clients_cubit.dart';
+import 'package:fit_club_coach/features/clients/presentation/screens/client_detail_screen.dart';
+import 'package:fit_club_coach/features/clients/presentation/screens/clients_screen.dart';
+import 'package:fit_club_coach/features/home/presentation/home_cubit.dart';
+import 'package:fit_club_coach/features/home/presentation/screens/home_screen.dart';
+import 'package:fit_club_coach/features/meals/presentation/meals_cubit.dart';
+import 'package:fit_club_coach/features/meals/presentation/screens/meal_library_screen.dart';
+import 'package:fit_club_coach/features/profile/presentation/profile_controller.dart';
+import 'package:fit_club_coach/features/profile/presentation/screens/profile_screen.dart';
+import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../test/support/frozen_clock.dart';
+import '../test/support/material_icon_font.dart';
+
+/// The coach app's visual baseline: one picture per screen, taken before and
+/// after a change so the difference can be looked at instead of guessed.
+///
+///   flutter test --no-pub tool/coach_baseline_test.dart --update-goldens
+///   --dart-define=BASELINE_LABEL=before
+///
+/// Nothing in lib/ is touched here.
+///
+/// Every screen is rendered from the real widget tree at 672 x 1456 (a 336 x
+/// 728 logical phone at 2x) and compared with the PNG in test/goldens. Run:
+///   flutter test --update-goldens     (re-record after an intended change)
+///   flutter test                      (fail if a pixel moved)
+Future<void> _loadFonts() async {
+  Future<void> load(String family, List<String> assets) async {
+    final loader = FontLoader(family);
+    for (final asset in assets) {
+      loader.addFont(rootBundle.load(asset));
+    }
+    await loader.load();
+  }
+
+  await load('Inter', [
+    'assets/fonts/Inter-400.ttf',
+    'assets/fonts/Inter-500.ttf',
+    'assets/fonts/Inter-600.ttf',
+    'assets/fonts/Inter-700.ttf',
+  ]);
+  await load('Cairo', [
+    'assets/fonts/Cairo-400.ttf',
+    'assets/fonts/Cairo-600.ttf',
+    'assets/fonts/Cairo-700.ttf',
+  ]);
+  await load('BarlowCondensed', [
+    'assets/fonts/BarlowCondensed-700.ttf',
+    'assets/fonts/BarlowCondensed-800.ttf',
+    'assets/fonts/BarlowCondensed-700-italic.ttf',
+    'assets/fonts/BarlowCondensed-800-italic.ttf',
+  ]);
+
+  // Icons render as empty boxes in a widget test unless their font is loaded.
+  final iconFile = materialIconFont();
+  if (iconFile != null) {
+    final bytes = await iconFile.readAsBytes();
+    final loader = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.view(bytes.buffer)));
+    await loader.load();
+  }
+}
+
+/// A fixed moment, so a screen that shows a time or a date renders the same
+/// picture on every run.
+final DateTime _fixedNow = DateTime(2026, 12, 14, 18, 30);
+
+/// Which side of a change this run is photographing: `before` or `after`.
+const String label = String.fromEnvironment('BASELINE_LABEL', defaultValue: 'before');
+
+void main() {
+  freezeClock();
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await _loadFonts();
+  });
+
+  Future<void> shoot(
+    WidgetTester tester,
+    String name,
+    Widget screen, {
+    Size physical = const Size(672, 1456),
+    Locale locale = const Locale('ar'),
+    DemoBackend? backend,
+  }) async {
+    tester.view.physicalSize = physical;
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      AppScope.demo(
+        backend: backend ?? DemoBackend(instant: true, at: _fixedNow),
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.dark,
+          locale: locale,
+          supportedLocales: const [Locale('en'), Locale('ar')],
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: screen,
+        ),
+      ),
+    );
+    await tester.runAsync(() async {
+      for (final element in find.byType(Image).evaluate()) {
+        final widget = element.widget as Image;
+        await precacheImage(widget.image, element);
+      }
+    });
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('../../docs/visual-baseline-coach/$name/$label.png'),
+    );
+  }
+
+  testWidgets('home', (tester) async {
+    final demo = DemoBackend(instant: true, at: _fixedNow);
+    final session = SessionCubit(demo);
+    await session.restore();
+    final home = HomeCubit(clients: demo, assignments: demo, meals: demo);
+    await home.load();
+    await shoot(tester, 'home', HomeScreen(controller: home, session: session, demo: true), backend: demo);
+  });
+
+  testWidgets('clients', (tester) async {
+    final demo = DemoBackend(instant: true, at: _fixedNow);
+    final clients = ClientsCubit(demo);
+    await clients.load();
+    await shoot(tester, 'clients', ClientsScreen(controller: clients, demo: true), backend: demo);
+  });
+
+  testWidgets('client detail', (tester) async {
+    final demo = DemoBackend(instant: true, at: _fixedNow);
+    final detail = ClientDetailCubit(demo, 'c1');
+    await detail.load();
+    await shoot(tester, 'client-detail', ClientDetailScreen(clientId: 'c1', controller: detail), backend: demo);
+  });
+
+  testWidgets('meal library', (tester) async {
+    final demo = DemoBackend(instant: true, at: _fixedNow);
+    final meals = MealsCubit(demo);
+    await meals.load();
+    await shoot(tester, 'meal-library', MealLibraryScreen(controller: meals, demo: true), backend: demo);
+  });
+
+  testWidgets('conversations', (tester) async {
+    final demo = DemoBackend(instant: true, at: _fixedNow);
+    final conversations = ConversationsCubit(demo);
+    await conversations.load();
+    await shoot(tester, 'conversations', ConversationsScreen(controller: conversations, demo: true), backend: demo);
+  });
+
+  testWidgets('profile', (tester) async {
+    final demo = DemoBackend(instant: true, at: _fixedNow);
+    final session = SessionCubit(demo);
+    await session.restore();
+    await shoot(tester, 'profile',
+        ProfileScreen(controller: ProfileController(session), session: session, demo: true),
+        backend: demo);
+  });
+}

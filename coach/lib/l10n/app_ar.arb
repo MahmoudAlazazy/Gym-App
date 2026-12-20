@@ -16,7 +16,6 @@
   "notCoachTitle": "الحساب ده مش حساب كوتش",
   "notCoachBody": "تطبيق الكوتش بيفتح لحساب كوتش بس. ادخل بالحساب اللي بتدرّب بيه.",
   "backToSignIn": "رجوع للدخول",
-  "demoBadge": "تجريبي",
   "demoNote": "لا يوجد خادم متصل: هذه البيانات تجريبية ولا يُحفظ منها شيء.",
   "loadErrorTitle": "مقدرتش أحمّل",
   "loadErrorBody": "القراءة مجتش. جرّب تاني.",
@@ -378,7 +377,6 @@
   "fullNameLabel": "الاسم",
   "libraryCardTitle": "البرامج والجلسات",
   "libraryCardBody": "كل برامجك وجلساتك في مكان واحد.",
-  "demoBadgeNote": "تجريبي · مش بيتحفظ",
   "trainingWeekdays": "أيام التمرين: {days}",
   "noTrainingDays": "لا توجد أيام تمرين محددة",
   "@trainingWeekdays": {
