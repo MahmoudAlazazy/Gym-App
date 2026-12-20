@@ -1,5 +1,6 @@
 // The workouts routes.
 
+import '../../../../features/workouts/presentation/workout_detail_cubit.dart';
 import '../nav_support.dart';
 
 import 'package:go_router/go_router.dart';
@@ -54,7 +55,7 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
         final source = ServiceLocator.workoutDetailSource;
         final detailController = assignmentId == null || source == null
             ? null
-            : WorkoutDetailController(source, assignmentId);
+            : WorkoutDetailCubit(source, assignmentId);
         return WorkoutDetailScreen(
           assignmentId: assignmentId ?? '',
           controller: detailController,

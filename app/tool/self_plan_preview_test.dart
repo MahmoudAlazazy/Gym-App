@@ -22,6 +22,7 @@ import 'package:gym_app/features/catalogue/data/datasources/api_catalogue_data_s
 import 'package:gym_app/features/catalogue/domain/entities/catalogue_exercise.dart';
 import 'package:gym_app/features/workouts/data/datasources/api_workout_detail_source.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_detail_screen.dart';
+import 'package:gym_app/features/workouts/presentation/workout_detail_cubit.dart';
 import 'package:gym_app/features/workouts/presentation/widgets/exercise_title.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -361,7 +362,7 @@ void main() {
       ],
     );
     final controller =
-        WorkoutDetailController(_SelfSource(api, detail), 'self');
+        WorkoutDetailCubit(_SelfSource(api, detail), 'self');
     await tester.runAsync(() async => controller.load());
     await shoot(
       'pv-self-plan',

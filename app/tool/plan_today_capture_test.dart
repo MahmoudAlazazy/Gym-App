@@ -19,6 +19,7 @@ import 'package:gym_app/core/network/api_client.dart';
 import 'package:gym_app/core/network/token_store.dart';
 import 'package:gym_app/features/workouts/data/datasources/api_workout_detail_source.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_detail_screen.dart';
+import 'package:gym_app/features/workouts/presentation/workout_detail_cubit.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import 'stills_overrides.dart';
@@ -167,7 +168,7 @@ void main() {
     final days = (data['days'] as List<dynamic>);
     final id = '${(days.first as Map<String, dynamic>)['assignment_id']}';
     final controller =
-        WorkoutDetailController(ApiWorkoutDetailSource(api), id);
+        WorkoutDetailCubit(ApiWorkoutDetailSource(api), id);
     await tester.runAsync(controller.load);
     // The stills are webp on the API and this renderer does not decode webp, so
     // the capture serves the same pictures from png copies on disk.

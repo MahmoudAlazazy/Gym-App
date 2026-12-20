@@ -17,6 +17,7 @@ import 'package:gym_app/features/workouts/data/datasources/api_session_source.da
 import 'package:gym_app/features/workouts/data/datasources/api_workout_detail_source.dart';
 import 'package:gym_app/features/workouts/presentation/screens/exercise_detail_screen.dart';
 import 'package:gym_app/features/workouts/presentation/screens/workout_detail_screen.dart';
+import 'package:gym_app/features/workouts/presentation/workout_detail_cubit.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 const _base = 'http://localhost:8099';
@@ -108,7 +109,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     for (final locale in const [Locale('en'), Locale('ar')]) {
-      final controller = WorkoutDetailController(detailSource, assignmentId);
+      final controller = WorkoutDetailCubit(detailSource, assignmentId);
       await tester.runAsync(() async => controller.load());
       final page = _app(
         WorkoutDetailScreen(assignmentId: assignmentId, controller: controller),
