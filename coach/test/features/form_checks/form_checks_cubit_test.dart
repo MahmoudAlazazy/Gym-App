@@ -1,7 +1,7 @@
 import 'package:fit_club_coach/core/error/app_exception.dart';
 import 'package:fit_club_coach/features/form_checks/data/form_checks_repository.dart';
 import 'package:fit_club_coach/features/form_checks/domain/form_check.dart';
-import 'package:fit_club_coach/features/form_checks/presentation/form_checks_controller.dart';
+import 'package:fit_club_coach/features/form_checks/presentation/form_checks_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Repo implements FormChecksRepository {
@@ -38,15 +38,15 @@ class _Repo implements FormChecksRepository {
 
 void main() {
   test('only the unanswered clips are waiting', () async {
-    final controller = FormChecksController(_Repo());
+    final controller = FormChecksCubit(_Repo());
     await controller.load();
-    expect(controller.checks.length, 2);
-    expect(controller.waiting.map((c) => c.id), ['a']);
+    expect(controller.state.checks.length, 2);
+    expect(controller.state.waiting.map((c) => c.id), ['a']);
   });
 
   test('opening a clip marks it watched once', () async {
     final repo = _Repo();
-    final controller = FormChecksController(repo);
+    final controller = FormChecksCubit(repo);
     await controller.load();
     await controller.watched('a');
     await controller.watched('a');
@@ -56,21 +56,21 @@ void main() {
 
   test('an answer is sent and the list is read again', () async {
     final repo = _Repo();
-    final controller = FormChecksController(repo);
+    final controller = FormChecksCubit(repo);
     await controller.load();
     final ok = await controller.answer(id: 'a', body: 'Elbow in');
     expect(ok, isTrue);
-    expect(controller.sent, isTrue);
+    expect(controller.state.sent, isTrue);
     expect(repo.answeredId, 'a');
     expect(repo.answeredBody, 'Elbow in');
   });
 
   test('a failed answer is not reported as sent', () async {
-    final controller = FormChecksController(_Repo(failReply: true));
+    final controller = FormChecksCubit(_Repo(failReply: true));
     await controller.load();
     final ok = await controller.answer(id: 'a', body: 'Elbow in');
     expect(ok, isFalse);
-    expect(controller.sent, isFalse);
-    expect(controller.hasFailed, isTrue);
+    expect(controller.state.sent, isFalse);
+    expect(controller.state.failed, isTrue);
   });
 }

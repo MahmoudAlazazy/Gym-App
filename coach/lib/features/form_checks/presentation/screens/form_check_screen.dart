@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../../core/di/app_scope.dart';
@@ -18,7 +19,7 @@ import '../../../coach_ai_analysis/domain/exercise_spec.dart';
 import '../../../coach_ai_analysis/presentation/analysis_controller.dart';
 import '../../../coach_ai_analysis/presentation/screens/analysis_workspace_screen.dart';
 import '../../domain/form_check.dart';
-import '../form_checks_controller.dart';
+import '../form_checks_cubit.dart';
 
 /// One clip: watch it, then answer it.
 ///
@@ -29,7 +30,7 @@ class FormCheckScreen extends StatefulWidget {
   const FormCheckScreen({super.key, required this.formCheck, required this.controller});
 
   final FormCheck formCheck;
-  final FormChecksController controller;
+  final FormChecksCubit controller;
 
   @override
   State<FormCheckScreen> createState() => _FormCheckScreenState();
@@ -86,8 +87,8 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: widget.controller,
+    return BlocBuilder<FormChecksCubit, FormChecksState>(
+      bloc: widget.controller,
       builder: (context, _) => _body(context),
     );
   }
@@ -199,7 +200,7 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
               ],
               const SizedBox(height: 14),
               PrimaryButton(
-                label: controller.busy
+                label: controller.state.busy
                     ? l.formCheckSending
                     : (check.isAnswered ? l.formCheckSendAgain : l.formCheckSend),
                 onPressed: _canSend(controller, check) ? () => _send(check) : null,
@@ -215,8 +216,8 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
     );
   }
 
-  bool _canSend(FormChecksController controller, FormCheck check) {
-    if (controller.busy) return false;
+  bool _canSend(FormChecksCubit controller, FormCheck check) {
+    if (controller.state.busy) return false;
     final text = _reply.text.trim();
     if (text.isEmpty) return false;
     // Nothing changed since the last answer is not something to send again.
@@ -261,13 +262,13 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
     await widget.controller.answer(id: check.id, body: _reply.text);
   }
 
-  Widget? _status(AppLocalizations l, FormChecksController controller) {
-    if (controller.busy) return null;
-    if (controller.sent) {
+  Widget? _status(AppLocalizations l, FormChecksCubit controller) {
+    if (controller.state.busy) return null;
+    if (controller.state.sent) {
       return ScriptText(l.formCheckSent,
           style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.greenBright));
     }
-    if (controller.hasFailed) {
+    if (controller.state.failed) {
       return ScriptText(l.formCheckFailed,
           style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.red));
     }
