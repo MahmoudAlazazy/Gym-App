@@ -244,12 +244,26 @@ class _CoachResetPasswordScreenState extends State<CoachResetPasswordScreen> {
                                     style: AppTypography.screenTitleFor(
                                         Directionality.of(context))),
                                 const SizedBox(height: 10),
-                                ScriptText(
-                                  subtitles[_step],
-                                  style: AppTypography.subtitle
-                                      .copyWith(fontSize: 13, height: 1.5),
+                                // The Arabic body wraps to two or three lines and
+                                // the script face draws taller than its box, so
+                                // the field below needs the room to clear it.
+                                // The script face paints taller than the box it
+                                // measures, so the body gets a fixed height to
+                                // paint into and the field below cannot land on
+                                // the last line.
+                                SizedBox(
+                                  height: 78,
+                                  width: double.infinity,
+                                  child: Align(
+                                    alignment: AlignmentDirectional.topStart,
+                                    child: ScriptText(
+                                      subtitles[_step],
+                                      style: AppTypography.subtitle
+                                          .copyWith(fontSize: 13, height: 1.6),
+                                    ),
+                                  ),
                                 ),
-                                const SizedBox(height: 26),
+                                const SizedBox(height: 30),
                                 // The address is an input on the first step and a
                                 // statement in the subtitle after it, never both.
                                 if (_step == 0)
@@ -284,15 +298,18 @@ class _CoachResetPasswordScreenState extends State<CoachResetPasswordScreen> {
                                     ],
                                   ),
                                   _fieldError(_passwordProblem),
-                                  Padding(
-                                    padding:
-                                        const EdgeInsets.only(top: 4, left: 14),
-                                    child: ScriptText(l.passwordRule,
-                                        style: AppTypography.caption.copyWith(
-                                            fontSize: 11,
-                                            color: AppColors.textDim)),
+                                  SizedBox(
+                                    height: 34,
+                                    width: double.infinity,
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(
+                                          top: 6, left: 14),
+                                      child: ScriptText(l.passwordRule,
+                                          style: AppTypography.caption.copyWith(
+                                              fontSize: 11,
+                                              color: AppColors.textDim)),
+                                    ),
                                   ),
-                                  const SizedBox(height: 12),
                                   CoachField(
                                     label: l.confirmNewPasswordLabel,
                                     controller: _confirm,
