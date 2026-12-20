@@ -35,13 +35,20 @@ class _FormChecksScreenState extends State<FormChecksScreen> {
   void initState() {
     super.initState();
     _controller = widget.controller;
-    if (_controller == null) {
-      final repo = AppScope.of(context).formChecks;
-      if (repo != null) {
-        _controller = FormChecksController(repo);
-        _controller!.load();
-      }
-    }
+  }
+
+  /// The screen's own repository comes from the scope, and the scope may only be
+  /// read once the widget is mounted: reading it in initState is the assertion
+  /// Flutter raises for a dependency taken too early. The guard keeps the second
+  /// and later calls from building a second controller.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_controller != null) return;
+    final repo = AppScope.of(context).formChecks;
+    if (repo == null) return;
+    _controller = FormChecksController(repo);
+    _controller!.load();
   }
 
   @override

@@ -906,5 +906,7 @@
   "chatDeleted": "This message was deleted",
   "removeMealPhotoTitle": "Remove this photo?",
   "removeMealPhotoBody": "The picture comes off the check-in. The meal and its numbers stay.",
-  "removePhoto": "Remove"
+  "removePhoto": "Remove",
+  "profileMore": "More",
+  "formChecksEntryBody": "Your clients' clips waiting for your review."
 }

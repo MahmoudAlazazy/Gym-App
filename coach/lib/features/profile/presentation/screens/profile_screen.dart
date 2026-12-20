@@ -14,6 +14,7 @@ import '../../../../core/ui/widgets/section_card.dart';
 import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/presentation/session_cubit.dart';
+import '../../../form_checks/presentation/screens/form_checks_screen.dart';
 import '../../../memberships/presentation/screens/memberships_screen.dart';
 import '../../../memberships/presentation/screens/plans_screen.dart';
 import '../profile_controller.dart';
@@ -231,6 +232,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             open: () => const MembershipsScreen(),
                           ),
                         ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    SectionCard(
+                      title: l.profileMore,
+                      child: _entry(
+                        context,
+                        icon: Icons.videocam_outlined,
+                        label: l.formChecksTitle,
+                        body: l.formChecksEntryBody,
+                        open: () => const FormChecksScreen(),
                       ),
                     ),
                     const SizedBox(height: 20),
