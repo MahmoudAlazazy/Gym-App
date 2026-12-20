@@ -5,9 +5,9 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../domain/entities/membership_plan.dart';
 
-/// One tier as a row: its icon and name, its price beside the name, its period
-/// under it, what it includes in two ticked columns, and the one action that
-/// belongs to it. The tier he holds is bordered and carries the way out.
+/// One tier as a row: its name, its price beside the name, its period under it
+/// and what it includes, one inclusion per line. The tier he holds is bordered
+/// and carries the mark that says so.
 class MembershipTierCard extends StatelessWidget {
   const MembershipTierCard({
     super.key,
@@ -17,8 +17,7 @@ class MembershipTierCard extends StatelessWidget {
     required this.bestValue,
     required this.held,
     required this.renewsOn,
-    required this.actionLabel,
-    required this.onAction,
+    this.onTap,
   });
 
   final MembershipPlan plan;
@@ -27,14 +26,9 @@ class MembershipTierCard extends StatelessWidget {
   final bool bestValue;
   final bool held;
   final DateTime? renewsOn;
-  final String? actionLabel;
-  final VoidCallback? onAction;
 
-  IconData get _icon {
-    if (plan.intervalMonths >= 12) return Icons.diamond_outlined;
-    if (plan.intervalMonths <= 1) return Icons.calendar_month_outlined;
-    return Icons.workspace_premium_outlined;
-  }
+  /// A tap on the card picks this tier.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +51,13 @@ class MembershipTierCard extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
+          if (onTap != null)
+            Positioned.fill(
+              child: GestureDetector(
+                onTap: onTap,
+                behavior: HitTestBehavior.opaque,
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 13, 14, 12),
             child: Column(
@@ -64,21 +65,6 @@ class MembershipTierCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Container(
-                      width: 30,
-                      height: 30,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceAlt,
-                        borderRadius: BorderRadius.circular(9),
-                        border: Border.all(color: AppColors.hairline),
-                      ),
-                      child: Icon(_icon,
-                          size: 16,
-                          color:
-                              held ? AppColors.red : AppColors.textSecondary),
-                    ),
-                    const SizedBox(width: 9),
                     // The name owns the space the price leaves, and it wraps
                     // rather than being cut to a letter.
                     Expanded(
@@ -142,33 +128,6 @@ class MembershipTierCard extends StatelessWidget {
                   const SizedBox(height: 9),
                   MembershipFeatureGrid(features: plan.featuresFor(arabic)),
                 ],
-                if (actionLabel != null) ...[
-                  const SizedBox(height: 10),
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: GestureDetector(
-                      onTap: onAction,
-                      behavior: HitTestBehavior.opaque,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 13, vertical: 6),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(9),
-                          border: Border.all(
-                              color: held
-                                  ? const Color(0x66E6171F)
-                                  : AppColors.hairlineStrong),
-                        ),
-                        child: Text(actionLabel!,
-                            style: AppTypography.label.copyWith(
-                                fontSize: 12,
-                                color: held
-                                    ? AppColors.red
-                                    : AppColors.textPrimary)),
-                      ),
-                    ),
-                  ),
-                ],
               ],
             ),
           ),
@@ -192,8 +151,7 @@ class MembershipTierCard extends StatelessWidget {
   }
 }
 
-/// The tier's inclusions in two columns, each with its tick. A single inclusion
-/// takes the whole width instead of a half-empty row.
+/// The tier's inclusions, one per line, each with its tick.
 class MembershipFeatureGrid extends StatelessWidget {
   const MembershipFeatureGrid({required this.features});
 
@@ -201,25 +159,16 @@ class MembershipFeatureGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rows = <Widget>[];
-    for (var i = 0; i < features.length; i += 2) {
-      rows.add(Padding(
-        padding: const EdgeInsets.only(bottom: 4),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: MembershipFeature(text: features[i])),
-            const SizedBox(width: 10),
-            Expanded(
-              child: i + 1 < features.length
-                  ? MembershipFeature(text: features[i + 1])
-                  : const SizedBox(),
-            ),
-          ],
-        ),
-      ));
-    }
-    return Column(children: rows);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final feature in features)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: MembershipFeature(text: feature),
+          ),
+      ],
+    );
   }
 }
 
