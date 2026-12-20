@@ -10,7 +10,7 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../data/datasources/api_session_source.dart';
 import '../widgets/exercise_media_panel.dart';
 import '../widgets/exercise_title.dart';
-import '../widgets/muscle_map_body.dart';
+import '../widgets/exercise_muscle_views.dart';
 import '../widgets/muscle_slug_mapper.dart';
 import '../../data/rest_alarm.dart';
 import '../widgets/session_exercise_card.dart';
@@ -435,7 +435,10 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                         style:
                             AppTypography.sectionTitle.copyWith(fontSize: 14)),
                     const SizedBox(height: 10),
-                    _muscleViews(context),
+                    ExerciseMuscleViews(
+                      targetMuscle: widget.targetMuscle,
+                      secondaryMuscles: widget.secondaryMuscles,
+                    ),
                   ],
                   if (widget.instructions.isNotEmpty) ...[
                     const SizedBox(height: 22),
@@ -649,52 +652,6 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
 
   bool get _hasMuscles =>
       _primarySlugs.isNotEmpty || _secondarySlugs.isNotEmpty;
-
-  /// Front, and the back too when the exercise works anything on it.
-  Widget _muscleViews(BuildContext context) {
-    final all = {..._primarySlugs, ..._secondarySlugs};
-    final needsBack = all.any(isBackMuscle);
-    final views = <Widget>[
-      _muscleView('front', AppLocalizations.of(context).front),
-      if (needsBack) _muscleView('back', AppLocalizations.of(context).back),
-    ];
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var i = 0; i < views.length; i++) ...[
-          if (i > 0) const SizedBox(width: 10),
-          Expanded(child: views[i]),
-        ],
-      ],
-    );
-  }
-
-  Widget _muscleView(String side, String label) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.hairline),
-      ),
-      child: Column(
-        children: [
-          SizedBox(
-            height: 190,
-            child: MuscleMapBody(
-              side: side,
-              primary: _primarySlugs,
-              secondary: _secondarySlugs,
-              height: 190,
-            ),
-          ),
-          const SizedBox(height: 4),
-          ScriptText(label,
-              style: AppTypography.caption.copyWith(color: AppColors.textDim)),
-        ],
-      ),
-    );
-  }
 
   Widget _tag(String text) {
     return Container(
