@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../data/api_water_repository.dart';
-import '../../data/water_reminder.dart';
+import '../../domain/water_reminders.dart';
 import '../../domain/water_day.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
@@ -296,7 +296,7 @@ class WaterTrackerCard extends StatefulWidget {
 
   /// The phone's own water reminders, re-armed with every count that comes back
   /// from the server so a finished day drops the rest of its nudges.
-  final WaterReminder? reminder;
+  final WaterReminders? reminder;
 
   @override
   State<WaterTrackerCard> createState() => _WaterTrackerCardState();
