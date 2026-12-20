@@ -86,7 +86,7 @@ badge, and one English sentence that used to be cut).
 | `home_screen.dart` | 810 | 643 | the day card (`5ecdd434`) |
 | `nutrition_plan_screen.dart` | 830 | 634 | the food search sheet, the shared rounding (`5ecdd434`) |
 | `new_program_screen.dart` | 855 | 585 | the catalogue picker and its thumbnail (`c8f50ca6`) |
-| `analysis_workspace_screen.dart` | 897 | — | not split yet: the sections reach back into the screen's seek, notes and send state. It is covered by five widget tests now, and those tests found two real overflows that are fixed |
+| `analysis_workspace_screen.dart` | 897 | 752 | the findings list and the decisions on it (`AnalysisFindings`), moved only after five widget cases and a golden were in place |
 
 Each split moved code and changed no widget: the goldens for that screen are the
 check, and they passed unchanged.
@@ -148,7 +148,7 @@ registration contract after the recovery path was dropped.
 
 | Item | Why it is not done |
 | --- | --- |
-| `analysis_workspace_screen.dart` not split | The widget test it needed is in place and found two real layout defects (fixed). The split itself is open: its sections reach into the screen's seek, notes and send state, and the first attempt broke compilation, so it was reverted rather than shipped half-done |
+| The review section of the analysis workspace is still inside the screen | It reads the screen's mark note, play position and send error, so it needs its own state moved out first; the findings half is out, and the same route (test, then move, then golden) applies |
 | `coach/supabase/*.sql` and the README table that lists it | Those are database files, not app code; the app no longer reads them, but deleting a schema file is the owner's call |
 | The `demo` sample backend | Kept on purpose: it is what the render tests photograph, and no build reaches it unless it asks for it |
 
