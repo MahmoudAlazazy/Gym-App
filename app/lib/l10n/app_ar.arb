@@ -1208,5 +1208,6 @@
   "passwordRule": "٦ أحرف على الأقل",
   "passwordsDontMatch": "كلمتا السر غير متطابقتين.",
   "resetSavePassword": "احفظ كلمة السر",
-  "resetChanged": "تم تغيير كلمة السر. سجّل الدخول بكلمة السر الجديدة."
+  "resetChanged": "تم تغيير كلمة السر. سجّل الدخول بكلمة السر الجديدة.",
+  "resetChangedTitle": "تم تغيير كلمة السر"
 }
