@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/services/document_picker.dart';
 import '../../../core/ui/theme/app_colors.dart';
 import '../../../core/ui/widgets/script_text.dart';
+import '../../../core/error/coach_error_text.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/coach_application_repository.dart';
 import '../domain/entities/coach_application.dart';
@@ -132,7 +133,10 @@ class _CoachApplicationFlowState extends State<CoachApplicationFlow> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _busy = false);
-      _toast('${l.saveFailed} ($error)');
+      // The code says what happened; the sentence says what he can do. The
+      // exception itself is never put on the screen.
+      debugPrint('coach application submit failed: $error');
+      _toast(coachErrorText(l, error));
     }
   }
 

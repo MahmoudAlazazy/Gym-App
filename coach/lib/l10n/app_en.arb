@@ -946,5 +946,20 @@
   "analysisNotStored": "The analysis was not stored on the server, but the reply still went out.",
   "analysisNeedDecision": "Accept at least one finding, or write your own note.",
   "formCheckAnalyze": "Analyse form",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "errGeneric": "Something went wrong. Try again.",
+  "errNetwork": "No connection. Check your internet and try again.",
+  "errTimeout": "The server took too long to answer. Try again.",
+  "errServer": "The server cannot finish right now. Try again in a moment.",
+  "errEmailTaken": "That email already has an account. Sign in, or use another email.",
+  "errEmailNotVerified": "Confirm your email first, then sign in.",
+  "errSuspended": "This account is suspended. Contact support.",
+  "errLocked": "Too many sign-in attempts. Wait a little and try again.",
+  "errSession": "Your session ended. Sign in again.",
+  "errNotAllowed": "You are not allowed to do that.",
+  "errNotFound": "What you are looking for is not there.",
+  "errTooMany": "Too many attempts. Wait a minute and try again.",
+  "errFileTooLarge": "That file is too large. Make it smaller and try again.",
+  "errUpload": "The file did not upload. Try again.",
+  "errPickDocument": "That file could not be read. Try another one."
 }

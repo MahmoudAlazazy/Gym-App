@@ -18,8 +18,8 @@ class AnalysisText implements AnalysisTextBuilder {
 
   /// A finding's headline: what the rule saw, in three or four words.
   String issueTitle(String code) => pick(
-        _issueTitlesAr[code] ?? code,
-        _issueTitlesEn[code] ?? code,
+        _issueTitlesAr[code] ?? 'ملاحظة على الحركة.',
+        _issueTitlesEn[code] ?? 'A note on the movement.',
       );
 
   /// The measurement behind a finding, and the line it crossed.
@@ -155,7 +155,8 @@ class AnalysisText implements AnalysisTextBuilder {
         'curl_full_flexion' => pick('الكوع اتقفل بالكامل في كل تكرار.', 'The elbow reached full flexion every rep.'),
         'pushup_body_line_held' => pick('الجسم فضل في خط واحد.', 'The body held its line.'),
         'lateral_raise_height_reached' => pick('الذراعين وصلوا لمستوى الكتف.', 'The arms reached shoulder height.'),
-        _ => code,
+        // A rule this build does not know is still a good point, not a code.
+        _ => pick('نقطة اتظبطت في الأداء.', 'A point done well.'),
       };
 
   String improvement(String code) => switch (code) {
