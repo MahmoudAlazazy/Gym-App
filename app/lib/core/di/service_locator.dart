@@ -95,9 +95,8 @@ import '../../features/targets/data/datasources/targets_remote_data_source.dart'
 import '../../features/targets/data/repositories/targets_repository_impl.dart';
 import '../../features/targets/domain/repositories/targets_repository.dart';
 import '../../features/targets/domain/usecases/target_usecases.dart';
-import '../../features/workouts/data/datasources/exercise_remote_data_source.dart';
+import '../../features/workouts/data/datasources/api_exercise_data_source.dart';
 import '../../features/workouts/data/datasources/workout_remote_data_source.dart';
-import '../../features/workouts/data/repositories/exercise_repository_impl.dart';
 import '../../features/workouts/data/repositories/session_repository_impl.dart';
 import '../../features/workouts/data/repositories/workout_repository_impl.dart';
 import '../../features/workouts/domain/repositories/exercise_repository.dart';
@@ -170,13 +169,15 @@ abstract final class ServiceLocator {
     _waterRepository =
         ApiConfig.isConfigured ? ApiWaterRepository(apiClient) : null;
     _waterReminder = WaterReminder();
+    // The exercise catalogue is reference data on the API, cached like the
+    // browse screen caches it: the library, the picker and a plan row all read
+    // the same rows, so they cannot disagree.
+    _exerciseRepository = ApiExerciseDataSource(CachedApiClient(apiClient));
     // The workout library, the sessions and the attribution read the old project
     // directly and have no API source yet: they are built only where those
     // credentials exist, and the screens that need them say so when they do not.
     if (client != null) {
-      final exerciseRemote = ExerciseRemoteDataSource(client);
       final workoutRemote = WorkoutRemoteDataSource(client);
-      _exerciseRepository = ExerciseRepositoryImpl(exerciseRemote);
       _workoutRepository = WorkoutRepositoryImpl(workoutRemote);
       _sessionRepository = SessionRepositoryImpl(workoutRemote);
       _goalProfileRepository =
