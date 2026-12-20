@@ -9,7 +9,6 @@ import 'package:gym_app/features/form_check/domain/entities/form_check_clip.dart
 import 'package:gym_app/features/form_check/domain/usecases/form_check_usecases.dart';
 import 'package:gym_app/features/form_check/presentation/coach_clips_controller.dart';
 import 'package:gym_app/features/form_check/presentation/form_check_send_controller.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Sending a clip: the happy path, an upload that fails, a row insert that fails
 /// after the upload, and a project where file 19 was never run. The rule the
@@ -50,11 +49,11 @@ class _FakeGateway implements FormCheckGateway {
   }) async {
     uploadCalls++;
     if (bucketMissing) {
-      throw const StorageException('Bucket not found', statusCode: '404');
+      throw const AppException('Bucket not found', code: 'clips_bucket_missing');
     }
     if (uploadFails > 0) {
       uploadFails--;
-      throw const StorageException('network unreachable', statusCode: '500');
+      throw const AppException('network unreachable');
     }
   }
 
@@ -70,8 +69,7 @@ class _FakeGateway implements FormCheckGateway {
     insertCalls++;
     if (insertFails > 0) {
       insertFails--;
-      throw const PostgrestException(
-          message: 'permission denied', code: '42501');
+      throw const AppException('permission denied');
     }
     rows.add(storagePath);
     return 'clip-${rows.length}';
@@ -85,7 +83,7 @@ class _FakeGateway implements FormCheckGateway {
   Future<String> createSignedUrl(String storagePath) async {
     signedPaths.add(storagePath);
     if (signFails) {
-      throw const StorageException('Object not found', statusCode: '404');
+      throw const AppException('Object not found');
     }
     return 'https://example.invalid/$storagePath';
   }

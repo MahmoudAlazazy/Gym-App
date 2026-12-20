@@ -21,7 +21,6 @@ dependencies:
   # keystore, not in shared preferences.
   flutter_secure_storage: ^11.2.0
   cupertino_icons: ^1.0.8
-  supabase_flutter: ^2.5.0
   # Open Food Facts is a plain HTTPS lookup, so the app needs its own client
   # rather than reaching through the Supabase SDK.
   http: ^1.2.2

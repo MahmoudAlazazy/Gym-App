@@ -1,5 +1,3 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
-
 import '../error/app_exception.dart';
 import '../../features/auth/domain/entities/app_user.dart';
 import '../../features/auth/domain/usecases/auth_usecases.dart';
@@ -99,10 +97,6 @@ class SessionGate {
         if (goal == null) {
           return const SessionDecision(SessionDestination.clientQuestionnaire);
         }
-      } on PostgrestException catch (e) {
-        if (_isMissingTable(e)) {
-          return SessionDecision.missing(goalProfileFile, detail: e.message);
-        }
       } on AppException {
         // The account is known and signed in; the answers are not readable.
         // Asking someone who has already answered to answer again is the wrong
@@ -116,12 +110,4 @@ class SessionGate {
 
     return const SessionDecision(SessionDestination.clientStart);
   }
-
-  /// Postgres answers 42P01 for a table that is not there, and PostgREST says
-  /// so in words when the relationship is missing from its cache.
-  static bool _isMissingTable(PostgrestException e) =>
-      e.code == '42P01' ||
-      e.code == 'PGRST200' ||
-      e.message.contains('does not exist') ||
-      e.message.contains('schema cache');
 }
