@@ -5,7 +5,7 @@ import '../../../core/ui/theme/app_typography.dart';
 import '../../../core/ui/widgets/primary_button.dart';
 import '../../../core/ui/widgets/screen_header.dart';
 import '../../../core/ui/widgets/script_text.dart';
-import '../data/api_nutrition_repository.dart';
+import '../domain/nutrition_source.dart';
 import 'food_pick.dart';
 import '../domain/nutrition_plan.dart';
 
@@ -56,7 +56,7 @@ class NutritionPlanScreen extends StatefulWidget {
     this.pickReplacement,
   });
 
-  final ApiNutritionRepository repository;
+  final NutritionSource repository;
 
   /// Asks him for a catalogue food and a weight, then hands back what he chose.
   /// Null where there is no catalogue to ask (a golden, or no backend), and the
