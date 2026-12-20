@@ -12,6 +12,8 @@ class HomeRepositoryImpl implements HomeRepository {
   Future<HomeOverview> load({required DateTime today}) async {
     try {
       return await _remote.load(today: today);
+    } on AppException {
+      rethrow;
     } catch (e) {
       throw AppException(e.toString(), code: 'unknown');
     }

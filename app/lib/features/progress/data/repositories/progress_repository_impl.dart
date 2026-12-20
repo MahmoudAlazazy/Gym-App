@@ -12,6 +12,8 @@ class ProgressRepositoryImpl implements ProgressRepository {
   Future<ProgressSummary> load() async {
     try {
       return await _remote.load();
+    } on AppException {
+      rethrow;
     } catch (e) {
       throw AppException(e.toString(), code: 'unknown');
     }
