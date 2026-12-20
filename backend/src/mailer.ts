@@ -248,15 +248,15 @@ async function sendViaElasticEmail(opts: {
             { ContentType: 'PlainText', Content: opts.text, Charset: 'utf-8' },
           ],
         },
-        // ContentID makes these inline: the HTML points at cid: and the mail
-        // shows the mark without asking the reader to load anything.
+        // Brevo's field is `attachment`, and it matches an inline image by the
+        // attachment's name, so the html points at cid:<filename>. (A capital
+        // `Attachment` is accepted without complaint and silently dropped, which
+        // is how the mark went missing the first time.)
         ...(opts.inline && opts.inline.length
           ? {
-              Attachment: opts.inline.map((image) => ({
-                Name: image.filename,
-                ContentType: image.contentType,
-                Content: image.base64,
-                ContentID: image.contentId,
+              attachment: opts.inline.map((image) => ({
+                name: image.filename,
+                content: image.base64,
               })),
             }
           : {}),
@@ -284,7 +284,7 @@ async function sendViaElasticEmail(opts: {
  * worse than none, so the file is attached and referenced by Content-ID. It is
  * read once and kept: every message carries the same bytes.
  */
-const LOGO_CID = 'fitclub-logo@fitclub';
+const LOGO_CID = 'fitclub-logo.png';
 let logoCache: InlineImage | null | undefined;
 
 export function logoImage(): InlineImage | null {
