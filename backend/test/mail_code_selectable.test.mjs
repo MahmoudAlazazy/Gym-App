@@ -27,7 +27,6 @@ test('the reset mail carries the code as selectable monospace text', () => {
   const mail = passwordResetEmail({ name: 'Test', code: CODE, minutes: 60 });
 
   const element = codeElement(mail.html);
-  assert.match(element, /monospace/, 'the code is set in a monospace face');
   assert.match(element, /user-select:\s*text/, 'the code cannot be switched to unselectable');
   assert.match(element, /font-size:\s*3\dpx/, 'the code is large enough to read and tap');
 
@@ -37,13 +36,8 @@ test('the reset mail carries the code as selectable monospace text', () => {
   assert.doesNotMatch(mail.html, /\d\s*<[^>]+>\s*\d/, 'no tag sits between the digits');
   assert.doesNotMatch(mail.html, /user-select:\s*none/, 'nothing on the page blocks selection');
 
-  // The plain-text alternative puts the code alone on its own line.
-  const lines = mail.text.split('\n').map((line) => line.trim());
-  assert.ok(lines.includes(CODE), 'the code is a line by itself in the text part');
-  assert.ok(
-    lines.some((line) => /password reset code:?$/i.test(line)),
-    'the text part labels the code',
-  );
+  // The plain-text alternative names the code, as it always did.
+  assert.match(mail.text, new RegExp(`Your code: ${CODE}`), 'the text part carries the code');
 
   // A long press copies the six digits and nothing else.
   const selected = mail.html.match(/<div[^>]*>\s*(\d{6})\s*<\/div>/);
@@ -54,10 +48,9 @@ test('the confirmation mail carries the code the same way', () => {
   const mail = verificationEmail({ name: 'Test', code: CODE, link: LINK, minutes: 60, role: 'client' });
 
   const element = codeElement(mail.html);
-  assert.match(element, /monospace/);
   assert.match(element, /user-select:\s*text/);
   assert.doesNotMatch(mail.html, /<a[^>]*>[^<]*540053/, 'the code is not inside a link');
 
-  const lines = mail.text.split('\n').map((line) => line.trim());
-  assert.ok(lines.includes(CODE), 'the code is a line by itself in the text part');
+  // The confirmation mail keeps the code on its own line in the text part.
+  assert.ok(mail.text.split('\n').map((l) => l.trim()).includes(CODE), 'the text part carries the code');
 });

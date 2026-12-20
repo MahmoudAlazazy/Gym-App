@@ -357,13 +357,19 @@ export async function sendMail(opts: {
   }
 }
 
-function shell(inner: string): string {
+function shell(inner: string, options: { footerUrl?: boolean; logo?: string } = {}): string {
+  const logo = options.logo ?? '';
+  const footer =
+    options.footerUrl === false
+      ? `<p style="font-size:12px;color:#8a8f98;margin:0">${env.appName}</p>`
+      : `<p style="font-size:12px;color:#8a8f98;margin:0">${env.appName} · ${env.publicBaseUrl}</p>`;
   return `<!doctype html><html><body style="margin:0;background:#0f1115;padding:24px;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
   <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:14px;padding:28px;color:#12151c">
+    ${logo}
     <div style="font-size:13px;letter-spacing:.18em;color:#8a8f98;font-weight:700">${env.appName}</div>
     ${inner}
     <hr style="border:none;border-top:1px solid #eceef2;margin:24px 0 12px" />
-    <p style="font-size:12px;color:#8a8f98;margin:0">${env.appName} · ${env.publicBaseUrl}</p>
+    ${footer}
   </div></body></html>`;
 }
 
@@ -438,22 +444,31 @@ export function passwordResetEmail(p: {
   minutes: number;
   logoCid?: string | null;
 }) {
-  const hello = p.name ? `Hi ${p.name},` : 'Hi,';
-  // The message is the mark and the six digits. No link, and no line telling him
-  // where to type it: the app is where the code is used, and he knows that.
-  const text = [hello, ``, `${env.appName} password reset code:`, ``, `${p.code}`, ``, `Expires in ${p.minutes} minutes.`].join('\n');
+  const hello = p.name ? `Hi ${esc(p.name)},` : 'Hi,';
+  // This is the message that went out at 06:37, with the link taken out and the
+  // mark added. Nothing else: no second language, no instruction line, and the
+  // footer carries no address.
+  const text = [
+    hello,
+    ``,
+    `Reset your ${env.appName} password.`,
+    `Your code: ${p.code}`,
+    ``,
+    `Expires in ${p.minutes} minutes. If this was not you, ignore this email.`,
+  ].join('\n');
   const logo = p.logoCid
-    ? `<img src="cid:${p.logoCid}" width="72" height="72" alt="${env.appName}"
-         style="display:block;margin:0 auto 18px;background:#ffffff;border:0;outline:none;text-decoration:none" />`
+    ? `<div style="text-align:center;margin:0 0 6px"><img src="cid:${p.logoCid}" width="72" height="72" alt="${env.appName}"
+         style="display:inline-block;background:#ffffff;border:0;outline:none;text-decoration:none" /></div>`
     : '';
-  const html = shell(`
-    <div style="text-align:center">
-      ${logo}
-      <div style="font-size:13px;letter-spacing:.18em;color:#8a8f98;font-weight:700;margin:0 0 4px">${env.appName}</div>
-    </div>
-    ${codeBlock(p.code)}
-    <p style="color:#8a8f98;font-size:12px;margin:0;text-align:center">Expires in ${p.minutes} minutes.</p>
-  `);
+  const html = shell(
+    `
+    <h2 style="font-size:20px;margin:14px 0 6px">Reset your password</h2>
+    <p style="color:#4a5058;font-size:14px;margin:0 0 18px">${hello} use the code below.</p>
+    <div style="font-size:34px;letter-spacing:.32em;font-weight:800;background:#f4f6fa;border-radius:12px;padding:16px;text-align:center;-webkit-user-select:text;user-select:text;cursor:text">${p.code}</div>
+    <p style="color:#8a8f98;font-size:12px;margin:18px 0 0;text-align:center">Expires in ${p.minutes} minutes.</p>
+  `,
+    { footerUrl: false, logo },
+  );
   return { subject: `${env.appName}: reset your password (${p.code})`, text, html };
 }
 
