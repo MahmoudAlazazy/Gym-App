@@ -281,15 +281,22 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
               ),
             ),
             const SizedBox(width: 10),
-            ScriptText(
-              '${_stamp(_position.inMilliseconds)} / ${_stamp(duration.inMilliseconds)}',
-              style: AppTypography.caption.copyWith(
-                fontSize: 12,
-                color: AppColors.textSecondary,
-                fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+            // Flexible, not fixed: on a narrow phone the chips to the right of it
+            // take the width, and a fixed stamp pushed the row 43 pixels past the
+            // edge.
+            Flexible(
+              child: ScriptText(
+                '${_stamp(_position.inMilliseconds)} / ${_stamp(duration.inMilliseconds)}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.caption.copyWith(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                  fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+                ),
               ),
             ),
-            const Spacer(),
+            const SizedBox(width: 6),
             _chip(
               label: l.analysisOverlay,
               active: _overlayOn,
@@ -661,11 +668,18 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
           const SizedBox(height: 6),
           Row(
             children: [
-              ScriptText(
-                '${text.severity(issue.severity)} · ${l.analysisConfidence} ${(issue.confidence * 100).round()}%',
-                style: AppTypography.caption.copyWith(fontSize: 10.5, color: AppColors.textDim),
+              // Flexible for the same reason as the stamp above: three actions
+              // sit to the right of it, and on a narrow phone the line was pushed
+              // past the edge.
+              Flexible(
+                child: ScriptText(
+                  '${text.severity(issue.severity)} · ${l.analysisConfidence} ${(issue.confidence * 100).round()}%',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.caption.copyWith(fontSize: 10.5, color: AppColors.textDim),
+                ),
               ),
-              const Spacer(),
+              const SizedBox(width: 6),
               _smallAction(
                 l.analysisAccept,
                 decision == FindingDecision.accepted,
