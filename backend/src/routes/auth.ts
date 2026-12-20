@@ -552,7 +552,7 @@ route({
   method: 'post',
   path: '/api/auth/forgot-password',
   tag: 'Auth',
-  summary: 'Email a password reset code and link',
+  summary: 'Email a password reset code',
   description:
     'Answers 200 for an address with no account, so nobody can probe which addresses exist. Answers 502 only when the address exists and the mail really failed.',
   auth: 'public',
@@ -600,7 +600,7 @@ route({
     }
     return {
       status: 'reset_email_sent',
-      message: 'If that address has an account, a reset code and link are on the way.',
+      message: 'If that address has an account, a reset code is on the way.',
       code_ttl_minutes: env.passwordResetTtlMinutes,
     };
   },
