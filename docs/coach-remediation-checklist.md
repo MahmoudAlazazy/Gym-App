@@ -1,0 +1,73 @@
+# Coach app — remediation checklist
+
+The same plan the client app went through, applied to `coach/`. Every row names
+the file it lives in, what is wrong, and what proves it is fixed. Rows are added
+as the phases run; nothing is marked done without a test or a picture.
+
+Scope: `coach/` only. The client app is frozen — anything found there is written
+down in the final report, not changed.
+
+## The inventory, before any change
+
+| | |
+| --- | --- |
+| Dart files (excluding generated l10n) | 168 |
+| Lines | 30,567 |
+| Features | 14 |
+| State management | 9 Cubit, 3 older `Controller` (analysis, form checks, chat) |
+| `flutter analyze` | 58 findings (57 info, 1 warning) |
+| `flutter test` | 156 passed, 33 failed |
+
+The 33 failures had three causes, none of them a broken screen:
+
+1. **The clock.** Screens read `DateTime.now()` where they write "today", a
+   greeting or a date, and the render tests photographed whatever the machine's
+   clock said. The pictures drifted with the calendar and the suite went red on
+   its own. Fixed by `lib/core/utils/app_clock.dart` plus a pinned moment in
+   every render test (`test/support/frozen_clock.dart`).
+2. **Stale captures.** `test/deck/`, `test/goldens/` and the inset plates were
+   recorded before the design work and were older than the code. Re-baselined
+   once the design settled.
+3. **Three real defects.** Listed below.
+
+## Rows
+
+### Phase 1 — inspection
+
+| # | Finding | Where | Status |
+| --- | --- | --- | --- |
+| 1.1 | Screens and repositories read the device clock directly, so the same code renders differently every day and the golden tests fail on their own | `date_labels.dart`, `home_screen.dart`, `assign_sheet.dart`, the clients/sessions/home repositories | done — `7abb5773`, `68afa42a` |
+| 1.2 | 58 analyzer findings (import order, a missing `@override`, unbraced statements) | 39 files | done — `7abb5773`, `dart fix`, analyze now 0 |
+| 1.3 | `registration_recovery_test` asserted a recovery the code deliberately dropped: a taken address is reported, not adopted | `test/features/coach_onboarding/registration_recovery_test.dart` | done — `68afa42a`, rewritten to the current contract |
+| 1.4 | The client-detail split test was dated against the real day, so a fixture from 16 December fell into the past | `test/features/clients/api_clients_repository_test.dart` | done — `68afa42a`, clock pinned |
+| 1.5 | The profile screen was rewritten inside a password-reset commit (`3def03a4`), with no before/after reference | `lib/features/profile/presentation/screens/profile_screen.dart` | done — `1fc24752`, back to the approved shape |
+| 1.6 | The DEMO badge drew on every header screen and on the profile | `coach_header.dart`, `profile_screen.dart`, `demo_badge.dart` | done — `1fc24752`, widget and its two strings removed |
+| 1.7 | `conversations_screen.dart:95` still draws a hard-coded `DEMO` chip that is not the badge widget | `lib/features/chat/presentation/screens/conversations_screen.dart` | open — needs the owner's word |
+
+### Phase 2 — P0: session and auth
+
+| # | Check | Status |
+| --- | --- | --- |
+| 2.1 | Tokens live in the secure store, never in shared preferences | open — `core/network/secure_token_store.dart` to audit |
+| 2.2 | One refresh at a time; a failed refresh ends the session once, not per request | open — `api_client.dart` |
+| 2.3 | A refused token clears the session and lands on sign-in, once | open |
+| 2.4 | Sign-out clears the token pair and the cached account data | open |
+| 2.5 | No token reaches a log or an error message | open |
+
+### Phase 3 — cache isolation, Phase 4 — one error type, Phase 5 — networking and DI, Phase 6 — the three remaining controllers, Phase 7 — the large screens, Phase 8 — performance, Phase 9 — suite, Phase 10 — report
+
+Not started. The large screens, measured: `chat_thread_screen.dart` 919,
+`analysis_workspace_screen.dart` 897, `new_program_screen.dart` 855,
+`nutrition_plan_screen.dart` 830, `home_screen.dart` 810.
+
+## Visual references
+
+`docs/visual-baseline-coach/<screen>/{before,after}.png`, written by
+`coach/tool/coach_baseline_test.dart` at a pinned clock:
+
+```
+flutter test --no-pub tool/coach_baseline_test.dart --update-goldens --dart-define=BASELINE_LABEL=before
+```
+
+Screens covered so far: home, clients, client-detail, meal-library,
+conversations, profile.
