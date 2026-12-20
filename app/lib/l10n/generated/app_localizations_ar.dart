@@ -978,7 +978,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get setupNeededBody =>
-      'التطبيق محتاج ملف SQL كمان على مشروعك قبل ما الشاشة دي توري بيانات حقيقية. افتح Supabase، SQL editor، وشغّل الملف ده:';
+      'التطبيق محتاج ترحيلات قاعدة البيانات تتنفّذ على السيرفر قبل ما الشاشة دي توري بيانات حقيقية. شغّلها، وبعدها افتح التطبيق تاني.';
+
+  @override
+  String get setupNeededSchema => 'قاعدة البيانات ناقصة الترحيلات';
 
   @override
   String get photoFailed => 'الصورة ما اترفعتش. جرّب تاني.';

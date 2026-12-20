@@ -971,7 +971,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupNeededBody =>
-      'The app needs one more SQL file on your project before this screen can show real data. Open Supabase, SQL editor, and run this file:';
+      'The app needs the database migrations run on the server before this screen can show real data. Run them, then open the app again.';
+
+  @override
+  String get setupNeededSchema => 'The database is missing its migrations';
 
   @override
   String get photoFailed => 'The photo did not upload. Try again.';

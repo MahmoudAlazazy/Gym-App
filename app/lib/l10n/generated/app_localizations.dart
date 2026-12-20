@@ -1856,8 +1856,14 @@ abstract class AppLocalizations {
   /// No description provided for @setupNeededBody.
   ///
   /// In en, this message translates to:
-  /// **'The app needs one more SQL file on your project before this screen can show real data. Open Supabase, SQL editor, and run this file:'**
+  /// **'The app needs the database migrations run on the server before this screen can show real data. Run them, then open the app again.'**
   String get setupNeededBody;
+
+  /// No description provided for @setupNeededSchema.
+  ///
+  /// In en, this message translates to:
+  /// **'The database is missing its migrations'**
+  String get setupNeededSchema;
 
   /// No description provided for @photoFailed.
   ///
