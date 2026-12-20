@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:fpdart/fpdart.dart';
 
 import '../../../../core/network/api_client.dart';
-import '../../domain/chat_failure.dart';
 import '../../domain/entities/chat_attachment.dart';
 import '../../domain/entities/chat_message.dart';
 import 'chat_source.dart';
+import '../../../../core/error/app_failure.dart';
 
 /// The client's thread with his coach, through the FIT CLUB API.
 ///
@@ -37,7 +37,7 @@ class ApiChatSource implements ChatSource {
   }
 
   @override
-  Future<Either<ChatFailure, List<ChatMessage>>> conversation() => guardChat(() async {
+  Future<Either<AppFailure, List<ChatMessage>>> conversation() => guardFailure(() async {
     final me = await _me();
     final data = await _api.get('/api/v1/client/chat', query: {'limit': 100});
     final items = data is Map<String, dynamic>
@@ -63,8 +63,8 @@ class ApiChatSource implements ChatSource {
   }
 
   @override
-  Future<Either<ChatFailure, Unit>> send(String body, {String? clientToken}) =>
-      guardChat(() async {
+  Future<Either<AppFailure, Unit>> send(String body, {String? clientToken}) =>
+      guardFailure(() async {
         // The token is what makes a retry the same message instead of a second
         // one: the API answers with the row it already wrote when it repeats.
         await _api.post('/api/v1/client/chat', body: {
@@ -75,10 +75,10 @@ class ApiChatSource implements ChatSource {
       });
 
   @override
-  Future<Either<ChatFailure, Unit>> sendAttachment(ChatAttachment attachment,
+  Future<Either<AppFailure, Unit>> sendAttachment(ChatAttachment attachment,
       {String? clientToken,
       void Function(double progress)? onProgress}) =>
-      guardChat(() async {
+      guardFailure(() async {
     final kind = attachment.type;
     if (kind != 'image' && kind != 'video' && kind != 'audio') {
       throw UnsupportedError(
@@ -111,9 +111,9 @@ class ApiChatSource implements ChatSource {
   });
 
   @override
-  Future<Either<ChatFailure, Unit>> deleteMessage(String messageId,
+  Future<Either<AppFailure, Unit>> deleteMessage(String messageId,
           {required bool forEveryone}) =>
-      guardChat(() async {
+      guardFailure(() async {
         await _api.delete(
           '/api/v1/client/chat/$messageId?scope=${forEveryone ? 'everyone' : 'me'}',
         );
@@ -126,7 +126,7 @@ class ApiChatSource implements ChatSource {
   Stream<bool> peerTyping() => const Stream<bool>.empty();
 
   @override
-  Future<Either<ChatFailure, Unit>> setTyping(bool typing) async =>
+  Future<Either<AppFailure, Unit>> setTyping(bool typing) async =>
       const Right(unit);
 
   ChatMessage _map(Map<String, dynamic> row, String me) {

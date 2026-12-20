@@ -9,7 +9,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
-import 'package:gym_app/features/chat/domain/chat_failure.dart';
 import 'package:gym_app/features/chat/domain/entities/chat_attachment.dart';
 import 'package:gym_app/features/chat/domain/entities/chat_message.dart';
 import 'package:gym_app/features/chat/domain/repositories/chat_repository.dart';
@@ -19,6 +18,7 @@ import 'package:gym_app/features/chat/presentation/screens/chat_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import 'stills_overrides.dart';
+import 'package:gym_app/core/error/app_failure.dart';
 
 Future<void> _loadFonts() async {
   Future<void> load(String family, List<String> assets) async {
@@ -56,7 +56,7 @@ Future<void> _loadFonts() async {
 
 class _Thread implements ChatRepository {
   @override
-  Future<Either<ChatFailure, List<ChatMessage>>> conversation() async => Right([
+  Future<Either<AppFailure, List<ChatMessage>>> conversation() async => Right([
         ChatMessage(
           id: 'm2',
           body: 'الصورة دي من الجيم الصبح',
@@ -94,17 +94,17 @@ class _Thread implements ChatRepository {
   Stream<List<ChatMessage>> watch() => const Stream.empty();
 
   @override
-  Future<Either<ChatFailure, Unit>> send(String body,
+  Future<Either<AppFailure, Unit>> send(String body,
           {String? clientToken}) async =>
       Right(unit);
 
   @override
-  Future<Either<ChatFailure, Unit>> sendAttachment(ChatAttachment attachment,
+  Future<Either<AppFailure, Unit>> sendAttachment(ChatAttachment attachment,
           {String? clientToken, void Function(double)? onProgress}) async =>
       Right(unit);
 
   @override
-  Future<Either<ChatFailure, Unit>> deleteMessage(String messageId,
+  Future<Either<AppFailure, Unit>> deleteMessage(String messageId,
           {required bool forEveryone}) async =>
       Right(unit);
 
@@ -112,7 +112,7 @@ class _Thread implements ChatRepository {
   Stream<bool> peerTyping() => const Stream.empty();
 
   @override
-  Future<Either<ChatFailure, Unit>> setTyping(bool typing) async => Right(unit);
+  Future<Either<AppFailure, Unit>> setTyping(bool typing) async => Right(unit);
 }
 
 void main() {

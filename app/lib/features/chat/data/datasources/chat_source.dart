@@ -1,8 +1,8 @@
 import 'package:fpdart/fpdart.dart';
 
-import '../../domain/chat_failure.dart';
 import '../../domain/entities/chat_attachment.dart';
 import '../../domain/entities/chat_message.dart';
+import '../../../../core/error/app_failure.dart';
 
 /// The seam the chat screen talks to.
 ///
@@ -10,22 +10,22 @@ import '../../domain/entities/chat_message.dart';
 /// API one that serves the thread now. The repository above never learns which
 /// is behind it, so no screen can end up reading two authorities at once.
 abstract interface class ChatSource {
-  Future<Either<ChatFailure, List<ChatMessage>>> conversation();
+  Future<Either<AppFailure, List<ChatMessage>>> conversation();
 
   Stream<List<ChatMessage>> watch();
 
-  Future<Either<ChatFailure, Unit>> send(String body, {String? clientToken});
+  Future<Either<AppFailure, Unit>> send(String body, {String? clientToken});
 
-  Future<Either<ChatFailure, Unit>> sendAttachment(
+  Future<Either<AppFailure, Unit>> sendAttachment(
     ChatAttachment attachment, {
     String? clientToken,
     void Function(double progress)? onProgress,
   });
 
   /// Takes a message back from both sides, or hides it from this one.
-  Future<Either<ChatFailure, Unit>> deleteMessage(String messageId, {required bool forEveryone});
+  Future<Either<AppFailure, Unit>> deleteMessage(String messageId, {required bool forEveryone});
 
   Stream<bool> peerTyping();
 
-  Future<Either<ChatFailure, Unit>> setTyping(bool typing);
+  Future<Either<AppFailure, Unit>> setTyping(bool typing);
 }

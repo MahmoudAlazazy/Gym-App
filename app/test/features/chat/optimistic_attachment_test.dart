@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:gym_app/features/chat/domain/chat_failure.dart';
 import 'package:gym_app/features/chat/domain/entities/chat_attachment.dart';
 import 'package:gym_app/features/chat/domain/entities/chat_message.dart';
 import 'package:gym_app/features/chat/domain/repositories/chat_repository.dart';
@@ -9,6 +8,7 @@ import 'package:gym_app/features/chat/domain/usecases/chat_usecases.dart';
 import 'package:gym_app/features/chat/presentation/chat_thread_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:gym_app/core/error/app_failure.dart';
 
 /// A repository whose attachment upload waits for the test, so the test can
 /// look at the thread while the file is still on its way.
@@ -19,14 +19,14 @@ class _GatedRepository implements ChatRepository {
   int attempts = 0;
 
   @override
-  Future<Either<ChatFailure, List<ChatMessage>>> conversation() async =>
+  Future<Either<AppFailure, List<ChatMessage>>> conversation() async =>
       Right(List<ChatMessage>.from(rows));
 
   @override
   Stream<List<ChatMessage>> watch() => const Stream<List<ChatMessage>>.empty();
 
   @override
-  Future<Either<ChatFailure, Unit>> send(String body,
+  Future<Either<AppFailure, Unit>> send(String body,
       {String? clientToken}) async {
     rows.add(ChatMessage(
         id: 'server-${rows.length}', body: body, sentAt: DateTime(2026, 12, 19), fromMe: true));
@@ -34,7 +34,7 @@ class _GatedRepository implements ChatRepository {
   }
 
   @override
-  Future<Either<ChatFailure, Unit>> sendAttachment(ChatAttachment attachment,
+  Future<Either<AppFailure, Unit>> sendAttachment(ChatAttachment attachment,
       {String? clientToken, void Function(double progress)? onProgress}) async {
     attempts++;
     onProgress?.call(0.5);
@@ -54,7 +54,7 @@ class _GatedRepository implements ChatRepository {
   }
 
   @override
-  Future<Either<ChatFailure, Unit>> deleteMessage(String messageId,
+  Future<Either<AppFailure, Unit>> deleteMessage(String messageId,
       {required bool forEveryone}) async {
     rows.removeWhere((m) => m.id == messageId);
     return Right(unit);
@@ -64,7 +64,7 @@ class _GatedRepository implements ChatRepository {
   Stream<bool> peerTyping() => const Stream<bool>.empty();
 
   @override
-  Future<Either<ChatFailure, Unit>> setTyping(bool typing) async => Right(unit);
+  Future<Either<AppFailure, Unit>> setTyping(bool typing) async => Right(unit);
 }
 
 ChatAttachment _clip() => ChatAttachment(
