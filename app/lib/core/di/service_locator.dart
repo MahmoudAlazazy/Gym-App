@@ -75,11 +75,9 @@ import '../../features/plan/data/repositories/week_plan_repository_impl.dart';
 import '../../features/plan/domain/repositories/week_plan_repository.dart';
 import '../../features/plan/domain/usecases/load_week_plan.dart';
 import '../../features/profile/data/datasources/api_avatar_gateway.dart';
-import '../../features/profile/data/datasources/avatar_supabase_gateway.dart';
 import '../../features/profile/data/repositories/avatar_repository_impl.dart';
 import '../../features/profile/domain/repositories/avatar_repository.dart';
 import '../../features/progress/data/datasources/api_progress_data_source.dart';
-import '../../features/progress/data/datasources/progress_remote_data_source.dart';
 import '../../features/progress/data/repositories/progress_repository_impl.dart';
 import '../../features/progress/domain/repositories/progress_repository.dart';
 import '../../features/progress/domain/usecases/load_progress.dart';
@@ -186,11 +184,7 @@ abstract final class ServiceLocator {
     // only place a price list exists, so this has no Supabase twin.
     _coachPlansSource =
         ApiConfig.isConfigured ? ApiCoachPlansSource(apiClient) : null;
-    _progressRepository = ProgressRepositoryImpl(
-      ApiConfig.isConfigured
-          ? ApiProgressDataSource(apiClient)
-          : ProgressRemoteDataSource(client!),
-    );
+    _progressRepository = ProgressRepositoryImpl(ApiProgressDataSource(apiClient));
     _chatRepository = ChatRepositoryImpl(
       ApiConfig.isConfigured
           ? ApiChatSource(apiClient)
@@ -207,11 +201,7 @@ abstract final class ServiceLocator {
           ? ApiNotificationsGateway(apiClient)
           : NotificationsSupabaseGateway(client!),
     );
-    _avatarRepository = AvatarRepositoryImpl(
-      ApiConfig.isConfigured
-          ? ApiAvatarGateway(apiClient)
-          : AvatarSupabaseGateway(client!),
-    );
+    _avatarRepository = AvatarRepositoryImpl(ApiAvatarGateway(apiClient));
   }
 
   static NotificationsRepository? get notificationsRepository =>

@@ -1,13 +1,13 @@
 import '../../../../core/network/api_client.dart';
 import '../../domain/entities/progress_summary.dart';
-import 'progress_remote_data_source.dart';
+import 'progress_data_source.dart';
 
 /// The client's training numbers through the FIT CLUB API.
 ///
 /// The API groups the logged sets by day and workout for it, so nothing is
 /// recomputed here: a session row is a day's work on one workout, and the
 /// seven-day bars come back oldest first, which is the order the chart draws.
-class ApiProgressDataSource implements ProgressRemoteDataSource {
+class ApiProgressDataSource implements ProgressDataSource {
   const ApiProgressDataSource(this._api);
 
   final ApiClient _api;
