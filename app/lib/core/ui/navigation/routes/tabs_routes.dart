@@ -9,7 +9,7 @@ import '../route_paths.dart';
 
 Map<String, WidgetBuilder> get tabsRoutes => {
       progress: (_) => ProgressScreen(
-          controller: ProgressController(ServiceLocator.loadProgress)),
+          controller: ProgressCubit(ServiceLocator.loadProgress)),
       // The header names the coach, from the same read the home screen makes.
       chat: (context) => ChatHost(
             loadOverview: ServiceLocator.loadHomeOverview,

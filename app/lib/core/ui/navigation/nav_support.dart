@@ -28,7 +28,7 @@ import '../../../features/plan/presentation/week_plan_controller.dart';
 import '../../../features/profile/presentation/profile_controller.dart';
 import '../../../features/profile/presentation/screens/profile_menu_screen.dart';
 import '../../../features/profile/presentation/screens/profile_screen.dart';
-import '../../../features/progress/presentation/progress_controller.dart';
+import '../../../features/progress/presentation/progress_cubit.dart';
 import '../../../features/progress/presentation/screens/progress_screen.dart';
 import '../../di/service_locator.dart';
 import '../../session/session_gate.dart';
@@ -88,7 +88,7 @@ export '../../../features/legal/presentation/screens/legal_document_screen.dart'
 export '../../../features/profile/presentation/screens/profile_menu_screen.dart';
 export '../../../features/support/presentation/screens/support_screen.dart';
 export '../../../features/profile/presentation/screens/profile_screen.dart';
-export '../../../features/progress/presentation/progress_controller.dart';
+export '../../../features/progress/presentation/progress_cubit.dart';
 export '../../../features/progress/presentation/screens/progress_screen.dart';
 export '../../../features/targets/domain/target_calculator.dart';
 export '../../../features/targets/presentation/screens/targets_screen.dart';
@@ -250,7 +250,7 @@ Widget clientShell(
         onBuildOwn: () => context.push(ownPlanBuilder),
       ),
       progress: ProgressScreen(
-          controller: ProgressController(ServiceLocator.loadProgress)),
+          controller: ProgressCubit(ServiceLocator.loadProgress)),
       // The library is the fourth tab, where the chat tab used to be, and it
       // reads the catalogue the same way its own route does.
       library: AllExercisesScreen(
