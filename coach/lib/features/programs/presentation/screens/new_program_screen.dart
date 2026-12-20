@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/di/app_scope.dart';
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/error/coach_error_text.dart';
-import '../../../../core/network/api_config.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/coach_field.dart';
@@ -17,6 +16,7 @@ import '../../../catalogue/data/catalogue_repository.dart';
 import '../../../catalogue/domain/catalogue_exercise.dart';
 import '../../../sessions/domain/coach_session.dart';
 import '../../domain/training_program.dart';
+import '../widgets/catalogue_picker.dart';
 
 /// Writes a program on one page: what it is called, how long it runs, and the
 /// days it is made of, each carrying the exercises the coach picked out of the
@@ -97,7 +97,7 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
-      builder: (_) => _CataloguePicker(repository: catalogue),
+      builder: (_) => CataloguePicker(repository: catalogue),
     );
     if (picked == null || picked.isEmpty || !mounted) return;
     setState(() {
@@ -445,7 +445,7 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
       onTap: () => _editExercise(day, index),
       onLongPress: () => setState(() => day.exercises.removeAt(index)),
       behavior: HitTestBehavior.opaque,
-      child: _Thumb(path: draft.exercise.mediaPath, size: 40),
+      child: CatalogueThumb(path: draft.exercise.mediaPath, size: 40),
     );
   }
 
@@ -579,276 +579,6 @@ class _Stepper extends StatelessWidget {
         child: Icon(icon,
             size: 15,
             color: onTap == null ? AppColors.textDim : AppColors.textPrimary),
-      ),
-    );
-  }
-}
-
-/// The catalogue's picture for an exercise, or an empty tile when the catalogue
-/// holds none. A borrowed photo would be a different exercise.
-class _Thumb extends StatelessWidget {
-  const _Thumb({required this.path, required this.size});
-
-  final String? path;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final value = path;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(9),
-      child: SizedBox(
-        width: size,
-        height: size,
-        child: value == null || value.isEmpty
-            ? Container(
-                color: AppColors.surfaceAlt,
-                child: const Icon(Icons.image_not_supported_outlined,
-                    size: 14, color: AppColors.textDim),
-              )
-            : Image.network(
-                '${ApiConfig.normalizedBaseUrl}$value',
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stack) => Container(
-                  color: AppColors.surfaceAlt,
-                  child: const Icon(Icons.image_not_supported_outlined,
-                      size: 14, color: AppColors.textDim),
-                ),
-              ),
-      ),
-    );
-  }
-}
-
-/// Search the catalogue and pick the exercises for one day.
-class _CataloguePicker extends StatefulWidget {
-  const _CataloguePicker({required this.repository});
-
-  final CatalogueRepository repository;
-
-  @override
-  State<_CataloguePicker> createState() => _CataloguePickerState();
-}
-
-class _CataloguePickerState extends State<_CataloguePicker> {
-  final _search = TextEditingController();
-  final Set<String> _selected = {};
-  final Map<String, CatalogueExercise> _chosen = {};
-  Timer? _debounce;
-  List<CatalogueExercise> _items = const [];
-  bool _loading = true;
-  String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  @override
-  void dispose() {
-    _debounce?.cancel();
-    _search.dispose();
-    super.dispose();
-  }
-
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final page =
-          await widget.repository.loadExercises(query: _search.text, limit: 60);
-      if (!mounted) return;
-      setState(() {
-        _items = page.items;
-        _loading = false;
-      });
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _loading = false;
-        // The catalogue did not load: say that, not what the socket said.
-        debugPrint('catalogue load failed: $error');
-        _error = coachErrorText(AppLocalizations.of(context), error);
-      });
-    }
-  }
-
-  void _onSearch(String value) {
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 320), _load);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final arabic = Localizations.localeOf(context).languageCode == 'ar';
-    return Padding(
-      padding:
-          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: SizedBox(
-        height: MediaQuery.of(context).size.height * 0.82,
-        child: Column(
-          children: [
-            const SizedBox(height: 10),
-            Container(
-                width: 38,
-                height: 4,
-                decoration: BoxDecoration(
-                    color: const Color(0x33FFFFFF),
-                    borderRadius: BorderRadius.circular(4))),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: Row(
-                children: [
-                  Expanded(
-                      child: Text(l.newProgramPickerTitle,
-                          style: AppTypography.title.copyWith(fontSize: 16))),
-                  GestureDetector(
-                    onTap: () =>
-                        Navigator.of(context).pop(_chosen.values.toList()),
-                    behavior: HitTestBehavior.opaque,
-                    child: Text(
-                      l.newProgramDone,
-                      style: AppTypography.caption.copyWith(
-                          fontSize: 12,
-                          color: AppColors.red,
-                          fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-              child: TextField(
-                controller: _search,
-                onChanged: _onSearch,
-                style: AppTypography.caption.copyWith(fontSize: 12.5),
-                decoration: InputDecoration(
-                  hintText: l.newProgramSearch,
-                  isDense: true,
-                  prefixIcon: const Icon(Icons.search_rounded,
-                      size: 18, color: AppColors.textDim),
-                  filled: true,
-                  fillColor: const Color(0xFF151515),
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none),
-                ),
-              ),
-            ),
-            Expanded(
-              child: _loading
-                  ? const Center(
-                      child: CircularProgressIndicator(
-                          strokeWidth: 2, color: AppColors.red))
-                  : _error != null
-                      ? Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: ScriptText(_error!,
-                                textAlign: TextAlign.center,
-                                style: AppTypography.caption
-                                    .copyWith(fontSize: 12)),
-                          ),
-                        )
-                      : _items.isEmpty
-                          ? Center(
-                              child: ScriptText(l.newProgramNoMatches,
-                                  style: AppTypography.caption
-                                      .copyWith(fontSize: 12)),
-                            )
-                          : ListView.separated(
-                              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                              itemCount: _items.length,
-                              separatorBuilder: (_, __) =>
-                                  const SizedBox(height: 6),
-                              itemBuilder: (context, index) {
-                                final exercise = _items[index];
-                                final picked = _selected.contains(exercise.id);
-                                return GestureDetector(
-                                  onTap: () => setState(() {
-                                    if (picked) {
-                                      _selected.remove(exercise.id);
-                                      _chosen.remove(exercise.id);
-                                    } else {
-                                      _selected.add(exercise.id);
-                                      _chosen[exercise.id] = exercise;
-                                    }
-                                  }),
-                                  behavior: HitTestBehavior.opaque,
-                                  child: Container(
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                      color: picked
-                                          ? const Color(0x1AE6171F)
-                                          : const Color(0xFF141414),
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(
-                                          color: picked
-                                              ? const Color(0x66E6171F)
-                                              : const Color(0x14FFFFFF)),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        _Thumb(
-                                            path: exercise.mediaPath, size: 42),
-                                        const SizedBox(width: 10),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                exercise.nameIn(arabic),
-                                                maxLines: 2,
-                                                style: AppTypography.caption
-                                                    .copyWith(
-                                                        fontSize: 12,
-                                                        color: AppColors
-                                                            .textPrimary),
-                                              ),
-                                              const SizedBox(height: 2),
-                                              Text(
-                                                [
-                                                  exercise.bodyPartIn(arabic),
-                                                  exercise.equipmentIn(arabic),
-                                                ]
-                                                    .whereType<String>()
-                                                    .join(' · '),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: AppTypography.caption
-                                                    .copyWith(
-                                                        fontSize: 10,
-                                                        color:
-                                                            AppColors.textDim),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        Icon(
-                                          picked
-                                              ? Icons.check_circle_rounded
-                                              : Icons
-                                                  .add_circle_outline_rounded,
-                                          size: 20,
-                                          color: picked
-                                              ? AppColors.red
-                                              : AppColors.textDim,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-            ),
-          ],
-        ),
       ),
     );
   }
