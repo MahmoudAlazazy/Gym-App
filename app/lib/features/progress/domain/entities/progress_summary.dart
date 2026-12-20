@@ -11,6 +11,15 @@ class ProgressSummary {
     required this.weekSets,
   });
 
+  /// A summary with nothing in it: what the screen shows when the read has not
+  /// answered yet. Never a made-up week.
+  static const ProgressSummary empty = ProgressSummary(
+    sessions: <ProgressSession>[],
+    totalSets: 0,
+    totalVolumeKg: 0,
+    weekSets: <int>[0, 0, 0, 0, 0, 0, 0],
+  );
+
   /// Newest first, capped by the read.
   final List<ProgressSession> sessions;
   final int totalSets;

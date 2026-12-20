@@ -40,8 +40,14 @@ class _ProgressScreenState extends State<ProgressScreen> {
   ProgressSummary? _stateSummary;
   bool _busy = false;
 
+  /// The numbers on the page. With no backend the screen keeps its demo week
+  /// (the golden and the demo build read it); with a backend, a read that has
+  /// not answered yet is [ProgressSummary.empty], never a made-up week.
   ProgressSummary get _view =>
-      _stateSummary ?? _demoSummary(AppLocalizations.of(context));
+      _stateSummary ??
+      (widget.controller == null || widget.controller!.isDemo
+          ? _demoSummary(AppLocalizations.of(context))
+          : ProgressSummary.empty);
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +85,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
               const SizedBox(height: 18),
               if (state?.failure != null)
                 _error(l, loadFailureText(l, state!.failure!).message)
+              else if (_busy && _stateSummary == null)
+                _loading()
               else if (_view.isEmpty)
                 _empty(l)
               else ...[
@@ -262,6 +270,21 @@ class _ProgressScreenState extends State<ProgressScreen> {
         child: EmptyState(
           icon: Icons.show_chart_rounded,
           title: l.progressEmpty,
+        ),
+      );
+
+  /// The read has not answered yet. Nothing is drawn that could be mistaken for
+  /// a number: just the app's own spinner, centred where the content will be.
+  Widget _loading() => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 60),
+        child: const Center(
+          child: SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(
+                strokeWidth: 2, color: AppColors.red),
+          ),
         ),
       );
 
