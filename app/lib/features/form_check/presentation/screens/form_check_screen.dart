@@ -12,7 +12,9 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/demo_badge.dart';
 import '../../data/repositories/form_check_repository_impl.dart';
-import '../form_check_send_controller.dart';
+import 'dart:async';
+
+import '../form_check_send_cubit.dart';
 
 /// Reference: "FORM CHECK" - his frame with the corner brackets, the timer badge
 /// and the lifter.
@@ -30,7 +32,7 @@ class FormCheckScreen extends StatefulWidget {
   });
 
   /// Null means this build has no backend: the screen says so and sends nothing.
-  final FormCheckSendController? controller;
+  final FormCheckSendCubit? controller;
 
   final VideoPicker picker;
 
@@ -41,8 +43,9 @@ class FormCheckScreen extends StatefulWidget {
 }
 
 class _FormCheckScreenState extends State<FormCheckScreen> {
-  late final FormCheckSendController _controller =
-      widget.controller ?? FormCheckSendController();
+  StreamSubscription<FormCheckSendState>? _subscription;
+  late final FormCheckSendCubit _controller =
+      widget.controller ?? FormCheckSendCubit();
   late final TextEditingController _exercise =
       TextEditingController(text: widget.exerciseName);
   final TextEditingController _note = TextEditingController();
@@ -61,14 +64,14 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
     super.initState();
     if (widget.exerciseName.isNotEmpty)
       _controller.setExerciseName(widget.exerciseName);
-    _controller.addListener(_rebuild);
+    _subscription = _controller.stream.listen((_) => _rebuild());
   }
 
   @override
   void dispose() {
     _video?.dispose();
-    _controller.removeListener(_rebuild);
-    if (widget.controller == null) _controller.dispose();
+    _subscription?.cancel();
+    if (widget.controller == null) _controller.close();
     _exercise.dispose();
     _note.dispose();
     super.dispose();
@@ -217,8 +220,8 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final clip = _controller.clip;
-    final sent = _controller.sent;
+    final clip = _controller.state.clip;
+    final sent = _controller.state.sent;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(

@@ -8,7 +8,7 @@ import 'package:gym_app/features/form_check/data/repositories/form_check_reposit
 import 'package:gym_app/features/form_check/domain/entities/form_check_clip.dart';
 import 'package:gym_app/features/form_check/domain/usecases/form_check_usecases.dart';
 import 'package:gym_app/features/form_check/presentation/coach_clips_cubit.dart';
-import 'package:gym_app/features/form_check/presentation/form_check_send_controller.dart';
+import 'package:gym_app/features/form_check/presentation/form_check_send_cubit.dart';
 
 /// Sending a clip: the happy path, an upload that fails, a row insert that fails
 /// after the upload, and a project where file 19 was never run. The rule the
@@ -96,9 +96,9 @@ final _empty = Uint8List(0);
 final _clip =
     PickedDocument(name: 'squat.mp4', extension: 'mp4', bytes: _empty);
 
-FormCheckSendController _controller(_FakeGateway gateway) {
+FormCheckSendCubit _controller(_FakeGateway gateway) {
   final repository = FormCheckRepositoryImpl(gateway);
-  return FormCheckSendController(
+  return FormCheckSendCubit(
     upload: UploadFormCheckClip(repository),
     save: SaveFormCheckClip(repository),
   );
@@ -115,9 +115,9 @@ void main() {
     expect(await controller.send(), isTrue);
     expect(gateway.uploadCalls, 1);
     expect(gateway.rows.length, 1);
-    expect(controller.sent?.exerciseName, 'Back squat');
-    expect(controller.sent?.durationSeconds, 14);
-    expect(controller.sent?.note, 'Knees cave on the way up');
+    expect(controller.state.sent?.exerciseName, 'Back squat');
+    expect(controller.state.sent?.durationSeconds, 14);
+    expect(controller.state.sent?.note, 'Knees cave on the way up');
     expect(controller.failure, isNull);
   });
 
@@ -131,7 +131,7 @@ void main() {
     expect(await controller.send(), isFalse);
     expect(controller.failure, isA<AppException>());
     expect(gateway.rows, isEmpty);
-    expect(controller.uploadedPath, isNull);
+    expect(controller.state.uploadedPath, isNull);
 
     expect(await controller.send(), isTrue);
     expect(gateway.uploadCalls, 2);
@@ -146,14 +146,14 @@ void main() {
       ..setExerciseName('Back squat');
 
     expect(await controller.send(), isFalse);
-    expect(controller.uploadedPath, isNotNull);
+    expect(controller.state.uploadedPath, isNotNull);
     expect(gateway.rows, isEmpty);
 
     expect(await controller.send(), isTrue);
     // One upload for the whole affair: the retry reused the stored file.
     expect(gateway.uploadCalls, 1);
     expect(gateway.rows.length, 1);
-    expect(gateway.rows.single, controller.uploadedPath);
+    expect(gateway.rows.single, controller.state.uploadedPath);
   });
 
   test('a project without file 19 says so, and writes no row', () async {
@@ -182,7 +182,7 @@ void main() {
   });
 
   test('with no backend the screen is told, and nothing is sent', () async {
-    final controller = FormCheckSendController()..chooseClip(_clip);
+    final controller = FormCheckSendCubit()..chooseClip(_clip);
     controller.setExerciseName('Back squat');
     expect(controller.isDemo, isTrue);
     expect(controller.canSend, isFalse);

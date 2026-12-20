@@ -61,7 +61,7 @@ export '../../../features/coaches/presentation/coaches_cubit.dart';
 export '../../../features/coaches/presentation/screens/coach_profile_screen.dart';
 export '../../../features/coaches/presentation/screens/coaches_screen.dart';
 export '../../../features/credits/presentation/screens/credits_screen.dart';
-export '../../../features/form_check/presentation/form_check_send_controller.dart';
+export '../../../features/form_check/presentation/form_check_send_cubit.dart';
 export '../../../features/form_check/presentation/screens/form_check_screen.dart';
 export '../../../features/home/presentation/home_cubit.dart';
 export '../../../features/home/presentation/screens/home_screen.dart';
