@@ -22,3 +22,4 @@ android/key.properties
 
 # Test artifacts
 test/failures/
+test/plates/failures/
