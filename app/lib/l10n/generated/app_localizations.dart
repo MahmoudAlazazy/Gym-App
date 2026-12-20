@@ -5284,6 +5284,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Weekly schedule'**
   String get weeklyScheduleTitle;
+
+  /// No description provided for @chatRecordVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a voice note'**
+  String get chatRecordVoice;
+
+  /// No description provided for @chatMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone is not allowed. Allow it in the phone settings and try again.'**
+  String get chatMicDenied;
+
+  /// No description provided for @chatVoiceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice note was not sent. Check the connection and try again.'**
+  String get chatVoiceFailed;
+
+  /// No description provided for @chatRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording…'**
+  String get chatRecording;
+
+  /// No description provided for @chatRecordingFull.
+  ///
+  /// In en, this message translates to:
+  /// **'That is the limit, sending it…'**
+  String get chatRecordingFull;
+
+  /// No description provided for @chatVoiceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice note'**
+  String get chatVoiceNote;
+
+  /// No description provided for @chatVoiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This note will not play.'**
+  String get chatVoiceUnavailable;
 }
 
 class _AppLocalizationsDelegate

@@ -18,6 +18,7 @@ class ChatMessage {
     this.attachmentType,
     this.attachmentName,
     this.attachmentBytes,
+    this.attachmentDurationS,
     this.mediaUrl,
     this.localBytes,
     this.deletedAt,
@@ -49,6 +50,9 @@ class ChatMessage {
 
   final int? attachmentBytes;
 
+  /// The length of a recorded note, as the sender's phone measured it.
+  final int? attachmentDurationS;
+
   /// A short-lived signed link to [attachmentPath], filled in when the thread
   /// is read. Null means the file could not be linked, not that it is absent.
   final String? mediaUrl;
@@ -66,6 +70,7 @@ class ChatMessage {
   bool get hasAttachment => attachmentPath != null;
   bool get isImage => attachmentType == 'image';
   bool get isVideo => attachmentType == 'video';
+  bool get isAudio => attachmentType == 'audio';
 
   ChatMessage copyWith({
     String? id,
@@ -87,6 +92,7 @@ class ChatMessage {
         attachmentType: attachmentType,
         attachmentName: attachmentName,
         attachmentBytes: attachmentBytes,
+        attachmentDurationS: attachmentDurationS,
         mediaUrl: mediaUrl ?? this.mediaUrl,
         localBytes: localBytes,
         deletedAt: deletedAt,

@@ -1234,5 +1234,12 @@
   "chatDeleted": "This message was deleted",
   "chatCancel": "Cancel",
   "addToSession": "Add to a session",
-  "weeklyScheduleTitle": "Weekly schedule"
+  "weeklyScheduleTitle": "Weekly schedule",
+  "chatRecordVoice": "Record a voice note",
+  "chatMicDenied": "The microphone is not allowed. Allow it in the phone settings and try again.",
+  "chatVoiceFailed": "The voice note was not sent. Check the connection and try again.",
+  "chatRecording": "Recording…",
+  "chatRecordingFull": "That is the limit, sending it…",
+  "chatVoiceNote": "Voice note",
+  "chatVoiceUnavailable": "This note will not play."
 }

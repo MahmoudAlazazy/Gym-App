@@ -2841,4 +2841,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get weeklyScheduleTitle => 'Weekly schedule';
+
+  @override
+  String get chatRecordVoice => 'Record a voice note';
+
+  @override
+  String get chatMicDenied =>
+      'The microphone is not allowed. Allow it in the phone settings and try again.';
+
+  @override
+  String get chatVoiceFailed =>
+      'The voice note was not sent. Check the connection and try again.';
+
+  @override
+  String get chatRecording => 'Recording…';
+
+  @override
+  String get chatRecordingFull => 'That is the limit, sending it…';
+
+  @override
+  String get chatVoiceNote => 'Voice note';
+
+  @override
+  String get chatVoiceUnavailable => 'This note will not play.';
 }

@@ -2849,4 +2849,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get weeklyScheduleTitle => 'جدول الأسبوع';
+
+  @override
+  String get chatRecordVoice => 'سجّل رسالة صوتية';
+
+  @override
+  String get chatMicDenied =>
+      'الميكروفون مش مسموح. اسمح بيه من إعدادات الموبايل وجرب تاني.';
+
+  @override
+  String get chatVoiceFailed =>
+      'الرسالة الصوتية مش اتبعتت. اتأكد من الاتصال وجرب تاني.';
+
+  @override
+  String get chatRecording => 'بيسجل…';
+
+  @override
+  String get chatRecordingFull => 'وصل للحد الأقصى، بيتبعت…';
+
+  @override
+  String get chatVoiceNote => 'رسالة صوتية';
+
+  @override
+  String get chatVoiceUnavailable => 'الرسالة دي مش بتشتغل.';
 }
