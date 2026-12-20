@@ -1,4 +1,3 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/network/api_cache.dart';
 import '../../core/network/api_client.dart';
 import '../../features/plan/data/datasources/api_programme_source.dart';
@@ -10,18 +9,15 @@ import '../../core/network/token_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../features/auth/data/datasources/auth_api_data_source.dart';
 import '../../features/workouts/data/datasources/api_workout_detail_source.dart';
-import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/registration_draft.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/usecases/auth_usecases.dart';
 import '../../features/catalogue/data/datasources/api_catalogue_data_source.dart';
-import '../../features/catalogue/data/datasources/catalogue_remote_data_source.dart';
 import '../../features/catalogue/data/repositories/catalogue_repository_impl.dart';
 import '../../features/catalogue/domain/repositories/catalogue_repository.dart';
 import '../../features/catalogue/domain/usecases/browse_catalogue.dart';
 import '../../features/chat/data/datasources/api_chat_source.dart';
-import '../../features/chat/data/datasources/chat_remote_data_source.dart';
 import '../../features/chat/data/repositories/chat_repository_impl.dart';
 import '../../features/chat/domain/repositories/chat_repository.dart';
 import '../../features/chat/domain/usecases/chat_usecases.dart';
@@ -33,13 +29,11 @@ import '../../features/credits/data/datasources/api_attribution_data_source.dart
 import '../../features/credits/domain/usecases/load_attributions.dart';
 import '../../features/credits/domain/repositories/attribution_repository.dart';
 import '../../features/form_check/data/datasources/api_form_check_gateway.dart';
-import '../../features/form_check/data/datasources/form_check_supabase_gateway.dart';
 import '../../features/form_check/data/repositories/form_check_repository_impl.dart';
 import '../../features/form_check/domain/repositories/form_check_repository.dart';
 import '../../features/form_check/domain/usecases/form_check_usecases.dart';
 import '../../features/form_check/domain/usecases/send_form_check_clip.dart';
 import '../../features/home/data/datasources/api_home_data_source.dart';
-import '../../features/home/data/datasources/home_remote_data_source.dart';
 import '../../features/home/data/repositories/home_repository_impl.dart';
 import '../../features/home/domain/repositories/home_repository.dart';
 import '../../features/home/domain/usecases/load_home_overview.dart';
@@ -61,7 +55,6 @@ import '../../features/memberships/domain/usecases/load_coach_plans.dart';
 import '../../features/memberships/domain/usecases/load_membership_offers.dart';
 import '../../features/notifications/data/datasources/api_notifications_gateway.dart';
 import '../../features/notifications/data/datasources/local_notification_gateway.dart';
-import '../../features/notifications/data/datasources/notifications_supabase_gateway.dart';
 import '../../features/notifications/data/repositories/notification_presenter_impl.dart';
 import '../../features/notifications/data/repositories/notifications_repository_impl.dart';
 import '../../features/onboarding/data/datasources/api_goal_profile_data_source.dart';
@@ -70,7 +63,6 @@ import '../../features/notifications/domain/repositories/notifications_repositor
 import '../../features/onboarding/domain/repositories/goal_profile_repository.dart';
 import '../../features/onboarding/domain/usecases/goal_usecases.dart';
 import '../../features/plan/data/datasources/api_week_plan_data_source.dart';
-import '../../features/plan/data/datasources/week_plan_remote_data_source.dart';
 import '../../features/plan/data/repositories/week_plan_repository_impl.dart';
 import '../../features/plan/domain/repositories/week_plan_repository.dart';
 import '../../features/plan/domain/usecases/load_week_plan.dart';
@@ -90,7 +82,6 @@ import '../../features/workouts/domain/repositories/exercise_repository.dart';
 import '../../features/workouts/domain/repositories/session_repository.dart';
 import '../../features/workouts/domain/repositories/workout_repository.dart';
 import '../../features/workouts/domain/usecases/search_exercises.dart';
-import '../config/app_config.dart';
 import '../session/session_gate.dart';
 
 /// A hand-rolled locator: one place that builds the data layer.
@@ -126,24 +117,18 @@ abstract final class ServiceLocator {
   static NotificationPresenter? _notificationPresenter;
   static AvatarRepository? _avatarRepository;
 
-  /// Call once from main() after Supabase.initialize.
+  /// Call once from main(), before the first frame.
   static void init() {
-    // The API is the authority and needs nothing from a file: its address has a
-    // default, so a plain `flutter run` on a fresh clone is wired. The Supabase
-    // client is only for the few screens that still read the old project, and it
-    // exists only when those credentials are present.
-    if (!ApiConfig.isConfigured && !AppConfig.isBackendConfigured) return;
-    final client =
-        AppConfig.isBackendConfigured ? Supabase.instance.client : null;
+    // The API is the only backend: its address has a default, so a plain
+    // `flutter run` on a fresh clone is wired, and a build without it runs on
+    // the local fixtures instead of half a backend.
+    if (!ApiConfig.isConfigured) return;
     final tokenStore = SecureTokenStore();
     _tokenStore = tokenStore;
     final apiClient = ApiClient(tokenStore: tokenStore);
     _apiClient = apiClient;
-    _catalogueRepository = CatalogueRepositoryImpl(
-      ApiConfig.isConfigured
-          ? ApiCatalogueDataSource(CachedApiClient(apiClient))
-          : CatalogueRemoteDataSource(client!),
-    );
+    _catalogueRepository =
+        CatalogueRepositoryImpl(ApiCatalogueDataSource(CachedApiClient(apiClient)));
     _mealRepository = MealRepositoryImpl(ApiMealDataSource(apiClient));
     // The nutrition plan is the coach's, read through the API on the same
     // account: there is no local copy of it to fall back to.
@@ -163,21 +148,11 @@ abstract final class ServiceLocator {
     _attributionRepository = ApiAttributionDataSource(apiClient);
     _coachDirectoryRepository =
         CoachDirectoryRepositoryImpl(ApiCoachDataSource(apiClient));
-    _authRepository = AuthRepositoryImpl(
-      ApiConfig.isConfigured
-          ? AuthApiDataSource(apiClient, tokenStore)
-          : AuthRemoteDataSource(client!),
-    );
-    _homeRepository = HomeRepositoryImpl(
-      ApiConfig.isConfigured
-          ? ApiHomeDataSource(CachedApiClient(apiClient))
-          : HomeRemoteDataSource(client!),
-    );
-    _weekPlanRepository = WeekPlanRepositoryImpl(
-      ApiConfig.isConfigured
-          ? ApiWeekPlanDataSource(CachedApiClient(apiClient))
-          : WeekPlanRemoteDataSource(client!),
-    );
+    _authRepository = AuthRepositoryImpl(AuthApiDataSource(apiClient, tokenStore));
+    _homeRepository =
+        HomeRepositoryImpl(ApiHomeDataSource(CachedApiClient(apiClient)));
+    _weekPlanRepository =
+        WeekPlanRepositoryImpl(ApiWeekPlanDataSource(CachedApiClient(apiClient)));
     _membershipRepository =
         MembershipRepositoryImpl(ApiMembershipDataSource(apiClient));
     // One coach's tiers, asked for by the coach the client opened. The API is the
@@ -185,22 +160,11 @@ abstract final class ServiceLocator {
     _coachPlansSource =
         ApiConfig.isConfigured ? ApiCoachPlansSource(apiClient) : null;
     _progressRepository = ProgressRepositoryImpl(ApiProgressDataSource(apiClient));
-    _chatRepository = ChatRepositoryImpl(
-      ApiConfig.isConfigured
-          ? ApiChatSource(apiClient)
-          : ChatRemoteDataSource(client!),
-    );
-    _formCheckRepository = FormCheckRepositoryImpl(
-      ApiConfig.isConfigured
-          ? ApiFormCheckGateway(apiClient)
-          : FormCheckSupabaseGateway(client!),
-    );
+    _chatRepository = ChatRepositoryImpl(ApiChatSource(apiClient));
+    _formCheckRepository = FormCheckRepositoryImpl(ApiFormCheckGateway(apiClient));
     _targetsRepository = TargetsRepositoryImpl(ApiTargetsDataSource(apiClient));
-    _notificationsRepository = NotificationsRepositoryImpl(
-      ApiConfig.isConfigured
-          ? ApiNotificationsGateway(apiClient)
-          : NotificationsSupabaseGateway(client!),
-    );
+    _notificationsRepository =
+        NotificationsRepositoryImpl(ApiNotificationsGateway(apiClient));
     _avatarRepository = AvatarRepositoryImpl(ApiAvatarGateway(apiClient));
   }
 
