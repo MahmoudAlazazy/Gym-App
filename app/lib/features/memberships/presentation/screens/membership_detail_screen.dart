@@ -6,7 +6,6 @@ import '../../../../core/services/document_picker.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/demo_badge.dart';
-import '../../../../core/ui/widgets/coach_photo.dart';
 import '../../../../core/ui/widgets/receipt_picker.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../domain/entities/membership_plan.dart';
@@ -324,69 +323,10 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
   Widget _coachRow(AppLocalizations l) {
     final coach = _coach;
     final name = coach?.displayName ?? widget.coachName;
-    final specialty = coach?.specialty ?? coach?.headline;
-    final rating = coach?.rating;
-    final reviews = coach?.reviewsCount ?? 0;
-    return Row(
-      children: [
-        ClipOval(
-          child: SizedBox(
-            width: 52,
-            height: 52,
-            child: CoachPhoto(
-              url: coach?.avatarUrl,
-              placeholder: Container(color: AppColors.surfaceAlt),
-              fallback: Container(
-                color: AppColors.surfaceAlt,
-                child: const Icon(Icons.person_outline,
-                    size: 24, color: AppColors.textSecondary),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 11),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (name != null)
-                Text(name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.title.copyWith(fontSize: 17)),
-              if (specialty != null || (rating != null && reviews > 0)) ...[
-                const SizedBox(height: 3),
-                Row(
-                  children: [
-                    if (specialty != null)
-                      Flexible(
-                        child: Text(specialty,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.caption.copyWith(
-                                fontSize: 11.5, color: AppColors.textDim)),
-                      ),
-                    if (rating != null && reviews > 0) ...[
-                      if (specialty != null) const SizedBox(width: 8),
-                      const Icon(Icons.star_rounded,
-                          size: 13, color: AppColors.gold),
-                      const SizedBox(width: 3),
-                      Text(rating.toStringAsFixed(1),
-                          style: AppTypography.caption.copyWith(
-                              fontSize: 11.5, color: AppColors.textSecondary)),
-                      const SizedBox(width: 3),
-                      Text(l.membershipReviews(reviews),
-                          style: AppTypography.caption.copyWith(
-                              fontSize: 11, color: AppColors.textDim)),
-                    ],
-                  ],
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
-    );
+    if (name == null) return const SizedBox.shrink();
+    return Text(l.withCoach(name),
+        style: AppTypography.subtitle.copyWith(
+            fontSize: 14, color: AppColors.textDim));
   }
 
   /// The send button, fixed under the page so the tiers can scroll past it.
@@ -515,15 +455,9 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
             renewsOn: active?.intervalMonths == _plans[i].intervalMonths
                 ? active?.renewsOn
                 : null,
-            // The tier he holds is marked, not offered; the others are the
-            // choice, and after the request is sent there is nothing left to
-            // choose.
-            actionLabel: _plans.length < 2 ||
-                    (active != null &&
-                        active.intervalMonths == _plans[i].intervalMonths)
-                ? null
-                : l.membershipSelect,
-            onAction: _plans.length < 2 ||
+            // Choosing a tier is a tap on the card itself: the card carries no
+            // button of its own.
+            onTap: _plans.length < 2 ||
                     (active != null &&
                         active.intervalMonths == _plans[i].intervalMonths) ||
                     _sent ||
