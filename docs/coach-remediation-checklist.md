@@ -97,7 +97,7 @@ The 33 failures had three causes, none of them a broken screen:
 | # | File | Lines before | After | What moved |
 | --- | --- | --- | --- | --- |
 | 7.1 | `chat_thread_screen.dart` | 919 | 768 | the voice note (`ChatVoiceNote`) and the day divider (`chatDayDivider`) |
-| 7.2 | `analysis_workspace_screen.dart` | 897 | — | not started |
+| 7.2 | `analysis_workspace_screen.dart` | 897 | — | held: every section of it reads the screen's own fields (the mark note, the play position, the send error), so splitting it means passing six values and three callbacks, and no golden covers this screen. It needs a widget test of its own first, otherwise the split is done blind |
 | 7.3 | `new_program_screen.dart` | 855 | 585 | the catalogue picker and the catalogue thumbnail |
 | 7.4 | `nutrition_plan_screen.dart` | 830 | 634 | the food search sheet, and the one-decimal rounding both halves share |
 | 7.5 | `home_screen.dart` | 810 | 643 | the day card (`HomeOverviewCard`) |

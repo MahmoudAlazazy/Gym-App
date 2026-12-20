@@ -80,11 +80,16 @@ badge, and one English sentence that used to be cut).
 
 ### 7. Large screens
 
-`chat_thread_screen.dart` went from 919 to 768 lines: the voice note and the day
-divider are their own files, with the same widget tree (commit `f01e5ee1`). The
-remaining five — `analysis_workspace_screen.dart` 897, `new_program_screen.dart`
-855, `nutrition_plan_screen.dart` 830, `home_screen.dart` 810 — are listed in the
-checklist and not yet split.
+| Screen | Before | After | What moved |
+| --- | --- | --- | --- |
+| `chat_thread_screen.dart` | 919 | 768 | the voice note, the day divider (`f01e5ee1`) |
+| `home_screen.dart` | 810 | 643 | the day card (`5ecdd434`) |
+| `nutrition_plan_screen.dart` | 830 | 634 | the food search sheet, the shared rounding (`5ecdd434`) |
+| `new_program_screen.dart` | 855 | 585 | the catalogue picker and its thumbnail (`c8f50ca6`) |
+| `analysis_workspace_screen.dart` | 897 | — | not split, on purpose: every section reads the screen's own fields, and no golden covers it |
+
+Each split moved code and changed no widget: the goldens for that screen are the
+check, and they passed unchanged.
 
 ### 8. UI defects fixed, with the owner's word
 
@@ -120,7 +125,7 @@ registration contract after the recovery path was dropped.
 
 | Item | Why it is not done |
 | --- | --- |
-| Four large screens not split yet | Mechanical work, no decision needed; each one needs its goldens compared, so it is done one at a time rather than in a batch |
+| `analysis_workspace_screen.dart` not split | Every section of it reads the screen's own fields (the mark note, the play position, the send error), so a split needs six values and three callbacks passed down, and no golden covers this screen. It needs a widget test first; splitting it blind is how a screen starts to drift |
 | `coach/supabase/*.sql` and the README table that lists it | Those are database files, not app code; the app no longer reads them, but deleting a schema file is the owner's call |
 | The `demo` sample backend | Kept on purpose: it is what the render tests photograph, and no build reaches it unless it asks for it |
 
