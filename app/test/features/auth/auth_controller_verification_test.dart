@@ -11,6 +11,10 @@ const _client = AppUser(id: 'u1', role: UserRole.client, fullName: 'Mahmoud');
 /// pending, the right code finishes it, a wrong one is refused.
 class _FakeAuthRepository implements AuthRepository {
   @override
+  Future<void> verifyResetCode(
+      {required String email, required String code}) async {}
+
+  @override
   Future<void> deleteAccount({required String password}) async {}
 
   @override
@@ -85,7 +89,8 @@ AuthCubit _controllerFor(_FakeAuthRepository repo) => AuthCubit(
       verifyEmail: VerifyEmail(repo),
       resendVerification: ResendVerification(repo),
       forgotPassword: ForgotPassword(repo),
-      resetPassword: ResetPassword(repo),
+      verifyResetCode: VerifyResetCode(repo),
+    resetPassword: ResetPassword(repo),
     );
 
 void main() {

@@ -33,6 +33,15 @@ const _client = AppUser(id: 'u1', role: UserRole.client, fullName: 'Mahmoud');
 /// password, a wrong or expired one is refused with the server's own sentence.
 class _Server implements AuthRepository {
   @override
+  Future<void> verifyResetCode(
+      {required String email, required String code}) async {
+    if (code != expectedCode) {
+      throw const AppException('That code is wrong or has expired.',
+          code: 'invalid_code');
+    }
+  }
+
+  @override
   Future<void> deleteAccount({required String password}) async {}
 
   @override
@@ -102,6 +111,7 @@ AuthCubit _controller({bool mailFails = false}) {
     verifyEmail: VerifyEmail(server),
     resendVerification: ResendVerification(server),
     forgotPassword: ForgotPassword(server),
+    verifyResetCode: VerifyResetCode(server),
     resetPassword: ResetPassword(server),
   );
 }
@@ -200,10 +210,20 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('plate 03 - reset, code and new password filled', (tester) async {
-    await pumpScreen(tester, ResetPasswordScreen(controller: _controller()));
+  /// The code step, accepted, landing on the new password.
+  Future<void> reachPasswordStep(WidgetTester tester) async {
     await reachCodeStep(tester);
     await tester.enterText(find.byType(TextField).at(0), '123456');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('plate 03 - reset, the new password and its confirmation',
+      (tester) async {
+    await pumpScreen(tester, ResetPasswordScreen(controller: _controller()));
+    await reachPasswordStep(tester);
+    await tester.enterText(find.byType(TextField).at(0), 'Str0ngPassw0rd');
     await tester.enterText(find.byType(TextField).at(1), 'Str0ngPassw0rd');
     await tester.pumpAndSettle();
     await shoot(tester, 'reset-03-filled');
@@ -213,37 +233,41 @@ void main() {
     await pumpScreen(tester, ResetPasswordScreen(controller: _controller()));
     await reachCodeStep(tester);
     await tester.enterText(find.byType(TextField).at(0), '000000');
-    await tester.enterText(find.byType(TextField).at(1), 'Str0ngPassw0rd');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save and sign in'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     await shoot(tester, 'reset-04-wrong-code');
   });
 
-  testWidgets('plate 05 - reset succeeded, signed in', (tester) async {
+  testWidgets('plate 05 - reset succeeded, back at sign in', (tester) async {
     var opened = false;
+    var handedOver = '';
     await pumpScreen(
       tester,
       ResetPasswordScreen(
         controller: _controller(),
         handoff: const Duration(seconds: 5),
-        onSignedIn: () => opened = true,
+        onFinished: (email) {
+          opened = true;
+          handedOver = email;
+        },
       ),
     );
-    await reachCodeStep(tester);
-    await tester.enterText(find.byType(TextField).at(0), '123456');
+    await reachPasswordStep(tester);
+    await tester.enterText(find.byType(TextField).at(0), 'Str0ngPassw0rd');
     await tester.enterText(find.byType(TextField).at(1), 'Str0ngPassw0rd');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save and sign in'));
+    await tester.tap(find.text('Save the password'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
     expect(opened, isFalse,
-        reason: 'the confirmation is read before the app opens');
+        reason: 'the confirmation is read before the sign-in form opens');
     await shoot(tester, 'reset-05-signed-in');
     // Drain the handoff timer so the test ends with nothing pending.
     await tester.pump(const Duration(seconds: 6));
     expect(opened, isTrue,
-        reason: 'the reset ends in a session, not at a login form');
+        reason: 'the reset ends by handing the address to the sign-in form');
+    expect(handedOver, 'mahmoud@fitclub.app');
   });
 
   testWidgets('plate 06 - forgot password, Arabic', (tester) async {

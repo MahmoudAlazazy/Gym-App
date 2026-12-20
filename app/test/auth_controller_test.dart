@@ -10,6 +10,10 @@ import 'package:gym_app/features/auth/presentation/auth_cubit.dart';
 
 class _FakeAuth implements AuthRepository {
   @override
+  Future<void> verifyResetCode(
+      {required String email, required String code}) async {}
+
+  @override
   Future<void> deleteAccount({required String password}) async {}
 
   @override

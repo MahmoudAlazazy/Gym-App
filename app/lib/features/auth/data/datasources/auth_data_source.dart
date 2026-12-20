@@ -30,6 +30,9 @@ abstract class AuthDataSource {
   /// Emails a password reset code and link.
   Future<void> forgotPassword({required String email});
 
+  /// Checks the emailed code on its own, before the app asks for a new password.
+  Future<void> verifyResetCode({required String email, required String code});
+
   /// Sets a new password with the emailed code.
   Future<void> resetPassword({
     required String email,

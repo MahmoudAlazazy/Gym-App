@@ -1241,5 +1241,13 @@
   "chatRecording": "Recording…",
   "chatRecordingFull": "That is the limit, sending it…",
   "chatVoiceNote": "Voice note",
-  "chatVoiceUnavailable": "This note will not play."
+  "chatVoiceUnavailable": "This note will not play.",
+  "pasteCode": "Paste the code",
+  "resetCodeTitle": "Enter the code",
+  "resetCodeBody": "We sent a six-digit code to your email. Type it or paste it here.",
+  "codeContinue": "Continue",
+  "passwordRule": "At least 6 characters",
+  "passwordsDontMatch": "The two passwords do not match.",
+  "resetSavePassword": "Save the password",
+  "resetChanged": "Password changed. Sign in with the new one."
 }

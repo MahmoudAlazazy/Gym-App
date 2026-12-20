@@ -961,5 +961,20 @@
   "errTooMany": "Too many attempts. Wait a minute and try again.",
   "errFileTooLarge": "That file is too large. Make it smaller and try again.",
   "errUpload": "The file did not upload. Try again.",
-  "errPickDocument": "That file could not be read. Try another one."
+  "errPickDocument": "That file could not be read. Try another one.",
+  "pasteCode": "Paste the code",
+  "resetCodeTitle": "Enter the code",
+  "resetCodeBody": "We sent a six-digit code to your email. Type it or paste it here.",
+  "codeContinue": "Continue",
+  "passwordRule": "At least 6 characters",
+  "passwordsDontMatch": "The two passwords do not match.",
+  "resetSavePassword": "Save the password",
+  "resetChanged": "Password changed. Sign in with the new one.",
+  "confirmNewPasswordLabel": "Confirm the password",
+  "verifyEmailTitle": "Confirm your email",
+  "verifyEmailBody": "We sent a six-digit code to your email. Enter it to create the account.",
+  "verifyEmailAction": "Create the account",
+  "verifyEmailRejected": "That code is wrong or has expired.",
+  "resendCode": "Send the code again",
+  "emailTaken": "That address already has an account. Sign in."
 }

@@ -393,6 +393,23 @@ abstract final class ServiceLocator {
     return repo == null ? null : ForgotPassword(repo);
   }
 
+  /// The address a finished reset hands to the sign-in form. One shot: read
+  /// once and it is gone, so a later visit starts empty.
+  static String? _signInEmail;
+
+  static void prefillSignIn(String email) => _signInEmail = email;
+
+  static String? takeSignInEmail() {
+    final email = _signInEmail;
+    _signInEmail = null;
+    return email;
+  }
+
+  static VerifyResetCode? get verifyResetCode {
+    final repo = _authRepository;
+    return repo == null ? null : VerifyResetCode(repo);
+  }
+
   static ResetPassword? get resetPassword {
     final repo = _authRepository;
     return repo == null ? null : ResetPassword(repo);

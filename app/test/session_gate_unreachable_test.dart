@@ -9,6 +9,10 @@ import 'package:gym_app/features/auth/domain/usecases/auth_usecases.dart';
 /// the session. It used to be reported as a missing schema file, which sent him
 /// looking for a SQL file that was not missing.
 class _Repo implements AuthRepository {
+  @override
+  Future<void> verifyResetCode(
+      {required String email, required String code}) async {}
+
   _Repo(this.answer);
 
   final Object? answer;

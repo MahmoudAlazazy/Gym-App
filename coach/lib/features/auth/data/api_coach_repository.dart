@@ -134,6 +134,16 @@ class ApiCoachRepository implements CoachRepository {
   }
 
   @override
+  Future<void> verifyResetCode(
+      {required String email, required String code}) async {
+    await _api.post(
+      '/api/v1/auth/verify-reset-code',
+      body: {'email': email.trim(), 'code': code.trim()},
+      authenticated: false,
+    );
+  }
+
+  @override
   Future<void> resetPassword({
     required String email,
     required String code,
@@ -141,11 +151,14 @@ class ApiCoachRepository implements CoachRepository {
   }) async {
     await _api.post(
       '/api/v1/auth/reset-password',
-      body: {'email': email.trim(), 'code': code.trim(), 'new_password': newPassword},
+      // The field is `password`: the API's schema refuses an unknown
+      // `new_password`, which is why this call used to fail with a validation
+      // error instead of changing anything.
+      body: {'email': email.trim(), 'code': code.trim(), 'password': newPassword},
       authenticated: false,
     );
-    // A reset ends in a session: the same call the sign-in screen makes.
-    await signIn(email: email, password: newPassword);
+    // No session here: the screen sends him to the sign-in form with the
+    // address filled in, so he signs in with the password he just chose.
   }
 
   /// No application row: the coaches row still says whether he may work. An

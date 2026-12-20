@@ -1,5 +1,4 @@
 
-import '../../../core/error/app_exception.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/token_store.dart';
 import '../domain/entities/coach_application.dart';
@@ -112,39 +111,35 @@ class ApiCoachApplicationRepository implements CoachApplicationRepository {
   /// without it would leave the flow unable to finish what it started.
   @override
   Future<bool> createAccount({required String email, required String password}) async {
-    final address = email.trim();
-    final Object? data;
-    try {
-      data = await _api.post(
-        '/api/v1/auth/register',
-        authenticated: false,
-        body: {'email': address, 'password': password, 'role': 'coach'},
-      );
-    } on AppException catch (error) {
-      if (error.code != 'email_already_registered') rethrow;
-      // The address already has an account. If it is his - the same password
-      // opens it - the flow carries on with that account instead of dead-ending
-      // on a step that can never succeed: a first attempt that got as far as
-      // creating the account and no further leaves exactly this state behind.
-      return await _signInInstead(address, password);
-    }
+    // `email_already_registered` is left to the caller: with the code gate in
+    // front of the account, a half-finished attempt leaves a pending row, not an
+    // account, so a taken address now means a real account to sign in to.
+    final data = await _api.post(
+      '/api/v1/auth/register',
+      authenticated: false,
+      body: {'email': email.trim(), 'password': password, 'role': 'coach'},
+    );
     return _keepTokens(data);
   }
 
-  /// The second half of a registration whose address is taken: prove the account
-  /// is his, and continue on it. A wrong password here is not a new account, so
-  /// the original answer stands and the screen says the address is taken.
-  Future<bool> _signInInstead(String email, String password) async {
-    try {
-      final data = await _api.post(
-        '/api/v1/auth/login',
-        authenticated: false,
-        body: {'email': email, 'password': password},
-      );
-      return await _keepTokens(data);
-    } on AppException {
-      return false;
-    }
+  @override
+  Future<bool> verifyEmailCode(
+      {required String email, required String code}) async {
+    final data = await _api.post(
+      '/api/v1/auth/verify-email',
+      authenticated: false,
+      body: {'email': email.trim(), 'code': code.trim()},
+    );
+    return _keepTokens(data);
+  }
+
+  @override
+  Future<void> resendVerificationCode(String email) async {
+    await _api.post(
+      '/api/v1/auth/resend-verification',
+      authenticated: false,
+      body: {'email': email.trim()},
+    );
   }
 
   /// Keeps the pair the API answered with, so the document upload and the

@@ -2864,4 +2864,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatVoiceUnavailable => 'This note will not play.';
+
+  @override
+  String get pasteCode => 'Paste the code';
+
+  @override
+  String get resetCodeTitle => 'Enter the code';
+
+  @override
+  String get resetCodeBody =>
+      'We sent a six-digit code to your email. Type it or paste it here.';
+
+  @override
+  String get codeContinue => 'Continue';
+
+  @override
+  String get passwordRule => 'At least 6 characters';
+
+  @override
+  String get passwordsDontMatch => 'The two passwords do not match.';
+
+  @override
+  String get resetSavePassword => 'Save the password';
+
+  @override
+  String get resetChanged => 'Password changed. Sign in with the new one.';
 }

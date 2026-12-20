@@ -78,6 +78,10 @@ import 'package:gym_app/features/workouts/presentation/screens/workout_builder_s
 // ---------------------------------------------------------------- fixtures
 
 class _Auth implements AuthRepository {
+  @override
+  Future<void> verifyResetCode(
+      {required String email, required String code}) async {}
+
   _Auth(this.user);
   final AppUser user;
 

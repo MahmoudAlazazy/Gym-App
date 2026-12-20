@@ -5326,6 +5326,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This note will not play.'**
   String get chatVoiceUnavailable;
+
+  /// No description provided for @pasteCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the code'**
+  String get pasteCode;
+
+  /// No description provided for @resetCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code'**
+  String get resetCodeTitle;
+
+  /// No description provided for @resetCodeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a six-digit code to your email. Type it or paste it here.'**
+  String get resetCodeBody;
+
+  /// No description provided for @codeContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get codeContinue;
+
+  /// No description provided for @passwordRule.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 6 characters'**
+  String get passwordRule;
+
+  /// No description provided for @passwordsDontMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The two passwords do not match.'**
+  String get passwordsDontMatch;
+
+  /// No description provided for @resetSavePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the password'**
+  String get resetSavePassword;
+
+  /// No description provided for @resetChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed. Sign in with the new one.'**
+  String get resetChanged;
 }
 
 class _AppLocalizationsDelegate

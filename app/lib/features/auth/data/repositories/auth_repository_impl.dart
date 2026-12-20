@@ -45,6 +45,10 @@ class AuthRepositoryImpl implements AuthRepository {
       _guard(() => _remote.forgotPassword(email: email));
 
   @override
+  Future<void> verifyResetCode({required String email, required String code}) =>
+      _guard(() => _remote.verifyResetCode(email: email, code: code));
+
+  @override
   Future<void> resetPassword({
     required String email,
     required String code,

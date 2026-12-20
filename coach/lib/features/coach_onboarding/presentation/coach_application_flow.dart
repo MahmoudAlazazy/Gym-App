@@ -6,6 +6,7 @@ import '../../../core/ui/widgets/script_text.dart';
 import '../../../core/error/coach_error_text.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/coach_application_repository.dart';
+import 'screens/coach_verify_email_screen.dart';
 import '../domain/entities/coach_application.dart';
 import 'screens/account_screen.dart';
 import 'screens/coach_registration_screen.dart';
@@ -59,6 +60,10 @@ class _CoachApplicationFlowState extends State<CoachApplicationFlow> {
   /// step, because uploading needs the session the account creation returns.
   StoredDocument? _document;
 
+  /// The application that is waiting on the emailed code. It is submitted again,
+  /// unchanged, once the code is accepted and the account exists.
+  CoachApplication? _pendingApplication;
+
   void _go(int page) => setState(() => _page = page);
 
   /// Keeps what he typed and moves on. Nothing is sent anywhere yet.
@@ -99,11 +104,14 @@ class _CoachApplicationFlowState extends State<CoachApplicationFlow> {
         final signedIn = await widget.repository.createAccount(email: email, password: password);
         if (!mounted) return;
         if (!signedIn) {
-          // The project wants the address confirmed first: say so, and stop here
-          // rather than leave a half-written application behind.
-          setState(() => _busy = false);
-          _toast(l.confirmEmailThenSignIn);
-          widget.onDone?.call();
+          // Nothing exists on the server yet: the signup waits in a pending row
+          // until the code from the mail is entered here. The application he
+          // just filled in is kept in memory and sent after that.
+          setState(() {
+            _busy = false;
+            _pendingApplication = application;
+            _page = 3;
+          });
           return;
         }
       }
@@ -140,6 +148,33 @@ class _CoachApplicationFlowState extends State<CoachApplicationFlow> {
     }
   }
 
+  /// The code from the mail. On success the account exists and the application
+  /// that was waiting goes up, so the flow ends where it always did.
+  Future<bool> _verifyCode(String code) async {
+    final email = _email;
+    final application = _pendingApplication;
+    if (email == null || application == null) return false;
+    setState(() => _busy = true);
+    try {
+      final ok = await widget.repository.verifyEmailCode(email: email, code: code);
+      if (!mounted) return false;
+      if (!ok) {
+        setState(() => _busy = false);
+        return false;
+      }
+      setState(() => _busy = false);
+      _pendingApplication = null;
+      await _submit(application);
+      return true;
+    } catch (error) {
+      if (!mounted) return false;
+      setState(() => _busy = false);
+      debugPrint('coach email verification failed: $error');
+      _toast(coachErrorText(AppLocalizations.of(context), error));
+      return false;
+    }
+  }
+
   void _toast(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -161,6 +196,12 @@ class _CoachApplicationFlowState extends State<CoachApplicationFlow> {
               onSubmit: _submit,
               onPickDocument: _pickDocument,
               initialEmail: _email,
+            ),
+          3 => CoachVerifyEmailScreen(
+              email: _email ?? '',
+              onVerify: _verifyCode,
+              onResend: () => widget.repository.resendVerificationCode(_email ?? ''),
+              onSignIn: widget.onDone,
             ),
           _ => CoachRegistrationSuccessScreen(onGoToLogin: widget.onDone),
         },

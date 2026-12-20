@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
@@ -18,6 +19,8 @@ class CoachField extends StatelessWidget {
     this.textInputAction,
     this.icon,
     this.labelInside = false,
+    this.autofillHints,
+    this.inputFormatters,
   });
 
   final String label;
@@ -37,6 +40,14 @@ class CoachField extends StatelessWidget {
   final Widget? suffix;
   final ValueChanged<String>? onChanged;
   final TextInputAction? textInputAction;
+
+  /// What the platform may fill in for this field, such as a one-time code it
+  /// has seen in a mail or a message.
+  final Iterable<String>? autofillHints;
+
+  /// Applied on a paste as well as on a keystroke, so pasted text is cleaned
+  /// before it reaches the controller.
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +70,8 @@ class CoachField extends StatelessWidget {
           maxLines: maxLines,
           onChanged: onChanged,
           textInputAction: textInputAction,
+          autofillHints: autofillHints,
+          inputFormatters: inputFormatters,
           style: AppTypography.label.copyWith(fontSize: 14),
           decoration: InputDecoration(
             hintText: hint,
@@ -91,6 +104,8 @@ class CoachField extends StatelessWidget {
               maxLines: maxLines,
               onChanged: onChanged,
               textInputAction: textInputAction,
+              autofillHints: autofillHints,
+              inputFormatters: inputFormatters,
               style: AppTypography.label.copyWith(fontSize: 14),
               decoration: InputDecoration(
                 isDense: true,

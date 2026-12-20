@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -10,14 +11,15 @@ import '../../../../core/ui/widgets/coach_field.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../domain/reset_code.dart';
 import '../session_cubit.dart';
 
 /// The way back in for a coach who has lost his password.
 ///
-/// One screen, two steps: the email, then the code with a new password. A code
-/// that is wrong or expired says so and keeps the resend in reach. A successful
-/// reset signs him in, so he lands in the app rather than back at a login form
-/// with nothing said.
+/// Four steps in one screen: the address, the six digits from the mail, the new
+/// password twice, then the confirmation. The code is checked on its own before a
+/// password is asked for, so a wrong code costs one line rather than a form. The
+/// mail carries digits and no link, and nothing here sends him to a browser.
 class CoachResetPasswordScreen extends StatefulWidget {
   const CoachResetPasswordScreen({
     super.key,
@@ -29,7 +31,7 @@ class CoachResetPasswordScreen extends StatefulWidget {
   final SessionCubit session;
   final String? initialEmail;
 
-  /// How long the confirmation stays up before the app opens.
+  /// How long the confirmation stays up before the sign-in form returns.
   final Duration handoff;
 
   @override
@@ -41,15 +43,25 @@ class _CoachResetPasswordScreenState extends State<CoachResetPasswordScreen> {
       TextEditingController(text: widget.initialEmail ?? '');
   final _code = TextEditingController();
   final _password = TextEditingController();
-  bool _codeSent = false;
-  bool _done = false;
+  final _confirm = TextEditingController();
+
+  /// 0 the address, 1 the code, 2 the new password, 3 the confirmation.
+  int _step = 0;
+  bool _showPassword = false;
   String? _problem;
+  String? _passwordProblem;
+  String? _confirmProblem;
+
+  /// A code already sitting on the clipboard when the code step opens, offered
+  /// instead of leaving him to retype six digits from a mail app.
+  String? _clipboardCode;
 
   @override
   void dispose() {
     _email.dispose();
     _code.dispose();
     _password.dispose();
+    _confirm.dispose();
     super.dispose();
   }
 
@@ -64,45 +76,113 @@ class _CoachResetPasswordScreenState extends State<CoachResetPasswordScreen> {
     FocusScope.of(context).unfocus();
     final ok = await widget.session.requestPasswordReset(email);
     if (!mounted) return;
-    setState(() {
-      _codeSent = ok;
-      _problem = ok ? null : l.resetEmailFailed;
-    });
+    if (!ok) {
+      setState(() => _problem = l.resetEmailFailed);
+      return;
+    }
+    setState(() => _step = 1);
+    await _offerClipboardCode();
   }
 
-  Future<void> _reset() async {
+  /// Offers a code he has just copied. Reading the clipboard is the only way to
+  /// know it is there; the offer is a button, so nothing is filled behind his
+  /// back.
+  Future<void> _offerClipboardCode() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final code = normalizeResetCode(data?.text ?? '');
+    if (!mounted || code.length != 6 || _code.text == code) return;
+    setState(() => _clipboardCode = code);
+  }
+
+  /// The code step. The server is asked whether the digits are right before the
+  /// screen asks for a password.
+  Future<void> _checkCode() async {
     final l = AppLocalizations.of(context);
     setState(() => _problem = null);
-    if (_code.text.trim().length < 4) {
+    final code = normalizeResetCode(_code.text);
+    if (code.length != 6) {
       setState(() => _problem = l.resetCodeLabel);
       return;
     }
-    if (_password.text.length < 6) {
-      setState(() => _problem = l.resetPasswordTooShort);
-      return;
-    }
+    FocusScope.of(context).unfocus();
+    final ok = await widget.session.verifyResetCode(code);
+    if (!mounted) return;
+    setState(() {
+      if (ok) {
+        _step = 2;
+      } else {
+        _problem = l.resetCodeRejected;
+      }
+    });
+  }
+
+  /// The password step: both fields, checked here before anything is sent.
+  Future<void> _savePassword() async {
+    final l = AppLocalizations.of(context);
+    final password = _password.text;
+    setState(() {
+      _passwordProblem =
+          password.length < 6 ? l.resetPasswordTooShort : null;
+      _confirmProblem =
+          _confirm.text == password ? null : l.passwordsDontMatch;
+    });
+    if (_passwordProblem != null || _confirmProblem != null) return;
+
     FocusScope.of(context).unfocus();
     final ok = await widget.session.resetPassword(
-      code: _code.text.trim(),
-      newPassword: _password.text,
+      code: normalizeResetCode(_code.text),
+      newPassword: password,
     );
     if (!mounted) return;
     if (!ok) {
       setState(() => _problem = l.resetCodeRejected);
       return;
     }
-    setState(() => _done = true);
-    // The gate under this route opens on the signed-in stage; the wait is only
-    // long enough for the confirmation to be read.
+    setState(() => _step = 3);
     await Future<void>.delayed(widget.handoff);
     if (!mounted) return;
+    // Back to the sign-in form underneath, which still holds the address.
     unawaited(Navigator.of(context).maybePop());
   }
+
+  Widget _eye() => GestureDetector(
+        onTap: () => setState(() => _showPassword = !_showPassword),
+        child: Icon(
+          _showPassword
+              ? Icons.visibility_off_outlined
+              : Icons.visibility_outlined,
+          size: 18,
+          color: AppColors.textDim,
+        ),
+      );
+
+  Widget _fieldError(String? message) => message == null
+      ? const SizedBox.shrink()
+      : Padding(
+          padding: const EdgeInsets.only(top: 6, left: 14),
+          child: ScriptText(message,
+              style: AppTypography.caption
+                  .copyWith(fontSize: 11.5, color: AppColors.red)),
+        );
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final busy = widget.session.busy;
+    final titles = [l.forgotTitle, l.resetCodeTitle, l.resetTitle, l.resetTitle];
+    final subtitles = [
+      l.forgotBody,
+      l.resetCodeBody,
+      _email.text.trim(),
+      _email.text.trim(),
+    ];
+    final actions = [l.sendCode, l.codeContinue, l.resetSavePassword, ''];
+    final onAction = switch (_step) {
+      0 => _sendCode,
+      1 => _checkCode,
+      2 => _savePassword,
+      _ => null,
+    };
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Stack(
@@ -136,7 +216,8 @@ class _CoachResetPasswordScreenState extends State<CoachResetPasswordScreen> {
                         onPressed: () => Navigator.of(context).maybePop(),
                         icon: const Icon(Icons.arrow_back,
                             size: 20, color: AppColors.textDim),
-                        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                        tooltip:
+                            MaterialLocalizations.of(context).backButtonTooltip,
                       ),
                       const SizedBox(width: 4),
                       const BrandMark(size: 38),
@@ -159,20 +240,19 @@ class _CoachResetPasswordScreenState extends State<CoachResetPasswordScreen> {
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Text(_codeSent ? l.resetTitle : l.forgotTitle,
+                                Text(titles[_step],
                                     style: AppTypography.screenTitleFor(
                                         Directionality.of(context))),
                                 const SizedBox(height: 10),
                                 ScriptText(
-                                  _codeSent ? _email.text.trim() : l.forgotBody,
+                                  subtitles[_step],
                                   style: AppTypography.subtitle
                                       .copyWith(fontSize: 13, height: 1.5),
                                 ),
                                 const SizedBox(height: 26),
                                 // The address is an input on the first step and a
-                                // statement in the subtitle on the second, never
-                                // both at once.
-                                if (!_codeSent)
+                                // statement in the subtitle after it, never both.
+                                if (_step == 0)
                                   CoachField(
                                     label: l.emailLabel,
                                     controller: _email,
@@ -180,44 +260,90 @@ class _CoachResetPasswordScreenState extends State<CoachResetPasswordScreen> {
                                     labelInside: true,
                                     keyboardType: TextInputType.emailAddress,
                                   ),
-                                if (_codeSent) ...[
-                                  const SizedBox(height: 12),
+                                if (_step == 1)
                                   CoachField(
                                     label: l.resetCodeLabel,
                                     controller: _code,
                                     icon: Icons.pin_outlined,
                                     labelInside: true,
                                     keyboardType: TextInputType.number,
+                                    autofillHints: const <String>[
+                                      AutofillHints.oneTimeCode
+                                    ],
+                                    inputFormatters: resetCodeFormatters,
                                   ),
-                                  const SizedBox(height: 12),
+                                if (_step == 2) ...[
                                   CoachField(
                                     label: l.newPasswordLabel,
                                     controller: _password,
                                     icon: Icons.lock_outline,
                                     labelInside: true,
-                                    onChanged: (_) {},
+                                    suffix: _eye(),
+                                    autofillHints: const <String>[
+                                      AutofillHints.newPassword
+                                    ],
                                   ),
+                                  _fieldError(_passwordProblem),
+                                  Padding(
+                                    padding:
+                                        const EdgeInsets.only(top: 4, left: 14),
+                                    child: ScriptText(l.passwordRule,
+                                        style: AppTypography.caption.copyWith(
+                                            fontSize: 11,
+                                            color: AppColors.textDim)),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  CoachField(
+                                    label: l.confirmNewPasswordLabel,
+                                    controller: _confirm,
+                                    icon: Icons.lock_outline,
+                                    labelInside: true,
+                                    suffix: _eye(),
+                                  ),
+                                  _fieldError(_confirmProblem),
                                 ],
                                 const SizedBox(height: 24),
                                 PrimaryButton(
-                                  label: _codeSent ? l.resetAction : l.sendCode,
-                                  onPressed: (busy || _done)
+                                  label: actions[_step],
+                                  onPressed: (busy || _step == 3)
                                       ? null
-                                      : (_codeSent ? _reset : _sendCode),
+                                      : onAction,
                                 ),
-                                if (_done) ...[
+                                if (_step == 3) ...[
                                   const SizedBox(height: 12),
-                                  ScriptText(l.resetDone,
+                                  ScriptText(l.resetChanged,
                                       style: AppTypography.caption.copyWith(
-                                          fontSize: 12, color: AppColors.green)),
+                                          fontSize: 12,
+                                          color: AppColors.green)),
                                 ],
                                 if (_problem != null) ...[
                                   const SizedBox(height: 12),
                                   ScriptText(_problem!,
                                       style: AppTypography.caption.copyWith(
-                                          fontSize: 12, color: AppColors.red)),
+                                          fontSize: 12,
+                                          color: AppColors.red)),
                                 ],
-                                if (_codeSent && !_done) ...[
+                                if (_clipboardCode != null && _step == 1) ...[
+                                  const SizedBox(height: 4),
+                                  SizedBox(
+                                    height: 44,
+                                    child: TextButton.icon(
+                                      onPressed: busy
+                                          ? null
+                                          : () => setState(() {
+                                                _code.text = _clipboardCode!;
+                                                _problem = null;
+                                              }),
+                                      icon: const Icon(Icons.content_paste,
+                                          size: 16, color: AppColors.textDim),
+                                      label: ScriptText(l.pasteCode,
+                                          style: AppTypography.caption.copyWith(
+                                              fontSize: 12.5,
+                                              color: AppColors.textDim)),
+                                    ),
+                                  ),
+                                ],
+                                if (_step > 0 && _step < 3) ...[
                                   const SizedBox(height: 4),
                                   SizedBox(
                                     height: 44,
@@ -226,8 +352,10 @@ class _CoachResetPasswordScreenState extends State<CoachResetPasswordScreen> {
                                       child: ScriptText(l.sendCode,
                                           style: AppTypography.caption.copyWith(
                                               fontSize: 12.5,
-                                              decoration: TextDecoration.underline,
-                                              decorationColor: AppColors.textDim,
+                                              decoration:
+                                                  TextDecoration.underline,
+                                              decorationColor:
+                                                  AppColors.textDim,
                                               color: AppColors.textDim)),
                                     ),
                                   ),

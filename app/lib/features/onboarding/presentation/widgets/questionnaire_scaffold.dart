@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:gym_app/core/ui/widgets/forward_arrow.dart';
 
@@ -220,6 +221,8 @@ class QField extends StatelessWidget {
     this.trailing,
     this.keyboard,
     this.controller,
+    this.autofillHints,
+    this.inputFormatters,
   });
 
   final IconData icon;
@@ -228,6 +231,14 @@ class QField extends StatelessWidget {
   final Widget? trailing;
   final TextInputType? keyboard;
   final TextEditingController? controller;
+
+  /// What the platform may fill in for this field, such as a one-time code the
+  /// system has seen in a message or a mail.
+  final Iterable<String>? autofillHints;
+
+  /// Applied on a paste as well as on a keystroke, so pasted text is cleaned
+  /// before it reaches the controller.
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   Widget build(BuildContext context) {
@@ -248,6 +259,8 @@ class QField extends StatelessWidget {
               controller: controller,
               obscureText: obscure,
               keyboardType: keyboard,
+              autofillHints: autofillHints,
+              inputFormatters: inputFormatters,
               style: AppTypography.label.copyWith(fontSize: 14),
               decoration: InputDecoration(
                 isDense: true,

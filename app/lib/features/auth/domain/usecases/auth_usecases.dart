@@ -117,6 +117,22 @@ class ForgotPassword {
       });
 }
 
+/// Check the emailed code before a new password is asked for.
+class VerifyResetCode {
+  const VerifyResetCode(this._repository);
+
+  final AuthRepository _repository;
+
+  Future<Either<AuthFailure, Unit>> call({
+    required String email,
+    required String code,
+  }) =>
+      guardAuth(() async {
+        await _repository.verifyResetCode(email: email, code: code);
+        return unit;
+      });
+}
+
 /// Set a new password with the emailed code.
 class ResetPassword {
   const ResetPassword(this._repository);
