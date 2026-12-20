@@ -84,17 +84,6 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                       ],
                     ),
                   ),
-                  if (widget.demo)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceRaised,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text('DEMO',
-                          style: AppTypography.caption
-                              .copyWith(fontSize: 9, color: AppColors.textMuted, fontWeight: FontWeight.w700)),
-                    ),
                 ],
               ),
             ),
