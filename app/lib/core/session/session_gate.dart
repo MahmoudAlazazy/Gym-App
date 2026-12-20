@@ -79,9 +79,9 @@ class SessionGate {
       if (e.isNetwork || e.code == 'timeout') {
         return const SessionDecision(SessionDestination.unreachable);
       }
-      return SessionDecision.missing('supabase/schema.sql', detail: '$e');
+      return SessionDecision.missing('backend/migrations', detail: '$e');
     } catch (e) {
-      return SessionDecision.missing('supabase/schema.sql', detail: '$e');
+      return SessionDecision.missing('backend/migrations', detail: '$e');
     }
     if (user == null) {
       return const SessionDecision(SessionDestination.onboarding);

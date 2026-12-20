@@ -9,7 +9,7 @@ Map<String, WidgetBuilder> get supportRoutes => {
         final decision =
             ModalRoute.of(context)?.settings.arguments as SessionDecision?;
         return MissingSchemaScreen(
-          file: decision?.missingFile ?? 'supabase/schema.sql',
+          file: decision?.missingFile ?? 'backend/migrations',
           detail: decision?.detail,
         );
       },

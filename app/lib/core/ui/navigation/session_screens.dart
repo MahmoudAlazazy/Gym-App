@@ -41,13 +41,15 @@ class MissingSchemaScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.hairline),
                 ),
-                child: Text(file,
+                child: Text(t.setupNeededSchema,
                     style: AppTypography.label
                         .copyWith(fontSize: 14, color: AppColors.red)),
               ),
-              if (detail != null) ...[
+              // The person reads a sentence above; the file name and the
+              // provider's own words stay here, for whoever runs the server.
+              if (file.isNotEmpty || detail != null) ...[
                 const SizedBox(height: 14),
-                Text(detail!,
+                Text([file, if (detail != null) detail!].join(' · '),
                     style: AppTypography.caption
                         .copyWith(fontSize: 11.5, color: AppColors.textMuted)),
               ],
