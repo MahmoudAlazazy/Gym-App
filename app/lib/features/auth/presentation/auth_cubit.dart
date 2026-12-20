@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../domain/auth_failure.dart';
 import '../domain/entities/app_user.dart';
 import '../domain/usecases/auth_usecases.dart';
+import '../../../core/error/app_failure.dart';
 
 /// Session state for the whole app: who is signed in, and the actions that
 /// change it. It calls use cases and nothing else.
@@ -30,7 +30,7 @@ class AuthState {
   final bool busy;
 
   /// The last failure, cleared by the next action.
-  final AuthFailure? failure;
+  final AppFailure? failure;
 
   /// With no use cases there is no backend; the app runs on fixtures.
   final bool isDemo;
@@ -80,7 +80,7 @@ class AuthCubit extends Cubit<AuthState> {
   bool _needsConfirmation = false;
   String? _pendingEmail;
   bool _busy = false;
-  AuthFailure? _failure;
+  AppFailure? _failure;
 
   /// The address a signup or a reset is waiting on, for the screen that shows it.
   String? get pendingEmail => _pendingEmail;
@@ -102,16 +102,16 @@ class AuthCubit extends Cubit<AuthState> {
 
   /// Runs one action with busy set, recording whatever failure it answers with.
   /// The screen decides how to show it.
-  Future<bool> _run(Future<AuthFailure?> Function() action) async {
+  Future<bool> _run(Future<AppFailure?> Function() action) async {
     if (_busy) return false;
     _busy = true;
     _failure = null;
     _emit();
-    AuthFailure? failure;
+    AppFailure? failure;
     try {
       failure = await action();
     } catch (error) {
-      failure = AuthFailure.from(error);
+      failure = AppFailure.from(error);
     }
     _busy = false;
     _failure = failure;

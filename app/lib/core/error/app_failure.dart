@@ -1,3 +1,5 @@
+import 'package:fpdart/fpdart.dart';
+
 import 'app_exception.dart';
 
 /// What kind of failure it was, in the app's own terms.
@@ -157,4 +159,14 @@ class AppFailure {
 
   @override
   String toString() => 'AppFailure($kind/${code ?? '-'}): $message';
+}
+
+/// Runs one call and answers with the value or the one failure contract, never
+/// with a throw: every caller is forced to look at both sides.
+Future<Either<AppFailure, T>> guardFailure<T>(Future<T> Function() call) async {
+  try {
+    return Right(await call());
+  } catch (error) {
+    return Left(AppFailure.from(error));
+  }
 }

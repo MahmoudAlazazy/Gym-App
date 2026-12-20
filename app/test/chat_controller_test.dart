@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
-import 'package:gym_app/features/chat/domain/chat_failure.dart';
 import 'package:gym_app/features/chat/domain/entities/chat_attachment.dart';
 import 'package:gym_app/features/chat/domain/entities/chat_message.dart';
 import 'package:gym_app/features/chat/domain/repositories/chat_repository.dart';
 import 'package:gym_app/features/chat/domain/usecases/chat_usecases.dart';
 import 'package:gym_app/features/chat/presentation/chat_thread_cubit.dart';
+import 'package:gym_app/core/error/app_failure.dart';
 
 /// Live chat, and what happens when the socket is not there. The read on open
 /// has to work on its own, because a dropped socket must cost freshness, not
@@ -28,11 +28,11 @@ class _Fake implements ChatRepository {
   void drop() => _controller.addError(StateError('socket gone'));
 
   @override
-  Future<Either<ChatFailure, List<ChatMessage>>> conversation() async =>
+  Future<Either<AppFailure, List<ChatMessage>>> conversation() async =>
       Right(stored);
 
   @override
-  Future<Either<ChatFailure, Unit>> send(String body,
+  Future<Either<AppFailure, Unit>> send(String body,
       {String? clientToken,
       void Function(double)? onProgress}) async {
     stored = [
@@ -47,7 +47,7 @@ class _Fake implements ChatRepository {
   }
 
   @override
-  Future<Either<ChatFailure, Unit>> sendAttachment(ChatAttachment attachment,
+  Future<Either<AppFailure, Unit>> sendAttachment(ChatAttachment attachment,
       {String? clientToken,
       void Function(double)? onProgress}) async {
     stored = [
@@ -66,7 +66,7 @@ class _Fake implements ChatRepository {
   }
 
   @override
-  Future<Either<ChatFailure, Unit>> deleteMessage(String messageId,
+  Future<Either<AppFailure, Unit>> deleteMessage(String messageId,
       {required bool forEveryone}) async {
     stored = [for (final message in stored) if (message.id != messageId) message];
     return Right(unit);
@@ -76,7 +76,7 @@ class _Fake implements ChatRepository {
   Stream<bool> peerTyping() => const Stream<bool>.empty();
 
   @override
-  Future<Either<ChatFailure, Unit>> setTyping(bool typing) async => Right(unit);
+  Future<Either<AppFailure, Unit>> setTyping(bool typing) async => Right(unit);
 
   @override
   Stream<List<ChatMessage>> watch() {

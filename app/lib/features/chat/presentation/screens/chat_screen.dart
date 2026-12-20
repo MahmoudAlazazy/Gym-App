@@ -20,9 +20,9 @@ import '../../domain/entities/chat_attachment.dart';
 import '../../domain/entities/chat_message.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../domain/chat_failure.dart';
 import '../chat_thread_cubit.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../core/error/app_failure.dart';
 
 /// The client's thread with his coach, from `chat_messages`.
 ///
@@ -190,10 +190,10 @@ class _ChatScreenState extends State<ChatScreen> {
 
   /// True when the read never reached the server. Anything else came back with
   /// an answer, and the answer is what the client needs to read.
-  bool _failureIsNetwork(ChatFailure failure) => failure.isNetwork;
+  bool _failureIsNetwork(AppFailure failure) => failure.isNetwork;
 
   /// What the server actually said, when it said anything.
-  String _refusalText(ChatFailure? failure) =>
+  String _refusalText(AppFailure? failure) =>
       failure?.message ?? '';
 
   Future<void> _send() async {

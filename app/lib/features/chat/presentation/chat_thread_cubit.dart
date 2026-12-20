@@ -4,10 +4,10 @@ import 'dart:math';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 
-import '../domain/chat_failure.dart';
 import '../domain/entities/chat_attachment.dart';
 import '../domain/entities/chat_message.dart';
 import '../domain/usecases/chat_usecases.dart';
+import '../../../core/error/app_failure.dart';
 
 /// The thread's state, live while the screen is open.
 ///
@@ -47,7 +47,7 @@ class ChatThreadState {
   final bool busy;
 
   /// The last failure, cleared by the next action.
-  final ChatFailure? failure;
+  final AppFailure? failure;
 
   /// True when the screen runs without a server: nothing leaves the phone.
   final bool isDemo;
@@ -66,7 +66,7 @@ class ChatThreadState {
 
 /// The chat feature's state holder: one per open thread.
 ///
-/// Every call answers through a [ChatFailure] value rather than a throw, so the
+/// Every call answers through a [AppFailure] value rather than a throw, so the
 /// screen always has something to show, and the bubble on screen is always the
 /// message the server has.
 class ChatThreadCubit extends Cubit<ChatThreadState> {
@@ -109,7 +109,7 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
   bool _live = false;
   bool _peerTyping = false;
   bool _busy = false;
-  ChatFailure? _failure;
+  AppFailure? _failure;
 
   /// Files waiting for the network, by the token their message carries.
   final Map<String, ChatAttachment> _pendingAttachments = <String, ChatAttachment>{};
@@ -142,16 +142,16 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
 
   /// Runs one action with [ChatThreadState.busy] set, recording whatever
   /// failure it answers with. The screen decides how to show it.
-  Future<bool> _run(Future<ChatFailure?> Function() action) async {
+  Future<bool> _run(Future<AppFailure?> Function() action) async {
     if (_busy) return false;
     _busy = true;
     _failure = null;
     _emit();
-    ChatFailure? failure;
+    AppFailure? failure;
     try {
       failure = await action();
     } catch (error) {
-      failure = ChatFailure.from(error);
+      failure = AppFailure.from(error);
     }
     _busy = false;
     _failure = failure;
@@ -313,7 +313,7 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
     return _run(() async {
       _uploadsInFlight++;
       _emit();
-      final Either<ChatFailure, Unit> result;
+      final Either<AppFailure, Unit> result;
       try {
         result = await useCase(
           attachment,
@@ -367,7 +367,7 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
           if (attachment != null) {
             _uploadsInFlight++;
             _emit();
-            final Either<ChatFailure, Unit> result;
+            final Either<AppFailure, Unit> result;
             try {
               result = await _sendAttachment!(
                 attachment,
