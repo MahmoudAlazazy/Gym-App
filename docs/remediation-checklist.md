@@ -107,6 +107,7 @@ work until the owner has seen it.
 
 | Item | Where | Status |
 |---|---|---|
+| The demo badge across the client app | Removed from every client screen that had it, at the owner's request: meal log, meal check-in, workout builder, notifications, form-check, progress, chat (the subscription screen was done first, `9f1de071`). No other change on any screen. The goldens that showed the badge are re-recorded, which the owner approved by name. Evidence: `docs/visual-baseline/<screen>/before.png` and `after.png` for each. The coach app still has it in `coach/lib/core/ui/widgets/coach_header.dart` and `coach/lib/features/profile/presentation/screens/profile_screen.dart`; it was not touched. |
 | The demo badge on the subscription screen | `lib/features/memberships/presentation/screens/membership_detail_screen.dart` | Removed at the owner's request, header only, with the 44pt slot kept so the title stays centred. The three membership goldens and the Arabic tour's memberships golden are re-recorded; that change is the requested one. Evidence: `docs/visual-baseline/membership-detail/` before and after. |---|
 | The demo badge on the membership screen broke mid-word ("DEM / O - / not / save / d") | `lib/features/memberships/presentation/screens/membership_detail_screen.dart` (`_header`) | Fixed. The badge sat in a fixed 44pt slot meant for the back chevron; it now takes the width its words need, the title stays on one line and the two never overlap. The three membership goldens were re-recorded for it, which is the intended change. |
 |---|---|---|

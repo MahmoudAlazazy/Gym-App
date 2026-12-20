@@ -10,7 +10,6 @@ import '../../../../core/services/media_shrink.dart';
 import '../../../../core/services/voice_recorder.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
-import '../../../../core/ui/widgets/demo_badge.dart';
 import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
@@ -371,7 +370,6 @@ class _ChatScreenState extends State<ChatScreen> {
                         style: AppTypography.screenTitle
                             .copyWith(fontSize: 22, height: 0.95)),
                   ),
-                  if (demo) DemoBadge(text: l.demoBadge),
                 ],
               ),
             ),

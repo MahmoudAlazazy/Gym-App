@@ -10,7 +10,6 @@ import '../../../../core/services/document_picker.dart';
 import '../../../../core/services/video_picker.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
-import '../../../../core/ui/widgets/demo_badge.dart';
 import '../../domain/repositories/form_check_repository.dart';
 import 'dart:async';
 
@@ -242,7 +241,6 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                       style: AppTypography.screenTitle
                           .copyWith(fontSize: 26, height: 0.95)),
                   const Spacer(),
-                  if (_controller.isDemo) const DemoBadge(),
                 ],
               ),
             ),
