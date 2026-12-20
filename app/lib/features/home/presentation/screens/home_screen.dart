@@ -17,7 +17,7 @@ import '../widgets/water_tracker.dart';
 import '../../../notifications/presentation/notifications_cubit.dart';
 import '../../../notifications/presentation/widgets/notification_bell.dart';
 import '../../domain/energy_estimate.dart';
-import '../../../nutrition/data/api_nutrition_repository.dart';
+import '../../../nutrition/domain/nutrition_source.dart';
 import '../../../nutrition/domain/nutrition_plan.dart';
 import '../../../nutrition/presentation/food_pick.dart';
 import '../../../nutrition/presentation/nutrition_plan_screen.dart';
@@ -67,7 +67,7 @@ class HomeScreen extends StatefulWidget {
 
   /// The nutrition plan read, so a capture or a test can hand the screen the
   /// plan without the app's locator. Null means the app's own repository.
-  final ApiNutritionRepository? nutritionRepository;
+  final NutritionSource? nutritionRepository;
 
   /// Today's water, so a capture or a test can hand the card its own read and
   /// write. Null means the app's own repository.

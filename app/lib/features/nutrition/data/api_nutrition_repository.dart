@@ -1,12 +1,13 @@
 import '../../../core/network/api_client.dart';
 import '../domain/nutrition_plan.dart';
+import '../domain/nutrition_source.dart';
 
 /// The plan the coach sent, and the client's own tick on each meal.
 ///
 /// Both calls are the client's own rows on the API: the plan is read, and eating
 /// a meal is one row per meal per day, so a second tap is the same fact and not a
 /// duplicate.
-class ApiNutritionRepository {
+class ApiNutritionRepository implements NutritionSource {
   ApiNutritionRepository(this._api);
 
   final ApiClient _api;
@@ -17,6 +18,7 @@ class ApiNutritionRepository {
       v is num ? v.toDouble() : (v is String ? double.tryParse(v) : null);
 
   /// The newest plan the coach sent, or null when he has not sent one.
+  @override
   Future<NutritionPlan?> plan() async {
     final data = await _api.get('/api/v1/client/nutrition-plan');
     return _parse(data);
@@ -24,6 +26,7 @@ class ApiNutritionRepository {
 
   /// One item of his plan, replaced with a catalogue food at his own weight.
   /// The answer is the whole plan again, already recomputed by the server.
+  @override
   Future<NutritionPlan?> swapItem(String itemId, String foodId, double grams) async {
     final data = await _api.put(
       '/api/v1/client/nutrition-plan/items/$itemId',
@@ -33,6 +36,7 @@ class ApiNutritionRepository {
   }
 
   /// A whole meal replaced with one catalogue food at his own weight.
+  @override
   Future<NutritionPlan?> swapMeal(String mealId, String foodId, double grams) async {
     final data = await _api.put(
       '/api/v1/client/nutrition-plan/meals/$mealId',
@@ -93,6 +97,7 @@ class ApiNutritionRepository {
   }
 
   /// Marks a meal eaten today, or takes the tick back.
+  @override
   Future<void> setEaten(String mealId, {required bool eaten}) async {
     if (eaten) {
       await _api.post('/api/v1/client/nutrition-plan/meals/$mealId/eaten');
