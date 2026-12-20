@@ -19,20 +19,17 @@ Widget _host(Widget child) => MaterialApp(
     );
 
 void main() {
-  testWidgets('the coach chat has a meal check-in button that opens it',
+  testWidgets('the chat no longer opens a meal check-in',
       (tester) async {
     tester.view.physicalSize = const Size(672, 1400);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
-    var opened = false;
-    await tester
-        .pumpWidget(_host(ChatScreen(onCheckInMeal: () => opened = true)));
+    // One check-in, one way in: the meals screen he reaches from his profile.
+    // The chat keeps its composer and nothing that opens a second one.
+    await tester.pumpWidget(_host(ChatScreen()));
     await tester.pump();
-    final button = find.byIcon(Icons.restaurant_outlined);
-    expect(button, findsOneWidget, reason: 'no meal button in the chat header');
-    await tester.tap(button);
-    await tester.pump();
-    expect(opened, isTrue, reason: 'the meal button did not open the check-in');
+    expect(find.byIcon(Icons.restaurant_outlined), findsNothing,
+        reason: 'the chat still offers a way into the meal check-in');
   });
 
   testWidgets('sending a meal calls the save path with the slot and the note',

@@ -361,7 +361,7 @@ Map<String, Widget Function(BuildContext)> allScreens() => {
           ),
       'your-plan': (_) => const YourPlanScreen(),
       'progress': (_) => const ProgressScreen(),
-      'chat': (c) => ChatScreen(onCheckInMeal: () => _open(c, 'meal-check-in')),
+      'chat': (c) => ChatScreen(),
       'profile': (c) => ProfileScreen(
             controller: _profile(),
             onOpenFormCheck: () => _open(c, 'form-check'),

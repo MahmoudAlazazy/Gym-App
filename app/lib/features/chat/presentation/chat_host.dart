@@ -14,12 +14,10 @@ class ChatHost extends StatefulWidget {
     super.key,
     this.cubit,
     this.loadOverview,
-    this.onCheckInMeal,
   });
 
   final ChatThreadCubit? cubit;
   final LoadHomeOverview? loadOverview;
-  final VoidCallback? onCheckInMeal;
 
   @override
   State<ChatHost> createState() => _ChatHostState();
@@ -51,6 +49,5 @@ class _ChatHostState extends State<ChatHost> {
   Widget build(BuildContext context) => ChatScreen(
         cubit: widget.cubit,
         coachName: _coachName,
-        onCheckInMeal: widget.onCheckInMeal,
       );
 }

@@ -31,7 +31,6 @@ class ChatScreen extends StatefulWidget {
     super.key,
     this.cubit,
     this.coachName,
-    this.onCheckInMeal,
     this.pickImage,
   });
 
@@ -40,7 +39,6 @@ class ChatScreen extends StatefulWidget {
 
   /// Opens the meal check-in from the conversation. Null when the screen is
   /// shown without a way to log a meal.
-  final VoidCallback? onCheckInMeal;
 
   /// Injected so a test can hand the screen a photo without a platform picker.
   /// The default is the phone's own gallery.
@@ -260,13 +258,6 @@ class _ChatScreenState extends State<ChatScreen> {
                         style: AppTypography.screenTitle
                             .copyWith(fontSize: 22, height: 0.95)),
                   ),
-                  if (widget.onCheckInMeal != null)
-                    IconButton(
-                      onPressed: widget.onCheckInMeal,
-                      tooltip: l.mealCheckIn,
-                      icon: const Icon(Icons.restaurant_outlined,
-                          size: 21, color: AppColors.textSecondary),
-                    ),
                   if (demo) DemoBadge(text: l.demoBadge),
                 ],
               ),
