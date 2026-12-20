@@ -1,0 +1,135 @@
+# Coach app — remediation report
+
+The same engineering plan the client app went through, applied to `coach/`.
+Every claim below is backed by a commit in this repository or by a command whose
+output is quoted. Nothing here is a plan: it is what changed.
+
+## Where it started
+
+| | Before | After |
+| --- | --- | --- |
+| `flutter analyze` | 58 findings (57 info, 1 warning) | **0** |
+| `flutter test` | 156 passed, 33 failed | **198 passed, 0 failed** |
+| State holders | 9 Cubits + 4 `ChangeNotifier` controllers (form checks, chat inbox, analysis, profile) | **13 Cubits, 0 controllers** |
+| Backend | API when configured, Supabase otherwise, with eight Supabase repositories shipped | **API only**; `supabase_flutter` removed |
+| Clock | screens read the device clock directly, so the same code rendered differently every day | one `AppClock`, pinned in every render test |
+| Screenshots | goldens older than the code, failing for their own reasons | re-baselined, and a before/after baseline per screen under `docs/visual-baseline-coach/` |
+| `flutter build web --release` | not recorded | **succeeds** |
+
+## What was wrong, and what fixed it
+
+### 1. The tests could not tell a change from the calendar
+
+Every screen that writes "today", a greeting or a date read `DateTime.now()`
+inside its build. The golden images therefore drifted with the machine's clock:
+the same code passed one morning and failed the next, and 24 tests were red for
+no reason but the date.
+
+Fixed with `lib/core/utils/app_clock.dart` (the one place the app asks the time)
+and `test/support/frozen_clock.dart` (a pinned moment for every render test).
+Commits `7abb5773`, `68afa42a`.
+
+### 2. A visual change had landed inside a password-reset commit
+
+`profile_screen.dart` was rewritten in `3def03a4`, a commit about reset codes and
+passwords, with no before/after reference. The owner was shown both pictures and
+asked for the earlier one; the screen is back to the shape he approved, and the
+DEMO badge that was on it is gone. Commit `1fc24752`,
+`docs/visual-baseline-coach/profile/{before,after}.png`.
+
+### 3. P0 — session and tokens
+
+| Issue | Fix | Evidence |
+| --- | --- | --- |
+| An upload refused for an expired token returned an error instead of refreshing | `ApiClient.uploadFile` refreshes once and sends the same file again; a second refusal ends the session | `test/core/network/upload_refresh_test.dart` |
+| Signing out could leave the coach inside the app when the revoke failed | `SessionCubit.signOut` always lands signed out; the repository has already cleared the pair | `test/features/auth/session_signout_test.dart` |
+| A failed sign-in was classified by words in the server's message | classified by the API's own code | same file |
+| Tokens in plain storage | verified: keystore only (`encryptedSharedPreferences: true`), never `SharedPreferences` | — |
+| Concurrent refreshes | verified: one future shared by every caller | `_refreshOnce` |
+
+Commit `e3215459`.
+
+### 4. One error type
+
+`coachErrorText` already turned every API code into one Arabic sentence. Two
+empty `catch (_) {}` blocks in the analysis pipeline swallowed a close and a
+discard with no reason, and the Supabase repositories raised
+`StateError('not signed in')`, which no screen can classify. Commit `3eb7b1ab`;
+the Supabase half disappeared entirely in `cd7456e6`.
+
+### 5. Supabase removed
+
+Eight repositories, `core/supabase/supabase_service.dart`,
+`core/data/write_result.dart`, the `Supabase.initialize` call in `main.dart` and
+the `supabase_flutter` dependency are gone. `AppScope` builds every repository
+from `ApiClient` and the one token store. The live wiring test was converted to
+the API rather than skipped. Commit `cd7456e6`.
+
+### 6. State management
+
+| Was | Is | Commit |
+| --- | --- | --- |
+| `FormChecksController` (mutable fields) | `FormChecksCubit` + immutable `FormChecksState` (`initial / loading / ready / error`) | `614cb327` |
+| `AnalysisController` (report, review, poses, progress, three flags in mutable fields) | `AnalysisCubit` + immutable `AnalysisState`; the pipeline's progress callback emits through it | `9fcb0bca` |
+| `ConversationsController` (dead beside the existing inbox Cubit) | removed | `d87c0390` |
+| `ProfileController` | `ProfileCubit` + immutable `ProfileState` | `a4505a87` |
+
+The screens draw the same pixels: every golden for those screens was compared
+before and after, and the two that changed did so for the approved reason (the
+badge, and one English sentence that used to be cut).
+
+### 7. Large screens
+
+`chat_thread_screen.dart` went from 919 to 768 lines: the voice note and the day
+divider are their own files, with the same widget tree (commit `f01e5ee1`). The
+remaining five — `analysis_workspace_screen.dart` 897, `new_program_screen.dart`
+855, `nutrition_plan_screen.dart` 830, `home_screen.dart` 810 — are listed in the
+checklist and not yet split.
+
+### 8. UI defects fixed, with the owner's word
+
+- **`No sessions today` was cut to `No ses…`** in the English dashboard card. It
+  wraps now; the card's order and sizes are unchanged. Commit `06f1ad7f`.
+- **The DEMO chip** on the conversations list, and **the DEMO badge** on the
+  profile and every header screen: removed on the owner's instruction
+  (`d9e47694`, `1fc24752`).
+
+### 9. What was checked and found sound
+
+- Token storage: keystore, no plain preferences anywhere.
+- Account data between reads: one cached profile, dropped on sign-out and on a
+  refused token; nothing account-specific in `SharedPreferences`.
+- Lifecycle: the inbox subscription is cancelled in `close()`; the audio player
+  is disposed; the two `TextEditingController`s in widgets are passed in, not
+  created there.
+- DI: repositories singleton, cubits factory, the shell closes what it builds.
+
+## Test results
+
+```
+flutter analyze   → No issues found!
+flutter test      → +198: All tests passed!
+flutter build web --release → ✓ Built build/web
+```
+
+New tests written in this pass: the upload refresh and its refusal, sign-out
+under a failing revoke, sign-in failure classification by code, and the
+registration contract after the recovery path was dropped.
+
+## Remaining, and why
+
+| Item | Why it is not done |
+| --- | --- |
+| Four large screens not split yet | Mechanical work, no decision needed; each one needs its goldens compared, so it is done one at a time rather than in a batch |
+| `coach/supabase/*.sql` and the README table that lists it | Those are database files, not app code; the app no longer reads them, but deleting a schema file is the owner's call |
+| The `demo` sample backend | Kept on purpose: it is what the render tests photograph, and no build reaches it unless it asks for it |
+
+## Production readiness
+
+The coach app talks to one authority, keeps its tokens in the keystore, refreshes
+them once, ends a dead session once, reports every failure as one sentence in
+Arabic, holds every screen's state in one immutable object, and builds a release.
+The suite is green and the analyzer is silent.
+
+It is not declared done while four of its five largest screens still carry their
+own drawing code, and while the checklist rows above are open.
