@@ -9,7 +9,7 @@ output is quoted. Nothing here is a plan: it is what changed.
 | | Before | After |
 | --- | --- | --- |
 | `flutter analyze` | 58 findings (57 info, 1 warning) | **0** |
-| `flutter test` | 156 passed, 33 failed | **228 passed, 0 failed** |
+| `flutter test` | 156 passed, 33 failed | **231 passed, 0 failed** |
 | State holders | 9 Cubits + 4 `ChangeNotifier` controllers (form checks, chat inbox, analysis, profile) | **13 Cubits, 0 controllers** |
 | Backend | API when configured, Supabase otherwise, with eight Supabase repositories shipped | **API only**; `supabase_flutter` removed |
 | HTTP clients | eleven `ApiClient`s, so "one refresh for the whole app" was one per feature | **one client**, shared by every repository, held by a test |
@@ -47,6 +47,15 @@ followed by a unit parses to null, so correcting an exercise's sets and saving
 dropped its weight without a word: the client was handed the session without
 the kilos. The field is read for the number it holds now, and the sheet is
 driven end to end in `test/session_weight_test.dart`.
+
+### 2c. Two screens that threw the moment a coach opened them
+
+The memberships list and the tiers screen find their own cubit in the scope,
+because both are pushed bare from the profile entry and the dashboard shortcut.
+They looked the scope up in `initState`, which Flutter refuses: an inherited
+widget is not available there. Every test that drew them passed a controller, so
+the path a coach actually takes was the one path nothing exercised.
+`test/memberships_open_test.dart` opens both bare and proves the tiers load.
 
 ### 3. P0 — session and tokens
 
