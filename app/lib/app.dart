@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import 'core/i18n/locale_controller.dart';
 import 'core/i18n/locale_scope.dart';
+import 'core/di/service_locator.dart';
 import 'core/session/session_decision_store.dart';
+import 'core/ui/navigation/route_paths.dart' as paths;
 import 'core/ui/navigation/app_router.dart';
 import 'core/ui/theme/app_theme.dart';
 import 'package:go_router/go_router.dart';
@@ -29,6 +32,24 @@ class GymApp extends StatefulWidget {
 }
 
 class _GymAppState extends State<GymApp> {
+  StreamSubscription<void>? _sessionEnded;
+
+  @override
+  void initState() {
+    super.initState();
+    // A session that cannot be refreshed is over: the tokens are already gone,
+    // and the sign-in screen is the only screen that can do anything about it.
+    _sessionEnded = ServiceLocator.sessionEnded.listen((_) {
+      if (mounted) _router.go(paths.signIn);
+    });
+  }
+
+  @override
+  void dispose() {
+    _sessionEnded?.cancel();
+    super.dispose();
+  }
+
   /// Built once: a router rebuilt with the widget would throw the stack away
   /// every time the language changes.
   late final GoRouter _router = createAppRouter(decisions: widget.decisions);

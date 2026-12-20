@@ -1,3 +1,5 @@
+import 'dart:async';
+import '../session/session_holder.dart';
 import '../../core/network/api_cache.dart';
 import '../../core/network/api_client.dart';
 import '../../features/plan/data/datasources/api_programme_source.dart';
@@ -125,7 +127,13 @@ abstract final class ServiceLocator {
     if (!ApiConfig.isConfigured) return;
     final tokenStore = SecureTokenStore();
     _tokenStore = tokenStore;
-    final apiClient = ApiClient(tokenStore: tokenStore);
+    final apiClient = ApiClient(
+      tokenStore: tokenStore,
+      // The one place that knows a refresh failed is the client; the one place
+      // that can send the person back to sign in is the app. This is the wire
+      // between them, and nothing else in the app has to know about it.
+      onSessionExpired: _sessionEnded,
+    );
     _apiClient = apiClient;
     _catalogueRepository =
         CatalogueRepositoryImpl(ApiCatalogueDataSource(CachedApiClient(apiClient)));
@@ -368,6 +376,21 @@ abstract final class ServiceLocator {
   }
 
   static ApiClient? _apiClient;
+
+  /// Fires once per expired session, after the tokens are gone.
+  static final StreamController<void> _sessionEndedController =
+      StreamController<void>.broadcast();
+
+  /// The app listens to this to put the sign-in screen back in front of the
+  /// person whose session ended.
+  static Stream<void> get sessionEnded => _sessionEndedController.stream;
+
+  /// The session is over: no user, no tokens, and the app hears about it once.
+  /// Called by the API client when a refresh can no longer save the session.
+  static void _sessionEnded() {
+    SessionHolder.instance.signedOut();
+    if (!_sessionEndedController.isClosed) _sessionEndedController.add(null);
+  }
 
   static LoadHomeOverview? get loadHomeOverview {
     final repo = _homeRepository;
