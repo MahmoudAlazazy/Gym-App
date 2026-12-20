@@ -14,7 +14,7 @@ import {
   rotateRefreshToken,
   verifyPassword,
 } from '../auth';
-import { passwordResetEmail, sendMail, verificationEmail } from '../mailer';
+import { inlineLogoId, logoImage, passwordResetEmail, sendMail, verificationEmail } from '../mailer';
 import { clientIp, rateLimit } from '../ratelimit';
 
 const emailSchema = z.string().trim().toLowerCase().email().max(200);
@@ -572,12 +572,19 @@ route({
       // The mail carries the digits only: the new password is chosen in the app,
       // so nothing here sends him to a browser page. The token is still stored
       // because the row keeps one, and POST /auth/reset-password accepts it.
+      const logo = logoImage();
+      const logoCid = inlineLogoId();
       const mail = passwordResetEmail({
         name: user.full_name,
         code,
         minutes: env.passwordResetTtlMinutes,
+        logoCid,
       });
-      const delivery = await sendMail({ to: user.email, ...mail });
+      const delivery = await sendMail({
+        to: user.email,
+        ...mail,
+        inline: logoCid && logo ? [logo] : undefined,
+      });
       // The address exists and the mail really did not leave. Saying "on the way"
       // here would leave a real person waiting for a code that is not coming, so
       // this is the one case that answers with an error. An address with no

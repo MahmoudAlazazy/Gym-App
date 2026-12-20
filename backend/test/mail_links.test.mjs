@@ -55,10 +55,21 @@ test('the reset email carries the code and no link to a browser page', async () 
     assert.doesNotMatch(mail.html, /reset-password/, 'no browser page is offered');
     assert.doesNotMatch(mail.text, /reset-password/, 'no route is named in the mail');
 
+    // The mark travels inside the message: no remote image to allow, no broken
+    // logo in a reader that blocks them.
+    assert.ok(mail.inline && mail.inline.length === 1, 'one image rides with the message');
+    const logo = mail.inline[0];
+    assert.equal(logo.contentType, 'image/png');
+    assert.ok(logo.base64.length > 1000, 'the image bytes are there');
+    assert.match(mail.html, new RegExp(`cid:${logo.contentId}`), 'the html points at the inline image');
+    assert.doesNotMatch(mail.html, /<img[^>]+src="https?:/i, 'no remote image');
+
     const code = mail.text.match(/^\s*(\d{6})\s*$/m);
     assert.ok(code, 'the code is a line of its own');
     assert.ok(mail.html.includes(code[1]), 'the html carries the same code');
-    assert.match(mail.html, /forgot password screen/, 'the mail says where to type it');
+    // The message is the mark and the digits: no instruction line either.
+    assert.doesNotMatch(mail.html, /forgot password screen|Enter it/i, 'no instruction line');
+    assert.doesNotMatch(mail.text, /forgot password screen|Enter it/i, 'no instruction line');
   } finally {
     server.close();
   }

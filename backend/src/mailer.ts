@@ -1,9 +1,19 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import nodemailer, { Transporter } from 'nodemailer';
 import { env } from './env';
 
 type Mode = 'smtp' | 'brevo' | 'mailjet' | 'elasticemail' | 'ethereal' | 'memory' | 'log';
 
 /** A message the memory transport kept instead of sending. */
+/** One image that travels inside the message instead of being fetched. */
+export interface InlineImage {
+  filename: string;
+  contentType: string;
+  contentId: string;
+  base64: string;
+}
+
 export interface CapturedMail {
   to: string;
   subject: string;
@@ -115,7 +125,13 @@ export interface SendResult {
   error?: string;
 }
 
-async function sendViaBrevo(opts: { to: string; subject: string; text: string; html: string }): Promise<SendResult> {
+async function sendViaBrevo(opts: {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+  inline?: InlineImage[];
+}): Promise<SendResult> {
   const from = fromAddress();
   const match = from.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
   const sender = match ? { name: match[1] || env.appName, email: match[2] } : { name: env.appName, email: from };
@@ -150,7 +166,13 @@ async function sendViaBrevo(opts: { to: string; subject: string; text: string; h
   }
 }
 
-async function sendViaMailjet(opts: { to: string; subject: string; text: string; html: string }): Promise<SendResult> {
+async function sendViaMailjet(opts: {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+  inline?: InlineImage[];
+}): Promise<SendResult> {
   const from = fromAddress();
   const match = from.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
   const sender = match
@@ -201,7 +223,13 @@ async function sendViaMailjet(opts: { to: string; subject: string; text: string;
   }
 }
 
-async function sendViaElasticEmail(opts: { to: string; subject: string; text: string; html: string }): Promise<SendResult> {
+async function sendViaElasticEmail(opts: {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+  inline?: InlineImage[];
+}): Promise<SendResult> {
   try {
     const res = await fetch(env.elasticEmailApiUrl, {
       method: 'POST',
@@ -220,6 +248,18 @@ async function sendViaElasticEmail(opts: { to: string; subject: string; text: st
             { ContentType: 'PlainText', Content: opts.text, Charset: 'utf-8' },
           ],
         },
+        // ContentID makes these inline: the HTML points at cid: and the mail
+        // shows the mark without asking the reader to load anything.
+        ...(opts.inline && opts.inline.length
+          ? {
+              Attachment: opts.inline.map((image) => ({
+                Name: image.filename,
+                ContentType: image.contentType,
+                Content: image.base64,
+                ContentID: image.contentId,
+              })),
+            }
+          : {}),
       }),
       signal: AbortSignal.timeout(10_000),
     });
@@ -237,7 +277,47 @@ async function sendViaElasticEmail(opts: { to: string; subject: string; text: st
   }
 }
 
-export async function sendMail(opts: { to: string; subject: string; text: string; html: string }): Promise<SendResult> {
+/**
+ * The club's mark, as a small PNG that rides inside the message.
+ *
+ * A remote image is blocked until the person allows it, and a broken logo is
+ * worse than none, so the file is attached and referenced by Content-ID. It is
+ * read once and kept: every message carries the same bytes.
+ */
+const LOGO_CID = 'fitclub-logo@fitclub';
+let logoCache: InlineImage | null | undefined;
+
+export function logoImage(): InlineImage | null {
+  if (logoCache !== undefined) return logoCache;
+  try {
+    const file = path.join(process.cwd(), 'assets', 'fitclub-logo.png');
+    logoCache = {
+      filename: 'fitclub-logo.png',
+      contentType: 'image/png',
+      contentId: LOGO_CID,
+      base64: fs.readFileSync(file).toString('base64'),
+    };
+  } catch {
+    // No file in this build: the mail goes out without the mark rather than
+    // with a broken image.
+    logoCache = null;
+  }
+  return logoCache;
+}
+
+/** The Content-ID the HTML points at, when this transport can carry an image. */
+export function inlineLogoId(): string | null {
+  const carries = mode === 'brevo' || mode === 'smtp' || mode === 'ethereal' || mode === 'memory';
+  return carries && logoImage() ? LOGO_CID : null;
+}
+
+export async function sendMail(opts: {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+  inline?: InlineImage[];
+}): Promise<SendResult> {
   if (mode === 'memory') {
     outbox.push({ ...opts });
     return { delivered: true, transport: 'memory', message_id: `memory-${outbox.length}` };
@@ -262,6 +342,12 @@ export async function sendMail(opts: { to: string; subject: string; text: string
       subject: opts.subject,
       text: opts.text,
       html: opts.html,
+      attachments: (opts.inline ?? []).map((image) => ({
+        filename: image.filename,
+        content: Buffer.from(image.base64, 'base64'),
+        contentType: image.contentType,
+        cid: image.contentId,
+      })),
     });
     const preview = mode === 'ethereal' ? nodemailer.getTestMessageUrl(info) || undefined : undefined;
     return { delivered: true, transport: mode, message_id: info.messageId, preview_url: preview };
@@ -346,37 +432,27 @@ export function verificationEmail(p: { name?: string | null; code: string; link:
   return { subject: `${env.appName}: confirm your email (${p.code})`, text, html };
 }
 
-export function passwordResetEmail(p: { name?: string | null; code: string; minutes: number }) {
+export function passwordResetEmail(p: {
+  name?: string | null;
+  code: string;
+  minutes: number;
+  logoCid?: string | null;
+}) {
   const hello = p.name ? `Hi ${p.name},` : 'Hi,';
-  // No link on purpose. The new password is chosen inside the app, so the mail
-  // carries the six digits and nothing that sends him to a browser page.
-  const text = [
-    hello,
-    ``,
-    `Reset your ${env.appName} password.`,
-    `Your code:`,
-    ``,
-    `${p.code}`,
-    ``,
-    `Enter it in the app on the forgot password screen, then choose a new password.`,
-    `Expires in ${p.minutes} minutes. If this was not you, ignore this email.`,
-    ``,
-    `إعادة تعيين كلمة السر. الكود:`,
-    ``,
-    `${p.code}`,
-    ``,
-    `اكتبه في التطبيق في شاشة نسيت كلمة السر، ثم اختر كلمة سر جديدة.`,
-    `صلاحية الكود ${p.minutes} دقيقة.`,
-  ].join('\n');
+  // The message is the mark and the six digits. No link, and no line telling him
+  // where to type it: the app is where the code is used, and he knows that.
+  const text = [hello, ``, `${env.appName} password reset code:`, ``, `${p.code}`, ``, `Expires in ${p.minutes} minutes.`].join('\n');
+  const logo = p.logoCid
+    ? `<img src="cid:${p.logoCid}" width="72" height="72" alt="${env.appName}"
+         style="display:block;margin:0 auto 18px;background:#ffffff;border:0;outline:none;text-decoration:none" />`
+    : '';
   const html = shell(`
-    <h2 style="font-size:20px;margin:14px 0 6px">Reset your password</h2>
-    <p style="color:#4a5058;font-size:14px;margin:0 0 2px">${hello} here is your code.</p>
-    <p style="color:#4a5058;font-size:13px;margin:0 0 2px">Your code</p>
+    <div style="text-align:center">
+      ${logo}
+      <div style="font-size:13px;letter-spacing:.18em;color:#8a8f98;font-weight:700;margin:0 0 4px">${env.appName}</div>
+    </div>
     ${codeBlock(p.code)}
-    <p style="color:#8a8f98;font-size:12px;margin:0 0 16px;text-align:center">Press and hold the code to copy it, then paste it in the app.<br/>اضغط مطولًا على الكود لنسخه ثم الصقه في التطبيق.</p>
-    <p style="color:#4a5058;font-size:14px;margin:0 0 6px">Enter it on the forgot password screen in the ${env.appName} app, then choose a new password there. The code expires in ${p.minutes} minutes.</p>
-    <hr style="border:none;border-top:1px solid #eceef2;margin:18px 0" />
-    <p style="direction:rtl;color:#4a5058;font-size:14px;margin:0">اكتب الكود في التطبيق في شاشة نسيت كلمة السر ثم اختر كلمة سر جديدة. صلاحية الكود ${p.minutes} دقيقة.</p>
+    <p style="color:#8a8f98;font-size:12px;margin:0;text-align:center">Expires in ${p.minutes} minutes.</p>
   `);
   return { subject: `${env.appName}: reset your password (${p.code})`, text, html };
 }
