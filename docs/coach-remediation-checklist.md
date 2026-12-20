@@ -91,6 +91,19 @@ The 33 failures had three causes, none of them a broken screen:
 | 6.2 | Chat: `ConversationsController` was dead code beside the existing `ConversationsCubit`; removed with the file renamed after the class it still holds | done — `d87c0390` |
 | 6.3 | Analysis: `AnalysisController` became `AnalysisCubit` over an immutable `AnalysisState`; the pipeline's progress callbacks emit new states instead of mutating fields, and the workspace reads it through `BlocBuilder` | done |
 
+### Phase 7 — the large screens
+
+| # | File | Lines before | After | What moved |
+| --- | --- | --- | --- | --- |
+| 7.1 | `chat_thread_screen.dart` | 919 | 768 | the voice note (`ChatVoiceNote`) and the day divider (`chatDayDivider`) |
+| 7.2 | `analysis_workspace_screen.dart` | 897 | — | not started |
+| 7.3 | `new_program_screen.dart` | 855 | — | not started |
+| 7.4 | `nutrition_plan_screen.dart` | 830 | — | not started |
+| 7.5 | `home_screen.dart` | 810 | — | not started |
+
+Each split moves code and changes no widget: the goldens for that screen are the
+check, and they passed unchanged.
+
 ### Phase 5 — networking and DI — the three remaining controllers, Phase 7 — the large screens, Phase 8 — performance, Phase 9 — suite, Phase 10 — report
 
 Not started. The large screens, measured: `chat_thread_screen.dart` 919,
