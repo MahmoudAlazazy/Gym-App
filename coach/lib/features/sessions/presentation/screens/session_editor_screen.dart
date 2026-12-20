@@ -309,6 +309,18 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
 
   static const String _kg = 'كجم';
 
+  /// The weight the coach means, out of the field that holds it.
+  ///
+  /// The field is prefilled with the same label the row shows, unit and all
+  /// ("42.5 كجم"), so reading it with `double.tryParse` answered null and
+  /// saving an edited exercise dropped its weight without a word. The weight is
+  /// the first number in the field, whether it arrived with a unit or not.
+  static double? _weightFrom(String text) {
+    final match = RegExp(r'\d+(?:[.,]\d+)?').firstMatch(text);
+    if (match == null) return null;
+    return double.tryParse(match.group(0)!.replaceAll(',', '.'));
+  }
+
   Future<void> _addExercise({SessionExercise? existing, int? index}) async {
     final l = AppLocalizations.of(context);
     final name = TextEditingController(text: existing?.name ?? '');
@@ -348,6 +360,7 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
                   children: [
                     Expanded(
                       child: CoachField(
+                        key: const ValueKey<String>('exercise-sets'),
                         label: l.setsLabel,
                         controller: sets,
                         keyboardType: TextInputType.number,
@@ -388,7 +401,7 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
                       sets: int.tryParse(sets.text.trim()) ?? 3,
                       reps: reps.text.trim().isEmpty ? '10' : reps.text.trim(),
                       restSeconds: int.tryParse(rest.text.trim()) ?? 60,
-                      targetWeightKg: double.tryParse(weight.text.trim().replaceAll(',', '.')),
+                      targetWeightKg: _weightFrom(weight.text),
                       targetMuscle: existing?.targetMuscle,
                       notes: existing?.notes,
                     ));
