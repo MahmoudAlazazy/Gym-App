@@ -11,6 +11,8 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../data/api_water_repository.dart';
 import '../../data/water_reminder.dart';
+import '../widgets/home_donut_painter.dart';
+import '../widgets/home_stat_card.dart';
 import '../widgets/water_tracker.dart';
 import '../../../notifications/presentation/notifications_cubit.dart';
 import '../../../notifications/presentation/widgets/notification_bell.dart';
@@ -631,7 +633,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       CustomPaint(
                         size: const Size(104, 104),
-                        painter: _DonutPainter(
+                        painter: HomeDonutPainter(
                             progress: _view.progress.fraction ?? 0),
                       ),
                       Text(
@@ -650,43 +652,11 @@ class _HomeScreenState extends State<HomeScreen> {
             // The streak is the only figure here with data behind it. The API
             // records no burned calories, so that card is left out rather than
             // showing a number nobody logged.
-            child: _statCard(
-              Icons.calendar_today_rounded,
-              AppLocalizations.of(context).homeStreak,
-              AppLocalizations.of(context)
+            child: HomeStatCard(
+              icon: Icons.calendar_today_rounded,
+              label: AppLocalizations.of(context).homeStreak,
+              value: AppLocalizations.of(context)
                   .homeDaysValue(_view.progress.streakDays),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _statCard(IconData icon, String label, String value) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.hairline),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 22, color: AppColors.red),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label,
-                    style: AppTypography.subtitle.copyWith(fontSize: 10.5),
-                    maxLines: 2),
-                Text(value,
-                    style: AppTypography.title
-                        .copyWith(fontSize: 14.5, letterSpacing: -0.2)),
-              ],
             ),
           ),
         ],
@@ -738,38 +708,4 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-}
-
-class _DonutPainter extends CustomPainter {
-  const _DonutPainter({required this.progress});
-
-  final double progress;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2 - 6;
-    final track = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 13
-      ..color = AppColors.lineFaint;
-    canvas.drawCircle(center, radius, track);
-
-    final arc = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 13
-      ..strokeCap = StrokeCap.round
-      ..color = AppColors.red;
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
-      -math.pi / 2,
-      2 * math.pi * progress,
-      false,
-      arc,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_DonutPainter oldDelegate) =>
-      oldDelegate.progress != progress;
 }
