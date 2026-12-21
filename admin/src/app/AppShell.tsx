@@ -23,6 +23,7 @@ const NAV: NavItem[] = [
   { to: '/subscriptions', get label() { return t('الاشتراكات'); }, icon: 'calendar' },
   { to: '/money', get label() { return t('المدفوعات'); }, icon: 'banknote' },
   { to: '/applications', get label() { return t('طلبات المدربين'); }, icon: 'check', adminOnly: true },
+  { to: '/plans', get label() { return t('باقات المدربين'); }, icon: 'card', adminOnly: true },
   { to: '/receipts', get label() { return t('الإيصالات'); }, icon: 'receipt', adminOnly: true },
   { to: '/notifications', get label() { return t('الإشعارات'); }, icon: 'bell', adminOnly: true },
   { to: '/people', get label() { return t('الحسابات'); }, icon: 'id-card', adminOnly: true },
