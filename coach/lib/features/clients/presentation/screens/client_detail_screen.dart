@@ -563,7 +563,15 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
                                         cacheWidth: (104 *
                                                 MediaQuery.of(context)
                                                     .devicePixelRatio)
-                                            .round()),
+                                            .round(),
+                                        errorBuilder: (context, error, stack) =>
+                                            const ColoredBox(
+                                              color: AppColors.surfaceCard,
+                                              child: Icon(
+                                                  Icons.restaurant_outlined,
+                                                  size: 20,
+                                                  color: AppColors.textDim),
+                                            )),
                                     // The wrong photo can be the client's own
                                     // mistake; the coach can take it off without
                                     // touching the entry.

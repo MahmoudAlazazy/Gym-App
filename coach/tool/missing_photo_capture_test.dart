@@ -27,6 +27,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../test/support/material_icon_font.dart';
 
+/// `before` on the code as it was, `after` once each tile has a fallback.
+const String _label = String.fromEnvironment('MP_LABEL', defaultValue: 'before');
+
 /// An address nothing answers: the picture fails, which is the case in hand.
 const String _deadPhoto = 'https://fitclub-api-9nnt.onrender.com/media/not-there.jpg';
 
@@ -142,7 +145,8 @@ Future<void> _shoot(WidgetTester tester, String name, Widget screen,
   await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 600)));
   await tester.pumpAndSettle();
   await expectLater(find.byType(MaterialApp),
-      matchesGoldenFile('../../docs/visual-baseline-coach/missing-photo/$name.png'));
+      matchesGoldenFile(
+          '../../docs/visual-baseline-coach/missing-photo/$_label-$name.png'));
   await tester.pumpWidget(const SizedBox());
   await tester.pump(const Duration(minutes: 2));
 }

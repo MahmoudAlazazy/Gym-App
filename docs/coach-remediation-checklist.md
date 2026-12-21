@@ -78,7 +78,7 @@ The 33 failures had three causes, none of them a broken screen:
 | # | Item | Status |
 | --- | --- | --- |
 | 9.1 | `flutter analyze` | 0 findings |
-| 9.2 | `flutter test` | 240 passed, 0 failed |
+| 9.2 | `flutter test` | 245 passed, 0 failed |
 | 9.3 | `flutter build web --release` | succeeds, 101.8s |
 | 9.3 | The journey tests walked the old dashboard: the shortcuts moved and the library card is gone, so they now use the shortcuts that replaced it | fixed |
 | 9.4 | `states_test` expected copy the dashboard no longer writes | fixed |
@@ -91,6 +91,9 @@ The 33 failures had three causes, none of them a broken screen:
 | 9.15 | The two membership screens looked the scope up in `initState`, where an inherited widget is not available yet. Both are pushed **bare** from the profile entry and the dashboard shortcut, so the coach's own path is the one that throws; every test that drew them handed them a controller and never took it. They look the scope up in `didChangeDependencies` now, and `test/memberships_open_test.dart` opens both with no controller, plus a live-shaped scope to prove the tiers really load | fixed |
 | 9.16 | The rest of the screens the app pushes bare — form checks, the plan cards, the programs screen on its plan tab, a program, a client, a thread — are opened with no controller in `test/screens_open_bare_test.dart`, and form checks is also opened with a live-shaped scope to prove its cubit loads through it. None of them has the defect the membership screens had | added |
 | 9.17 | Twelve golden **failure** images (master, test, masked and isolated diffs of three plates, ~9.9 MB) were committed under `test/plates/failures/`, and nothing reads them: they are what Flutter writes when a golden comparison fails. Removed from the tree, and the folder is ignored the same way `test/failures/` already was | fixed |
+| 9.18 | A meal picture that failed to load was handed to Flutter, which draws a red X; in the meal editor it also printed the framework's own English line - status code and URL - across the card. All three tiles fall back to the mark they already draw when there is no picture, and `test/missing_photo_test.dart` draws each one at a phone's width and fails on the raw text | fixed |
+| 9.19 | In "new program", a save that refused wrote its reason at the end of the form while the button sat in the fixed bar, so a press looked like nothing happened. The message is above the button now; `test/new_program_message_test.dart` checks it is inside the frame and above the button, and that it is not also left in the form | fixed |
+
 
 
 
@@ -186,10 +189,10 @@ written rather than a made-up one.
 
 | # | Item | What it needs |
 | --- | --- | --- |
-| A | Three image sites have no fallback when a photo fails to load. What a failed picture draws today is Flutter's own red X, and in the meal editor the raw English line *"HTTP request failed, statusCode: 400, https://…"* across the whole card | the owner's word, and the pictures: `docs/visual-baseline-coach/missing-photo/{meal-library,meal-editor,client-detail}.png`, written by `coach/tool/missing_photo_capture_test.dart` |
+| A | ~~Three image sites have no fallback when a photo fails to load~~ | **done, 21 Dec 2026**, by the owner's word («حلو اعملهم»): each tile falls back to the mark it already draws when there is no picture, and the editor's raw English error line is gone with it. `test/missing_photo_test.dart` holds it; pictures `docs/visual-baseline-coach/missing-photo/{before,after}-*.png` |
 | B | ~~`coach/supabase/*.sql`~~ | **done, 21 Dec 2026**: removed, by the owner's word («شيل ملفات السيكول»). It was one file, `27-coach-meal-photos.sql`, and no code read it |
 | C | ~~The greeting's emoji~~ | **decided, 21 Dec 2026: the emoji stays.** The owner's words: «لا متمسحش الايموجي». Nothing was changed, and nothing will be |
-| D | The save-button validation message in `new_program_screen` sits at the end of the scroll while the button is in the fixed bar, so pressing save looks like nothing happened | the owner's word, and the pictures: `docs/visual-baseline-coach/new-program-message/{before,after}-{top,bottom}.png`, written by `coach/tool/new_program_message_capture_test.dart` (`--dart-define=NP_LABEL=after` with the message moved into the bar; that change is a preview and is not committed) |
+| D | ~~The save-button validation message sits at the end of the scroll~~ | **done, 21 Dec 2026**, by the owner's word: the message sits above the save button, in the bar. `test/new_program_message_test.dart` pins it on screen and above the button; pictures `docs/visual-baseline-coach/new-program-message/{before,after}-*.png` |
 | E | ~~A failed refresh clears the tokens but does not send the coach to sign-in until the next restore~~ | **done, 21 Dec 2026**, by the owner's word: `ApiClient` announces the expiry, the session hears it and signs out, and the gate closes whatever was open on top and shows the form (`test/session_expiry_test.dart`) |
 | F | Section 17's score | the original audit is not in this repository; a score would be invented |
 
