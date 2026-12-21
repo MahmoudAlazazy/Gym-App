@@ -197,6 +197,9 @@ written rather than a made-up one.
 | D | ~~The save-button validation message sits at the end of the scroll~~ | **done, 21 Dec 2026**, by the owner's word: the message sits above the save button, in the bar. `test/new_program_message_test.dart` pins it on screen and above the button; pictures `docs/visual-baseline-coach/new-program-message/{before,after}-*.png` |
 | E | ~~A failed refresh clears the tokens but does not send the coach to sign-in until the next restore~~ | **done, 21 Dec 2026**, by the owner's word: `ApiClient` announces the expiry, the session hears it and signs out, and the gate closes whatever was open on top and shows the form (`test/session_expiry_test.dart`) |
 | F | Section 17's score | the original audit is not in this repository; a score would be invented |
+| G | A primary button that is disabled with no line saying what is missing: `coach_registration_screen.dart:280` (a field on the step is empty) and `membership_plans_screen.dart:537` (the price is not a whole number, the name is under two letters) | the owner's word: the fix is a new short line above the button, which is a visible addition, not a move like D |
+| H | Eleven catch sites answer with one generic save failure while `coachErrorText` could name the cause: `meal_editor_screen.dart:96,138,203,218`, `nutrition_plan_screen.dart:91,122`, `program_editor_screen.dart:121,161`, `session_editor_screen.dart:79,119`, `form_check_screen.dart:82`, `food_search_sheet.dart:71`, `analysis_workspace_screen.dart:100`. The sentence is true, just not the cause | the owner's word: it changes the text he sees in a failure state |
+| I | `CoachApplication.canSubmit` is asserted by one test and used by nothing in the app | the owner's word: remove it, or make the form use it |
 
 ## Visual references
 
