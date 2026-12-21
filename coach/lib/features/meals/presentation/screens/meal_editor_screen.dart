@@ -459,7 +459,18 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
                   fit: BoxFit.cover, cacheWidth: _photoDecodeWidth(context))
             else if (url != null)
               Image.network(url,
-                  fit: BoxFit.cover, cacheWidth: _photoDecodeWidth(context))
+                  fit: BoxFit.cover,
+                  cacheWidth: _photoDecodeWidth(context),
+                  // A picture that will not load leaves the card that asks for
+                  // one: the framework's red X and its English error line are
+                  // not something a coach should ever be shown.
+                  errorBuilder: (context, error, stack) => const ColoredBox(
+                        color: AppColors.surfaceDeep,
+                        child: Center(
+                          child: Icon(Icons.add_a_photo_outlined,
+                              size: 30, color: AppColors.textDim),
+                        ),
+                      ))
             else
               const ColoredBox(
                 color: AppColors.surfaceDeep,

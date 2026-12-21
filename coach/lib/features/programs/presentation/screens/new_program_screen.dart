@@ -305,14 +305,6 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
                       ),
                     ),
                   ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 14),
-                    ScriptText(
-                      _error!,
-                      style: AppTypography.caption.copyWith(
-                          fontSize: 11.5, color: const Color(0xFFFF8A8F)),
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -322,7 +314,21 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
                 color: AppColors.surface,
                 border: Border(top: BorderSide(color: AppColors.hairline)),
               ),
-              child: PrimaryButton(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Above the button, not at the end of the form: a save that
+                  // refuses has to say why where the thumb already is.
+                  if (_error != null) ...[
+                    ScriptText(
+                      _error!,
+                      textAlign: TextAlign.center,
+                      style: AppTypography.caption.copyWith(
+                          fontSize: 11.5, color: const Color(0xFFFF8A8F)),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  PrimaryButton(
                 label: l.newProgramSave,
                 height: 50,
                 onPressed: _saving ? null : _save,
@@ -334,6 +340,8 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
                             strokeWidth: 2, color: Colors.white),
                       )
                     : null,
+                  ),
+                ],
               ),
             ),
           ],

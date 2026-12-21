@@ -153,7 +153,13 @@ class MealLibraryScreen extends StatelessWidget {
                   : Image.network(photo,
                       fit: BoxFit.cover,
                       cacheWidth:
-                          (56 * MediaQuery.of(context).devicePixelRatio).round()),
+                          (56 * MediaQuery.of(context).devicePixelRatio).round(),
+                      // A picture that does not answer is the same case as no
+                      // picture: the tile's own mark, not Flutter's red X.
+                      errorBuilder: (context, error, stack) => const Icon(
+                          Icons.restaurant_outlined,
+                          size: 20,
+                          color: AppColors.textDim)),
             ),
             const SizedBox(width: 12),
             Expanded(

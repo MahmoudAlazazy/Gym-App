@@ -1,8 +1,13 @@
 // Where the save message in "new program" lands, before and after.
 //
 //   flutter test --no-pub tool/new_program_message_capture_test.dart --update-goldens
-//   flutter test --no-pub tool/new_program_message_capture_test.dart --update-goldens \
-//     --dart-define=NP_LABEL=after      # with the message moved into the bar
+//
+// The default label is `after`, which is the screen as it ships now: the message
+// sits above the save button. The `before-*` pictures in the docs folder were
+// taken on the code before the move (commit ba035047), when the message was the
+// last thing at the end of the form and a press on save looked like nothing
+// happening. `--dart-define=NP_LABEL=before` still names the files, but only the
+// old layout makes them mean that.
 //
 // The coach fills the form, presses save with no exercise in any day, and the
 // screen refuses. These pictures are what he sees when it does: the top of the
@@ -22,7 +27,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../test/support/material_icon_font.dart';
 
-const String _label = String.fromEnvironment('NP_LABEL', defaultValue: 'before');
+const String _label = String.fromEnvironment('NP_LABEL', defaultValue: 'after');
 
 Future<void> _loadFonts() async {
   Future<void> load(String family, List<String> paths) async {
