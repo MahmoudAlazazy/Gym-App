@@ -23,6 +23,7 @@ const SubscriptionsPage = lazy(() => import('../features/subscriptions/Subscript
 const PeoplePage = lazy(() => import('../features/people/PeoplePage'));
 const MoneyPage = lazy(() => import('../features/money/MoneyPage'));
 const ApplicationsPage = lazy(() => import('../features/applications/ApplicationsPage'));
+const PlansPage = lazy(() => import('../features/plans/PlansPage'));
 const SubscriptionReceiptsPage = lazy(() => import('../features/receipts/SubscriptionReceiptsPage'));
 const NotificationsPage = lazy(() => import('../features/notifications/NotificationsPage'));
 const SettingsPage = lazy(() => import('../features/settings/SettingsPage'));
@@ -80,6 +81,7 @@ export function App() {
                 <Route path="/people" element={admin(<PeoplePage />)} />
                 <Route path="/money" element={page(<MoneyPage />)} />
                 <Route path="/applications" element={admin(<ApplicationsPage />)} />
+                <Route path="/plans" element={admin(<PlansPage />)} />
                 <Route path="/receipts" element={admin(<SubscriptionReceiptsPage />)} />
                 <Route path="/notifications" element={admin(<NotificationsPage />)} />
                 <Route path="/settings" element={admin(<SettingsPage />)} />

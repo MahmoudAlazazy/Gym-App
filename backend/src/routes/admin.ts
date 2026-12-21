@@ -860,9 +860,17 @@ route({
       plans: plans.map((plan) => ({
         id: plan.id,
         name: plan.name,
+        name_ar: plan.name_ar ?? null,
         price_cents: Number(plan.price_cents),
         currency: plan.currency,
         interval_months: plan.interval_months,
+        sessions_per_month: plan.sessions_per_month ?? null,
+        features: plan.features ?? [],
+        features_ar: plan.features_ar ?? [],
+        // The console shows whether a tier is waiting, refused or on sale. It
+        // could not tell before: the row arrived without its review state.
+        review_status: plan.review_status ?? 'pending',
+        review_note: plan.review_note ?? null,
         is_active: plan.is_active,
       })),
       clients: [...current.values()].map((row) => ({
