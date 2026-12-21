@@ -1,6 +1,8 @@
 /// One exercise inside a session. Position is the order it is shown in.
 class SessionExercise {
   const SessionExercise({
+    this.id,
+    this.catalogueId,
     required this.name,
     this.sets = 3,
     this.reps = '10',
@@ -10,6 +12,15 @@ class SessionExercise {
     this.notes,
     this.mediaPath,
   });
+
+  /// The row this exercise already is, when it came from the server. Sent back
+  /// on an edit so the save lands on the same row instead of replacing the list
+  /// and losing the weight and the catalogue link with it.
+  final String? id;
+
+  /// The catalogue entry the exercise points at. The picture, the body part and
+  /// the instructions on both apps come from that join.
+  final String? catalogueId;
 
   final String name;
   final int sets;
@@ -29,6 +40,8 @@ class SessionExercise {
 
   SessionExercise copyWith({int? sets, String? reps, int? restSeconds, double? targetWeightKg}) {
     return SessionExercise(
+      id: id,
+      catalogueId: catalogueId,
       name: name,
       sets: sets ?? this.sets,
       reps: reps ?? this.reps,

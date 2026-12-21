@@ -397,6 +397,8 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
                     final exerciseName = name.text.trim();
                     if (exerciseName.isEmpty) return;
                     Navigator.of(context).pop(SessionExercise(
+                      id: existing?.id,
+                      catalogueId: existing?.catalogueId,
                       name: exerciseName,
                       sets: int.tryParse(sets.text.trim()) ?? 3,
                       reps: reps.text.trim().isEmpty ? '10' : reps.text.trim(),

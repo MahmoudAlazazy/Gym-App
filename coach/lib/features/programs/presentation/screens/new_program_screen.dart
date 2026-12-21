@@ -150,6 +150,8 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
           exercises: [
             for (final draft in day.exercises)
               SessionExercise(
+                catalogueId:
+                    draft.exercise.id.isEmpty ? null : draft.exercise.id,
                 name: draft.exercise.name,
                 sets: draft.sets,
                 reps: draft.reps,

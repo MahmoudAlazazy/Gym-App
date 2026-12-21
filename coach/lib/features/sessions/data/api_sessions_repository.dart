@@ -36,6 +36,8 @@ class ApiSessionsRepository implements SessionsRepository {
           exercises: [
             for (final e in (row['exercises'] as List<dynamic>? ?? const <dynamic>[]).whereType<Map<String, dynamic>>())
               SessionExercise(
+                id: e['id'] as String?,
+                catalogueId: e['catalogue_id'] as String?,
                 name: e['name'] as String? ?? '',
                 sets: _int(e['sets'], 3),
                 reps: e['reps'] as String? ?? '10',
@@ -60,6 +62,10 @@ class ApiSessionsRepository implements SessionsRepository {
   List<Map<String, Object?>> _exercises(List<SessionExercise> exercises) => [
         for (final e in exercises)
           {
+            // Both sent back so the API updates this row instead of rebuilding
+            // the list: a rebuild drops the weight and the catalogue link.
+            if (e.id != null) 'id': e.id,
+            if (e.catalogueId != null) 'catalogue_id': e.catalogueId,
             'name': e.name,
             'sets': e.sets,
             'reps': e.reps,
