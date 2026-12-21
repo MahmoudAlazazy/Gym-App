@@ -38,6 +38,7 @@ import '../network/api_client.dart';
 import '../network/api_config.dart';
 import '../network/secure_token_store.dart';
 import '../network/token_store.dart';
+import '../session/session_expiry.dart';
 
 /// Everything a screen needs to read or write, in one place.
 ///
@@ -205,8 +206,13 @@ class AppScope extends InheritedWidget {
   /// ten screens on an expired token would fire ten of them.
   static ApiClient? _api;
 
-  static ApiClient get api =>
-      _api ??= ApiClient(tokenStore: tokens, baseUrl: ApiConfig.normalizedBaseUrl);
+  static ApiClient get api => _api ??= ApiClient(
+        tokenStore: tokens,
+        baseUrl: ApiConfig.normalizedBaseUrl,
+        // A refresh that cannot happen clears the pair; this is how the session
+        // hears about it on the spot instead of at the next launch.
+        onSessionExpired: SessionExpiry.instance.announce,
+      );
 
   /// Wires the real project when it is configured, the demo backend when it is
   /// not.

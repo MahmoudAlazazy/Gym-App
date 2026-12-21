@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,6 +28,7 @@ class CoachGate extends StatefulWidget {
 
 class _CoachGateState extends State<CoachGate> {
   SessionCubit? _session;
+  StreamSubscription<SessionState>? _watch;
   bool? _seenWalkthrough;
 
   /// Set once the walkthrough has been through, so it never comes back on its
@@ -58,12 +61,21 @@ class _CoachGateState extends State<CoachGate> {
     if (existing != null) return;
     final controller = authContainer<SessionCubit>();
     _session = controller;
+    // A session that ends while he is inside the app - a refresh the server
+    // refused - has to land him on sign-in, not leave him on a screen whose
+    // every call will now fail.
+    _watch = controller.stream.listen((state) {
+      if (!mounted || state.stage != SessionStage.signedOut) return;
+      final navigator = Navigator.of(context);
+      if (navigator.canPop()) navigator.popUntil((route) => route.isFirst);
+    });
     // The first read of the stored session; nothing is shown until it answers.
     controller.restore();
   }
 
   @override
   void dispose() {
+    _watch?.cancel();
     _session?.close();
     super.dispose();
   }

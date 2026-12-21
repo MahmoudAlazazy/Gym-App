@@ -9,7 +9,7 @@ output is quoted. Nothing here is a plan: it is what changed.
 | | Before | After |
 | --- | --- | --- |
 | `flutter analyze` | 58 findings (57 info, 1 warning) | **0** |
-| `flutter test` | 156 passed, 33 failed | **238 passed, 0 failed** |
+| `flutter test` | 156 passed, 33 failed | **240 passed, 0 failed** |
 | State holders | 9 Cubits + 4 `ChangeNotifier` controllers (form checks, chat inbox, analysis, profile) | **13 Cubits, 0 controllers** |
 | Backend | API when configured, Supabase otherwise, with eight Supabase repositories shipped | **API only**; `supabase_flutter` removed |
 | HTTP clients | eleven `ApiClient`s, so "one refresh for the whole app" was one per feature | **one client**, shared by every repository, held by a test |

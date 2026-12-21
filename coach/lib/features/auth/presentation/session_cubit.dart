@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/app_exception.dart';
@@ -35,9 +37,19 @@ class SessionState {
 /// told so plainly instead of being shown a coach's screens with nothing in
 /// them.
 class SessionCubit extends Cubit<SessionState> {
-  SessionCubit(this._repo) : super(const SessionState());
+  SessionCubit(this._repo, {Stream<void>? expired}) : super(const SessionState()) {
+    // A refresh that could not happen has already cleared the tokens: the coach
+    // is signed out now, not at the next launch.
+    _expiry = expired?.listen((_) => _signOutAfterExpiry());
+  }
 
   final CoachRepository _repo;
+  StreamSubscription<void>? _expiry;
+
+  void _signOutAfterExpiry() {
+    if (isClosed || state.stage == SessionStage.signedOut) return;
+    emit(const SessionState(stage: SessionStage.signedOut));
+  }
 
   SessionStage get stage => state.stage;
   CoachProfile? get profile => state.profile;
@@ -139,6 +151,12 @@ class SessionCubit extends Cubit<SessionState> {
           stage: state.stage, profile: state.profile, resetEmail: email));
       return false;
     }
+  }
+
+  @override
+  Future<void> close() async {
+    await _expiry?.cancel();
+    return super.close();
   }
 
   Future<void> signOut() async {

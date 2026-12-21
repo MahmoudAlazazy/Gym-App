@@ -78,7 +78,7 @@ The 33 failures had three causes, none of them a broken screen:
 | # | Item | Status |
 | --- | --- | --- |
 | 9.1 | `flutter analyze` | 0 findings |
-| 9.2 | `flutter test` | 238 passed, 0 failed |
+| 9.2 | `flutter test` | 240 passed, 0 failed |
 | 9.3 | `flutter build web --release` | succeeds, 101.8s |
 | 9.3 | The journey tests walked the old dashboard: the shortcuts moved and the library card is gone, so they now use the shortcuts that replaced it | fixed |
 | 9.4 | `states_test` expected copy the dashboard no longer writes | fixed |
@@ -144,7 +144,7 @@ check, and they passed unchanged.
 | 5.1 | `ApiClient` keeps its in-flight refresh on a field, so its promise of "one refresh for the whole app" only holds while the app builds one client. `AppScope.live` built **eleven**: every repository factory made its own, and `nutrition_plan_screen` made a twelfth inside a screen. Ten screens on an expired token were ten refreshes, ten connection pools and ten chances to race. Every repository now takes `AppScope.api`, the single client the scope holds | fixed |
 | 5.2 | `test/api_client_refresh_test.dart` proves it two ways: five concurrent reads on an expired token cause exactly one refresh and all five succeed on the new one; and a refresh that cannot happen ends the session once instead of repeating. It then fails if any file in `lib/` constructs a second `ApiClient` — the guard is what found the one in the nutrition screen | added |
 | 5.3 | DI registrations: seven feature modules, all registering into `GetIt.instance` (the seven "containers" are aliases of one). Each module unregisters before registering, so a scope built twice does not leave a stale repository behind. Nothing is registered twice for the same type, and the chain is container → repository → client → token store with no cycle | verified |
-| 5.4 | `ApiClient.onSessionExpired` and `onTokensChanged` are never passed by any caller, so a refresh that fails clears the tokens but tells no one: the screen shows the session-ended line and the app signs out at the next restore. Making it sign out on the spot is a workflow change, so it is left for the owner | open |
+| 5.4 | `ApiClient.onSessionExpired` was never passed by any caller, so a refresh that failed cleared the tokens and told no one: the coach stayed on a screen whose calls would all fail, and only the next launch showed sign-in. `SessionExpiry` now carries it: the client announces, `SessionCubit` signs out, and the gate pops back to the form. `onTokensChanged` stays unused on purpose — the token store is the single copy and the session flag reads from it | fixed |
 | 5.5 | A doc comment for the chat repository had been pasted above the coach repository, so one method carried two descriptions and the other none | fixed |
 
 ### Phase 13 — security audit
@@ -187,10 +187,10 @@ written rather than a made-up one.
 | # | Item | What it needs |
 | --- | --- | --- |
 | A | Three image sites have no fallback when a photo fails to load | the owner's word: it changes the failure state he sees |
-| B | `coach/supabase/*.sql` still in the repo | the owner's word |
+| B | ~~`coach/supabase/*.sql`~~ | **done, 21 Dec 2026**: removed, by the owner's word («شيل ملفات السيكول»). It was one file, `27-coach-meal-photos.sql`, and no code read it |
 | C | ~~The greeting's emoji~~ | **decided, 21 Dec 2026: the emoji stays.** The owner's words: «لا متمسحش الايموجي». Nothing was changed, and nothing will be |
 | D | The save-button validation message in `new_program_screen` sits inside the scroll, away from the button that does nothing | the owner's word; a before/after is ready |
-| E | A failed refresh clears the tokens but does not send the coach to sign-in until the next restore | the owner's word: forcing a sign-out on the spot changes the flow |
+| E | ~~A failed refresh clears the tokens but does not send the coach to sign-in until the next restore~~ | **done, 21 Dec 2026**, by the owner's word: `ApiClient` announces the expiry, the session hears it and signs out, and the gate closes whatever was open on top and shows the form (`test/session_expiry_test.dart`) |
 | F | Section 17's score | the original audit is not in this repository; a score would be invented |
 
 ## Visual references

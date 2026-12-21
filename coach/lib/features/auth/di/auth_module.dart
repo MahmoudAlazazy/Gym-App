@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 
+import '../../../core/session/session_expiry.dart';
 import '../data/coach_repository.dart';
 import '../presentation/session_cubit.dart';
 
@@ -14,7 +15,8 @@ void registerAuthModule(GetIt getIt, {required CoachRepository repository}) {
 
   if (getIt.isRegistered<SessionCubit>()) getIt.unregister<SessionCubit>();
   getIt.registerFactory<SessionCubit>(
-    () => SessionCubit(getIt<CoachRepository>()),
+    () => SessionCubit(getIt<CoachRepository>(),
+        expired: SessionExpiry.instance.onExpired),
   );
 }
 
