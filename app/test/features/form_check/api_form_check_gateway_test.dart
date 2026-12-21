@@ -33,7 +33,7 @@ ApiFormCheckGateway _gateway() => ApiFormCheckGateway(ApiClient(
             'form_check': {'id': 'fc1'}
           });
         }
-        if (path == '/api/v1/coach/form-checks') {
+        if (path == '/api/v1/client/form-checks' && request.method == 'GET') {
           return ok({
             'items': [
               {

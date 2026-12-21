@@ -80,7 +80,9 @@ class ApiFormCheckGateway implements FormCheckGateway {
 
   @override
   Future<List<CoachClip>> clipsForClient(String clientId) async {
-    final data = await _api.get('/api/v1/coach/form-checks');
+    // The client's own surface: `GET /api/v1/coach/form-checks` needs a coach's
+    // token and answered 403 role_forbidden to the app that was calling it.
+    final data = await _api.get('/api/v1/client/form-checks');
     final items = data is Map<String, dynamic>
         ? (data['items'] as List<dynamic>? ?? const <dynamic>[])
             .whereType<Map<String, dynamic>>()
