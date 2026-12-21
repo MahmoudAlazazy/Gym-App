@@ -730,12 +730,18 @@ route({
     exercises: z
       .array(
         z.object({
+          // The row this exercise already is. Sent back on an edit so the
+          // update lands on it instead of replacing every row: the id is what
+          // keeps the prescribed weight, the catalogue link and anything the
+          // client has logged against the exercise.
+          id: z.string().uuid().optional(),
           catalogue_id: z.string().trim().max(40).nullable().optional(),
           name: z.string().trim().min(2).max(120),
           sets: z.coerce.number().int().min(1).max(20).default(3),
           reps: z.string().trim().max(20).default('10'),
           rest_seconds: z.coerce.number().int().min(0).max(600).default(60),
           target_muscle: z.string().trim().max(60).nullable().optional(),
+          target_weight_kg: z.coerce.number().min(0).max(500).nullable().optional(),
           video_url: z.string().trim().max(500).nullable().optional(),
           notes: z.string().trim().max(500).nullable().optional(),
         }),
@@ -762,32 +768,72 @@ route({
       values,
     );
 
-    // The editor saves the whole exercise list, so when it sends one it replaces
-    // what is there: an exercise the coach removed must not survive the save.
+    // The editor saves the whole exercise list. An exercise the coach removed
+    // still has to go, but the ones he kept are updated in place: deleting and
+    // re-inserting the list gave every exercise a new id and dropped the
+    // prescribed weight and the catalogue link on the way through.
     let exercises = null;
     if (body.exercises) {
       const list = body.exercises as Array<Record<string, any>>;
-      await q(
-        `with cleared as (delete from api.workout_exercises where workout_id = $1)
-         insert into api.workout_exercises (workout_id, catalogue_id, name, sets, reps, rest_seconds, target_muscle, video_url, notes, position_index, target_weight_kg)
-         select $1, grid.catalogue_id, grid.name, grid.sets, grid.reps, grid.rest_seconds, grid.target_muscle, grid.video_url, grid.notes, grid.position_index, grid.target_weight_kg
-           from unnest($2::text[], $3::text[], $4::int[], $5::text[], $6::int[], $7::text[], $8::text[], $9::text[], $10::int[], $11::numeric[])
-             as grid(catalogue_id, name, sets, reps, rest_seconds, target_muscle, video_url, notes, position_index, target_weight_kg)`,
-        [
-          params.id,
-          list.map((e) => e.catalogue_id ?? null),
-          list.map((e) => e.name),
-          list.map((e) => e.sets ?? 3),
-          list.map((e) => e.reps ?? '10'),
-          list.map((e) => e.rest_seconds ?? 60),
-          list.map((e) => e.target_muscle ?? null),
-          list.map((e) => e.video_url ?? null),
-          list.map((e) => e.notes ?? null),
-          list.map((_, index) => index),
-          list.map((e) => e.target_weight_kg ?? null),
-        ],
-      );
-      exercises = await q<any>(`select * from api.workout_exercises where workout_id = $1 order by position_index`, [params.id]);
+      const kept = list.map((e) => e.id).filter((id): id is string => typeof id === 'string');
+      exercises = await tx(async (c) => {
+        for (const [index, e] of list.entries()) {
+          if (typeof e.id === 'string') {
+            // `and workout_id = $2` keeps an id from another coach's workout
+            // from being written through this route.
+            await c.query(
+              `update api.workout_exercises
+                  set catalogue_id = $3, name = $4, sets = $5, reps = $6,
+                      rest_seconds = $7, target_muscle = $8, video_url = $9,
+                      notes = $10, position_index = $11, target_weight_kg = $12
+                where id = $1 and workout_id = $2`,
+              [
+                e.id,
+                params.id,
+                e.catalogue_id ?? null,
+                e.name,
+                e.sets ?? 3,
+                e.reps ?? '10',
+                e.rest_seconds ?? 60,
+                e.target_muscle ?? null,
+                e.video_url ?? null,
+                e.notes ?? null,
+                index,
+                e.target_weight_kg ?? null,
+              ],
+            );
+          } else {
+            await c.query(
+              `insert into api.workout_exercises
+                 (workout_id, catalogue_id, name, sets, reps, rest_seconds,
+                  target_muscle, video_url, notes, position_index, target_weight_kg)
+               values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+              [
+                params.id,
+                e.catalogue_id ?? null,
+                e.name,
+                e.sets ?? 3,
+                e.reps ?? '10',
+                e.rest_seconds ?? 60,
+                e.target_muscle ?? null,
+                e.video_url ?? null,
+                e.notes ?? null,
+                index,
+                e.target_weight_kg ?? null,
+              ],
+            );
+          }
+        }
+        await c.query(
+          `delete from api.workout_exercises where workout_id = $1 and id <> all($2::uuid[])`,
+          [params.id, kept],
+        );
+        const { rows } = await c.query(
+          `select * from api.workout_exercises where workout_id = $1 order by position_index`,
+          [params.id],
+        );
+        return rows;
+      });
     }
     return { workout: row, exercises };
   },
