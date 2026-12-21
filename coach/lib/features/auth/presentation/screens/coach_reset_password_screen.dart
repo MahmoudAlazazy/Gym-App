@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/error/app_exception.dart';
+import '../../../../core/error/coach_error_text.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/auth_surface.dart';
@@ -105,13 +107,13 @@ class _CoachResetPasswordScreenState extends State<CoachResetPasswordScreen> {
       return;
     }
     FocusScope.of(context).unfocus();
-    final ok = await widget.session.verifyResetCode(code);
+    final failure = await widget.session.verifyResetCode(code);
     if (!mounted) return;
     setState(() {
-      if (ok) {
+      if (failure == null) {
         _step = 2;
       } else {
-        _problem = l.resetCodeRejected;
+        _problem = _codeProblem(l, failure);
       }
     });
   }
@@ -129,13 +131,13 @@ class _CoachResetPasswordScreenState extends State<CoachResetPasswordScreen> {
     if (_passwordProblem != null || _confirmProblem != null) return;
 
     FocusScope.of(context).unfocus();
-    final ok = await widget.session.resetPassword(
+    final failure = await widget.session.resetPassword(
       code: normalizeResetCode(_code.text),
       newPassword: password,
     );
     if (!mounted) return;
-    if (!ok) {
-      setState(() => _problem = l.resetCodeRejected);
+    if (failure != null) {
+      setState(() => _problem = _codeProblem(l, failure));
       return;
     }
     setState(() => _step = 3);
@@ -143,6 +145,16 @@ class _CoachResetPasswordScreenState extends State<CoachResetPasswordScreen> {
     if (!mounted) return;
     // Back to the sign-in form underneath, which still holds the address.
     unawaited(Navigator.of(context).maybePop());
+  }
+
+  /// A code the server refused still reads as a wrong code; a server that could
+  /// not be reached says so, instead of blaming digits he typed correctly.
+  String _codeProblem(AppLocalizations l, AppException failure) {
+    final unreachable = failure.isNetwork ||
+        failure.code == 'timeout' ||
+        failure.code == 'unexpected' ||
+        (failure.code?.startsWith('http_5') ?? false);
+    return unreachable ? coachErrorText(l, failure) : l.resetCodeRejected;
   }
 
   Widget _eye() => GestureDetector(

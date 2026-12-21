@@ -115,29 +115,38 @@ class SessionCubit extends Cubit<SessionState> {
 
   /// Checks the emailed code on its own, so the screen asks for a new password
   /// only once the code is known to be right.
-  Future<bool> verifyResetCode(String code) async {
+  /// Null when the code is accepted, the failure when it is not.
+  ///
+  /// The reason used to be thrown away here, so a coach on a dead connection was
+  /// told his code was wrong. The screen says what actually happened.
+  Future<AppException?> verifyResetCode(String code) async {
     final email = state.resetEmail;
-    if (email == null) return false;
+    if (email == null) return const AppException('No address', code: 'incomplete');
     emit(SessionState(
         stage: state.stage, profile: state.profile, busy: true));
     try {
       await _repo.verifyResetCode(email: email, code: code);
       emit(SessionState(
           stage: state.stage, profile: state.profile, resetEmail: email));
-      return true;
-    } catch (_) {
+      return null;
+    } catch (error) {
       emit(SessionState(
           stage: state.stage, profile: state.profile, resetEmail: email));
-      return false;
+      return _asAppException(error);
     }
   }
 
+  static AppException _asAppException(Object error) => error is AppException
+      ? error
+      : const AppException('Unexpected failure', code: 'unexpected');
+
   /// Sets the new password. No session is opened: he signs in himself with the
   /// password he just chose, on the form the screen returns him to.
-  Future<bool> resetPassword(
+  /// Null when the password was set, the failure when it was not.
+  Future<AppException?> resetPassword(
       {required String code, required String newPassword}) async {
     final email = state.resetEmail;
-    if (email == null) return false;
+    if (email == null) return const AppException('No address', code: 'incomplete');
     emit(SessionState(
         stage: state.stage, profile: state.profile, busy: true));
     try {
@@ -145,11 +154,11 @@ class SessionCubit extends Cubit<SessionState> {
           email: email, code: code, newPassword: newPassword);
       emit(SessionState(
           stage: state.stage, profile: state.profile, resetEmail: email));
-      return true;
-    } catch (_) {
+      return null;
+    } catch (error) {
       emit(SessionState(
           stage: state.stage, profile: state.profile, resetEmail: email));
-      return false;
+      return _asAppException(error);
     }
   }
 
