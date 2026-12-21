@@ -777,6 +777,13 @@ route({
       const list = body.exercises as Array<Record<string, any>>;
       const kept = list.map((e) => e.id).filter((id): id is string => typeof id === 'string');
       exercises = await tx(async (c) => {
+        // The rows the coach removed go first: after the inserts below, a new
+        // row's id is not in `kept` either, and the same delete would take the
+        // exercises that were just added with it.
+        await c.query(
+          `delete from api.workout_exercises where workout_id = $1 and id <> all($2::uuid[])`,
+          [params.id, kept],
+        );
         for (const [index, e] of list.entries()) {
           if (typeof e.id === 'string') {
             // `and workout_id = $2` keeps an id from another coach's workout
@@ -824,10 +831,6 @@ route({
             );
           }
         }
-        await c.query(
-          `delete from api.workout_exercises where workout_id = $1 and id <> all($2::uuid[])`,
-          [params.id, kept],
-        );
         const { rows } = await c.query(
           `select * from api.workout_exercises where workout_id = $1 order by position_index`,
           [params.id],
