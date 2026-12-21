@@ -78,7 +78,7 @@ The 33 failures had three causes, none of them a broken screen:
 | # | Item | Status |
 | --- | --- | --- |
 | 9.1 | `flutter analyze` | 0 findings |
-| 9.2 | `flutter test` | 245 passed, 0 failed |
+| 9.2 | `flutter test` | 248 passed, 0 failed |
 | 9.3 | `flutter build web --release` | succeeds, 101.8s |
 | 9.3 | The journey tests walked the old dashboard: the shortcuts moved and the library card is gone, so they now use the shortcuts that replaced it | fixed |
 | 9.4 | `states_test` expected copy the dashboard no longer writes | fixed |
@@ -93,6 +93,8 @@ The 33 failures had three causes, none of them a broken screen:
 | 9.17 | Twelve golden **failure** images (master, test, masked and isolated diffs of three plates, ~9.9 MB) were committed under `test/plates/failures/`, and nothing reads them: they are what Flutter writes when a golden comparison fails. Removed from the tree, and the folder is ignored the same way `test/failures/` already was | fixed |
 | 9.18 | A meal picture that failed to load was handed to Flutter, which draws a red X; in the meal editor it also printed the framework's own English line - status code and URL - across the card. All three tiles fall back to the mark they already draw when there is no picture, and `test/missing_photo_test.dart` draws each one at a phone's width and fails on the raw text | fixed |
 | 9.19 | In "new program", a save that refused wrote its reason at the end of the form while the button sat in the fixed bar, so a press looked like nothing happened. The message is above the button now; `test/new_program_message_test.dart` checks it is inside the frame and above the button, and that it is not also left in the form | fixed |
+| 9.20 | The password-reset screen told every failure the same thing: `verifyResetCode` and `resetPassword` caught the error, threw the reason away and answered `false`, so a coach whose connection dropped was told **his code was wrong**. The two return the failure now; a refused code still reads as a wrong code, and a connection, timeout or server failure says that instead (`test/reset_password_message_test.dart`) | fixed |
+
 
 
 
