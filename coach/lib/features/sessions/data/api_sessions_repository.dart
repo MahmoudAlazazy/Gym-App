@@ -1,4 +1,5 @@
 import '../../../core/network/api_client.dart';
+import '../domain/booked_session.dart';
 import '../domain/coach_session.dart';
 import 'sessions_repository.dart';
 
@@ -115,5 +116,41 @@ class ApiSessionsRepository implements SessionsRepository {
   @override
   Future<void> deleteSession(String id) async {
     await _api.delete('/api/v1/coach/workouts/$id');
+  }
+
+  @override
+  Future<List<BookedSession>> bookedSessions() async {
+    final data = await _api.get('/api/v1/coach/sessions', query: {'when': 'upcoming'});
+    return [
+      for (final row in _items(data)) BookedSession.fromJson(row),
+    ];
+  }
+
+  @override
+  Future<BookedSession> scheduleSession({
+    required String clientId,
+    required DateTime startsAt,
+    required DateTime endsAt,
+    String? title,
+    String? workoutId,
+    String? location,
+    String? notes,
+  }) async {
+    // Times go up in UTC: the server keeps a timestamptz, and a local time with
+    // no zone on it would be read as the server's own clock.
+    final data = await _api.post('/api/v1/coach/sessions', body: <String, Object?>{
+      'client_id': clientId,
+      'starts_at': startsAt.toUtc().toIso8601String(),
+      'ends_at': endsAt.toUtc().toIso8601String(),
+      if (title != null && title.isNotEmpty) 'title': title,
+      if (workoutId != null) 'workout_id': workoutId,
+      if (location != null && location.isNotEmpty) 'location': location,
+      if (notes != null && notes.isNotEmpty) 'notes': notes,
+    });
+    final row = data is Map<String, dynamic> ? data['session'] : null;
+    if (row is! Map<String, dynamic>) {
+      throw StateError('the server booked the session but returned no row');
+    }
+    return BookedSession.fromJson(row);
   }
 }

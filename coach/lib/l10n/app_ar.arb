@@ -909,5 +909,36 @@
   "verifyEmailRejected": "الكود غير صحيح أو انتهت صلاحيته.",
   "resendCode": "أرسل الكود مرة أخرى",
   "emailTaken": "هذا البريد له حساب بالفعل. سجّل الدخول.",
-  "resetChangedTitle": "تم تغيير كلمة السر"
+  "resetChangedTitle": "تم تغيير كلمة السر",
+  "scheduleSessionAction": "جدولة الجلسة",
+  "scheduleShort": "جدولة",
+  "scheduleClient": "العميل",
+  "scheduleWhen": "الموعد",
+  "scheduleDate": "التاريخ",
+  "scheduleTime": "الوقت",
+  "scheduleDuration": "مدة الجلسة",
+  "scheduleWorkout": "التمرين",
+  "scheduleChange": "تغيير",
+  "schedulePlace": "المكان والملاحظات",
+  "scheduleAtGym": "في الجيم",
+  "scheduleOnline": "أونلاين",
+  "schedulePickWorkout": "اختار تمرين",
+  "scheduleNoWorkout": "من غير تمرين",
+  "scheduleSaved": "الجلسة اتسجلت",
+  "scheduleFailed": "مقدرناش نحجز الجلسة، جرّب تاني",
+  "scheduleClientRequired": "اختار العميل الأول",
+  "scheduleTimeFuture": "الموعد لازم يكون في المستقبل",
+  "scheduleNote": "هتتحفظ في جدولك، وهتتحسب في نسبة الالتزام",
+  "scheduleNoClients": "مفيش عملاء لسه",
+  "scheduleNoWorkouts": "مفيش تمارين لسه",
+  "nextSessionLabel": "الجلسة الجاية",
+  "durationChip": "{n} دقيقة",
+  "@durationChip": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "notesHint": "ملاحظات للعميل (اختياري)"
 }

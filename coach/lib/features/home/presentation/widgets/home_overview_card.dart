@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/utils/app_clock.dart';
 import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -14,16 +15,37 @@ import '../../../sessions/domain/coach_session.dart';
 /// It used to be five private methods inside an 800-line screen. Nothing about
 /// what it draws changed when it moved.
 class HomeOverviewCard extends StatelessWidget {
-  const HomeOverviewCard({super.key, required this.today, required this.minutes});
+  const HomeOverviewCard({
+    super.key,
+    required this.today,
+    required this.minutes,
+    this.next,
+    this.onSchedule,
+  });
 
   final List<Assignment> today;
   final int minutes;
+
+  /// The first session on his calendar after today, when there is one. A
+  /// session later today is already in `today`, so it is not repeated here.
+  final Assignment? next;
+
+  /// Opens the screen that books a session. Null on a surface with no way to
+  /// write, which leaves the button out rather than drawing a dead one.
+  final VoidCallback? onSchedule;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final clients = {for (final row in today) row.clientId}.length;
     final now = AppClock.now();
+    // A session later today is already drawn above, and one in the past is not
+    // "next": only a later day counts.
+    final upcoming = next != null &&
+            next!.scheduledFor.isAfter(now) &&
+            !_sameDay(next!.scheduledFor, now)
+        ? next
+        : null;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
@@ -45,6 +67,8 @@ class HomeOverviewCard extends StatelessWidget {
               const SizedBox(width: 8),
               Text(l.todaysOverview,
                   style: AppTypography.sectionTitle.copyWith(fontSize: 15)),
+              const Spacer(),
+              if (onSchedule != null) _bookButton(l),
             ],
           ),
           const SizedBox(height: 13),
@@ -81,6 +105,18 @@ class HomeOverviewCard extends StatelessWidget {
               _scheduleButton(context, l),
             ],
           ),
+          // The next session gets the card's full width: inside the column
+          // beside the date chip it was cut to "أحمد سيد · 14…", which names
+          // neither the day nor the time.
+          if (upcoming != null) ...[
+            const SizedBox(height: 11),
+            _scriptLine(
+              Icons.event_available_rounded,
+              '${l.nextSessionLabel} · ${upcoming.clientName} · '
+              '${DateLabels.day(l, upcoming.scheduledFor)} '
+              '${DateLabels.time(upcoming.scheduledFor)}',
+            ),
+          ],
         ],
       ),
     );
@@ -147,6 +183,60 @@ class HomeOverviewCard extends StatelessWidget {
         Expanded(
           child: Text(text,
               maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.caption
+                  .copyWith(fontSize: 11.5, color: const Color(0xFFD6D6D8))),
+        ),
+      ],
+    );
+  }
+
+  static bool _sameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
+  /// Books a session: the one action the day card was missing, since everything
+  /// on it is a session.
+  Widget _bookButton(AppLocalizations l) {
+    return GestureDetector(
+      onTap: onSchedule,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: const Color(0x66E6171F)),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.add_rounded, size: 14, color: AppColors.red),
+            const SizedBox(width: 3),
+            Text(l.scheduleShort,
+                style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.red)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The same row as [_line], for a sentence with a client's name in it: the
+  /// name keeps its own direction instead of being read backwards inside an
+  /// Arabic line.
+  Widget _scriptLine(IconData icon, String text) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: Icon(icon, size: 14, color: AppColors.textMuted),
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: ScriptText(text,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.caption
                   .copyWith(fontSize: 11.5, color: const Color(0xFFD6D6D8))),

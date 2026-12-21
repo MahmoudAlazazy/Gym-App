@@ -975,5 +975,36 @@
   "verifyEmailRejected": "That code is wrong or has expired.",
   "resendCode": "Send the code again",
   "emailTaken": "That address already has an account. Sign in.",
-  "resetChangedTitle": "Password changed"
+  "resetChangedTitle": "Password changed",
+  "scheduleSessionAction": "Schedule the session",
+  "scheduleShort": "Book",
+  "scheduleClient": "Client",
+  "scheduleWhen": "When",
+  "scheduleDate": "Date",
+  "scheduleTime": "Time",
+  "scheduleDuration": "Duration",
+  "scheduleWorkout": "Workout",
+  "scheduleChange": "Change",
+  "schedulePlace": "Place and notes",
+  "scheduleAtGym": "At the gym",
+  "scheduleOnline": "Online",
+  "schedulePickWorkout": "Pick a workout",
+  "scheduleNoWorkout": "No workout",
+  "scheduleSaved": "Session booked",
+  "scheduleFailed": "Could not book the session. Try again.",
+  "scheduleClientRequired": "Pick the client first",
+  "scheduleTimeFuture": "The time has to be in the future",
+  "scheduleNote": "Saved to your calendar and counted in your adherence",
+  "scheduleNoClients": "No clients yet",
+  "scheduleNoWorkouts": "No workouts yet",
+  "nextSessionLabel": "Next session",
+  "durationChip": "{n} min",
+  "@durationChip": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "notesHint": "Notes for the client (optional)"
 }

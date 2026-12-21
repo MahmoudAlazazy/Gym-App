@@ -259,9 +259,12 @@ const uuid = zod_1.z.string().uuid();
               s.current_period_end, s.created_at as joined_on,
               p.name as plan_name,
               (select count(*)::int from api.workout_assignments a where a.client_id = u.id and a.coach_id = $1 and a.status = 'done') as workouts_done,
-              (select count(*)::int from api.workout_assignments a
-                where a.client_id = u.id and a.coach_id = $1 and a.status = 'done'
-                  and a.scheduled_for >= date_trunc('week', current_date)::date) as sessions_this_week,
+              ((select count(*)::int from api.workout_assignments a
+                 where a.client_id = u.id and a.coach_id = $1 and a.status = 'done'
+                   and a.scheduled_for >= date_trunc('week', current_date)::date)
+               + (select count(*)::int from api.sessions bs
+                   where bs.client_id = u.id and bs.coach_id = $1 and bs.status = 'completed'
+                     and bs.starts_at >= date_trunc('week', current_date))) as sessions_this_week,
               (select max(a.scheduled_for) from api.workout_assignments a
                 where a.client_id = u.id and a.coach_id = $1 and a.status = 'done') as last_trained_on,
               (select max(m.created_at) from api.chat_messages m where m.client_id = u.id and m.coach_id = $1) as last_message_at,
@@ -283,12 +286,23 @@ const uuid = zod_1.z.string().uuid();
          left join lateral (select t.* from api.training_programs t
                              where t.client_id = u.id and t.coach_id = $1 and t.is_active
                              order by t.created_at desc limit 1) tp on true
-         left join lateral (select a.scheduled_for, w.title, w.name_ar as title_ar from api.workout_assignments a
-                             join api.workouts w on w.id = a.workout_id
-                            where a.client_id = u.id and a.coach_id = $1
-                              and a.status in ('scheduled','in_progress')
-                              and a.scheduled_for >= current_date
-                            order by a.scheduled_for asc limit 1) nx on true
+         left join lateral (
+           select x.scheduled_for, x.title, x.title_ar from (
+             select a.scheduled_for::timestamptz as scheduled_for, w.title, w.name_ar as title_ar
+               from api.workout_assignments a join api.workouts w on w.id = a.workout_id
+              where a.client_id = u.id and a.coach_id = $1
+                and a.status in ('scheduled','in_progress')
+                and a.scheduled_for >= current_date
+             union all
+             select b.start_at as scheduled_for, b.title, b.title_ar from (
+               select se.starts_at as start_at, coalesce(se.title, bw.title) as title,
+                      coalesce(se.title, bw.name_ar) as title_ar
+                 from api.sessions se left join api.workouts bw on bw.id = se.workout_id
+                where se.client_id = u.id and se.coach_id = $1
+                  and se.status = 'scheduled' and se.starts_at >= now()
+             ) b
+           ) x order by x.scheduled_for asc limit 1
+         ) nx on true
          left join lateral (select g.* from api.goal_profiles g
                              where g.client_id = u.id order by g.created_at desc limit 1) gp on true
         where s.coach_id = $1 and s.status in ('active','past_due') and u.deleted_at is null ${clause}
@@ -528,9 +542,12 @@ const uuid = zod_1.z.string().uuid();
     handler: async ({ user }) => {
         const items = await (0, db_1.q)(`select w.*, (select count(*)::int from api.workout_exercises e where e.workout_id = w.id) as exercise_count,
               (select coalesce(sum(e.sets),0)::int from api.workout_exercises e where e.workout_id = w.id) as total_sets,
-              (select count(*)::int from api.workout_assignments a
-                where a.workout_id = w.id and a.coach_id = $1
-                  and a.scheduled_for >= date_trunc('week', current_date)::date) as assigned_this_week
+              ((select count(*)::int from api.workout_assignments a
+                 where a.workout_id = w.id and a.coach_id = $1
+                   and a.scheduled_for >= date_trunc('week', current_date)::date)
+               + (select count(*)::int from api.sessions bs
+                   where bs.workout_id = w.id and bs.coach_id = $1 and bs.status <> 'canceled'
+                     and bs.starts_at >= date_trunc('week', current_date))) as assigned_this_week
          from api.workouts w where w.coach_id = $1 order by w.created_at desc`, [user.id]);
         // The catalogue carries each exercise's picture; the row only points at it.
         // Joined here so a session list costs one request and still draws the
@@ -623,12 +640,18 @@ const uuid = zod_1.z.string().uuid();
         cover_url: zod_1.z.string().trim().max(500).nullable().optional(),
         exercises: zod_1.z
             .array(zod_1.z.object({
+            // The row this exercise already is. Sent back on an edit so the
+            // update lands on it instead of replacing every row: the id is what
+            // keeps the prescribed weight, the catalogue link and anything the
+            // client has logged against the exercise.
+            id: zod_1.z.string().uuid().optional(),
             catalogue_id: zod_1.z.string().trim().max(40).nullable().optional(),
             name: zod_1.z.string().trim().min(2).max(120),
             sets: zod_1.z.coerce.number().int().min(1).max(20).default(3),
             reps: zod_1.z.string().trim().max(20).default('10'),
             rest_seconds: zod_1.z.coerce.number().int().min(0).max(600).default(60),
             target_muscle: zod_1.z.string().trim().max(60).nullable().optional(),
+            target_weight_kg: zod_1.z.coerce.number().min(0).max(500).nullable().optional(),
             video_url: zod_1.z.string().trim().max(500).nullable().optional(),
             notes: zod_1.z.string().trim().max(500).nullable().optional(),
         }))
@@ -655,29 +678,64 @@ const uuid = zod_1.z.string().uuid();
             add('cover_url', body.cover_url);
         sets.push('updated_at = now()');
         const row = await (0, db_1.one)(`update api.workouts set ${sets.join(', ')} where id = $1 and coach_id = $2 returning *`, values);
-        // The editor saves the whole exercise list, so when it sends one it replaces
-        // what is there: an exercise the coach removed must not survive the save.
+        // The editor saves the whole exercise list. An exercise the coach removed
+        // still has to go, but the ones he kept are updated in place: deleting and
+        // re-inserting the list gave every exercise a new id and dropped the
+        // prescribed weight and the catalogue link on the way through.
         let exercises = null;
         if (body.exercises) {
             const list = body.exercises;
-            await (0, db_1.q)(`with cleared as (delete from api.workout_exercises where workout_id = $1)
-         insert into api.workout_exercises (workout_id, catalogue_id, name, sets, reps, rest_seconds, target_muscle, video_url, notes, position_index, target_weight_kg)
-         select $1, grid.catalogue_id, grid.name, grid.sets, grid.reps, grid.rest_seconds, grid.target_muscle, grid.video_url, grid.notes, grid.position_index, grid.target_weight_kg
-           from unnest($2::text[], $3::text[], $4::int[], $5::text[], $6::int[], $7::text[], $8::text[], $9::text[], $10::int[], $11::numeric[])
-             as grid(catalogue_id, name, sets, reps, rest_seconds, target_muscle, video_url, notes, position_index, target_weight_kg)`, [
-                params.id,
-                list.map((e) => e.catalogue_id ?? null),
-                list.map((e) => e.name),
-                list.map((e) => e.sets ?? 3),
-                list.map((e) => e.reps ?? '10'),
-                list.map((e) => e.rest_seconds ?? 60),
-                list.map((e) => e.target_muscle ?? null),
-                list.map((e) => e.video_url ?? null),
-                list.map((e) => e.notes ?? null),
-                list.map((_, index) => index),
-                list.map((e) => e.target_weight_kg ?? null),
-            ]);
-            exercises = await (0, db_1.q)(`select * from api.workout_exercises where workout_id = $1 order by position_index`, [params.id]);
+            const kept = list.map((e) => e.id).filter((id) => typeof id === 'string');
+            exercises = await (0, db_1.tx)(async (c) => {
+                // The rows the coach removed go first: after the inserts below, a new
+                // row's id is not in `kept` either, and the same delete would take the
+                // exercises that were just added with it.
+                await c.query(`delete from api.workout_exercises where workout_id = $1 and id <> all($2::uuid[])`, [params.id, kept]);
+                for (const [index, e] of list.entries()) {
+                    if (typeof e.id === 'string') {
+                        // `and workout_id = $2` keeps an id from another coach's workout
+                        // from being written through this route.
+                        await c.query(`update api.workout_exercises
+                  set catalogue_id = $3, name = $4, sets = $5, reps = $6,
+                      rest_seconds = $7, target_muscle = $8, video_url = $9,
+                      notes = $10, position_index = $11, target_weight_kg = $12
+                where id = $1 and workout_id = $2`, [
+                            e.id,
+                            params.id,
+                            e.catalogue_id ?? null,
+                            e.name,
+                            e.sets ?? 3,
+                            e.reps ?? '10',
+                            e.rest_seconds ?? 60,
+                            e.target_muscle ?? null,
+                            e.video_url ?? null,
+                            e.notes ?? null,
+                            index,
+                            e.target_weight_kg ?? null,
+                        ]);
+                    }
+                    else {
+                        await c.query(`insert into api.workout_exercises
+                 (workout_id, catalogue_id, name, sets, reps, rest_seconds,
+                  target_muscle, video_url, notes, position_index, target_weight_kg)
+               values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`, [
+                            params.id,
+                            e.catalogue_id ?? null,
+                            e.name,
+                            e.sets ?? 3,
+                            e.reps ?? '10',
+                            e.rest_seconds ?? 60,
+                            e.target_muscle ?? null,
+                            e.video_url ?? null,
+                            e.notes ?? null,
+                            index,
+                            e.target_weight_kg ?? null,
+                        ]);
+                    }
+                }
+                const { rows } = await c.query(`select * from api.workout_exercises where workout_id = $1 order by position_index`, [params.id]);
+                return rows;
+            });
         }
         return { workout: row, exercises };
     },
@@ -1034,7 +1092,10 @@ const uuid = zod_1.z.string().uuid();
     query: zod_1.z.object({ when: zod_1.z.enum(['upcoming', 'past', 'all']).default('upcoming') }),
     handler: async ({ query, user }) => {
         const filter = query.when === 'upcoming' ? `and s.starts_at >= now()` : query.when === 'past' ? `and s.starts_at < now()` : '';
-        const items = await (0, db_1.q)(`select s.*, u.full_name as client_name from api.sessions s join api.users u on u.id = s.client_id
+        const items = await (0, db_1.q)(`select s.*, u.full_name as client_name, w.title as workout_title
+         from api.sessions s
+         join api.users u on u.id = s.client_id
+         left join api.workouts w on w.id = s.workout_id
         where s.coach_id = $1 ${filter} order by s.starts_at desc limit 100`, [user.id]);
         return { items };
     },
@@ -1050,6 +1111,9 @@ const uuid = zod_1.z.string().uuid();
         starts_at: zod_1.z.string().datetime(),
         ends_at: zod_1.z.string().datetime(),
         title: zod_1.z.string().trim().max(120).optional(),
+        // The template the client will train that day. Optional: an appointment is
+        // still an appointment without one.
+        workout_id: uuid.optional(),
         location: zod_1.z.string().trim().max(200).optional(),
         notes: zod_1.z.string().trim().max(1000).optional(),
     }),
@@ -1057,8 +1121,26 @@ const uuid = zod_1.z.string().uuid();
         await (0, domain_1.assertCoachOwnsClient)(user.id, body.client_id);
         if (new Date(body.ends_at) <= new Date(body.starts_at))
             throw (0, util_1.badRequest)('ends_at must be after starts_at');
-        const row = await (0, db_1.one)(`insert into api.sessions (client_id, coach_id, title, starts_at, ends_at, location, notes)
-       values ($1,$2,$3,$4,$5,$6,$7) returning *`, [body.client_id, user.id, body.title ?? null, body.starts_at, body.ends_at, body.location ?? null, body.notes ?? null]);
+        // A workout id from another coach is not a workout id: it would put his
+        // template on this coach's calendar, and the client would read it.
+        let title = body.title ?? null;
+        if (body.workout_id) {
+            const workout = await (0, db_1.one)(`select title from api.workouts where id = $1 and coach_id = $2`, [body.workout_id, user.id]);
+            if (!workout)
+                throw (0, util_1.notFound)('No such workout for this coach');
+            title = title ?? workout.title;
+        }
+        const row = await (0, db_1.one)(`insert into api.sessions (client_id, coach_id, title, workout_id, starts_at, ends_at, location, notes)
+       values ($1,$2,$3,$4,$5,$6,$7,$8) returning *`, [
+            body.client_id,
+            user.id,
+            title,
+            body.workout_id ?? null,
+            body.starts_at,
+            body.ends_at,
+            body.location ?? null,
+            body.notes ?? null,
+        ]);
         return { session: row };
     },
 });
@@ -1511,7 +1593,7 @@ const uuid = zod_1.z.string().uuid();
         const pending = await (0, db_1.one)(`select count(*)::int as pending from api.subscriptions where coach_id = $1 and status = 'pending'`, [user.id]);
         // The home screen draws a session row from exactly these fields, so the
         // payload carries them all rather than making the app invent the rest.
-        const sessionColumns = `s.id, s.client_id, s.title, s.starts_at, s.ends_at, s.status,
+        const sessionColumns = `s.id, s.client_id, s.title, s.starts_at, s.ends_at, s.status, s.workout_id,
               null::uuid as program_id, null::text as program_title, u.full_name as client_name`;
         const todaySessions = await (0, db_1.q)(`select ${sessionColumns}
          from api.sessions s
