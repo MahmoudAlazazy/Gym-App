@@ -186,10 +186,10 @@ written rather than a made-up one.
 
 | # | Item | What it needs |
 | --- | --- | --- |
-| A | Three image sites have no fallback when a photo fails to load | the owner's word: it changes the failure state he sees |
+| A | Three image sites have no fallback when a photo fails to load. What a failed picture draws today is Flutter's own red X, and in the meal editor the raw English line *"HTTP request failed, statusCode: 400, https://…"* across the whole card | the owner's word, and the pictures: `docs/visual-baseline-coach/missing-photo/{meal-library,meal-editor,client-detail}.png`, written by `coach/tool/missing_photo_capture_test.dart` |
 | B | ~~`coach/supabase/*.sql`~~ | **done, 21 Dec 2026**: removed, by the owner's word («شيل ملفات السيكول»). It was one file, `27-coach-meal-photos.sql`, and no code read it |
 | C | ~~The greeting's emoji~~ | **decided, 21 Dec 2026: the emoji stays.** The owner's words: «لا متمسحش الايموجي». Nothing was changed, and nothing will be |
-| D | The save-button validation message in `new_program_screen` sits inside the scroll, away from the button that does nothing | the owner's word; a before/after is ready |
+| D | The save-button validation message in `new_program_screen` sits at the end of the scroll while the button is in the fixed bar, so pressing save looks like nothing happened | the owner's word, and the pictures: `docs/visual-baseline-coach/new-program-message/{before,after}-{top,bottom}.png`, written by `coach/tool/new_program_message_capture_test.dart` (`--dart-define=NP_LABEL=after` with the message moved into the bar; that change is a preview and is not committed) |
 | E | ~~A failed refresh clears the tokens but does not send the coach to sign-in until the next restore~~ | **done, 21 Dec 2026**, by the owner's word: `ApiClient` announces the expiry, the session hears it and signs out, and the gate closes whatever was open on top and shows the form (`test/session_expiry_test.dart`) |
 | F | Section 17's score | the original audit is not in this repository; a score would be invented |
 
