@@ -22,6 +22,7 @@ import '../../features/programs/data/programs_repository.dart';
 import '../../features/programs/domain/training_program.dart';
 import '../../features/sessions/data/assignments_repository.dart';
 import '../../features/sessions/data/sessions_repository.dart';
+import '../../features/sessions/domain/booked_session.dart';
 import '../../features/sessions/domain/coach_session.dart';
 
 /// The app with no backend.
@@ -83,6 +84,7 @@ class DemoBackend
   final List<CoachClient> _clients = [];
   final List<TrainingProgram> _programs = [];
   final List<CoachSession> _sessions = [];
+  final List<BookedSession> _bookings = [];
   final List<Assignment> _assignments = [];
   final List<CoachMeal> _meals = [];
   final Map<String, List<ChatMessage>> _threads = {};
@@ -805,6 +807,49 @@ class DemoBackend
   Future<void> deleteSession(String id) async {
     await _wait();
     _sessions.removeWhere((s) => s.id == id);
+  }
+
+  @override
+  Future<List<BookedSession>> bookedSessions() async {
+    await _wait();
+    final now = clock;
+    final upcoming = _bookings.where((b) => b.startsAt.isAfter(now)).toList()
+      ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
+    return List.unmodifiable(upcoming);
+  }
+
+  @override
+  Future<BookedSession> scheduleSession({
+    required String clientId,
+    required DateTime startsAt,
+    required DateTime endsAt,
+    String? title,
+    String? workoutId,
+    String? location,
+    String? notes,
+  }) async {
+    await _wait();
+    CoachClient? client;
+    for (final row in _clients) {
+      if (row.id == clientId) client = row;
+    }
+    CoachSession? workout;
+    for (final row in _sessions) {
+      if (row.id == workoutId) workout = row;
+    }
+    final booking = BookedSession(
+      id: 'b${_bookings.length + 1}',
+      clientId: clientId,
+      clientName: client?.fullName,
+      title: title ?? workout?.title,
+      workoutId: workoutId,
+      location: location,
+      notes: notes,
+      startsAt: startsAt,
+      endsAt: endsAt,
+    );
+    _bookings.add(booking);
+    return booking;
   }
 
   // ---------------------------------------------------------- assignments

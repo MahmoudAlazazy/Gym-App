@@ -14,6 +14,7 @@ import '../../../clients/presentation/screens/client_detail_screen.dart';
 import '../../../programs/presentation/screens/program_editor_screen.dart';
 import '../../../programs/presentation/screens/program_plans_screen.dart';
 import '../../../sessions/presentation/screens/session_editor_screen.dart';
+import '../../../sessions/presentation/screens/session_schedule_screen.dart';
 import '../home_cubit.dart';
 import '../widgets/home_overview_card.dart';
 
@@ -89,6 +90,16 @@ class HomeScreen extends StatelessWidget {
                     HomeOverviewCard(
                       today: controller?.today ?? const [],
                       minutes: controller?.estimatedMinutes ?? 0,
+                      next: controller?.next,
+                      onSchedule: () async {
+                        await Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                              builder: (_) => const SessionScheduleScreen()),
+                        );
+                        // A booked session is a number on this screen: today's
+                        // list, the next one, and the adherence it will feed.
+                        await controller?.load();
+                      },
                     ),
                     const SizedBox(height: 14),
                     _clients(context, l, controller),
