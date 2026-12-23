@@ -917,8 +917,8 @@ route({
          left join api.workout_assignments a on a.id = l.assignment_id
          left join api.workouts w on w.id = a.workout_id
         where l.client_id = $1 and l.completed_at >= now() - interval '120 days'
-        group by 1, 2
-        order by 2 desc, 1
+        group by 1, 2, 3
+        order by 3 desc, 1
         limit 20`,
       [user!.id],
     );
