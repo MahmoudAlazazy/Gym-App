@@ -46,8 +46,16 @@ class ApiCache {
 
   /// Drops everything under a path, used after a write so the next read is
   /// fresh instead of showing the state before it.
+  ///
+  /// A key is `owner|path?query`, so the path is matched after the owner
+  /// prefix. Matching the whole key against the path never hit anything and
+  /// left every screen showing the state from before its own save.
   void invalidate(String pathPrefix) {
-    _entries.removeWhere((key, _) => key.startsWith(pathPrefix));
+    _entries.removeWhere((key, _) {
+      final bar = key.indexOf('|');
+      final path = bar == -1 ? key : key.substring(bar + 1);
+      return path.startsWith(pathPrefix);
+    });
   }
 
   void clear() => _entries.clear();
