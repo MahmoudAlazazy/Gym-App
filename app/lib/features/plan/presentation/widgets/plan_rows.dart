@@ -77,11 +77,7 @@ class PlanSessionCard extends StatelessWidget {
 
 class PlanGroupRow extends StatelessWidget {
   const PlanGroupRow(this.icon, this.title, this.meta,
-      {super.key,
-      required this.done,
-      this.mine = false,
-      this.day,
-      this.onTap});
+      {super.key, required this.done, this.mine = false, this.day, this.onTap});
 
   final IconData icon;
   final String title;

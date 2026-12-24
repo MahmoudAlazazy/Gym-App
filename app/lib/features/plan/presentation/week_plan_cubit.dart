@@ -52,9 +52,7 @@ class WeekPlanCubit extends Cubit<WeekPlanState> {
     final useCase = _load;
     if (useCase == null) return;
     emit(WeekPlanState(
-        plan: state.plan,
-        selectedDay: state.selectedDay,
-        busy: true));
+        plan: state.plan, selectedDay: state.selectedDay, busy: true));
     try {
       emit(WeekPlanState(
         plan: await useCase(today: _clock()),
