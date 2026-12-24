@@ -26,9 +26,9 @@ class _Server implements AuthRepository {
   Future<void> verifyResetCode(
       {required String email, required String code}) async {}
 
-  _Server({this.expectedCode = '540053'});
+  _Server();
 
-  final String expectedCode;
+  final String expectedCode = '540053';
   final List<String> codes = <String>[];
 
   @override

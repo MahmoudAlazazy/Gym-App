@@ -186,9 +186,6 @@ class _GoalsAdapter implements GoalProfileRepository {
 }
 
 class _MembershipAdapter implements MembershipRepository {
-  @override
-  Future<void> cancel(String id) async {}
-
   _MembershipAdapter(this.backend);
   final _Backend backend;
   @override

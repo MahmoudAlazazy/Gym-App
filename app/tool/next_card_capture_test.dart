@@ -115,7 +115,7 @@ void main() {
             final detail = WorkoutDetailCubit(
                 ApiWorkoutDetailSource(api), session.assignmentId!);
             Navigator.of(tester.element(find.byType(YourPlanScreen))).push(
-              MaterialPageRoute(
+              MaterialPageRoute<void>(
                 builder: (_) => WorkoutDetailScreen(
                   assignmentId: session.assignmentId!,
                   controller: detail,

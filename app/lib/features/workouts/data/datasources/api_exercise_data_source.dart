@@ -58,7 +58,9 @@ class ApiExerciseDataSource implements ExerciseRepository {
   Future<Result<({List<String> bodyParts, List<String> equipment})>> filters() =>
       Result.guard(() async {
         final data = await _api.get('/api/v1/catalogue/meta', ttl: ttl);
-        final map = data is Map<Object?, Object?> ? _stringKeys(data) : const {};
+        final map = data is Map<Object?, Object?>
+            ? _stringKeys(data)
+            : const <String, dynamic>{};
         return (
           bodyParts: _values(map['body_parts']),
           equipment: _values(map['equipment']),

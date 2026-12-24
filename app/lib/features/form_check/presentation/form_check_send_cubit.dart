@@ -138,7 +138,7 @@ class FormCheckSendCubit extends Cubit<FormCheckSendState> {
         note: state.note.trim().isEmpty ? null : state.note.trim(),
       );
       emit(state.copyWith(sent: sent, busy: false));
-      return sent != null;
+      return true;
     } catch (e) {
       emit(state.copyWith(busy: false, failure: e));
       return false;
