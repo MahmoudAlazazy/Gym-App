@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/ui/widgets/remote_photo.dart';
+
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
@@ -212,10 +214,10 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
               child: still == null
                   ? const Icon(Icons.fitness_center_rounded,
                       size: 22, color: AppColors.textDim)
-                  : Image.network(still,
+                  : RemotePhoto(still,
                       fit: BoxFit.contain,
                       filterQuality: FilterQuality.medium,
-                      errorBuilder: (_, __, ___) => const Icon(
+                      errorWidget: const Icon(
                           Icons.fitness_center_rounded,
                           size: 22,
                           color: AppColors.textDim)),

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/ui/widgets/remote_photo.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
@@ -253,7 +255,7 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
                   child: item.stillUrl == null
                       ? const Icon(Icons.fitness_center_rounded,
                           size: 18, color: AppColors.textDim)
-                      : Image.network(item.stillUrl!, fit: BoxFit.cover),
+                      : RemotePhoto(item.stillUrl!, fit: BoxFit.cover),
                 ),
               ),
               const SizedBox(width: 10),

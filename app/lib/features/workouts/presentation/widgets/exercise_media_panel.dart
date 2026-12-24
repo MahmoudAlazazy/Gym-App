@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/ui/widgets/remote_photo.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
@@ -37,7 +39,7 @@ class ExerciseMediaPanel extends StatelessWidget {
                 posterUrl: _hasMedia ? mediaUrl : null,
               )
             else if (_hasMedia)
-              Image.network(mediaUrl!, fit: BoxFit.cover)
+              RemotePhoto(mediaUrl!, fit: BoxFit.cover)
             else
               ColoredBox(
                 color: AppColors.surface,

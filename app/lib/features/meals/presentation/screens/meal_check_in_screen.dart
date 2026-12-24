@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+
+import '../../../../core/ui/widgets/remote_photo.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../../core/services/document_picker.dart';
@@ -394,7 +396,7 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
       clipBehavior: Clip.antiAlias,
       child: url == null
           ? const Icon(Icons.person, size: 18, color: AppColors.textDim)
-          : Image.network(url, fit: BoxFit.cover),
+          : RemotePhoto(url, fit: BoxFit.cover),
     );
   }
 
