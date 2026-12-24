@@ -1,5 +1,6 @@
 import 'dart:async';
 import '../session/session_holder.dart';
+import '../../core/push/push_registrar.dart';
 import '../../core/network/api_cache.dart';
 import '../../core/network/api_cache_store.dart';
 import '../../core/network/api_client.dart';
@@ -126,13 +127,31 @@ abstract final class ServiceLocator {
   /// can drop it when the account changes or the session ends.
   static final ApiCache cache = ApiCache(store: ApiCacheStore());
 
+  static PushRegistrar? _push;
+
+  /// Starts push registration: Firebase, the token, and the server row that
+  /// says which phone belongs to who. Called once, after [init].
+  static Future<void> startPush() async {
+    final repository = _notificationsRepository;
+    if (repository == null) return;
+    final registrar = PushRegistrar(
+      saveToken: repository.saveDeviceToken,
+      forgetToken: repository.forgetDeviceToken,
+    );
+    _push = registrar;
+    await registrar.start();
+  }
+
   static void init() {
     // The API is the only backend: its address has a default, so a plain
     // `flutter run` on a fresh clone is wired, and a build without it runs on
     // the local fixtures instead of half a backend.
     if (!ApiConfig.isConfigured) return;
     // Signing out (or a session ending) drops every cached row with the id.
-    SessionHolder.onSignedOut = cache.clear;
+    SessionHolder.onSignedOut = () {
+      cache.clear();
+      unawaited(_push?.signedOut() ?? Future<void>.value());
+    };
     // Pick up what the last run read, so a cold start without network still has
     // the plan and the programme on screen instead of an error.
     unawaited(cache.restore());
