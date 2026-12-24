@@ -2,7 +2,6 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/ui/widgets/remote_photo.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../../core/services/document_picker.dart';
@@ -13,6 +12,8 @@ import '../../../../core/ui/theme/app_typography.dart';
 import '../../domain/entities/coach_meal.dart';
 import '../../domain/entities/meal_check_in_draft.dart';
 import '../../domain/entities/meal_entry.dart';
+import '../meal_slots.dart';
+import '../widgets/meal_coach_avatar.dart';
 
 /// The client's send screen, built to his reference: back arrow, MEAL CHECK-IN,
 /// the coach he is sending to, the photo card with Retake and the camera button,
@@ -136,7 +137,7 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
                 padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
                 child: Row(
                   children: [
-                    _avatar(),
+                    MealCoachAvatar(url: widget.coachAvatarUrl),
                     const SizedBox(width: 10),
                     Text('${t.coachPrefix} ${widget.coachName}',
                         style: AppTypography.subtitle.copyWith(
@@ -386,20 +387,6 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
     );
   }
 
-  Widget _avatar() {
-    final url = widget.coachAvatarUrl;
-    return Container(
-      width: 30,
-      height: 30,
-      decoration: const BoxDecoration(
-          color: AppColors.surfaceAlt, shape: BoxShape.circle),
-      clipBehavior: Clip.antiAlias,
-      child: url == null
-          ? const Icon(Icons.person, size: 18, color: AppColors.textDim)
-          : RemotePhoto(url, fit: BoxFit.cover),
-    );
-  }
-
   Widget _photoCard(AppLocalizations t) {
     final bytes = _bytes;
     // A short phone gets a shorter card, so the fields below it still fit on
@@ -502,7 +489,7 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
           border: Border.all(
               color: active ? AppColors.red : AppColors.hairlineStrong),
         ),
-        child: Text(_slotName(t, slot),
+        child: Text(mealSlotName(t, slot),
             style: AppTypography.bodyText.copyWith(
                 fontSize: 13.5,
                 color: active ? Colors.white : AppColors.textSecondary)),
@@ -510,16 +497,4 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
     );
   }
 
-  String _slotName(AppLocalizations t, MealSlot slot) {
-    switch (slot) {
-      case MealSlot.breakfast:
-        return t.slotBreakfast;
-      case MealSlot.lunch:
-        return t.slotLunch;
-      case MealSlot.dinner:
-        return t.slotDinner;
-      case MealSlot.snack:
-        return t.slotSnack;
-    }
-  }
 }
