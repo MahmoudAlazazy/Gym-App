@@ -8,6 +8,7 @@ import '../../domain/entities/catalogue_exercise.dart';
 import '../../domain/usecases/browse_catalogue.dart';
 import '../exercise_terms.dart';
 import '../../domain/favourites_source.dart';
+import '../all_exercises_controller.dart';
 import '../widgets/exercise_card.dart';
 
 /// The muscle chips, in the order the page shows them. Arms and legs are one
@@ -67,142 +68,39 @@ class AllExercisesScreen extends StatefulWidget {
 class _AllExercisesScreenState extends State<AllExercisesScreen> {
   final _search = TextEditingController();
   final ScrollController _scroll = ScrollController();
-  List<CatalogueExercise> _rows = const [];
-  int _chip = 0; // 0 all, 1 favourites, then the muscle filters
-  bool _loading = false;
-  bool _failed = false;
-  Set<String> _saved = const {};
+  late final AllExercisesController _ctl = AllExercisesController(
+    given: widget.exercises,
+    browse: widget.browse,
+    favourites: widget.favourites,
+    pageSize: widget.pageSize,
+    search: _search,
+  );
 
   @override
   void initState() {
     super.initState();
-    _search.addListener(_reload);
-    _load();
-    _loadSaved();
+    _search.addListener(_ctl.load);
+    _ctl.load();
+    _ctl.loadSaved();
   }
 
   @override
   void dispose() {
     _search.dispose();
     _scroll.dispose();
+    _ctl.dispose();
     super.dispose();
-  }
-
-  MuscleFilter? get _muscle =>
-      _chip >= 2 ? AllExercisesScreen.filters[_chip - 2] : null;
-
-  Future<void> _reload() => _load();
-
-  Future<void> _loadSaved() async {
-    final source = widget.favourites;
-    if (source == null) return;
-    try {
-      final ids = await source.ids();
-      if (mounted) setState(() => _saved = ids);
-    } catch (_) {
-      // A list that could not be read leaves the hearts empty rather than
-      // claiming an exercise is not saved when it is.
-    }
-  }
-
-  /// Saving is one tap and one row: shown at once, put back if the server says no.
-  Future<void> _toggleSaved(String id) async {
-    final source = widget.favourites;
-    if (source == null) return;
-    final wasSaved = _saved.contains(id);
-    setState(() {
-      _saved = wasSaved ? ({..._saved}..remove(id)) : {..._saved, id};
-    });
-    try {
-      if (wasSaved) {
-        await source.remove(id);
-      } else {
-        await source.add(id);
-      }
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _saved = wasSaved ? {..._saved, id} : ({..._saved}..remove(id));
-      });
-    }
-  }
-
-  /// Filtering the list it was handed: the same rules the server applies.
-  void _loadLocal() {
-    final query = _search.text.trim().toLowerCase();
-    final muscle = _muscle;
-    final rows = widget.exercises.where((e) {
-      if (muscle != null && !muscle.codes.contains(e.bodyPart)) return false;
-      if (query.isEmpty) return true;
-      return e.name.toLowerCase().contains(query) ||
-          (e.nameAr ?? '').toLowerCase().contains(query);
-    }).toList();
-    setState(() {
-      _rows = _chip == 1 ? const [] : rows;
-      _loading = false;
-      _failed = false;
-    });
-  }
-
-  Future<void> _load() async {
-    final browse = widget.browse;
-    if (browse == null) {
-      _loadLocal();
-      return;
-    }
-    final query = _search.text.trim();
-    final muscle = _muscle;
-    setState(() {
-      _loading = true;
-      _failed = false;
-    });
-    try {
-      // Favourites is a filter over the catalogue he can see: the saved ids come
-      // from the server and the rows are the same rows.
-      if (_chip == 1) {
-        final lists = await Future.wait([
-          browse(query: query, limit: widget.pageSize),
-        ]);
-        if (!mounted) return;
-        setState(() {
-          _rows = [
-            for (final list in lists)
-              for (final row in list)
-                if (_saved.contains(row.id)) row,
-          ];
-          _loading = false;
-        });
-        return;
-      }
-      final lists = await Future.wait([
-        if (muscle == null)
-          browse(query: query, limit: widget.pageSize)
-        else
-          for (final code in muscle.codes)
-            browse(query: query, bodyPart: code, limit: widget.pageSize),
-      ]);
-      if (!mounted) return;
-      setState(() {
-        _rows = [for (final list in lists) ...list];
-        _loading = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _failed = true;
-      });
-    }
-  }
-
-  void _pick(int chip) {
-    if (_chip == chip) return;
-    setState(() => _chip = chip);
-    _load();
   }
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _ctl,
+      builder: (context, _) => _page(context),
+    );
+  }
+
+  Widget _page(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -282,7 +180,7 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
               GestureDetector(
                 onTap: () {
                   _search.clear();
-                  _load();
+                  _ctl.load();
                 },
                 child: const Icon(Icons.close_rounded,
                     size: 17, color: AppColors.textDim),
@@ -297,14 +195,14 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
         itemCount: AllExercisesScreen.filters.length + 2,
         separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (context, i) {
-          final selected = i == _chip;
+          final selected = i == _ctl.chip;
           final label = i == 0
               ? l.filterAll
               : i == 1
                   ? l.filterFavourites
                   : AllExercisesScreen.filters[i - 2].label(l);
           return GestureDetector(
-            onTap: () => _pick(i),
+            onTap: () => _ctl.pick(i),
             behavior: HitTestBehavior.opaque,
             child: Container(
               alignment: Alignment.center,
@@ -342,14 +240,14 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
       );
 
   Widget _list(AppLocalizations l) {
-    if (_failed) {
+    if (_ctl.failed) {
       return Center(
         child: ScriptText(l.loadErrorTitle,
             style: AppTypography.bodyText
                 .copyWith(color: AppColors.textSecondary)),
       );
     }
-    if (_chip == 1 && _saved.isEmpty) {
+    if (_ctl.chip == 1 && _ctl.saved.isEmpty) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
         child: ScriptText(l.favouritesEmptyBody,
@@ -358,7 +256,7 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
             maxLines: 4),
       );
     }
-    if (_rows.isEmpty && _loading) {
+    if (_ctl.rows.isEmpty && _ctl.loading) {
       return const Center(
         child: SizedBox(
             width: 20,
@@ -367,7 +265,7 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
                 strokeWidth: 2.2, color: AppColors.red)),
       );
     }
-    if (_rows.isEmpty) {
+    if (_ctl.rows.isEmpty) {
       return Center(
         child: ScriptText(l.exercisesEmpty,
             style: AppTypography.bodyText
@@ -383,14 +281,16 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
         crossAxisSpacing: 12,
         childAspectRatio: 0.64,
       ),
-      itemCount: _rows.length,
+      itemCount: _ctl.rows.length,
       itemBuilder: (context, i) => ExerciseCard(
-        exercise: _rows[i],
+        exercise: _ctl.rows[i],
         arabic: Localizations.localeOf(context).languageCode == 'ar',
-        saved: _saved.contains(_rows[i].id),
-        onToggleSaved:
-            widget.favourites == null ? null : () => _toggleSaved(_rows[i].id),
-        onTap: widget.onOpen == null ? null : () => widget.onOpen!(_rows[i]),
+        saved: _ctl.saved.contains(_ctl.rows[i].id),
+        onToggleSaved: widget.favourites == null
+            ? null
+            : () => _ctl.toggleSaved(_ctl.rows[i].id),
+        onTap:
+            widget.onOpen == null ? null : () => widget.onOpen!(_ctl.rows[i]),
       ),
     );
   }
