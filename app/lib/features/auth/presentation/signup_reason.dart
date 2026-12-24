@@ -9,25 +9,28 @@ import '../../../../core/error/app_exception.dart';
 /// well as at the form, and both places must say the same thing.
 String signUpReason(Object? failure, AppLocalizations t) {
   if (failure is AppException) {
-    final message = failure.message.toLowerCase();
-    if (message.contains('already') || message.contains('exists')) {
-      return t.emailAlreadyUsed;
+    // The code, never the sentence. Matching English words inside the server's
+    // message meant any rewording there changed what the user saw, and an
+    // English sentence could land in an Arabic screen. The codes are the
+    // contract: email_already_registered and conflict from the API, network and
+    // timeout from the client itself.
+    switch (failure.code) {
+      case 'email_already_registered':
+      case 'conflict':
+        return t.emailAlreadyUsed;
+      case 'too_many_attempts':
+      case 'too_many_requests':
+        return t.signUpRateLimited;
+      case 'validation_failed':
+      case 'validation_error':
+      case 'incomplete':
+        return t.signUpEmailRejected;
+      case 'network':
+      case 'timeout':
+        return t.signUpNoConnection;
     }
-    if (message.contains('rate limit') || message.contains('too many')) {
-      return t.signUpRateLimited;
-    }
-    if (message.contains('invalid') && message.contains('email')) {
-      return t.signUpEmailRejected;
-    }
-    if (message.contains('password')) return t.passwordRejected;
-    if (message.contains('socket') ||
-        message.contains('connection') ||
-        message.contains('network') ||
-        message.contains('timed out')) {
-      return t.signUpNoConnection;
-    }
-    // Anything else is the server talking to us in its own words. Better a
-    // true sentence in English than a generic one that says nothing.
+    // A code this screen does not know yet: the server's own sentence is truer
+    // than a generic one, so it is shown rather than replaced.
     return failure.message;
   }
   if (failure != null) return failure.toString();

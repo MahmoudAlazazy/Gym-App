@@ -34,12 +34,3 @@ class UploadMembershipReceipt {
       _repository.uploadReceipt(bytes: bytes, extension: extension);
 }
 
-/// Ends a membership the client holds. The server closes it now, which is why
-/// the screen asks before it calls this.
-class CancelMembership {
-  const CancelMembership(this._repository);
-
-  final MembershipRepository _repository;
-
-  Future<void> call(String id) => _repository.cancel(id);
-}

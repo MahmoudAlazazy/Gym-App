@@ -300,8 +300,14 @@ abstract final class ServiceLocator {
     SessionHolder.instance.signedOut();
     cache.clear();
     await _tokenStore?.clear();
+    // The draft belongs to the account that was being created.
+    registrationDraft.clear();
+    // Only the account's own preferences. prefs.clear() also wiped the language
+    // he chose, the rest length he set and the fact that the notification
+    // permission was already asked: signing out sent an Arabic user back to
+    // English and asked for notifications again, every time.
     final prefs = await SharedPreferences.getInstance();
-    await prefs.clear();
+    await prefs.remove(PendingSetQueue.key);
   }
 
   static SignOut? get signOut {
@@ -511,11 +517,6 @@ abstract final class ServiceLocator {
   static LoadCoachPlans? get loadCoachPlans {
     final source = _coachPlansSource;
     return source == null ? null : LoadCoachPlans(source);
-  }
-
-  static CancelMembership? get cancelMembership {
-    final repo = _membershipRepository;
-    return repo == null ? null : CancelMembership(repo);
   }
 
   static SubmitMembershipRequest? get submitMembershipRequest {

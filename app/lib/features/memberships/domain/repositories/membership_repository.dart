@@ -17,5 +17,4 @@ abstract interface class MembershipRepository {
       {required Uint8List bytes, required String extension});
 
   /// Cancels the membership by its row id. The server ends it now.
-  Future<void> cancel(String id);
 }
