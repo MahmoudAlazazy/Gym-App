@@ -9,6 +9,7 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../catalogue/domain/entities/catalogue_exercise.dart';
 import '../../data/datasources/api_own_workout_source.dart';
 import '../widgets/exercise_title.dart';
+import '../widgets/own_plan_parts.dart';
 
 /// His own workout, being built.
 ///
@@ -276,9 +277,9 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
                           ? MainAxisAlignment.end
                           : MainAxisAlignment.start,
                       children: [
-                        _fact(l.setsWord, '${item.sets}'),
+                        PlanFactChip(l.setsWord, '${item.sets}'),
                         const SizedBox(width: 8),
-                        _fact(
+                        PlanFactChip(
                             l.repsWord,
                             arabic
                                 ? '${item.repHigh}–${item.repLow}'
@@ -319,24 +320,6 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
     );
   }
 
-  Widget _fact(String label, String value) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceAlt,
-          borderRadius: BorderRadius.circular(9),
-          border: Border.all(color: AppColors.hairline),
-        ),
-        child: Row(
-          children: [
-            Text(label,
-                style: AppTypography.caption
-                    .copyWith(fontSize: 11, color: AppColors.textDim)),
-            const SizedBox(width: 6),
-            Text(value, style: AppTypography.title.copyWith(fontSize: 15)),
-          ],
-        ),
-      );
-
   Widget _restRow(AppLocalizations l, int index, OwnWorkoutItem item) {
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
@@ -352,7 +335,7 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
               style: AppTypography.label
                   .copyWith(fontSize: 12, color: AppColors.textSecondary)),
           const Spacer(),
-          _step(Icons.remove_rounded, () {
+          PlanStepButton(Icons.remove_rounded, () {
             if (item.restSeconds <= 0) return;
             setState(() => _items[index] = item.copyWith(
                 restSeconds: (item.restSeconds - 15).clamp(0, 600)));
@@ -364,7 +347,7 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
                 textAlign: TextAlign.center,
                 style: AppTypography.title.copyWith(fontSize: 14)),
           ),
-          _step(Icons.add_rounded, () {
+          PlanStepButton(Icons.add_rounded, () {
             if (item.restSeconds >= 600) return;
             setState(() => _items[index] = item.copyWith(
                 restSeconds: (item.restSeconds + 15).clamp(0, 600)));
@@ -373,19 +356,6 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
       ),
     );
   }
-
-  Widget _step(IconData icon, VoidCallback onTap) => GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: 32,
-          height: 30,
-          decoration: BoxDecoration(
-            color: AppColors.surfaceCard,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(icon, size: 16, color: Colors.white),
-        ),
-      );
 
   Widget _tableHeader(AppLocalizations l, bool arabic) {
     final style =
