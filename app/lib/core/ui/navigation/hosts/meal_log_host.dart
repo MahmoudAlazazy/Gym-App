@@ -8,7 +8,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../features/meals/domain/entities/meal_entry.dart';
-import '../../../../features/meals/domain/entities/nutrition_target.dart';
+import '../../../../features/targets/domain/entities/nutrition_target.dart';
 import '../../../../features/meals/domain/usecases/meal_usecases.dart';
 import '../../../../features/nutrition/domain/nutrition_plan.dart';
 import '../../../../features/meals/presentation/screens/meal_log_screen.dart';

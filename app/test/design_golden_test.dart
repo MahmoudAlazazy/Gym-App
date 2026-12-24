@@ -29,7 +29,7 @@ import 'package:gym_app/features/coaches/presentation/screens/coaches_screen.dar
 import 'package:gym_app/features/form_check/presentation/screens/form_check_screen.dart';
 import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
 import 'package:gym_app/features/meals/domain/entities/meal_entry.dart';
-import 'package:gym_app/features/meals/domain/entities/nutrition_target.dart';
+import 'package:gym_app/features/targets/domain/entities/nutrition_target.dart';
 import 'package:gym_app/features/meals/presentation/screens/meal_check_in_screen.dart';
 import 'package:gym_app/features/meals/presentation/screens/meal_log_screen.dart';
 import 'package:gym_app/features/memberships/domain/entities/membership_plan.dart';
@@ -890,12 +890,14 @@ void main() {
                   foodId: 'usda-3'),
             ],
             target: NutritionTarget(
+              id: 't1',
+              source: 'coach',
+              approvedAt: day,
               effectiveFrom: day,
               energyKcal: 2200,
               proteinG: 165,
               carbG: 240,
               fatG: 70,
-              approvedByCoach: true,
             ),
             photos: const {MealSlot.lunch: 1},
           ),

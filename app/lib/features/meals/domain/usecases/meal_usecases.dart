@@ -1,5 +1,5 @@
 import '../entities/meal_entry.dart';
-import '../entities/nutrition_target.dart';
+import '../../../targets/domain/entities/nutrition_target.dart';
 import '../repositories/meal_repository.dart';
 
 /// Loads one day of the client's log and his approved target.

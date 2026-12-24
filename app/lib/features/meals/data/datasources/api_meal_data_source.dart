@@ -1,6 +1,6 @@
 import '../../../../core/network/api_client.dart';
 import '../../domain/entities/meal_entry.dart';
-import '../../domain/entities/nutrition_target.dart';
+import '../../../targets/domain/entities/nutrition_target.dart';
 import '../../../../core/network/mime_type.dart';
 import 'meal_data_source.dart';
 
@@ -180,14 +180,19 @@ class ApiMealDataSource implements MealDataSource {
     if (data is! Map<String, dynamic>) return null;
     final approved = data['approved'];
     if (approved is! Map<String, dynamic>) return null;
+    // The same entity the targets screen reads: one class for one row of
+    // api.nutrition_targets, so the meal day and the targets page can never
+    // disagree about what the coach set.
     return NutritionTarget(
+      id: approved['id'] as String? ?? '',
+      energyKcal: _num(approved['energy_kcal']).round(),
+      proteinG: _num(approved['protein_g']).round(),
+      carbG: _num(approved['carb_g']).round(),
+      fatG: _num(approved['fat_g']).round(),
+      source: approved['source'] as String? ?? 'coach',
+      approvedAt: _date(approved['approved_at'] ?? approved['effective_from']),
       effectiveFrom: _date(approved['effective_from']),
-      energyKcal: _num(approved['energy_kcal']),
-      proteinG: _num(approved['protein_g']),
-      carbG: _num(approved['carb_g']),
-      fatG: _num(approved['fat_g']),
-      fibreG: approved['fibre_g'] == null ? null : _num(approved['fibre_g']),
-      approvedByCoach: true,
+      setByName: approved['set_by_name'] as String?,
     );
   }
 }

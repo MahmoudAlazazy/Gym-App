@@ -1,5 +1,5 @@
 import '../entities/meal_entry.dart';
-import '../entities/nutrition_target.dart';
+import '../../../targets/domain/entities/nutrition_target.dart';
 
 abstract interface class MealRepository {
   Future<List<MealEntry>> entriesForDay(DateTime day);

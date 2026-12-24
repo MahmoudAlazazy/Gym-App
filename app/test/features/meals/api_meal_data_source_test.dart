@@ -159,7 +159,9 @@ void main() {
     final target = await _source().currentTarget();
     expect(target!.energyKcal, 2200);
     expect(target.proteinG, 160);
-    expect(target.fibreG, 30);
-    expect(target.approvedByCoach, isTrue);
+    // Fibre is not on the entity: the targets screen never shows it, and one
+    // class for one row is the point of F-14.
+    expect(target.isApproved, isTrue);
+    expect(target.source, 'coach');
   });
 }

@@ -1,5 +1,5 @@
 import '../../domain/entities/meal_entry.dart';
-import '../../domain/entities/nutrition_target.dart';
+import '../../../targets/domain/entities/nutrition_target.dart';
 import '../../domain/repositories/meal_repository.dart';
 import '../datasources/meal_data_source.dart';
 

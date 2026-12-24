@@ -5,7 +5,7 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../domain/entities/meal_entry.dart';
-import '../../domain/entities/nutrition_target.dart';
+import '../../../targets/domain/entities/nutrition_target.dart';
 import '../../../nutrition/domain/nutrition_plan.dart';
 
 /// The client's day, by meal slot. Every entry shows the numbers it was logged
@@ -119,11 +119,13 @@ class MealLogScreen extends StatelessWidget {
         (plan == null || plan.kcal <= 0
             ? null
             : NutritionTarget(
+                id: '',
+                source: 'plan',
                 effectiveFrom: _day,
-                energyKcal: plan.kcal,
-                proteinG: plan.protein,
-                carbG: plan.carbs,
-                fatG: plan.fat,
+                energyKcal: plan.kcal.round(),
+                proteinG: plan.protein.round(),
+                carbG: plan.carbs.round(),
+                fatG: plan.fat.round(),
               ));
     final pct = (t == null || t.energyKcal <= 0)
         ? null
@@ -175,13 +177,14 @@ class MealLogScreen extends StatelessWidget {
           Row(
             children: [
               _macro(AppLocalizations.of(context).macroProtein, totals.proteinG,
-                  t?.proteinG),
+                  t?.proteinG.toDouble()),
               const SizedBox(width: 14),
               _macro(AppLocalizations.of(context).macroCarb, totals.carbG,
-                  t?.carbG),
+                  t?.carbG.toDouble()),
               const SizedBox(width: 14),
               _macro(
-                  AppLocalizations.of(context).macroFat, totals.fatG, t?.fatG),
+                  AppLocalizations.of(context).macroFat, totals.fatG,
+                  t?.fatG.toDouble()),
               const Spacer(),
               if (t == null)
                 Text(AppLocalizations.of(context).noTargetYet,

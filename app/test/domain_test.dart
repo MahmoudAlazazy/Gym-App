@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_app/core/utils/calendar_grid.dart';
 import 'package:gym_app/features/meals/domain/entities/meal_entry.dart';
-import 'package:gym_app/features/meals/domain/entities/nutrition_target.dart';
+import 'package:gym_app/features/targets/domain/entities/nutrition_target.dart';
 import 'package:gym_app/features/meals/domain/repositories/meal_repository.dart';
 import 'package:gym_app/features/meals/domain/usecases/meal_usecases.dart';
 
@@ -134,12 +134,14 @@ void main() {
     test('returns the day it asked for and the approved target', () async {
       final day = DateTime(2026, 12, 14);
       final target = NutritionTarget(
+        id: 't1',
+        source: 'coach',
+        approvedAt: day,
         effectiveFrom: day,
         energyKcal: 2200,
         proteinG: 165,
         carbG: 240,
         fatG: 70,
-        approvedByCoach: true,
       );
       final repo = _FakeMealRepository(
         entries: [
@@ -151,7 +153,7 @@ void main() {
       final result = await LoadMealDay(repo)(day);
       expect(result.entries.length, 1);
       expect(result.target!.energyKcal, 2200);
-      expect(result.target!.approvedByCoach, isTrue);
+      expect(result.target!.isApproved, isTrue);
     });
   });
 
