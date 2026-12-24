@@ -278,7 +278,8 @@ class ApiClient {
       {required List<int> bytes,
       required String filename,
       String? contentType,
-      void Function(int sent, int total)? onProgress}) async {
+      void Function(int sent, int total)? onProgress,
+      bool isRetry = false}) async {
     String? token;
     try {
       token = await _tokens.readAccessToken();
@@ -301,6 +302,21 @@ class ApiClient {
             await _http.send(request).timeout(uploadTimeout))
         .timeout(uploadTimeout);
     final decoded = _decode(response.body);
+    // An upload is a call like any other: an access token that expired while
+    // the clip was being recorded must refresh and the file must go again,
+    // instead of the person losing the recording to a 401. The body is still in
+    // memory here, so the retry costs nothing but the second send.
+    if (response.statusCode == 401 && !isRetry) {
+      final refreshed = await _refreshOnce();
+      if (refreshed) {
+        return uploadFile(path,
+            bytes: bytes,
+            filename: filename,
+            contentType: contentType,
+            onProgress: onProgress,
+            isRetry: true);
+      }
+    }
     if (response.statusCode >= 200 && response.statusCode < 300) {
       if (decoded is Map<String, dynamic> && decoded.containsKey('data'))
         return decoded['data'];

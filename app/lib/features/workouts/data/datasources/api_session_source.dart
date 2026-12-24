@@ -1,4 +1,5 @@
 import '../../../../core/network/api_client.dart';
+import '../../domain/repositories/training_session.dart';
 import '../pending_set_queue.dart';
 
 /// The writes a client makes while he trains: he starts the assigned session,
@@ -7,7 +8,7 @@ import '../pending_set_queue.dart';
 /// Three calls the API already had and nothing in the app called:
 /// `POST /api/client/workouts/:id/start`, `.../logs`, `.../complete`, where the
 /// id is the assignment he was given.
-class ApiSessionSource {
+class ApiSessionSource implements TrainingSession {
   const ApiSessionSource(this._api, {PendingSetQueue? pendingSets})
       : _pendingSets = pendingSets;
 
@@ -17,6 +18,7 @@ class ApiSessionSource {
   /// wants to see the requests.
   final PendingSetQueue? _pendingSets;
 
+  @override
   Future<void> start(String assignmentId) async {
     await _api.post('/api/v1/client/workouts/$assignmentId/start');
     // A session opening is the first moment the phone is likely to be online
@@ -31,6 +33,7 @@ class ApiSessionSource {
     return queue.flush((set) => _postSet(set));
   }
 
+  @override
   Future<void> logSet({
     required String assignmentId,
     required String exerciseId,
@@ -72,11 +75,13 @@ class ApiSessionSource {
         if (set.weightKg != null) 'weight_kg': set.weightKg,
       });
 
+  @override
   Future<void> complete(String assignmentId) =>
       _api.post('/api/v1/client/workouts/$assignmentId/complete');
 
   /// Marks one exercise done or skipped inside the assignment. The API keeps
   /// this per exercise, so a tick on the plan survives closing the app.
+  @override
   Future<void> setExerciseStatus({
     required String assignmentId,
     required String exerciseId,

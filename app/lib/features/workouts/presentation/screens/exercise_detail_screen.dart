@@ -6,7 +6,7 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
-import '../../data/datasources/api_session_source.dart';
+import '../../domain/repositories/training_session.dart';
 import '../../data/rest_preference.dart';
 import '../widgets/exercise_media_panel.dart';
 import '../widgets/exercise_title.dart';
@@ -76,7 +76,7 @@ class ExerciseDetailScreen extends StatefulWidget {
 
   /// Where the ticks and the set logs go. Null in a golden or a build with no
   /// network, where the page shows its state and claims nothing was logged.
-  final ApiSessionSource? sessionSource;
+  final TrainingSession? sessionSource;
 
   /// Opens the session builder with this exercise in it. Null where there is
   /// nowhere to add it, and then the button is not drawn.
