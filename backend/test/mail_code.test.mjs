@@ -50,6 +50,7 @@ test('signup emails a six-digit code, and the same code finishes the account', a
     const found = message.text.match(CODE);
     assert.ok(found, 'the message carries a six-digit code');
     const code = found[1];
+    assert.ok(!message.subject.includes(code), 'the subject does not carry the code: provider logs list subjects');
     assert.ok(message.html.includes(code), 'the html body carries the same code');
     assert.ok(message.text.includes('FIT CLUB'), 'the message names the club');
 

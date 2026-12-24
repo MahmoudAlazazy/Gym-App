@@ -117,7 +117,30 @@ export interface SendResult {
   error?: string;
 }
 
-async function sendViaBrevo(opts: { to: string; subject: string; text: string; html: string }): Promise<SendResult> {
+/** A message, plus the strings inside it that must never reach a log line. */
+export interface MailOptions {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+  /** The code the message carries: masked wherever the message is logged. */
+  secrets?: string[];
+}
+
+/// Masks every secret in a string before it is logged.
+///
+/// A sign-in or reset code is a password: whoever reads it can take the account
+/// over. It belongs in the message the person receives and nowhere else, so the
+/// log transport and the provider error lines print it masked.
+function redact(value: string, secrets: string[] = []): string {
+  let out = value;
+  for (const secret of secrets) {
+    if (secret) out = out.split(secret).join('[code hidden]');
+  }
+  return out;
+}
+
+async function sendViaBrevo(opts: MailOptions): Promise<SendResult> {
   const from = fromAddress();
   const match = from.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
   const sender = match ? { name: match[1] || env.appName, email: match[2] } : { name: env.appName, email: from };
@@ -141,18 +164,18 @@ async function sendViaBrevo(opts: { to: string; subject: string; text: string; h
     const body: any = await res.json().catch(() => ({}));
     if (!res.ok) {
       const message = body?.message || `HTTP ${res.status}`;
-      console.error('[mail] brevo rejected the message:', message);
+      console.error('[mail] brevo rejected the message:', redact(message, opts.secrets));
       return { delivered: false, transport: 'brevo', error: message };
     }
     return { delivered: true, transport: 'brevo', message_id: body?.messageId };
   } catch (err: any) {
     const message = err?.message || String(err);
-    console.error('[mail] brevo send failed:', message);
+    console.error('[mail] brevo send failed:', redact(message, opts.secrets));
     return { delivered: false, transport: 'brevo', error: message };
   }
 }
 
-async function sendViaMailjet(opts: { to: string; subject: string; text: string; html: string }): Promise<SendResult> {
+async function sendViaMailjet(opts: MailOptions): Promise<SendResult> {
   const from = fromAddress();
   const match = from.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
   const sender = match
@@ -188,7 +211,7 @@ async function sendViaMailjet(opts: { to: string; subject: string; text: string;
         first?.Errors?.map((e: any) => e.ErrorMessage).join('; ') ||
         body?.ErrorMessage ||
         `HTTP ${res.status}`;
-      console.error('[mail] mailjet rejected the message:', message);
+      console.error('[mail] mailjet rejected the message:', redact(message, opts.secrets));
       return { delivered: false, transport: 'mailjet', error: message };
     }
     return {
@@ -198,12 +221,12 @@ async function sendViaMailjet(opts: { to: string; subject: string; text: string;
     };
   } catch (err: any) {
     const message = err?.message || String(err);
-    console.error('[mail] mailjet send failed:', message);
+    console.error('[mail] mailjet send failed:', redact(message, opts.secrets));
     return { delivered: false, transport: 'mailjet', error: message };
   }
 }
 
-async function sendViaElasticEmail(opts: { to: string; subject: string; text: string; html: string }): Promise<SendResult> {
+async function sendViaElasticEmail(opts: MailOptions): Promise<SendResult> {
   try {
     const res = await fetch(env.elasticEmailApiUrl, {
       method: 'POST',
@@ -228,18 +251,18 @@ async function sendViaElasticEmail(opts: { to: string; subject: string; text: st
     const body: any = await res.json().catch(() => ({}));
     if (!res.ok) {
       const message = body?.Error || body?.error || `HTTP ${res.status}`;
-      console.error('[mail] elastic email rejected the message:', message);
+      console.error('[mail] elastic email rejected the message:', redact(message, opts.secrets));
       return { delivered: false, transport: 'elasticemail', error: message };
     }
     return { delivered: true, transport: 'elasticemail', message_id: body?.MessageID || body?.TransactionID };
   } catch (err: any) {
     const message = err?.message || String(err);
-    console.error('[mail] elastic email send failed:', message);
+    console.error('[mail] elastic email send failed:', redact(message, opts.secrets));
     return { delivered: false, transport: 'elasticemail', error: message };
   }
 }
 
-export async function sendMail(opts: { to: string; subject: string; text: string; html: string }): Promise<SendResult> {
+export async function sendMail(opts: MailOptions): Promise<SendResult> {
   if (mode === 'memory') {
     outbox.push({ ...opts });
     return { delivered: true, transport: 'memory', message_id: `memory-${outbox.length}` };
@@ -254,7 +277,11 @@ export async function sendMail(opts: { to: string; subject: string; text: string
     return sendViaMailjet(opts);
   }
   if (!transporter) {
-    console.log(`[mail] (not configured) to=${opts.to} subject=${opts.subject}\n${opts.text}`);
+    // The body carries the code, so it is masked here: a host log is readable by
+    // anyone with access to the dashboard, and a code in it is an account.
+    console.log(
+      `[mail] (not configured) to=${opts.to} subject=${redact(opts.subject, opts.secrets)}\n${redact(opts.text, opts.secrets)}`,
+    );
     return { delivered: false, transport: 'log' };
   }
   try {
@@ -268,7 +295,7 @@ export async function sendMail(opts: { to: string; subject: string; text: string
     const preview = mode === 'ethereal' ? nodemailer.getTestMessageUrl(info) || undefined : undefined;
     return { delivered: true, transport: mode, message_id: info.messageId, preview_url: preview };
   } catch (err: any) {
-    console.error('[mail] send failed:', err?.message || err);
+    console.error('[mail] send failed:', redact(String(err?.message || err), opts.secrets));
     return { delivered: false, transport: mode, error: err?.message || String(err) };
   }
 }
@@ -353,7 +380,9 @@ export function verificationEmail(p: { name?: string | null; code: string; minut
   `,
     { footerUrl: false },
   );
-  return { subject: `${env.appName}: confirm your email (${p.code})`, text, html };
+  // No code in the subject: provider dashboards and mail previews list subjects,
+  // and a code read there finishes the signup without the inbox.
+  return { subject: `${env.appName}: confirm your email`, text, html, secrets: [p.code] };
 }
 
 export function passwordResetEmail(p: { name?: string | null; code: string; minutes: number }) {
@@ -378,7 +407,7 @@ export function passwordResetEmail(p: { name?: string | null; code: string; minu
   `,
     { footerUrl: false },
   );
-  return { subject: `${env.appName}: reset your password (${p.code})`, text, html };
+  return { subject: `${env.appName}: reset your password`, text, html, secrets: [p.code] };
 }
 
 export function coachDecisionEmail(p: { name?: string | null; approved: boolean; reason?: string | null }) {
