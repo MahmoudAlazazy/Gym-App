@@ -1,4 +1,4 @@
-import '../../../../core/error/app_exception.dart';
+import '../../../../core/error/repository_guard.dart';
 import '../../domain/entities/coach.dart';
 import '../../domain/repositories/coach_directory_repository.dart';
 import '../datasources/coach_data_source.dart';
@@ -20,12 +20,8 @@ class CoachDirectoryRepositoryImpl implements CoachDirectoryRepository {
   Future<Coach?> byId(String id) => _guard(() => _remote.byId(id));
 
   Future<T> _guard<T>(Future<T> Function() run) async {
-    try {
+    return guardRepository(() async {
       return await run();
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      throw AppException(e.toString(), code: 'unknown');
-    }
+    });
   }
 }

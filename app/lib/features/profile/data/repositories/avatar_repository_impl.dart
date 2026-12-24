@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 
-import '../../../../core/error/app_exception.dart';
+import '../../../../core/error/repository_guard.dart';
 import '../../domain/repositories/avatar_repository.dart';
 import '../datasources/avatar_data_source.dart';
 
@@ -14,12 +14,8 @@ class AvatarRepositoryImpl implements AvatarRepository {
   @override
   Future<String> upload(
       {required Uint8List bytes, required String extension}) async {
-    try {
+    return guardRepository(() async {
       return await _gateway.upload(bytes: bytes, extension: extension);
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      throw AppException(e.toString(), code: 'unknown');
-    }
+    });
   }
 }

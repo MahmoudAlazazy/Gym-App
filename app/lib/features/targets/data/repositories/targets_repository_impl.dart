@@ -1,4 +1,4 @@
-import '../../../../core/error/app_exception.dart';
+import '../../../../core/error/repository_guard.dart';
 import '../../domain/entities/nutrition_target.dart';
 import '../../domain/entities/target_suggestion.dart';
 import '../../domain/entities/targets_view.dart';
@@ -34,12 +34,8 @@ class TargetsRepositoryImpl implements TargetsRepository {
           ));
 
   Future<T> _guard<T>(Future<T> Function() run) async {
-    try {
+    return guardRepository(() async {
       return await run();
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      throw AppException(e.toString(), code: 'unknown');
-    }
+    });
   }
 }

@@ -1,4 +1,4 @@
-import '../../../../core/error/app_exception.dart';
+import '../../../../core/error/repository_guard.dart';
 import '../../domain/entities/app_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_data_source.dart';
@@ -67,12 +67,8 @@ class AuthRepositoryImpl implements AuthRepository {
       _guard(() => _remote.deleteAccount(password: password));
 
   Future<T> _guard<T>(Future<T> Function() run) async {
-    try {
+    return guardRepository(() async {
       return await run();
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      throw AppException(e.toString(), code: 'unknown');
-    }
+    });
   }
 }
