@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show ImageByteFormat;
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -360,10 +361,34 @@ void main() {
   setUpAll(() async {
     await loadFonts();
     File('/tmp/qa-walk.txt').writeAsStringSync('');
+    // The walk taps every control, including the meal-photo picker. file_picker
+    // 13 goes through its platform interface, which has no implementation under
+    // flutter_test and throws; a cancel (an empty list) is what a real device
+    // returns when the sheet is dismissed, so the walk sees the same screen.
+    FilePickerPlatform.instance = _CancelledPicker();
   });
 
   for (final entry in allScreens().entries) {
     testWidgets(
         'walk ${entry.key}', (tester) => _walk(tester, entry.key, entry.value));
   }
+}
+
+/// A picker that behaves like a dismissed sheet: no files, no bytes.
+class _CancelledPicker extends FilePickerPlatform {
+  @override
+  Future<List<PlatformFile>> pickFiles({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    void Function(FilePickerStatus)? onFileLoading,
+    int compressionQuality = 0,
+    AndroidOptions androidOptions = const AndroidOptions(),
+    DarwinOptions darwinOptions = const DarwinOptions(),
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
+  }) async =>
+      const <PlatformFile>[];
 }
