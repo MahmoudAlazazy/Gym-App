@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/error/coach_error_text.dart';
@@ -63,7 +64,7 @@ class CataloguePickerState extends State<CataloguePicker> {
       setState(() {
         _loading = false;
         // The catalogue did not load: say that, not what the socket said.
-        debugPrint('catalogue load failed: $error');
+        if (kDebugMode) debugPrint('catalogue load failed: $error');
         _error = coachErrorText(AppLocalizations.of(context), error);
       });
     }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/error/coach_error_text.dart';
@@ -143,7 +144,7 @@ class _CoachApplicationFlowState extends State<CoachApplicationFlow> {
       setState(() => _busy = false);
       // The code says what happened; the sentence says what he can do. The
       // exception itself is never put on the screen.
-      debugPrint('coach application submit failed: $error');
+      if (kDebugMode) debugPrint('coach application submit failed: $error');
       _toast(coachErrorText(l, error));
     }
   }
@@ -169,7 +170,7 @@ class _CoachApplicationFlowState extends State<CoachApplicationFlow> {
     } catch (error) {
       if (!mounted) return false;
       setState(() => _busy = false);
-      debugPrint('coach email verification failed: $error');
+      if (kDebugMode) debugPrint('coach email verification failed: $error');
       _toast(coachErrorText(AppLocalizations.of(context), error));
       return false;
     }

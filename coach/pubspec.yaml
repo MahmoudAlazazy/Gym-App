@@ -13,7 +13,7 @@ dependencies:
     sdk: flutter
   intl: any
   shared_preferences: ^2.5.3
-  flutter_secure_storage: ^9.2.2
+  flutter_secure_storage: ^9.2.4
   image_picker: 1.1.2
   # The barcode lookup talks to Open Food Facts over HTTPS; nothing else in the
   # app leaves Supabase.

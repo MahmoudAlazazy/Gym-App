@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/di/app_scope.dart';
@@ -173,7 +174,7 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
       Navigator.of(context).pop(true);
     } on AppException catch (error) {
       if (!mounted) return;
-      debugPrint('program save failed: $error');
+      if (kDebugMode) debugPrint('program save failed: $error');
       setState(() {
         _saving = false;
         _error = programId == null
@@ -182,7 +183,7 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      debugPrint('program save failed: $error');
+      if (kDebugMode) debugPrint('program save failed: $error');
       setState(() {
         _saving = false;
         _error = programId == null

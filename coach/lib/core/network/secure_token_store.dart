@@ -14,23 +14,39 @@ class SecureTokenStore implements TokenStore {
 
   final FlutterSecureStorage _storage;
 
+  /// The pair as this process last wrote it.
+  ///
+  /// The keystore is where it lives between launches, but a read straight after
+  /// a write is not guaranteed to see it back. That made a coach who had just
+  /// signed in land on the sign-in screen again, so a write updates this cache
+  /// first and the rest of the same launch never depends on the round-trip.
+  static String? _cachedAccess;
+  static String? _cachedRefresh;
+
   static const _accessKey = 'fitclub.access_token';
   static const _refreshKey = 'fitclub.refresh_token';
 
   @override
-  Future<String?> readAccessToken() => _storage.read(key: _accessKey);
+  Future<String?> readAccessToken() async =>
+      _cachedAccess ?? await _storage.read(key: _accessKey);
 
   @override
-  Future<String?> readRefreshToken() => _storage.read(key: _refreshKey);
+  Future<String?> readRefreshToken() async =>
+      _cachedRefresh ?? await _storage.read(key: _refreshKey);
 
   @override
-  Future<void> save({required String accessToken, required String refreshToken}) async {
+  Future<void> save(
+      {required String accessToken, required String refreshToken}) async {
+    _cachedAccess = accessToken;
+    _cachedRefresh = refreshToken;
     await _storage.write(key: _accessKey, value: accessToken);
     await _storage.write(key: _refreshKey, value: refreshToken);
   }
 
   @override
   Future<void> clear() async {
+    _cachedAccess = null;
+    _cachedRefresh = null;
     await _storage.delete(key: _accessKey);
     await _storage.delete(key: _refreshKey);
   }

@@ -1,6 +1,5 @@
-import 'dart:typed_data';
-
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/error/coach_error_text.dart';
@@ -158,7 +157,7 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
       if (!mounted) return;
       // A file the phone would not open is the file's answer, not the account's:
       // the sentence says which one it was.
-      debugPrint('coach document pick failed: $e');
+      if (kDebugMode) debugPrint('coach document pick failed: $e');
       setState(() {
         _picking = false;
         _documentError = coachErrorText(t, e);
