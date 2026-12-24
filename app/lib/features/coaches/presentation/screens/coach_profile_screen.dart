@@ -15,6 +15,7 @@ import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../memberships/domain/entities/membership_plan.dart';
+import '../../../memberships/presentation/plan_selection.dart';
 import '../specialty_labels.dart';
 import '../widgets/coach_stat_tile.dart';
 import '../../../memberships/domain/usecases/load_membership_offers.dart';
@@ -148,7 +149,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
     if (widget.capture) {
       _plans = widget.initialPlans ?? const [];
       _plansLoaded = _plans.isNotEmpty;
-      _selected = widget.initialSelected ?? _bestValue(_plans);
+      _selected = widget.initialSelected ?? longestPlanIndex(_plans);
       _active = widget.initialActive;
       _awaitingReview = false;
       return;
@@ -179,7 +180,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
       setState(() {
         _plans = plans;
         _plansLoaded = true;
-        _selected = _bestValue(plans);
+        _selected = longestPlanIndex(plans);
       });
       _selectHeldTier();
     }).catchError((Object error) {
@@ -196,11 +197,8 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
   /// The tier he is on is the one the page marks, whether or not it is the
   /// longest: a membership he holds is not a suggestion.
   void _selectHeldTier() {
-    final active = _active;
-    if (active == null || _plans.isEmpty) return;
-    final index =
-        _plans.indexWhere((p) => p.intervalMonths == active.intervalMonths);
-    if (index >= 0 && index != _selected) setState(() => _selected = index);
+    final index = heldTierIndex(_plans, _active?.intervalMonths);
+    if (index != null && index != _selected) setState(() => _selected = index);
   }
 
   @override
@@ -636,13 +634,6 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
   }
 
   /// The tier with the longest interval: the coach's own best value.
-  int _bestValue(List<MembershipPlan> plans) {
-    var best = 0;
-    for (var i = 1; i < plans.length; i++) {
-      if (plans[i].intervalMonths > plans[best].intervalMonths) best = i;
-    }
-    return best;
-  }
 
   MembershipPlan? get _chosenPlan {
     final plans = _plans;
@@ -708,7 +699,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
       setState(() {
         _plans = plans;
         _plansLoaded = true;
-        _selected = _bestValue(plans);
+        _selected = longestPlanIndex(plans);
       });
     }).catchError((Object error) {
       if (!mounted) return;
