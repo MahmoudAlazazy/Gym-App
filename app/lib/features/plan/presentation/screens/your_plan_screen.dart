@@ -10,6 +10,7 @@ import '../../../../core/utils/week_days.dart';
 import '../../domain/entities/week_plan.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../plan_session_text.dart';
 import '../week_plan_cubit.dart';
 import '../widgets/plan_rows.dart';
 
@@ -134,15 +135,6 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
 
   /// "45 دقيقة · 4 تمارين", built from what is known: a part with no data is
   /// left out rather than shown as a zero, and the words come from the language.
-  String? _summary(PlanSession session, AppLocalizations l) {
-    final minutes = session.durationMinutes;
-    final exercises = session.exerciseCount;
-    if (minutes == null && exercises <= 0) return null;
-    if (minutes == null) return l.homeExercisesOnly(exercises);
-    if (exercises <= 0) return l.homeMinutesOnly(minutes);
-    return l.homeFactLine(minutes, exercises);
-  }
-
   /// The Sunday that starts the week the plan sits in.
   ///
   /// Sunday, not Monday, because the progress chart's axis starts on Sunday:
@@ -420,8 +412,8 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
       ],
       for (var i = 0; i < done.length; i++) ...[
         PlanSessionCard(
-          _nameOf(done[i], l),
-          _summary(done[i], l) ?? '',
+          sessionName(done[i], l),
+          sessionSummary(done[i], l) ?? '',
           done: true,
           height: i == 0 ? 73 : 65,
           session: done[i],
@@ -446,9 +438,9 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                       : grouped[i].mine
                           ? Icons.person_rounded
                           : Icons.accessibility_new_rounded,
-                  _nameOf(grouped[i], l),
-                  _summary(grouped[i], l),
-                  day: _dayLine(grouped[i].date, l),
+                  sessionName(grouped[i], l),
+                  sessionSummary(grouped[i], l),
+                  day: sessionDayLine(grouped[i].date, l),
                   done: false,
                   mine: grouped[i].mine,
                   onTap: grouped[i].assignmentId == null
@@ -529,11 +521,11 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 10),
-                ScriptText(_nameOf(session, l),
+                ScriptText(sessionName(session, l),
                     style: AppTypography.title
                         .copyWith(fontSize: 20, letterSpacing: -0.3)),
                 const SizedBox(height: 2),
-                ScriptText(_summary(session, l) ?? '',
+                ScriptText(sessionSummary(session, l) ?? '',
                     style: AppTypography.subtitle.copyWith(
                         fontSize: 13, color: const Color(0xFFE8D6D6))),
                 if (muscles.isNotEmpty) ...[
@@ -586,16 +578,4 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
   }
 
   /// The real day a row falls on, in the client's language: "الأربع 16".
-  String _dayLine(DateTime date, AppLocalizations l) =>
-      '${WeekDays.shortFor(l, date)} ${date.day}';
-}
-
-/// The session's name in the language the page is speaking: the Arabic name the
-/// server holds when there is one, otherwise what the coach wrote himself. A
-/// session with neither falls back to the word for "session", never to English.
-String _nameOf(PlanSession session, AppLocalizations l) {
-  final arabic = l.localeName.startsWith('ar');
-  final name = session.titleIn(arabic) ?? session.labelIn(arabic);
-  if (name != null && name.trim().isNotEmpty) return name.trim();
-  return l.sessionWord;
 }
