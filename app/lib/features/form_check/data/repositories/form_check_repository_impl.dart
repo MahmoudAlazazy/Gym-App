@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 
 import '../../../../core/error/app_exception.dart';
+import '../../../../core/error/repository_guard.dart';
 import '../../../../core/services/document_picker.dart';
 import '../../domain/entities/form_check_clip.dart';
 import '../../domain/repositories/form_check_repository.dart';
@@ -28,15 +29,11 @@ class FormCheckRepositoryImpl implements FormCheckRepository {
     }
     final path =
         '$userId/${DateTime.now().millisecondsSinceEpoch}.${clip.extension}';
-    try {
+    return guardRepository(() async {
       await _gateway.uploadBytes(
           path: path, bytes: clip.bytes, extension: clip.extension);
       return path;
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      throw AppException(e.toString(), code: 'unknown');
-    }
+    });
   }
 
   @override
@@ -54,7 +51,7 @@ class FormCheckRepositoryImpl implements FormCheckRepository {
     if (coachId == null) {
       throw const AppException('This client has no coach yet.', code: FormCheckRepository.noCoach);
     }
-    try {
+    return guardRepository(() async {
       final id = await _gateway.insertClip(
         clientId: userId,
         coachId: coachId,
@@ -71,44 +68,28 @@ class FormCheckRepositoryImpl implements FormCheckRepository {
         durationSeconds: durationSeconds,
         note: note,
       );
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      throw AppException(e.toString(), code: 'unknown');
-    }
+    });
   }
 
   @override
   Future<List<CoachClip>> clipsForClient(String clientId) async {
-    try {
+    return guardRepository(() async {
       return await _gateway.clipsForClient(clientId);
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      throw AppException(e.toString(), code: 'unknown');
-    }
+    });
   }
 
   @override
   Future<String> signedUrl(String storagePath) async {
-    try {
+    return guardRepository(() async {
       return await _gateway.createSignedUrl(storagePath);
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      throw AppException(e.toString(), code: 'unknown');
-    }
+    });
   }
 
   @override
   Future<void> markWatched(String clipId) async {
-    try {
+    return guardRepository(() async {
       await _gateway.markWatched(clipId);
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      throw AppException(e.toString(), code: 'unknown');
-    }
+    });
   }
 }
 

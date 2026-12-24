@@ -1,4 +1,4 @@
-import '../../../../core/error/app_exception.dart';
+import '../../../../core/error/repository_guard.dart';
 import '../../domain/entities/app_notification.dart';
 import '../../domain/repositories/notifications_repository.dart';
 import '../datasources/notifications_gateway.dart';
@@ -16,14 +16,10 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
 
   @override
   Future<List<AppNotification>> list() async {
-    try {
+    return guardRepository(() async {
       final rows = await _gateway.selectRows();
       return [for (final row in rows) notificationFromRow(row)];
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      throw AppException(e.toString(), code: 'unknown');
-    }
+    });
   }
 
   @override
@@ -44,13 +40,9 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
 
   @override
   Future<void> markRead(String id) async {
-    try {
+    return guardRepository(() async {
       await _gateway.updateReadAt(id, DateTime.now());
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      throw AppException(e.toString(), code: 'unknown');
-    }
+    });
   }
 
   @override
@@ -59,24 +51,16 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
     required String token,
     required String platform,
   }) async {
-    try {
+    return guardRepository(() async {
       await _gateway.upsertDeviceToken(
           userId: userId, token: token, platform: platform);
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      throw AppException(e.toString(), code: 'unknown');
-    }
+    });
   }
 
   @override
   Future<void> forgetDeviceToken(String token) async {
-    try {
+    return guardRepository(() async {
       await _gateway.deleteDeviceToken(token);
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      throw AppException(e.toString(), code: 'unknown');
-    }
+    });
   }
 }
