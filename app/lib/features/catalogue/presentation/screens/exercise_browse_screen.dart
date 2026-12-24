@@ -5,6 +5,7 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../domain/entities/catalogue_exercise.dart';
 import '../../domain/usecases/browse_catalogue.dart';
+import '../catalogue_browse_controller.dart';
 import '../exercise_terms.dart';
 import '../widgets/exercise_row.dart';
 
@@ -31,25 +32,22 @@ class ExerciseBrowseScreen extends StatefulWidget {
 
 class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
   final _search = TextEditingController();
-  List<CatalogueExercise> _rows = const [];
-  String? _bodyPart;
-  String? _equipment;
-  bool _loading = false;
-  String? _error;
-
-  bool get _live => widget.browse != null;
+  late final CatalogueBrowseController _ctl = CatalogueBrowseController(
+    given: widget.exercises,
+    browse: widget.browse,
+    search: _search,
+  );
 
   @override
   void initState() {
     super.initState();
-    _rows = widget.exercises;
-    _search.addListener(_load);
+    _search.addListener(_ctl.load);
     // Open with the list, not with an empty screen that waits for a keystroke.
     // The read is cache-first, so a second visit paints the previous rows while
     // the fresh copy is on its way.
-    if (_live) {
+    if (_ctl.live) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _load();
+        if (mounted) _ctl.load();
       });
     }
   }
@@ -57,48 +55,8 @@ class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
   @override
   void dispose() {
     _search.dispose();
+    _ctl.dispose();
     super.dispose();
-  }
-
-  Future<void> _load() async {
-    if (!_live) {
-      final q = _search.text.trim().toLowerCase();
-      setState(() {
-        _rows = widget.exercises.where((e) {
-          final matchesText = q.isEmpty || e.name.toLowerCase().contains(q);
-          final matchesPart = _bodyPart == null || e.bodyPart == _bodyPart;
-          final matchesKit = _equipment == null || e.equipment == _equipment;
-          return matchesText && matchesPart && matchesKit;
-        }).toList();
-      });
-      return;
-    }
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final rows = await widget.browse!(
-        query: _search.text,
-        bodyPart: _bodyPart,
-        equipment: _equipment,
-      );
-      if (!mounted) return;
-      setState(() {
-        _rows = rows;
-        _loading = false;
-      });
-    } catch (e, stack) {
-      // The user sees one sentence; the cause goes to the log so a failure can
-      // be diagnosed instead of disappearing into a spinner.
-      debugPrint('[catalogue] browse failed: $e');
-      debugPrintStack(stackTrace: stack, maxFrames: 6);
-      if (!mounted) return;
-      setState(() {
-        _error = 'Could not load the catalogue.'; // replaced at render time
-        _loading = false;
-      });
-    }
   }
 
   List<String> get _bodyParts {
@@ -115,6 +73,13 @@ class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _ctl,
+      builder: (context, _) => _page(context),
+    );
+  }
+
+  Widget _page(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -132,7 +97,8 @@ class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
                   _LanguageSwitch(),
                   const SizedBox(width: 10),
                   Text(
-                      AppLocalizations.of(context).exercisesShown(_rows.length),
+                      AppLocalizations.of(context)
+                          .exercisesShown(_ctl.rows.length),
                       style: AppTypography.caption
                           .copyWith(color: AppColors.textDim)),
                 ],
@@ -179,39 +145,36 @@ class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                 children: [
                   _chip(
-                    label: _bodyPart == null
+                    label: _ctl.bodyPart == null
                         ? AppLocalizations.of(context).exercisesBodyPart
                         : bodyPartName(
-                            AppLocalizations.of(context), _bodyPart!),
-                    active: _bodyPart != null,
-                    onTap: () => _pick(_bodyParts, _bodyPart,
-                        (v) => setState(() => _bodyPart = v)),
+                            AppLocalizations.of(context), _ctl.bodyPart!),
+                    active: _ctl.bodyPart != null,
+                    onTap: () => _pick(_bodyParts, _ctl.bodyPart,
+                        (v) => _ctl.chooseBodyPart(v)),
                   ),
                   const SizedBox(width: 8),
                   _chip(
-                    label: _equipment == null
+                    label: _ctl.equipment == null
                         ? AppLocalizations.of(context).exercisesEquipment
                         : equipmentName(
-                            AppLocalizations.of(context), _equipment!),
-                    active: _equipment != null,
-                    onTap: () => _pick(_equipmentOptions, _equipment,
-                        (v) => setState(() => _equipment = v)),
+                            AppLocalizations.of(context), _ctl.equipment!),
+                    active: _ctl.equipment != null,
+                    onTap: () => _pick(_equipmentOptions, _ctl.equipment,
+                        (v) => _ctl.chooseEquipment(v)),
                   ),
-                  if (_bodyPart != null || _equipment != null) ...[
+                  if (_ctl.bodyPart != null || _ctl.equipment != null) ...[
                     const SizedBox(width: 8),
                     _chip(
                       label: AppLocalizations.of(context).exercisesClear,
                       active: false,
-                      onTap: () => setState(() {
-                        _bodyPart = null;
-                        _equipment = null;
-                      }),
+                      onTap: () => _ctl.clearFilters(),
                     ),
                   ],
                 ],
               ),
             ),
-            if (_loading)
+            if (_ctl.loading)
               const Padding(
                 padding: EdgeInsets.only(top: 4),
                 child: LinearProgressIndicator(
@@ -220,12 +183,12 @@ class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
                     color: AppColors.red),
               ),
             Expanded(
-              child: _error != null
+              child: _ctl.error != null
                   ? Center(
                       child: Text(AppLocalizations.of(context).exercisesError,
                           style: AppTypography.bodyText
                               .copyWith(color: AppColors.textSecondary)))
-                  : _rows.isEmpty
+                  : _ctl.rows.isEmpty
                       ? Center(
                           child: Text(
                               AppLocalizations.of(context).exercisesEmpty,
@@ -233,10 +196,10 @@ class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
                                   .copyWith(color: AppColors.textSecondary)))
                       : ListView.separated(
                           padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
-                          itemCount: _rows.length,
+                          itemCount: _ctl.rows.length,
                           separatorBuilder: (_, __) =>
                               const SizedBox(height: 8),
-                          itemBuilder: (context, i) => _row(_rows[i]),
+                          itemBuilder: (context, i) => _row(_ctl.rows[i]),
                         ),
             ),
           ],
@@ -313,7 +276,7 @@ class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
       ),
     );
     set(chosen);
-    await _load();
+    await _ctl.load();
   }
 }
 
