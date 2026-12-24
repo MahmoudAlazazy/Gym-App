@@ -17,8 +17,13 @@ class SessionHolder {
 
   bool get isSignedIn => _userId != null;
 
+  /// Called after the id is set, so whoever needs a token for this account
+  /// (the push registrar) can register it without every sign-in path knowing.
+  static void Function()? onSignedIn;
+
   void signedIn(String userId) {
     _userId = userId;
+    onSignedIn?.call();
   }
 
   /// Called after the id is cleared, so whoever holds per-account data (the

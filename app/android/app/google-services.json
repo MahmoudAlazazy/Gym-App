@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1065585283039",
+    "project_id": "fitclub-5b6ee",
+    "storage_bucket": "fitclub-5b6ee.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1065585283039:android:8850c6f3fc0dbf1a1a7e6a",
+        "android_client_info": {
+          "package_name": "com.fitclub.client"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA8eIdpVurIpxqZ2wLDXVHKqg9t6hbWqX8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
