@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
-import 'package:gym_app/core/error/app_exception.dart';
 import 'package:gym_app/core/ui/theme/app_colors.dart';
 import 'package:gym_app/core/ui/theme/app_typography.dart';
 import 'package:gym_app/core/ui/widgets/load_states.dart';
@@ -12,6 +11,7 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../domain/content_source.dart';
+import '../content_page_controller.dart';
 import '../../domain/content_page.dart';
 
 /// A page the admin writes, read from the server by its slug.
@@ -35,47 +35,21 @@ class ContentPageHost extends StatefulWidget {
 }
 
 class _ContentPageHostState extends State<ContentPageHost> {
-  ContentPage? _page;
-  bool _busy = true;
-  bool _failed = false;
-  bool _missing = false;
+  late final ContentPageController _page = ContentPageController(
+    slug: widget.slug,
+    source: widget.source,
+  );
 
   @override
   void initState() {
     super.initState();
-    _load();
+    _page.load();
   }
 
-  Future<void> _load() async {
-    final source = widget.source;
-    setState(() {
-      _busy = true;
-      _failed = false;
-      _missing = false;
-    });
-    try {
-      final page = source == null ? null : await source.bySlug(widget.slug);
-      if (!mounted) return;
-      setState(() {
-        _page = page;
-        _missing = page == null;
-        _busy = false;
-      });
-    } on AppException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        // A page the admin has not published is not a fault: it is empty.
-        _missing = e.code == 'not_found';
-        _failed = !_missing;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _failed = true;
-      });
-    }
+  @override
+  void dispose() {
+    _page.dispose();
+    super.dispose();
   }
 
   /// The page's own type: the display face for headings, the body face for
@@ -111,9 +85,16 @@ class _ContentPageHostState extends State<ContentPageHost> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _page,
+      builder: (context, _) => _pageView(context),
+    );
+  }
+
+  Widget _pageView(BuildContext context) {
     final t = AppLocalizations.of(context);
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
-    final page = _page;
+    final page = _page.page;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -144,18 +125,18 @@ class _ContentPageHostState extends State<ContentPageHost> {
 
   Widget _body(BuildContext context, AppLocalizations t, bool arabic,
       ContentPage? page) {
-    if (_busy) {
+    if (_page.busy) {
       return const Center(child: CircularProgressIndicator(strokeWidth: 2));
     }
-    if (_failed) {
+    if (_page.failed) {
       return LoadErrorState(
         title: t.loadErrorTitle,
         message: t.loadErrorBody,
         retryLabel: t.retry,
-        onRetry: _load,
+        onRetry: _page.load,
       );
     }
-    if (_missing || page == null || page.body(arabic).trim().isEmpty) {
+    if (_page.missing || page == null || page.body(arabic).trim().isEmpty) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(28),
