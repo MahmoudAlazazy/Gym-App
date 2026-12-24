@@ -14,6 +14,11 @@ import 'package:gym_app/core/error/app_failure.dart';
 /// the conversation.
 
 class _Fake implements ChatRepository {
+
+  @override
+  Future<Either<AppFailure, List<ChatMessage>>> olderThan(DateTime before,
+          {int limit = 50}) async =>
+      right(const <ChatMessage>[]);
   _Fake({this.watchFails = false});
 
   final bool watchFails;

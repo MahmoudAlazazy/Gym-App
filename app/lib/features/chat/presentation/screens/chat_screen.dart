@@ -417,7 +417,20 @@ class _ChatScreenState extends State<ChatScreen> {
                       // Anchored to the bottom like a real thread: the latest
                       // message sits just above the input, and a short
                       // conversation does not float at the top of an empty screen.
-                      : ListView.separated(
+                      // The list is reversed, so the oldest end is the far
+                      // one: reaching it asks the cubit for the page before.
+                      // Nothing is added to the screen to do it.
+                      : NotificationListener<ScrollNotification>(
+                          onNotification: (notification) {
+                            final metrics = notification.metrics;
+                            if (metrics.axis == Axis.vertical &&
+                                metrics.pixels >=
+                                    metrics.maxScrollExtent - 240) {
+                              cubit?.loadOlder();
+                            }
+                            return false;
+                          },
+                          child: ListView.separated(
                           reverse: true,
                           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                           itemCount: _messages.length,
@@ -434,6 +447,7 @@ class _ChatScreenState extends State<ChatScreen> {
                               onMenu: () => _showMessageMenu(message),
                             );
                           },
+                          ),
                         ),
             ),
             // Typing is presence, so it is only ever shown while the other

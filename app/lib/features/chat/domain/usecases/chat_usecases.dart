@@ -14,6 +14,16 @@ class LoadConversation {
       _repository.conversation();
 }
 
+class LoadOlderMessages {
+  const LoadOlderMessages(this._repository);
+
+  final ChatRepository _repository;
+
+  Future<Either<AppFailure, List<ChatMessage>>> call(DateTime before,
+          {int limit = 50}) =>
+      _repository.olderThan(before, limit: limit);
+}
+
 class WatchConversation {
   const WatchConversation(this._repository);
 

@@ -72,6 +72,7 @@ class ChatThreadState {
 class ChatThreadCubit extends Cubit<ChatThreadState> {
   ChatThreadCubit({
     LoadConversation? load,
+    LoadOlderMessages? loadOlder,
     SendChatMessage? send,
     WatchConversation? watch,
     SendChatAttachment? sendAttachment,
@@ -79,6 +80,7 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
     WatchPeerTyping? watchTyping,
     SetChatTyping? setTyping,
   })  : _load = load,
+        _loadOlder = loadOlder,
         _send = send,
         _watch = watch,
         _sendAttachment = sendAttachment,
@@ -91,6 +93,7 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
         ));
 
   final LoadConversation? _load;
+  final LoadOlderMessages? _loadOlder;
   final SendChatMessage? _send;
   final WatchConversation? _watch;
   final SendChatAttachment? _sendAttachment;
@@ -184,6 +187,46 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
     });
     _subscribe();
     _subscribeTyping();
+  }
+
+  bool _loadingOlder = false;
+  bool _reachedStart = false;
+
+  /// True once the oldest message ever sent is on screen: the read returns an
+  /// empty page and there is nothing further back to ask for.
+  bool get reachedStart => _reachedStart;
+
+  /// Reads the page before the oldest message on screen.
+  ///
+  /// The thread is anchored to the bottom, so scrolling up is the only way to
+  /// ask for it. One page at a time, never two at once, and the messages already
+  /// on screen win if a page overlaps them.
+  Future<void> loadOlder() async {
+    final useCase = _loadOlder;
+    if (useCase == null || _loadingOlder || _reachedStart || _messages.isEmpty) {
+      return;
+    }
+    _loadingOlder = true;
+    try {
+      final oldest = _messages.first.sentAt;
+      final result = await useCase(oldest);
+      result.fold(
+        (failure) => _failure = failure,
+        (older) {
+          final known = _messages.map((message) => message.id).toSet();
+          final fresh = older.where((message) => !known.contains(message.id));
+          if (fresh.isEmpty) {
+            // The server has nothing older, or only what is already here.
+            _reachedStart = true;
+            return;
+          }
+          _messages = [...fresh, ..._messages];
+        },
+      );
+      _emit();
+    } finally {
+      _loadingOlder = false;
+    }
   }
 
   void _subscribe() {

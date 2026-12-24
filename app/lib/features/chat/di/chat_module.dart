@@ -11,6 +11,7 @@ import '../presentation/chat_thread_cubit.dart';
 /// is the piece that owns the cubit its screens read.
 void registerChatModule(GetIt getIt) {
   _put<LoadConversation>(getIt, ServiceLocator.loadConversation);
+  _put<LoadOlderMessages>(getIt, ServiceLocator.loadOlderMessages);
   _put<WatchConversation>(getIt, ServiceLocator.watchConversation);
   _put<SendChatMessage>(getIt, ServiceLocator.sendChatMessage);
   _put<SendChatAttachment>(getIt, ServiceLocator.sendChatAttachment);
@@ -24,6 +25,7 @@ void registerChatModule(GetIt getIt) {
   getIt.registerFactory<ChatThreadCubit>(
     () => ChatThreadCubit(
       load: _of<LoadConversation>(getIt),
+      loadOlder: _of<LoadOlderMessages>(getIt),
       watch: _of<WatchConversation>(getIt),
       send: _of<SendChatMessage>(getIt),
       sendAttachment: _of<SendChatAttachment>(getIt),

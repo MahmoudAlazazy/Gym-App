@@ -13,7 +13,10 @@ class _FakeApi extends ApiClient {
 
   @override
   Future<Object?> get(String path,
-      {Map<String, dynamic>? query, bool authenticated = true}) async {
+      {Map<String, dynamic>? query,
+      bool authenticated = true,
+      int? attempts,
+      Duration? timeoutOverride}) async {
     calls++;
     return {'owner': SessionHolder.instance.userId, 'path': path};
   }

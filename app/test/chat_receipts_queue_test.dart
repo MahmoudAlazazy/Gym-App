@@ -25,6 +25,11 @@ ChatMessage _m(
 /// A repository that can be taken offline, so the queue is exercised rather
 /// than described.
 class _Chat implements ChatRepository {
+
+  @override
+  Future<Either<AppFailure, List<ChatMessage>>> olderThan(DateTime before,
+          {int limit = 50}) async =>
+      right(const <ChatMessage>[]);
   _Chat();
 
   final List<String> sent = [];
