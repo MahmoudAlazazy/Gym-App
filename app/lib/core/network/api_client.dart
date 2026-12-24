@@ -106,7 +106,16 @@ class ApiClient {
     final headers = <String, String>{'Accept': 'application/json'};
     if (body != null) headers['Content-Type'] = 'application/json';
     if (authenticated) {
-      final token = await _tokens.readAccessToken();
+      // A keystore that cannot be read is not a network failure: the call goes
+      // out without a token, the API answers 401, and the session layer handles
+      // it. Before this, the exception escaped from here and the boot screen
+      // reported it as a missing database file.
+      String? token;
+      try {
+        token = await _tokens.readAccessToken();
+      } catch (_) {
+        token = null;
+      }
       if (token != null && token.isNotEmpty)
         headers['Authorization'] = 'Bearer $token';
     }
@@ -147,7 +156,7 @@ class ApiClient {
       }
     }
 
-    final response = await http.Response.fromStream(streamed);
+    final response = await http.Response.fromStream(streamed).timeout(timeout);
     final decoded = _decode(response.body);
 
     if (response.statusCode == 401 && authenticated && !isRetry) {
@@ -260,7 +269,12 @@ class ApiClient {
       required String filename,
       String? contentType,
       void Function(int sent, int total)? onProgress}) async {
-    final token = await _tokens.readAccessToken();
+    String? token;
+    try {
+      token = await _tokens.readAccessToken();
+    } catch (_) {
+      token = null;
+    }
     final request = _ProgressMultipartRequest('POST', _uri(path), onProgress: onProgress);
     request.headers['Accept'] = 'application/json';
     if (token != null && token.isNotEmpty) {
@@ -274,7 +288,8 @@ class ApiClient {
       contentType: contentType == null ? null : MediaType.parse(contentType),
     ));
     final response = await http.Response.fromStream(
-        await _http.send(request).timeout(uploadTimeout));
+            await _http.send(request).timeout(uploadTimeout))
+        .timeout(uploadTimeout);
     final decoded = _decode(response.body);
     if (response.statusCode >= 200 && response.statusCode < 300) {
       if (decoded is Map<String, dynamic> && decoded.containsKey('data'))

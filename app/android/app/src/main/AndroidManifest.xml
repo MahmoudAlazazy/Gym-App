@@ -1,4 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Every call the app makes is an HTTPS request to the API. Flutter only
+         declares this in the debug and profile manifests, so a release build
+         without it here has no network at all: every request fails on the
+         socket and the first screen reports the server as unreachable. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Android 13 and later refuse a notification until he says yes, and the
          app asks at the moment it first has something to tell him. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
