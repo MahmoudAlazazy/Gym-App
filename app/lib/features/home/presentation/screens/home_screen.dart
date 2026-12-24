@@ -7,13 +7,11 @@ import '../../../../core/di/service_locator.dart';
 import '../../../../core/ui/widgets/coach_photo.dart';
 import '../../../../core/ui/widgets/forward_arrow.dart';
 import '../../../../core/ui/widgets/load_states.dart';
-import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/widgets/section_title.dart';
 import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../data/api_water_repository.dart';
 import '../../domain/water_reminders.dart';
-import '../widgets/home_donut_painter.dart';
-import '../widgets/home_stat_card.dart';
+import '../widgets/home_rows.dart';
 import '../widgets/water_tracker.dart';
 import '../../../notifications/presentation/notifications_cubit.dart';
 import '../../../notifications/presentation/widgets/notification_bell.dart';
@@ -222,20 +220,46 @@ class _HomeScreenState extends State<HomeScreen> {
                   // "you have nothing today" when the app never reached the
                   // server.
                   if (_failure != null)
-                    _failureBanner(context),
-                  _header(),
+                    HomeFailureBanner(
+                      title: AppLocalizations.of(context).loadErrorTitle,
+                      body: AppLocalizations.of(context).loadErrorBody,
+                      retryLabel: AppLocalizations.of(context).retry,
+                      onRetry: _busy ? null : () => widget.controller?.load(),
+                    ),
+                  HomeHeader(
+                    welcome: AppLocalizations.of(context).welcomeBack,
+                    firstName: _view.firstName ?? 'there',
+                    avatarUrl: _view.avatarUrl,
+                    bell: NotificationBell(
+                        controller: widget.notifications,
+                        onTap: widget.onNotifications),
+                  ),
                   const SizedBox(height: 26),
                   _coachCard(context),
                   const SizedBox(height: 22),
                   SectionTitle(AppLocalizations.of(context).homeTodayWorkout),
                   const SizedBox(height: 12),
-                  _workoutRow(context),
+                  HomeWorkoutRow(
+                    title: _view.today?.title ??
+                        AppLocalizations.of(context).homeRestDay,
+                    summary: _todaySummary(),
+                    startLabel: AppLocalizations.of(context).startWord,
+                    onStart: _view.today == null
+                        ? null
+                        : () =>
+                            widget.onOpenToday?.call(_view.today!.assignmentId),
+                  ),
                   _nutritionCard(context),
                   const SizedBox(height: 26),
-                  SectionTitle(
-                      AppLocalizations.of(context).homeWeeklyProgress),
+                  SectionTitle(AppLocalizations.of(context).homeWeeklyProgress),
                   const SizedBox(height: 14),
-                  _progressRow(),
+                  HomeProgressRow(
+                    fraction: _view.progress.fraction ?? 0,
+                    percentLabel: _percentLabel(),
+                    streakLabel: AppLocalizations.of(context).homeStreak,
+                    streakValue: AppLocalizations.of(context)
+                        .homeDaysValue(_view.progress.streakDays),
+                  ),
                   const SizedBox(height: 26),
                   SectionTitle(AppLocalizations.of(context).waterTitle),
                   const SizedBox(height: 14),
@@ -254,77 +278,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// What went wrong, and the one thing that can fix it.
-  Widget _failureBanner(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.red.withOpacity(0.5)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.cloud_off_rounded, size: 18, color: AppColors.red),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(t.loadErrorTitle,
-                    style: AppTypography.caption.copyWith(
-                        fontSize: 12.5, color: AppColors.textPrimary)),
-                const SizedBox(height: 2),
-                Text(t.loadErrorBody,
-                    style: AppTypography.caption
-                        .copyWith(fontSize: 11.5, color: AppColors.textDim)),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          GestureDetector(
-            onTap: _busy ? null : () => widget.controller?.load(),
-            child: Text(t.retry,
-                style: AppTypography.caption
-                    .copyWith(fontSize: 12, color: AppColors.gold)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _header() {
-    return Row(
-      children: [
-        // His own photo, or his initial. A bundled stranger's face on every
-        // account was the most visible wrong thing on the screen.
-        UserAvatar(name: _view.firstName, photoUrl: _view.avatarUrl, size: 42),
-        const SizedBox(width: 12),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(AppLocalizations.of(context).welcomeBack,
-                style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
-            const SizedBox(height: 1),
-            Text(
-              _view.firstName ?? 'there',
-              style: AppTypography.title
-                  .copyWith(fontSize: 16, letterSpacing: -0.2),
-            ),
-          ],
-        ),
-        const Spacer(),
-        NotificationBell(
-            controller: widget.notifications, onTap: widget.onNotifications),
-      ],
-    );
-  }
-
-  /// The coach's own photo when he has one, the default coach artwork when he
-  /// has not, and his initial when even that fails to load. The bundled artwork
-  /// stays for the demo build, where there is no coach at all.
+  /// The coach's photo, the default artwork, or his initial: the bundled
+  /// artwork stays for the demo build, where there is no coach at all.
   Widget _coachPhoto() {
     if (widget.controller == null) {
       return Image.asset('assets/images/home_coach.jpg',
@@ -510,132 +465,13 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  String _todaySummary() => todaySummary(AppLocalizations.of(context), _view.today);
+  String _todaySummary() =>
+      todaySummary(AppLocalizations.of(context), _view.today);
 
   String _percentLabel() => percentLabel(_view.progress.fraction);
 
   /// The week's active energy, or a plain "not tracked" when nothing was
   /// logged: the tile never shows a number the data does not support.
-
-  Widget _workoutRow(BuildContext context) {
-    return Container(
-      height: 73,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.hairline),
-      ),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: Image.asset('assets/images/thumb_push.jpg',
-                width: 56, height: 57, fit: BoxFit.cover),
-          ),
-          // A few pixels less on the photo and the gap: the session name fits
-          // on one line at this width, and two lines stay there for longer ones.
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Two lines, and the meta line stays under the title rather
-                // than beside it: a session name is not squeezed to fit a button.
-                ScriptText(
-                  _view.today?.title ??
-                      AppLocalizations.of(context).homeRestDay,
-                  style: AppTypography.title
-                      .copyWith(fontSize: 13.5, letterSpacing: 0, height: 1.2),
-                  maxLines: 2,
-                ),
-                const SizedBox(height: 3),
-                Text(_todaySummary(),
-                    style: AppTypography.subtitle.copyWith(fontSize: 11.5)),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-          SizedBox(
-            width: 58,
-            height: 25,
-            child: ElevatedButton(
-              // Start today's session. With no destination the button is off,
-              // not a live control that does nothing.
-              onPressed: _view.today == null
-                  ? null
-                  : () => widget.onOpenToday?.call(_view.today!.assignmentId),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.red,
-                elevation: 0,
-                padding: EdgeInsets.zero,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8)),
-              ),
-              child: Text(AppLocalizations.of(context).startWord,
-                  style: AppTypography.label
-                      .copyWith(fontSize: 13, fontWeight: FontWeight.w700)),
-            ),
-          ),
-          const SizedBox(width: 6),
-        ],
-      ),
-    );
-  }
-
-  Widget _progressRow() {
-    return SizedBox(
-      height: 135,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.hairline),
-              ),
-              child: Center(
-                child: SizedBox(
-                  width: 104,
-                  height: 104,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      CustomPaint(
-                        size: const Size(104, 104),
-                        painter: HomeDonutPainter(
-                            progress: _view.progress.fraction ?? 0),
-                      ),
-                      Text(
-                        _percentLabel(),
-                        style: AppTypography.title
-                            .copyWith(fontSize: 22, letterSpacing: -0.5),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 9),
-          Expanded(
-            // The streak is the only figure here with data behind it. The API
-            // records no burned calories, so that card is left out rather than
-            // showing a number nobody logged.
-            child: HomeStatCard(
-              icon: Icons.calendar_today_rounded,
-              label: AppLocalizations.of(context).homeStreak,
-              value: AppLocalizations.of(context)
-                  .homeDaysValue(_view.progress.streakDays),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _tabBar() {
     final l = AppLocalizations.of(context);
