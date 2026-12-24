@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/ui/widgets/remote_photo.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
@@ -62,11 +64,10 @@ class _ExerciseClipPlayerState extends State<ExerciseClipPlayer> {
     if (!ready) {
       final poster = widget.posterUrl;
       if (poster != null) {
-        return Image.network(
+        return RemotePhoto(
           poster,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) =>
-              const ColoredBox(color: AppColors.surface),
+          errorWidget: const ColoredBox(color: AppColors.surface),
         );
       }
       return const ColoredBox(

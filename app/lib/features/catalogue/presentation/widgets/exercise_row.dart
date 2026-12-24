@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/ui/widgets/remote_photo.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
@@ -115,10 +117,10 @@ class ExerciseRow extends StatelessWidget {
         child: url == null
             ? const Icon(Icons.fitness_center_rounded,
                 size: 20, color: AppColors.textDim)
-            : Image.network(
+            : RemotePhoto(
                 url,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const Icon(
+                errorWidget: const Icon(
                     Icons.fitness_center_rounded,
                     size: 20,
                     color: AppColors.textDim),

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/ui/widgets/remote_photo.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -115,14 +117,14 @@ class PushDayScreen extends StatelessWidget {
                     if (hero != null)
                       ClipRRect(
                         borderRadius: BorderRadius.circular(18),
-                        child: Image.network(
+                        child: RemotePhoto(
                           hero,
                           width: double.infinity,
                           height: 196,
                           fit: BoxFit.cover,
                           // A picture that does not load leaves the frame's own
                           // surface, never a broken icon.
-                          errorBuilder: (_, __, ___) => Container(
+                          errorWidget: Container(
                             height: 196,
                             color: AppColors.surface,
                           ),
@@ -240,12 +242,11 @@ class PushDayScreen extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(11),
               child: picture != null && picture.isNotEmpty
-                  ? Image.network(picture,
+                  ? RemotePhoto(picture,
                       width: 48,
                       height: 48,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) =>
-                          _tile(exercise, picture: true))
+                      errorWidget: _tile(exercise, picture: true))
                   : _tile(exercise, picture: false),
             ),
             const SizedBox(width: 14),

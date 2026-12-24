@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/ui/widgets/remote_photo.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -259,13 +261,12 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
       child: AspectRatio(
         aspectRatio: 16 / 10,
         child: still != null
-            ? Image.network(still,
+            ? RemotePhoto(still,
                 fit: BoxFit.cover,
                 // A still that does not load leaves a drawn panel rather than a
                 // band of nothing above the session.
-                errorBuilder: (_, __, ___) => _heroFallback(),
-                loadingBuilder: (context, child, progress) =>
-                    progress == null ? child : _heroFallback())
+                errorWidget: _heroFallback(),
+                loadingWidget: _heroFallback())
             : widget.photoAsset != null
                 ? Image.asset(widget.photoAsset!, fit: BoxFit.cover)
                 : Image.asset('assets/images/hero_workout_plan.jpg',
@@ -311,19 +312,18 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
                 child: exercise.mediaUrl == null
                     ? const Icon(Icons.fitness_center_rounded,
                         size: 20, color: AppColors.textDim)
-                    : Image.network(exercise.mediaUrl!,
+                    : RemotePhoto(exercise.mediaUrl!,
                         fit: BoxFit.cover,
                         // A still that fails falls back to the symbol instead of
                         // an empty dark square next to the movement.
-                        errorBuilder: (_, __, ___) => const Icon(
+                        errorWidget: const Icon(
                             Icons.fitness_center_rounded,
                             size: 20,
                             color: AppColors.textDim),
-                        loadingBuilder: (context, child, progress) =>
-                            progress == null
-                                ? child
-                                : const Icon(Icons.fitness_center_rounded,
-                                    size: 20, color: AppColors.textDim)),
+                        loadingWidget: const Icon(
+                            Icons.fitness_center_rounded,
+                            size: 20,
+                            color: AppColors.textDim)),
               ),
             ),
             const SizedBox(width: 12),

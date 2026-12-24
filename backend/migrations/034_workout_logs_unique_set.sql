@@ -13,7 +13,7 @@ with ranked as (
   select id,
          row_number() over (
            partition by assignment_id, exercise_id, set_number
-           order by created_at desc, id desc
+           order by completed_at desc, id desc
          ) as rn
     from api.workout_logs
    where exercise_id is not null
