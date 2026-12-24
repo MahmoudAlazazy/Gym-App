@@ -8,6 +8,7 @@ import '../../../../core/ui/widgets/coach_photo.dart';
 import '../../../../core/ui/widgets/forward_arrow.dart';
 import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/widgets/script_text.dart';
+import '../../../../core/ui/widgets/section_title.dart';
 import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../data/api_water_repository.dart';
 import '../../domain/water_reminders.dart';
@@ -226,17 +227,17 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 26),
                   _coachCard(context),
                   const SizedBox(height: 22),
-                  _sectionTitle(AppLocalizations.of(context).homeTodayWorkout),
+                  SectionTitle(AppLocalizations.of(context).homeTodayWorkout),
                   const SizedBox(height: 12),
                   _workoutRow(context),
                   _nutritionCard(context),
                   const SizedBox(height: 26),
-                  _sectionTitle(
+                  SectionTitle(
                       AppLocalizations.of(context).homeWeeklyProgress),
                   const SizedBox(height: 14),
                   _progressRow(),
                   const SizedBox(height: 26),
-                  _sectionTitle(AppLocalizations.of(context).waterTitle),
+                  SectionTitle(AppLocalizations.of(context).waterTitle),
                   const SizedBox(height: 14),
                   WaterTrackerCard(
                       repository: widget.waterRepository ??
@@ -515,17 +516,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// The week's active energy, or a plain "not tracked" when nothing was
   /// logged: the tile never shows a number the data does not support.
-  Widget _sectionTitle(String text) {
-    return Row(
-      children: [
-        ScriptText(text,
-            style: AppTypography.title
-                .copyWith(fontSize: 16, letterSpacing: -0.2)),
-        const SizedBox(width: 14),
-        const Expanded(child: Divider(color: AppColors.hairline, height: 1)),
-      ],
-    );
-  }
 
   Widget _workoutRow(BuildContext context) {
     return Container(
