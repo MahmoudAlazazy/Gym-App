@@ -3,10 +3,10 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
-import '../../domain/entities/workout_draft.dart';
 import '../../domain/plan_seed.dart';
 import '../../domain/usecases/workout_usecases.dart';
 import '../widgets/exercise_title.dart';
+import '../workout_builder_controller.dart';
 
 /// One picked exercise inside a workout being built.
 class BuilderItem {
@@ -55,33 +55,20 @@ class WorkoutBuilderScreen extends StatefulWidget {
 }
 
 class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
-  late final List<BuilderItem> _items = _seeded(widget.items);
-  late final TextEditingController _title =
-      TextEditingController(text: widget.seed?.title ?? widget.title);
-  bool _saving = false;
+  late final WorkoutBuilderController _page = WorkoutBuilderController(
+    items: widget.items,
+    title: widget.seed?.title ?? widget.title,
+    seed: widget.seed,
+  );
 
-  /// The coach's starting numbers, applied only to exercises he has not touched
-  /// yet: an item still carrying the builder's own defaults takes the seed's.
-  List<BuilderItem> _seeded(List<BuilderItem> items) {
-    final seed = widget.seed;
-    if (seed == null) return [...items];
-    return [
-      for (final item in items)
-        if (item.sets == 3 && item.reps == '10' && item.restSeconds == 60)
-          BuilderItem(
-            catalogueId: item.catalogueId,
-            name: item.name,
-            sets: seed.sets,
-            reps: '${seed.reps}',
-            restSeconds: seed.restSeconds,
-          )
-        else
-          item,
-    ];
+  @override
+  void dispose() {
+    _page.dispose();
+    super.dispose();
   }
 
   Future<void> _save() async {
-    final title = _title.text.trim();
+    final title = _page.title.text.trim();
     if (title.isEmpty) {
       _toast('Give the workout a name first.');
       return;
@@ -89,29 +76,17 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
     final createWorkout = widget.createWorkout;
     if (createWorkout == null) {
       // Demo mode: nothing is written anywhere, and the screen says so.
-      widget.onSave?.call(title, _items);
+      widget.onSave?.call(title, _page.items);
       _toast('Demo mode: this workout was not saved.');
       return;
     }
-    setState(() => _saving = true);
-    final result = await createWorkout(WorkoutDraft(
-      title: title,
-      items: [
-        for (final i in _items)
-          WorkoutItemDraft(
-            catalogueId: i.catalogueId,
-            name: i.name,
-            sets: i.sets,
-            reps: i.reps,
-            restSeconds: i.restSeconds,
-          ),
-      ],
-    ));
+    _page.setSaving(true);
+    final result = await createWorkout(_page.draft(title));
     if (!mounted) return;
-    setState(() => _saving = false);
+    _page.setSaving(false);
     result.fold(
       (_) {
-        widget.onSave?.call(title, _items);
+        widget.onSave?.call(title, _page.items);
         Navigator.of(context).maybePop();
       },
       (error) => _toast(AppLocalizations.of(context).workoutSaveFailed),
@@ -124,13 +99,14 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
   }
 
   @override
-  void dispose() {
-    _title.dispose();
-    super.dispose();
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _page,
+      builder: (context, _) => _pageView(context),
+    );
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _pageView(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -160,7 +136,8 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
                     ),
                   ),
                   Text(
-                      AppLocalizations.of(context).exerciseCount(_items.length),
+                      AppLocalizations.of(context)
+                          .exerciseCount(_page.items.length),
                       style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
                 ],
               ),
@@ -182,7 +159,7 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: TextField(
-                        controller: _title,
+                        controller: _page.title,
                         style: AppTypography.label.copyWith(fontSize: 14),
                         decoration: InputDecoration(
                           isDense: true,
@@ -216,20 +193,17 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
                 ),
               ),
             Expanded(
-              child: _items.isEmpty
+              child: _page.items.isEmpty
                   ? Center(
                       child: Text(AppLocalizations.of(context).noExercisesYet,
                           style: AppTypography.subtitle.copyWith(fontSize: 13)),
                     )
                   : ReorderableListView.builder(
                       padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-                      itemCount: _items.length,
-                      onReorder: (from, to) => setState(() {
-                        if (to > from) to -= 1;
-                        _items.insert(to, _items.removeAt(from));
-                      }),
-                      itemBuilder: (context, i) =>
-                          _itemCard(i, key: ValueKey(_items[i].catalogueId)),
+                      itemCount: _page.items.length,
+                      onReorder: _page.move,
+                      itemBuilder: (context, i) => _itemCard(i,
+                          key: ValueKey(_page.items[i].catalogueId)),
                     ),
             ),
             Padding(
@@ -256,7 +230,7 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
                 height: 46,
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: _saving ? null : _save,
+                  onPressed: _page.saving ? null : _save,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.red,
                     elevation: 0,
@@ -264,7 +238,7 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
                         borderRadius: BorderRadius.circular(12)),
                   ),
                   child: Text(
-                      _saving
+                      _page.saving
                           ? AppLocalizations.of(context).savingWorkout
                           : AppLocalizations.of(context).saveWorkout,
                       style: AppTypography.label.copyWith(
@@ -279,7 +253,7 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
   }
 
   Widget _itemCard(int i, {required Key key}) {
-    final item = _items[i];
+    final item = _page.items[i];
     return Container(
       key: key,
       margin: const EdgeInsets.only(bottom: 10),
@@ -306,7 +280,7 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
                     style: AppTypography.label.copyWith(fontSize: 14)),
               ),
               GestureDetector(
-                onTap: () => setState(() => _items.removeAt(i)),
+                onTap: () => _page.remove(i),
                 child:
                     const Icon(Icons.close, size: 16, color: AppColors.textDim),
               ),
@@ -316,20 +290,15 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
           Row(
             children: [
               _stepper('Sets', '${item.sets}',
-                  onMinus: () {
-                    if (item.sets > 1) setState(() => item.sets--);
-                  },
-                  onPlus: () => setState(() => item.sets++)),
+                  onMinus: () => _page.removeSet(i),
+                  onPlus: () => _page.addSet(i)),
               const SizedBox(width: 10),
               _valueField('Reps', item.reps,
-                  onChanged: (v) => setState(() => item.reps = v)),
+                  onChanged: (v) => _page.setReps(i, v)),
               const SizedBox(width: 10),
               _stepper('Rest (s)', '${item.restSeconds}',
-                  onMinus: () {
-                    if (item.restSeconds >= 15)
-                      setState(() => item.restSeconds -= 15);
-                  },
-                  onPlus: () => setState(() => item.restSeconds += 15)),
+                  onMinus: () => _page.removeRest(i),
+                  onPlus: () => _page.addRest(i)),
             ],
           ),
         ],
