@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../session/session_holder.dart';
+import 'api_cache_store.dart';
 import 'api_client.dart';
 
 /// A small, honest read cache in front of [ApiClient].
@@ -16,12 +17,68 @@ import 'api_client.dart';
 /// isolate, no database, nothing that has to be migrated later.
 class ApiCache {
   ApiCache(
-      {this.defaultTtl = const Duration(minutes: 2), this.maxEntries = 200});
+      {this.defaultTtl = const Duration(minutes: 2),
+      this.maxEntries = 200,
+      this.staleMaxAge = const Duration(hours: 24),
+      ApiCacheStore? store})
+      : _store = store;
 
   final Duration defaultTtl;
   final int maxEntries;
 
+  /// How old a stored entry may be and still be shown when the network is not
+  /// there. A day: the plan, the programme and the catalogue do not change
+  /// hourly, and the alternative on a train is an error screen.
+  final Duration staleMaxAge;
+
+  final ApiCacheStore? _store;
+
   final Map<String, _Entry> _entries = <String, _Entry>{};
+
+  /// Reads what was stored on the previous run. Entries older than
+  /// [staleMaxAge] are dropped instead of restored.
+  Future<void> restore() async {
+    final store = _store;
+    if (store == null) return;
+    final Map<String, ({Object? data, DateTime storedAt})> stored;
+    try {
+      stored = await store.load();
+    } catch (_) {
+      // No preferences on this platform, or unreadable ones. The cache simply
+      // starts empty, exactly as it did before it could persist.
+      return;
+    }
+    final now = DateTime.now();
+    stored.forEach((key, value) {
+      if (now.difference(value.storedAt) > staleMaxAge) return;
+      _entries[key] = _Entry(value.data, value.storedAt);
+    });
+  }
+
+  /// Persists what is in memory. Called after a write; a failure to persist is
+  /// the cache's problem, never the caller's.
+  void _persist() {
+    final store = _store;
+    if (store == null) return;
+    unawaited(store
+        .save({
+          for (final entry in _entries.entries)
+            entry.key: (data: entry.value.data, storedAt: entry.value.storedAt),
+        })
+        .catchError((_) {}));
+  }
+
+  /// The last known answer for a key, however old, up to [staleMaxAge]. Only
+  /// for the moment a live read has already failed.
+  Object? readStale(String key) {
+    final entry = _entries[key];
+    if (entry == null) return null;
+    if (DateTime.now().difference(entry.storedAt) > staleMaxAge) {
+      _entries.remove(key);
+      return null;
+    }
+    return entry.data;
+  }
 
   /// A cached answer, or null when there is none or it is older than [ttl].
   Object? read(String key, {Duration? ttl}) {
@@ -42,6 +99,7 @@ class ApiCache {
       _entries.remove(_entries.keys.first);
     }
     _entries[key] = _Entry(data, DateTime.now());
+    _persist();
   }
 
   /// Drops everything under a path, used after a write so the next read is
@@ -56,9 +114,14 @@ class ApiCache {
       final path = bar == -1 ? key : key.substring(bar + 1);
       return path.startsWith(pathPrefix);
     });
+    _persist();
   }
 
-  void clear() => _entries.clear();
+  void clear() {
+    _entries.clear();
+    final store = _store;
+    if (store != null) unawaited(store.clear().catchError((_) {}));
+  }
 
   int get size => _entries.length;
 
@@ -108,10 +171,19 @@ class CachedApiClient {
       final hit = _cache.read(key, ttl: ttl);
       if (hit != null) return hit;
     }
-    final data =
-        await _api.get(path, query: query, authenticated: authenticated);
-    _cache.write(key, data);
-    return data;
+    try {
+      final data =
+          await _api.get(path, query: query, authenticated: authenticated);
+      _cache.write(key, data);
+      return data;
+    } catch (_) {
+      // The network is not there. The last copy of this read is still true
+      // enough to paint, and an error screen for data the person already had is
+      // the worse answer.
+      final stale = _cache.readStale(key);
+      if (stale != null) return stale;
+      rethrow;
+    }
   }
 
   /// What the screen should call: whatever is cached comes back at once, and

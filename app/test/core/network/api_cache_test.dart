@@ -2,10 +2,12 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_app/core/network/api_cache.dart';
+import 'package:gym_app/core/network/api_cache_store.dart';
 import 'package:gym_app/core/network/api_client.dart';
 import 'package:gym_app/core/network/token_store.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// A server that takes [delay] to answer, so a cache hit and a network call can
 /// be told apart by the clock and not only by the call count.
@@ -146,5 +148,74 @@ void main() {
     }
 
     expect(cache.size, 3);
+  });
+
+  group('across launches', () {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    test('what one run read is there for the next one', () async {
+      final first = ApiCache(store: ApiCacheStore());
+      final client = clientWith(slowServer(Duration.zero, calls), cache: first);
+      await client.get('/api/v1/client/programme');
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      // A new launch: new cache, same phone.
+      final second = ApiCache(store: ApiCacheStore());
+      await second.restore();
+      expect(second.size, 1);
+    });
+
+    test('a read that cannot reach the server shows the last copy', () async {
+      final first = ApiCache(store: ApiCacheStore());
+      final client = clientWith(slowServer(Duration.zero, calls), cache: first);
+      final live = await client.get('/api/v1/client/programme');
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      final offline = ApiCache(store: ApiCacheStore());
+      await offline.restore();
+      final offlineClient = clientWith(
+        MockClient((_) async => http.Response('{"error":"offline"}', 503)),
+        cache: offline,
+      );
+
+      expect(await offlineClient.get('/api/v1/client/programme'), live);
+    });
+
+    test('a read that fails with nothing stored still throws', () async {
+      final cache = ApiCache(store: ApiCacheStore());
+      await cache.restore();
+      final client = clientWith(
+        MockClient((_) async => http.Response('{"error":"offline"}', 503)),
+        cache: cache,
+      );
+      await expectLater(client.get('/api/v1/client/programme'), throwsA(anything));
+    });
+
+    test('entries older than a day are not restored', () async {
+      final store = ApiCacheStore();
+      await store.save({
+        'u1|/api/v1/client/programme': (
+          data: {'path': '/api/v1/client/programme'},
+          storedAt: DateTime.now().subtract(const Duration(days: 2)),
+        ),
+      });
+
+      final cache = ApiCache(store: store);
+      await cache.restore();
+      expect(cache.isEmpty, isTrue);
+    });
+
+    test('signing out empties the stored copy too', () async {
+      final store = ApiCacheStore();
+      final cache = ApiCache(store: store);
+      cache.write('u1|/api/v1/client/programme', {'path': 'p'});
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      cache.clear();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      final next = ApiCache(store: store);
+      await next.restore();
+      expect(next.isEmpty, isTrue);
+    });
   });
 }
