@@ -37,16 +37,19 @@ class ApiChatSource implements ChatSource {
   }
 
   @override
-  Future<Either<AppFailure, List<ChatMessage>>> conversation() => guardFailure(() async {
-    final me = await _me();
-    final data = await _api.get('/api/v1/client/chat', query: {'limit': 100});
-    final items = data is Map<String, dynamic>
-        ? (data['items'] as List<dynamic>?) ?? const []
-        : const <dynamic>[];
-    return [
-      for (final row in items.whereType<Map<String, dynamic>>()) _map(row, me),
-    ];
-  });
+  Future<Either<AppFailure, List<ChatMessage>>> conversation() =>
+      guardFailure(() async {
+        final me = await _me();
+        final data =
+            await _api.get('/api/v1/client/chat', query: {'limit': 100});
+        final items = data is Map<String, dynamic>
+            ? (data['items'] as List<dynamic>?) ?? const []
+            : const <dynamic>[];
+        return [
+          for (final row in items.whereType<Map<String, dynamic>>())
+            _map(row, me),
+        ];
+      });
 
   @override
   Future<Either<AppFailure, List<ChatMessage>>> olderThan(DateTime before,
@@ -73,7 +76,8 @@ class ApiChatSource implements ChatSource {
     yield opened.getOrElse((_) => const <ChatMessage>[]);
     yield* Stream<List<ChatMessage>>.periodic(pollInterval)
         .asyncMap((_) => conversation())
-        .map((result) => result.getOrElse((_) => opened.getOrElse((_) => const <ChatMessage>[])))
+        .map((result) => result
+            .getOrElse((_) => opened.getOrElse((_) => const <ChatMessage>[])))
         .handleError((Object _) {
       // A poll that fails leaves the last good list on screen; the next tick
       // tries again. A dropped read must not tear the thread down.
@@ -94,39 +98,40 @@ class ApiChatSource implements ChatSource {
 
   @override
   Future<Either<AppFailure, Unit>> sendAttachment(ChatAttachment attachment,
-      {String? clientToken,
-      void Function(double progress)? onProgress}) =>
+          {String? clientToken, void Function(double progress)? onProgress}) =>
       guardFailure(() async {
-    final kind = attachment.type;
-    if (kind != 'image' && kind != 'video' && kind != 'audio') {
-      throw UnsupportedError(
-          'The chat endpoint takes pictures, clips and recorded notes; a "$kind" file has no field yet.');
-    }
-    // The type travels with the bytes: a multipart part with no type is sent as
-    // application/octet-stream, and a server that filters on type refuses it.
-    final uploaded = await _api.uploadFile(
-      '/api/v1/uploads',
-      bytes: attachment.bytes,
-      filename: attachment.name,
-      contentType: attachment.mime,
-      onProgress: (sent, total) {
-        if (total > 0) onProgress?.call((sent / total).clamp(0.0, 1.0));
-      },
-    );
-    final url =
-        uploaded is Map<String, dynamic> ? uploaded['url'] as String? : null;
-    if (url == null) throw StateError('The upload returned no URL.');
-    await _api.post('/api/v1/client/chat', body: {
-      // A note is the recording, not its file name: the row carries no words,
-      // so the other side shows a player and not a line of text.
-      'body': kind == 'audio' ? '' : attachment.name,
-      'attachment_url': url,
-      'attachment_type': kind,
-      if (attachment.seconds != null) 'attachment_duration_s': attachment.seconds,
-      if (clientToken != null) 'client_token': clientToken,
-    });
-    return unit;
-  });
+        final kind = attachment.type;
+        if (kind != 'image' && kind != 'video' && kind != 'audio') {
+          throw UnsupportedError(
+              'The chat endpoint takes pictures, clips and recorded notes; a "$kind" file has no field yet.');
+        }
+        // The type travels with the bytes: a multipart part with no type is sent as
+        // application/octet-stream, and a server that filters on type refuses it.
+        final uploaded = await _api.uploadFile(
+          '/api/v1/uploads',
+          bytes: attachment.bytes,
+          filename: attachment.name,
+          contentType: attachment.mime,
+          onProgress: (sent, total) {
+            if (total > 0) onProgress?.call((sent / total).clamp(0.0, 1.0));
+          },
+        );
+        final url = uploaded is Map<String, dynamic>
+            ? uploaded['url'] as String?
+            : null;
+        if (url == null) throw StateError('The upload returned no URL.');
+        await _api.post('/api/v1/client/chat', body: {
+          // A note is the recording, not its file name: the row carries no words,
+          // so the other side shows a player and not a line of text.
+          'body': kind == 'audio' ? '' : attachment.name,
+          'attachment_url': url,
+          'attachment_type': kind,
+          if (attachment.seconds != null)
+            'attachment_duration_s': attachment.seconds,
+          if (clientToken != null) 'client_token': clientToken,
+        });
+        return unit;
+      });
 
   @override
   Future<Either<AppFailure, Unit>> deleteMessage(String messageId,

@@ -81,86 +81,86 @@ class ChatBubble extends StatelessWidget {
     return GestureDetector(
       onLongPress: () => onMenu?.call(),
       child: Align(
-      alignment: mine
-          ? AlignmentDirectional.centerEnd
-          : AlignmentDirectional.centerStart,
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 280),
-        // A photo or a clip is the bubble: no frame of padding on its sides or
-        // above it, only the strip under it that the words and the tick sit in.
-        padding:
-            media ? EdgeInsets.zero : const EdgeInsets.fromLTRB(12, 9, 12, 9),
-        clipBehavior: media ? Clip.antiAlias : Clip.none,
-        decoration: BoxDecoration(
-          color: mine ? AppColors.red : AppColors.surfaceRaised,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        // Contrast, measured rather than eyeballed: white on #E6171F is 4.66:1
-        // and the incoming #DCDCDE on #232323 is 10.8:1, both at or above the
-        // WCAG AA 4.5:1 for body text. The old grey on red was 1.70:1.
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (message.hasAttachment)
-              media
-                  // The tick rides on the picture when there are no words under
-                  // it: a bubble-coloured strip under a clip is a red band that
-                  // says nothing.
-                  ? Stack(
-                      children: [
-                        _media(context),
-                        if (mine && showReceipts && message.body.isEmpty)
-                          PositionedDirectional(
-                            bottom: 6,
-                            end: 8,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 5, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: Colors.black45,
-                                borderRadius: BorderRadius.circular(10),
+        alignment: mine
+            ? AlignmentDirectional.centerEnd
+            : AlignmentDirectional.centerStart,
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 280),
+          // A photo or a clip is the bubble: no frame of padding on its sides or
+          // above it, only the strip under it that the words and the tick sit in.
+          padding:
+              media ? EdgeInsets.zero : const EdgeInsets.fromLTRB(12, 9, 12, 9),
+          clipBehavior: media ? Clip.antiAlias : Clip.none,
+          decoration: BoxDecoration(
+            color: mine ? AppColors.red : AppColors.surfaceRaised,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          // Contrast, measured rather than eyeballed: white on #E6171F is 4.66:1
+          // and the incoming #DCDCDE on #232323 is 10.8:1, both at or above the
+          // WCAG AA 4.5:1 for body text. The old grey on red was 1.70:1.
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (message.hasAttachment)
+                media
+                    // The tick rides on the picture when there are no words under
+                    // it: a bubble-coloured strip under a clip is a red band that
+                    // says nothing.
+                    ? Stack(
+                        children: [
+                          _media(context),
+                          if (mine && showReceipts && message.body.isEmpty)
+                            PositionedDirectional(
+                              bottom: 6,
+                              end: 8,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 5, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: Colors.black45,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: _tick(context, message.receipt),
                               ),
-                              child: _tick(context, message.receipt),
                             ),
-                          ),
+                        ],
+                      )
+                    : _attachment(context),
+              if (message.body.isNotEmpty)
+                Container(
+                  // Under a picture the words sit on the same dark strip whatever
+                  // the bubble is: a caption is never a band of the sender's colour.
+                  color: media ? AppColors.surfaceRaised : null,
+                  padding: media
+                      ? const EdgeInsets.fromLTRB(12, 7, 12, 9)
+                      : EdgeInsets.zero,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ScriptText(message.body,
+                          style: AppTypography.subtitle.copyWith(
+                            fontSize: 13,
+                            height: 1.4,
+                            color: media || !mine
+                                ? const Color(0xFFDCDCDE)
+                                : Colors.white,
+                          )),
+                      // The sender's tick reads the row's own timestamps, so it can
+                      // only say what actually happened to that message. Demo
+                      // bubbles carry no tick at all: nothing was sent, so there is
+                      // nothing to report.
+                      if (mine && showReceipts) ...[
+                        const SizedBox(height: 3),
+                        _tick(context, message.receipt),
                       ],
-                    )
-                  : _attachment(context),
-            if (message.body.isNotEmpty)
-              Container(
-                // Under a picture the words sit on the same dark strip whatever
-                // the bubble is: a caption is never a band of the sender's colour.
-                color: media ? AppColors.surfaceRaised : null,
-                padding: media
-                    ? const EdgeInsets.fromLTRB(12, 7, 12, 9)
-                    : EdgeInsets.zero,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ScriptText(message.body,
-                        style: AppTypography.subtitle.copyWith(
-                          fontSize: 13,
-                          height: 1.4,
-                          color: media || !mine
-                              ? const Color(0xFFDCDCDE)
-                              : Colors.white,
-                        )),
-                    // The sender's tick reads the row's own timestamps, so it can
-                    // only say what actually happened to that message. Demo
-                    // bubbles carry no tick at all: nothing was sent, so there is
-                    // nothing to report.
-                    if (mine && showReceipts) ...[
-                      const SizedBox(height: 3),
-                      _tick(context, message.receipt),
                     ],
-                  ],
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
-      ),
       ),
     );
   }
@@ -208,12 +208,15 @@ class ChatBubble extends StatelessWidget {
           children: [
             const SizedBox(height: 34),
             Icon(Icons.videocam_outlined,
-                size: 22, color: message.fromMe ? Colors.white : const Color(0xFFDCDCDE)),
+                size: 22,
+                color: message.fromMe ? Colors.white : const Color(0xFFDCDCDE)),
             const SizedBox(height: 8),
             Text(
               l.chatSendingClip,
               style: AppTypography.caption.copyWith(
-                  fontSize: 11, color: message.fromMe ? Colors.white : const Color(0xFFDCDCDE)),
+                  fontSize: 11,
+                  color:
+                      message.fromMe ? Colors.white : const Color(0xFFDCDCDE)),
             ),
             const Spacer(),
             _uploadBar(context, progress, mine: message.fromMe),
@@ -235,8 +238,8 @@ class ChatBubble extends StatelessWidget {
           width: 240,
           height: 140,
           child: Center(
-              child: _fileRow(context,
-                  l.chatImageUnavailable, Icons.broken_image_outlined,
+              child: _fileRow(
+                  context, l.chatImageUnavailable, Icons.broken_image_outlined,
                   mine: message.fromMe)),
         ),
       );
@@ -249,15 +252,17 @@ class ChatBubble extends StatelessWidget {
   Widget _attachment(BuildContext context) {
     final l = AppLocalizations.of(context);
     if (message.isImage) {
-      return _fileRow(context, l.chatImageUnavailable, Icons.broken_image_outlined,
+      return _fileRow(
+          context, l.chatImageUnavailable, Icons.broken_image_outlined,
           mine: message.fromMe);
     }
     if (message.isVideo) {
       return _fileRow(context, l.chatVideoUnavailable, Icons.videocam_outlined,
           mine: message.fromMe);
     }
-    return _fileRow(context, message.attachmentName ?? message.body,
-        Icons.attach_file, mine: message.fromMe);
+    return _fileRow(
+        context, message.attachmentName ?? message.body, Icons.attach_file,
+        mine: message.fromMe);
   }
 
   /// The note on its way up: the length it recorded and how much of it has
@@ -282,7 +287,8 @@ class ChatBubble extends StatelessWidget {
                     '${l.chatVoiceNote} · ${chatClockText(message.attachmentDurationS ?? 0)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.caption.copyWith(fontSize: 11, color: ink),
+                    style: AppTypography.caption
+                        .copyWith(fontSize: 11, color: ink),
                   ),
                 ),
               ],
@@ -296,7 +302,8 @@ class ChatBubble extends StatelessWidget {
 
   /// How much of the file has gone up: a bar and the number, never a spinner
   /// that cannot say whether the upload is moving at all.
-  Widget _uploadBar(BuildContext context, double? progress, {required bool mine}) {
+  Widget _uploadBar(BuildContext context, double? progress,
+      {required bool mine}) {
     final value = progress ?? 0;
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
@@ -308,8 +315,8 @@ class ChatBubble extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 3,
-                backgroundColor:
-                    (mine ? Colors.white : Colors.black).withValues(alpha: 0.25),
+                backgroundColor: (mine ? Colors.white : Colors.black)
+                    .withValues(alpha: 0.25),
                 valueColor: AlwaysStoppedAnimation<Color>(
                     mine ? Colors.white : AppColors.red),
               ),
@@ -325,7 +332,8 @@ class ChatBubble extends StatelessWidget {
     );
   }
 
-  Widget _fileRow(BuildContext context, String name, IconData icon, {required bool mine}) {
+  Widget _fileRow(BuildContext context, String name, IconData icon,
+      {required bool mine}) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -373,4 +381,3 @@ class ChatBubble extends StatelessWidget {
 }
 
 /// A length as mm:ss, for a clip or a voice note.
-
