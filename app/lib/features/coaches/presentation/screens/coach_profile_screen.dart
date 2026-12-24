@@ -7,13 +7,13 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/constants/coach_defaults.dart';
+import '../coach_profile_controller.dart';
 import '../coach_profile_text.dart';
 import '../widgets/coach_profile_parts.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../memberships/domain/entities/membership_plan.dart';
-import '../../../memberships/presentation/plan_selection.dart';
 import '../specialty_labels.dart';
 import '../../../memberships/domain/usecases/load_membership_offers.dart';
 import '../../../memberships/presentation/widgets/membership_card.dart';
@@ -114,92 +114,31 @@ class CoachProfileScreen extends StatefulWidget {
 }
 
 class _CoachProfileScreenState extends State<CoachProfileScreen> {
-  List<MembershipPlan> _plans = const [];
-
-  /// The tier he is on. The longest interval is the coach's own best value, so
-  /// that is the one a page opens on, and the card says it is selected.
-  int _selected = 0;
-
-  /// True when this coach already has a request from him waiting for review.
-  bool _awaitingReview = false;
-
-  /// The membership he already holds with this coach, when he holds one. Its
-  /// tier is the selected card, and the page's one button ends it instead of
-  /// selling him a second one.
-  ActiveMembership? _active;
-
-  /// True once the coach's own tiers came back. Before that, a screen with no
-  /// API to ask keeps the reference cards a golden expects.
-  bool _plansLoaded = false;
-
-  /// True when the read itself failed, so the section can offer a retry instead
-  /// of claiming the coach sells nothing.
-  bool _plansFailed = false;
-
-  /// What the read threw, so an ended session is not reported as a connection
-  /// problem: the two need different words from the client.
-  Object? _plansError;
+  late final CoachProfileController _page = CoachProfileController(
+    loadPlans: widget.loadPlans,
+    loadOffers: widget.loadOffers,
+    coachId: widget.coach?.id,
+    capture: widget.capture,
+    initialPlans: widget.initialPlans,
+    initialSelected: widget.initialSelected,
+    initialActive: widget.initialActive,
+  );
 
   @override
-  void initState() {
-    super.initState();
-    if (widget.capture) {
-      _plans = widget.initialPlans ?? const [];
-      _plansLoaded = _plans.isNotEmpty;
-      _selected = widget.initialSelected ?? longestPlanIndex(_plans);
-      _active = widget.initialActive;
-      _awaitingReview = false;
-      return;
-    }
-    final load = widget.loadPlans;
-    final coach = widget.coach;
-    final offers = widget.loadOffers;
-    if (offers != null && coach != null) {
-      offers().then((value) {
-        if (!mounted) return;
-        final active = value.active;
-        setState(() {
-          _awaitingReview = value.pending?.coachId == coach.id;
-          _active =
-              active != null && active.coachId == coach.id ? active : null;
-        });
-        _selectHeldTier();
-      }).catchError((Object _) {
-        // A read that fails says nothing about his request: leave the page as it
-        // opened rather than claiming there is nothing waiting.
-      });
-    }
-    if (load == null || coach == null) return;
-    // The coach's own memberships, read once. A failure leaves the section
-    // empty and the button off rather than showing a price he never set.
-    load(coach.id).then((plans) {
-      if (!mounted) return;
-      setState(() {
-        _plans = plans;
-        _plansLoaded = true;
-        _selected = longestPlanIndex(plans);
-      });
-      _selectHeldTier();
-    }).catchError((Object error) {
-      if (!mounted) return;
-      setState(() {
-        _plans = const [];
-        _plansLoaded = true;
-        _plansFailed = true;
-        _plansError = error;
-      });
-    });
-  }
-
-  /// The tier he is on is the one the page marks, whether or not it is the
-  /// longest: a membership he holds is not a suggestion.
-  void _selectHeldTier() {
-    final index = heldTierIndex(_plans, _active?.intervalMonths);
-    if (index != null && index != _selected) setState(() => _selected = index);
+  void dispose() {
+    _page.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _page,
+      builder: (context, _) => _pageView(context),
+    );
+  }
+
+  Widget _pageView(BuildContext context) {
     final l = AppLocalizations.of(context);
     final coach = widget.coach;
     final body = Column(
@@ -244,7 +183,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                 bottom: 132 + MediaQuery.of(context).padding.bottom),
             child: body,
           ),
-          if (_chosenPlan != null && _active == null)
+          if (_chosenPlan != null && _page.active == null)
             Positioned(
               left: 17,
               right: 17,
@@ -292,9 +231,9 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                 photoAsset: widget.photoAsset,
                 capture: true,
                 captureKey: boundary,
-                initialPlans: _plans,
-                initialSelected: _selected,
-                initialActive: _active,
+                initialPlans: _page.plans,
+                initialSelected: _page.selected,
+                initialActive: _page.active,
               ),
             ),
           ),
@@ -369,9 +308,9 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
   /// and what that tier includes. Tapping a card picks it.
   List<Widget> _membershipCards(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final plans = _plans;
+    final plans = _page.plans;
     if (plans.isEmpty) {
-      if (!_plansLoaded) return _referenceRows(context);
+      if (!_page.plansLoaded) return _referenceRows(context);
       return [
         Container(
           width: double.infinity,
@@ -383,17 +322,22 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
           ),
           child: Row(
             children: [
-              Icon(_plansFailed ? Icons.cloud_off_rounded : Icons.sell_outlined,
+              Icon(
+                  _page.plansFailed
+                      ? Icons.cloud_off_rounded
+                      : Icons.sell_outlined,
                   size: 20,
-                  color:
-                      _plansFailed ? AppColors.red : AppColors.textSecondary),
+                  color: _page.plansFailed
+                      ? AppColors.red
+                      : AppColors.textSecondary),
               const SizedBox(width: 12),
               Expanded(
-                child: ScriptText(_plansFailed ? _failureText(l) : l.plansEmpty,
+                child: ScriptText(
+                    _page.plansFailed ? _failureText(l) : l.plansEmpty,
                     style: AppTypography.bodyText
                         .copyWith(fontSize: 13, height: 1.35)),
               ),
-              if (_plansFailed &&
+              if (_page.plansFailed &&
                   widget.loadPlans != null &&
                   widget.coach != null)
                 GestureDetector(
@@ -415,8 +359,8 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
             key: ValueKey('membership-${plans[i].id}'),
             plan: plans[i],
             period: _period(plans[i]),
-            selected: i == _selected,
-            onTap: () => setState(() => _selected = i),
+            selected: i == _page.selected,
+            onTap: () => _page.choose(i),
             // The link on the card goes where its words say: to that tier's own
             // page, with its receipt and its request.
             onDetails: () => _openDetails(plans[i]),
@@ -432,9 +376,9 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
   /// The tier with the longest interval: the coach's own best value.
 
   MembershipPlan? get _chosenPlan {
-    final plans = _plans;
-    if (plans.isEmpty || _selected >= plans.length) return null;
-    return plans[_selected];
+    final plans = _page.plans;
+    if (plans.isEmpty || _page.selected >= plans.length) return null;
+    return plans[_page.selected];
   }
 
   void _continue() {
@@ -458,7 +402,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
     return SizedBox(
       height: 52,
       child: ElevatedButton(
-        onPressed: _awaitingReview ? null : _continue,
+        onPressed: _page.awaitingReview ? null : _continue,
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.redDeep,
           foregroundColor: Colors.white,
@@ -467,39 +411,17 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
         child: Text(
-            _awaitingReview ? l.membershipRequestSent : l.membershipContinue,
+            _page.awaitingReview
+                ? l.membershipRequestSent
+                : l.membershipContinue,
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
       ),
     );
   }
 
   /// An ended session and a read that failed are two different answers.
-  String _failureText(AppLocalizations l) => plansFailureText(l, _plansError);
+  String _failureText(AppLocalizations l) =>
+      plansFailureText(l, _page.plansError);
 
-  void _reloadPlans() {
-    final load = widget.loadPlans;
-    final coach = widget.coach;
-    if (load == null || coach == null) return;
-    setState(() {
-      _plansFailed = false;
-      _plansLoaded = false;
-      _plansError = null;
-    });
-    load(coach.id).then((plans) {
-      if (!mounted) return;
-      setState(() {
-        _plans = plans;
-        _plansLoaded = true;
-        _selected = longestPlanIndex(plans);
-      });
-    }).catchError((Object error) {
-      if (!mounted) return;
-      setState(() {
-        _plans = const [];
-        _plansLoaded = true;
-        _plansFailed = true;
-        _plansError = error;
-      });
-    });
-  }
+  void _reloadPlans() => _page.retry();
 }
