@@ -1648,7 +1648,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get formCheckMissingBucket =>
-      'The clips bucket is not on this project yet. Run supabase/19-form-check-clips.sql, then try again.';
+      'The clips storage is not set up on this project yet. Ask the club to finish the setup, then try again.';
 
   @override
   String get formCheckNoCoach =>
@@ -2895,4 +2895,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetChangedTitle => 'Password changed';
+
+  @override
+  String get restFinishedTitle => 'Rest finished';
+
+  @override
+  String get restFinishedBody => 'Next set when you are ready.';
+
+  @override
+  String get mealCaloriesInvalid =>
+      'Enter the calories as a number, or leave the box empty.';
 }

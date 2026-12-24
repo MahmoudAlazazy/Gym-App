@@ -738,7 +738,7 @@
   "formCheckPreviewFailed": "This clip cannot be played on this phone. You can still send it to your coach.",
   "formCheckTooBig": "That clip is larger than 10 MB. Record it from the app, or pick a shorter clip.",
   "formCheckCameraDenied": "Allow the camera for this app from the phone settings, then try again.",
-  "formCheckMissingBucket": "The clips bucket is not on this project yet. Run supabase/19-form-check-clips.sql, then try again.",
+  "formCheckMissingBucket": "The clips storage is not set up on this project yet. Ask the club to finish the setup, then try again.",
   "formCheckNoCoach": "No coach is linked to your account yet, so there is nobody to send this to.",
   "formCheckDemo": "Demo mode: nothing was sent.",
   "formCheckFailed": "Not sent:",
@@ -1251,5 +1251,8 @@
   "passwordsDontMatch": "The two passwords do not match.",
   "resetSavePassword": "Save the password",
   "resetChanged": "Password changed. Sign in with the new one.",
-  "resetChangedTitle": "Password changed"
+  "resetChangedTitle": "Password changed",
+  "restFinishedTitle": "Rest finished",
+  "restFinishedBody": "Next set when you are ready.",
+  "mealCaloriesInvalid": "Enter the calories as a number, or leave the box empty."
 }

@@ -234,8 +234,12 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
     _restEndsAt = _now().add(Duration(seconds: seconds));
     final alarm = widget.restAlarm;
     if (alarm != null && _restEndsAt != null) {
+      // The notification is read on a lock screen in whichever language the
+      // app is set to, so its words come from the same table as every other
+      // sentence rather than being written in Arabic inside the widget.
+      final l = AppLocalizations.of(context);
       unawaited(alarm.schedule(_restEndsAt!,
-          title: 'خلص وقت الراحة', body: 'كمّل التمرينة.'));
+          title: l.restFinishedTitle, body: l.restFinishedBody));
     }
     setState(() => _restLeft = seconds);
     _rest = Timer.periodic(const Duration(milliseconds: 500), (_) => _tickRest());

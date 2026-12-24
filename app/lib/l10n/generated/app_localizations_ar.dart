@@ -1669,7 +1669,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get formCheckMissingBucket =>
-      'مخزن الفيديوهات لسه مش موجود على المشروع. شغّل supabase/19-form-check-clips.sql وحاول تاني.';
+      'مخزن الفيديوهات لسه مش متظبط على المشروع. اطلب من النادي يكمّل الإعداد وحاول تاني.';
 
   @override
   String get formCheckNoCoach =>
@@ -2904,4 +2904,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get resetChangedTitle => 'تم تغيير كلمة السر';
+
+  @override
+  String get restFinishedTitle => 'خلص وقت الراحة';
+
+  @override
+  String get restFinishedBody => 'كمّل التمرينة.';
+
+  @override
+  String get mealCaloriesInvalid =>
+      'اكتب السعرات بالأرقام، أو سيب الخانة فاضية.';
 }
