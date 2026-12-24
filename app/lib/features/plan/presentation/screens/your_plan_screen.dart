@@ -11,6 +11,7 @@ import '../../domain/entities/week_plan.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../week_plan_cubit.dart';
+import '../widgets/plan_rows.dart';
 
 /// Reference: "YOUR PLAN" - centred title with the coach under it, a week
 /// strip with the selected day in red, then the week's sessions: the next one
@@ -418,12 +419,13 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
         const SizedBox(height: 8),
       ],
       for (var i = 0; i < done.length; i++) ...[
-        _sessionCard(
+        PlanSessionCard(
           _nameOf(done[i], l),
           _summary(done[i], l) ?? '',
           done: true,
           height: i == 0 ? 73 : 65,
           session: done[i],
+          onOpen: widget.onOpenSession,
         ),
         const SizedBox(height: 11),
       ],
@@ -438,7 +440,7 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
             children: [
               for (var i = 0; i < grouped.length; i++) ...[
                 if (i > 0) const Divider(color: AppColors.hairline, height: 1),
-                _groupRow(
+                PlanGroupRow(
                   grouped[i].isRestDay
                       ? Icons.local_cafe_rounded
                       : grouped[i].mine
@@ -583,131 +585,9 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
     );
   }
 
-  Widget _sessionCard(String title, String meta,
-      {required bool done, double height = 73, PlanSession? session}) {
-    final card = Container(
-      height: height,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.hairline),
-      ),
-      child: Row(
-        children: [
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ScriptText(title,
-                  style: AppTypography.title
-                      .copyWith(fontSize: 19, letterSpacing: -0.3)),
-              const SizedBox(height: 3),
-              ScriptText(meta,
-                  style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
-            ],
-          ),
-          const Spacer(),
-          if (done)
-            const Icon(Icons.check_circle_rounded,
-                size: 26, color: AppColors.greenBright)
-          else
-            Container(
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.border, width: 1.5),
-              ),
-            ),
-        ],
-      ),
-    );
-    // A card with a session behind it opens that session; a row with no
-    // assignment has nothing to open and stays a plain card.
-    final id = session?.assignmentId;
-    if (id == null || id.isEmpty || widget.onOpenSession == null) return card;
-    return GestureDetector(
-      onTap: () => widget.onOpenSession!(session!),
-      behavior: HitTestBehavior.opaque,
-      child: card,
-    );
-  }
-
   /// The real day a row falls on, in the client's language: "الأربع 16".
   String _dayLine(DateTime date, AppLocalizations l) =>
       '${WeekDays.shortFor(l, date)} ${date.day}';
-
-  Widget _groupRow(IconData icon, String title, String? meta,
-      {required bool done,
-      bool mine = false,
-      String? day,
-      VoidCallback? onTap}) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: SizedBox(
-        height: 56,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              Icon(icon, size: 22, color: Colors.white),
-              const SizedBox(width: 14),
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ScriptText(title,
-                      style: AppTypography.title.copyWith(fontSize: 16)),
-                  if (meta != null || day != null) ...[
-                    const SizedBox(height: 2),
-                    Row(
-                      children: [
-                        if (day != null) ...[
-                          Text(day,
-                              style: AppTypography.subtitle.copyWith(
-                                  fontSize: 11.5, color: AppColors.textDim)),
-                          if (meta != null) const SizedBox(width: 8),
-                        ],
-                        if (meta != null)
-                          ScriptText(meta,
-                              style: AppTypography.subtitle
-                                  .copyWith(fontSize: 12.5)),
-                      ],
-                    ),
-                  ],
-                ],
-              ),
-              const Spacer(),
-              if (mine) ...[
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.red),
-                  ),
-                  child: Text(AppLocalizations.of(context).mineTag,
-                      style: AppTypography.caption
-                          .copyWith(fontSize: 10, color: AppColors.red)),
-                ),
-                const SizedBox(width: 10),
-              ],
-              Container(
-                width: 24,
-                height: 24,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.border, width: 1.5),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// The session's name in the language the page is speaking: the Arabic name the
