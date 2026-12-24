@@ -31,12 +31,18 @@ Future<void> main() async {
     // The features that read their cubit from the container register it here,
     // so the screens stay free of the wiring.
     registerFeatureModules();
-    // Push is a best effort on top of the in-app list: a phone without Play
-    // services, or a project with no key, still gets every notification.
-    unawaited(ServiceLocator.startPush());
   }
   // With no API address the app runs in demo mode: no repositories, and the
   // screens fall back to their local fixtures.
 
   runApp(GymApp(locales: locales, decisions: SessionDecisionStore()));
+
+  // Push is a best effort on top of the in-app list, and it starts after the
+  // first frame: a phone with no Play services, a project with no key or a slow
+  // network must never stand between the person and the app.
+  if (ApiConfig.isConfigured) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(ServiceLocator.startPush());
+    });
+  }
 }
