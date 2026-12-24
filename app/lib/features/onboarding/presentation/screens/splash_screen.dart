@@ -51,7 +51,14 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _startWhenReady() async {
-    await precacheImage(_frame, context);
+    // The hold starts whether or not the artwork finished decoding: a picture
+    // that never arrives may cost the frame, never the way out of it.
+    try {
+      await precacheImage(_frame, context)
+          .timeout(const Duration(seconds: 2));
+    } catch (_) {
+      // The frame is drawn from the bundle anyway; nothing to do.
+    }
     if (!mounted) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _timer != null) return;

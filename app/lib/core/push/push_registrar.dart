@@ -66,18 +66,27 @@ class PushRegistrar with WidgetsBindingObserver {
     if (_started) return;
     _started = true;
     try {
-      await _startFirebase();
+      // A phone with no Play services, a project with no key, or a plugin that
+      // never answers: none of them may hold the app. The timeout is the guard
+      // for the last one.
+      await _startFirebase().timeout(const Duration(seconds: 8));
     } catch (error) {
       debugPrint('[push] firebase did not start: $error');
       return;
     }
-    _refresh = _tokenRefresh.listen((token) {
-      _lastToken = token;
-      unawaited(_register(token));
-    });
-    WidgetsBinding.instance.addObserver(this);
-    SessionHolder.onSignedIn = () => unawaited(register());
-    await register();
+    try {
+      _refresh = _tokenRefresh.listen((token) {
+        _lastToken = token;
+        unawaited(_register(token));
+      });
+      WidgetsBinding.instance.addObserver(this);
+      SessionHolder.onSignedIn = () => unawaited(register());
+      await register();
+    } catch (error) {
+      // Registration is not worth a broken start: the notification still lands
+      // in the in-app list.
+      debugPrint('[push] registration stopped: $error');
+    }
   }
 
   /// Reads the current token and sends it to the server, if someone is signed
@@ -86,7 +95,7 @@ class PushRegistrar with WidgetsBindingObserver {
     final userId = SessionHolder.instance.userId;
     if (userId == null) return;
     try {
-      final token = await _readToken();
+      final token = await _readToken().timeout(const Duration(seconds: 8));
       if (token == null || token.isEmpty) return;
       _lastToken = token;
       await _register(token);
@@ -101,7 +110,8 @@ class PushRegistrar with WidgetsBindingObserver {
     final userId = SessionHolder.instance.userId;
     if (userId == null) return;
     try {
-      await _saveToken(userId: userId, token: token, platform: _platform);
+      await _saveToken(userId: userId, token: token, platform: _platform)
+          .timeout(const Duration(seconds: 10));
     } catch (error) {
       debugPrint('[push] token not stored: $error');
     }
@@ -113,7 +123,7 @@ class PushRegistrar with WidgetsBindingObserver {
     _lastToken = null;
     if (token == null) return;
     try {
-      await _forgetToken(token);
+      await _forgetToken(token).timeout(const Duration(seconds: 10));
     } catch (error) {
       debugPrint('[push] token not removed: $error');
     }
