@@ -5,6 +5,7 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../onboarding/presentation/widgets/questionnaire_scaffold.dart';
 import '../auth_cubit.dart';
+import '../sign_in_controller.dart';
 import 'reset_password_screen.dart';
 
 /// The way back in.
@@ -36,50 +37,32 @@ class SignInScreen extends StatefulWidget {
 }
 
 class _SignInScreenState extends State<SignInScreen> {
-  late final TextEditingController _email =
-      TextEditingController(text: widget.initialEmail ?? '');
-  final _password = TextEditingController();
-  String? _problem;
-  bool _busy = false;
+  late final SignInController _page = SignInController(
+    cubit: widget.controller,
+    initialEmail: widget.initialEmail,
+  );
 
   @override
   void dispose() {
-    _email.dispose();
-    _password.dispose();
+    _page.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
-    final t = AppLocalizations.of(context);
-    setState(() => _problem = null);
-    final email = _email.text.trim();
-    if (!email.contains('@')) {
-      setState(() => _problem = t.enterValidEmail);
-      return;
-    }
-    if (_password.text.isEmpty) {
-      setState(() => _problem = t.enterPassword);
-      return;
-    }
-    final controller = widget.controller;
-    if (controller == null) {
-      setState(() => _problem = t.demoNothingSaved);
-      return;
-    }
-    setState(() => _busy = true);
-    final ok = await controller.signIn(email: email, password: _password.text);
+    await _page.submit(AppLocalizations.of(context));
     if (!mounted) return;
-    setState(() => _busy = false);
-    if (!ok || controller.state.user == null) {
-      final failure = controller.state.failure;
-      setState(() => _problem = failure?.message ?? t.signInFailed);
-      return;
-    }
-    widget.onSignedIn?.call();
+    if (_page.signedIn) widget.onSignedIn?.call();
   }
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _page,
+      builder: (context, _) => _form(context),
+    );
+  }
+
+  Widget _form(BuildContext context) {
     final t = AppLocalizations.of(context);
     return QuestionnaireScaffold(
       showSteps: false,
@@ -87,14 +70,14 @@ class _SignInScreenState extends State<SignInScreen> {
       step: 1,
       title: t.welcomeBackTitle,
       subtitle: t.signInSubtitle,
-      actionLabel: _busy ? t.signingIn : t.login,
-      onAction: _busy ? null : _submit,
+      actionLabel: _page.busy ? t.signingIn : t.login,
+      onAction: _page.busy ? null : _submit,
       showArrow: false,
       footer: Column(
         children: [
-          if (_problem != null) ...[
+          if (_page.problem != null) ...[
             const SizedBox(height: 4),
-            Text(_problem!,
+            Text(_page.problem!,
                 textAlign: TextAlign.center,
                 style: AppTypography.caption
                     .copyWith(fontSize: 12, color: AppColors.red)),
@@ -127,13 +110,13 @@ class _SignInScreenState extends State<SignInScreen> {
                 tapTargetSize: MaterialTapTargetSize.padded,
                 foregroundColor: AppColors.textSecondary,
               ),
-              onPressed: _busy
+              onPressed: _page.busy
                   ? null
                   : () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => ResetPasswordScreen(
                             controller: widget.controller,
-                            initialEmail: _email.text.trim(),
+                            initialEmail: _page.email.text.trim(),
                             // The form underneath already holds the address, so
                             // a finished reset comes back to it and he signs in
                             // with the password he just chose.
@@ -160,14 +143,14 @@ class _SignInScreenState extends State<SignInScreen> {
             icon: Icons.mail_outline,
             hint: t.emailAddress,
             keyboard: TextInputType.emailAddress,
-            controller: _email,
+            controller: _page.email,
           ),
           const SizedBox(height: 12),
           QField(
             icon: Icons.lock_outline,
             hint: t.passwordWord,
             obscure: true,
-            controller: _password,
+            controller: _page.password,
           ),
         ],
       ),
