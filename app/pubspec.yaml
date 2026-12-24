@@ -1,5 +1,5 @@
 name: gym_app
-description: Coach app, client side. Flutter + Supabase.
+description: FIT CLUB client app. Flutter, talking to the FIT CLUB API.
 publish_to: 'none'
 version: 0.1.4+5
 
@@ -11,7 +11,10 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  intl: any
+  # Pinned to the version the lock file resolved: `any` let a fresh
+  # `pub get` pick a different major and change the date and number formats
+  # the screens print.
+  intl: ^0.20.3
   # A meal photo goes to the coach over a phone connection: it is resized and
   # re-encoded on the device first, so what is uploaded is a few hundred
   # kilobytes instead of five megabytes. Pure Dart, nothing native to add.

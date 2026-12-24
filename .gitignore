@@ -56,7 +56,6 @@ coach/test/failures/
 #
 # Run both after a fresh clone; the apps will not analyze until gen-l10n has run.
 coach/lib/l10n/generated/
-app/pubspec.lock
 coach/pubspec.lock
 
 # The dependency tree is installed on the machine that runs the API, not kept in
