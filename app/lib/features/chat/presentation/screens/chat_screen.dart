@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../chat_format.dart';
+import '../widgets/chat_recording_bar.dart';
 import 'package:flutter/services.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import 'package:image_picker/image_picker.dart';
@@ -178,7 +178,6 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
-  String _clockText(int seconds) => chatClockText(seconds);
 
   List<ChatMessage> get _messages =>
       widget.cubit?.state.messages ?? _demoMessages;
@@ -503,7 +502,12 @@ class _ChatScreenState extends State<ChatScreen> {
                 border: Border(top: BorderSide(color: AppColors.hairline)),
               ),
               child: _recording
-                  ? _recordingBar(l)
+                  ? ChatRecordingBar(
+              seconds: _recordedSeconds,
+              maxSeconds: _maxVoiceSeconds,
+              onCancel: _cancelRecording,
+              onSend: _sendRecording,
+            )
                   : Row(
                 children: [
                   IconButton(
@@ -586,60 +590,6 @@ class _ChatScreenState extends State<ChatScreen> {
   /// time, the fact that it is recording, a way to throw it away, and a way to
   /// send it. The text field is not shown, because nothing typed now would be
   /// part of the note.
-  Widget _recordingBar(AppLocalizations l) {
-    final atCap = _recordedSeconds >= _maxVoiceSeconds;
-    return Row(
-      children: [
-        Container(
-          width: 10,
-          height: 10,
-          decoration:
-              const BoxDecoration(color: AppColors.red, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: 9),
-        Text(_clockText(_recordedSeconds),
-            style: AppTypography.label.copyWith(fontSize: 14)),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-              atCap ? l.chatRecordingFull : l.chatRecording,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.caption.copyWith(
-                  fontSize: 11, color: AppColors.textSecondary)),
-        ),
-        GestureDetector(
-          onTap: _cancelRecording,
-          behavior: HitTestBehavior.opaque,
-          child: Container(
-            height: 40,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: AppColors.field,
-              borderRadius: BorderRadius.circular(11),
-              border: Border.all(color: AppColors.hairline),
-            ),
-            alignment: Alignment.center,
-            child: Text(l.chatCancel,
-                style: AppTypography.caption.copyWith(fontSize: 11.5)),
-          ),
-        ),
-        const SizedBox(width: 8),
-        GestureDetector(
-          onTap: _sendRecording,
-          behavior: HitTestBehavior.opaque,
-          child: Container(
-            height: 40,
-            width: 46,
-            decoration: BoxDecoration(
-                color: AppColors.red, borderRadius: BorderRadius.circular(11)),
-            child: const Icon(Icons.send_rounded, size: 17, color: Colors.white),
-          ),
-        ),
-      ],
-    );
-  }
-
   /// A long press on a bubble offers the two kinds of delete: hide it from this
   /// side, or take it back from both. A message that never reached the server
   /// has nothing to delete, and a demo thread has no server to ask.
