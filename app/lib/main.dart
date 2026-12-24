@@ -5,8 +5,7 @@ import 'core/network/api_config.dart';
 import 'core/di/service_locator.dart';
 import 'core/i18n/locale_controller.dart';
 import 'core/session/session_decision_store.dart';
-import 'features/auth/di/auth_module.dart';
-import 'features/chat/di/chat_module.dart';
+import 'core/di/container.dart';
 import 'features/workouts/presentation/widgets/muscle_map_body.dart';
 
 Future<void> main() async {
@@ -28,10 +27,9 @@ Future<void> main() async {
   // is wired on a plain `flutter run` with no file to create.
   if (ApiConfig.isConfigured) {
     ServiceLocator.init();
-    // The chat feature reads its cubit from the container; registering it here
-    // keeps the screen free of the wiring.
-    registerChatModule(chatContainer);
-    registerAuthModule(authContainer);
+    // The features that read their cubit from the container register it here,
+    // so the screens stay free of the wiring.
+    registerFeatureModules();
   }
   // With no API address the app runs in demo mode: no repositories, and the
   // screens fall back to their local fixtures.

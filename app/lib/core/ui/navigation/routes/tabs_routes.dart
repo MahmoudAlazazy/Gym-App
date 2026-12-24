@@ -1,6 +1,6 @@
 // The tabs routes.
 
-import '../../../../features/chat/di/chat_module.dart';
+import '../../../../core/di/container.dart';
 
 import '../../../../features/chat/presentation/chat_host.dart';
 import '../../../../features/chat/presentation/chat_thread_cubit.dart';
@@ -13,6 +13,6 @@ Map<String, WidgetBuilder> get tabsRoutes => {
       // The header names the coach, from the same read the home screen makes.
       chat: (context) => ChatHost(
             loadOverview: ServiceLocator.loadHomeOverview,
-            cubit: chatContainer<ChatThreadCubit>(),
+            cubit: appContainer<ChatThreadCubit>(),
           ),
     };
