@@ -21,7 +21,8 @@ class _PlaceScreenState extends State<PlaceScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.controller?.state.answers.environment == TrainingEnvironment.home) {
+    if (widget.controller?.state.answers.environment ==
+        TrainingEnvironment.home) {
       _selected = 1;
     }
   }
