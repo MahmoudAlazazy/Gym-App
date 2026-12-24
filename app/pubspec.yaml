@@ -40,7 +40,6 @@ dependencies:
   # The reminder's clock is Cairo's, and a scheduled notification needs a real
   # timezone rather than the device's offset.
   timezone: ^0.9.4
-  flutter_markdown: ^0.7.7+1
   url_launcher: ^6.3.1
   share_plus: ^13.3.1
   path_provider: ^2.1.5
@@ -56,6 +55,7 @@ dependencies:
   get_it: ^9.3.0
   equatable: ^3.0.0
   fpdart: ^1.2.0
+  flutter_markdown_plus: ^1.1.0
 
 dev_dependencies:
   flutter_test:
