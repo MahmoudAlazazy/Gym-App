@@ -4,6 +4,7 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../domain/entities/exercise_attribution.dart';
 import '../../domain/usecases/load_attributions.dart';
+import '../credits_controller.dart';
 
 /// Licences and attribution. The rows come from
 /// `public.exercise_catalogue.source_attribution`, so whatever licence the data
@@ -23,31 +24,32 @@ class CreditsScreen extends StatefulWidget {
 }
 
 class _CreditsScreenState extends State<CreditsScreen> {
-  List<ExerciseAttribution>? _loaded;
-  bool _failed = false;
+  late final CreditsController _page = CreditsController(load: widget.load);
 
   @override
   void initState() {
     super.initState();
-    final load = widget.load;
-    if (load != null) _read(load);
+    if (widget.load != null) _page.read();
   }
 
-  Future<void> _read(LoadAttributions load) async {
-    setState(() => _failed = false);
-    try {
-      final rows = await load();
-      if (mounted) setState(() => _loaded = rows);
-    } catch (_) {
-      if (mounted) setState(() => _failed = true);
-    }
+  @override
+  void dispose() {
+    _page.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _page,
+      builder: (context, _) => _body(context),
+    );
+  }
+
+  Widget _body(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final attributions = _loaded ?? widget.attributions;
-    final loading = widget.load != null && _loaded == null && !_failed;
+    final attributions = _page.loaded ?? widget.attributions;
+    final loading = _page.loading;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -68,7 +70,7 @@ class _CreditsScreenState extends State<CreditsScreen> {
               padding: EdgeInsets.symmetric(vertical: 18),
               child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
             )
-          else if (_failed)
+          else if (_page.failed)
             Text(l.loadErrorBody,
                 style: AppTypography.subtitle.copyWith(fontSize: 13))
           else ...[
