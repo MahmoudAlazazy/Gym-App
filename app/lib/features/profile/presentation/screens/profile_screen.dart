@@ -7,6 +7,7 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/constants/coach_defaults.dart';
 import '../../../../core/i18n/locale_controller.dart';
 import '../../../../core/i18n/locale_scope.dart';
+import '../../../../core/ui/text_direction.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
@@ -328,11 +329,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           : TextAlign.left;
 
   /// The same for the row's end edge.
-  TextAlign _endAlign(BuildContext context) =>
-      Directionality.of(context) == TextDirection.rtl
-          ? TextAlign.left
-          : TextAlign.right;
-
   Widget _section(String heading, List<Widget> rows) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -376,7 +372,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Expanded(
               child: ScriptText(
                 value ?? '—',
-                textAlign: _endAlign(context),
+                textAlign: endAlignedText(context),
                 maxLines: 2,
                 style: AppTypography.label.copyWith(
                   fontSize: 13,
@@ -497,7 +493,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: TextField(
                 controller: controller,
                 focusNode: focus,
-                textAlign: _endAlign(context),
+                textAlign: endAlignedText(context),
                 keyboardType: keyboard,
                 textInputAction: textInputAction,
                 style: AppTypography.label
