@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
+import '../../../../core/error/app_failure.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
@@ -71,9 +72,7 @@ class ChatThreadArea extends StatelessWidget {
     required this.l,
     required this.messages,
     required this.showReceipts,
-    required this.failed,
-    required this.failureTitle,
-    required this.failureMessage,
+    required this.failure,
     required this.onRetry,
     required this.progressFor,
     required this.onMenu,
@@ -87,9 +86,8 @@ class ChatThreadArea extends StatelessWidget {
   /// carries no read receipt.
   final bool showReceipts;
 
-  final bool failed;
-  final String failureTitle;
-  final String failureMessage;
+  /// The last failure, when there was one. Null on a thread that loaded.
+  final AppFailure? failure;
   final VoidCallback? onRetry;
   final double? Function(String? clientToken) progressFor;
   final void Function(ChatMessage message) onMenu;
@@ -97,14 +95,15 @@ class ChatThreadArea extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (failed) {
+    final problem = failure;
+    if (problem != null) {
       return Center(
         child: LoadErrorState(
           // The server's own answer when it gave one: a refused chat is not a
           // dead connection, and saying so sends him to his Wi-Fi for a problem
           // that is not there.
-          title: failureTitle,
-          message: failureMessage,
+          title: problem.isNetwork ? l.loadErrorTitle : l.chatRefusedTitle,
+          message: problem.isNetwork ? l.loadErrorBody : problem.message,
           retryLabel: l.retry,
           onRetry: onRetry,
         ),
