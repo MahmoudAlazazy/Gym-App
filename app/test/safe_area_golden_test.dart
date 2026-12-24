@@ -1,3 +1,11 @@
+// The golden images in this file were made on a developer machine: the
+// rasterised text and the Material icons differ between platforms and Flutter
+// versions, so a Linux runner compares them against pixels they will never
+// match. The tag keeps them out of the CI run, which is about the code, and
+// leaves them runnable here with `flutter test`.
+@Tags(['golden'])
+library;
+
 // The status bar proof: every plate here is rendered at a real phone size with
 // a real top inset, and the inset is tinted so the eye can see whether a control
 // sits inside it. A widget test with no inset can never show this bug.

@@ -82,8 +82,6 @@ class _Offers implements MembershipRepository {
   @override
   Future<MembershipOffers> load() async => offers;
   @override
-  Future<void> cancel(String id) async {}
-  @override
   Future<void> submit(
       {required MembershipPlan plan, required String receiptPath}) async {}
   @override

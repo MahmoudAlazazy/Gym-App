@@ -102,13 +102,6 @@ class ApiMembershipDataSource implements MembershipDataSource {
     );
   }
 
-  /// POST /client/subscriptions/:id/cancel. The server ends the membership now
-  /// and answers with the row it closed.
-  @override
-  Future<void> cancel(String id) async {
-    await _api.post('/api/v1/client/subscriptions/$id/cancel');
-  }
-
   @override
   Future<void> submit(
       {required MembershipPlan plan, required String receiptPath}) async {

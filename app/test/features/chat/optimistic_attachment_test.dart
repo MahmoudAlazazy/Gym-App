@@ -13,6 +13,11 @@ import 'package:gym_app/core/error/app_failure.dart';
 /// A repository whose attachment upload waits for the test, so the test can
 /// look at the thread while the file is still on its way.
 class _GatedRepository implements ChatRepository {
+
+  @override
+  Future<Either<AppFailure, List<ChatMessage>>> olderThan(DateTime before,
+          {int limit = 50}) async =>
+      right(const <ChatMessage>[]);
   final List<ChatMessage> rows = <ChatMessage>[];
   Completer<void>? gate;
   bool failFirst = false;

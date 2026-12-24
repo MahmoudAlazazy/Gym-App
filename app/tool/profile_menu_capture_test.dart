@@ -101,7 +101,7 @@ void main() {
             controller: controller,
             onOpenInfo: () =>
                 Navigator.of(tester.element(find.byType(ProfileMenuScreen)))
-                    .push(MaterialPageRoute(
+                    .push(MaterialPageRoute<void>(
               builder: (_) =>
                   ProfileScreen(controller: controller, onSignOut: () async {}),
             )),

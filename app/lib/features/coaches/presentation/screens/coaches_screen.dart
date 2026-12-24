@@ -13,7 +13,6 @@ import '../../../../core/ui/widgets/app_chip.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../domain/entities/coach.dart';
-import 'dart:async';
 
 import '../coaches_cubit.dart';
 import '../specialty_labels.dart';

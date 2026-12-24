@@ -19,6 +19,11 @@ class ChatRepositoryImpl implements ChatRepository {
       _remote.conversation();
 
   @override
+  Future<Either<AppFailure, List<ChatMessage>>> olderThan(DateTime before,
+          {int limit = 50}) =>
+      _remote.olderThan(before, limit: limit);
+
+  @override
   Stream<List<ChatMessage>> watch() => _remote.watch();
 
   @override

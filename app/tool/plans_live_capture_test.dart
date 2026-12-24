@@ -78,7 +78,7 @@ void main() {
 
     Future<void> shoot(String name, WeekPlan? plan) async {
       final controller = WeekPlanCubit(
-        LoadWeekPlan(_Fixed(source, plan)),
+        LoadWeekPlan(_Fixed(plan)),
       );
       await tester.runAsync(() async {
         await tester.pumpWidget(MaterialApp(
@@ -119,8 +119,7 @@ void main() {
 /// Hands the screen a plan it already has, so the capture is of the screen and
 /// not of a network read.
 class _Fixed implements WeekPlanRepository {
-  _Fixed(this._source, this._plan);
-  final ApiWeekPlanDataSource _source;
+  _Fixed(this._plan);
   final WeekPlan? _plan;
 
   @override

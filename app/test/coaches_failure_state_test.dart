@@ -23,8 +23,8 @@ class _Repo implements CoachDirectoryRepository {
       {String? query, String? specialty, int limit = 50}) async {
     final step = answer[calls.clamp(0, answer.length - 1)];
     calls++;
-    if (step is Object && step is! List<Coach>) throw step;
-    return step as List<Coach>;
+    if (step is List<Coach>) return step;
+    throw step;
   }
 
   @override

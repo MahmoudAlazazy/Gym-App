@@ -8,6 +8,12 @@ abstract interface class ChatRepository {
   /// The conversation between the signed-in client and his coach, oldest first.
   Future<Either<AppFailure, List<ChatMessage>>> conversation();
 
+  /// The messages before [before], oldest first. The thread is read backwards a
+  /// page at a time, so scrolling up reaches the first message ever sent rather
+  /// than stopping at the newest hundred.
+  Future<Either<AppFailure, List<ChatMessage>>> olderThan(DateTime before,
+      {int limit});
+
   /// Live updates for the same thread: the whole list again whenever a row
   /// changes. The screen reads once on open as well, so a dropped socket costs
   /// freshness, not the conversation.

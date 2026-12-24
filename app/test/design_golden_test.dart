@@ -1,3 +1,11 @@
+// The golden images in this file were made on a developer machine: the
+// rasterised text and the Material icons differ between platforms and Flutter
+// versions, so a Linux runner compares them against pixels they will never
+// match. The tag keeps them out of the CI run, which is about the code, and
+// leaves them runnable here with `flutter test`.
+@Tags(['golden'])
+library;
+
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';

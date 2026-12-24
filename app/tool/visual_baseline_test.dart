@@ -338,6 +338,11 @@ void main() {
 
 /// A thread with nothing in it, and a thread whose read never answers.
 class _EmptyChat implements ChatRepository {
+
+  @override
+  Future<Either<AppFailure, List<ChatMessage>>> olderThan(DateTime before,
+          {int limit = 50}) async =>
+      right(const <ChatMessage>[]);
   @override
   Future<Either<AppFailure, List<ChatMessage>>> conversation() async =>
       const Right(<ChatMessage>[]);
@@ -368,6 +373,11 @@ class _EmptyChat implements ChatRepository {
 }
 
 class _NeverChat implements ChatRepository {
+
+  @override
+  Future<Either<AppFailure, List<ChatMessage>>> olderThan(DateTime before,
+          {int limit = 50}) async =>
+      right(const <ChatMessage>[]);
   @override
   Future<Either<AppFailure, List<ChatMessage>>> conversation() =>
       Completer<Either<AppFailure, List<ChatMessage>>>().future;

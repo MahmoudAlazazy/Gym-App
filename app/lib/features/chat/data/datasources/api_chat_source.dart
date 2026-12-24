@@ -49,6 +49,24 @@ class ApiChatSource implements ChatSource {
   });
 
   @override
+  Future<Either<AppFailure, List<ChatMessage>>> olderThan(DateTime before,
+          {int limit = 50}) =>
+      guardFailure(() async {
+        final me = await _me();
+        final data = await _api.get('/api/v1/client/chat', query: {
+          'before': before.toUtc().toIso8601String(),
+          'limit': limit,
+        });
+        final items = data is Map<String, dynamic>
+            ? (data['items'] as List<dynamic>?) ?? const []
+            : const <dynamic>[];
+        return [
+          for (final row in items.whereType<Map<String, dynamic>>())
+            _map(row, me),
+        ];
+      });
+
+  @override
   Stream<List<ChatMessage>> watch() async* {
     // First read straight away so the screen is never empty, then on a timer.
     final opened = await conversation();

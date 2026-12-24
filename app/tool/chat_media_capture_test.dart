@@ -55,6 +55,11 @@ Future<void> _loadFonts() async {
 }
 
 class _Thread implements ChatRepository {
+
+  @override
+  Future<Either<AppFailure, List<ChatMessage>>> olderThan(DateTime before,
+          {int limit = 50}) async =>
+      right(const <ChatMessage>[]);
   @override
   Future<Either<AppFailure, List<ChatMessage>>> conversation() async => Right([
         ChatMessage(

@@ -12,6 +12,12 @@ import '../../../../core/error/app_failure.dart';
 abstract interface class ChatSource {
   Future<Either<AppFailure, List<ChatMessage>>> conversation();
 
+  /// The page before [before]: the API takes a timestamp and a limit, so the
+  /// thread can be read backwards instead of stopping at the first hundred
+  /// messages.
+  Future<Either<AppFailure, List<ChatMessage>>> olderThan(DateTime before,
+      {int limit});
+
   Stream<List<ChatMessage>> watch();
 
   Future<Either<AppFailure, Unit>> send(String body, {String? clientToken});

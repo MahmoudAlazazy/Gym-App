@@ -27,12 +27,12 @@ void main() {
     final client = clientWith(MockClient((request) async {
       calls++;
       if (calls == 1) return http.Response('bad gateway', 502);
-      return http.Response(jsonEncode({'data': {'coaches': []}}), 200);
+      return http.Response(jsonEncode({'data': {'coaches': <String>[]}}), 200);
     }));
 
     final result = await client.get('/api/v1/client/coaches');
     expect(calls, 2);
-    expect(result, {'coaches': []});
+    expect(result, {'coaches': <String>[]});
   });
 
   test('a read that times out twice and then answers is not an error',
