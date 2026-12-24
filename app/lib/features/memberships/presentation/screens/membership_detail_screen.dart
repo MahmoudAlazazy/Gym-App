@@ -12,6 +12,7 @@ import '../../domain/usecases/load_coach_plans.dart';
 import '../../domain/usecases/load_membership_offers.dart';
 import '../../../coaches/domain/entities/coach.dart';
 import '../../../coaches/domain/usecases/load_coaches.dart';
+import '../membership_detail_controller.dart';
 import '../widgets/membership_tier_card.dart';
 
 /// One coach's memberships: pick a tier, attach the transfer receipt, send it.
@@ -92,173 +93,32 @@ class MembershipDetailScreen extends StatefulWidget {
 }
 
 class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
-  final _picker = const DocumentPicker();
-
-  late List<MembershipPlan> _plans = widget.plans;
-  late Coach? _coach = widget.coach;
-  int _selected = 0;
-
-  /// Tiers handed in are already an answer; nothing is being read.
-  late bool _loaded = widget.plans.isNotEmpty;
-  bool _failed = false;
-  Object? _failure;
-
-  PickedDocument? _picked;
-  String? _error;
-  bool _busy = false;
-  bool _sent = false;
+  late final MembershipDetailController _page = MembershipDetailController(
+    plans: widget.plans,
+    coach: widget.coach,
+    initialPlanId: widget.initialPlanId,
+    coachId: widget.coachId,
+    loadPlans: widget.loadPlans,
+    loadOffers: widget.loadOffers,
+    loadCoach: widget.loadCoach,
+    picker: const DocumentPicker(),
+    onPickDocument: widget.onPickDocument,
+    demo: widget.demo,
+    onUploadReceipt: widget.onUploadReceipt,
+    onSubmit: widget.onSubmit,
+    onSaved: widget.onSaved,
+  );
 
   @override
   void initState() {
     super.initState();
-    _select(widget.initialPlanId);
-    final coachId = widget.coachId;
-    _readPending(coachId);
-    _readCoach(coachId);
-    final load = widget.loadPlans;
-    if (load == null || coachId == null) return;
-    _read(load, coachId);
+    _page.start();
   }
 
-  /// Picks the tier the client tapped, and the best-value tier when he came
-  /// from the section heading rather than from one row.
-  void _select(String? planId) {
-    final plans = _plans;
-    if (plans.isEmpty) return;
-    if (planId != null) {
-      final index = plans.indexWhere((p) => p.id == planId);
-      if (index >= 0) {
-        _selected = index;
-        return;
-      }
-    }
-    var longest = 0;
-    for (var i = 1; i < plans.length; i++) {
-      if (plans[i].intervalMonths > plans[longest].intervalMonths) longest = i;
-    }
-    _selected = longest;
-  }
-
-  ActiveMembership? _active;
-
-  void _readPending(String? coachId) {
-    final load = widget.loadOffers;
-    if (load == null || coachId == null) return;
-    load().then((offers) {
-      if (!mounted) return;
-      final active = offers.active;
-      if (active != null && active.coachId == coachId && active.id != null) {
-        setState(() => _active = active);
-      }
-      final pending = offers.pending;
-      if (pending == null || pending.coachId != coachId) return;
-      setState(() => _sent = true);
-    }).catchError((Object _) {
-      // A read that fails says nothing about his request: the screen keeps the
-      // state it opened in rather than claiming the request is gone.
-    });
-  }
-
-  /// The coach above his tiers. A read that fails leaves the row with the name
-  /// the caller passed, rather than an empty frame.
-  void _readCoach(String? coachId) {
-    final load = widget.loadCoach;
-    if (load == null || coachId == null || _coach != null) return;
-    load(coachId).then((coach) {
-      if (!mounted || coach == null) return;
-      setState(() => _coach = coach);
-    }).catchError((Object _) {
-      // Nothing to say: the header keeps the name it was opened with.
-    });
-  }
-
-  void _read(LoadCoachPlans load, String coachId) {
-    load(coachId).then((plans) {
-      if (!mounted) return;
-      setState(() {
-        _plans = plans;
-        _loaded = true;
-        _select(widget.initialPlanId);
-      });
-    }).catchError((Object error) {
-      if (!mounted) return;
-      setState(() {
-        _plans = const [];
-        _loaded = true;
-        _failed = true;
-        _failure = error;
-      });
-    });
-  }
-
-  void _retry() {
-    final load = widget.loadPlans;
-    final coachId = widget.coachId;
-    if (load == null || coachId == null) return;
-    setState(() {
-      _failed = false;
-      _loaded = false;
-      _failure = null;
-    });
-    _read(load, coachId);
-  }
-
-  MembershipPlan? get _plan {
-    final plans = _plans;
-    if (plans.isEmpty || _selected >= plans.length) return null;
-    return plans[_selected];
-  }
-
-  Future<void> _pick() async {
-    setState(() => _error = null);
-    try {
-      final picked = widget.onPickDocument == null
-          ? await _picker.pick()
-          : await widget.onPickDocument!();
-      if (picked == null) return;
-      setState(() => _picked = picked);
-    } catch (e) {
-      setState(() => _error = e.toString());
-    }
-  }
-
-  Future<void> _submit() async {
-    final plan = _plan;
-    final picked = _picked;
-    if (plan == null) return;
-    if (picked == null) {
-      setState(() => _error = AppLocalizations.of(context).receiptRequired);
-      return;
-    }
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      if (!widget.demo) {
-        final upload = widget.onUploadReceipt;
-        final submit = widget.onSubmit;
-        if (upload == null || submit == null) {
-          throw StateError('this screen was built without a way to save');
-        }
-        // The receipt goes up first: a pending row that points at nothing
-        // would put an empty receipt in front of the coach.
-        final path = await upload(picked);
-        await submit(plan, path);
-      }
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _sent = true;
-      });
-      await widget.onSaved?.call();
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _error = '${AppLocalizations.of(context).submitFailed} $e';
-      });
-    }
+  @override
+  void dispose() {
+    _page.dispose();
+    super.dispose();
   }
 
   String _period(MembershipPlan plan) {
@@ -270,8 +130,15 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _page,
+      builder: (context, _) => _pageView(context),
+    );
+  }
+
+  Widget _pageView(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final held = _active;
+    final held = _page.active;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -285,7 +152,10 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
                 children: [
                   _coachRow(l),
                   const SizedBox(height: 18),
-                  if (_sent) ...[_sentBanner(l), const SizedBox(height: 16)],
+                  if (_page.sent) ...[
+                    _sentBanner(l),
+                    const SizedBox(height: 16)
+                  ],
                   Text(l.membershipChooseTier,
                       style: AppTypography.title.copyWith(fontSize: 15)),
                   const SizedBox(height: 10),
@@ -320,12 +190,12 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
   /// Who sells these tiers: his photo, his name, and what the directory holds
   /// beside them. A field he has not filled in is left out, never made up.
   Widget _coachRow(AppLocalizations l) {
-    final coach = _coach;
+    final coach = _page.coach;
     final name = coach?.displayName ?? widget.coachName;
     if (name == null) return const SizedBox.shrink();
     return Text(l.withCoach(name),
-        style: AppTypography.subtitle.copyWith(
-            fontSize: 14, color: AppColors.textDim));
+        style: AppTypography.subtitle
+            .copyWith(fontSize: 14, color: AppColors.textDim));
   }
 
   /// The send button, fixed under the page so the tiers can scroll past it.
@@ -380,7 +250,7 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
   }
 
   List<Widget> _tiers(AppLocalizations l) {
-    if (!_loaded) {
+    if (!_page.loaded) {
       return const [
         Padding(
           padding: EdgeInsets.symmetric(vertical: 26),
@@ -395,7 +265,7 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
         ),
       ];
     }
-    if (_plans.isEmpty) {
+    if (_page.plans.isEmpty) {
       return [
         Container(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
@@ -406,18 +276,21 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
           ),
           child: Row(
             children: [
-              Icon(_failed ? Icons.cloud_off_rounded : Icons.sell_outlined,
+              Icon(_page.failed ? Icons.cloud_off_rounded : Icons.sell_outlined,
                   size: 20,
-                  color: _failed ? AppColors.red : AppColors.textSecondary),
+                  color:
+                      _page.failed ? AppColors.red : AppColors.textSecondary),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(_failed ? _failureText(l) : l.plansEmpty,
+                child: Text(_page.failed ? _failureText(l) : l.plansEmpty,
                     style: AppTypography.bodyText
                         .copyWith(fontSize: 13, height: 1.35)),
               ),
-              if (_failed && widget.loadPlans != null && widget.coachId != null)
+              if (_page.failed &&
+                  widget.loadPlans != null &&
+                  widget.coachId != null)
                 GestureDetector(
-                  onTap: _retry,
+                  onTap: _page.retry,
                   child: Text(l.retry,
                       style: AppTypography.label
                           .copyWith(fontSize: 12.5, color: AppColors.red)),
@@ -430,35 +303,36 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
     // The longest interval is the coach's own best-value tier, and it is the one
     // the card marks. Nothing is marked when there is only one tier to buy.
     var longest = 0;
-    for (var i = 1; i < _plans.length; i++) {
-      if (_plans[i].intervalMonths > _plans[longest].intervalMonths)
+    for (var i = 1; i < _page.plans.length; i++) {
+      if (_page.plans[i].intervalMonths > _page.plans[longest].intervalMonths)
         longest = i;
     }
-    final active = _active;
+    final active = _page.active;
     return [
-      for (var i = 0; i < _plans.length; i++)
+      for (var i = 0; i < _page.plans.length; i++)
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: MembershipTierCard(
-            key: ValueKey('tier-${_plans[i].id}'),
-            plan: _plans[i],
-            period: _period(_plans[i]),
-            selected: i == _selected,
-            bestValue: _plans.length > 1 && i == longest,
+            key: ValueKey('tier-${_page.plans[i].id}'),
+            plan: _page.plans[i],
+            period: _period(_page.plans[i]),
+            selected: i == _page.selected,
+            bestValue: _page.plans.length > 1 && i == longest,
             held: active != null &&
-                active.intervalMonths == _plans[i].intervalMonths,
-            renewsOn: active?.intervalMonths == _plans[i].intervalMonths
+                active.intervalMonths == _page.plans[i].intervalMonths,
+            renewsOn: active?.intervalMonths == _page.plans[i].intervalMonths
                 ? active?.renewsOn
                 : null,
             // Choosing a tier is a tap on the card itself: the card carries no
             // button of its own.
-            onTap: _plans.length < 2 ||
+            onTap: _page.plans.length < 2 ||
                     (active != null &&
-                        active.intervalMonths == _plans[i].intervalMonths) ||
-                    _sent ||
-                    _busy
+                        active.intervalMonths ==
+                            _page.plans[i].intervalMonths) ||
+                    _page.sent ||
+                    _page.busy
                 ? null
-                : () => setState(() => _selected = i),
+                : () => _page.choose(i),
           ),
         ),
     ];
@@ -466,7 +340,7 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
 
   /// An ended session and a read that failed are two different answers.
   String _failureText(AppLocalizations l) {
-    final error = _failure;
+    final error = _page.failure;
     return error is AppException && error.isSessionExpired
         ? l.plansSessionExpired
         : l.plansFailed;
@@ -474,39 +348,40 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
 
   Widget _receipt(AppLocalizations l) {
     return ReceiptPicker(
-      onTap: _sent || _busy ? () {} : _pick,
+      onTap: _page.sent || _page.busy ? () {} : _page.pick,
       pickLabel: l.uploadReceiptLabel,
       hint: l.membershipReceiptHint,
-      actionLabel: _sent ? null : l.membershipChooseFile,
+      actionLabel: _page.sent ? null : l.membershipChooseFile,
       busyLabel: l.readingReceipt,
       attachedLabel: l.receiptAttached,
-      readyLabel: _sent ? l.membershipUploaded : l.receiptReadyToSend,
-      changeLabel: _sent ? null : l.changeReceipt,
-      thumbnail: _picked != null && _picked!.extension != 'pdf'
-          ? _picked!.bytes
+      readyLabel: _page.sent ? l.membershipUploaded : l.receiptReadyToSend,
+      changeLabel: _page.sent ? null : l.changeReceipt,
+      thumbnail: _page.picked != null && _page.picked!.extension != 'pdf'
+          ? _page.picked!.bytes
           : null,
-      fileName: _picked?.name ?? (_sent ? l.membershipUploaded : null),
-      picked: _picked != null || _sent,
-      busy: _busy,
-      error: _error,
+      fileName:
+          _page.picked?.name ?? (_page.sent ? l.membershipUploaded : null),
+      picked: _page.picked != null || _page.sent,
+      busy: _page.busy,
+      error: _page.error,
     );
   }
 
   Widget _sendButton(AppLocalizations l) {
-    final label = _sent
+    final label = _page.sent
         ? l.membershipRequestSent
-        : _busy
+        : _page.busy
             ? l.sendingRequest
             : l.membershipSendRequest;
     return SizedBox(
       height: 52,
       width: double.infinity,
       child: ElevatedButton(
-        onPressed: _sent || _busy ? null : _submit,
+        onPressed: _page.sent || _page.busy ? null : () => _page.submit(l),
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.red,
           disabledBackgroundColor:
-              _sent ? AppColors.surfaceInset : AppColors.surfaceRaised,
+              _page.sent ? AppColors.surfaceInset : AppColors.surfaceRaised,
           foregroundColor: Colors.white,
           disabledForegroundColor: AppColors.textDim,
           elevation: 0,

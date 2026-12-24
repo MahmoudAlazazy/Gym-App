@@ -99,7 +99,10 @@ class MembershipCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.baseline,
                           textBaseline: TextBaseline.alphabetic,
                           children: [
-                            Text(plan.priceTextIn(AppLocalizations.of(context).localeName.startsWith('ar')),
+                            Text(
+                                plan.priceTextIn(AppLocalizations.of(context)
+                                    .localeName
+                                    .startsWith('ar')),
                                 style: TextStyle(
                                     fontSize: 15.5,
                                     fontWeight: FontWeight.w700,
