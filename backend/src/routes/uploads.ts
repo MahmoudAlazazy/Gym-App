@@ -37,7 +37,10 @@ export async function sendUpload(rawId: string, res: Response, range?: string): 
   );
   if (!row) throw notFound('No such file');
   res.setHeader('Content-Type', row.mime);
-  res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  // A receipt or a form-check clip is private even when the URL is unguessable:
+  // `private` keeps the browser's copy and stops a shared cache or proxy from
+  // storing someone's bank transfer next to the next person's request.
+  res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');
   // A file is served as a file, never as a page: no sniffing into HTML, no
   // script, no frame, and a name that cannot be guessed from the URL.
   res.setHeader('Content-Security-Policy', fileCsp());
