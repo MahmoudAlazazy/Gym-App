@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../chat_composer_controller.dart';
 import '../widgets/chat_body_parts.dart';
 import 'package:flutter/services.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
@@ -48,21 +49,8 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> {
-  final _text = TextEditingController();
-  bool _sending = false;
-  DateTime? _loadedAt;
-
-  /// The microphone, and the state of one note being recorded. The recorder is
-  /// opened on the first recording rather than with the screen, so reading a
-  /// thread never asks for the microphone.
-  final VoiceRecorder _recorder = VoiceRecorder();
-  Timer? _recordTick;
-  bool _recording = false;
-  int _recordedSeconds = 0;
-
-  /// The longest note this composer records. A chat note is a sentence, not a
-  /// call: at three minutes it stops itself and sends what it has.
-  static const int _maxVoiceSeconds = 180;
+  late final ChatComposerController _composer =
+      ChatComposerController(recorder: VoiceRecorder());
 
   @override
   void initState() {
@@ -70,75 +58,39 @@ class _ChatScreenState extends State<ChatScreen> {
     final cubit = widget.cubit;
     if (cubit != null && !cubit.state.isDemo) {
       cubit.load().then((_) {
-        if (mounted) setState(() => _loadedAt = DateTime.now());
+        if (mounted) _composer.markLoaded();
       });
     }
   }
 
   @override
   void dispose() {
-    _recordTick?.cancel();
-    _recorder.dispose();
-    _text.dispose();
+    _composer.dispose();
     super.dispose();
   }
 
   /// Starts a note. A refused microphone and a phone with no recorder both end
   /// here, said out loud, instead of a timer that counts for nothing.
   Future<void> _startRecording() async {
-    if (_recording || _sending) return;
     final l = AppLocalizations.of(context);
-    bool started;
-    try {
-      started = await _recorder.start();
-    } catch (_) {
-      started = false;
-    }
+    final started = await _composer.startRecording(_sendRecording);
     if (!mounted) return;
     if (!started) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(l.chatMicDenied)));
-      return;
     }
-    setState(() {
-      _recording = true;
-      _recordedSeconds = 0;
-    });
-    _recordTick?.cancel();
-    _recordTick = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
-      setState(() => _recordedSeconds += 1);
-      // The cap is the composer's own rule, so it is enforced here and not by
-      // the phone: the note is sent as it stands rather than lost.
-      if (_recordedSeconds >= _maxVoiceSeconds) _sendRecording();
-    });
   }
 
-  Future<void> _cancelRecording() async {
-    _recordTick?.cancel();
-    await _recorder.cancel();
-    if (!mounted) return;
-    setState(() {
-      _recording = false;
-      _recordedSeconds = 0;
-    });
-  }
+  Future<void> _cancelRecording() => _composer.cancelRecording();
 
   Future<void> _sendRecording() async {
     final l = AppLocalizations.of(context);
     final cubit = widget.cubit;
-    _recordTick?.cancel();
-    final seconds = _recordedSeconds;
-    if (mounted) setState(() => _recording = false);
-    Uint8List? bytes;
-    try {
-      bytes = await _recorder.stop();
-    } catch (_) {
-      bytes = null;
-    }
+    final recorded = await _composer.takeRecording();
     if (!mounted) return;
-    setState(() => _recordedSeconds = 0);
+    final bytes = recorded.bytes;
+    final seconds = recorded.seconds;
     // A tap on the microphone and straight off it is a file of nothing, and a
     // note the phone could not write is the same case: say so, send nothing.
     if (bytes == null || seconds < 1) {
@@ -165,7 +117,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final ok = await cubit.sendAttachment(attachment);
     if (!mounted) return;
     if (ok) {
-      setState(() => _loadedAt = DateTime.now());
+      _composer.markLoaded();
     } else {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -179,13 +131,13 @@ class _ChatScreenState extends State<ChatScreen> {
   /// True when the read never reached the server. Anything else came back with
   /// an answer, and the answer is what the client needs to read.
   Future<void> _send() async {
-    final body = _text.text.trim();
-    if (body.isEmpty || _sending) return;
+    final body = _composer.text.text.trim();
+    if (body.isEmpty || _composer.sending) return;
     final cubit = widget.cubit;
-    setState(() => _sending = true);
+    _composer.setSending(true);
     if (cubit == null || cubit.state.isDemo) {
       // Demo: nothing leaves the phone.
-      setState(() => _sending = false);
+      _composer.setSending(false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context).demoNothingSaved)),
       );
@@ -193,12 +145,10 @@ class _ChatScreenState extends State<ChatScreen> {
     }
     final ok = await cubit.send(body);
     if (!mounted) return;
-    setState(() {
-      _sending = false;
-      if (ok) _loadedAt = DateTime.now();
-    });
+    _composer.setSending(false);
+    if (ok) _composer.markLoaded();
     if (ok) {
-      _text.clear();
+      _composer.text.clear();
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context).chatFailed)),
@@ -314,7 +264,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final ok = await cubit.sendAttachment(attachment);
     if (!mounted) return;
     if (ok) {
-      setState(() => _loadedAt = DateTime.now());
+      _composer.markLoaded();
     } else {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(l.chatAttachmentFailed)));
@@ -323,6 +273,13 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _composer,
+      builder: (context, _) => _thread(context),
+    );
+  }
+
+  Widget _thread(BuildContext context) {
     final l = AppLocalizations.of(context);
     final cubit = widget.cubit;
     final demo = cubit == null || cubit.state.isDemo;
@@ -350,11 +307,11 @@ class _ChatScreenState extends State<ChatScreen> {
               // saying when it was last read.
               statusLine: state.live
                   ? null
-                  : _loadedAt == null
+                  : _composer.loadedAt == null
                       ? l.chatNotLive
                       : l.chatLoadedAt(
-                          '${_loadedAt!.hour.toString().padLeft(2, '0')}:'
-                          '${_loadedAt!.minute.toString().padLeft(2, '0')}'),
+                          '${_composer.loadedAt!.hour.toString().padLeft(2, '0')}:'
+                          '${_composer.loadedAt!.minute.toString().padLeft(2, '0')}'),
             ),
             Expanded(
               child: ChatThreadArea(
@@ -379,13 +336,13 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
             ChatComposer(
               l: l,
-              text: _text,
+              text: _composer.text,
               uploading: state.uploading,
               enabled: state.failure == null,
-              canSend: !_sending && state.failure == null,
-              recording: _recording,
-              recordedSeconds: _recordedSeconds,
-              maxVoiceSeconds: _maxVoiceSeconds,
+              canSend: !_composer.sending && state.failure == null,
+              recording: _composer.recording,
+              recordedSeconds: _composer.recordedSeconds,
+              maxVoiceSeconds: ChatComposerController.maxVoiceSeconds,
               onAttach: _attach,
               onStartRecording: _startRecording,
               onCancelRecording: _cancelRecording,
