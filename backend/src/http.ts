@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { env } from './env';
 import { ApiError, pagination } from './util';
 import { AuthUser, Role, userFromRequest } from './auth';
+import { signUploadUrls } from './security';
 
 export type Tag = 'Auth' | 'Catalogue' | 'Uploads' | 'Notifications' | 'Content' | 'Client' | 'Coach' | 'Super Admin';
 export const TAG_ORDER: Tag[] = ['Auth', 'Catalogue', 'Uploads', 'Notifications', 'Content', 'Client', 'Coach', 'Super Admin'];
@@ -48,7 +49,12 @@ export function requestId(req: any): string {
 }
 
 export function envelope(result: any, req: any) {
-  return { data: result, meta: { request_id: requestId(req), api_version: API_VERSION } };
+  // A file URL leaves the API already signed, so a bare one is refused at the
+  // file endpoint. Doing it here means every route inherits it.
+  return {
+    data: signUploadUrls(result),
+    meta: { request_id: requestId(req), api_version: API_VERSION },
+  };
 }
 
 /** Validate with unknown fields refused (no mass assignment). */

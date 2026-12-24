@@ -5,7 +5,7 @@ import { env } from '../env';
 import { ApiError, badRequest, notFound } from '../util';
 import type { Response } from 'express';
 import { API_VERSION, Ctx, route } from '../http';
-import { fileCsp } from '../security';
+import { fileCsp, uploadLinkValid } from '../security';
 import { detectMime, sniffMatches } from '../files';
 import { clientIp, rateLimit } from '../ratelimit';
 
@@ -28,9 +28,24 @@ const upload = multer({
  * /api/uploads/<id>; that path still serves the same bytes, because those URLs
  * are already stored in profiles, receipts and meal rows.
  */
-export async function sendUpload(rawId: string, res: Response, range?: string): Promise<void> {
+export async function sendUpload(
+  rawId: string,
+  res: Response,
+  range?: string,
+  query?: Record<string, unknown>,
+): Promise<void> {
   const id = z.string().uuid().safeParse(rawId);
   if (!id.success) throw notFound('No such file');
+  // A bare id is not a link any more: the API has to have signed this one for
+  // a signed-in caller, and the signature has to still be in date. A URL that
+  // leaked out of a log or a screenshot is worth nothing on its own.
+  if (!uploadLinkValid(id.data, query?.exp, query?.sig)) {
+    throw new ApiError(
+      401,
+      'unauthorized',
+      'This file link is missing a valid signature or has expired. Read the record again to get a fresh link.',
+    );
+  }
   const row = await one<{ id: string; mime: string; data: Buffer }>(
     `select id, mime, data from api.uploads where id = $1`,
     [id.data],
@@ -157,9 +172,10 @@ route({
   path: '/api/uploads/:id',
   tag: 'Uploads',
   summary: 'Read an uploaded file',
-  description: 'Public by unguessable id so an <img> tag can load it without a token.',
+  description:
+    'The URL the API hands out carries a short-lived signature, so an <img> tag loads it without a token header and a bare id is refused.',
   auth: 'public',
-  handler: async ({ params, res, req }: Ctx) => sendUpload(params.id, res, req.headers.range),
+  handler: async ({ params, res, req }: Ctx) => sendUpload(params.id, res, req.headers.range, req.query),
 });
 
 route({

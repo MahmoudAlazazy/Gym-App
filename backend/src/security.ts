@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { NextFunction, Request, Response } from 'express';
 import { env, isProd } from './env';
 
@@ -91,4 +92,73 @@ export function corsOriginCheck(
     return;
   }
   callback(null, allowed.includes(origin.replace(/\/+$/, '')));
+}
+
+/* ------------------------- uploaded files ------------------------- */
+
+/**
+ * How long a file link minted by the API stays usable.
+ *
+ * A file URL used to be a bare capability: anyone who ever saw it, in a log, a
+ * screenshot or a shared message, could read someone's bank-transfer receipt
+ * for as long as the row existed. Now the URL only works when the API signed it
+ * for a signed-in caller, and only for this long.
+ */
+export const UPLOAD_LINK_TTL_SECONDS = 12 * 60 * 60;
+
+function uploadSignature(id: string, exp: number): string {
+  return crypto
+    .createHmac('sha256', env.jwtSecret)
+    .update(`upload:${id}:${exp}`)
+    .digest('base64url');
+}
+
+/** A signature and expiry for one upload, appended to its URL as a query. */
+export function uploadLinkQuery(id: string, nowSeconds = Math.floor(Date.now() / 1000)): string {
+  const exp = nowSeconds + UPLOAD_LINK_TTL_SECONDS;
+  return `exp=${exp}&sig=${uploadSignature(id, exp)}`;
+}
+
+/** True only for a signature this server minted, for this id, not yet expired. */
+export function uploadLinkValid(
+  id: string,
+  expRaw: unknown,
+  sigRaw: unknown,
+  nowSeconds = Math.floor(Date.now() / 1000),
+): boolean {
+  const exp = Number(expRaw);
+  const sig = String(sigRaw ?? '');
+  if (!sig || !Number.isFinite(exp) || exp < nowSeconds) return false;
+  const want = uploadSignature(id, exp);
+  const a = Buffer.from(sig);
+  const b = Buffer.from(want);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+const UPLOAD_PATH = /\/api\/(?:v1\/)?uploads\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?![0-9a-z-])/i;
+
+/**
+ * Signs every uploaded-file URL in a response body.
+ *
+ * One place, so no route can hand out a bare link by forgetting to sign it: the
+ * app and the console keep using the URL the API gave them, and nothing about
+ * how a screen loads an image changes.
+ */
+export function signUploadUrls<T>(value: T, depth = 0): T {
+  if (depth > 12 || value === null || value === undefined) return value;
+  if (typeof value === 'string') {
+    const match = UPLOAD_PATH.exec(value);
+    if (!match || /[?&]sig=/.test(value)) return value;
+    const separator = value.includes('?') ? '&' : '?';
+    return `${value}${separator}${uploadLinkQuery(match[1])}` as unknown as T;
+  }
+  if (Array.isArray(value)) return value.map((item) => signUploadUrls(item, depth + 1)) as unknown as T;
+  if (typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
+      out[key] = signUploadUrls(item, depth + 1);
+    }
+    return out as unknown as T;
+  }
+  return value;
 }
