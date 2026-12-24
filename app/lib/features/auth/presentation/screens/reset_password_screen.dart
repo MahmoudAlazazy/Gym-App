@@ -139,8 +139,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     final password = _password.text;
     setState(() {
       _passwordProblem = password.length < 6 ? t.passwordTooShort : null;
-      _confirmProblem =
-          _confirm.text == password ? null : t.passwordsDontMatch;
+      _confirmProblem = _confirm.text == password ? null : t.passwordsDontMatch;
     });
     if (_passwordProblem != null || _confirmProblem != null) return;
 
@@ -305,9 +304,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(t.passwordRule,
-                    style: AppTypography.caption.copyWith(
-                        fontSize: 11,
-                        color: AppColors.textDim)),
+                    style: AppTypography.caption
+                        .copyWith(fontSize: 11, color: AppColors.textDim)),
               ),
             ),
             const SizedBox(height: 12),

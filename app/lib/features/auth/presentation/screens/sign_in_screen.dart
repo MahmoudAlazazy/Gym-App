@@ -72,8 +72,7 @@ class _SignInScreenState extends State<SignInScreen> {
     setState(() => _busy = false);
     if (!ok || controller.state.user == null) {
       final failure = controller.state.failure;
-      setState(() => _problem =
-          failure?.message ?? t.signInFailed);
+      setState(() => _problem = failure?.message ?? t.signInFailed);
       return;
     }
     widget.onSignedIn?.call();
