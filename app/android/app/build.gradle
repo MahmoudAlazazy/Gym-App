@@ -57,6 +57,13 @@ android {
             // Never the debug key: a debug-signed build cannot be uploaded, and
             // finding that out at upload time is worse than finding it out here.
             signingConfig = keystorePropertiesFile.exists() ? signingConfigs.release : null
+
+            // Release builds are minified and resource-shrunk. The rules in
+            // proguard-rules.pro keep the plugin entry points that are reached
+            // by name at runtime; see that file for the per-plugin list.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }
