@@ -6,6 +6,7 @@ import '../../../core/ui/widgets/primary_button.dart';
 import '../../../core/ui/widgets/screen_header.dart';
 import '../../../core/ui/widgets/script_text.dart';
 import '../domain/nutrition_source.dart';
+import 'nutrition_plan_controller.dart';
 import 'food_pick.dart';
 import '../domain/nutrition_plan.dart';
 
@@ -38,7 +39,8 @@ class PlanCopy {
   String get swap => ar ? 'بدّل' : 'Swap';
   String get swapMeal => ar ? 'بدّل الوجبة' : 'Swap the meal';
   String get swapDone => ar ? 'اتغيّرت' : 'Swapped';
-  String get swapFailed => ar ? 'مقدرتش أستبدلها' : 'The swap did not go through';
+  String get swapFailed =>
+      ar ? 'مقدرتش أستبدلها' : 'The swap did not go through';
 
   static PlanCopy of(BuildContext context) =>
       PlanCopy(Localizations.localeOf(context).languageCode == 'ar');
@@ -68,64 +70,63 @@ class NutritionPlanScreen extends StatefulWidget {
 }
 
 class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
-  NutritionPlan? _plan;
-  bool _loading = true;
-  bool _failed = false;
-  String? _busyMealId;
-  String? _busyItemId;
+  late final NutritionPlanController _page =
+      NutritionPlanController(repository: widget.repository);
 
   @override
   void initState() {
     super.initState();
-    _load();
+    _page.load();
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _failed = false;
-    });
-    try {
-      final plan = await widget.repository.plan();
-      if (!mounted) return;
-      setState(() {
-        _plan = plan;
-        _loading = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _failed = true;
-        _loading = false;
-      });
-    }
+  @override
+  void dispose() {
+    _page.dispose();
+    super.dispose();
   }
 
   Future<void> _toggle(PlanMeal meal, bool eaten) async {
-    if (_busyMealId != null) return;
-    setState(() => _busyMealId = meal.id);
-    try {
-      await widget.repository.setEaten(meal.id, eaten: eaten);
-      if (!mounted) return;
-      // The tick is a fact on the server; read the plan back rather than
-      // guessing what the totals now say.
-      final plan = await widget.repository.plan();
-      if (!mounted) return;
-      setState(() {
-        _plan = plan;
-        _busyMealId = null;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _busyMealId = null);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(PlanCopy.of(context).failed)),
-      );
-    }
+    final ok = await _page.toggle(meal, eaten);
+    if (!mounted || ok) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(PlanCopy.of(context).failed)),
+    );
+  }
+
+  /// One item replaced, then the whole plan redrawn from the server's answer.
+  Future<void> _swapItem(PlanFood food) async {
+    final pick = widget.pickReplacement;
+    if (pick == null || food.id == null || _page.busyItemId != null) return;
+    final chosen = await pick();
+    if (chosen == null || !mounted) return;
+    final ok = await _page.swapItem(food.id!, chosen.foodId, chosen.grams);
+    if (!mounted || ok) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(PlanCopy.of(context).swapFailed)));
+  }
+
+  /// A whole meal replaced with one food: the coach's items are set aside on the
+  /// server, never deleted.
+  Future<void> _swapMeal(PlanMeal meal) async {
+    final pick = widget.pickReplacement;
+    if (pick == null || _page.busyMealId != null) return;
+    final chosen = await pick();
+    if (chosen == null || !mounted) return;
+    final ok = await _page.swapMeal(meal.id, chosen.foodId, chosen.grams);
+    if (!mounted || ok) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(PlanCopy.of(context).swapFailed)));
   }
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _page,
+      builder: (context, _) => _pageView(context),
+    );
+  }
+
+  Widget _pageView(BuildContext context) {
     final copy = PlanCopy.of(context);
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -154,11 +155,11 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
   }
 
   Widget _body(PlanCopy copy) {
-    if (_loading) {
+    if (_page.loading) {
       return const Center(
           child: CircularProgressIndicator(color: AppColors.red));
     }
-    if (_failed) {
+    if (_page.failed) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -172,13 +173,13 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
                   label: copy.retry,
                   expanded: false,
                   height: 42,
-                  onPressed: _load),
+                  onPressed: _page.load),
             ],
           ),
         ),
       );
     }
-    final plan = _plan;
+    final plan = _page.plan;
     if (plan == null) {
       return Center(
         child: Padding(
@@ -270,56 +271,8 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
     );
   }
 
-  /// One item replaced, then the whole plan redrawn from the server's answer:
-  /// the calories are the server's arithmetic, not the screen's.
-  Future<void> _swapItem(PlanFood food) async {
-    final pick = widget.pickReplacement;
-    if (pick == null || food.id == null || _busyItemId != null) return;
-    final chosen = await pick();
-    if (chosen == null || !mounted) return;
-    setState(() => _busyItemId = food.id);
-    try {
-      final plan =
-          await widget.repository.swapItem(food.id!, chosen.foodId, chosen.grams);
-      if (!mounted) return;
-      setState(() {
-        if (plan != null) _plan = plan;
-        _busyItemId = null;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _busyItemId = null);
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(PlanCopy.of(context).swapFailed)));
-    }
-  }
-
-  /// A whole meal replaced with one food: the coach's items are set aside on
-  /// the server, never deleted.
-  Future<void> _swapMeal(PlanMeal meal) async {
-    final pick = widget.pickReplacement;
-    if (pick == null || _busyMealId != null) return;
-    final chosen = await pick();
-    if (chosen == null || !mounted) return;
-    setState(() => _busyMealId = meal.id);
-    try {
-      final plan =
-          await widget.repository.swapMeal(meal.id, chosen.foodId, chosen.grams);
-      if (!mounted) return;
-      setState(() {
-        if (plan != null) _plan = plan;
-        _busyMealId = null;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _busyMealId = null);
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(PlanCopy.of(context).swapFailed)));
-    }
-  }
-
   Widget _mealCard(PlanMeal meal, PlanCopy copy) {
-    final busy = _busyMealId == meal.id;
+    final busy = _page.busyMealId == meal.id;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(14, 13, 14, 12),
@@ -386,13 +339,14 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
                     SizedBox(
                       width: 46,
                       child: TextButton(
-                        onPressed:
-                            _busyItemId == null ? () => _swapItem(food) : null,
+                        onPressed: _page.busyItemId == null
+                            ? () => _swapItem(food)
+                            : null,
                         style: TextButton.styleFrom(
                             padding: EdgeInsets.zero,
                             minimumSize: const Size(0, 30)),
                         child: Text(
-                            _busyItemId == food.id ? '...' : copy.swap,
+                            _page.busyItemId == food.id ? '...' : copy.swap,
                             style: AppTypography.label.copyWith(
                                 fontSize: 11.5, color: AppColors.red)),
                       ),
