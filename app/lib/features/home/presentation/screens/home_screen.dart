@@ -25,6 +25,7 @@ import '../../domain/entities/home_overview.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../home_cubit.dart';
+import '../home_summary.dart';
 
 /// Reference: "Home" - greeting header, coach card with a Message button,
 /// today's workout row, weekly progress (donut + two stats) and the tab bar.
@@ -508,27 +509,9 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// "45 min • 4 exercises", leaving out whatever is not known. The words and
-  /// their order come from the language: Arabic reads "45 دقيقة · 4 تمارين".
-  String _todaySummary() {
-    final l = AppLocalizations.of(context);
-    final today = _view.today;
-    if (today == null) return l.homeNothingToday;
-    final minutes = today.durationMinutes;
-    final exercises = today.exerciseCount;
-    if (minutes == null && exercises <= 0) return l.homeSessionToCome;
-    if (minutes == null) return l.homeExercisesOnly(exercises);
-    if (exercises <= 0) return l.homeMinutesOnly(minutes);
-    return l.homeFactLine(minutes, exercises);
-  }
+  String _todaySummary() => todaySummary(AppLocalizations.of(context), _view.today);
 
-  /// The ring's own number, or a dash when there is no weekly target to divide
-  /// by: a percentage of nothing is not a number worth showing.
-  String _percentLabel() {
-    final fraction = _view.progress.fraction;
-    if (fraction == null) return '--';
-    return '${(fraction * 100).round()}%';
-  }
+  String _percentLabel() => percentLabel(_view.progress.fraction);
 
   /// The week's active energy, or a plain "not tracked" when nothing was
   /// logged: the tile never shows a number the data does not support.
