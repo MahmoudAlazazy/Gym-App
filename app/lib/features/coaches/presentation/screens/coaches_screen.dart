@@ -13,6 +13,7 @@ import '../../../../core/ui/widgets/app_chip.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../domain/entities/coach.dart';
 
+import '../coach_search.dart';
 import '../coaches_cubit.dart';
 import '../specialty_labels.dart';
 import '../widgets/coach_card.dart';
@@ -137,36 +138,8 @@ class _CoachesScreenState extends State<CoachesScreen> {
 
   List<String> _specialties(List<CoachCardData> loaded) {
     if (_search.text.trim().isEmpty)
-      _knownSpecialties = _scanSpecialties(loaded);
+      _knownSpecialties = scanSpecialties(loaded);
     return _knownSpecialties;
-  }
-
-  List<String> _scanSpecialties(List<CoachCardData> loaded) {
-    final seen = <String>[];
-    for (final card in loaded) {
-      final value = card.role.trim();
-      if (value.isEmpty) continue;
-      // A chip is a category, not a paragraph: a coach whose specialty is a
-      // sentence is found under All, and his sentence stays on his card.
-      final words =
-          value.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
-      if (words > 3 || value.length > 26) continue;
-      // The label is already in the page's language; capitalising it is only
-      // for the Latin keys that came through unchanged.
-      final label = value[0].toUpperCase() + value.substring(1);
-      final key = label.toLowerCase();
-      if (seen.any((s) => s.toLowerCase() == key)) continue;
-      seen.add(label);
-    }
-    return seen;
-  }
-
-  bool _matchesQuery(CoachCardData card, String query) {
-    if (query.trim().isEmpty) return true;
-    final needle = query.trim().toLowerCase();
-    return card.name.toLowerCase().contains(needle) ||
-        card.role.toLowerCase().contains(needle) ||
-        card.roleRaw.toLowerCase().contains(needle);
   }
 
   /// What the list shows: the loaded directory when there is one, otherwise the
@@ -195,7 +168,7 @@ class _CoachesScreenState extends State<CoachesScreen> {
     return all
         .where((card) =>
             chosen == null || card.role.toLowerCase() == chosen.toLowerCase())
-        .where((card) => _matchesQuery(card, query))
+        .where((card) => coachMatchesQuery(card, query))
         .toList();
   }
 
