@@ -11,6 +11,7 @@ import '../../domain/repositories/training_session.dart';
 import '../../data/rest_preference.dart';
 import '../widgets/exercise_title.dart';
 import '../../data/rest_alarm.dart';
+import '../rest_timer_controller.dart';
 import '../widgets/exercise_detail_body.dart';
 import '../widgets/exercise_detail_parts.dart';
 import '../widgets/session_exercise_card.dart';
@@ -104,16 +105,23 @@ class ExerciseDetailScreen extends StatefulWidget {
 
 class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   LoggedExercise? _exercise;
-  Timer? _rest;
 
-  /// When this rest ends, on the wall clock. The countdown is read from this,
-  /// never from the number of ticks that have fired: a locked screen, a trip to
-  /// another app or a dropped frame all leave the number correct.
-  DateTime? _restEndsAt;
-  int _restLeft = 0;
+  /// The rest between sets: its length, what is left of it, and the tick that
+  /// keeps the clock honest. It reads the wall clock, never the tick count, so a
+  /// locked screen or a dropped frame leaves the number correct.
+  /// Bumped when a set or a status changes, so the page redraws without
+  /// setState.
+  final _revision = ValueNotifier<int>(0);
 
-  /// The length this rest was started with, which is what the buttons adjust.
-  int _restTotal = 0;
+  void _redraw() => _revision.value = _revision.value + 1;
+
+  late final RestTimerController _rest = RestTimerController(
+    now: _now,
+    onScheduleAlarm: _scheduleAlarm,
+    onCancelAlarm: () =>
+        unawaited(widget.restAlarm?.cancel() ?? Future<void>.value()),
+    onRing: _ring,
+  );
   bool _started = false;
 
   /// A rest length he chose for this exercise, kept on the device so the next
@@ -146,7 +154,8 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
 
   @override
   void dispose() {
-    _rest?.cancel();
+    _rest.dispose();
+    _revision.dispose();
     unawaited(widget.restAlarm?.cancel() ?? Future<void>.value());
     super.dispose();
   }
@@ -221,64 +230,25 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   }
 
   void _startRest(LoggedExercise exercise) {
-    _beginRest(exercise.restSeconds);
+    _rest.begin(exercise.restSeconds);
   }
 
   DateTime _now() => (widget.clock ?? DateTime.now)();
 
-  void _beginRest(int seconds) {
-    if (seconds <= 0) return;
-    _rest?.cancel();
-    _restTotal = seconds;
-    _restEndsAt = _now().add(Duration(seconds: seconds));
+  /// Schedules the notification that will speak on a lock screen. Its words come
+  /// from the language table, so they are written here and not in the timer.
+  void _scheduleAlarm(DateTime endsAt) {
     final alarm = widget.restAlarm;
-    if (alarm != null && _restEndsAt != null) {
-      // The notification is read on a lock screen in whichever language the
-      // app is set to, so its words come from the same table as every other
-      // sentence rather than being written in Arabic inside the widget.
-      final l = AppLocalizations.of(context);
-      unawaited(alarm.schedule(_restEndsAt!,
-          title: l.restFinishedTitle, body: l.restFinishedBody));
-    }
-    setState(() => _restLeft = seconds);
-    _rest =
-        Timer.periodic(const Duration(milliseconds: 500), (_) => _tickRest());
-  }
-
-  void _tickRest() {
-    if (!mounted) {
-      _rest?.cancel();
-      return;
-    }
-    final endsAt = _restEndsAt;
-    if (endsAt == null) return;
-    final left = endsAt.difference(_now()).inMilliseconds;
-    if (left <= 0) {
-      _rest?.cancel();
-      setState(() {
-        _restLeft = 0;
-        _restEndsAt = null;
-      });
-      _ring();
-      return;
-    }
-    final seconds = (left / 1000).ceil();
-    if (seconds != _restLeft) setState(() => _restLeft = seconds);
-  }
-
-  void _skipRest() {
-    _rest?.cancel();
-    unawaited(widget.restAlarm?.cancel() ?? Future<void>.value());
-    setState(() {
-      _restLeft = 0;
-      _restEndsAt = null;
-    });
+    if (alarm == null) return;
+    final l = AppLocalizations.of(context);
+    unawaited(alarm.schedule(endsAt,
+        title: l.restFinishedTitle, body: l.restFinishedBody));
   }
 
   /// The bell at the end of a rest: a sound, a buzz, and a line in the log so
   /// the fact that it rang is a record rather than a guess.
   void _ring() {
-    if (kDebugMode) debugPrint('[rest] finished after ${_restTotal}s');
+    if (kDebugMode) debugPrint('[rest] finished after ${_rest.restTotal}s');
     unawaited(widget.restAlarm?.cancel() ?? Future<void>.value());
     unawaited(SystemSound.play(SystemSoundType.alert));
     unawaited(HapticFeedback.vibrate());
@@ -290,41 +260,28 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   /// A rest length he picks replaces the one running, and is remembered for the
   /// next set of this exercise.
   void _setRestLength(int seconds) {
-    final length = seconds.clamp(15, 600);
-    final exercise = _exercise;
-    if (exercise != null) {
-      setState(() => exercise.restSeconds = length);
+    _rest.chooseLength(seconds, remember: (length) {
+      final exercise = _exercise;
+      if (exercise == null) return;
+      exercise.restSeconds = length;
+      _redraw();
       final id = exercise.workoutExerciseId;
       if (id != null && id.isNotEmpty) {
         unawaited(widget.restPreference.write(id, length));
       }
-    }
-    if (_restEndsAt != null) {
-      _beginRest(length);
-    } else {
-      setState(() {
-        _restTotal = length;
-        _restLeft = 0;
-      });
-    }
+    });
   }
 
-  void _nudgeRest(int delta) {
-    final base = _restEndsAt != null
-        ? _restLeft
-        : (_restTotal == 0 ? widget.restSeconds : _restTotal);
-    _setRestLength(base + delta);
-  }
+  void _nudgeRest(int delta) =>
+      _rest.nudge(delta, fallbackSeconds: widget.restSeconds);
 
   Future<void> _loadSavedRest() async {
     final id = _exercise?.workoutExerciseId;
     if (id == null || id.isEmpty) return;
     final saved = await widget.restPreference.read(id);
     if (saved == null || !mounted) return;
-    setState(() {
-      _exercise?.restSeconds = saved;
-      _restTotal = saved;
-    });
+    _exercise?.restSeconds = saved;
+    _rest.adopt(saved);
   }
 
   /// Finish workout ends the session: the assignment is marked done, he is told
@@ -371,6 +328,13 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([_rest, _revision]),
+      builder: (context, _) => _page(context),
+    );
+  }
+
+  Widget _page(BuildContext context) {
     final l = AppLocalizations.of(context);
     final exercise = _exercise;
     return Scaffold(
@@ -395,14 +359,13 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                 onSetTapped: (entry) {
                   final ex = _exercise;
                   if (ex == null) return;
-                  setState(() {
-                    entry.done = !entry.done;
-                    if (ex.doneSets == ex.sets) {
-                      ex.status = LogStatus.done;
-                    } else if (ex.status == LogStatus.done) {
-                      ex.status = LogStatus.pending;
-                    }
-                  });
+                  entry.done = !entry.done;
+                  if (ex.doneSets == ex.sets) {
+                    ex.status = LogStatus.done;
+                  } else if (ex.status == LogStatus.done) {
+                    ex.status = LogStatus.pending;
+                  }
+                  _redraw();
                   _writeSet(ex, entry);
                   if (entry.done) {
                     _writeStatus(ex);
@@ -412,11 +375,10 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                 onSkipTapped: () {
                   final ex = _exercise;
                   if (ex == null) return;
-                  setState(() {
-                    ex.status = ex.status == LogStatus.skipped
-                        ? LogStatus.pending
-                        : LogStatus.skipped;
-                  });
+                  ex.status = ex.status == LogStatus.skipped
+                      ? LogStatus.pending
+                      : LogStatus.skipped;
+                  _redraw();
                   _writeStatus(ex);
                 },
                 onWeightChanged: (entry, weight) => entry.weightKg = weight,
@@ -437,10 +399,10 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
       '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
 
   Widget _bottomBar(AppLocalizations l) {
-    final running = _restLeft > 0;
+    final running = _rest.restLeft > 0;
     final shown = running
-        ? _restLeft
-        : (_restTotal == 0 ? widget.restSeconds : _restTotal);
+        ? _rest.restLeft
+        : (_rest.restTotal == 0 ? widget.restSeconds : _rest.restTotal);
     final clock = _clockOf(shown);
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
@@ -469,10 +431,10 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                       // the clock off the bar.
                       child: GestureDetector(
                         onTap: running
-                            ? _skipRest
-                            : () => _beginRest(_restTotal == 0
+                            ? _rest.skip
+                            : () => _rest.begin(_rest.restTotal == 0
                                 ? widget.restSeconds
-                                : _restTotal),
+                                : _rest.restTotal),
                         behavior: HitTestBehavior.opaque,
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
@@ -498,7 +460,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                     ),
                     const SizedBox(width: 8),
                     GestureDetector(
-                      onTap: _skipRest,
+                      onTap: _rest.skip,
                       child: Text(l.skipRest,
                           style: AppTypography.label
                               .copyWith(fontSize: 12, color: AppColors.red)),
