@@ -28,13 +28,29 @@ class MuscleMapScreen extends StatefulWidget {
 class _MuscleMapScreenState extends State<MuscleMapScreen> {
   late final Set<String> _primary = muscleSlugs([widget.targetMuscle]);
   late final Set<String> _secondary = muscleSlugs(widget.secondaryMuscles);
-  late String _side =
+
+  /// Which view of the body is showing. A notifier rather than setState: the
+  /// diagram and the two chips are the only things a tap changes.
+  late final ValueNotifier<String> _side = ValueNotifier(
       _primary.any(isBackMuscle) && !_primary.any((s) => !isBackMuscle(s))
           ? 'back'
-          : 'front';
+          : 'front');
+
+  @override
+  void dispose() {
+    _side.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder<String>(
+      valueListenable: _side,
+      builder: (context, side, _) => _page(context, side),
+    );
+  }
+
+  Widget _page(BuildContext context, String side) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -65,9 +81,11 @@ class _MuscleMapScreenState extends State<MuscleMapScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 children: [
-                  _sideChip(AppLocalizations.of(context).muscleFront, 'front'),
+                  _sideChip(
+                      AppLocalizations.of(context).muscleFront, 'front', side),
                   const SizedBox(width: 8),
-                  _sideChip(AppLocalizations.of(context).muscleBack, 'back'),
+                  _sideChip(
+                      AppLocalizations.of(context).muscleBack, 'back', side),
                   const Spacer(),
                   _legendDot(AppColors.red,
                       AppLocalizations.of(context).musclePrimary),
@@ -80,7 +98,7 @@ class _MuscleMapScreenState extends State<MuscleMapScreen> {
             Expanded(
               child: Center(
                 child: MuscleMapBody(
-                  side: _side,
+                  side: side,
                   primary: _primary,
                   secondary: _secondary,
                   height: 560,
@@ -126,10 +144,10 @@ class _MuscleMapScreenState extends State<MuscleMapScreen> {
     );
   }
 
-  Widget _sideChip(String label, String side) {
-    final active = _side == side;
+  Widget _sideChip(String label, String side, String current) {
+    final active = current == side;
     return GestureDetector(
-      onTap: () => setState(() => _side = side),
+      onTap: () => _side.value = side,
       child: Container(
         height: 32,
         padding: const EdgeInsets.symmetric(horizontal: 14),
