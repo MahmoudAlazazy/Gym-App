@@ -173,10 +173,23 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
     final assignment = widget.assignmentId;
     if (source == null || assignment == null) return;
     await _begin();
+    // A set opened from a path that carries no workout_exercise id cannot be
+    // written: the API keys the row by it and answers 400 to an empty string.
+    // Sending it anyway lost the set and blamed the network, so the request is
+    // not sent and the screen says the same thing it says for a failed write.
+    final exerciseId = exercise.workoutExerciseId;
+    if (exerciseId == null || exerciseId.isEmpty) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(AppLocalizations.of(context).saveThatFailed),
+        backgroundColor: AppColors.surfaceCard,
+      ));
+      return;
+    }
     try {
       await source.logSet(
         assignmentId: assignment,
-        exerciseId: exercise.workoutExerciseId ?? '',
+        exerciseId: exerciseId,
         setNumber: entry.setNumber,
         reps: int.tryParse(exercise.reps),
         weightKg: entry.weightKg,

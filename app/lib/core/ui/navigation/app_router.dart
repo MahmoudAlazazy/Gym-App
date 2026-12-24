@@ -39,6 +39,7 @@ const Set<String> publicRoutes = {
   paths.support,
   paths.missingSchema,
   paths.unreachable,
+  paths.unexpected,
 };
 
 /// Builds the one router the app runs on.

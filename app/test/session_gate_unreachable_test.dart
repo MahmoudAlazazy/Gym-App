@@ -28,6 +28,16 @@ class _Repo implements AuthRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// A server that answers long after the splash has given up on it.
+class _SlowRepo implements AuthRepository {
+  @override
+  Future<AppUser?> currentUser() =>
+      Future<AppUser?>.delayed(const Duration(seconds: 5), () => null);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 Future<SessionDecision> _decide(Object? answer) =>
     SessionGate(loadCurrentUser: LoadCurrentUser(_Repo(answer))).decide();
 
@@ -44,10 +54,25 @@ void main() {
     expect(decision.destination, SessionDestination.unreachable);
   });
 
-  test('a server error still names the schema', () async {
+  test('a server error is unexpected, never a missing schema file', () async {
     final decision =
         await _decide(const AppException('boom', code: 'http_500'));
-    expect(decision.destination, SessionDestination.missingSchema);
+    expect(decision.destination, SessionDestination.unexpected);
+    expect(decision.missingFile, isNull);
+  });
+
+  test('an exception the gate does not know is unexpected too', () async {
+    final decision = await _decide(const FormatException('not json'));
+    expect(decision.destination, SessionDestination.unexpected);
+  });
+
+  test('a read that outlives the boot budget is unreachable, not a stall', () async {
+    final gate = SessionGate(
+      loadCurrentUser: LoadCurrentUser(_SlowRepo()),
+      bootBudget: const Duration(milliseconds: 20),
+    );
+    final decision = await gate.decide();
+    expect(decision.destination, SessionDestination.unreachable);
   });
 
   test('nobody signed in still opens the walkthrough', () async {

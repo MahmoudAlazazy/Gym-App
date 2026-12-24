@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../error/app_exception.dart';
 import '../../features/auth/domain/entities/app_user.dart';
 import '../../features/auth/domain/usecases/auth_usecases.dart';
@@ -29,6 +31,12 @@ enum SessionDestination {
   /// the screen says that and offers the retry: it must never be reported as a
   /// missing database file, and never as a signed-out session.
   unreachable,
+
+  /// The answer came back, and it was not something the app understands: a
+  /// broken body, a shape the schema does not have, an exception in the read.
+  /// This is not a missing database file, and saying so sent people looking in
+  /// the wrong place, so it has its own destination and its own screen.
+  unexpected,
 }
 
 /// The decision, with the reason when it is a missing file.
@@ -37,6 +45,10 @@ class SessionDecision {
 
   const SessionDecision.missing(this.missingFile, {this.detail})
       : destination = SessionDestination.missingSchema;
+
+  const SessionDecision.unexpected({this.detail})
+      : destination = SessionDestination.unexpected,
+        missingFile = null;
 
   final SessionDestination destination;
   final String? missingFile;
@@ -50,13 +62,20 @@ class SessionGate {
   const SessionGate({
     this.loadCurrentUser,
     this.loadGoalProfile,
+    this.bootBudget = const Duration(seconds: 12),
   });
 
   final LoadCurrentUser? loadCurrentUser;
   final LoadGoalProfile? loadGoalProfile;
 
-  /// File 18 creates the current_goal_profile view the questionnaire writes to.
-  static const String goalProfileFile = '18-delta-goal-profile-and-met.sql';
+  /// How long the splash may spend asking the server who this is.
+  ///
+  /// The read itself retries three times at 35 seconds each, so an unreachable
+  /// or sleeping server used to hold the first screen for up to 105 seconds
+  /// before it said anything. Twelve seconds is longer than a cold start of the
+  /// deployed API measured here (12.8 s) and short enough that nobody waits on
+  /// a blank brand frame; the app retries from its own screens afterwards.
+  final Duration bootBudget;
 
   Future<SessionDecision> decide() async {
     final readUser = loadCurrentUser;
@@ -67,7 +86,7 @@ class SessionGate {
 
     final AppUser? user;
     try {
-      final result = await readUser();
+      final result = await readUser().timeout(bootBudget);
       final failure = result.fold((failure) => failure, (_) => null);
       if (failure != null) {
         throw AppException(failure.message, code: failure.code);
@@ -79,9 +98,14 @@ class SessionGate {
       if (e.isNetwork || e.code == 'timeout') {
         return const SessionDecision(SessionDestination.unreachable);
       }
-      return SessionDecision.missing('backend/migrations', detail: '$e');
+      // Anything else is an answer the app cannot use. It is not a missing
+      // database file: the app has no way to know that, and naming a SQL file
+      // here sent the person to the wrong problem.
+      return SessionDecision.unexpected(detail: '$e');
+    } on TimeoutException {
+      return const SessionDecision(SessionDestination.unreachable);
     } catch (e) {
-      return SessionDecision.missing('backend/migrations', detail: '$e');
+      return SessionDecision.unexpected(detail: '$e');
     }
     if (user == null) {
       return const SessionDecision(SessionDestination.onboarding);

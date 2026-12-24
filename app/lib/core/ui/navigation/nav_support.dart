@@ -119,6 +119,7 @@ String routeForDecision(SessionDecision decision) =>
       SessionDestination.clientStart => home,
       SessionDestination.missingSchema => missingSchema,
       SessionDestination.unreachable => unreachable,
+      SessionDestination.unexpected => unexpected,
     };
 
 Future<void> afterSignIn(BuildContext context, {SessionGate? gate}) async {

@@ -37,6 +37,9 @@ const String missingSchema = '/setup';
 
 /// The server did not answer while the app was deciding where to open.
 const String unreachable = '/unreachable';
+
+/// A read that answered with something the app cannot use.
+const String unexpected = '/unexpected';
 const String journeyIntro = '/journey-intro';
 const String registrationSuccess = '/registration-success';
 const String verifyEmail = '/verify-email';

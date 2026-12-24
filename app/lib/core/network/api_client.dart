@@ -70,8 +70,15 @@ class ApiClient {
   }
 
   Future<Object?> get(String path,
-          {Map<String, dynamic>? query, bool authenticated = true}) =>
-      _send('GET', path, query: query, authenticated: authenticated);
+          {Map<String, dynamic>? query,
+          bool authenticated = true,
+          int? attempts,
+          Duration? timeoutOverride}) =>
+      _send('GET', path,
+          query: query,
+          authenticated: authenticated,
+          attempts: attempts,
+          timeoutOverride: timeoutOverride);
 
   Future<Object?> post(String path,
           {Object? body,
@@ -102,6 +109,8 @@ class ApiClient {
     Map<String, dynamic>? query,
     bool authenticated = true,
     bool isRetry = false,
+    int? attempts,
+    Duration? timeoutOverride,
   }) async {
     final headers = <String, String>{'Accept': 'application/json'};
     if (body != null) headers['Content-Type'] = 'application/json';
@@ -123,7 +132,8 @@ class ApiClient {
     // A read is safe to repeat: a wake-up that timed out, a dropped socket or a
     // 502 from a cold instance is worth one more try before the screen is told
     // there is nothing there.
-    final attempts = method == 'GET' ? 3 : 1;
+    final tries = attempts ?? (method == 'GET' ? 3 : 1);
+    final deadline = timeoutOverride ?? timeout;
     http.StreamedResponse streamed;
     var attempt = 0;
     while (true) {
@@ -132,21 +142,21 @@ class ApiClient {
       request.headers.addAll(headers);
       if (body != null) request.body = jsonEncode(body);
       try {
-        streamed = await _http.send(request).timeout(timeout);
-        if (streamed.statusCode >= 500 && attempt < attempts) {
+        streamed = await _http.send(request).timeout(deadline);
+        if (streamed.statusCode >= 500 && attempt < tries) {
           await Future<void>.delayed(Duration(milliseconds: 400 * attempt));
           continue;
         }
         break;
       } on TimeoutException {
-        if (attempt < attempts) {
+        if (attempt < tries) {
           await Future<void>.delayed(Duration(milliseconds: 400 * attempt));
           continue;
         }
         throw const AppException('The server took too long to answer.',
             code: 'timeout');
       } catch (_) {
-        if (attempt < attempts) {
+        if (attempt < tries) {
           await Future<void>.delayed(Duration(milliseconds: 400 * attempt));
           continue;
         }
@@ -156,7 +166,7 @@ class ApiClient {
       }
     }
 
-    final response = await http.Response.fromStream(streamed).timeout(timeout);
+    final response = await http.Response.fromStream(streamed).timeout(deadline);
     final decoded = _decode(response.body);
 
     if (response.statusCode == 401 && authenticated && !isRetry) {
