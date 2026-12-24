@@ -5,6 +5,7 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../onboarding/presentation/widgets/questionnaire_scaffold.dart';
 import '../auth_cubit.dart';
+import '../register_form_controller.dart';
 
 /// "Create Your Account" - step 1 of five.
 ///
@@ -44,67 +45,29 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
-  late final TextEditingController _name =
-      TextEditingController(text: widget.initialName ?? '');
-  late final TextEditingController _email =
-      TextEditingController(text: widget.initialEmail ?? '');
-  final _password = TextEditingController();
-  final _confirm = TextEditingController();
-
-  bool _showPassword = false;
-  String? _problem;
-  String? _notice;
+  late final RegisterFormController _form = RegisterFormController(
+    cubit: widget.controller,
+    initialEmail: widget.initialEmail,
+    initialName: widget.initialName,
+  );
 
   @override
   void dispose() {
-    _name.dispose();
-    _email.dispose();
-    _password.dispose();
-    _confirm.dispose();
+    _form.dispose();
     super.dispose();
   }
 
-  Future<void> _submit() async {
-    final t = AppLocalizations.of(context);
-    setState(() {
-      _problem = null;
-      _notice = null;
-    });
-
-    final email = _email.text.trim();
-    if (_name.text.trim().isEmpty) {
-      setState(() => _problem = t.enterYourName);
-      return;
-    }
-    if (!email.contains('@') || !email.contains('.')) {
-      setState(() => _problem = t.enterValidEmail);
-      return;
-    }
-    if (_password.text.length < 6) {
-      setState(() => _problem = t.passwordTooShort);
-      return;
-    }
-    if (_password.text != _confirm.text) {
-      setState(() => _problem = t.passwordsDoNotMatch);
-      return;
-    }
-
-    final controller = widget.controller;
-    if (controller == null || !controller.state.canSignUp) {
-      // No backend in this build: nothing can be created at the end either, and
-      // the screen says so instead of letting the flow finish into nothing.
-      setState(() => _notice = t.signUpNoBackend);
-      return;
-    }
-
-    widget.onContinue?.call(_name.text.trim(), email, _password.text);
+  void _submit() {
+    final details = _form.submit(AppLocalizations.of(context));
+    if (details == null) return;
+    widget.onContinue?.call(details.name, details.email, details.password);
   }
 
   /// A real toggle, not decoration: it flips both password fields.
   Widget _eye() => GestureDetector(
-        onTap: () => setState(() => _showPassword = !_showPassword),
+        onTap: _form.togglePassword,
         child: Icon(
-          _showPassword
+          _form.showPassword
               ? Icons.visibility_off_outlined
               : Icons.visibility_outlined,
           size: 18,
@@ -114,6 +77,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _form,
+      builder: (context, _) => _page(context),
+    );
+  }
+
+  Widget _page(BuildContext context) {
     final t = AppLocalizations.of(context);
     return QuestionnaireScaffold(
       showSteps: false,
@@ -126,16 +96,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
       showArrow: false,
       footer: Column(
         children: [
-          if (_problem != null) ...[
+          if (_form.problem != null) ...[
             const SizedBox(height: 4),
-            Text(_problem!,
+            Text(_form.problem!,
                 textAlign: TextAlign.center,
                 style: AppTypography.caption
                     .copyWith(fontSize: 12, color: AppColors.red)),
           ],
-          if (_notice != null) ...[
+          if (_form.notice != null) ...[
             const SizedBox(height: 4),
-            Text(_notice!,
+            Text(_form.notice!,
                 textAlign: TextAlign.center,
                 style: AppTypography.caption
                     .copyWith(fontSize: 12, color: AppColors.gold)),
@@ -147,28 +117,28 @@ class _RegisterScreenState extends State<RegisterScreen> {
           QField(
               icon: Icons.person_outline,
               hint: t.fullNameLabel,
-              controller: _name),
+              controller: _form.name),
           const SizedBox(height: 12),
           QField(
             icon: Icons.mail_outline,
             hint: t.emailAddress,
             keyboard: TextInputType.emailAddress,
-            controller: _email,
+            controller: _form.email,
           ),
           const SizedBox(height: 12),
           QField(
             icon: Icons.lock_outline,
             hint: t.passwordWord,
-            obscure: !_showPassword,
-            controller: _password,
+            obscure: !_form.showPassword,
+            controller: _form.password,
             trailing: _eye(),
           ),
           const SizedBox(height: 12),
           QField(
             icon: Icons.lock_outline,
             hint: t.confirmPassword,
-            obscure: !_showPassword,
-            controller: _confirm,
+            obscure: !_form.showPassword,
+            controller: _form.confirm,
             trailing: _eye(),
           ),
         ],
