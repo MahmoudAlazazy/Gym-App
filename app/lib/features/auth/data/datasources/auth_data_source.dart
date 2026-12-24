@@ -2,8 +2,7 @@ import '../../domain/entities/app_user.dart';
 
 /// What the auth repository needs from whichever backend answers.
 ///
-/// Two implementations exist while the app moves off Supabase:
-/// [AuthRemoteDataSource] (the Supabase client) and [AuthApiDataSource] (the
+/// One implementation answers it: [AuthApiDataSource] (the
 /// FIT CLUB API). The repository and the screens do not care which one is
 /// wired; the service locator picks it from the build configuration.
 abstract class AuthDataSource {

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
@@ -273,7 +274,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   /// The bell at the end of a rest: a sound, a buzz, and a line in the log so
   /// the fact that it rang is a record rather than a guess.
   void _ring() {
-    debugPrint('[rest] finished after ${_restTotal}s');
+    if (kDebugMode) debugPrint('[rest] finished after ${_restTotal}s');
     unawaited(widget.restAlarm?.cancel() ?? Future<void>.value());
     unawaited(SystemSound.play(SystemSoundType.alert));
     unawaited(HapticFeedback.vibrate());

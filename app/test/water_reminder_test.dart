@@ -25,10 +25,12 @@ void main() {
         reason: 'tomorrow starts fresh');
   });
 
-  test('the horizon is two days, so a closed app still has tomorrow', () {
+  test('the horizon is a week, so a closed app still has the rest of it', () {
+    // Two days meant the reminders went quiet for anyone who did not open the
+    // app over a weekend; a reminder that needs the app opened is not one.
     final now = DateTime(2026, 12, 16, 8);
     final at = WaterReminder.slots(cups: 0, goal: 8, now: now);
-    expect(at.map((d) => d.day).toSet(), {16, 17});
-    expect(at.length, 16);
+    expect(at.map((d) => d.day).toSet(), {16, 17, 18, 19, 20, 21, 22});
+    expect(at.length, WaterReminder.hours.length * WaterReminder.horizonDays);
   });
 }

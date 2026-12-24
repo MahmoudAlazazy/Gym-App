@@ -6,9 +6,9 @@ import '../../../../core/error/app_failure.dart';
 
 /// The seam the chat screen talks to.
 ///
-/// Two implementations answer it: the Supabase one the app grew up on, and the
-/// API one that serves the thread now. The repository above never learns which
-/// is behind it, so no screen can end up reading two authorities at once.
+/// One implementation answers it: the API one that serves the thread. The
+/// repository above never learns which transport is behind it, so no screen can
+/// end up reading two authorities at once.
 abstract interface class ChatSource {
   Future<Either<AppFailure, List<ChatMessage>>> conversation();
 

@@ -12,7 +12,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_app/core/services/document_picker.dart';
-import 'package:gym_app/core/ui/navigation/session_screens.dart';
 import 'package:gym_app/core/ui/theme/app_colors.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/core/ui/navigation/hosts/entry_bar_host.dart';
@@ -966,20 +965,6 @@ void main() {
   // A month that starts on a Sunday, over the artwork: day 1 must sit in the
   // first column. This is the visual half of the calendar-grid unit test.
 
-  // The setup screen, in both languages: it is what a person sees when the
-  // database on the server has not been migrated yet.
-  testWidgets('setup needed - english', (tester) async {
-    await shoot(tester, 'setup-needed-en',
-        const MissingSchemaScreen(file: 'backend/migrations'),
-        physical: const Size(672, 1456));
-  });
-
-  testWidgets('setup needed - arabic', (tester) async {
-    await shoot(tester, 'setup-needed-ar',
-        const MissingSchemaScreen(file: 'backend/migrations'),
-        physical: const Size(672, 1456),
-        locale: const Locale('ar'));
-  });
 }
 
 /// Two decisions and one already read, so the golden shows the badge, the

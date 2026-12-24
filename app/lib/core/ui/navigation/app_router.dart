@@ -37,7 +37,6 @@ const Set<String> publicRoutes = {
   paths.privacy,
   paths.licenses,
   paths.support,
-  paths.missingSchema,
   paths.unreachable,
   paths.unexpected,
 };

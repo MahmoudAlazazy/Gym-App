@@ -43,7 +43,7 @@ class WorkoutBuilderScreen extends StatefulWidget {
   final VoidCallback? onAddExercises;
   final void Function(String title, List<BuilderItem> items)? onSave;
 
-  /// When set, Save writes the workout and its exercises to Supabase.
+  /// When set, Save writes the workout and its exercises to the API.
   final CreateWorkout? createWorkout;
 
   /// What the client answered, when the coach is building a plan for him. Null

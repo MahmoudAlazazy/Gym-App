@@ -58,7 +58,6 @@ void main() {
     final decision =
         await _decide(const AppException('boom', code: 'http_500'));
     expect(decision.destination, SessionDestination.unexpected);
-    expect(decision.missingFile, isNull);
   });
 
   test('an exception the gate does not know is unexpected too', () async {

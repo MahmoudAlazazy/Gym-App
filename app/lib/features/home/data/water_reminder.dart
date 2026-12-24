@@ -17,10 +17,12 @@ import 'package:timezone/timezone.dart' as tz;
 ///  * once he reaches his eight cups the rest of today's are dropped, and
 ///    tomorrow's are armed again the next time the app runs.
 ///
-/// The schedule is a rolling two days of one-shot alarms rather than one daily
+/// The schedule is a rolling week of one-shot alarms rather than one daily
 /// repeat, because a repeat cannot skip a single day: cancelling it to respect
-/// a finished day would cancel tomorrow too. The cost is that if he never opens
-/// the app for two days the reminders stop until he does.
+/// a finished day would cancel tomorrow too. A week is the compromise: two days
+/// meant the reminders went quiet for anyone who did not open the app over a
+/// weekend, and the whole point of a reminder is that it does not need the app
+/// to be opened.
 class WaterReminder implements WaterReminders {
   WaterReminder({FlutterLocalNotificationsPlugin? plugin})
       : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
@@ -39,9 +41,9 @@ class WaterReminder implements WaterReminders {
   /// The hours a reminder can land on, on Cairo time.
   static const List<int> hours = [9, 11, 13, 15, 17, 19, 21, 23];
 
-  /// Two days of alarms, so a day he does not open the app still has tomorrow
-  /// covered.
-  static const int horizonDays = 2;
+  /// A week of alarms: 56 slots, well inside what Android will hold, so the
+  /// reminders keep arriving through a weekend without the app being opened.
+  static const int horizonDays = 7;
 
   /// One id per slot, and no two slots share one. The day of the month is
   /// deliberately not part of it: 16 at 19:00 and 17 at 09:00 used to land on
