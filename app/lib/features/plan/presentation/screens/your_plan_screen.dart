@@ -97,7 +97,7 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
   /// The day he tapped, as the strip's own index. Null means today, which is
   /// where the strip opens: a page that highlights Monday on a Wednesday is
   /// telling him the wrong day.
-  int? _day;
+  final _day = ValueNotifier<int?>(null);
 
   /// Today, at midnight, from the screen's clock.
   DateTime get _today {
@@ -109,13 +109,19 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
   /// Null when today is not in the week this page is showing, so no column is
   /// marked as today when today is not there.
   int? get _selectedIndex {
-    final tapped = _day;
+    final tapped = _day.value;
     if (tapped != null) return tapped;
     final today = _today;
     for (var i = 0; i < 7; i++) {
       if (_weekDates[i] == today) return i;
     }
     return null;
+  }
+
+  @override
+  void dispose() {
+    _day.dispose();
+    super.dispose();
   }
 
   @override
@@ -162,6 +168,13 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder<int?>(
+      valueListenable: _day,
+      builder: (context, _, __) => _plan(context),
+    );
+  }
+
+  Widget _plan(BuildContext context) {
     final controller = widget.controller;
     if (controller == null) return _body(context);
     return BlocBuilder<WeekPlanCubit, WeekPlanState>(
@@ -282,7 +295,7 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                           ),
                           const SizedBox(height: 7),
                           GestureDetector(
-                            onTap: () => setState(() => _day = i),
+                            onTap: () => _day.value = i,
                             child: Container(
                               width: 44,
                               height: 44,
