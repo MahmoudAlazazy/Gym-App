@@ -81,10 +81,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _phoneFocus.dispose();
     _name.dispose();
     _phone.dispose();
+    _revision.dispose();
     super.dispose();
   }
 
-  void _onFocusChanged() => setState(() {});
+  /// Bumped when the field focus or the typed text changes, so the page redraws
+  /// without setState.
+  final _revision = ValueNotifier<int>(0);
+
+  void _redraw() => _revision.value = _revision.value + 1;
+
+  void _onFocusChanged() => _redraw();
 
   void _seed(ProfileCubit controller) {
     if (_seeded || controller.user == null) return;
@@ -101,6 +108,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder<int>(
+      valueListenable: _revision,
+      builder: (context, _, __) => _wired(context),
+    );
+  }
+
+  Widget _wired(BuildContext context) {
     final controller = widget.controller;
     if (controller == null) return _body(context);
     return BlocBuilder<ProfileCubit, ProfileState>(
@@ -420,7 +434,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 onChanged: (_) {
                   widget.controller?.clearSaved();
-                  setState(() {});
+                  _redraw();
                 },
                 onSubmitted: (_) {
                   if (_canSubmit(AppLocalizations.of(context))) _save();
