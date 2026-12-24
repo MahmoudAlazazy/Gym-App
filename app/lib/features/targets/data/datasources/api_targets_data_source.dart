@@ -1,5 +1,6 @@
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/json_number.dart';
+import '../../../onboarding/domain/entities/goal_profile.dart';
 import '../../domain/entities/nutrition_target.dart';
 import '../../domain/entities/targets_view.dart';
 import '../../domain/entities/target_suggestion.dart';
@@ -39,6 +40,35 @@ class ApiTargetsDataSource implements TargetsDataSource {
         setByName: row['set_by_name'] as String?,
       );
 
+  /// The server's own suggestion, with the inputs it was worked out from.
+  ///
+  /// The read returns the pending row as `waiting_for_coach`; the name is the
+  /// coach's side of it, the numbers are the client's. The app used to ignore
+  /// this row and recompute the same thing locally with a different formula,
+  /// which is how one client ended up with two calorie targets.
+  TargetSuggestion? _suggestion(Object? raw) {
+    if (raw is! Map<String, dynamic>) return null;
+    final kcal = jsonDouble(raw['energy_kcal']);
+    if (kcal == null) return null;
+    final inputs = raw['inputs'];
+    final map = inputs is Map<String, dynamic> ? inputs : const <String, dynamic>{};
+    final weight = jsonDouble(map['weight_kg']);
+    return TargetSuggestion(
+      energyKcal: kcal.round(),
+      proteinG: (jsonDouble(raw['protein_g']) ?? 0).round(),
+      carbG: (jsonDouble(raw['carb_g']) ?? 0).round(),
+      fatG: (jsonDouble(raw['fat_g']) ?? 0).round(),
+      inputs: TargetInputs(
+        weightKg: weight ?? 0,
+        goal: FitnessGoal.parse(map['goal'] as String?),
+        daysPerWeek: jsonDouble(map['days_per_week'])?.round(),
+        heightCm: jsonDouble(map['height_cm']),
+        age: jsonDouble(map['age'])?.round(),
+        usedFallbackWeight: map['used_fallback_weight'] == true,
+      ),
+    );
+  }
+
   @override
   Future<TargetsView> current(String clientId) async {
     final data = await _api.get('/api/v1/client/targets');
@@ -50,6 +80,7 @@ class ApiTargetsDataSource implements TargetsDataSource {
       target: approved is Map<String, dynamic>
           ? _target(approved, approved: true)
           : null,
+      suggested: _suggestion(data['waiting_for_coach']),
       waitingForCoach:
           data['has_coach'] == true && approved is! Map<String, dynamic>,
     );

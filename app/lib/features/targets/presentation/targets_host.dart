@@ -127,15 +127,17 @@ class _TargetsHostState extends State<TargetsHost> {
     }
 
     final answers = _goal?.answers;
-    // The suggestion is worked out from his own answers: weight, goal, days.
-    // With no answer on file the calculator says so through its own inputs.
-    final suggestion = TargetCalculator.suggest(
-      weightKg: answers?.weightKg,
-      goal: answers?.goal,
-      daysPerWeek: answers?.daysPerWeek,
-      heightCm: answers?.heightCm,
-      age: answers?.age,
-    );
+    // The server owns the rule: when it has a suggestion for this client, those
+    // are the numbers on the screen. The local calculator is only the preview
+    // for a build with no backend, where there is nothing to ask.
+    final suggestion = _view.suggested ??
+        TargetCalculator.suggest(
+          weightKg: answers?.weightKg,
+          goal: answers?.goal,
+          daysPerWeek: answers?.daysPerWeek,
+          heightCm: answers?.heightCm,
+          age: answers?.age,
+        );
 
     return TargetsScreen(
       clientName: _user?.fullName ?? '',

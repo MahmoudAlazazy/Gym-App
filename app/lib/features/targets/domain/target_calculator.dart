@@ -1,7 +1,14 @@
 import '../../onboarding/domain/entities/goal_profile.dart';
 import 'entities/target_suggestion.dart';
 
-/// Works out a starting set of calories and macros from the client's own answers.
+/// The offline preview: a starting set of calories for a build with no server.
+///
+/// This is NOT the product's rule. The server works the numbers out (Mifflin-St
+/// Jeor plus the activity factor and the goal adjustment, in
+/// backend/src/routes/client.ts) and the targets screen shows what it returns;
+/// this calculator is only reached when there is no backend to ask, which is the
+/// demo build. Keeping one rule in two places is what produced two calorie
+/// targets for one client, so nothing on a connected build may call this.
 ///
 /// The method, in one place so it can be argued with:
 ///   1. Maintenance energy = body weight in kg x a factor of 30 plus 0.9 per
