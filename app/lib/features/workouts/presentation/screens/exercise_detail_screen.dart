@@ -1,12 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
-import '../../data/datasources/api_session_source.dart';
+import '../../domain/repositories/training_session.dart';
 import '../../data/rest_preference.dart';
 import '../widgets/exercise_media_panel.dart';
 import '../widgets/exercise_title.dart';
@@ -76,7 +77,7 @@ class ExerciseDetailScreen extends StatefulWidget {
 
   /// Where the ticks and the set logs go. Null in a golden or a build with no
   /// network, where the page shows its state and claims nothing was logged.
-  final ApiSessionSource? sessionSource;
+  final TrainingSession? sessionSource;
 
   /// Opens the session builder with this exercise in it. Null where there is
   /// nowhere to add it, and then the button is not drawn.
@@ -233,8 +234,12 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
     _restEndsAt = _now().add(Duration(seconds: seconds));
     final alarm = widget.restAlarm;
     if (alarm != null && _restEndsAt != null) {
+      // The notification is read on a lock screen in whichever language the
+      // app is set to, so its words come from the same table as every other
+      // sentence rather than being written in Arabic inside the widget.
+      final l = AppLocalizations.of(context);
       unawaited(alarm.schedule(_restEndsAt!,
-          title: 'خلص وقت الراحة', body: 'كمّل التمرينة.'));
+          title: l.restFinishedTitle, body: l.restFinishedBody));
     }
     setState(() => _restLeft = seconds);
     _rest = Timer.periodic(const Duration(milliseconds: 500), (_) => _tickRest());
@@ -273,7 +278,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   /// The bell at the end of a rest: a sound, a buzz, and a line in the log so
   /// the fact that it rang is a record rather than a guess.
   void _ring() {
-    debugPrint('[rest] finished after ${_restTotal}s');
+    if (kDebugMode) debugPrint('[rest] finished after ${_restTotal}s');
     unawaited(widget.restAlarm?.cancel() ?? Future<void>.value());
     unawaited(SystemSound.play(SystemSoundType.alert));
     unawaited(HapticFeedback.vibrate());

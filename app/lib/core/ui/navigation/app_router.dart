@@ -37,7 +37,6 @@ const Set<String> publicRoutes = {
   paths.privacy,
   paths.licenses,
   paths.support,
-  paths.missingSchema,
   paths.unreachable,
   paths.unexpected,
 };
@@ -72,10 +71,16 @@ GoRouter createAppRouter({
       // has a session, and the walkthrough he is being sent to is the screen he
       // has just left: the guard would put a signed-in account back outside the
       // app it just opened. Only a session-less visitor is turned away.
-      if (decision.destination == SessionDestination.onboarding &&
-          !SessionHolder.instance.isSignedIn) {
-        return routeForDecision(decision);
+      final signedIn = SessionHolder.instance.isSignedIn;
+      if (decision.destination == SessionDestination.onboarding) {
+        if (!signedIn) return routeForDecision(decision);
+        return null;
       }
+      // The decision said there was a session. A session that has ended since -
+      // a refresh that failed, a sign-out, a token that was cleared - must not
+      // leave the screens behind the guard reachable on the strength of an
+      // answer that is no longer true.
+      if (!signedIn) return paths.signIn;
       return null;
     },
     routes: [

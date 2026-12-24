@@ -3086,7 +3086,7 @@ abstract class AppLocalizations {
   /// No description provided for @formCheckMissingBucket.
   ///
   /// In en, this message translates to:
-  /// **'The clips bucket is not on this project yet. Run supabase/19-form-check-clips.sql, then try again.'**
+  /// **'The clips storage is not set up on this project yet. Ask the club to finish the setup, then try again.'**
   String get formCheckMissingBucket;
 
   /// No description provided for @formCheckNoCoach.
@@ -5386,6 +5386,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Password changed'**
   String get resetChangedTitle;
+
+  /// No description provided for @restFinishedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest finished'**
+  String get restFinishedTitle;
+
+  /// No description provided for @restFinishedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Next set when you are ready.'**
+  String get restFinishedBody;
+
+  /// No description provided for @mealCaloriesInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the calories as a number, or leave the box empty.'**
+  String get mealCaloriesInvalid;
 }
 
 class _AppLocalizationsDelegate

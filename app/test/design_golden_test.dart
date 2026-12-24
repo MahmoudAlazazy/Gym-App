@@ -12,7 +12,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_app/core/services/document_picker.dart';
-import 'package:gym_app/core/ui/navigation/session_screens.dart';
 import 'package:gym_app/core/ui/theme/app_colors.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/core/ui/navigation/hosts/entry_bar_host.dart';
@@ -29,7 +28,7 @@ import 'package:gym_app/features/coaches/presentation/screens/coaches_screen.dar
 import 'package:gym_app/features/form_check/presentation/screens/form_check_screen.dart';
 import 'package:gym_app/features/home/presentation/screens/home_screen.dart';
 import 'package:gym_app/features/meals/domain/entities/meal_entry.dart';
-import 'package:gym_app/features/meals/domain/entities/nutrition_target.dart';
+import 'package:gym_app/features/targets/domain/entities/nutrition_target.dart';
 import 'package:gym_app/features/meals/presentation/screens/meal_check_in_screen.dart';
 import 'package:gym_app/features/meals/presentation/screens/meal_log_screen.dart';
 import 'package:gym_app/features/memberships/domain/entities/membership_plan.dart';
@@ -890,12 +889,14 @@ void main() {
                   foodId: 'usda-3'),
             ],
             target: NutritionTarget(
+              id: 't1',
+              source: 'coach',
+              approvedAt: day,
               effectiveFrom: day,
               energyKcal: 2200,
               proteinG: 165,
               carbG: 240,
               fatG: 70,
-              approvedByCoach: true,
             ),
             photos: const {MealSlot.lunch: 1},
           ),
@@ -964,20 +965,6 @@ void main() {
   // A month that starts on a Sunday, over the artwork: day 1 must sit in the
   // first column. This is the visual half of the calendar-grid unit test.
 
-  // The setup screen, in both languages: it is what a person sees when the
-  // database on the server has not been migrated yet.
-  testWidgets('setup needed - english', (tester) async {
-    await shoot(tester, 'setup-needed-en',
-        const MissingSchemaScreen(file: 'backend/migrations'),
-        physical: const Size(672, 1456));
-  });
-
-  testWidgets('setup needed - arabic', (tester) async {
-    await shoot(tester, 'setup-needed-ar',
-        const MissingSchemaScreen(file: 'backend/migrations'),
-        physical: const Size(672, 1456),
-        locale: const Locale('ar'));
-  });
 }
 
 /// Two decisions and one already read, so the golden shows the badge, the

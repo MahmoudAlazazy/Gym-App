@@ -55,7 +55,6 @@ abstract final class AppRoutes {
   static const String ownPlanBuilder = paths.ownPlanBuilder;
   static const String mealLog = paths.mealLog;
   static const String mealCheckIn = paths.mealCheckIn;
-  static const String missingSchema = paths.missingSchema;
   static const String unreachable = paths.unreachable;
   static const String journeyIntro = paths.journeyIntro;
   static const String registrationSuccess = paths.registrationSuccess;

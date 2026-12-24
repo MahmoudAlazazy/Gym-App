@@ -337,14 +337,30 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
                       child: ElevatedButton(
                         onPressed: widget.onSend == null
                             ? null
-                            : () => widget.onSend!(MealCheckInDraft(
+                            : () {
+                                final raw = _calories.text.trim();
+                                final calories = int.tryParse(raw);
+                                // A box that says "about 600" used to send no
+                                // calories at all and the check-in went out
+                                // looking like a meal with none. Say so instead.
+                                if (raw.isNotEmpty && calories == null) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(t.mealCaloriesInvalid),
+                                      backgroundColor: AppColors.surfaceCard,
+                                    ),
+                                  );
+                                  return;
+                                }
+                                widget.onSend!(MealCheckInDraft(
                                   slot: _slot,
                                   note: _note.text,
-                                  calories: int.tryParse(_calories.text.trim()),
+                                  calories: calories,
                                   photoBytes: _bytes,
                                   libraryMealId: _picked?.id,
                                   mealName: _picked?.displayName,
-                                )),
+                                ));
+                              },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.red,
                           foregroundColor: Colors.white,

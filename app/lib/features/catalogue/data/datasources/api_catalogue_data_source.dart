@@ -1,5 +1,5 @@
 import '../../../../core/network/api_cache.dart';
-import '../../../../core/network/api_config.dart';
+import '../../../../core/network/media_url.dart';
 import '../../domain/entities/catalogue_exercise.dart';
 import 'catalogue_data_source.dart';
 
@@ -63,13 +63,8 @@ class ApiCatalogueDataSource implements CatalogueDataSource {
   /// A media path from the API is a path on our own host, so it is turned into
   /// a full URL here: the screens hand it straight to Image.network and the
   /// video player, which need something they can fetch.
-  String? _url(Object? raw) {
-    final path = raw is String ? raw.trim() : '';
-    if (path.isEmpty) return null;
-    if (path.startsWith('http://') || path.startsWith('https://')) return path;
-    final base = ApiConfig.normalizedBaseUrl;
-    return path.startsWith('/') ? '$base$path' : '$base/$path';
-  }
+  /// A stored path as a link, through the one rule for every media link.
+  String? _url(Object? raw) => mediaUrl(raw);
 
   List<String> _strings(Object? raw) =>
       (raw as List?)

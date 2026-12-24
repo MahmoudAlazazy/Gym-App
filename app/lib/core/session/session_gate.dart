@@ -23,10 +23,6 @@ enum SessionDestination {
   /// his own area.
   clientStart,
 
-  /// The database is missing a file that has not been run. The screen names it
-  /// instead of showing an empty state that looks like "no data".
-  missingSchema,
-
   /// The server did not answer at all. Nothing is known about the account, so
   /// the screen says that and offers the retry: it must never be reported as a
   /// missing database file, and never as a signed-out session.
@@ -41,17 +37,12 @@ enum SessionDestination {
 
 /// The decision, with the reason when it is a missing file.
 class SessionDecision {
-  const SessionDecision(this.destination, {this.missingFile, this.detail});
-
-  const SessionDecision.missing(this.missingFile, {this.detail})
-      : destination = SessionDestination.missingSchema;
+  const SessionDecision(this.destination, {this.detail});
 
   const SessionDecision.unexpected({this.detail})
-      : destination = SessionDestination.unexpected,
-        missingFile = null;
+      : destination = SessionDestination.unexpected;
 
   final SessionDestination destination;
-  final String? missingFile;
   final String? detail;
 }
 

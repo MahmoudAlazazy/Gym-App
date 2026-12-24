@@ -1,6 +1,6 @@
 /// One exception type for the whole app. The data layer translates whatever
-/// the backend throws into this, so the domain and the UI never see a
-/// Supabase or socket error.
+/// the backend throws into this, so the domain and the UI never see a socket
+/// error or a provider's own exception type.
 class AppException implements Exception {
   const AppException(this.message, {this.code});
 

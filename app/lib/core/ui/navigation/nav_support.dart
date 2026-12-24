@@ -117,7 +117,6 @@ String routeForDecision(SessionDecision decision) =>
       SessionDestination.onboarding => onboarding,
       SessionDestination.clientQuestionnaire => questionnaire,
       SessionDestination.clientStart => home,
-      SessionDestination.missingSchema => missingSchema,
       SessionDestination.unreachable => unreachable,
       SessionDestination.unexpected => unexpected,
     };

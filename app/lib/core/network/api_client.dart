@@ -57,6 +57,30 @@ class ApiClient {
 
   Future<void>? _refreshing;
 
+  /// How long to wait before the next attempt.
+  ///
+  /// Backs off exponentially (400ms, 800ms, 1.6s) so a server that is waking up
+  /// is not hammered with three requests inside a second, and honours
+  /// `Retry-After` when the server says how long it needs: a 429 or a 503 that
+  /// names five seconds is answered in five seconds, not in 400ms.
+  Duration _retryDelay(int attempt, [http.StreamedResponse? response]) {
+    final header = response?.headers['retry-after']?.trim();
+    if (header != null && header.isNotEmpty) {
+      final seconds = int.tryParse(header);
+      if (seconds != null && seconds >= 0 && seconds <= 60) {
+        return Duration(seconds: seconds);
+      }
+      final at = DateTime.tryParse(header);
+      if (at != null) {
+        final wait = at.difference(DateTime.now());
+        if (wait > Duration.zero && wait <= const Duration(seconds: 60)) {
+          return wait;
+        }
+      }
+    }
+    return Duration(milliseconds: 400 * (1 << (attempt - 1)));
+  }
+
   Uri _uri(String path, [Map<String, dynamic>? query]) {
     final normalized = path.startsWith('/') ? path : '/$path';
     final uri = Uri.parse('$_baseUrl$normalized');
@@ -144,20 +168,20 @@ class ApiClient {
       try {
         streamed = await _http.send(request).timeout(deadline);
         if (streamed.statusCode >= 500 && attempt < tries) {
-          await Future<void>.delayed(Duration(milliseconds: 400 * attempt));
+          await Future<void>.delayed(_retryDelay(attempt, streamed));
           continue;
         }
         break;
       } on TimeoutException {
         if (attempt < tries) {
-          await Future<void>.delayed(Duration(milliseconds: 400 * attempt));
+          await Future<void>.delayed(_retryDelay(attempt));
           continue;
         }
         throw const AppException('The server took too long to answer.',
             code: 'timeout');
       } catch (_) {
         if (attempt < tries) {
-          await Future<void>.delayed(Duration(milliseconds: 400 * attempt));
+          await Future<void>.delayed(_retryDelay(attempt));
           continue;
         }
         throw const AppException(
@@ -278,7 +302,8 @@ class ApiClient {
       {required List<int> bytes,
       required String filename,
       String? contentType,
-      void Function(int sent, int total)? onProgress}) async {
+      void Function(int sent, int total)? onProgress,
+      bool isRetry = false}) async {
     String? token;
     try {
       token = await _tokens.readAccessToken();
@@ -301,6 +326,21 @@ class ApiClient {
             await _http.send(request).timeout(uploadTimeout))
         .timeout(uploadTimeout);
     final decoded = _decode(response.body);
+    // An upload is a call like any other: an access token that expired while
+    // the clip was being recorded must refresh and the file must go again,
+    // instead of the person losing the recording to a 401. The body is still in
+    // memory here, so the retry costs nothing but the second send.
+    if (response.statusCode == 401 && !isRetry) {
+      final refreshed = await _refreshOnce();
+      if (refreshed) {
+        return uploadFile(path,
+            bytes: bytes,
+            filename: filename,
+            contentType: contentType,
+            onProgress: onProgress,
+            isRetry: true);
+      }
+    }
     if (response.statusCode >= 200 && response.statusCode < 300) {
       if (decoded is Map<String, dynamic> && decoded.containsKey('data'))
         return decoded['data'];
