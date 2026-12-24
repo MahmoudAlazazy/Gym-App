@@ -9,11 +9,10 @@ import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../domain/repositories/training_session.dart';
 import '../../data/rest_preference.dart';
-import '../widgets/exercise_media_panel.dart';
 import '../widgets/exercise_title.dart';
-import '../widgets/exercise_muscle_views.dart';
-import '../widgets/muscle_slug_mapper.dart';
 import '../../data/rest_alarm.dart';
+import '../widgets/exercise_detail_body.dart';
+import '../widgets/exercise_detail_parts.dart';
 import '../widgets/session_exercise_card.dart';
 
 /// Exercise detail — the video, the coach's sets for it, the muscles it works
@@ -242,7 +241,8 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
           title: l.restFinishedTitle, body: l.restFinishedBody));
     }
     setState(() => _restLeft = seconds);
-    _rest = Timer.periodic(const Duration(milliseconds: 500), (_) => _tickRest());
+    _rest =
+        Timer.periodic(const Duration(milliseconds: 500), (_) => _tickRest());
   }
 
   void _tickRest() {
@@ -310,7 +310,9 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   }
 
   void _nudgeRest(int delta) {
-    final base = _restEndsAt != null ? _restLeft : (_restTotal == 0 ? widget.restSeconds : _restTotal);
+    final base = _restEndsAt != null
+        ? _restLeft
+        : (_restTotal == 0 ? widget.restSeconds : _restTotal);
     _setRestLength(base + delta);
   }
 
@@ -377,117 +379,52 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
         child: Column(
           children: [
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                children: [
-                  ExerciseMediaPanel(
-                    mediaUrl: widget.mediaUrl,
-                    mediaClipUrl: widget.mediaClipUrl,
-                  ),
-                  const SizedBox(height: 16),
-                  if (exercise != null)
-                    // The session card, the same widget the live session draws.
-                    SessionExerciseCard(
-                      exercise: exercise,
-                      onSetTapped: (entry) {
-                        setState(() {
-                          entry.done = !entry.done;
-                          if (exercise.doneSets == exercise.sets) {
-                            exercise.status = LogStatus.done;
-                          } else if (exercise.status == LogStatus.done) {
-                            exercise.status = LogStatus.pending;
-                          }
-                        });
-                        _writeSet(exercise, entry);
-                        if (entry.done) {
-                          _writeStatus(exercise);
-                          _startRest(exercise);
-                        }
-                      },
-                      onSkipTapped: () {
-                        setState(() {
-                          exercise.status = exercise.status == LogStatus.skipped
-                              ? LogStatus.pending
-                              : LogStatus.skipped;
-                        });
-                        _writeStatus(exercise);
-                      },
-                      onWeightChanged: (entry, weight) =>
-                          entry.weightKg = weight,
-                    )
-                  else ...[
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(_name,
-                              style: AppTypography.title
-                                  .copyWith(fontSize: 19, letterSpacing: -0.3)),
-                        ),
-                        const Icon(Icons.more_horiz,
-                            size: 22, color: AppColors.textSecondary),
-                      ],
-                    ),
-                    if (widget.setsReps != null) ...[
-                      const SizedBox(height: 4),
-                      Text(widget.setsReps!,
-                          style: AppTypography.subtitle.copyWith(fontSize: 13)),
-                    ],
-                  ],
-                  // In a session the card above already names the movement and
-                  // what the coach set, which is the shape the client approved;
-                  // the body-part and equipment tags belong to the catalogue.
-                  if (!_inSession) ...[
-                    const SizedBox(height: 14),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        if (widget.bodyPart != null) _tag(widget.bodyPart!),
-                        if (widget.equipment != null) _tag(widget.equipment!),
-                      ],
-                    ),
-                  ],
-                  if (_hasMuscles) ...[
-                    const SizedBox(height: 22),
-                    Text(l.musclesWorked,
-                        style:
-                            AppTypography.sectionTitle.copyWith(fontSize: 14)),
-                    const SizedBox(height: 10),
-                    ExerciseMuscleViews(
-                      targetMuscle: widget.targetMuscle,
-                      secondaryMuscles: widget.secondaryMuscles,
-                    ),
-                  ],
-                  if (widget.instructions.isNotEmpty) ...[
-                    const SizedBox(height: 22),
-                    Text(l.howToDoIt,
-                        style:
-                            AppTypography.sectionTitle.copyWith(fontSize: 14)),
-                    const SizedBox(height: 10),
-                    for (var i = 0; i < widget.instructions.length; i++)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('${i + 1}',
-                                style: AppTypography.label.copyWith(
-                                    fontSize: 13, color: AppColors.red)),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(widget.instructions[i],
-                                  style: AppTypography.subtitle
-                                      .copyWith(fontSize: 13.5, height: 1.5)),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ],
+              child: ExerciseDetailBody(
+                l: l,
+                mediaUrl: widget.mediaUrl,
+                mediaClipUrl: widget.mediaClipUrl,
+                exercise: exercise,
+                name: _name,
+                setsReps: widget.setsReps,
+                bodyPart: widget.bodyPart,
+                equipment: widget.equipment,
+                targetMuscle: widget.targetMuscle,
+                secondaryMuscles: widget.secondaryMuscles,
+                instructions: widget.instructions,
+                inSession: _inSession,
+                onSetTapped: (entry) {
+                  final ex = _exercise;
+                  if (ex == null) return;
+                  setState(() {
+                    entry.done = !entry.done;
+                    if (ex.doneSets == ex.sets) {
+                      ex.status = LogStatus.done;
+                    } else if (ex.status == LogStatus.done) {
+                      ex.status = LogStatus.pending;
+                    }
+                  });
+                  _writeSet(ex, entry);
+                  if (entry.done) {
+                    _writeStatus(ex);
+                    _startRest(ex);
+                  }
+                },
+                onSkipTapped: () {
+                  final ex = _exercise;
+                  if (ex == null) return;
+                  setState(() {
+                    ex.status = ex.status == LogStatus.skipped
+                        ? LogStatus.pending
+                        : LogStatus.skipped;
+                  });
+                  _writeStatus(ex);
+                },
+                onWeightChanged: (entry, weight) => entry.weightKg = weight,
               ),
             ),
             if (_inSession) _bottomBar(l),
-            if (!_inSession && widget.onAddToSession != null) _addBar(l),
+            if (!_inSession && widget.onAddToSession != null)
+              AddToSessionBar(l: l, onAdd: widget.onAddToSession),
           ],
         ),
       ),
@@ -496,47 +433,6 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
 
   /// Adds this movement to a session he is building. Only drawn where there is
   /// somewhere to add it: a session screen is already one.
-  Widget _addBar(AppLocalizations l) => Container(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-        decoration: const BoxDecoration(
-          color: AppColors.background,
-          border: Border(top: BorderSide(color: AppColors.hairline)),
-        ),
-        child: SizedBox(
-          height: 48,
-          width: double.infinity,
-          child: FilledButton.icon(
-            onPressed: widget.onAddToSession,
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.red,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14)),
-            ),
-            icon: const Icon(Icons.add_rounded, size: 20),
-            label: Text(l.addToSession,
-                style: AppTypography.label.copyWith(fontSize: 14)),
-          ),
-        ),
-      );
-
-  /// The two buttons that move the rest by a quarter of a minute.
-  Widget _adjustButton(String label, VoidCallback onTap) => GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceRaised,
-            borderRadius: BorderRadius.circular(7),
-          ),
-          child: Directionality(
-            textDirection: TextDirection.ltr,
-            child: Text(label,
-                style: AppTypography.label.copyWith(fontSize: 11)),
-          ),
-        ),
-      );
-
   static String _clockOf(int seconds) =>
       '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
 
@@ -612,9 +508,11 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    _adjustButton(l.restMinus, () => _nudgeRest(-15)),
+                    RestAdjustButton(
+                        label: l.restMinus, onTap: () => _nudgeRest(-15)),
                     const SizedBox(width: 6),
-                    _adjustButton(l.restPlus, () => _nudgeRest(15)),
+                    RestAdjustButton(
+                        label: l.restPlus, onTap: () => _nudgeRest(15)),
                     const SizedBox(width: 6),
                     PopupMenuButton<int>(
                       tooltip: l.restPick,
@@ -661,25 +559,6 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
           ),
         ],
       ),
-    );
-  }
-
-  Set<String> get _primarySlugs =>
-      muscleSlugs([if (widget.targetMuscle != null) widget.targetMuscle!]);
-  Set<String> get _secondarySlugs => muscleSlugs(widget.secondaryMuscles);
-
-  bool get _hasMuscles =>
-      _primarySlugs.isNotEmpty || _secondarySlugs.isNotEmpty;
-
-  Widget _tag(String text) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.hairline),
-      ),
-      child: Text(text, style: AppTypography.subtitle.copyWith(fontSize: 12)),
     );
   }
 }
