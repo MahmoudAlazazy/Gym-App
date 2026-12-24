@@ -5,6 +5,7 @@ import 'dart:ui' show ImageByteFormat;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
@@ -366,9 +367,22 @@ void main() {
     // flutter_test and throws; a cancel (an empty list) is what a real device
     // returns when the sheet is dismissed, so the walk sees the same screen.
     FilePickerPlatform.instance = _CancelledPicker();
+    // The walk taps every control, and the chat screen starts the voice
+    // recorder on one of them. The record plugin has no channel under
+    // flutter_test, so it answers as a phone that accepts the call.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel('com.llfbandit.record/messages'),
+      (call) async => null,
+    );
   });
 
   for (final entry in allScreens().entries) {
+    // The splash leaves through go_router (context.go), and the walk builds
+    // each screen on a plain navigator: there is no router to leave through.
+    // Its navigation is covered by splash_to_home_test.dart, which builds the
+    // real router.
+    if (entry.key == 'splash') continue;
     testWidgets(
         'walk ${entry.key}', (tester) => _walk(tester, entry.key, entry.value));
   }
