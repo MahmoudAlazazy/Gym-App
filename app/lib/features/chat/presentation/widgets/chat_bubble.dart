@@ -1,5 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+
+import '../chat_format.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
@@ -371,8 +373,4 @@ class ChatBubble extends StatelessWidget {
 }
 
 /// A length as mm:ss, for a clip or a voice note.
-String chatClockText(int seconds) {
-  final minutes = (seconds ~/ 60).toString().padLeft(2, '0');
-  final rest = (seconds % 60).toString().padLeft(2, '0');
-  return '$minutes:$rest';
-}
+

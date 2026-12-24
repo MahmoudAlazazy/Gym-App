@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import '../chat_format.dart';
 import 'package:flutter/services.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import 'package:image_picker/image_picker.dart';
@@ -176,11 +178,7 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
-  String _clockText(int seconds) {
-    final minutes = (seconds ~/ 60).toString().padLeft(2, '0');
-    final rest = (seconds % 60).toString().padLeft(2, '0');
-    return '$minutes:$rest';
-  }
+  String _clockText(int seconds) => chatClockText(seconds);
 
   List<ChatMessage> get _messages =>
       widget.cubit?.state.messages ?? _demoMessages;
