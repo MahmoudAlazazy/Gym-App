@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../widgets/chat_recording_bar.dart';
+import '../widgets/chat_body_parts.dart';
 import 'package:flutter/services.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import 'package:image_picker/image_picker.dart';
@@ -12,15 +12,12 @@ import '../../../../core/services/media_shrink.dart';
 import '../../../../core/services/voice_recorder.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
-import '../../../../core/ui/widgets/load_states.dart';
-import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../domain/entities/chat_attachment.dart';
 import '../../domain/entities/chat_message.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../chat_thread_cubit.dart';
-import '../widgets/chat_bubble.dart';
 import '../../../../core/error/app_failure.dart';
 
 /// The client's thread with his coach, from `chat_messages`.
@@ -34,7 +31,6 @@ class ChatScreen extends StatefulWidget {
     super.key,
     this.cubit,
     this.coachName,
-
     this.pickImage,
   });
 
@@ -178,7 +174,6 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
-
   List<ChatMessage> get _messages =>
       widget.cubit?.state.messages ?? _demoMessages;
 
@@ -187,8 +182,7 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _failureIsNetwork(AppFailure failure) => failure.isNetwork;
 
   /// What the server actually said, when it said anything.
-  String _refusalText(AppFailure? failure) =>
-      failure?.message ?? '';
+  String _refusalText(AppFailure? failure) => failure?.message ?? '';
 
   Future<void> _send() async {
     final body = _text.text.trim();
@@ -282,8 +276,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final XFile? picked;
     try {
       picked = await ImagePicker().pickVideo(
-          source: ImageSource.gallery,
-          maxDuration: const Duration(minutes: 3));
+          source: ImageSource.gallery, maxDuration: const Duration(minutes: 3));
     } on PlatformException {
       return null;
     }
@@ -339,7 +332,8 @@ class _ChatScreenState extends State<ChatScreen> {
     final l = AppLocalizations.of(context);
     final cubit = widget.cubit;
     final demo = cubit == null || cubit.state.isDemo;
-    if (cubit == null) return _body(l, demo, const ChatThreadState(isDemo: true));
+    if (cubit == null)
+      return _body(l, demo, const ChatThreadState(isDemo: true));
     return BlocBuilder<ChatThreadCubit, ChatThreadState>(
       bloc: cubit,
       builder: (_, state) => _body(l, demo, state),
@@ -349,236 +343,67 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget _body(AppLocalizations l, bool demo, ChatThreadState state) {
     final cubit = widget.cubit;
     final queued = state.queued;
-    final typing = state.peerTyping;
-    final uploading = state.uploading;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 34, 12, 10),
-              child: Row(
-                children: [
-                  BackChevron(onTap: () => Navigator.of(context).maybePop()),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: ScriptText(widget.coachName ?? l.chatTitle,
-                        style: AppTypography.screenTitle
-                            .copyWith(fontSize: 22, height: 0.95)),
-                  ),
-                ],
-              ),
-            ),
-            // Live: no line at all, because a live screen needs no apology.
-            // If the socket drops, the thread stays and the line comes back
-            // saying when it was last read.
-            if (!state.live)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text(
-                  _loadedAt == null
+            ChatHeader(
+              title: widget.coachName ?? l.chatTitle,
+              onBack: () => Navigator.of(context).maybePop(),
+              // Live: no line at all, because a live screen needs no apology.
+              // If the socket drops, the thread stays and the line comes back
+              // saying when it was last read.
+              statusLine: state.live
+                  ? null
+                  : _loadedAt == null
                       ? l.chatNotLive
                       : l.chatLoadedAt(
                           '${_loadedAt!.hour.toString().padLeft(2, '0')}:'
                           '${_loadedAt!.minute.toString().padLeft(2, '0')}'),
-                  style: AppTypography.caption
-                      .copyWith(fontSize: 10.5, color: AppColors.textMuted),
-                ),
-              ),
+            ),
             Expanded(
-              child: state.failure != null
-                  ? Center(
-                      child: LoadErrorState(
-                        // The server's own answer when it gave one: a refused
-                        // chat is not a dead connection, and saying so sends him
-                        // to his Wi-Fi for a problem that is not there.
-                        title: _failureIsNetwork(state.failure!)
-                            ? l.loadErrorTitle
-                            : l.chatRefusedTitle,
-                        message: _failureIsNetwork(state.failure!)
-                            ? l.loadErrorBody
-                            : _refusalText(state.failure),
-                        retryLabel: l.retry,
-                        onRetry: state.busy ? null : cubit!.load,
-                      ),
-                    )
-                  : _messages.isEmpty
-                      ? Center(
-                          child: EmptyState(
-                            icon: Icons.chat_bubble_outline_rounded,
-                            title: l.chatEmptyTitle,
-                            body: l.chatEmpty,
-                          ),
-                        )
-                      // Anchored to the bottom like a real thread: the latest
-                      // message sits just above the input, and a short
-                      // conversation does not float at the top of an empty screen.
-                      // The list is reversed, so the oldest end is the far
-                      // one: reaching it asks the cubit for the page before.
-                      // Nothing is added to the screen to do it.
-                      : NotificationListener<ScrollNotification>(
-                          onNotification: (notification) {
-                            final metrics = notification.metrics;
-                            if (metrics.axis == Axis.vertical &&
-                                metrics.pixels >=
-                                    metrics.maxScrollExtent - 240) {
-                              cubit?.loadOlder();
-                            }
-                            return false;
-                          },
-                          child: ListView.separated(
-                          reverse: true,
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                          itemCount: _messages.length,
-                          separatorBuilder: (_, __) =>
-                              const SizedBox(height: 8),
-                          itemBuilder: (context, index) {
-                            final message =
-                                _messages[_messages.length - 1 - index];
-                            return ChatBubble(
-                              message: message,
-                              showReceipts: !demo,
-                              uploadProgress: widget.cubit?.state
-                                  .progressFor(message.clientToken),
-                              onMenu: () => _showMessageMenu(message),
-                            );
-                          },
-                          ),
-                        ),
+              child: ChatThreadArea(
+                l: l,
+                messages: _messages,
+                showReceipts: !demo,
+                failed: state.failure != null,
+                failureTitle: _failureIsNetwork(state.failure!)
+                    ? l.loadErrorTitle
+                    : l.chatRefusedTitle,
+                failureMessage: _failureIsNetwork(state.failure!)
+                    ? l.loadErrorBody
+                    : _refusalText(state.failure),
+                onRetry: state.busy ? null : cubit?.load,
+                progressFor: (token) => cubit?.state.progressFor(token),
+                onMenu: _showMessageMenu,
+                onLoadOlder: () => cubit?.loadOlder(),
+              ),
             ),
             // Typing is presence, so it is only ever shown while the other
             // phone has the screen open.
-            if (typing)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4, right: 20, left: 20),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceRaised,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: ScriptText(l.chatTyping,
-                        style: AppTypography.caption.copyWith(
-                            fontSize: 11, color: AppColors.textSecondary)),
-                  ),
-                ),
-              ),
-            // A message that has not reached the server is counted here, with
-            // the one tap that tries again. It never shows as sent.
+            if (state.peerTyping) ChatTypingLine(l: l),
             if (queued > 0)
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-                color: AppColors.surfaceRaised,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(l.chatQueued(queued),
-                          style: AppTypography.caption.copyWith(
-                              fontSize: 11.5, color: AppColors.textSecondary)),
-                    ),
-                    TextButton(
-                      onPressed: () => cubit?.flushQueue(),
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(0, 34),
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        foregroundColor: AppColors.red,
-                      ),
-                      child: Text(l.retry,
-                          style: AppTypography.label.copyWith(
-                              fontSize: 12, fontWeight: FontWeight.w700)),
-                    ),
-                  ],
-                ),
+              ChatQueuedBar(
+                l: l,
+                queued: queued,
+                onRetry: () => cubit?.flushQueue(),
               ),
-            Container(
-              padding: const EdgeInsets.fromLTRB(8, 8, 12, 12),
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
-                border: Border(top: BorderSide(color: AppColors.hairline)),
-              ),
-              child: _recording
-                  ? ChatRecordingBar(
-              seconds: _recordedSeconds,
-              maxSeconds: _maxVoiceSeconds,
-              onCancel: _cancelRecording,
-              onSend: _sendRecording,
-            )
-                  : Row(
-                children: [
-                  IconButton(
-                    onPressed: uploading ? null : _attach,
-                    tooltip: l.chatAttachPhoto,
-                    icon: uploading
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.add_photo_alternate_outlined,
-                            size: 21, color: AppColors.textSecondary),
-                  ),
-                  // The one control this composer gained: hold the room, speak,
-                  // then send or throw the note away.
-                  IconButton(
-                    onPressed: uploading ? null : _startRecording,
-                    tooltip: l.chatRecordVoice,
-                    icon: const Icon(Icons.mic_none_rounded,
-                        size: 21, color: AppColors.textSecondary),
-                  ),
-                  Expanded(
-                    child: Container(
-                      height: 46,
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      decoration: BoxDecoration(
-                        color: AppColors.field,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.hairline),
-                      ),
-                      child: TextField(
-                        controller: _text,
-                        // A thread that never loaded has nowhere to send to, so
-                        // the field is off until it does instead of taking the
-                        // words and failing quietly.
-                        enabled: state.failure == null,
-                        style: AppTypography.label.copyWith(fontSize: 14),
-                        onChanged: (_) => cubit?.notifyTyping(),
-                        decoration: InputDecoration(
-                          isDense: true,
-                          border: InputBorder.none,
-                          hintText: l.chatHint,
-                          hintStyle: AppTypography.subtitle.copyWith(
-                              fontSize: 13, color: AppColors.placeholder),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  SizedBox(
-                    height: 46,
-                    width: 84,
-                    child: ElevatedButton(
-                      onPressed: _sending || state.failure != null
-                          ? null
-                          : _send,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.red,
-                        disabledBackgroundColor: AppColors.surfaceRaised,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
-                      ),
-                      child: Text(l.chatSend,
-                          style: AppTypography.label.copyWith(
-                              fontSize: 13, fontWeight: FontWeight.w700)),
-                    ),
-                  ),
-                ],
-              ),
+            ChatComposer(
+              l: l,
+              text: _text,
+              uploading: state.uploading,
+              enabled: state.failure == null,
+              canSend: !_sending && state.failure == null,
+              recording: _recording,
+              recordedSeconds: _recordedSeconds,
+              maxVoiceSeconds: _maxVoiceSeconds,
+              onAttach: _attach,
+              onStartRecording: _startRecording,
+              onCancelRecording: _cancelRecording,
+              onSendRecording: _sendRecording,
+              onChanged: (_) => cubit?.notifyTyping(),
+              onSend: _send,
             ),
           ],
         ),
@@ -624,15 +449,17 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
             if (message.fromMe)
               ListTile(
-                leading: const Icon(Icons.delete_outline, size: 20, color: AppColors.red),
+                leading: const Icon(Icons.delete_outline,
+                    size: 20, color: AppColors.red),
                 title: ScriptText(l.chatDeleteForEveryone,
-                    style: AppTypography.label.copyWith(fontSize: 14, color: AppColors.red)),
+                    style: AppTypography.label
+                        .copyWith(fontSize: 14, color: AppColors.red)),
                 onTap: () => Navigator.of(sheet).pop('everyone'),
               ),
             ListTile(
               title: ScriptText(l.chatCancel,
-                  style: AppTypography.label.copyWith(
-                      fontSize: 14, color: AppColors.textSecondary)),
+                  style: AppTypography.label
+                      .copyWith(fontSize: 14, color: AppColors.textSecondary)),
               onTap: () => Navigator.of(sheet).pop('cancel'),
             ),
           ],
@@ -642,7 +469,6 @@ class _ChatScreenState extends State<ChatScreen> {
     if (!mounted || choice == null || choice == 'cancel') return;
     await cubit.deleteMessage(message, forEveryone: choice == 'everyone');
   }
-
 }
 
 /// With no backend: a short exchange so the layout is reviewable, labelled demo.

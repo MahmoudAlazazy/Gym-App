@@ -36,7 +36,8 @@ abstract interface class ChatRepository {
   });
 
   /// Takes a message back from both sides, or hides it from this one.
-  Future<Either<AppFailure, Unit>> deleteMessage(String messageId, {required bool forEveryone});
+  Future<Either<AppFailure, Unit>> deleteMessage(String messageId,
+      {required bool forEveryone});
 
   /// True while the other person in the thread has the screen open and is
   /// typing. Presence, not a row: it lives only while a screen is open.

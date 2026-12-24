@@ -115,7 +115,8 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
   AppFailure? _failure;
 
   /// Files waiting for the network, by the token their message carries.
-  final Map<String, ChatAttachment> _pendingAttachments = <String, ChatAttachment>{};
+  final Map<String, ChatAttachment> _pendingAttachments =
+      <String, ChatAttachment>{};
 
   /// How much of each file has gone up, by the same token.
   final Map<String, double> _uploadProgress = <String, double>{};
@@ -203,7 +204,10 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
   /// on screen win if a page overlaps them.
   Future<void> loadOlder() async {
     final useCase = _loadOlder;
-    if (useCase == null || _loadingOlder || _reachedStart || _messages.isEmpty) {
+    if (useCase == null ||
+        _loadingOlder ||
+        _reachedStart ||
+        _messages.isEmpty) {
       return;
     }
     _loadingOlder = true;

@@ -36,12 +36,11 @@ class ChatRecordingBar extends StatelessWidget {
             style: AppTypography.label.copyWith(fontSize: 14)),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(
-              atCap ? l.chatRecordingFull : l.chatRecording,
+          child: Text(atCap ? l.chatRecordingFull : l.chatRecording,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.caption.copyWith(
-                  fontSize: 11, color: AppColors.textSecondary)),
+              style: AppTypography.caption
+                  .copyWith(fontSize: 11, color: AppColors.textSecondary)),
         ),
         GestureDetector(
           onTap: onCancel,
@@ -68,7 +67,8 @@ class ChatRecordingBar extends StatelessWidget {
             width: 46,
             decoration: BoxDecoration(
                 color: AppColors.red, borderRadius: BorderRadius.circular(11)),
-            child: const Icon(Icons.send_rounded, size: 17, color: Colors.white),
+            child:
+                const Icon(Icons.send_rounded, size: 17, color: Colors.white),
           ),
         ),
       ],

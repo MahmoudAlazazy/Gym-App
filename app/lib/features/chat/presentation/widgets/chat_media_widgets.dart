@@ -95,8 +95,8 @@ class ChatClipBubbleState extends State<ChatClipBubble> {
                   top: 8,
                   start: 8,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 6, vertical: 3),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                     decoration: BoxDecoration(
                       color: Colors.black54,
                       borderRadius: BorderRadius.circular(20),
@@ -273,7 +273,9 @@ class ChatVoiceNoteState extends State<ChatVoiceNote> {
 
   String _format(Duration? value) {
     final known = value ??
-        (widget.knownSeconds == null ? null : Duration(seconds: widget.knownSeconds!));
+        (widget.knownSeconds == null
+            ? null
+            : Duration(seconds: widget.knownSeconds!));
     if (known == null) return '--:--';
     final minutes = known.inMinutes.toString().padLeft(2, '0');
     final seconds = (known.inSeconds % 60).toString().padLeft(2, '0');
@@ -292,8 +294,8 @@ class ChatVoiceNoteState extends State<ChatVoiceNote> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(widget.unavailable,
-                  style: AppTypography.caption.copyWith(
-                      fontSize: 10, color: accent)),
+                  style: AppTypography.caption
+                      .copyWith(fontSize: 10, color: accent)),
             ),
           ],
         ),
@@ -317,9 +319,12 @@ class ChatVoiceNoteState extends State<ChatVoiceNote> {
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.16), shape: BoxShape.circle),
-              child: Icon(_playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                  size: 18, color: accent),
+                  color: accent.withValues(alpha: 0.16),
+                  shape: BoxShape.circle),
+              child: Icon(
+                  _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                  size: 18,
+                  color: accent),
             ),
             const SizedBox(width: 9),
             Expanded(
@@ -353,7 +358,9 @@ class ChatVoiceNoteState extends State<ChatVoiceNote> {
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.caption.copyWith(
                       fontSize: 9.5,
-                      color: widget.mine ? Colors.white70 : AppColors.textSecondary,
+                      color: widget.mine
+                          ? Colors.white70
+                          : AppColors.textSecondary,
                     ),
                   ),
                 ],

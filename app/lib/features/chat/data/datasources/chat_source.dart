@@ -29,7 +29,8 @@ abstract interface class ChatSource {
   });
 
   /// Takes a message back from both sides, or hides it from this one.
-  Future<Either<AppFailure, Unit>> deleteMessage(String messageId, {required bool forEveryone});
+  Future<Either<AppFailure, Unit>> deleteMessage(String messageId,
+      {required bool forEveryone});
 
   Stream<bool> peerTyping();
 

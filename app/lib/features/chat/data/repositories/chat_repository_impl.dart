@@ -32,8 +32,7 @@ class ChatRepositoryImpl implements ChatRepository {
 
   @override
   Future<Either<AppFailure, Unit>> sendAttachment(ChatAttachment attachment,
-          {String? clientToken,
-          void Function(double progress)? onProgress}) =>
+          {String? clientToken, void Function(double progress)? onProgress}) =>
       _remote.sendAttachment(attachment,
           clientToken: clientToken, onProgress: onProgress);
 
