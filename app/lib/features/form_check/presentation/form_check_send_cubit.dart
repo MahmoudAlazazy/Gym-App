@@ -108,7 +108,8 @@ class FormCheckSendCubit extends Cubit<FormCheckSendState> {
     ));
   }
 
-  void setExerciseName(String value) => emit(state.copyWith(exerciseName: value));
+  void setExerciseName(String value) =>
+      emit(state.copyWith(exerciseName: value));
 
   void setNote(String value) => emit(state.copyWith(note: value));
 

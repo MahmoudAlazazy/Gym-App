@@ -87,8 +87,7 @@ class _CoachClipsCardState extends State<CoachClipsCard> {
     );
   }
 
-  Widget _row(
-      CoachClip clip, AppLocalizations l, CoachClipsCubit controller) {
+  Widget _row(CoachClip clip, AppLocalizations l, CoachClipsCubit controller) {
     final missing = controller.state.playbackFailurePath == clip.storagePath;
     final opening = _opening == clip.id;
     final parts = <String>[
