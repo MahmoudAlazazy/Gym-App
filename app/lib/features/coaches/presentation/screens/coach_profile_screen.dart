@@ -8,16 +8,13 @@ import 'package:share_plus/share_plus.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/constants/coach_defaults.dart';
 import '../coach_profile_text.dart';
+import '../widgets/coach_profile_parts.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
-import '../../../../core/ui/widgets/coach_photo.dart';
-import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
-import '../../../../core/utils/formatters.dart';
 import '../../../memberships/domain/entities/membership_plan.dart';
 import '../../../memberships/presentation/plan_selection.dart';
 import '../specialty_labels.dart';
-import '../widgets/coach_stat_tile.dart';
 import '../../../memberships/domain/usecases/load_membership_offers.dart';
 import '../../../memberships/presentation/widgets/membership_card.dart';
 import '../../../memberships/domain/usecases/load_coach_plans.dart';
@@ -203,226 +200,29 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final coach = widget.coach;
     final body = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
-          height: 232,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (widget.photoAsset != null)
-                Image.asset(widget.photoAsset!,
-                    fit: BoxFit.cover, alignment: Alignment.topCenter)
-              else
-                CoachPhoto(
-                  url: widget._photo,
-                  // The default artwork is a tall portrait with his face
-                  // a third of the way down: pinned to the top edge this
-                  // wide hero would show only the top of his head, so it
-                  // is pulled up to where the face is instead.
-                  alignment: CoachDefaults.isDefault(widget._photo)
-                      ? const Alignment(0, -0.55)
-                      : Alignment.topCenter,
-                  // The bundled artwork is under his photo, so the hero
-                  // is never empty; the initial stays as the last resort
-                  // if even the artwork cannot be decoded.
-                  fallback: _heroFallback(),
-                ),
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    // Only the top strip is darkened, for the back
-                    // button, and the foot fades into the page. The
-                    // photo itself stays visible in between.
-                    colors: [
-                      Color(0xCC050505),
-                      Color(0x00000000),
-                      Color(0x00000000),
-                      Color(0xE6050505),
-                      AppColors.background,
-                    ],
-                    stops: [0, 0.14, 0.52, 0.84, 1],
-                  ),
-                ),
-              ),
-              if (!widget.capture)
-                Positioned(
-                  left: 15,
-                  top: MediaQuery.of(context).padding.top + 8,
-                  child: BackChevron(
-                      onTap: () => Navigator.of(context).maybePop()),
-                ),
-              if (!widget.capture)
-                Positioned(
-                  right: 22,
-                  top: MediaQuery.of(context).padding.top + 2,
-                  child: GestureDetector(
-                    onTap: _sharePage,
-                    behavior: HitTestBehavior.opaque,
-                    child: const Padding(
-                      padding: EdgeInsets.all(6),
-                      child:
-                          Icon(Icons.ios_share, size: 22, color: Colors.white),
-                    ),
-                  ),
-                ),
-            ],
-          ),
+        CoachProfileHero(
+          photoAsset: widget.photoAsset,
+          photoUrl: widget._photo,
+          capture: widget.capture,
+          onShare: _sharePage,
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 17),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // One line, shrinking to fit: a long name must not push
-              // the rating and the cards down the page.
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: ScriptText(widget._name,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: AppTypography.title.copyWith(
-                          fontSize: 26, letterSpacing: -0.4, height: 1.35)),
-                ),
-              ),
-              // Arabic ink runs past a 1.0 line box, so the name gets
-              // real air under it rather than a hairline gap.
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                        widget._headlineIn(AppLocalizations.of(context)) ??
-                            AppLocalizations.of(context).demoCoachHeadline,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.subtitle
-                            .copyWith(fontSize: 13.5, color: Colors.white)),
-                  ),
-                  const SizedBox(width: 7),
-                  // A rating with no reviews behind it is not a number,
-                  // it is decoration. Print it only when somebody
-                  // actually rated him.
-                  if ((widget.coach?.reviewsCount ?? 0) > 0) ...[
-                    const Icon(Icons.star_rounded,
-                        size: 18, color: AppColors.gold),
-                    const SizedBox(width: 4),
-                    ScriptText((widget.coach?.rating ?? 0).toStringAsFixed(1),
-                        style: AppTypography.label.copyWith(
-                            fontSize: 13.5, fontWeight: FontWeight.w600)),
-                    const SizedBox(width: 4),
-                    ScriptText(
-                        '(${Formatters.compact(widget.coach!.reviewsCount)})',
-                        style: AppTypography.subtitle.copyWith(fontSize: 13.5)),
-                    // The count rides the same line as the rating, as
-                    // the reference has it, and again in the card below.
-                    if (widget.coach!.clientsCount > 0) ...[
-                      ScriptText(' · ',
-                          style:
-                              AppTypography.subtitle.copyWith(fontSize: 13.5)),
-                      ScriptText(
-                          '${Formatters.count(widget.coach!.clientsCount)} '
-                          '${AppLocalizations.of(context).statClientsUnit}',
-                          style:
-                              AppTypography.subtitle.copyWith(fontSize: 13.5)),
-                    ],
-                  ] else
-                    Flexible(
-                      child: ScriptText(
-                          AppLocalizations.of(context).noReviewsYet,
-                          style: AppTypography.subtitle.copyWith(fontSize: 13)),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              // One card per figure that exists for this coach: years
-              // on the record, active clients, and the sessions he
-              // actually completed per week. A figure with no field
-              // behind it gets no card, not a plausible number.
-              Row(
-                children: [
-                  if (widget.coach?.yearsExperience != null)
-                    Expanded(
-                      child: CoachStatTile(
-                          icon: Icons.calendar_today_outlined,
-                          value: ScriptText.isolateRuns(
-                              Formatters.count(widget.coach!.yearsExperience!)),
-                          caption:
-                              AppLocalizations.of(context).statYearsCaption),
-                    ),
-                  if (widget.coach?.yearsExperience != null &&
-                      widget.coach!.clientsCount > 0)
-                    const SizedBox(width: 10),
-                  if ((widget.coach?.clientsCount ?? 0) > 0)
-                    Expanded(
-                      child: CoachStatTile(
-                          icon: Icons.people_alt_outlined,
-                          value: ScriptText.isolateRuns(
-                              Formatters.count(widget.coach!.clientsCount)),
-                          caption:
-                              AppLocalizations.of(context).statClientsUnit),
-                    ),
-                  if (widget.coach?.sessionsPerWeek != null) ...[
-                    const SizedBox(width: 10),
-                    Expanded(
-                      // One value, not a number with a stray slash over
-                      // a caption: "4 / week" reads as one figure, the
-                      // way the other two tiles read as one.
-                      child: CoachStatTile(
-                        icon: Icons.fitness_center_rounded,
-                        value: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            Text(
-                                ScriptText.isolateRuns(
-                                    _perWeek(widget.coach!.sessionsPerWeek!)),
-                                style: AppTypography.stat),
-                            Text(AppLocalizations.of(context).statWeekSuffix,
-                                style: AppTypography.subtitle
-                                    .copyWith(fontSize: 12)),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 14),
-              Text(AppLocalizations.of(context).about,
-                  style: AppTypography.sectionTitle
-                      .copyWith(fontSize: 20, height: 1.25)),
-              const SizedBox(height: 7),
-              // His own words when he wrote any. A coach who left it
-              // blank gets the reference sentence, not an invented one,
-              // and never an empty gap under the heading.
-              //
-              // A paragraph in one script keeps that script's own
-              // direction. A bio he wrote in English, laid out as an
-              // Arabic paragraph, puts its full stop at the front of the
-              // line; read as Latin it ends where he ended it.
-              ScriptText(
-                (widget.coach?.bio?.trim().isNotEmpty ?? false)
-                    ? widget.coach!.bio!.trim()
-                    : AppLocalizations.of(context).demoCoachBio,
-                style: AppTypography.bodyText
-                    .copyWith(fontSize: 13.5, height: 1.38),
-              ),
-              const SizedBox(height: 18),
-              Text(AppLocalizations.of(context).membershipDetailTitle,
-                  style: AppTypography.sectionTitle
-                      .copyWith(fontSize: 20, height: 1.25)),
-              const SizedBox(height: 10),
-              ..._membershipCards(context),
-            ],
-          ),
+        CoachHeader(
+          l: l,
+          name: widget._name,
+          headline: widget._headlineIn(l),
+          rating: coach?.rating ?? 0,
+          reviewsCount: coach?.reviewsCount ?? 0,
+          clientsCount: coach?.clientsCount ?? 0,
+          yearsExperience: coach?.yearsExperience,
+          sessionsPerWeek: coach?.sessionsPerWeek,
+          bio: coach?.bio,
+          cards: _membershipCards(context),
         ),
       ],
     );
@@ -702,17 +502,4 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
       });
     });
   }
-
-  /// No photo, or not yet: a quiet mark on the page's own surface, not a giant
-  /// letter pretending to be a photograph.
-  Widget _heroFallback() => ColoredBox(
-        color: AppColors.surfaceRaised,
-        child: Center(
-          child: Icon(Icons.person_rounded,
-              size: 56, color: AppColors.textSecondary.withOpacity(0.55)),
-        ),
-      );
-
-  String _perWeek(double value) => perWeekLabel(value);
-
 }

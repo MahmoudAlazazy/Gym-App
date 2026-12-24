@@ -39,6 +39,7 @@ class Coach {
   final double rating;
   final int reviewsCount;
   final int clientsCount;
+
   /// The coach's own photo, the one he uploaded to his account. This is what
   /// every card and his page show; there is no cover picture.
   final String? avatarUrl;
