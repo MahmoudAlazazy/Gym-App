@@ -5,6 +5,7 @@ import '../../core/network/api_client.dart';
 import '../../features/plan/data/datasources/api_programme_source.dart';
 import '../../features/workouts/data/datasources/api_own_workout_source.dart';
 import '../../features/workouts/data/datasources/api_session_source.dart';
+import '../../features/workouts/data/pending_set_queue.dart';
 import '../../core/network/api_config.dart';
 import '../../core/network/secure_token_store.dart';
 import '../../core/network/token_store.dart';
@@ -383,7 +384,9 @@ abstract final class ServiceLocator {
   /// The writes a client makes during a session: start, log a set, finish.
   static ApiSessionSource? get sessionSource {
     final client = _apiClient;
-    return client == null ? null : ApiSessionSource(client);
+    return client == null
+        ? null
+        : ApiSessionSource(client, pendingSets: PendingSetQueue());
   }
 
   static ApiClient? _apiClient;

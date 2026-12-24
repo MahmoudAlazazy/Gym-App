@@ -861,9 +861,18 @@ route({
   handler: async ({ params, body, user }: Ctx) => {
     const assignment = await one<any>(`select id from api.workout_assignments where id = $1 and client_id = $2`, [params.id, user!.id]);
     if (!assignment) throw notFound('No such workout for you');
+    // A set is one row: the app retries a write it could not confirm, and the
+    // same set arriving twice must update it rather than log it again. The
+    // unique index on (assignment_id, exercise_id, set_number) makes the retry
+    // idempotent; the values are the newest ones the client sent.
     const row = await one<any>(
       `insert into api.workout_logs (assignment_id, exercise_id, client_id, set_number, reps, weight_kg, rpe)
-       values ($1,$2,$3,$4,$5,$6,$7) returning *`,
+       values ($1,$2,$3,$4,$5,$6,$7)
+       on conflict (assignment_id, exercise_id, set_number) do update
+         set reps = excluded.reps,
+             weight_kg = excluded.weight_kg,
+             rpe = excluded.rpe
+       returning *`,
       [assignment.id, body.exercise_id ?? null, user!.id, body.set_number, body.reps ?? null, body.weight_kg ?? null, body.rpe ?? null],
     );
     return { log: row };
