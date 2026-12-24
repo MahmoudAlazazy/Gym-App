@@ -11,12 +11,13 @@ import 'dart:async';
 
 import 'package:go_router/go_router.dart';
 
+import '../../di/container.dart';
+
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../core/error/app_exception.dart';
 import '../../../core/session/session_decision_store.dart';
-import '../../../features/auth/di/auth_module.dart';
 import '../../../features/auth/presentation/auth_cubit.dart';
 import '../../../features/catalogue/presentation/screens/all_exercises_screen.dart';
 import '../../../features/home/presentation/home_cubit.dart';
@@ -304,4 +305,4 @@ NotificationsCubit notificationsController() =>
     NotificationsCubit(repository: ServiceLocator.notificationsRepository);
 
 /// One controller for the auth routes, built from the locator.
-AuthCubit authCubit() => authContainer<AuthCubit>();
+AuthCubit authCubit() => appContainer<AuthCubit>();

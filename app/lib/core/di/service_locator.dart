@@ -1,6 +1,7 @@
 import 'dart:async';
 import '../session/session_holder.dart';
 import '../../core/network/api_cache.dart';
+import '../../core/network/api_cache_store.dart';
 import '../../core/network/api_client.dart';
 import '../../features/plan/data/datasources/api_programme_source.dart';
 import '../../features/workouts/data/datasources/api_own_workout_source.dart';
@@ -123,7 +124,7 @@ abstract final class ServiceLocator {
   /// Call once from main(), before the first frame.
   /// The read cache every [CachedApiClient] in the app shares, so one place
   /// can drop it when the account changes or the session ends.
-  static final ApiCache cache = ApiCache();
+  static final ApiCache cache = ApiCache(store: ApiCacheStore());
 
   static void init() {
     // The API is the only backend: its address has a default, so a plain
@@ -132,6 +133,9 @@ abstract final class ServiceLocator {
     if (!ApiConfig.isConfigured) return;
     // Signing out (or a session ending) drops every cached row with the id.
     SessionHolder.onSignedOut = cache.clear;
+    // Pick up what the last run read, so a cold start without network still has
+    // the plan and the programme on screen instead of an error.
+    unawaited(cache.restore());
     final tokenStore = SecureTokenStore();
     _tokenStore = tokenStore;
     final apiClient = ApiClient(

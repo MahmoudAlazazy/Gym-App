@@ -36,9 +36,6 @@ void registerAuthModule(GetIt getIt) {
   );
 }
 
-/// The auth feature's one container.
-final GetIt authContainer = GetIt.instance;
-
 void _put<T extends Object>(GetIt getIt, T? value) {
   if (value == null) return;
   if (getIt.isRegistered<T>()) getIt.unregister<T>();
