@@ -634,36 +634,6 @@ route({
 /* ---------------------------- me ---------------------------- */
 
 route({
-  method: 'get',
-  path: '/api/auth/me',
-  tag: 'Auth',
-  summary: 'The signed-in account, with role-specific extras',
-  auth: 'any',
-  handler: async ({ user }: Ctx) => {
-    const row = await one<any>(`select id, email, role, full_name, phone, avatar_url, status, email_verified_at, created_at from api.users where id = $1`, [
-      user!.id,
-    ]);
-    let coach: any = null;
-    let subscription: any = null;
-    if (user!.role === 'coach') {
-      coach = await one<any>(`select * from api.coaches where user_id = $1`, [user!.id]);
-    }
-    if (user!.role === 'client') {
-      subscription = await one<any>(
-        `select s.id, s.status, s.started_at, s.current_period_end, c.user_id as coach_id, u.full_name as coach_name
-           from api.subscriptions s
-           join api.coaches c on c.user_id = s.coach_id
-           join api.users u on u.id = c.user_id
-          where s.client_id = $1 and s.status in ('active','past_due')
-          order by s.created_at desc limit 1`,
-        [user!.id],
-      );
-    }
-    return { user: row, coach, subscription };
-  },
-});
-
-route({
   method: 'patch',
   path: '/api/auth/me',
   tag: 'Auth',
