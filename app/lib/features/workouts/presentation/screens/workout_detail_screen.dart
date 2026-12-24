@@ -316,14 +316,10 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
                         fit: BoxFit.cover,
                         // A still that fails falls back to the symbol instead of
                         // an empty dark square next to the movement.
-                        errorWidget: const Icon(
-                            Icons.fitness_center_rounded,
-                            size: 20,
-                            color: AppColors.textDim),
-                        loadingWidget: const Icon(
-                            Icons.fitness_center_rounded,
-                            size: 20,
-                            color: AppColors.textDim)),
+                        errorWidget: const Icon(Icons.fitness_center_rounded,
+                            size: 20, color: AppColors.textDim),
+                        loadingWidget: const Icon(Icons.fitness_center_rounded,
+                            size: 20, color: AppColors.textDim)),
               ),
             ),
             const SizedBox(width: 12),

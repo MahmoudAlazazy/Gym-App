@@ -55,17 +55,17 @@ class ApiExerciseDataSource implements ExerciseRepository {
       });
 
   @override
-  Future<Result<({List<String> bodyParts, List<String> equipment})>> filters() =>
-      Result.guard(() async {
-        final data = await _api.get('/api/v1/catalogue/meta', ttl: ttl);
-        final map = data is Map<Object?, Object?>
-            ? _stringKeys(data)
-            : const <String, dynamic>{};
-        return (
-          bodyParts: _values(map['body_parts']),
-          equipment: _values(map['equipment']),
-        );
-      });
+  Future<Result<({List<String> bodyParts, List<String> equipment})>>
+      filters() => Result.guard(() async {
+            final data = await _api.get('/api/v1/catalogue/meta', ttl: ttl);
+            final map = data is Map<Object?, Object?>
+                ? _stringKeys(data)
+                : const <String, dynamic>{};
+            return (
+              bodyParts: _values(map['body_parts']),
+              equipment: _values(map['equipment']),
+            );
+          });
 
   List<Map<String, dynamic>> _items(Object? data) {
     final rows = data is Map<Object?, Object?> ? data['items'] : data;
@@ -103,7 +103,8 @@ class ApiExerciseDataSource implements ExerciseRepository {
         secondaryMuscles:
             (row['secondary_muscles'] as List?)?.cast<String>() ?? const [],
         category: row['category'] as String? ?? 'strength',
-        instructions: (row['instructions'] as List?)?.cast<String>() ?? const [],
+        instructions:
+            (row['instructions'] as List?)?.cast<String>() ?? const [],
         mediaPath: row['media_path'] as String?,
         sourceLicense: row['source_license'] as String? ?? 'MIT',
       );
