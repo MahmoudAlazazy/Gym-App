@@ -1,5 +1,5 @@
 import '../../../../core/network/api_client.dart';
-import '../../../../core/network/api_config.dart';
+import '../../../../core/network/media_url.dart';
 
 /// One assigned workout with its exercises in the coach's order.
 ///
@@ -113,13 +113,8 @@ class ApiWorkoutDetailSource {
 
   /// A media path from the API is a path on our own host, so it becomes a full
   /// URL here, exactly as the catalogue source does it.
-  String? _url(Object? raw) {
-    final path = raw is String ? raw.trim() : '';
-    if (path.isEmpty) return null;
-    if (path.startsWith('http://') || path.startsWith('https://')) return path;
-    final base = ApiConfig.normalizedBaseUrl;
-    return path.startsWith('/') ? '$base$path' : '$base/$path';
-  }
+  /// A stored path as a link, through the one rule for every media link.
+  String? _url(Object? raw) => mediaUrl(raw);
 
   Future<WorkoutDetail> load(String assignmentId) async {
     final data = await _api.get('/api/v1/client/workouts/$assignmentId');

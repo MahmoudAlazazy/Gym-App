@@ -1,5 +1,5 @@
 import '../../../../core/network/api_cache.dart';
-import '../../../../core/network/api_config.dart';
+import '../../../../core/network/media_url.dart';
 import '../../../../core/network/json_number.dart';
 import '../../domain/entities/week_plan.dart';
 import 'week_plan_data_source.dart';
@@ -24,12 +24,8 @@ class ApiWeekPlanDataSource implements WeekPlanDataSource {
     if (exercises is! List) return null;
     for (final entry in exercises) {
       if (entry is! Map) continue;
-      final raw = entry['catalogue_media_path'];
-      final path = raw is String ? raw.trim() : '';
-      if (path.isEmpty) continue;
-      if (path.startsWith('http://') || path.startsWith('https://')) return path;
-      final base = ApiConfig.normalizedBaseUrl;
-      return path.startsWith('/') ? '$base$path' : '$base/$path';
+      final url = mediaUrl(entry['catalogue_media_path']);
+      if (url != null) return url;
     }
     return null;
   }

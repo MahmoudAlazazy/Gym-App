@@ -1,5 +1,5 @@
 import '../../../../core/network/api_cache.dart';
-import '../../../../core/network/api_config.dart';
+import '../../../../core/network/media_url.dart';
 import '../../../../core/network/json_number.dart';
 import '../../domain/energy_estimate.dart';
 import '../../domain/entities/home_overview.dart';
@@ -18,13 +18,8 @@ import 'home_data_source.dart';
 /// lived read in the app, and every write under /api/v1/client drops it.
 class ApiHomeDataSource implements HomeDataSource {
   /// A stored path as a link: the API keeps uploads under its own host.
-  String? _url(Object? raw) {
-    final path = raw is String ? raw.trim() : '';
-    if (path.isEmpty) return null;
-    if (path.startsWith('http://') || path.startsWith('https://')) return path;
-    final base = ApiConfig.normalizedBaseUrl;
-    return path.startsWith('/') ? '$base$path' : '$base/$path';
-  }
+  /// A stored path as a link, through the one rule for every media link.
+  String? _url(Object? raw) => mediaUrl(raw);
 
   ApiHomeDataSource(this._api);
 
