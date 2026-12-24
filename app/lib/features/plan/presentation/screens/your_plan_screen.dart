@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
-import '../../../../core/ui/muscle_names.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/load_states.dart';
@@ -10,7 +9,9 @@ import '../../../../core/utils/week_days.dart';
 import '../../domain/entities/week_plan.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../plan_session_text.dart';
 import '../week_plan_cubit.dart';
+import '../widgets/plan_next_card.dart';
 import '../widgets/plan_rows.dart';
 
 /// Reference: "YOUR PLAN" - centred title with the coach under it, a week
@@ -134,15 +135,6 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
 
   /// "45 دقيقة · 4 تمارين", built from what is known: a part with no data is
   /// left out rather than shown as a zero, and the words come from the language.
-  String? _summary(PlanSession session, AppLocalizations l) {
-    final minutes = session.durationMinutes;
-    final exercises = session.exerciseCount;
-    if (minutes == null && exercises <= 0) return null;
-    if (minutes == null) return l.homeExercisesOnly(exercises);
-    if (exercises <= 0) return l.homeMinutesOnly(minutes);
-    return l.homeFactLine(minutes, exercises);
-  }
-
   /// The Sunday that starts the week the plan sits in.
   ///
   /// Sunday, not Monday, because the progress chart's axis starts on Sunday:
@@ -415,13 +407,13 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
 
     return [
       if (next != null) ...[
-        _nextCard(next),
+        PlanNextCard(session: next, onOpen: widget.onOpenSession),
         const SizedBox(height: 8),
       ],
       for (var i = 0; i < done.length; i++) ...[
         PlanSessionCard(
-          _nameOf(done[i], l),
-          _summary(done[i], l) ?? '',
+          sessionName(done[i], l),
+          sessionSummary(done[i], l) ?? '',
           done: true,
           height: i == 0 ? 73 : 65,
           session: done[i],
@@ -446,9 +438,9 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                       : grouped[i].mine
                           ? Icons.person_rounded
                           : Icons.accessibility_new_rounded,
-                  _nameOf(grouped[i], l),
-                  _summary(grouped[i], l),
-                  day: _dayLine(grouped[i].date, l),
+                  sessionName(grouped[i], l),
+                  sessionSummary(grouped[i], l),
+                  day: sessionDayLine(grouped[i].date, l),
                   done: false,
                   mine: grouped[i].mine,
                   onTap: grouped[i].assignmentId == null
@@ -487,115 +479,5 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
     ];
   }
 
-  /// The big card is the way into that session, not a picture of it: it opens the
-  /// same page the row below opens, from the same assignment.
-  Widget _nextCard(PlanSession session) {
-    final open = session.assignmentId == null
-        ? null
-        : () => widget.onOpenSession?.call(session);
-    return GestureDetector(
-      onTap: open,
-      behavior: HitTestBehavior.opaque,
-      child: _nextCardBody(session),
-    );
-  }
-
-  Widget _nextCardBody(PlanSession session) {
-    final l = AppLocalizations.of(context);
-    final arabic = Localizations.localeOf(context).languageCode == 'ar';
-    final muscles = [
-      for (final m in session.muscles) muscleName(m, arabic: arabic)
-    ];
-    return Container(
-      // No fixed height: the muscles are one more line, and a card that clips
-      // them is a card that hides what it was made to show.
-      width: double.infinity,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x33E6171F)),
-        gradient: const LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: [Color(0xFF7A1216), Color(0xFF3A0C0E), AppColors.surfaceDeep],
-          stops: [0, 0.55, 1],
-        ),
-      ),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 10),
-                ScriptText(_nameOf(session, l),
-                    style: AppTypography.title
-                        .copyWith(fontSize: 20, letterSpacing: -0.3)),
-                const SizedBox(height: 2),
-                ScriptText(_summary(session, l) ?? '',
-                    style: AppTypography.subtitle.copyWith(
-                        fontSize: 13, color: const Color(0xFFE8D6D6))),
-                if (muscles.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  // The muscles, on their own line, wrapped: a session that works
-                  // five of them says five of them.
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      for (final muscle in muscles)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: const Color(0x26FFFFFF),
-                            borderRadius: BorderRadius.circular(7),
-                          ),
-                          child: Text(muscle,
-                              style: AppTypography.caption.copyWith(
-                                  fontSize: 11,
-                                  color: const Color(0xFFF3E4E4))),
-                        ),
-                    ],
-                  ),
-                ],
-                const SizedBox(height: 14),
-              ],
-            ),
-          ),
-          Positioned(
-            left: 14,
-            top: -11,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-              decoration: BoxDecoration(
-                color: AppColors.red,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(AppLocalizations.of(context).nextUp,
-                  style: AppTypography.label
-                      .copyWith(fontSize: 11, fontWeight: FontWeight.w700)),
-            ),
-          ),
-          // No tick here: this is the next session, and it is not done yet.
-          // The tick belongs on the finished cards further down.
-        ],
-      ),
-    );
-  }
-
   /// The real day a row falls on, in the client's language: "الأربع 16".
-  String _dayLine(DateTime date, AppLocalizations l) =>
-      '${WeekDays.shortFor(l, date)} ${date.day}';
-}
-
-/// The session's name in the language the page is speaking: the Arabic name the
-/// server holds when there is one, otherwise what the coach wrote himself. A
-/// session with neither falls back to the word for "session", never to English.
-String _nameOf(PlanSession session, AppLocalizations l) {
-  final arabic = l.localeName.startsWith('ar');
-  final name = session.titleIn(arabic) ?? session.labelIn(arabic);
-  if (name != null && name.trim().isNotEmpty) return name.trim();
-  return l.sessionWord;
 }

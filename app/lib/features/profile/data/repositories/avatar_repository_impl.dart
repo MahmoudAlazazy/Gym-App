@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-
 import '../../../../core/error/repository_guard.dart';
 import '../../domain/repositories/avatar_repository.dart';
 import '../datasources/avatar_data_source.dart';

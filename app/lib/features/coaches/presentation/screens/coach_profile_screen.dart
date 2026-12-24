@@ -7,7 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/constants/coach_defaults.dart';
-import '../../../../core/error/app_exception.dart';
+import '../coach_profile_text.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/coach_photo.dart';
@@ -626,12 +626,8 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
   }
 
   /// The period a price buys, in the client's own language.
-  String _period(MembershipPlan plan) {
-    final l = AppLocalizations.of(context);
-    return plan.isMonthly
-        ? l.periodMonthly
-        : l.periodMonths(plan.intervalMonths);
-  }
+  String _period(MembershipPlan plan) =>
+      planPeriod(AppLocalizations.of(context), plan);
 
   /// The tier with the longest interval: the coach's own best value.
 
@@ -678,12 +674,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
   }
 
   /// An ended session and a read that failed are two different answers.
-  String _failureText(AppLocalizations l) {
-    final error = _plansError;
-    return error is AppException && error.isSessionExpired
-        ? l.plansSessionExpired
-        : l.plansFailed;
-  }
+  String _failureText(AppLocalizations l) => plansFailureText(l, _plansError);
 
   void _reloadPlans() {
     final load = widget.loadPlans;
@@ -722,9 +713,6 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
         ),
       );
 
-  /// 4.0 -> "4", 2.5 -> "2.5": a whole week reads as a whole number.
-  String _perWeek(double value) => value == value.roundToDouble()
-      ? value.toStringAsFixed(0)
-      : value.toStringAsFixed(1);
+  String _perWeek(double value) => perWeekLabel(value);
 
 }

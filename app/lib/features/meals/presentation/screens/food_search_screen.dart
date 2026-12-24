@@ -197,7 +197,10 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
     final (icon, color) = switch (category) {
       // A grill for the bird, not the tapas plate: the plate's two cups read as
       // drinks beside a chicken row.
-      FoodCategory.chicken => (Icons.outdoor_grill_rounded, const Color(0xFFD9A15B)),
+      FoodCategory.chicken => (
+          Icons.outdoor_grill_rounded,
+          const Color(0xFFD9A15B)
+        ),
       FoodCategory.meat => (
           Icons.kebab_dining_rounded,
           const Color(0xFFC0574F)

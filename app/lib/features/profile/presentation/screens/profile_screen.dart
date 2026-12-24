@@ -1,12 +1,11 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
-import 'package:gym_app/core/ui/widgets/forward_arrow.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
-import '../../../../core/constants/coach_defaults.dart';
 import '../../../../core/i18n/locale_controller.dart';
 import '../../../../core/i18n/locale_scope.dart';
+import '../../../../core/ui/text_direction.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
@@ -14,6 +13,7 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../core/utils/formatters.dart';
 import '../profile_cubit.dart';
+import '../widgets/profile_rows.dart';
 
 /// The person's own page.
 ///
@@ -47,6 +47,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   StreamSubscription<ProfileState>? _subscription;
+
   /// What he has typed. The saved values live in the controller; these two hold
   /// the edit, so a rebuild from a save never throws away a draft.
   final TextEditingController _name = TextEditingController();
@@ -136,20 +137,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         .copyWith(fontSize: 11.5, color: AppColors.red)),
               ],
               const SizedBox(height: 24),
-              _section(t.accountDetails, _accountRows(t, controller, name)),
+              ProfileSection(
+                  t.accountDetails, _accountRows(t, controller, name)),
               if (_problem(t) != null) ...[
                 const SizedBox(height: 8),
                 _note(_problem(t)!, AppColors.red),
               ],
               const SizedBox(height: 20),
-              _section(t.profileYourCoach, [
-                _coachRow(t, controller?.coachName),
+              ProfileSection(t.profileYourCoach, [
+                ProfileCoachRow(t, controller?.coachName),
               ]),
               const SizedBox(height: 20),
-              _section(t.profileYourPlan, [
+              ProfileSection(t.profileYourPlan, [
                 // The label is how the plan renews; the value is what he
                 // holds and what it costs.
-                _detail(
+                ProfileDetail(
                   controller?.active == null
                       ? t.profileYourPlan
                       : (controller!.active!.intervalMonths == 1
@@ -162,7 +164,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ]),
               const SizedBox(height: 20),
-              _section(t.profilePreferences, [
+              ProfileSection(t.profilePreferences, [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
                   child: Column(
@@ -194,8 +196,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ]),
               const SizedBox(height: 20),
-              _section(t.profileMore, [
-                _link(t.formCheckTitle, Icons.videocam_outlined,
+              ProfileSection(t.profileMore, [
+                ProfileLink(t.formCheckTitle, Icons.videocam_outlined,
                     widget.onOpenFormCheck),
               ]),
               if (controller != null && controller.canSave) ...[
@@ -328,120 +330,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
           : TextAlign.left;
 
   /// The same for the row's end edge.
-  TextAlign _endAlign(BuildContext context) =>
-      Directionality.of(context) == TextDirection.rtl
-          ? TextAlign.left
-          : TextAlign.right;
-
-  Widget _section(String heading, List<Widget> rows) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.only(start: 2),
-            child: Text(heading,
-                style: AppTypography.label.copyWith(
-                    fontSize: 10.5,
-                    letterSpacing: 1.2,
-                    color: AppColors.textMuted)),
-          ),
-          const SizedBox(height: 8),
-          Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.hairline),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Column(children: rows),
-          ),
-        ],
-      );
-
   /// A label and its value. A value the profile does not have yet says so in
   /// the muted colour instead of leaving a gap that reads as a bug.
-  Widget _detail(String label, String? value) => Padding(
-        padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
-        child: Row(
-          children: [
-            Text(label,
-                style: AppTypography.caption
-                    .copyWith(fontSize: 12, color: AppColors.textDim)),
-            const SizedBox(width: 14),
-            // The value is pinned to the row's end edge by the layout, not by
-            // the paragraph direction: a Latin value inside an Arabic row would
-            // otherwise start from its own left and the two rows of a card would
-            // not share an edge. The string still lays out in its own direction
-            // inside that box, so a number and its currency stay LTR.
-            Expanded(
-              child: ScriptText(
-                value ?? '—',
-                textAlign: _endAlign(context),
-                maxLines: 2,
-                style: AppTypography.label.copyWith(
-                  fontSize: 13,
-                  color: value == null ? AppColors.textMuted : Colors.white,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-
-  Widget _coachRow(AppLocalizations t, String? coachName) => Padding(
-        padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
-        child: Row(
-          children: [
-            UserAvatar(
-              name: coachName,
-              // A coach with no photo of his own shows the default artwork; with
-              // no coach at all the row keeps the initial-only circle.
-              image: coachName == null ? null : CoachDefaults.defaultPhoto,
-              size: 34,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: ScriptText(
-                coachName ?? t.profileNoCoach,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.label.copyWith(
-                  fontSize: 13.5,
-                  color: coachName == null ? AppColors.textMuted : Colors.white,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-
-  Widget _link(String label, IconData icon, VoidCallback? onTap) =>
-      GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-          child: Row(
-            children: [
-              Icon(icon, size: 18, color: AppColors.textSecondary),
-              const SizedBox(width: 12),
-              Expanded(
-                  child: ScriptText(label,
-                      style: AppTypography.label.copyWith(fontSize: 14))),
-              const DrillChevron(size: 18, color: AppColors.textSecondary),
-            ],
-          ),
-        ),
-      );
-
   /// The two rows of ACCOUNT DETAILS: fields he can change when there is a
   /// server to save them to, and plain values when there is not.
   List<Widget> _accountRows(
       AppLocalizations t, ProfileCubit? controller, String? name) {
     if (controller == null || !controller.canSave) {
       return [
-        _detail(t.profileName, name),
-        _detail(t.profilePhone, controller?.phone),
+        ProfileDetail(t.profileName, name),
+        ProfileDetail(t.profilePhone, controller?.phone),
       ];
     }
     return [
@@ -497,7 +395,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: TextField(
                 controller: controller,
                 focusNode: focus,
-                textAlign: _endAlign(context),
+                textAlign: endAlignedText(context),
                 keyboardType: keyboard,
                 textInputAction: textInputAction,
                 style: AppTypography.label
@@ -538,10 +436,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String? _problem(AppLocalizations t) {
     final controller = widget.controller;
     if (controller == null || !controller.canSave) return null;
-    if (!ProfileCubit.nameIsUsable(_name.text))
-      return t.profileNameRequired;
-    if (!ProfileCubit.phoneIsUsable(_phone.text))
-      return t.profilePhoneInvalid;
+    if (!ProfileCubit.nameIsUsable(_name.text)) return t.profileNameRequired;
+    if (!ProfileCubit.phoneIsUsable(_phone.text)) return t.profilePhoneInvalid;
     return null;
   }
 

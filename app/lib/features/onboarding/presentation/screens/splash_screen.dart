@@ -47,19 +47,13 @@ class _SplashScreenState extends State<SplashScreen> {
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
-    unawaited(_startWhenReady());
+    _startWhenReady();
   }
 
-  Future<void> _startWhenReady() async {
-    // The hold starts whether or not the artwork finished decoding: a picture
-    // that never arrives may cost the frame, never the way out of it.
-    try {
-      await precacheImage(_frame, context)
-          .timeout(const Duration(seconds: 2));
-    } catch (_) {
-      // The frame is drawn from the bundle anyway; nothing to do.
-    }
-    if (!mounted) return;
+  void _startWhenReady() {
+    // The artwork is warmed but never waited on: a picture that never decodes
+    // may cost the frame, never the way out of the splash.
+    unawaited(precacheImage(_frame, context).catchError((Object _) {}));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _timer != null) return;
       _timer = Timer(SplashScreen.minimumHold, () => unawaited(_leave()));

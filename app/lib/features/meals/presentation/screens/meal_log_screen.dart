@@ -106,7 +106,12 @@ class MealLogScreen extends StatelessWidget {
       };
       if (hit) return m;
     }
-    const order = [MealSlot.breakfast, MealSlot.lunch, MealSlot.snack, MealSlot.dinner];
+    const order = [
+      MealSlot.breakfast,
+      MealSlot.lunch,
+      MealSlot.snack,
+      MealSlot.dinner
+    ];
     final i = order.indexOf(slot);
     return i >= 0 && i < plan.meals.length ? plan.meals[i] : null;
   }
@@ -182,8 +187,7 @@ class MealLogScreen extends StatelessWidget {
               _macro(AppLocalizations.of(context).macroCarb, totals.carbG,
                   t?.carbG.toDouble()),
               const SizedBox(width: 14),
-              _macro(
-                  AppLocalizations.of(context).macroFat, totals.fatG,
+              _macro(AppLocalizations.of(context).macroFat, totals.fatG,
                   t?.fatG.toDouble()),
               const Spacer(),
               if (t == null)
@@ -273,13 +277,12 @@ class MealLogScreen extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.bodyText.copyWith(
-                              fontSize: 12.5,
-                              color: AppColors.textSecondary)),
+                              fontSize: 12.5, color: AppColors.textSecondary)),
                     ),
                     const SizedBox(width: 8),
                     Text('${food.amountG.round()} ${t.gramsUnit}',
-                        style: AppTypography.caption.copyWith(
-                            fontSize: 11, color: AppColors.textDim)),
+                        style: AppTypography.caption
+                            .copyWith(fontSize: 11, color: AppColors.textDim)),
                     const SizedBox(width: 8),
                     SizedBox(
                       width: 46,
