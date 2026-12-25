@@ -1,5 +1,6 @@
 import '../../core/network/api_client.dart';
 import 'nutrition_plan.dart';
+import 'widgets/food_search_cubit.dart';
 import 'presentation/nutrition_plan_cubit.dart';
 
 /// Nutrition plans and the food catalogue behind them, through the API.
@@ -7,7 +8,8 @@ import 'presentation/nutrition_plan_cubit.dart';
 /// The catalogue call here returns the food's own uuid rather than the derived
 /// number the meal library uses, because a plan item points at the catalogue row
 /// itself: that is what keeps a food one fact in both apps.
-class ApiNutritionRepository implements NutritionPlanSource {
+class ApiNutritionRepository
+    implements NutritionPlanSource, FoodSearchSource {
   ApiNutritionRepository(this._api);
 
   final ApiClient _api;
