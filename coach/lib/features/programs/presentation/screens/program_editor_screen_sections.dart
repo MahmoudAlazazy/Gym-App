@@ -23,12 +23,12 @@ extension _ProgramEditorScreenStateSections on _ProgramEditorScreenState {
                       AppTypography.screenTitleFor(Directionality.of(context))
                           .copyWith(fontSize: 20)),
               const SizedBox(height: 14),
-              if (_sessions.isEmpty)
+              if (_draft.state.sessions.isEmpty)
                 ScriptText(l.noSessionsToAssign,
                     style: AppTypography.subtitle
                         .copyWith(fontSize: 13, height: 1.5))
               else
-                for (final session in _sessions)
+                for (final session in _draft.state.sessions)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     onTap: () => Navigator.of(context).pop(session),
@@ -72,18 +72,6 @@ extension _ProgramEditorScreenStateSections on _ProgramEditorScreenState {
       ),
     );
     if (!mounted || chosen == null) return;
-    setState(() {
-      if (chosen is CoachSession) {
-        _days['$_week-$weekday'] = ProgramDay(
-          weekIndex: _week,
-          dayOfWeek: weekday,
-          label: chosen.title,
-          workoutId: chosen.id,
-          workoutTitle: chosen.title,
-        );
-      } else {
-        _days.remove('$_week-$weekday');
-      }
-    });
+    _draft.setDay(weekday, chosen is CoachSession ? chosen : null);
   }
 }

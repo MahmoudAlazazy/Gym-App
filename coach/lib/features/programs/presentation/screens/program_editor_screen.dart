@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -11,6 +12,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../sessions/domain/coach_session.dart';
 import '../../di/programs_module.dart';
 import '../../domain/training_program.dart';
+import '../program_draft_cubit.dart';
 import '../program_editor_cubit.dart';
 import '../programs_cubit.dart';
 import '../widgets/program_day_row.dart';
@@ -47,11 +49,7 @@ const List<int> _weekOrder = [
 class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
   final _title = TextEditingController();
   final _notes = TextEditingController();
-  final Map<String, ProgramDay> _days = {};
-  List<CoachSession> _sessions = const [];
-  int _weeks = 4;
-  int _week = 1;
-  bool _saving = false;
+  late final ProgramDraftCubit _draft = ProgramDraftCubit(program: widget.program);
   bool _loaded = false;
   ProgramEditorCubit? _cubit;
 
@@ -67,10 +65,6 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
     if (program != null) {
       _title.text = program.title;
       _notes.text = program.notes ?? '';
-      _weeks = program.weeks;
-      for (final day in program.days) {
-        _days['${day.weekIndex}-${day.dayOfWeek}'] = day;
-      }
     }
     _loadSessions();
   }
@@ -78,19 +72,16 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
   Future<void> _loadSessions() async {
     final sessions = await _cubit?.loadSessions() ?? const <CoachSession>[];
     if (!mounted) return;
-    setState(() => _sessions = sessions);
+    _draft.setSessions(sessions);
   }
 
   @override
   void dispose() {
     _title.dispose();
     _notes.dispose();
+    _draft.close();
     super.dispose();
   }
-
-  ProgramDay _day(int week, int weekday) =>
-      _days['$week-$weekday'] ??
-      ProgramDay(weekIndex: week, dayOfWeek: weekday);
 
   Future<void> _save() async {
     final l = AppLocalizations.of(context);
@@ -99,13 +90,13 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
       _toast(l.programTitleRequired);
       return;
     }
-    setState(() => _saving = true);
+    _draft.saving(true);
     final outcome = await _cubit!.save(
       id: widget.program?.id,
       title: title,
-      weeks: _weeks,
+      weeks: _draft.state.weeks,
       notes: _notes.text.trim(),
-      days: _days.values.toList(),
+      days: _draft.state.days.values.toList(),
     );
     if (!mounted) return;
     if (outcome.ok) {
@@ -114,7 +105,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
       return;
     }
     if (outcome.error != null) AppLog.warn('program_editor_screen', outcome.error!);
-    setState(() => _saving = false);
+    _draft.saving(false);
     _toast(l.saveFailed);
   }
 
@@ -165,6 +156,13 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    return BlocBuilder<ProgramDraftCubit, ProgramDraftState>(
+      bloc: _draft,
+      builder: (context, draft) => _screen(l, draft),
+    );
+  }
+
+  Widget _screen(AppLocalizations l, ProgramDraftState draft) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -218,7 +216,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
                           _stepper(Icons.add, _increment),
                         Expanded(
                           child: Center(
-                            child: ScriptText('$_weeks',
+                            child: ScriptText('${draft.weeks}',
                                 style: AppTypography.screenTitle.copyWith(
                                     fontSize: 30,
                                     height: 1,
@@ -242,14 +240,14 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
                           height: 34,
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
-                            itemCount: _weeks,
+                            itemCount: draft.weeks,
                             separatorBuilder: (_, __) =>
                                 const SizedBox(width: 6),
                             itemBuilder: (context, index) {
                               final week = index + 1;
-                              final selected = week == _week;
+                              final selected = week == draft.week;
                               return GestureDetector(
-                                onTap: () => setState(() => _week = week),
+                                onTap: () => _draft.openWeek(week),
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 12),
@@ -304,7 +302,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
                         for (final weekday in _weekOrder)
                           ProgramDayRow(
                             weekday: weekday,
-                            day: _day(_week, weekday),
+                            day: _draft.day(draft.week, weekday),
                             onTap: () => _pickSession(weekday),
                           ),
                       ],
@@ -324,7 +322,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
               child: PrimaryButton(
                 label: l.commonSave,
-                onPressed: _saving ? null : _save,
+                onPressed: draft.saving ? null : _save,
               ),
             ),
           ],
@@ -333,18 +331,9 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
     );
   }
 
-  void _increment() {
-    if (_weeks >= 52) return;
-    setState(() => _weeks += 1);
-  }
+  void _increment() => _draft.moreWeeks();
 
-  void _decrement() {
-    if (_weeks <= 1) return;
-    setState(() {
-      _weeks -= 1;
-      if (_week > _weeks) _week = _weeks;
-    });
-  }
+  void _decrement() => _draft.fewerWeeks();
 
   Widget _stepper(IconData icon, VoidCallback onTap) {
     return GestureDetector(
