@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import multer from 'multer';
 import { z } from 'zod';
 import { q, one } from '../db';
@@ -8,6 +9,7 @@ import { API_VERSION, Ctx, route } from '../http';
 import { fileCsp, uploadLinkValid } from '../security';
 import { detectMime, sniffMatches } from '../files';
 import { clientIp, rateLimit } from '../ratelimit';
+import { getObject, putObject, removeObject, storageConfigured } from '../storage';
 
 /// A phone video is not a receipt. The cap the request may carry is the video
 /// one, and the handler holds images and documents to the smaller figure after
@@ -46,11 +48,17 @@ export async function sendUpload(
       'This file link is missing a valid signature or has expired. Read the record again to get a fresh link.',
     );
   }
-  const row = await one<{ id: string; mime: string; data: Buffer }>(
-    `select id, mime, data from api.uploads where id = $1`,
+  const row = await one<{ id: string; mime: string; data: Buffer; storage_path: string | null }>(
+    `select id, mime, data, storage_path from api.uploads where id = $1`,
     [id.data],
   );
   if (!row) throw notFound('No such file');
+  // A row with a path holds a reference; the bytes are in the bucket. Rows from
+  // before the move still carry their bytes and are served the same way as
+  // always, so nothing that already works changes.
+  const bytes = row.storage_path
+    ? (await getObject(row.storage_path, range)).bytes
+    : row.data;
   res.setHeader('Content-Type', row.mime);
   // A receipt or a form-check clip is private even when the URL is unguessable:
   // `private` keeps the browser's copy and stops a shared cache or proxy from
@@ -63,17 +71,17 @@ export async function sendUpload(
   // A player asks for a byte range before it plays a clip; a server that cannot
   // answer leaves the bigger ones stuck on a black screen.
   res.setHeader('Accept-Ranges', 'bytes');
-  const total = row.data.length;
+  const total = bytes.length;
   const asked = range ? parseRange(range, total) : null;
   if (asked) {
-    const chunk = row.data.subarray(asked.start, asked.end + 1);
+    const chunk = bytes.subarray(asked.start, asked.end + 1);
     res.status(206);
     res.setHeader('Content-Range', `bytes ${asked.start}-${asked.end}/${total}`);
     res.setHeader('Content-Length', String(chunk.length));
     res.end(chunk);
     return;
   }
-  res.status(200).send(row.data);
+  res.status(200).send(bytes);
 }
 
 /// The one range form a media player sends: `bytes=start-end`, either end
@@ -154,9 +162,15 @@ route({
     // Uploads are storage: cap how fast one account can fill it.
     rateLimit(`upload:${user!.id}`, 60, 10 * 60_000);
     rateLimit(`upload-ip:${clientIp(req)}`, 120, 10 * 60_000);
+    // The file goes to the bucket and the row keeps its path. With no bucket
+    // configured the bytes stay in the row, which is what a local run does.
+    const storagePath = storageConfigured()
+      ? `${user!.id}/${crypto.randomUUID()}`
+      : null;
+    if (storagePath) await putObject(storagePath, file.buffer, file.mimetype);
     const row = await one<{ id: string }>(
-      `insert into api.uploads (owner_id, mime, byte_size, data) values ($1,$2,$3,$4) returning id`,
-      [user!.id, file.mimetype, file.size, file.buffer],
+      `insert into api.uploads (owner_id, mime, byte_size, data, storage_path) values ($1,$2,$3,$4,$5) returning id`,
+      [user!.id, file.mimetype, file.size, storagePath ? Buffer.alloc(0) : file.buffer, storagePath],
     );
     return {
       id: row!.id,
@@ -187,8 +201,18 @@ route({
   handler: async ({ params, user }: Ctx) => {
     const id = z.string().uuid().safeParse(params.id);
     if (!id.success) throw notFound('No such upload for this account');
-    const rows = await q<{ id: string }>(`delete from api.uploads where id = $1 and owner_id = $2 returning id`, [id.data, user!.id]);
+    const rows = await q<{ id: string; storage_path: string | null }>(
+      `delete from api.uploads where id = $1 and owner_id = $2 returning id, storage_path`,
+      [id.data, user!.id],
+    );
     if (!rows.length) throw new ApiError(404, 'not_found', 'No such upload for this account');
+    // The row is the record and it is already gone; a bucket that refuses costs
+    // the delete nothing but leaves an orphan, which is logged, not thrown.
+    if (rows[0].storage_path) {
+      await removeObject(rows[0].storage_path).catch((error: any) =>
+        console.error('[uploads] object delete failed', error?.message || error),
+      );
+    }
     return { status: 'deleted', id: rows[0].id };
   },
 });

@@ -34,6 +34,12 @@ export const env = {
   corsOrigins: str('CORS_ORIGINS', ''),
 
   databaseUrl: str('DATABASE_URL'),
+  // Supabase Storage: uploads go here instead of into a bytea column. Both are
+  // optional; without them the API falls back to storing the bytes in Postgres,
+  // which is what a local run and the test suite do.
+  supabaseUrl: str('SUPABASE_URL'),
+  supabaseServiceKey: str('SUPABASE_SERVICE_ROLE_KEY'),
+  supabaseBucket: str('SUPABASE_BUCKET', 'uploads'),
   databaseSsl: bool('DATABASE_SSL', true),
   runMigrations: bool('RUN_MIGRATIONS', true),
 
