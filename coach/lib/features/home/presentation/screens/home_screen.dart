@@ -16,6 +16,7 @@ import '../../../programs/presentation/screens/program_plans_screen.dart';
 import '../../../sessions/presentation/screens/session_editor_screen.dart';
 import '../../../sessions/presentation/screens/session_schedule_screen.dart';
 import '../home_cubit.dart';
+import '../widgets/home_header_widgets.dart';
 import '../widgets/home_overview_card.dart';
 import '../../../../core/ui/widgets/network_photo.dart';
 
@@ -287,7 +288,7 @@ class HomeScreen extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: _actionTile(
+              child: HomeActionTile(
                 Icons.assignment_outlined,
                 l.quickCreatePlan,
                 () async {
@@ -301,7 +302,7 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(width: 9),
             Expanded(
-              child: _actionTile(
+              child: HomeActionTile(
                 Icons.fitness_center_rounded,
                 l.quickAddExercise,
                 () async {
@@ -315,7 +316,7 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(width: 9),
             Expanded(
-              child: _actionTile(
+              child: HomeActionTile(
                 Icons.groups_rounded,
                 l.quickManageClients,
                 () => onOpenClients?.call(),
@@ -323,7 +324,7 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(width: 9),
             Expanded(
-              child: _actionTile(
+              child: HomeActionTile(
                 Icons.chat_bubble_rounded,
                 l.quickChatLabel,
                 () => onOpenChat?.call(),
