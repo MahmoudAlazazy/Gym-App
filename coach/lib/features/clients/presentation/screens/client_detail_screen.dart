@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/di/app_scope.dart';
+import '../../di/clients_module.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/load_states.dart';
@@ -44,7 +44,7 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
     super.didChangeDependencies();
     if (_controller != null) return;
     final controller =
-        widget.controller ?? ClientDetailCubit(AppScope.of(context).clients, widget.clientId);
+        widget.controller ?? clientsContainer<ClientDetailCubit>(param1: widget.clientId);
     _controller = controller;
     controller.load();
   }

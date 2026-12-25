@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:video_player/video_player.dart';
 
-import '../../../../core/di/app_scope.dart';
+import '../../di/form_checks_module.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
@@ -171,7 +171,7 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                   ),
                 ),
               ],
-              if (AppScope.of(context).analysis != null) ...[
+              if (analysisRepositoryOrNull() != null) ...[
                 const SizedBox(height: 16),
                 PrimaryButton(
                   label: l.formCheckAnalyze,
@@ -235,7 +235,7 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
   /// clip's own downloader. The stored reports come from the scope, so a build
   /// with no server does not offer a button that cannot save.
   Future<void> _openAnalysis(FormCheck check) async {
-    final repository = AppScope.of(context).analysis;
+    final repository = analysisRepositoryOrNull();
     if (repository == null) return;
     final controller = AnalysisCubit(
       formCheckId: check.id,

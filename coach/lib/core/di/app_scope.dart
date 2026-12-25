@@ -151,12 +151,12 @@ class AppScope extends InheritedWidget {
       clock: clock,
     );
     registerProgramsModule(programsContainer, repository: programs, sessions: sessions);
-    registerMealsModule(mealsContainer, repository: meals);
+    registerMealsModule(mealsContainer, repository: meals, barcode: barcode);
     registerClientsModule(clientsContainer, repository: clients);
     registerChatModule(chatContainer, repository: chat);
     registerSessionsModule(sessionsContainer, repository: sessions);
     registerMembershipsModule(membershipsContainer, repository: memberships);
-    registerFormChecksModule(formChecksContainer, repository: formChecks);
+    registerFormChecksModule(formChecksContainer, repository: formChecks, analysis: analysis);
   }
 
   static AppScope of(BuildContext context) {

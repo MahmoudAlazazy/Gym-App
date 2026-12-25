@@ -7,6 +7,11 @@ import '../presentation/clients_cubit.dart';
 void registerClientsModule(GetIt getIt, {required ClientsRepository repository}) {
   if (getIt.isRegistered<ClientsCubit>()) getIt.unregister<ClientsCubit>();
   getIt.registerFactory<ClientsCubit>(() => ClientsCubit(repository));
+
+  if (getIt.isRegistered<ClientDetailCubit>()) getIt.unregister<ClientDetailCubit>();
+  getIt.registerFactoryParam<ClientDetailCubit, String, void>(
+    (clientId, _) => ClientDetailCubit(repository, clientId),
+  );
 }
 
 /// The clients feature's own container: its own instance, not the global one.

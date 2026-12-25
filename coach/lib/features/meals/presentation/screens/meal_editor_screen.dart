@@ -2,7 +2,9 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/di/app_scope.dart';
+import '../../data/barcode_lookup.dart';
+import '../../data/meals_repository.dart';
+import '../../di/meals_module.dart';
 import '../../../../core/services/photo_picker.dart';
 import '../../../../core/observability/app_log.dart';
 import '../../../../core/ui/theme/app_colors.dart';
@@ -109,7 +111,7 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
     if (code.isEmpty) return;
     setState(() => _lookingUp = true);
     try {
-      final product = await AppScope.of(context).barcode.byBarcode(code);
+      final product = await mealsContainer<BarcodeLookup>().byBarcode(code);
       if (!mounted) return;
       if (product == null) {
         _toast(l.barcodeNotFound);
@@ -538,7 +540,7 @@ class _CatalogueSheetState extends State<_CatalogueSheet> {
 
   Future<void> _search(String query) async {
     try {
-      final foods = await AppScope.of(context).meals.searchCatalogue(query);
+      final foods = await mealsContainer<MealsRepository>().searchCatalogue(query);
       if (!mounted) return;
       setState(() {
         _foods = foods;
