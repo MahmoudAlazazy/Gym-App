@@ -29,6 +29,7 @@ const SubscriptionReceiptsPage = lazy(() => import('../features/receipts/Subscri
 const NotificationsPage = lazy(() => import('../features/notifications/NotificationsPage'));
 const SettingsPage = lazy(() => import('../features/settings/SettingsPage'));
 const PagesPage = lazy(() => import('../features/pages/PagesPage'));
+const AuditLogPage = lazy(() => import('../features/audit/AuditLogPage'));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -106,6 +107,7 @@ function RoutedScreens() {
                 <Route path="/notifications" element={admin(<NotificationsPage />)} />
                 <Route path="/settings" element={admin(<SettingsPage />)} />
                 <Route path="/pages" element={admin(<PagesPage />)} />
+                <Route path="/audit" element={admin(<AuditLogPage />)} />
                     <Route path="*" element={<NotFoundPage />} />
               </Route>
             </Route>

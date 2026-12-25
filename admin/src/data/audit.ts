@@ -78,7 +78,11 @@ const ACTION_LABELS: Record<string, string> = {
   'plan.correct': 'تصحيح باقة',
   'user.update': 'تعديل على حساب',
   'settings.update': 'تغيير إعدادات المنصة',
+  'settings.commission.update': 'تغيير نسبة العمولة',
   'content.update': 'تعديل صفحة محتوى',
+  'content.put': 'تعديل صفحة محتوى',
+  'account.delete': 'حذف حساب',
+  'target.accept': 'قبول هدف العميل',
   'announcement.send': 'إرسال إشعار',
 };
 
