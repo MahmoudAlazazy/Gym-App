@@ -4,6 +4,7 @@ import '../../../clients/di/clients_module.dart';
 import '../../../clients/presentation/clients_cubit.dart';
 import '../../di/sessions_module.dart';
 import '../sessions_cubit.dart';
+import '../widgets/scheduled_workout_row.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/app_chip.dart';

@@ -94,7 +94,7 @@ extension _SessionScheduleScreenStateSections on _SessionScheduleScreenState {
             child: ScriptText(l.scheduleChange,
                 style: AppTypography.label.copyWith(fontSize: 12, color: AppColors.red)),
           ),
-          child: _workoutRow(l),
+          child: ScheduledWorkoutRow(workout: _workout, hasWorkouts: _workouts.isNotEmpty),
         ),
         const SizedBox(height: 14),
         SectionCard(
@@ -124,48 +124,6 @@ extension _SessionScheduleScreenStateSections on _SessionScheduleScreenState {
                 hint: l.notesHint,
                 maxLines: 2,
               ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _workoutRow(AppLocalizations l) {
-    final workout = _workout;
-    return Row(
-      children: [
-        Container(
-          width: 34,
-          height: 34,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: AppColors.surfaceRaised,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: const Icon(Icons.fitness_center, size: 17, color: AppColors.red),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ScriptText(
-                workout?.title ?? (_workouts.isEmpty ? l.scheduleNoWorkouts : l.schedulePickWorkout),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.label.copyWith(
-                  fontSize: 13.5,
-                  color: workout == null ? AppColors.textDim : AppColors.textPrimary,
-                ),
-              ),
-              if (workout != null) ...[
-                const SizedBox(height: 2),
-                ScriptText(
-                  l.exerciseCount(workout.exerciseCount),
-                  style: AppTypography.caption.copyWith(fontSize: 10.5),
-                ),
-              ],
             ],
           ),
         ),
