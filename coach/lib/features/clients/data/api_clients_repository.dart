@@ -8,6 +8,7 @@ import '../domain/coach_client.dart';
 import '../domain/nutrition_targets.dart';
 import 'clients_repository.dart';
 import '../../../core/utils/json_value.dart';
+import '../../../core/data/read_cache.dart';
 
 /// The coach's roster and one client's page, through the API.
 ///
@@ -16,9 +17,14 @@ import '../../../core/utils/json_value.dart';
 /// one request. The client page then adds that client's assignments and meal
 /// check-ins.
 class ApiClientsRepository implements ClientsRepository {
-  ApiClientsRepository(this._api);
+  ApiClientsRepository(this._api, {ReadCache? cache}) : _cache = cache ?? ReadCache();
 
   final ApiClient _api;
+
+  /// The roster a moment ago is still the roster: coming back to the list from a
+  /// client's page reads this instead of the network. A write that changes it
+  /// invalidates it.
+  final ReadCache _cache;
 
   double? _num(Object? v) => JsonValue.number(v);
   int? _int(Object? v) => JsonValue.integer(v);
@@ -36,10 +42,10 @@ class ApiClientsRepository implements ClientsRepository {
   List<Map<String, dynamic>> _items(Object? data) => JsonValue.items(data);
 
   @override
-  Future<List<CoachClient>> loadClients() async {
-    final data = await _api.get('/api/v1/coach/clients');
-    return [for (final row in _items(data)) _client(row)];
-  }
+  Future<List<CoachClient>> loadClients() => _cache.read('clients', () async {
+        final data = await _api.get('/api/v1/coach/clients');
+        return [for (final row in _items(data)) _client(row)];
+      });
 
   CoachClient _client(Map<String, dynamic> row) {
     final id = row['id'] as String? ?? '';
@@ -97,7 +103,9 @@ class ApiClientsRepository implements ClientsRepository {
   }
 
   @override
-  Future<ClientDetail> loadDetail(String clientId) async {
+  Future<ClientDetail> loadDetail(String clientId) => _cache.read('client:$clientId', () => _loadDetail(clientId));
+
+  Future<ClientDetail> _loadDetail(String clientId) async {
     final data = await _api.get('/api/v1/coach/clients/$clientId');
     final map = data is Map<String, dynamic> ? data : const <String, dynamic>{};
     // The page's own call already carries this client in the same shape the
@@ -197,6 +205,7 @@ class ApiClientsRepository implements ClientsRepository {
 
   @override
   Future<void> removeMealPhoto(String clientId, String mealId) async {
+    _cache.invalidate('client:$clientId');
     await _api.patch(
       '/api/v1/coach/clients/$clientId/meals/$mealId',
       body: {'photo_url': null},
@@ -205,6 +214,7 @@ class ApiClientsRepository implements ClientsRepository {
 
   @override
   Future<void> approveTargets(String clientId, TargetNumbers numbers) async {
+    _cache.invalidate('client:$clientId');
     await _api.put('/api/v1/coach/clients/$clientId/targets', body: {
       'energy_kcal': numbers.energyKcal,
       'protein_g': numbers.proteinG,

@@ -110,6 +110,12 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
       clearFailure: true,
     ));
     await _repo.markRead(clientId);
+    // Anything that failed to send while the connection was down is still
+    // here. Opening the thread again is the retry: the person does not have to
+    // find the red row and tap it, and the message is not lost with the screen.
+    for (final failed in state.pending.where((message) => message.failed).toList()) {
+      await retry(failed);
+    }
     _subscribe();
   }
 

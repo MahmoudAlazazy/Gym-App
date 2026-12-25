@@ -7,6 +7,7 @@ import '../domain/chat_failure.dart';
 import '../domain/chat_message.dart';
 import 'chat_repository.dart';
 import '../../../core/utils/json_value.dart';
+import '../../../core/data/read_cache.dart';
 
 /// The coach's inbox and threads, through the FIT CLUB API.
 ///
@@ -15,16 +16,24 @@ import '../../../core/utils/json_value.dart';
 /// reads; marking the client's messages read is a write, so it has its own
 /// POST ([markRead]) that a retry never repeats by accident.
 class ApiChatRepository implements ChatRepository {
-  ApiChatRepository(this._api, {this.pollInterval = const Duration(seconds: 4)});
+  ApiChatRepository(this._api,
+      {this.pollInterval = const Duration(seconds: 4), ReadCache? cache})
+      : _cache = cache ?? ReadCache(ttl: const Duration(seconds: 10));
 
   final ApiClient _api;
   final Duration pollInterval;
+
+  /// The inbox as it was a few seconds ago. Short-lived: a conversation list is
+  /// worth one screen switch, not a minute of staleness. Every send, delete and
+  /// read invalidates it.
+  final ReadCache _cache;
 
   DateTime? _at(Object? value) => JsonValue.date(value);
 
   @override
   Future<Either<ChatFailure, List<Conversation>>> loadConversations() => guardChat(() async {
-    final data = await _api.get('/api/v1/coach/conversations');
+    final data = await _cache.read(
+        'conversations', () => _api.get('/api/v1/coach/conversations'));
     final items = data is Map<String, dynamic> ? (data['items'] as List<dynamic>?) ?? const <dynamic>[] : const <dynamic>[];
     return [
       for (final row in items.whereType<Map<String, dynamic>>())
@@ -102,6 +111,8 @@ class ApiChatRepository implements ChatRepository {
     int? attachmentDurationSeconds,
   }) =>
       guardChat(() async {
+        _cache.invalidatePrefix('thread:$clientId');
+        _cache.invalidate('conversations');
         await _api.post('/api/v1/coach/chat/$clientId', body: {
           'body': body,
           if (attachmentUrl != null) 'attachment_url': attachmentUrl,
@@ -156,6 +167,7 @@ class ApiChatRepository implements ChatRepository {
   Future<Either<ChatFailure, Unit>> deleteMessage(String clientId, String messageId,
           {required bool forEveryone}) =>
       guardChat(() async {
+        _cache.invalidatePrefix('thread:$clientId');
         await _api.delete(
           '/api/v1/coach/chat/$clientId/$messageId?scope=${forEveryone ? 'everyone' : 'me'}',
         );
@@ -164,6 +176,7 @@ class ApiChatRepository implements ChatRepository {
 
   @override
   Future<Either<ChatFailure, Unit>> markRead(String clientId) => guardChat(() async {
+        _cache.invalidate('conversations');
         await _api.post('/api/v1/coach/chat/$clientId/read');
         return unit;
       });
