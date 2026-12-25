@@ -19,9 +19,6 @@ globalThis.window = {
 };
 
 const { saveSettings, readSettings } = await import('../.test-build/data/settings.js');
-const { storeToken } = await import('../.test-build/lib/api.js');
-
-storeToken('access-1');
 
 test('a save with no rate and no basis is refused instead of clearing everything', async () => {
   await assert.rejects(

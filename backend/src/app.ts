@@ -34,7 +34,16 @@ export function createApp() {
   app.use(securityHeaders);
   // Exact-match allowlist from security.ts: the API's own host, the published
   // console and the local dev servers unless CORS_ORIGINS names others.
-  app.use(cors({ origin: corsOriginCheck, methods: ['GET', 'HEAD', 'POST', 'PATCH', 'PUT', 'DELETE'], maxAge: 600 }));
+  app.use(
+    cors({
+      origin: corsOriginCheck,
+      methods: ['GET', 'HEAD', 'POST', 'PATCH', 'PUT', 'DELETE'],
+      maxAge: 600,
+      // The console's session is a cookie now, so a cross-origin console (the
+      // Pages mirror) has to be allowed to send it.
+      credentials: true,
+    }),
+  );
   // Request / correlation id for every call, echoed in responses and logs.
   app.use((req: any, res, next) => {
     const incoming = String(req.headers['x-request-id'] || '').trim();

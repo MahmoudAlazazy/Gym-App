@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { env } from './env';
+import { env, isProd } from './env';
 import { one, q } from './db';
 import { ApiError, addDays, randomToken, sha256, unauthorized } from './util';
 
@@ -141,13 +141,84 @@ export async function getUserById(id: string): Promise<AuthUser | null> {
   };
 }
 
+/* --------------------------- the session cookie --------------------------- */
+
+/**
+ * The console's session, in a cookie the page's own JavaScript cannot read.
+ *
+ * The token used to sit in local storage, where any script that managed to run
+ * on the document could read a refresh token valid for a month. A cookie marked
+ * HttpOnly is not reachable from script at all, and SameSite=Lax means another
+ * site cannot make the browser send it. The apps keep using the Bearer header
+ * they already send: this is another way in, not a replacement.
+ */
+export const ACCESS_COOKIE = 'fitclub_at';
+export const REFRESH_COOKIE = 'fitclub_rt';
+
+/** Where the refresh cookie is sent: the auth routes, and nowhere else. */
+const REFRESH_COOKIE_PATH = '/api/v1/auth';
+
+function cookieValue(req: { headers: Record<string, any> }, name: string): string | null {
+  const raw = String(req.headers.cookie || '');
+  for (const part of raw.split(';')) {
+    const index = part.indexOf('=');
+    if (index < 0) continue;
+    if (part.slice(0, index).trim() !== name) continue;
+    return decodeURIComponent(part.slice(index + 1).trim());
+  }
+  return null;
+}
+
+function cookieHeader(name: string, value: string, maxAgeSeconds: number, path: string): string {
+  const bits = [`${name}=${encodeURIComponent(value)}`, `Path=${path}`, 'HttpOnly', 'SameSite=Lax', `Max-Age=${maxAgeSeconds}`];
+  // A Secure cookie is not stored over plain HTTP, which is what localhost is.
+  if (isProd) bits.push('Secure');
+  return bits.join('; ');
+}
+
+/** The pair of cookies that carry a session, for a browser that asked for one. */
+export function sessionCookies(tokens: TokenPair): string[] {
+  return [
+    cookieHeader(ACCESS_COOKIE, tokens.access_token, tokens.expires_in, '/'),
+    cookieHeader(REFRESH_COOKIE, tokens.refresh_token, env.refreshTokenTtlDays * 24 * 60 * 60, REFRESH_COOKIE_PATH),
+  ];
+}
+
+/** Both cookies, expired: what a sign-out sends. */
+export function clearedSessionCookies(): string[] {
+  return [cookieHeader(ACCESS_COOKIE, '', 0, '/'), cookieHeader(REFRESH_COOKIE, '', 0, REFRESH_COOKIE_PATH)];
+}
+
+/** The refresh token a request carries in its cookie, if any. */
+export function refreshTokenFromCookie(req: { headers: Record<string, any> }): string | null {
+  return cookieValue(req, REFRESH_COOKIE);
+}
+
+/**
+ * Where a request's identity came from.
+ *
+ * A write that arrives on a cookie can be made by another site on the browser's
+ * behalf unless the server checks; a write that arrives with a Bearer token
+ * cannot, because no other site has the token. The routes use this to decide
+ * whether an origin check is owed.
+ */
+export function authSource(req: { headers: Record<string, any> }): 'bearer' | 'cookie' | null {
+  const header = String(req.headers['authorization'] || '').trim();
+  if (/^Bearer\s+\S+/i.test(header)) return 'bearer';
+  if (cookieValue(req, ACCESS_COOKIE)) return 'cookie';
+  return null;
+}
+
 export async function userFromRequest(req: { headers: Record<string, any> }): Promise<AuthUser | null> {
   const header = String(req.headers['authorization'] || '');
   const match = /^Bearer\s+(.+)$/i.exec(header.trim());
-  if (!match) return null;
+  // No header means a browser session: the console keeps its token in a cookie
+  // the page cannot read. The apps keep sending the header.
+  const raw = match ? match[1] : cookieValue(req, ACCESS_COOKIE);
+  if (!raw) return null;
   let payload: any;
   try {
-    payload = jwt.verify(match[1], env.jwtSecret);
+    payload = jwt.verify(raw, env.jwtSecret);
   } catch {
     throw unauthorized('Access token is invalid or expired');
   }
