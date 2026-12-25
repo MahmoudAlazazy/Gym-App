@@ -5,6 +5,7 @@ import { Ctx, route } from '../http';
 import { enqueue } from '../jobs';
 import { addMonths, clientCoachPlatformCents, commission, commissionPercent, platformOwnedCents, platformShareCents, recordPayment, refreshClientsCount, splitPayment } from '../domain';
 import { coachDecisionEmail, sendMail } from '../mailer';
+import { paymentDestinations } from '../plans';
 
 const uuid = z.string().uuid();
 
@@ -428,6 +429,181 @@ route({
     );
     await audit({ actorId: user!.id, actorEmail: user!.email, action: 'settings.commission.update', entity: 'settings', entityId: 'commission', details: { from: current, to: next } });
     return { commission: next };
+  },
+});
+
+route({
+  method: 'put',
+  path: '/api/admin/settings/client-plan',
+  tag: 'Super Admin',
+  summary: "Set the price of a client's own plan",
+  description:
+    "What a client with no coach pays the platform for his own plan, in piastres. Both prices are the platform's in full: no commission applies to this stream.",
+  auth: 'admin',
+  body: z.object({
+    monthly_cents: z.coerce.number().int().min(0).max(100_000_000),
+    quarterly_cents: z.coerce.number().int().min(0).max(100_000_000).nullable().optional(),
+  }),
+  handler: async ({ body, user }: Ctx) => {
+    const next = { monthly_cents: body.monthly_cents, quarterly_cents: body.quarterly_cents ?? null };
+    await q(
+      `insert into api.settings (key, value, updated_by, updated_at) values ('client_plan', $1::jsonb, $2, now())
+       on conflict (key) do update set value = excluded.value, updated_by = excluded.updated_by, updated_at = now()`,
+      [JSON.stringify(next), user!.id],
+    );
+    await audit({ actorId: user!.id, actorEmail: user!.email, action: 'settings.client_plan.update', entity: 'settings', entityId: 'client_plan', details: { to: next } });
+    return { client_plan: next };
+  },
+});
+
+route({
+  method: 'put',
+  path: '/api/admin/settings/client-trial',
+  tag: 'Super Admin',
+  summary: 'Set how many days a free trial lasts',
+  description:
+    'The trial starts once per client, the first time a client with no coach asks about his access. Changing this number changes future trials only: one already running keeps the end date it was given.',
+  auth: 'admin',
+  body: z.object({ days: z.coerce.number().int().min(1).max(365) }),
+  handler: async ({ body, user }: Ctx) => {
+    await q(
+      `insert into api.settings (key, value, updated_by, updated_at) values ('client_trial_days', $1::jsonb, $2, now())
+       on conflict (key) do update set value = excluded.value, updated_by = excluded.updated_by, updated_at = now()`,
+      [JSON.stringify({ days: body.days }), user!.id],
+    );
+    await audit({ actorId: user!.id, actorEmail: user!.email, action: 'settings.client_trial.update', entity: 'settings', entityId: 'client_trial_days', details: { days: body.days } });
+    return { client_trial_days: body.days };
+  },
+});
+
+route({
+  method: 'put',
+  path: '/api/admin/settings/payment-destinations',
+  tag: 'Super Admin',
+  summary: 'Where a client or a coach sends the money',
+  description:
+    'A list: each entry is a kind, a label and the number or address to transfer to. Shown above the receipt upload in both apps. A fourth destination is a new entry, not a deploy.',
+  auth: 'admin',
+  body: z.object({
+    items: z
+      .array(
+        z.object({
+          kind: z.string().trim().min(1).max(40),
+          label: z.string().trim().min(1).max(80),
+          value: z.string().trim().max(120),
+        }),
+      )
+      .max(10),
+  }),
+  handler: async ({ body, user }: Ctx) => {
+    const items = body.items.filter((item: { value: string }) => item.value.trim() !== '');
+    await q(
+      `insert into api.settings (key, value, updated_by, updated_at) values ('payment_destinations', $1::jsonb, $2, now())
+       on conflict (key) do update set value = excluded.value, updated_by = excluded.updated_by, updated_at = now()`,
+      [JSON.stringify({ items }), user!.id],
+    );
+    await audit({ actorId: user!.id, actorEmail: user!.email, action: 'settings.payment_destinations.update', entity: 'settings', entityId: 'payment_destinations', details: { kinds: items.map((i: { kind: string }) => i.kind) } });
+    return { items };
+  },
+});
+
+route({
+  method: 'get',
+  path: '/api/admin/client-plans',
+  tag: 'Super Admin',
+  summary: 'The plans the platform sells to a client who has no coach',
+  auth: 'admin',
+  handler: async () => {
+    const rows = await q<any>(
+      `select p.id, p.name, p.name_ar, p.description, p.price_cents, p.currency, p.interval_months,
+              p.sessions_per_month, p.features, p.features_ar, p.is_active, p.sort_order, p.created_at,
+              (select count(*)::int from api.client_platform_subscriptions s where s.plan_id = p.id and s.status = 'active') as subscribers
+         from api.plans p where p.audience = 'client' order by p.sort_order, p.price_cents`,
+    );
+    return { items: rows };
+  },
+});
+
+route({
+  method: 'post',
+  path: '/api/admin/client-plans',
+  tag: 'Super Admin',
+  summary: 'Add a plan the platform sells',
+  description: "A client plan has no coach: it belongs to the platform, and the money it brings is the platform's in full.",
+  auth: 'admin',
+  body: z.object({
+    name: z.string().trim().min(1).max(120),
+    name_ar: z.string().trim().max(120).optional(),
+    description: z.string().trim().max(400).optional(),
+    price_cents: z.coerce.number().int().min(0).max(100_000_000),
+    currency: z.string().trim().length(3).default('EGP'),
+    interval_months: z.coerce.number().int().refine((v) => [1, 3, 6, 12].includes(v), 'interval must be 1, 3, 6 or 12 months'),
+    features: z.array(z.string().trim().max(160)).max(12).default([]),
+    features_ar: z.array(z.string().trim().max(160)).max(12).default([]),
+    sort_order: z.coerce.number().int().default(0),
+    is_active: z.boolean().default(true),
+  }),
+  handler: async ({ body, user }: Ctx) => {
+    const row = await one<any>(
+      `insert into api.plans (coach_id, audience, name, name_ar, description, price_cents, currency, interval_months, features, features_ar, sort_order, is_active, review_status)
+       values (null, 'client', $1, $2, $3, $4, $5, $6, $7::text[], $8::text[], $9, $10, 'approved') returning *`,
+      [body.name, body.name_ar ?? null, body.description ?? null, body.price_cents, body.currency, body.interval_months, body.features, body.features_ar, body.sort_order, body.is_active],
+    );
+    await audit({ actorId: user!.id, actorEmail: user!.email, action: 'client_plan.create', entity: 'plan', entityId: row.id, details: { name: body.name, price_cents: body.price_cents } });
+    return { plan: row };
+  },
+});
+
+route({
+  method: 'patch',
+  path: '/api/admin/client-plans/:id',
+  tag: 'Super Admin',
+  summary: 'Change a plan the platform sells',
+  auth: 'admin',
+  params: z.object({ id: uuid }),
+  body: z.object({
+    name: z.string().trim().min(1).max(120).optional(),
+    name_ar: z.string().trim().max(120).nullable().optional(),
+    description: z.string().trim().max(400).nullable().optional(),
+    price_cents: z.coerce.number().int().min(0).max(100_000_000).optional(),
+    interval_months: z.coerce.number().int().refine((v) => [1, 3, 6, 12].includes(v), 'interval must be 1, 3, 6 or 12 months').optional(),
+    features: z.array(z.string().trim().max(160)).max(12).optional(),
+    features_ar: z.array(z.string().trim().max(160)).max(12).optional(),
+    sort_order: z.coerce.number().int().optional(),
+    is_active: z.boolean().optional(),
+  }),
+  handler: async ({ params, body, user }: Ctx) => {
+    const row = await one<any>(
+      `update api.plans set
+         name = coalesce($2, name),
+         name_ar = case when $3::boolean then $4 else name_ar end,
+         description = case when $5::boolean then $6 else description end,
+         price_cents = coalesce($7, price_cents),
+         interval_months = coalesce($8, interval_months),
+         features = coalesce($9::text[], features),
+         features_ar = coalesce($10::text[], features_ar),
+         sort_order = coalesce($11, sort_order),
+         is_active = coalesce($12, is_active),
+         updated_at = now()
+       where id = $1 and audience = 'client' returning *`,
+      [
+        params.id,
+        body.name ?? null,
+        body.name_ar !== undefined,
+        body.name_ar ?? null,
+        body.description !== undefined,
+        body.description ?? null,
+        body.price_cents ?? null,
+        body.interval_months ?? null,
+        body.features ?? null,
+        body.features_ar ?? null,
+        body.sort_order ?? null,
+        body.is_active ?? null,
+      ],
+    );
+    if (!row) throw notFound('No client plan with that id');
+    await audit({ actorId: user!.id, actorEmail: user!.email, action: 'client_plan.update', entity: 'plan', entityId: row.id, details: { price_cents: row.price_cents, is_active: row.is_active } });
+    return { plan: row };
   },
 });
 

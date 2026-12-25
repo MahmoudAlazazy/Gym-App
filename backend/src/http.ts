@@ -5,6 +5,7 @@ import { ApiError, pagination } from './util';
 import { AuthUser, Role, authSource, userFromRequest } from './auth';
 import { corsOrigins } from './security';
 import { signUploadUrls } from './security';
+import { assertClientAccess } from './plans';
 
 export type Tag = 'Auth' | 'Catalogue' | 'Uploads' | 'Notifications' | 'Content' | 'Client' | 'Coach' | 'Super Admin';
 export const TAG_ORDER: Tag[] = ['Auth', 'Client', 'Coach', 'Super Admin', 'Catalogue', 'Content', 'Notifications', 'Uploads'];
@@ -81,6 +82,23 @@ const AUTH_LABEL: Record<AuthLevel, string> = {
   admin: 'Super admin only',
 };
 
+/**
+ * The client endpoints that stay open while a trial has ended.
+ *
+ * Browsing coaches and buying a plan are how a client comes back; everything
+ * that serves the club's own material is closed until he does.
+ */
+const CLIENT_OPEN_PATHS = new Set([
+  '/api/client/home',
+  '/api/client/plan',
+  '/api/client/plan/subscribe',
+  '/api/client/coaches',
+  '/api/client/coaches/:id',
+  '/api/client/coaches/:id/plans',
+  '/api/client/subscriptions',
+  '/api/client/subscriptions/:id/cancel',
+]);
+
 function checkRole(user: AuthUser, auth: AuthLevel, path: string): void {
   if (auth === 'public' || auth === 'any') return;
   const needed: Role | null = auth === 'admin' ? 'admin' : auth === 'client' ? 'client' : 'coach';
@@ -125,6 +143,11 @@ export function registerRoutes(app: Express): void {
         }
       }
       if (user) checkRole(user, spec.auth, spec.path);
+      // A client whose trial has ended and who has bought no plan keeps his
+      // coach directory and his way to pay; the club's own content is closed.
+      if (user && spec.auth === 'client' && !CLIENT_OPEN_PATHS.has(spec.path)) {
+        await assertClientAccess(user.id);
+      }
       const body = spec.body ? parseStrict<any>(spec.body, req.body) : req.body;
       const query = spec.query ? parseStrict<any>(spec.query, req.query) : req.query;
       const params = spec.params ? parseStrict<any>(spec.params, req.params) : req.params;

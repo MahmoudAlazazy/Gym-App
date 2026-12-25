@@ -1,4 +1,5 @@
 import type { PaymentStatus, SubscriptionStatus } from '../lib/database.types';
+import type { PaymentKind } from '../domain/paymentKind';
 import { api } from '../lib/api';
 import { t } from '../lib/copy';
 
@@ -15,6 +16,12 @@ export interface RevenueRow {
   currency: string;
   grossCents: number;
   paymentCount: number;
+  /** The three streams, and the platform's share of them, as the API read them. */
+  clientCents: number;
+  coachSubscriptionCents: number;
+  clientPlanCents: number;
+  platformCents: number;
+  coachCents: number;
 }
 
 export interface RevenueRead {
@@ -24,7 +31,16 @@ export interface RevenueRead {
 
 interface ApiRevenue {
   commission: { coach_subscription_percent: number; client_payment_percent: number };
-  items: { month: string; gross_cents: number; platform_cents: number; coach_cents: number; payments: number }[];
+  items: {
+    month: string;
+    gross_cents: number;
+    platform_cents: number;
+    coach_cents: number;
+    payments: number;
+    client_cents?: number;
+    coach_subscription_cents?: number;
+    client_plan_cents?: number;
+  }[];
 }
 
 /** Monthly gross, straight from the API's own revenue read. */
@@ -37,6 +53,11 @@ export async function revenueByMonth(): Promise<RevenueRead> {
         currency: DEFAULT_CURRENCY,
         grossCents: Number(row.gross_cents),
         paymentCount: row.payments,
+        clientCents: Number(row.client_cents ?? row.gross_cents),
+        coachSubscriptionCents: Number(row.coach_subscription_cents ?? 0),
+        clientPlanCents: Number(row.client_plan_cents ?? 0),
+        platformCents: Number(row.platform_cents),
+        coachCents: Number(row.coach_cents),
       })),
       unavailable: null,
     };
@@ -51,6 +72,7 @@ export interface PaymentRow {
   amountCents: number | null;
   currency: string | null;
   status: PaymentStatus;
+  kind: PaymentKind;
   coachName: string | null;
   clientName: string | null;
   paymobOrderId: string | null;
@@ -71,6 +93,7 @@ interface ApiPayment {
   client_name: string | null;
   method: string | null;
   reference: string | null;
+  kind?: PaymentKind;
 }
 
 export async function listPayments(page: number): Promise<PaymentPage> {
@@ -84,6 +107,7 @@ export async function listPayments(page: number): Promise<PaymentPage> {
       amountCents: row.amount_cents === null ? null : Number(row.amount_cents),
       currency: row.currency,
       status: row.status,
+      kind: row.kind ?? 'client_payment',
       coachName: row.coach_name,
       clientName: row.client_name,
       paymobOrderId: row.reference,
@@ -151,6 +175,10 @@ export interface CoachEarningRow {
   grossCents: number;
   paymentCount: number;
   lastPaymentAt: string | null;
+  /** The API's own split: the coach's rate is his, not the platform default. */
+  commissionPercent: number | null;
+  commissionCents: number;
+  netCents: number;
 }
 
 export interface EarningsRead {
@@ -164,6 +192,9 @@ interface ApiEarning {
   gross_cents: string | number;
   payments: number;
   last_payment_at: string | null;
+  commission_percent?: number | string | null;
+  commission_cents?: string | number;
+  net_cents?: string | number;
 }
 
 export async function earningsByCoach(): Promise<EarningsRead> {
@@ -177,10 +208,73 @@ export async function earningsByCoach(): Promise<EarningsRead> {
         grossCents: Number(row.gross_cents),
         paymentCount: Number(row.payments),
         lastPaymentAt: row.last_payment_at ?? null,
+        commissionPercent: row.commission_percent === null || row.commission_percent === undefined ? null : Number(row.commission_percent),
+        commissionCents: Number(row.commission_cents ?? 0),
+        netCents: Number(row.net_cents ?? row.gross_cents),
       })),
       unavailable: null,
     };
   } catch {
     return { rows: [], unavailable: 'blocked' };
   }
+}
+
+/** The client's own plan: what a client with no coach pays the platform. */
+export interface ClientPlan {
+  monthlyCents: number | null;
+  quarterlyCents: number | null;
+  updatedAt: string | null;
+}
+
+export async function readClientPlan(): Promise<ClientPlan> {
+  const data = await api.get<{ settings: { key: string; value: unknown; updated_at: string }[] }>('/api/v1/admin/settings');
+  const row = data.settings.find((entry) => entry.key === 'client_plan');
+  const value = (row?.value ?? {}) as { monthly_cents?: number; quarterly_cents?: number | null };
+  return {
+    monthlyCents: value.monthly_cents === undefined ? null : Number(value.monthly_cents),
+    quarterlyCents: value.quarterly_cents === null || value.quarterly_cents === undefined ? null : Number(value.quarterly_cents),
+    updatedAt: row?.updated_at ?? null,
+  };
+}
+
+export async function saveClientPlan(input: { monthlyCents: number; quarterlyCents: number | null }): Promise<void> {
+  await api.put('/api/v1/admin/settings/client-plan', {
+    monthly_cents: input.monthlyCents,
+    quarterly_cents: input.quarterlyCents,
+  });
+}
+
+export interface RecordPaymentInput {
+  kind: PaymentKind;
+  amountCents: number;
+  coachId: string | null;
+  clientId: string | null;
+  method: string | null;
+  reference: string | null;
+}
+
+/** Write a payment by hand. The API decides the split; the console only sends the kind. */
+export async function recordPayment(input: RecordPaymentInput): Promise<void> {
+  await api.post('/api/v1/admin/payments', {
+    kind: input.kind,
+    amount_cents: input.amountCents,
+    coach_id: input.coachId ?? undefined,
+    client_id: input.clientId ?? undefined,
+    method: input.method ?? undefined,
+    reference: input.reference ?? undefined,
+    status: 'paid',
+  });
+}
+
+export interface ClientOption {
+  id: string;
+  name: string;
+}
+
+/** Every client, for the manual payment form's picker. */
+export async function listClientOptions(): Promise<ClientOption[]> {
+  const page = await api.get<{ items: { id: string; full_name: string | null }[] }>('/api/v1/admin/users?role=client&limit=100&page=1');
+  return page.items
+    .map((row) => ({ id: row.id, name: row.full_name?.trim() || t('بلا اسم') }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'ar'));
 }

@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { readSettings } from '../../data/settings';
 import { earningsByCoach, listPayments, listSubscriptions, revenueByMonth, MONEY_PAGE_SIZE, PAYMENTS_PAGE_SIZE } from '../../data/money';
-import { commission, commissionCovers, commissionReason } from '../../domain/commission';
+import { commissionCovers } from '../../domain/commission';
 import { RevenueChart } from './RevenueChart';
 import { useIdentity } from '../../app/identity';
 import CoachMoney from './CoachMoney';
+import { ManualPayment } from './ManualPayment';
+import { ClientPlanCard } from './ClientPlanCard';
 import { formatCents, formatMonth } from '../../domain/money';
 import { toCommissionConfig } from '../../domain/settings';
 import type { SubscriptionStatus } from '../../lib/database.types';
@@ -134,7 +136,6 @@ function AdminMoney() {
               </thead>
               <tbody>
                 {revenue.data.rows.map((row) => {
-                  const split = commission(config, 'client_payment', row.grossCents);
                   return (
                     <tr
                       key={`${row.month}-${row.currency}`}
@@ -144,18 +145,10 @@ function AdminMoney() {
                       <td className="num px-4 py-3 text-end text-fg-secondary">{row.paymentCount}</td>
                       <td className="num px-4 py-3 text-end text-fg">{formatCents(row.grossCents, row.currency)}</td>
                       <td className="num px-4 py-3 text-end">
-                        {split.ok ? (
-                          <span className="text-fg">{formatCents(split.amountCents, row.currency)}</span>
-                        ) : (
-                          <span className="text-[11px] text-fg-dim">{commissionReason(split.reason, 'client_payment')}</span>
-                        )}
+                        <span className="text-fg">{formatCents(row.platformCents, row.currency)}</span>
                       </td>
                       <td className="num px-4 py-3 text-end">
-                        {split.ok ? (
-                          <span className="text-fg">{formatCents(split.netCents, row.currency)}</span>
-                        ) : (
-                          <span className="text-fg-dim">—</span>
-                        )}
+                        <span className="text-fg">{formatCents(row.coachCents, row.currency)}</span>
                       </td>
                     </tr>
                   );
@@ -165,6 +158,11 @@ function AdminMoney() {
           </div>
           </>
         ) : null}
+      </section>
+
+      <section className="grid gap-4 xl:grid-cols-2">
+        <ManualPayment clientPaymentPercent={config.percentClientPayment} />
+        <ClientPlanCard />
       </section>
 
       <section>
@@ -262,7 +260,6 @@ function AdminMoney() {
               </thead>
               <tbody>
                 {earnings.data.rows.map((row) => {
-                  const split = commission(config, 'coach_subscription', row.grossCents);
                   return (
                     <tr key={`${row.coachId}-${row.currency}`} className="border-b border-hairline last:border-b-0">
                       <td className="px-4 py-3">
@@ -274,14 +271,10 @@ function AdminMoney() {
                       <td className="num px-4 py-3 text-end text-fg-secondary">{row.paymentCount}</td>
                       <td className="num px-4 py-3 text-end text-fg">{formatCents(row.grossCents, row.currency)}</td>
                       <td className="num px-4 py-3 text-end">
-                        {split.ok ? (
-                          <span className="text-fg">{formatCents(split.amountCents, row.currency)}</span>
-                        ) : (
-                          <span className="text-[11px] text-fg-dim">{commissionReason(split.reason, 'coach_subscription')}</span>
-                        )}
+                        <span className="text-fg">{formatCents(row.commissionCents, row.currency)}</span>
                       </td>
                       <td className="num px-4 py-3 text-end">
-                        {split.ok ? <span className="text-fg">{formatCents(split.netCents, row.currency)}</span> : <span className="text-fg-dim">—</span>}
+                        <span className="text-fg">{formatCents(row.netCents, row.currency)}</span>
                       </td>
                     </tr>
                   );

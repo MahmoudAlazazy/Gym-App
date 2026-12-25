@@ -4,6 +4,7 @@ import { ApiError, audit, badRequest, conflict, forbidden, list, notFound, pagin
 import { announceChatMessage } from '../live';
 import { Ctx, route } from '../http';
 import { addMonths, commission, myCoachId, recordPayment, refreshClientsCount } from '../domain';
+import { clientAccess, paymentDestinations, platformPlans, subscribeToPlatformPlan, trialDays } from '../plans';
 import { env } from '../env';
 import { notify } from '../notify';
 
@@ -165,6 +166,9 @@ route({
       unread_messages: Number(unread?.count ?? 0),
       upcoming_sessions: upcoming,
       needs_questionnaire: !(await one(`select 1 from api.goal_profiles where client_id = $1 limit 1`, [user!.id])),
+      // What he may do right now: a coach, a paid plan, or a running trial. The
+      // home screen needs it to draw the trial banner without a second call.
+      access: await clientAccess(user!.id),
     };
   },
 });
@@ -1656,5 +1660,54 @@ route({
       [user!.id, body.cups],
     );
     return { day: row.day, cups: Number(row.cups), goal: WATER_GOAL };
+  },
+});
+
+/* ------------------------------ the client's own plan ------------------------------ */
+
+route({
+  method: 'get',
+  path: '/api/client/plan',
+  tag: 'Client',
+  summary: "The client's own plan: his trial, his subscription, and what the platform sells",
+  description:
+    'A client with no coach gets one trial, whose length the admin sets. This read starts it the first time and reports what is left. The plans are the ones the platform sells; nothing here is invented when the admin has set none.',
+  auth: 'client',
+  handler: async ({ user }: Ctx) => {
+    const access = await clientAccess(user!.id);
+    const plans = await platformPlans();
+    return {
+      access,
+      trial_days: await trialDays(),
+      payment_destinations: await paymentDestinations(),
+      plans: plans.map((row) => ({
+        id: row.id,
+        name: row.name,
+        name_ar: row.name_ar,
+        description: row.description,
+        price_cents: Number(row.price_cents),
+        currency: row.currency ?? 'EGP',
+        interval_months: Number(row.interval_months),
+        sessions_per_month: row.sessions_per_month === null ? null : Number(row.sessions_per_month),
+        features: row.features ?? [],
+        features_ar: row.features_ar ?? [],
+      })),
+    };
+  },
+});
+
+route({
+  method: 'post',
+  path: '/api/client/plan/subscribe',
+  tag: 'Client',
+  summary: "Subscribe to the platform's own plan",
+  description:
+    'Records a client to platform payment and the subscription it buys, in one act. The payment is the platform in full: no commission applies to this stream.',
+  auth: 'client',
+  body: z.object({ plan_id: uuid }),
+  handler: async ({ body, user }: Ctx) => {
+    const result = await subscribeToPlatformPlan(user!.id, body.plan_id);
+    const access = await clientAccess(user!.id);
+    return { ...result, access };
   },
 });
