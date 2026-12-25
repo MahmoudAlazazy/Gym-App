@@ -57,13 +57,19 @@ export function list<T>(items: T[], total: number, page: number, limit: number) 
  * every date column (a meal, an assignment) was written as the day before while
  * the water counter used Africa/Cairo and said today. One day, one definition.
  */
-export function today(): string {
+/** The club's calendar date for one instant. Exported so the rule can be tested
+ *  at a chosen time instead of only at whatever time the suite happens to run. */
+export function dateInCairo(at: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Africa/Cairo',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  }).format(new Date());
+  }).format(at);
+}
+
+export function today(): string {
+  return dateInCairo(new Date());
 }
 
 export function maskEmail(email: string): string {
