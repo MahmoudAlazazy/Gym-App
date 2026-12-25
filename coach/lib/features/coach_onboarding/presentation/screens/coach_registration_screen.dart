@@ -8,6 +8,7 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/auth_surface.dart';
 import '../../../../core/ui/widgets/receipt_picker.dart';
+import '../../domain/coach_application_form.dart';
 import '../../domain/entities/coach_application.dart';
 import '../widgets/coach_decor.dart';
 import '../widgets/coach_fields.dart';
@@ -106,32 +107,32 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
     super.dispose();
   }
 
-  CoachApplication get _application => CoachApplication(
-        fullName: _name.text.trim(),
-        email: _email.text.trim(),
-        phone: _phone.text.trim(),
-        dateOfBirth: _dob,
-        country: _country,
-        specialities: _specialities.toList(),
-        yearsExperience: int.tryParse(_years.text.trim()),
-        certifications: _certs.text.trim(),
-        bio: _bio.text.trim(),
-        verificationPath: _document,
-      );
+  /// The step rule and the row the API stores are the form's
+  /// (coach_application_form.dart); this copies what is typed into it.
+  final CoachApplicationForm _form = CoachApplicationForm();
+
+  void _syncForm() {
+    _form
+      ..fullName = _name.text
+      ..email = _email.text
+      ..phone = _phone.text
+      ..yearsExperience = _years.text
+      ..certifications = _certs.text
+      ..bio = _bio.text
+      ..dateOfBirth = _dob
+      ..country = _country
+      ..specialities = _specialities.toSet()
+      ..verificationPath = _document;
+  }
+
+  CoachApplication get _application {
+    _syncForm();
+    return _form.toApplication();
+  }
 
   bool get _canAdvance {
-    switch (_step) {
-      case 0:
-        return _name.text.trim().isNotEmpty &&
-            _email.text.trim().isNotEmpty &&
-            _phone.text.trim().isNotEmpty &&
-            _dob != null &&
-            (_country?.isNotEmpty ?? false);
-      case 1:
-        return _specialities.isNotEmpty && (int.tryParse(_years.text.trim()) ?? -1) >= 0;
-      default:
-        return _document?.isNotEmpty ?? false;
-    }
+    _syncForm();
+    return _form.canAdvanceFrom(_step);
   }
 
   Future<void> _pickDocument() async {
