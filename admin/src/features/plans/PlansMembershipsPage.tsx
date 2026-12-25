@@ -11,8 +11,6 @@ import {
   updatePlatformPlan,
   type PlatformPlan,
 } from '../../data/platformPlans';
-import { formatCents } from '../../domain/money';
-import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { EmptyState } from '../../ui/EmptyState';
@@ -20,6 +18,7 @@ import { Field, Input, Select } from '../../ui/Field';
 import { Notice } from '../../ui/Notice';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Skeleton } from '../../ui/Skeleton';
+import { PlanCard } from './PlanCard';
 import { t } from '../../lib/copy';
 
 type Audience = 'client' | 'platform_coach';
@@ -164,39 +163,36 @@ function PlanSection({
           <EmptyState title={t('تعذّرت قراءة الخطط')} body={(query.error as Error)?.message ?? ''} />
         </div>
       ) : (query.data ?? []).length === 0 ? (
-        <p className="mt-4 text-[12.5px] text-fg-dim">{t('مفيش خطط لسه — اضغط إضافة خطة عشان تضيف أول واحدة.')}</p>
+        <div className="mt-4 space-y-3">
+          <p className="text-[12.5px] text-fg-dim">{t('مفيش خطط لسه — اضغط إضافة خطة عشان تضيف أول واحدة.')}</p>
+          {/* The shape of a card, drawn once and marked as a preview: it carries
+              no price of anybody's and no action. */}
+          <div className="grid gap-3 md:grid-cols-2">
+            <PlanCard
+              preview
+              name={t('اسم الخطة')}
+              priceCents={0}
+              intervalMonths={1}
+              features={[t('أول بند في الخطة'), t('تاني بند'), t('تالت بند')]}
+              active
+              subscribers={0}
+            />
+          </div>
+        </div>
       ) : (
-        <div className="table-frame mt-4">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th className="px-4 py-3 font-semibold text-fg-secondary">{t('الاسم')}</th>
-                <th className="px-4 py-3 font-semibold text-fg-secondary">{t('المدة')}</th>
-                <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">{t('السعر')}</th>
-                <th className="px-4 py-3 font-semibold text-fg-secondary">{t('الحالة')}</th>
-                <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">{t('مشتركين')}</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {(query.data ?? []).map((plan) => (
-                <tr key={plan.id} className="border-b border-hairline last:border-b-0">
-                  <td className="px-4 py-3 text-fg">{plan.nameAr || plan.name}</td>
-                  <td className="px-4 py-3 text-fg-secondary">{durationLabel(plan.intervalMonths)}</td>
-                  <td className="num px-4 py-3 text-end text-fg">{formatCents(plan.priceCents, 'EGP')}</td>
-                  <td className="px-4 py-3">
-                    <Badge tone={plan.isActive ? 'green' : 'neutral'}>{plan.isActive ? t('معروضة') : t('مخفية')}</Badge>
-                  </td>
-                  <td className="num px-4 py-3 text-end text-fg-secondary">{plan.subscribers}</td>
-                  <td className="num px-4 py-3 text-end">
-                    <Button variant="ghost" size="sm" onClick={() => onEdit(plan)}>
-                      {t('تعديل')}
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
+          {(query.data ?? []).map((plan) => (
+            <PlanCard
+              key={plan.id}
+              name={plan.nameAr || plan.name}
+              priceCents={plan.priceCents}
+              intervalMonths={plan.intervalMonths}
+              features={plan.featuresAr.length ? plan.featuresAr : plan.features}
+              active={plan.isActive}
+              subscribers={plan.subscribers}
+              onEdit={() => onEdit(plan)}
+            />
+          ))}
         </div>
       )}
     </Card>
