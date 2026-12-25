@@ -15,6 +15,7 @@ import 'package:fit_club_coach/features/coach_ai_analysis/data/pose_detector.dar
 import 'package:fit_club_coach/features/coach_ai_analysis/data/video_downloader.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/data/video_frame_source.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/domain/analysis_report.dart';
+import 'package:fit_club_coach/features/coach_ai_analysis/data/analysis_report_json.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/domain/analysis_repository.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/domain/coach_review.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/domain/exercise_spec.dart';
@@ -130,7 +131,7 @@ class _NoDownloader implements VideoDownloader {
 class _RecordRepository implements AnalysisRepository {
   @override
   Future<AnalysisRecord> load(String formCheckId) async => AnalysisRecord(
-        report: AnalysisReport.fromJson(formCheckId, {
+        report: analysisReportFromJson(formCheckId, {
           'exercise_id': 'squat',
           'exercise_label': 'سكوات',
           'status': 'completed',

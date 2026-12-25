@@ -3,6 +3,7 @@ import 'package:fit_club_coach/features/coach_ai_analysis/data/pose_detector.dar
 import 'package:fit_club_coach/features/coach_ai_analysis/data/video_downloader.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/data/video_frame_source.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/domain/analysis_report.dart';
+import 'package:fit_club_coach/features/coach_ai_analysis/data/analysis_report_json.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/domain/analysis_repository.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/domain/coach_review.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/domain/exercise_spec.dart';
@@ -90,7 +91,7 @@ const _formCheck = FormCheck(
 );
 
 AnalysisReport _report({List<Map<String, Object?>> issues = const []}) =>
-    AnalysisReport.fromJson('clip-1', {
+    analysisReportFromJson('clip-1', {
       'exercise_id': 'squat',
       'exercise_label': 'سكوات',
       'status': 'completed',

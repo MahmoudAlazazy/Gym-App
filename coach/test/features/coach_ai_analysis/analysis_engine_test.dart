@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:fit_club_coach/features/coach_ai_analysis/domain/analysis_report.dart';
+import 'package:fit_club_coach/features/coach_ai_analysis/data/analysis_report_json.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/domain/coach_review.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/domain/engines/analysis_engine.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/domain/engines/movement_analysis.dart';
@@ -324,7 +325,7 @@ void main() {
         exerciseLabel: 'سكوات',
         now: DateTime(2026, 12, 20, 4, 30),
       );
-      final restored = AnalysisReport.fromJson('clip-7', report.toJson());
+      final restored = analysisReportFromJson('clip-7', report.toJson());
       expect(restored.repetitionCount, report.repetitionCount);
       expect(restored.issues.first.code, report.issues.first.code);
       expect(restored.confidence, closeTo(report.confidence, 0.05));
