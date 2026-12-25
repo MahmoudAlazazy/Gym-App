@@ -478,8 +478,8 @@ class _StepHeader extends StatelessWidget {
                       color: step == i
                           ? AppColors.red
                           : step > i
-                              ? AppColors.red.withOpacity(0.65)
-                              : AppColors.textSecondary.withOpacity(0.45)),
+                              ? AppColors.red.withValues(alpha: 0.65)
+                              : AppColors.textSecondary.withValues(alpha: 0.45)),
                 ),
                 child: step > i
                     ? const Icon(Icons.check, size: 17, color: Colors.white)

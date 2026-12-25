@@ -276,22 +276,9 @@ route({
 
 /* ------------------------------ clients ------------------------------ */
 
-route({
-  method: 'get',
-  path: '/api/coach/clients',
-  tag: 'Coach',
-  summary: 'My client roster',
-  auth: 'coach-approved',
-  query: z.object({ q: z.string().trim().max(80).optional() }),
-  handler: async ({ query, user }: Ctx) => {
-    const params: unknown[] = [user!.id];
-    let clause = '';
-    if (query.q) {
-      params.push(`%${query.q}%`);
-      clause = `and (u.full_name ilike $${params.length} or u.email ilike $${params.length})`;
-    }
-    const items = await q<any>(
-      `select u.id, u.email, u.full_name, u.phone, u.avatar_url,
+/// The roster row: one client as both the list and the client page show him.
+/// Written once, so the two pages cannot disagree about the same client.
+const ROSTER_COLUMNS = `select u.id, u.email, u.full_name, u.phone, u.avatar_url,
               s.id as subscription_id, s.status as subscription_status,
               s.current_period_end, s.created_at as joined_on,
               p.name as plan_name,
@@ -317,8 +304,9 @@ route({
               nx.title_ar as next_session_title_ar,
               gp.goal, gp.weight_kg, gp.height_cm, gp.age, gp.experience_level,
               gp.days_per_week, gp.place, gp.injuries, gp.notes,
-              gp.created_at as answers_at
-         from api.subscriptions s join api.users u on u.id = s.client_id
+              gp.created_at as answers_at`;
+
+const ROSTER_FROM = `from api.subscriptions s join api.users u on u.id = s.client_id
          left join api.plans p on p.id = s.plan_id
          left join lateral (select t.* from api.training_programs t
                              where t.client_id = u.id and t.coach_id = $1 and t.is_active
@@ -343,7 +331,24 @@ route({
          left join lateral (select g.* from api.goal_profiles g
                              where g.client_id = u.id order by g.created_at desc limit 1) gp on true
         where s.coach_id = $1 and s.status in ('active','past_due') and u.deleted_at is null ${clause}
-        order by u.full_name`,
+        order by u.full_name`;
+
+route({
+  method: 'get',
+  path: '/api/coach/clients',
+  tag: 'Coach',
+  summary: 'My client roster',
+  auth: 'coach-approved',
+  query: z.object({ q: z.string().trim().max(80).optional() }),
+  handler: async ({ query, user }: Ctx) => {
+    const params: unknown[] = [user!.id];
+    let clause = '';
+    if (query.q) {
+      params.push(`%${query.q}%`);
+      clause = `and (u.full_name ilike $${params.length} or u.email ilike $${params.length})`;
+    }
+    const items = await q<any>(
+      `${ROSTER_COLUMNS} ${ROSTER_FROM} where s.coach_id = $1 and s.status in ('active','past_due') and u.deleted_at is null ${clause} order by u.full_name`,
       params,
     );
     return { items };
@@ -358,6 +363,12 @@ route({
   auth: 'coach-approved',
   handler: async ({ params, user }: Ctx) => {
     const client = await clientOfCoach(user!.id, params.id);
+    // The same row the roster lists, so the page opened from the list and the
+    // page opened from a deep link show one client the same way.
+    const roster = await one<any>(
+      `${ROSTER_COLUMNS} ${ROSTER_FROM} where s.coach_id = $1 and u.id = $2 limit 1`,
+      [user!.id, params.id],
+    );
     const goal = await one<any>(`select * from api.goal_profiles where client_id = $1 order by created_at desc limit 1`, [params.id]);
     const targets = await q<any>(
       `select * from api.nutrition_targets where client_id = $1 order by effective_from desc, created_at desc limit 5`,
@@ -386,7 +397,7 @@ route({
         order by e.created_at desc limit 10`,
       [params.id],
     );
-    return { client, goal_profile: goal, nutrition_targets: targets, program, recent_assignments: assignments, recent_meals: meals };
+    return { client, roster, goal_profile: goal, nutrition_targets: targets, program, recent_assignments: assignments, recent_meals: meals };
   },
 });
 
@@ -1667,11 +1678,29 @@ route({
         order by created_at desc limit ${query.limit}`,
       args,
     );
-    await q(
-      `update api.chat_messages set read_at = now() where client_id = $1 and coach_id = $2 and sender_id <> $2 and read_at is null`,
+    return { items: items.reverse() };
+  },
+});
+
+route({
+  method: 'post',
+  path: '/api/coach/chat/:clientId/read',
+  tag: 'Coach',
+  summary: "Mark a client's messages read",
+  description:
+    'A read is a GET and stays one: marking messages read is a write, so it has its own call and is not repeated by a retry.',
+  auth: 'coach-approved',
+  handler: async ({ params, user }: Ctx) => {
+    await assertCoachOwnsClient(user!.id, params.clientId);
+    const row = await one<{ count: number }>(
+      `with marked as (
+         update api.chat_messages set read_at = now()
+          where client_id = $1 and coach_id = $2 and sender_id <> $2 and read_at is null
+          returning 1)
+       select count(*)::int as count from marked`,
       [params.clientId, user!.id],
     );
-    return { items: items.reverse() };
+    return { marked: row?.count ?? 0 };
   },
 });
 

@@ -117,11 +117,15 @@ class ApiClientsRepository implements ClientsRepository {
   Future<ClientDetail> loadDetail(String clientId) async {
     final data = await _api.get('/api/v1/coach/clients/$clientId');
     final map = data is Map<String, dynamic> ? data : const <String, dynamic>{};
-    final clients = await loadClients();
-    final client = clients.firstWhere(
-      (c) => c.id == clientId,
-      orElse: () => CoachClient(id: clientId, fullName: (map['client'] as Map<String, dynamic>?)?['full_name'] as String?),
-    );
+    // The page's own call already carries this client in the same shape the
+    // roster lists him: no second request, and no roster to search through.
+    final row = map['roster'];
+    final client = row is Map<String, dynamic>
+        ? _client(row)
+        : CoachClient(
+            id: clientId,
+            fullName: (map['client'] as Map<String, dynamic>?)?['full_name'] as String?,
+          );
 
     final rows = (map['recent_assignments'] as List<dynamic>? ?? const <dynamic>[])
         .whereType<Map<String, dynamic>>()

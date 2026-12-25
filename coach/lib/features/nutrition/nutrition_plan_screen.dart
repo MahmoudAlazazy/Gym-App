@@ -276,7 +276,7 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        color: AppColors.green.withOpacity(0.16),
+                        color: AppColors.green.withValues(alpha: 0.16),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(l.nutSent,

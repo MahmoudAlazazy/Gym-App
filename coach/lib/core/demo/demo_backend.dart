@@ -30,7 +30,7 @@ import '../../features/sessions/domain/coach_session.dart';
 /// It holds sample rows so every screen can be built and reviewed, it accepts
 /// writes and keeps them in memory for the session, and it never pretends a
 /// write reached a database: screens that show it carry the DEMO badge. Nothing
-/// in this file is read when Supabase is configured.
+/// in this file is read when a build asks for the demo wiring.
 class DemoBackend
     implements
         CoachRepository,

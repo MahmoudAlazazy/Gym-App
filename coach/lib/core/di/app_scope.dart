@@ -42,10 +42,10 @@ import '../session/session_expiry.dart';
 
 /// Everything a screen needs to read or write, in one place.
 ///
-/// With Supabase configured the app talks to the project; without it every
-/// repository is the demo one, which holds sample rows and saves nothing. That
-/// is what lets the whole UI be reviewed on a machine with no backend, and it
-/// is why every screen that shows demo rows carries the DEMO badge.
+/// With an API address the app talks to the FIT CLUB API; a build that asks for
+/// the demo wiring gets repositories over sample rows that save nothing. That is
+/// what lets the whole UI be reviewed on a machine with no backend, and it is
+/// why every screen that shows demo rows carries the DEMO badge.
 class AppScope extends InheritedWidget {
   const AppScope({
     super.key,
@@ -133,8 +133,8 @@ class AppScope extends InheritedWidget {
     return ApiHomeSource(api);
   }
 
-  /// Form checks have no Supabase twin: the client app sends clips through the
-  /// API, so the coach reads the same rows there.
+  /// Form checks live on the API only: the client app sends clips through it,
+  /// so the coach reads the same rows there.
   static FormChecksRepository? _formChecksRepository() {
     if (!ApiConfig.isConfigured) return null;
     return ApiFormChecksRepository(api);
@@ -295,8 +295,10 @@ class AppScope extends InheritedWidget {
   ///
   /// The API is where the coach lives and its address has a default, so a plain
   /// `flutter run` on a fresh clone is live: nothing has to be created first.
-  /// The demo wiring is for a build that was told to run without a server.
+  /// The demo wiring is for a build that was told to run without a server
+  /// (`--dart-define=DEMO_BACKEND=true`), never a build that forgot its URL.
   static Widget forThisBuild({required Widget child}) {
+    if (ApiConfig.useDemoBackend) return AppScope.demo(child: child);
     if (!ApiConfig.isConfigured) return AppScope.demo(child: child);
     return AppScope.live(child: child);
   }

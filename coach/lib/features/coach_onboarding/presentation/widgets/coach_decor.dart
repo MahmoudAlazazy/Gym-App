@@ -236,8 +236,8 @@ class _SuccessPainter extends CustomPainter {
       // he has not asked for the rays in his artwork to change, so nothing here
       // is restyled to match the reference sheet.
       final colour = s[5] == 1
-          ? AppColors.red.withOpacity(s[4].clamp(0.0, 1.0))
-          : const Color(0xFF8A8A8C).withOpacity(s[4].clamp(0.0, 1.0));
+          ? AppColors.red.withValues(alpha: s[4].clamp(0.0, 1.0))
+          : const Color(0xFF8A8A8C).withValues(alpha: s[4].clamp(0.0, 1.0));
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromCenter(center: Offset.zero, width: wid, height: len),

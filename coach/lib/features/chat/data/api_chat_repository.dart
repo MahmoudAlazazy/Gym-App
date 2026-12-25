@@ -10,8 +10,9 @@ import 'chat_repository.dart';
 /// The coach's inbox and threads, through the FIT CLUB API.
 ///
 /// The API has no socket, so [watchThread] polls the same read: one authority,
-/// at the cost of up to [pollInterval] of freshness. Reading a thread marks the
-/// client's messages read on the server, which is why [markRead] only reads.
+/// at the cost of up to [pollInterval] of freshness. Reading is a GET and only
+/// reads; marking the client's messages read is a write, so it has its own
+/// POST ([markRead]) that a retry never repeats by accident.
 class ApiChatRepository implements ChatRepository {
   ApiChatRepository(this._api, {this.pollInterval = const Duration(seconds: 4)});
 
@@ -142,7 +143,7 @@ class ApiChatRepository implements ChatRepository {
 
   @override
   Future<Either<ChatFailure, Unit>> markRead(String clientId) => guardChat(() async {
-        await _api.get('/api/v1/coach/chat/$clientId', query: {'limit': 1});
+        await _api.post('/api/v1/coach/chat/$clientId/read');
         return unit;
       });
 }

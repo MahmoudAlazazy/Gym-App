@@ -47,7 +47,7 @@ class PrimaryButton extends StatelessWidget {
       height: height,
       width: expanded ? double.infinity : null,
       child: Material(
-        color: onPressed == null ? background.withOpacity(0.5) : background,
+        color: onPressed == null ? background.withValues(alpha: 0.5) : background,
         borderRadius: BorderRadius.circular(radius),
         child: InkWell(
           borderRadius: BorderRadius.circular(radius),
