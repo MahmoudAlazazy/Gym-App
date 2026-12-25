@@ -47,7 +47,14 @@ function intervalLabel(months: number): string {
  * Approving puts it on sale; refusing keeps it off sale and carries the reason
  * back to him.
  */
-export default function PlansPage() {
+/**
+ * The review queue for the tiers a coach sells.
+ *
+ * `embedded` drops this page's own header when it is mounted inside another
+ * page: one page-level title is enough, and the section label above it says
+ * what the queue is.
+ */
+export default function PlansPage({ embedded = false }: { embedded?: boolean }) {
   const [status, setStatus] = useState<PlanReviewStatus | ''>('pending');
   const [page, setPage] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -192,12 +199,14 @@ export default function PlansPage() {
   );
 
   return (
-    <div className="space-y-6">
-      <ScreenHeader
-        eyebrow={t('باقات المدربين')}
-        title={t('باقات المدربين')}
-        subtitle={t('الباقة مبتظهرش للعملاء ومبتتباعش غير بعد الموافقة هنا. الرفض بيسيبها مقفولة وبيرجّع السبب للمدرب.')}
-      />
+    <div className={embedded ? 'space-y-3' : 'space-y-6'}>
+      {embedded ? null : (
+        <ScreenHeader
+          eyebrow={t('باقات المدربين')}
+          title={t('باقات المدربين')}
+          subtitle={t('الباقة مبتظهرش للعملاء ومبتتباعش غير بعد الموافقة هنا. الرفض بيسيبها مقفولة وبيرجّع السبب للمدرب.')}
+        />
+      )}
 
       {review.isError ? (
         <Notice tone="error" title={t('المراجعة ما تمتش')}>
@@ -215,6 +224,8 @@ export default function PlansPage() {
               {' '}{t('أعد المحاولة')}{' '}</Button>
           }
         />
+      ) : selectedId === null ? (
+        <section className="surface-raised rounded-card flex min-h-[22rem] flex-col overflow-hidden">{list}</section>
       ) : (
         <MasterDetail list={list} detail={detail} />
       )}

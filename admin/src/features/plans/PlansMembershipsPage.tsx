@@ -124,7 +124,7 @@ export default function PlansMembershipsPage() {
         <p className="mb-3 mt-1.5 text-[12.5px] text-fg-secondary">
           {t('الباقات اللي المدرب بيسعرها لعملائه. مش جزء من خطط المنصة، وبتتراجع هنا.')}
         </p>
-        <PlansPage />
+        <PlansPage embedded />
       </div>
     </div>
   );
