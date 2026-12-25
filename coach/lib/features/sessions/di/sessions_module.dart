@@ -9,4 +9,5 @@ void registerSessionsModule(GetIt getIt, {required SessionsRepository repository
   getIt.registerFactory<SessionsCubit>(() => SessionsCubit(repository));
 }
 
-final GetIt sessionsContainer = GetIt.instance;
+/// The sessions feature's own container: its own instance, not the global one.
+final GetIt sessionsContainer = GetIt.asNewInstance();

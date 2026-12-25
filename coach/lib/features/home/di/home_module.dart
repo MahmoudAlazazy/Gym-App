@@ -32,4 +32,5 @@ void registerHomeModule(
 }
 
 /// The dashboard's container, the same one the rest of the app uses.
-final GetIt homeContainer = GetIt.instance;
+/// The home feature's own container: its own instance, not the global one.
+final GetIt homeContainer = GetIt.asNewInstance();

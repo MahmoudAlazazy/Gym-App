@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:fit_club_coach/core/demo/demo_backend.dart';
 import 'package:fit_club_coach/core/di/app_scope.dart';
 import 'package:fit_club_coach/core/session/coach_gate.dart';
-import 'package:fit_club_coach/core/session/session_expiry.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
 import 'package:fit_club_coach/features/auth/presentation/screens/sign_in_screen.dart';
 import 'package:fit_club_coach/features/auth/presentation/session_cubit.dart';
@@ -66,7 +65,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('شاشة داخلية'), findsOneWidget);
 
-    SessionExpiry.instance.announce();
+    // The app's own announcement: the one its client was given, not a static.
+    tester.widget<AppScope>(find.byType(AppScope)).expiry!.announce();
     await tester.pumpAndSettle();
 
     expect(find.text('شاشة داخلية'), findsNothing, reason: 'the screen above is closed');

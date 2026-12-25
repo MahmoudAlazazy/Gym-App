@@ -9,4 +9,5 @@ void registerMealsModule(GetIt getIt, {required MealsRepository repository}) {
   getIt.registerFactory<MealsCubit>(() => MealsCubit(repository));
 }
 
-final GetIt mealsContainer = GetIt.instance;
+/// The meals feature's own container: its own instance, not the global one.
+final GetIt mealsContainer = GetIt.asNewInstance();

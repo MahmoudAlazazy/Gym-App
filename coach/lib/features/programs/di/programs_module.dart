@@ -9,4 +9,5 @@ void registerProgramsModule(GetIt getIt, {required ProgramsRepository repository
   getIt.registerFactory<ProgramsCubit>(() => ProgramsCubit(repository));
 }
 
-final GetIt programsContainer = GetIt.instance;
+/// The programs feature's own container: its own instance, not the global one.
+final GetIt programsContainer = GetIt.asNewInstance();

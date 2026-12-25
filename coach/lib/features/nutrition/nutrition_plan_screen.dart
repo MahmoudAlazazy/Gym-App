@@ -15,13 +15,11 @@ import 'nutrition_math.dart';
 import 'nutrition_plan.dart';
 import 'widgets/food_search_sheet.dart';
 
-/// The words this screen adds. Kept beside the screen rather than in the arb
-/// files so the plan feature lands whole; both languages are here, so an English
-/// build does not show Arabic.
-ApiNutritionRepository defaultNutritionRepository() =>
-    // The client the rest of the app shares: a second one would be a second
-    // token refresh on the same expired session.
-    ApiNutritionRepository(AppScope.api);
+/// The repository this screen reads with when its caller did not hand it one:
+/// the client the rest of the app shares, so a second client cannot become a
+/// second token refresh on the same expired session.
+ApiNutritionRepository defaultNutritionRepository(BuildContext context) =>
+    ApiNutritionRepository(AppScope.of(context).api!);
 
 /// One client's nutrition plan, built out of the food catalogue.
 ///
@@ -46,7 +44,8 @@ class NutritionPlanScreen extends StatefulWidget {
 }
 
 class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
-  late final ApiNutritionRepository _repo = widget.repository ?? defaultNutritionRepository();
+  late final ApiNutritionRepository _repo;
+  bool _wired = false;
   late final TextEditingController _title = TextEditingController();
   late final TextEditingController _note = TextEditingController();
 
@@ -57,8 +56,13 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
   String? _flash;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The repository comes from the scope, which is only readable once the
+    // widget is attached: the first read happens here, not in initState.
+    if (_wired) return;
+    _wired = true;
+    _repo = widget.repository ?? defaultNutritionRepository(context);
     _load();
   }
 

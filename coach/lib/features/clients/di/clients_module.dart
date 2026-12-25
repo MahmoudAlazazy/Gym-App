@@ -9,4 +9,5 @@ void registerClientsModule(GetIt getIt, {required ClientsRepository repository})
   getIt.registerFactory<ClientsCubit>(() => ClientsCubit(repository));
 }
 
-final GetIt clientsContainer = GetIt.instance;
+/// The clients feature's own container: its own instance, not the global one.
+final GetIt clientsContainer = GetIt.asNewInstance();

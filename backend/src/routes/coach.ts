@@ -329,9 +329,7 @@ const ROSTER_FROM = `from api.subscriptions s join api.users u on u.id = s.clien
            ) x order by x.scheduled_for asc limit 1
          ) nx on true
          left join lateral (select g.* from api.goal_profiles g
-                             where g.client_id = u.id order by g.created_at desc limit 1) gp on true
-        where s.coach_id = $1 and s.status in ('active','past_due') and u.deleted_at is null ${clause}
-        order by u.full_name`;
+                             where g.client_id = u.id order by g.created_at desc limit 1) gp on true`;
 
 route({
   method: 'get',

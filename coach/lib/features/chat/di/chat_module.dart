@@ -32,5 +32,8 @@ void registerChatModule(GetIt getIt, {required ChatRepository repository}) {
   );
 }
 
-/// The chat feature's one container.
-final GetIt chatContainer = GetIt.instance;
+/// The chat feature's own container.
+///
+/// Its own instance, not [GetIt.instance]: a feature cannot read another
+/// feature's registrations by accident.
+final GetIt chatContainer = GetIt.asNewInstance();
