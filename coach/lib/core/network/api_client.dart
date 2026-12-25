@@ -6,6 +6,7 @@ import 'package:http_parser/http_parser.dart';
 
 import '../error/app_exception.dart';
 import 'api_config.dart';
+import 'certificate_pinning.dart';
 import 'token_store.dart';
 import '../observability/app_log.dart';
 
@@ -40,7 +41,7 @@ class ApiClient {
     this.onTokensChanged,
     this.onSessionExpired,
   })  : _tokens = tokenStore,
-        _http = httpClient ?? http.Client(),
+        _http = httpClient ?? apiHttpClientFor(baseUrl ?? ApiConfig.normalizedBaseUrl),
         _baseUrl = baseUrl ?? ApiConfig.normalizedBaseUrl;
 
   final TokenStore _tokens;
