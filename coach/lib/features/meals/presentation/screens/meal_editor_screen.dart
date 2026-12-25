@@ -20,7 +20,8 @@ import '../../data/meals_repository.dart';
 import '../../domain/coach_meal.dart';
 import '../../domain/meal_form.dart';
 import '../meals_cubit.dart';
-import '../../../../core/ui/widgets/network_photo.dart';
+import '../widgets/meal_barcode_card.dart';
+import '../widgets/meal_photo_card.dart';
 
 part 'meal_editor_screen_sections.dart';
 
@@ -137,7 +138,7 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                 children: [
-                  _photoCard(context, l),
+                  MealPhotoCard(bytes: _photoBytes, url: _existingPhotoUrl, onTap: _pickPhoto),
                   const SizedBox(height: 14),
                   CoachField(
                       key: const ValueKey<String>('meal-name-ar'),
@@ -208,69 +209,11 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  SectionCard(
-                    title: l.barcodeLabel,
-                    child: Column(
-                      children: [
-                        CoachField(
-                          label: l.barcodeLabel,
-                          controller: _barcode,
-                          keyboardType: TextInputType.number,
-                          hint: '6221034100706',
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: _lookingUp ? null : _lookUpBarcode,
-                                style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(
-                                      color: AppColors.hairlineStrong),
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 13),
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12)),
-                                ),
-                                icon: _lookingUp
-                                    ? const SizedBox(
-                                        width: 14,
-                                        height: 14,
-                                        child: CircularProgressIndicator(
-                                            strokeWidth: 1.6,
-                                            color: AppColors.red),
-                                      )
-                                    : const Icon(Icons.qr_code_scanner_rounded,
-                                        size: 17,
-                                        color: AppColors.textSecondary),
-                                label: ScriptText(l.barcodeLookup,
-                                    style: AppTypography.label
-                                        .copyWith(fontSize: 12.5)),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: _pickFromCatalogue,
-                                style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(
-                                      color: AppColors.hairlineStrong),
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 13),
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12)),
-                                ),
-                                icon: const Icon(Icons.menu_book_outlined,
-                                    size: 17, color: AppColors.textSecondary),
-                                label: ScriptText(l.fromCatalogue,
-                                    style: AppTypography.label
-                                        .copyWith(fontSize: 12.5)),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+                  MealBarcodeCard(
+                    controller: _barcode,
+                    lookingUp: _lookingUp,
+                    onLookUp: _lookUpBarcode,
+                    onPickCatalogue: _pickFromCatalogue,
                   ),
                   const SizedBox(height: 14),
                   Row(
@@ -306,11 +249,6 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
   /// The card is as wide as the screen and 168 tall, so that is the most the
   /// screen can show: decoding the camera's own resolution holds ~48 MB of
   /// pixels for one preview.
-  int _photoDecodeWidth(BuildContext context) =>
-      (MediaQuery.of(context).size.width *
-              MediaQuery.of(context).devicePixelRatio)
-          .round();
-
 }
 
 /// The shared food catalogue, searched by name in either language.
