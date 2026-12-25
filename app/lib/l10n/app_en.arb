@@ -599,6 +599,15 @@
     }
   },
   "chatNotLive": "Not live. It reads when you open it.",
+  "chatYou": "You",
+  "chatLastMessage": "Last message {time}",
+  "@chatLastMessage": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "chatLoadedAt": "Last read at {time}",
   "@chatLoadedAt": {
     "placeholders": {

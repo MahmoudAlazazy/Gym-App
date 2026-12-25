@@ -2459,6 +2459,18 @@ abstract class AppLocalizations {
   /// **'Not live. It reads when you open it.'**
   String get chatNotLive;
 
+  /// No description provided for @chatYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get chatYou;
+
+  /// No description provided for @chatLastMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Last message {time}'**
+  String chatLastMessage(String time);
+
   /// No description provided for @chatLoadedAt.
   ///
   /// In en, this message translates to:

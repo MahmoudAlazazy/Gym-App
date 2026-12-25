@@ -1315,6 +1315,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatNotLive => 'Not live. It reads when you open it.';
 
   @override
+  String get chatYou => 'You';
+
+  @override
+  String chatLastMessage(String time) {
+    return 'Last message $time';
+  }
+
+  @override
   String chatLoadedAt(String time) {
     return 'Last read at $time';
   }

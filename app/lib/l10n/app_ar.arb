@@ -585,6 +585,15 @@
     }
   },
   "chatNotLive": "مش مباشر. بيقرا لما تفتح الشاشة.",
+  "chatYou": "أنت",
+  "chatLastMessage": "آخر رسالة {time}",
+  "@chatLastMessage": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "chatLoadedAt": "آخر قراءة الساعة {time}",
   "@chatLoadedAt": {
     "placeholders": {

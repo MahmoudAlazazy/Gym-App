@@ -1337,6 +1337,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chatNotLive => 'مش مباشر. بيقرا لما تفتح الشاشة.';
 
   @override
+  String get chatYou => 'أنت';
+
+  @override
+  String chatLastMessage(String time) {
+    return 'آخر رسالة $time';
+  }
+
+  @override
   String chatLoadedAt(String time) {
     return 'آخر قراءة الساعة $time';
   }

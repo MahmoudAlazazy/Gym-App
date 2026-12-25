@@ -279,6 +279,17 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
+  /// "Last message 18:26" for the header, from the newest message the thread
+  /// holds. Null while the thread is empty, so the header keeps its status line
+  /// instead of inventing a time.
+  String? _lastMessageLine(AppLocalizations l) {
+    final messages = _messages;
+    if (messages.isEmpty) return null;
+    final at = messages.last.sentAt;
+    return l.chatLastMessage(
+        '${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}');
+  }
+
   Widget _thread(BuildContext context) {
     final l = AppLocalizations.of(context);
     final cubit = widget.cubit;
@@ -302,6 +313,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ChatHeader(
               title: widget.coachName ?? l.chatTitle,
               onBack: () => Navigator.of(context).maybePop(),
+              lastMessageLine: _lastMessageLine(l),
               // Live: no line at all, because a live screen needs no apology.
               // If the socket drops, the thread stays and the line comes back
               // saying when it was last read.
