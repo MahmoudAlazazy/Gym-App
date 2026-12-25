@@ -17,6 +17,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../di/chat_module.dart';
 import '../../domain/chat_message.dart';
 import '../chat_thread_cubit.dart';
+import '../voice_note_cubit.dart';
 import '../widgets/pending_message_bubble.dart';
 import '../pending_message.dart';
 import '../widgets/chat_day_divider.dart';
@@ -55,9 +56,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
   ChatThreadCubit? _cubit;
   bool _landedOnNewest = false;
   final VoiceRecorder _recorder = VoiceRecorder();
-  Timer? _tick;
-  bool _recording = false;
-  int _recordedSeconds = 0;
+  final VoiceNoteCubit _voice = VoiceNoteCubit();
 
   @override
   void didChangeDependencies() {
@@ -86,7 +85,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
   void dispose() {
     _scroll.removeListener(_maybeLoadOlder);
     if (widget.controller == null) _cubit?.close();
-    _tick?.cancel();
+    _voice.close();
     _recorder.dispose();
     _text.dispose();
     _scroll.dispose();
@@ -122,7 +121,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
   /// no recorder writes no file; both are said out loud instead of a timer that
   /// counts for nothing.
   Future<void> _startRecording() async {
-    if (_recording) return;
+    if (_voice.state.recording) return;
     final l = AppLocalizations.of(context);
     bool started;
     try {
@@ -138,34 +137,19 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
         ..showSnackBar(SnackBar(content: ScriptText(l.chatMicDenied)));
       return;
     }
-    setState(() {
-      _recording = true;
-      _recordedSeconds = 0;
-    });
-    _tick?.cancel();
-    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() => _recordedSeconds += 1);
-    });
+    _voice.start();
   }
 
   Future<void> _cancelRecording() async {
-    _tick?.cancel();
+    _voice.cancel();
     await _recorder.cancel();
-    if (!mounted) return;
-    setState(() {
-      _recording = false;
-      _recordedSeconds = 0;
-    });
   }
 
   Future<void> _sendRecording() async {
     final l = AppLocalizations.of(context);
-    _tick?.cancel();
-    final seconds = _recordedSeconds;
-    setState(() => _recording = false);
+    final seconds = _voice.stop();
     final bytes = await _recorder.stop();
     if (!mounted) return;
-    setState(() => _recordedSeconds = 0);
     if (bytes == null || seconds < 1) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -193,7 +177,10 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
     if (cubit == null) return const SizedBox.shrink();
     return BlocBuilder<ChatThreadCubit, ChatThreadState>(
       bloc: cubit,
-      builder: (context, state) => _body(context, cubit, state),
+      builder: (context, state) => BlocBuilder<VoiceNoteCubit, VoiceNoteState>(
+        bloc: _voice,
+        builder: (context, voice) => _body(context, cubit, state, voice),
+      ),
     );
   }
 

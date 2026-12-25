@@ -1,7 +1,12 @@
 part of 'chat_thread_screen.dart';
 
 extension _ChatThreadScreenStateSections on _ChatThreadScreenState {
-  Widget _body(BuildContext context, ChatThreadCubit cubit, ChatThreadState state) {
+  Widget _body(
+    BuildContext context,
+    ChatThreadCubit cubit,
+    ChatThreadState state,
+    VoiceNoteState voice,
+  ) {
     final l = AppLocalizations.of(context);
     final messages = state.messages;
 
@@ -84,7 +89,7 @@ extension _ChatThreadScreenStateSections on _ChatThreadScreenState {
                 color: AppColors.surface,
                 border: Border(top: BorderSide(color: AppColors.hairline)),
               ),
-              child: _recording
+              child: voice.recording
                   ? Row(
                       children: [
                         Container(
@@ -93,7 +98,7 @@ extension _ChatThreadScreenStateSections on _ChatThreadScreenState {
                           decoration: const BoxDecoration(color: AppColors.red, shape: BoxShape.circle),
                         ),
                         const SizedBox(width: 9),
-                        Text(_clock(_recordedSeconds),
+                        Text(_clock(voice.seconds),
                             style: AppTypography.title.copyWith(fontSize: 15, fontFeatures: const [])),
                         const SizedBox(width: 8),
                         Expanded(
