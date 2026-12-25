@@ -23,6 +23,8 @@ export type ApiPath =
   | '/api/v1/admin/overview'
   | '/api/v1/admin/payments'
   | '/api/v1/admin/plans'
+  | '/api/v1/admin/platform-plans'
+  | '/api/v1/admin/platform-plans/{id}'
   | '/api/v1/admin/plans/{id}'
   | '/api/v1/admin/receipts'
   | '/api/v1/admin/revenue'
@@ -149,6 +151,7 @@ export type ApiPathFilled =
   | `/api/v1/admin/coach-applications/${string}/approve`
   | `/api/v1/admin/coach-applications/${string}/reject`
   | `/api/v1/admin/coaches/${string}`
+  | `/api/v1/admin/platform-plans/${string}`
   | `/api/v1/admin/content/pages/${string}`
   | `/api/v1/admin/plans/${string}`
   | `/api/v1/admin/subscriptions/${string}/approve`
@@ -222,6 +225,8 @@ export const API_OPERATIONS: Record<ApiPath, readonly string[]> = {
   '/api/v1/admin/overview': ['GET'],
   '/api/v1/admin/payments': ['GET', 'POST'],
   '/api/v1/admin/plans': ['GET'],
+  '/api/v1/admin/platform-plans': ['GET', 'POST'],
+  '/api/v1/admin/platform-plans/{id}': ['PATCH'],
   '/api/v1/admin/plans/{id}': ['PATCH'],
   '/api/v1/admin/receipts': ['GET'],
   '/api/v1/admin/revenue': ['GET'],

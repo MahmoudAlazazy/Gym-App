@@ -45,7 +45,7 @@ const map = (row: ApiPlan): PlatformPlan => ({
 });
 
 export async function listPlatformPlans(audience: 'client' | 'platform_coach'): Promise<PlatformPlan[]> {
-  const data = await api.get<{ items: ApiPlan[] }>(`/api/v1/admin/plans?audience=${audience}`);
+  const data = await api.get<{ items: ApiPlan[] }>(`/api/v1/admin/platform-plans?audience=${audience}`);
   return data.items.map(map);
 }
 
@@ -61,7 +61,7 @@ export interface PlanInput {
 }
 
 export async function createPlatformPlan(input: PlanInput): Promise<void> {
-  await api.post('/api/v1/admin/plans', {
+  await api.post('/api/v1/admin/platform-plans', {
     audience: input.audience,
     name: input.name,
     name_ar: input.nameAr ?? undefined,
@@ -74,7 +74,7 @@ export async function createPlatformPlan(input: PlanInput): Promise<void> {
 }
 
 export async function updatePlatformPlan(id: string, input: Partial<PlanInput>): Promise<void> {
-  await api.patch(`/api/v1/admin/plans/${id}`, {
+  await api.patch(`/api/v1/admin/platform-plans/${id}`, {
     name: input.name,
     name_ar: input.nameAr,
     price_cents: input.priceCents,

@@ -509,7 +509,7 @@ route({
 
 route({
   method: 'get',
-  path: '/api/admin/plans',
+  path: '/api/admin/platform-plans',
   tag: 'Super Admin',
   summary: 'The plans the platform sells, by audience',
   description:
@@ -530,7 +530,7 @@ route({
 
 route({
   method: 'post',
-  path: '/api/admin/plans',
+  path: '/api/admin/platform-plans',
   tag: 'Super Admin',
   summary: 'Add a plan the platform sells',
   description: "A client plan has no coach: it belongs to the platform, and the money it brings is the platform's in full.",
@@ -561,7 +561,7 @@ route({
 
 route({
   method: 'patch',
-  path: '/api/admin/plans/:id',
+  path: '/api/admin/platform-plans/:id',
   tag: 'Super Admin',
   summary: 'Change a plan the platform sells',
   auth: 'admin',
