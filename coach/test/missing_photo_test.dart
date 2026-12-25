@@ -13,6 +13,8 @@ import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/fake_image_cache.dart';
+
 /// A meal picture that does not answer leaves the app's own mark.
 ///
 /// All three tiles used to hand the failure to Flutter, which draws a red X -
@@ -97,6 +99,7 @@ Future<void> _pump(WidgetTester tester, Widget screen,
 
 void main() {
   testWidgets('a meal in the library falls back to its own mark', (tester) async {
+    useFakeImageCache(failing: true);
     final cubit = MealsCubit(_Meals());
     await cubit.load();
     await _pump(tester, MealLibraryScreen(controller: cubit));
@@ -108,6 +111,7 @@ void main() {
 
   testWidgets('the meal editor falls back to the card that asks for a photo',
       (tester) async {
+    useFakeImageCache(failing: true);
     await _pump(tester, MealEditorScreen(repository: _Meals(), meal: _meal));
 
     expect(find.byIcon(Icons.add_a_photo_outlined), findsWidgets);
@@ -117,6 +121,7 @@ void main() {
   });
 
   testWidgets('a client check-in falls back to its own mark', (tester) async {
+    useFakeImageCache(failing: true);
     final detail = ClientDetailCubit(_Clients(), 'c-1');
     await detail.load();
     await _pump(tester, ClientDetailScreen(clientId: 'c-1', controller: detail),

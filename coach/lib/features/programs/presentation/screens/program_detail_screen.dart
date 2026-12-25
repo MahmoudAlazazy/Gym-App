@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/network/api_config.dart';
@@ -17,6 +16,7 @@ import '../../../sessions/presentation/widgets/assign_sheet.dart';
 import '../../domain/training_program.dart';
 import '../programs_cubit.dart';
 import 'program_editor_screen.dart';
+import '../../../../core/ui/widgets/network_photo.dart';
 
 /// One program, week by week, as a timeline of its training days.
 ///
@@ -469,13 +469,13 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
                 color: AppColors.surfaceAlt,
                 child: const Icon(Icons.image_not_supported_outlined, size: 15, color: AppColors.textDim),
               )
-            : CachedNetworkImage(
-                imageUrl: '${ApiConfig.normalizedBaseUrl}$path',
+            : NetworkPhoto(
+                url: '${ApiConfig.normalizedBaseUrl}$path',
                 fit: BoxFit.cover,
-                memCacheWidth:
+                decodeWidth:
                     (40 * MediaQuery.of(context).devicePixelRatio).round(),
-                placeholder: (context, url) => Container(color: AppColors.surfaceAlt),
-                errorWidget: (context, url, error) => Container(
+                placeholder: Container(color: AppColors.surfaceAlt),
+                fallback: Container(
                   color: AppColors.surfaceAlt,
                   child: const Icon(Icons.image_not_supported_outlined, size: 15, color: AppColors.textDim),
                 ),

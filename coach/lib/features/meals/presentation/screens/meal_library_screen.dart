@@ -12,6 +12,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/coach_meal.dart';
 import '../meals_cubit.dart';
 import 'meal_editor_screen.dart';
+import '../../../../core/ui/widgets/network_photo.dart';
 
 /// The coach's own meals: what he puts together once and hands to every client
 /// who needs it.
@@ -151,16 +152,15 @@ class MealLibraryScreen extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: photo == null
                   ? const Icon(Icons.restaurant_outlined, size: 20, color: AppColors.textDim)
-                  : Image.network(photo,
+                  : NetworkPhoto(
+                      url: photo,
                       fit: BoxFit.cover,
-                      cacheWidth:
+                      decodeWidth:
                           (56 * MediaQuery.of(context).devicePixelRatio).round(),
                       // A picture that does not answer is the same case as no
                       // picture: the tile's own mark, not Flutter's red X.
-                      errorBuilder: (context, error, stack) => const Icon(
-                          Icons.restaurant_outlined,
-                          size: 20,
-                          color: AppColors.textDim)),
+                      fallback: const Icon(Icons.restaurant_outlined,
+                          size: 20, color: AppColors.textDim)),
             ),
             const SizedBox(width: 12),
             Expanded(

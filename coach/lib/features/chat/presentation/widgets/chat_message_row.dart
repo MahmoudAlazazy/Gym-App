@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
@@ -8,6 +7,7 @@ import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/chat_message.dart';
 import 'chat_voice_note.dart';
+import '../../../../core/ui/widgets/network_photo.dart';
 
 /// One message in a thread: the sender's name, the words, and the picture, note
 /// or clip that came with them.
@@ -113,18 +113,18 @@ class ChatMessageRow extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                     // A picture in a thread is read more than once, so it is kept
                     // on the phone instead of fetched again on every rebuild.
-                    child: CachedNetworkImage(
-                      imageUrl: message.attachmentUrl!,
+                    child: NetworkPhoto(
+                      url: message.attachmentUrl!,
                       width: 240,
                       height: 180,
                       fit: BoxFit.cover,
-                      memCacheWidth: 480,
-                      placeholder: (context, url) => Container(
+                      decodeWidth: 480,
+                      placeholder: Container(
                         width: 240,
                         height: 180,
                         color: AppColors.surfaceAlt,
                       ),
-                      errorWidget: (context, url, error) => Container(
+                      fallback: Container(
                         width: 240,
                         height: 180,
                         color: AppColors.surfaceAlt,

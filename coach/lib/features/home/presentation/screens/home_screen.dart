@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/app_scope.dart';
@@ -18,6 +17,7 @@ import '../../../sessions/presentation/screens/session_editor_screen.dart';
 import '../../../sessions/presentation/screens/session_schedule_screen.dart';
 import '../home_cubit.dart';
 import '../widgets/home_overview_card.dart';
+import '../../../../core/ui/widgets/network_photo.dart';
 
 /// The coach's dashboard, drawn to the reference: his day at the top, the three
 /// numbers he opens the app for, the clients he is about to train, and the four
@@ -465,16 +465,16 @@ class HomeScreen extends StatelessWidget {
     final fallback = UserAvatar(name: name.isEmpty ? '?' : name, size: 52);
     if (url == null || url.isEmpty) return fallback;
     return ClipOval(
-      child: CachedNetworkImage(
-        imageUrl: url,
+      child: NetworkPhoto(
+        url: url,
         width: 52,
         height: 52,
         fit: BoxFit.cover,
         // Drawn at 52: decoding at the size it was uploaded holds megabytes of
         // pixels for a thumbnail. `UserAvatar` already follows this rule.
-        memCacheWidth: (52 * MediaQuery.of(context).devicePixelRatio).round(),
-        placeholder: (context, url) => fallback,
-        errorWidget: (context, url, error) => fallback,
+        decodeWidth: (52 * MediaQuery.of(context).devicePixelRatio).round(),
+        placeholder: fallback,
+        fallback: fallback,
       ),
     );
   }

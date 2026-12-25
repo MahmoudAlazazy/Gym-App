@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 
 import '../theme/app_colors.dart';
+import '../../../core/ui/widgets/network_photo.dart';
 
 /// A person's photo, or a neutral silhouette when there is none.
 ///
@@ -48,17 +48,17 @@ class UserAvatar extends StatelessWidget {
       alignment: Alignment.center,
       child: url == null || url.isEmpty
           ? _placeholder()
-          : CachedNetworkImage(
-              imageUrl: url,
+          : NetworkPhoto(
+              url: url,
               width: size,
               height: size,
               fit: BoxFit.cover,
               // Decoded at the drawn size, not at the size it was uploaded, and
               // kept on the phone so a rebuild does not fetch it again.
-              memCacheWidth: (size * MediaQuery.of(context).devicePixelRatio).round(),
-              placeholder: (_, __) => _placeholder(),
+              decodeWidth: (size * MediaQuery.of(context).devicePixelRatio).round(),
+              placeholder: _placeholder(),
               // A photo that fails to load is the same case as no photo.
-              errorWidget: (_, __, ___) => _placeholder(),
+              fallback: _placeholder(),
             ),
     );
     final content = badge == 0

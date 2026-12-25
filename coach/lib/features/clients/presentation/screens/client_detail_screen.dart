@@ -23,6 +23,7 @@ import '../../domain/nutrition_targets.dart';
 import '../answer_labels.dart';
 import '../clients_cubit.dart';
 import '../widgets/target_sheet.dart';
+import '../../../../core/ui/widgets/network_photo.dart';
 
 /// One client: what he answered, what he is running, what is coming, and what
 /// he has sent in. The coach reads it before he writes anything.
@@ -558,14 +559,16 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
                               : Stack(
                                   fit: StackFit.expand,
                                   children: [
-                                    Image.network(meal.photoUrl!,
+                                    NetworkPhoto(
+                                        url: meal.photoUrl!,
                                         fit: BoxFit.cover,
-                                        cacheWidth: (104 *
+                                        decodeWidth: (104 *
                                                 MediaQuery.of(context)
                                                     .devicePixelRatio)
                                             .round(),
-                                        errorBuilder: (context, error, stack) =>
-                                            const ColoredBox(
+                                        placeholder: const ColoredBox(
+                                            color: AppColors.surfaceCard),
+                                        fallback: const ColoredBox(
                                               color: AppColors.surfaceCard,
                                               child: Icon(
                                                   Icons.restaurant_outlined,

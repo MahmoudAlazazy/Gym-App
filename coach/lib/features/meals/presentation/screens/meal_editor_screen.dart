@@ -20,6 +20,7 @@ import '../../data/meals_repository.dart';
 import '../../domain/coach_meal.dart';
 import '../../domain/meal_form.dart';
 import '../meals_cubit.dart';
+import '../../../../core/ui/widgets/network_photo.dart';
 
 /// Writes one meal: a name, its numbers, a photo, and where the numbers came
 /// from — the catalogue, a barcode scan, or the coach's own entry.
@@ -463,13 +464,15 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
               Image.memory(bytes,
                   fit: BoxFit.cover, cacheWidth: _photoDecodeWidth(context))
             else if (url != null)
-              Image.network(url,
+              NetworkPhoto(
+                  url: url,
                   fit: BoxFit.cover,
-                  cacheWidth: _photoDecodeWidth(context),
+                  decodeWidth: _photoDecodeWidth(context),
+                  placeholder: const ColoredBox(color: AppColors.surfaceDeep),
                   // A picture that will not load leaves the card that asks for
                   // one: the framework's red X and its English error line are
                   // not something a coach should ever be shown.
-                  errorBuilder: (context, error, stack) => const ColoredBox(
+                  fallback: const ColoredBox(
                         color: AppColors.surfaceDeep,
                         child: Center(
                           child: Icon(Icons.add_a_photo_outlined,

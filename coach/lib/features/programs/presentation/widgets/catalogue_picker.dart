@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../../../core/error/coach_error_text.dart';
 import '../../../../core/network/api_config.dart';
@@ -12,6 +11,7 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../catalogue/data/catalogue_repository.dart';
 import '../../../catalogue/domain/catalogue_exercise.dart';
+import '../../../../core/ui/widgets/network_photo.dart';
 
 /// Picking exercises out of the API's catalogue, with the catalogue's own
 /// pictures. It was the last 230 lines of the program screen; nothing about what
@@ -271,13 +271,13 @@ class CatalogueThumb extends StatelessWidget {
                 child: const Icon(Icons.image_not_supported_outlined,
                     size: 14, color: AppColors.textDim),
               )
-            : CachedNetworkImage(
-                imageUrl: '${ApiConfig.normalizedBaseUrl}$value',
+            : NetworkPhoto(
+                url: '${ApiConfig.normalizedBaseUrl}$value',
                 fit: BoxFit.cover,
-                memCacheWidth:
+                decodeWidth:
                     (size * MediaQuery.of(context).devicePixelRatio).round(),
-                placeholder: (context, url) => Container(color: AppColors.surfaceAlt),
-                errorWidget: (context, url, error) => Container(
+                placeholder: Container(color: AppColors.surfaceAlt),
+                fallback: Container(
                   color: AppColors.surfaceAlt,
                   child: const Icon(Icons.image_not_supported_outlined,
                       size: 14, color: AppColors.textDim),
