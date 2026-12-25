@@ -1256,7 +1256,7 @@
   "resetCodeTitle": "Enter the code",
   "resetCodeBody": "We sent a six-digit code to your email. Type it or paste it here.",
   "codeContinue": "Continue",
-  "passwordRule": "At least 6 characters",
+  "passwordRule": "At least 8 characters",
   "passwordsDontMatch": "The two passwords do not match.",
   "resetSavePassword": "Save the password",
   "resetChanged": "Password changed. Sign in with the new one.",

@@ -1215,7 +1215,7 @@
   "resetCodeTitle": "أدخل الكود",
   "resetCodeBody": "أرسلنا كودًا من ٦ أرقام إلى بريدك. اكتبه هنا أو الصقه.",
   "codeContinue": "متابعة",
-  "passwordRule": "٦ أحرف على الأقل",
+  "passwordRule": "٨ أحرف على الأقل",
   "passwordsDontMatch": "كلمتا السر غير متطابقتين.",
   "resetSavePassword": "احفظ كلمة السر",
   "resetChanged": "تم تغيير كلمة السر. سجّل الدخول بكلمة السر الجديدة.",

@@ -2890,7 +2890,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get codeContinue => 'Continue';
 
   @override
-  String get passwordRule => 'At least 6 characters';
+  String get passwordRule => 'At least 8 characters';
 
   @override
   String get passwordsDontMatch => 'The two passwords do not match.';

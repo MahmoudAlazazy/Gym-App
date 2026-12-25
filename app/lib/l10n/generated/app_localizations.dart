@@ -5372,7 +5372,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordRule.
   ///
   /// In en, this message translates to:
-  /// **'At least 6 characters'**
+  /// **'At least 8 characters'**
   String get passwordRule;
 
   /// No description provided for @passwordsDontMatch.

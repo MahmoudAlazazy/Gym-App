@@ -2898,7 +2898,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get codeContinue => 'متابعة';
 
   @override
-  String get passwordRule => '٦ أحرف على الأقل';
+  String get passwordRule => '٨ أحرف على الأقل';
 
   @override
   String get passwordsDontMatch => 'كلمتا السر غير متطابقتين.';
