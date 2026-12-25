@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import { one, q, tx } from '../db';
+import { one, q, scalar, tx } from '../db';
 import { ApiError, badRequest, conflict, forbidden, idempotent, list, notFound, pagination, requestKey, today } from '../util';
+import { announceChatMessage, onChatMessage } from '../live';
 import { Ctx, route } from '../http';
 import { notify } from '../notify';
 import { assertCoachOwnsClient, clientOfCoach, commission, coachPlanOwned, recordPayment, workoutOwned } from '../domain';
@@ -335,21 +336,32 @@ route({
   method: 'get',
   path: '/api/coach/clients',
   tag: 'Coach',
-  summary: 'My client roster',
+  summary: 'My client roster, a page at a time',
+  description:
+    'The roster is paged: `page` starts at 1 and `limit` is capped at 100. ' +
+    '`has_more` says whether another page exists, so a list can grow as it is scrolled ' +
+    'instead of reading every client to show the first few.',
   auth: 'coach-approved',
-  query: z.object({ q: z.string().trim().max(80).optional() }),
+  query: z.object({
+    q: z.string().trim().max(80).optional(),
+    page: z.coerce.number().int().min(1).max(100000).optional(),
+    limit: z.coerce.number().int().min(1).max(100).optional(),
+  }),
   handler: async ({ query, user }: Ctx) => {
+    const { page, limit, offset } = pagination(query);
     const params: unknown[] = [user!.id];
     let clause = '';
     if (query.q) {
       params.push(`%${query.q}%`);
       clause = `and (u.full_name ilike $${params.length} or u.email ilike $${params.length})`;
     }
+    const where = `s.coach_id = $1 and s.status in ('active','past_due') and u.deleted_at is null ${clause}`;
+    const total = await scalar<number>(`select count(*)::int ${ROSTER_FROM} where ${where}`, params);
     const items = await q<any>(
-      `${ROSTER_COLUMNS} ${ROSTER_FROM} where s.coach_id = $1 and s.status in ('active','past_due') and u.deleted_at is null ${clause} order by u.full_name`,
+      `${ROSTER_COLUMNS} ${ROSTER_FROM} where ${where} order by u.full_name limit ${limit} offset ${offset}`,
       params,
     );
-    return { items };
+    return list(items, Number(total ?? items.length), page, limit);
   },
 });
 
@@ -1353,18 +1365,30 @@ route({
   method: 'get',
   path: '/api/coach/meals',
   tag: 'Coach',
-  summary: 'My meal library',
+  summary: 'My meal library, a page at a time',
+  description:
+    'Paged like the roster: `page` starts at 1, `limit` is capped at 100, and `has_more` says ' +
+    'whether another page exists.',
   auth: 'coach-approved',
-  query: z.object({ q: z.string().trim().max(80).optional() }),
+  query: z.object({
+    q: z.string().trim().max(80).optional(),
+    page: z.coerce.number().int().min(1).max(100000).optional(),
+    limit: z.coerce.number().int().min(1).max(100).optional(),
+  }),
   handler: async ({ query, user }: Ctx) => {
+    const { page, limit, offset } = pagination(query);
     const params: unknown[] = [user!.id];
     let clause = '';
     if (query.q) {
       params.push(`%${query.q}%`);
       clause = `and (name ilike $${params.length} or name_ar ilike $${params.length})`;
     }
-    const items = await q<any>(`select * from api.meals where coach_id = $1 ${clause} order by name`, params);
-    return { items };
+    const total = await scalar<number>(`select count(*)::int from api.meals where coach_id = $1 ${clause}`, params);
+    const items = await q<any>(
+      `select * from api.meals where coach_id = $1 ${clause} order by name limit ${limit} offset ${offset}`,
+      params,
+    );
+    return list(items, Number(total ?? items.length), page, limit);
   },
 });
 
@@ -1703,6 +1727,56 @@ route({
 });
 
 route({
+  method: 'get',
+  path: '/api/coach/chat/:clientId/stream',
+  tag: 'Coach',
+  summary: 'Live chat: new messages for one client, as they arrive',
+  description:
+    'A server-sent stream. Each event is `event: message` with the same row the chat returns. ' +
+    'A comment line every 20 seconds keeps the connection open through proxies. ' +
+    'The client keeps a slow poll as its fallback for when the stream drops.',
+  auth: 'coach-approved',
+  handler: async ({ params, user, req, res }: Ctx) => {
+    // The same ownership check the read and the send make: a stream is not a
+    // way to watch a client that is not his.
+    await assertCoachOwnsClient(user!.id, params.clientId);
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache, no-transform',
+      Connection: 'keep-alive',
+      // Nginx and Render's proxy both buffer a stream without this.
+      'X-Accel-Buffering': 'no',
+    });
+    res.write(': connected\n\n');
+    const unsubscribe = onChatMessage((signal) => {
+      if (signal.clientId !== params.clientId || signal.coachId !== user!.id) return;
+      res.write(`event: message\ndata: ${JSON.stringify(signal.message)}\n\n`);
+    });
+    const heartbeat = setInterval(() => {
+      try {
+        res.write(': ping\n\n');
+      } catch {
+        /* the close handler below cleans up */
+      }
+    }, 20_000);
+    if (typeof heartbeat.unref === 'function') heartbeat.unref();
+    const done = () => {
+      clearInterval(heartbeat);
+      unsubscribe();
+      try {
+        res.end();
+      } catch {
+        /* already gone */
+      }
+    };
+    req.on('close', done);
+    req.on('error', done);
+    // The response stays open, so the handler returns nothing to wrap.
+    return undefined;
+  },
+});
+
+route({
   method: 'post',
   path: '/api/coach/chat/:clientId',
   tag: 'Coach',
@@ -1734,6 +1808,13 @@ route({
       title: 'رسالة جديدة من مدربك',
       body: body.body.slice(0, 140),
       data: { coach_id: user!.id, message_id: row.id },
+    });
+    // The coach's other device, and his open stream, hear it at once.
+    await announceChatMessage({
+      clientId: params.clientId,
+      coachId: user!.id,
+      messageId: row.id,
+      message: row,
     });
     return { message: row };
   },

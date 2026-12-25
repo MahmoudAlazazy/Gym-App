@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { one, q } from '../db';
 import { ApiError, audit, badRequest, conflict, forbidden, list, notFound, pagination, today } from '../util';
+import { announceChatMessage } from '../live';
 import { Ctx, route } from '../http';
 import { addMonths, commission, myCoachId, recordPayment } from '../domain';
 import { env } from '../env';
@@ -1272,6 +1273,13 @@ route({
         body: body.body.slice(0, 140) ||
           (body.attachment_type === 'audio' ? 'رسالة صوتية' : 'مرفق'),
         data: { client_id: user!.id, message_id: row.id },
+      });
+      // The coach's open chat hears it now instead of on his next poll.
+      await announceChatMessage({
+        clientId: user!.id,
+        coachId,
+        messageId: row.id,
+        message: row,
       });
       return { message: row, duplicate: false };
     } catch (err: any) {
