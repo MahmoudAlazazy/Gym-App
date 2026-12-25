@@ -965,4 +965,9 @@ export const EN: Record<string, string> = {
   "مفتوح": "Open",
   "الاشتراكات مش هنا. كل اشتراك — مع مدرب، أو على خطة المنصة، أو تجربة — ليه صفحته:": "Subscriptions are not here. Every subscription — with a coach, on a platform plan, or a trial — has its own page:",
   "صفحة الاشتراكات": "Subscriptions page",
+
+  // ---- Payments: what moved where -----------------------------------------
+  "مفيش أرقام محفوظة. اكتب رقم واحد على الأقل واحفظ، وهيظهر في التطبيقين.": "No numbers saved yet. Write at least one and save it, and it appears in both apps.",
+  "أسعار اشتراك العميل من غير مدرب بقت في صفحة الخطط والعضويات:": "The prices for a client with no coach are on the plans page now:",
+  "أرقام الدفع اللي العميل والمدرب بيحوّلوا عليها بقت في الإعدادات:": "The numbers clients and coaches transfer to are in settings now:",
 };

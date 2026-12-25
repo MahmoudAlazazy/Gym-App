@@ -8,7 +8,6 @@ import { RevenueChart } from './RevenueChart';
 import { useIdentity } from '../../app/identity';
 import CoachMoney from './CoachMoney';
 import { ManualPayment } from './ManualPayment';
-import { ClientPlanCard } from './ClientPlanCard';
 import { formatCents, formatMonth } from '../../domain/money';
 import { toCommissionConfig } from '../../domain/settings';
 import { formatDay, formatTimestamp } from '../../lib/format';
@@ -144,10 +143,27 @@ function AdminMoney() {
         ) : null}
       </section>
 
-      <section className="grid gap-4 xl:grid-cols-2">
+      <section>
         <ManualPayment clientPaymentPercent={config.percentClientPayment} />
-        <ClientPlanCard />
       </section>
+
+      {/* What used to sit beside the record-a-payment card now lives where it
+          belongs: the client's own plan on the plans page, the numbers money is
+          sent to in settings. The payments screen is money only. */}
+      <div className="space-y-1 text-[12px] text-fg-dim">
+        <p>
+          {t('أسعار اشتراك العميل من غير مدرب بقت في صفحة الخطط والعضويات:')}{' '}
+          <Link to="/plans" className="font-semibold text-red hover:underline">
+            {t('خطط العملاء')}
+          </Link>
+        </p>
+        <p>
+          {t('أرقام الدفع اللي العميل والمدرب بيحوّلوا عليها بقت في الإعدادات:')}{' '}
+          <Link to="/settings" className="font-semibold text-red hover:underline">
+            {t('أرقام الدفع')}
+          </Link>
+        </p>
+      </div>
 
       <section>
         <h2 className="section-heading">{t('المدفوعات')}</h2>

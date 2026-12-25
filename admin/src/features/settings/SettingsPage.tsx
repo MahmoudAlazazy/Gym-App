@@ -18,6 +18,7 @@ import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { cn } from '../../lib/cn';
 import { t, tt } from '../../lib/copy';
 import { counted } from '../../lib/arabic';
+import { PaymentDestinationsCard } from './PaymentDestinationsCard';
 
 function parsePercent(value: string): number | null {
   const trimmed = value.trim();
@@ -348,6 +349,11 @@ const save = useMutation({
           </div>
         </Card>
       ) : null}
+
+      {/* Where the money is sent. It lived on the payments screen until the
+          payments screen became money only; the numbers themselves did not
+          change, only the page they are set on. */}
+      <PaymentDestinationsCard />
 
       <ConfirmDialog
         open={confirming}
