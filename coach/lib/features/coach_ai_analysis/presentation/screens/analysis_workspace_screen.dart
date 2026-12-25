@@ -11,13 +11,10 @@ import '../../../../core/ui/widgets/section_card.dart';
 import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../form_checks/domain/form_check.dart';
-import '../../domain/analysis_report.dart';
 import '../../domain/exercise_spec.dart';
 import '../analysis_cubit.dart';
+import '../widgets/analysis_report_body.dart';
 import '../analysis_text.dart';
-import '../widgets/analysis_findings.dart';
-import '../widgets/analysis_review_section.dart';
-import '../widgets/analysis_timeline.dart';
 import '../widgets/pose_overlay.dart';
 import '../../../../core/observability/app_log.dart';
 
@@ -187,7 +184,12 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
                       const SizedBox(height: 10),
                       _playerControls(l),
                       const SizedBox(height: 16),
-                      if (report == null) _analyseCard(l, text) else ..._reportBody(l, text, report),
+                      if (report == null) _analyseCard(l, text) else ...analysisReportBody(
+                          context, text, report, _controller, _seek,
+                          position: _position,
+                          duration: _video?.value.duration,
+                          onSend: widget.onSend,
+                        ),
                     ],
                   ],
                 ),
@@ -284,69 +286,8 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
     );
   }
 
-  Widget _bullet(String line, Color color) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 6, right: 8),
-              child: Container(
-                width: 5,
-                height: 5,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
-            ),
-            Expanded(
-              child: ScriptText(line, style: AppTypography.bodyText.copyWith(fontSize: 12.5)),
-            ),
-          ],
-        ),
-      );
 
-  Widget _summary(AppLocalizations l, AnalysisText text, AnalysisReport report) {
-    final tempo = report.tempo;
-    final knee = report.angle('knee.left') ?? report.angle('knee.right');
-    final elbow = report.angle('elbow.left') ?? report.angle('elbow.right');
-    final range = knee?.rangeOfMotion ?? elbow?.rangeOfMotion;
-    return Row(
-      children: [
-        _tile(l.analysisReps, '${report.repetitionCount}'),
-        const SizedBox(width: 8),
-        _tile(
-          l.analysisTempo,
-          tempo.meanRepMs == 0 ? '—' : '${(tempo.meanRepMs / 1000).toStringAsFixed(1)}s',
-        ),
-        const SizedBox(width: 8),
-        _tile(l.analysisRange, range == null ? '—' : '${range.round()}°'),
-        const SizedBox(width: 8),
-        _tile(l.analysisConfidence, '${(report.confidence * 100).round()}%'),
-      ],
-    );
-  }
 
-  Widget _tile(String label, String value) => Expanded(
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.hairline),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ScriptText(
-                label,
-                style: AppTypography.label
-                    .copyWith(fontSize: 9.5, letterSpacing: 0.8, color: AppColors.textDim),
-              ),
-              const SizedBox(height: 4),
-              ScriptText(value, style: AppTypography.title.copyWith(fontSize: 15)),
-            ],
-          ),
-        ),
-      );
 
   String _stamp(int ms) {
     final total = (ms / 1000).floor();
