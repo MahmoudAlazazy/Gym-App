@@ -509,16 +509,20 @@ route({
 
 route({
   method: 'get',
-  path: '/api/admin/client-plans',
+  path: '/api/admin/plans',
   tag: 'Super Admin',
-  summary: 'The plans the platform sells to a client who has no coach',
+  summary: 'The plans the platform sells, by audience',
+  description:
+    'platform_coach is what a coach pays to be accepted; client is what a client with no coach pays for his own plan. Neither belongs to a coach, and neither carries a commission.',
   auth: 'admin',
-  handler: async () => {
+  query: z.object({ audience: z.enum(['client', 'platform_coach']).default('client') }),
+  handler: async ({ query }: Ctx) => {
     const rows = await q<any>(
-      `select p.id, p.name, p.name_ar, p.description, p.price_cents, p.currency, p.interval_months,
+      `select p.id, p.audience, p.name, p.name_ar, p.description, p.price_cents, p.currency, p.interval_months,
               p.sessions_per_month, p.features, p.features_ar, p.is_active, p.sort_order, p.created_at,
               (select count(*)::int from api.client_platform_subscriptions s where s.plan_id = p.id and s.status = 'active') as subscribers
-         from api.plans p where p.audience = 'client' order by p.sort_order, p.price_cents`,
+         from api.plans p where p.audience = $1 order by p.sort_order, p.price_cents`,
+      [query.audience],
     );
     return { items: rows };
   },
@@ -526,12 +530,13 @@ route({
 
 route({
   method: 'post',
-  path: '/api/admin/client-plans',
+  path: '/api/admin/plans',
   tag: 'Super Admin',
   summary: 'Add a plan the platform sells',
   description: "A client plan has no coach: it belongs to the platform, and the money it brings is the platform's in full.",
   auth: 'admin',
   body: z.object({
+    audience: z.enum(['client', 'platform_coach']).default('client'),
     name: z.string().trim().min(1).max(120),
     name_ar: z.string().trim().max(120).optional(),
     description: z.string().trim().max(400).optional(),
@@ -546,8 +551,8 @@ route({
   handler: async ({ body, user }: Ctx) => {
     const row = await one<any>(
       `insert into api.plans (coach_id, audience, name, name_ar, description, price_cents, currency, interval_months, features, features_ar, sort_order, is_active, review_status)
-       values (null, 'client', $1, $2, $3, $4, $5, $6, $7::text[], $8::text[], $9, $10, 'approved') returning *`,
-      [body.name, body.name_ar ?? null, body.description ?? null, body.price_cents, body.currency, body.interval_months, body.features, body.features_ar, body.sort_order, body.is_active],
+       values (null, $11, $1, $2, $3, $4, $5, $6, $7::text[], $8::text[], $9, $10, 'approved') returning *`,
+      [body.name, body.name_ar ?? null, body.description ?? null, body.price_cents, body.currency, body.interval_months, body.features, body.features_ar, body.sort_order, body.is_active, body.audience],
     );
     await audit({ actorId: user!.id, actorEmail: user!.email, action: 'client_plan.create', entity: 'plan', entityId: row.id, details: { name: body.name, price_cents: body.price_cents } });
     return { plan: row };
@@ -556,7 +561,7 @@ route({
 
 route({
   method: 'patch',
-  path: '/api/admin/client-plans/:id',
+  path: '/api/admin/plans/:id',
   tag: 'Super Admin',
   summary: 'Change a plan the platform sells',
   auth: 'admin',
@@ -585,7 +590,7 @@ route({
          sort_order = coalesce($11, sort_order),
          is_active = coalesce($12, is_active),
          updated_at = now()
-       where id = $1 and audience = 'client' returning *`,
+       where id = $1 and audience in ('client', 'platform_coach') returning *`,
       [
         params.id,
         body.name ?? null,
