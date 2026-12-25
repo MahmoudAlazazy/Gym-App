@@ -150,7 +150,12 @@ class AppScope extends InheritedWidget {
       apiHome: home,
       clock: clock,
     );
-    registerProgramsModule(programsContainer, repository: programs, sessions: sessions);
+    registerProgramsModule(
+      programsContainer,
+      repository: programs,
+      sessions: sessions,
+      catalogue: catalogue,
+    );
     registerMealsModule(mealsContainer, repository: meals, barcode: barcode);
     registerClientsModule(clientsContainer, repository: clients);
     registerChatModule(chatContainer, repository: chat);

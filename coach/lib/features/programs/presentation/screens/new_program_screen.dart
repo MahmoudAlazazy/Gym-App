@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/di/app_scope.dart';
+import '../../di/programs_module.dart';
 import '../../../../core/error/coach_error_text.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -51,7 +51,7 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
     super.didChangeDependencies();
     if (_wired) return;
     _wired = true;
-    _catalogue = AppScope.of(context).catalogue;
+    _catalogue = catalogueOrNull();
   }
 
   @override
@@ -86,7 +86,6 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
 
   Future<void> _save() async {
     final l = AppLocalizations.of(context);
-    final scope = AppScope.of(context);
     _draft.title = _title.text;
     _draft.notes = _notes.text;
     final problem = _draft.problem;
@@ -101,10 +100,8 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
       _saving = true;
       _error = null;
     });
-    final outcome = await ProgramSaver(
-      programs: scope.programs,
-      sessions: scope.sessions,
-    ).save(_draft, dayLabel: (index) => l.newProgramDay(index + 1));
+    final outcome = await programsContainer<ProgramSaver>()
+        .save(_draft, dayLabel: (index) => l.newProgramDay(index + 1));
     if (!mounted) return;
     switch (outcome.result) {
       case ProgramSaveResult.saved:
