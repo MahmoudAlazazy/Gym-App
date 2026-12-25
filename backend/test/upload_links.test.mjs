@@ -69,3 +69,20 @@ test('a bare file id is refused, a signed link is served', async () => {
     server.close();
   }
 });
+
+test('a timestamp survives the walk that signs file links', () => {
+  // A row straight from the database carries Date objects. The signer used to
+  // rebuild every object from its own entries, and a Date has none, so every
+  // timestamp left the API as {} and the console crashed reading it.
+  const when = new Date('2026-12-25T04:00:00.000Z');
+  const body = {
+    created_at: when,
+    rows: [{ id: 'a', joined_at: when, avatar_url: `/api/v1/uploads/${ID}` }],
+  };
+  const signed = signUploadUrls(body);
+  assert.ok(signed.created_at instanceof Date, 'the date itself, not a plain object');
+  assert.equal(signed.created_at.toISOString(), when.toISOString());
+  assert.ok(signed.rows[0].joined_at instanceof Date);
+  assert.equal(JSON.stringify(signed).includes('"created_at":"2026-12-25T04:00:00.000Z"'), true);
+  assert.match(signed.rows[0].avatar_url, /exp=\d+&sig=/);
+});

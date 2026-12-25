@@ -37,18 +37,21 @@ export function parseDateOnly(value: string): Date {
 }
 
 export function formatDay(value: string | null): string {
-  if (!value) return '—';
+  // A date the API did not send as text is a date this screen cannot read, and
+  // saying so is better than throwing the whole screen away over it.
+  if (!value || typeof value !== 'string') return '—';
   return dateFormat(DAY).format(parseDateOnly(value.slice(0, 10)));
 }
 
 export function formatShortDay(value: string | null): string {
-  if (!value) return '—';
+  if (!value || typeof value !== 'string') return '—';
   return dateFormat(SHORT).format(parseDateOnly(value.slice(0, 10)));
 }
 
 export function formatTimestamp(value: string | null): string {
-  if (!value) return '—';
+  if (!value || typeof value !== 'string') return '—';
   const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
   const joiner = getCopyLocale() === 'ar' ? '، ' : ', ';
   return `${dateFormat(DAY).format(date)}${joiner}${dateFormat(TIME).format(date)}`;
 }

@@ -204,6 +204,12 @@ export function signUploadUrls<T>(value: T, depth = 0): T {
   }
   if (Array.isArray(value)) return value.map((item) => signUploadUrls(item, depth + 1)) as unknown as T;
   if (typeof value === 'object') {
+    // Only a plain object is rebuilt. A Date, a Buffer or a class instance keeps
+    // its own prototype, and rebuilding it from its entries would erase it: a
+    // Date has no entries, so it came out as {} and every screen showing that
+    // timestamp fell over on a value it could not read.
+    const proto = Object.getPrototypeOf(value);
+    if (proto !== Object.prototype && proto !== null) return value;
     const out: Record<string, unknown> = {};
     for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
       out[key] = signUploadUrls(item, depth + 1);
