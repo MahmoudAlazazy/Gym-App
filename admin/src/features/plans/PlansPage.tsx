@@ -13,6 +13,7 @@ import { Notice } from '../../ui/Notice';
 import { Pagination } from '../../ui/Pagination';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Skeleton } from '../../ui/Skeleton';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { t, tt } from '../../lib/copy';
 import { initials } from '../applications/ApplicationsPage';
 
@@ -222,6 +223,7 @@ function PlanDetail(props: {
   onReview: (approve: boolean, note: string | null) => void;
 }) {
   const { plan } = props;
+  const [pending, setPending] = useState<'approve' | 'reject' | null>(null);
   const [note, setNote] = useState('');
   const open = plan.reviewStatus === 'pending';
 
@@ -291,14 +293,14 @@ function PlanDetail(props: {
               <Button
                 size="sm"
                 loading={props.busy}
-                onClick={() => props.onReview(true, note.trim() === '' ? null : note.trim())}
+                onClick={() => setPending('approve')}
               >
                 {' '}{t('اعرضها للبيع')}{' '}</Button>
               <Button
                 size="sm"
                 variant="secondary"
                 disabled={props.busy}
-                onClick={() => props.onReview(false, note.trim() === '' ? null : note.trim())}
+                onClick={() => setPending('reject')}
               >
                 {' '}{t('ارفض')}{' '}</Button>
             </div>
@@ -324,6 +326,30 @@ function PlanDetail(props: {
           </div>
         )}
       </ActionBar>
+
+      <ConfirmDialog
+        open={pending !== null}
+        title={pending === 'approve' ? t('اعرض الباقة للبيع؟') : t('رفض الباقة؟')}
+        body={
+          pending === 'approve'
+            ? t('الموافقة بتعرض الباقة على العملاء في تطبيقهم، وبعدها العميل يقدر يشترك ويدفع فيها.')
+            : t('الرفض بيسيب الباقة مقفولة ومش بتظهر للعملاء، والسبب اللي كتبته بيرجع للمدرب.')
+        }
+        facts={[
+          { label: t('المدرب'), value: plan.coachName ?? t('مدرب من غير اسم') },
+          { label: t('الباقة'), value: plan.nameAr ?? plan.name },
+          { label: t('السعر'), value: formatCents(plan.priceCents, plan.currency) },
+          { label: t('المدة'), value: intervalLabel(plan.intervalMonths) },
+        ]}
+        confirmLabel={pending === 'approve' ? t('أيوه، اعرضها') : t('أيوه، ارفض')}
+        busy={props.busy}
+        onConfirm={() => {
+          const decision = pending;
+          setPending(null);
+          if (decision) props.onReview(decision === 'approve', note.trim() === '' ? null : note.trim());
+        }}
+        onClose={() => setPending(null)}
+      />
     </div>
   );
 }

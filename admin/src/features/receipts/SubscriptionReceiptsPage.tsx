@@ -22,6 +22,7 @@ import { Notice } from '../../ui/Notice';
 import { Pagination } from '../../ui/Pagination';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Skeleton } from '../../ui/Skeleton';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { initials } from '../applications/ApplicationsPage';
 import { ReceiptPreview } from '../receipts/ReceiptPreview';
 import { t, tt } from '../../lib/copy';
@@ -243,6 +244,9 @@ function ReceiptDetail(props: {
 }) {
   const { row } = props;
   const [note, setNote] = useState('');
+  // The decision waits here between the press and the write, so the person
+  // reads what it does before it happens.
+  const [pending, setPending] = useState<ReviewDecision | null>(null);
   const when = row.uploadedAt ?? row.createdAt;
   const decided = row.status !== 'pending';
   const badge = STATUS_BADGE[row.status === 'rejected' ? 'rejected' : row.status === 'active' ? 'active' : 'pending'];
@@ -344,7 +348,7 @@ function ReceiptDetail(props: {
                 loading={props.busy}
                 disabled={row.receiptPath === ''}
                 title={row.receiptPath === '' ? t('لا يوجد إيصال لقبوله.') : undefined}
-                onClick={() => props.onDecide('active', note.trim() === '' ? null : note.trim())}
+                onClick={() => setPending('active')}
               >
                 {' '}{t('قبول')}{' '}</Button>
               <Button
@@ -352,7 +356,7 @@ function ReceiptDetail(props: {
                 variant="secondary"
                 disabled={props.busy || note.trim() === ''}
                 title={note.trim() === '' ? t('الرفض يحتاج سببًا: السبب هو السجل الذي يراه العميل والمدرب.') : undefined}
-                onClick={() => props.onDecide('rejected', note.trim())}
+                onClick={() => setPending('rejected')}
               >
                 {' '}{t('رفض')}{' '}</Button>
             </div>
@@ -370,6 +374,32 @@ function ReceiptDetail(props: {
           </>
         )}
       </ActionBar>
+
+      <ConfirmDialog
+        open={pending !== null}
+        title={pending === 'active' ? t('قبول الإيصال؟') : t('رفض الإيصال؟')}
+        body={
+          pending === 'active'
+            ? t('ده مش تعليم على السطر: الاشتراك يتفعّل، وفترته تبدأ من دلوقتي، ودفعة تتقيّد في مالية المنصة، والعميل يشوف الاشتراك شغّال.')
+            : t('الاشتراك يتقفل بالسبب اللي كتبته، والسبب يوصل للعميل والمدرب على السجل.')
+        }
+        facts={[
+          { label: t('العميل'), value: clientLabel(row) },
+          { label: t('المدرب'), value: row.coachName ?? t('المدرب غير معروف') },
+          { label: t('الخطة'), value: tierLabel(row) },
+          { label: t('القيمة'), value: formatCents(row.priceCents, row.currency) },
+        ]}
+        warning={pending === 'active' ? t('مفيش زرار تراجع في الشاشة: التصحيح بعد كده إجراء على الخادم.') : null}
+        confirmLabel={pending === 'active' ? t('أيوه، اقبل وافعّل') : t('أيوه، ارفض')}
+        busy={props.busy}
+        onConfirm={() => {
+          const decision = pending;
+          setPending(null);
+          if (decision === 'active') props.onDecide('active', note.trim() === '' ? null : note.trim());
+          if (decision === 'rejected') props.onDecide('rejected', note.trim());
+        }}
+        onClose={() => setPending(null)}
+      />
     </div>
   );
 }

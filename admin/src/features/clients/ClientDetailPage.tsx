@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { clientDetail } from '../../data/clientDetail';
@@ -5,6 +6,7 @@ import { setAccountStatus } from '../../data/people';
 import { activityLabel } from '../../data/activity';
 import { formatCents } from '../../domain/money';
 import { periodLabel, SUBSCRIPTION_STATUS_LABELS, SUBSCRIPTION_STATUS_TONE } from '../../domain/subscription';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { formatDay, formatTimestamp, relativeDay } from '../../lib/format';
 import { Avatar } from '../../ui/Avatar';
 import { Badge } from '../../ui/Badge';
@@ -66,6 +68,8 @@ const EXPERIENCE_LABELS: Record<string, string> = {
  */
 export default function ClientDetailPage() {
   const { clientId = '' } = useParams();
+  // Before any early return: a hook after one changes the hook list between renders.
+  const [confirming, setConfirming] = useState(false);
   const queryClient = useQueryClient();
   const detail = useQuery({ queryKey: ['client', clientId], queryFn: () => clientDetail(clientId), enabled: clientId !== '' });
   // Suspending is the API's decision: it refuses the account on sign-in and on
@@ -181,7 +185,7 @@ export default function ClientDetailPage() {
             <Button
               variant={suspended ? 'primary' : 'secondary'}
               disabled={suspension.isPending}
-              onClick={() => suspension.mutate(!suspended)}
+              onClick={() => setConfirming(!suspended)}
             >
               {suspended ? t('رجّع الحساب') : t('وقف الحساب')}
             </Button>
@@ -361,6 +365,28 @@ export default function ClientDetailPage() {
           </Card>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirming}
+        title={suspended ? t('ترجّع حساب العميل؟') : t('توقف حساب العميل؟')}
+        body={
+          suspended
+            ? t('الحساب يرجع نشط، ويقدر يدخل التطبيق تاني من أول دخول بعده.')
+            : t('الإيقاف مش ملصق على الصف: كل نداء من التطبيق بيترفض، والدخول الجاي ممنوع لحد ما يترجع.')
+        }
+        facts={[
+          { label: t('العميل'), value: client.name ?? t('بلا اسم') },
+          { label: t('الاشتراك'), value: subscription?.planName ?? t('لا يوجد اشتراك') },
+        ]}
+        warning={suspended ? null : t('المدرب بيشوف العميل موقوف في قائمته، والعميل مش هيقدر يستخدم التطبيق.')}
+        confirmLabel={suspended ? t('أيوه، رجّعه') : t('أيوه، وقفه')}
+        busy={suspension.isPending}
+        onConfirm={() => {
+          setConfirming(false);
+          suspension.mutate(!suspended);
+        }}
+        onClose={() => setConfirming(false)}
+      />
     </div>
   );
 }
