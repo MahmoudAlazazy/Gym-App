@@ -173,7 +173,7 @@ class AppScope extends InheritedWidget {
       meals: meals,
       apiHome: home,
     );
-    registerProgramsModule(programsContainer, repository: programs);
+    registerProgramsModule(programsContainer, repository: programs, sessions: sessions);
     registerMealsModule(mealsContainer, repository: meals);
     registerClientsModule(clientsContainer, repository: clients);
     registerChatModule(chatContainer, repository: chat);
@@ -213,7 +213,7 @@ class AppScope extends InheritedWidget {
       meals: backend,
       clock: () => backend!.clock,
     );
-    registerProgramsModule(programsContainer, repository: backend);
+    registerProgramsModule(programsContainer, repository: backend, sessions: backend);
     registerMealsModule(mealsContainer, repository: backend);
     registerClientsModule(clientsContainer, repository: backend);
     registerChatModule(chatContainer, repository: backend);
