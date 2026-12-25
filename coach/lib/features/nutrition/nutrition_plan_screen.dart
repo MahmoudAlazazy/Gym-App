@@ -12,6 +12,7 @@ import '../../core/ui/widgets/section_card.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'api_nutrition_repository.dart';
 import 'nutrition_math.dart';
+import 'widgets/nutrition_total_card.dart';
 import 'nutrition_plan.dart';
 import 'widgets/food_search_sheet.dart';
 

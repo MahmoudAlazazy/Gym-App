@@ -24,7 +24,7 @@ extension _NutritionPlanScreenStateSections on _NutritionPlanScreenState {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 18),
       children: [
-        _totalCard(plan, l),
+        NutritionTotalCard(plan: plan),
         const SizedBox(height: 12),
         SectionCard(
           title: l.nutPlanTitle,
@@ -63,86 +63,6 @@ extension _NutritionPlanScreenStateSections on _NutritionPlanScreenState {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _totalCard(NutritionPlan plan, AppLocalizations l) {
-    final proteinKcal = plan.protein * 4;
-    final carbsKcal = plan.carbs * 4;
-    final fatKcal = plan.fat * 9;
-    final macroTotal = proteinKcal + carbsKcal + fatKcal;
-    double share(double part) => macroTotal <= 0 ? 0 : part / macroTotal;
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.hairline),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l.nutToday,
-                        style: AppTypography.caption.copyWith(
-                            fontSize: 9, letterSpacing: .6, color: AppColors.textDim)),
-                    const SizedBox(height: 3),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        Text('${round1(plan.kcal)}',
-                            style: AppTypography.title.copyWith(fontSize: 26, height: 1.05)),
-                        const SizedBox(width: 4),
-                        Text(l.nutKcal,
-                            style: AppTypography.caption
-                                .copyWith(fontSize: 11, color: AppColors.textSecondary)),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              Text(
-                '${l.nutProtein} ${round1(plan.protein)} · ${l.nutCarbs} ${round1(plan.carbs)} · '
-                '${l.nutFat} ${round1(plan.fat)} ${l.nutGramShort}',
-                style: AppTypography.caption.copyWith(fontSize: 9.5, color: AppColors.textMuted),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: Row(
-              children: [
-                Expanded(flex: (share(proteinKcal) * 1000).round().clamp(0, 1000), child: _bar(AppColors.red)),
-                Expanded(flex: (share(carbsKcal) * 1000).round().clamp(0, 1000), child: _bar(const Color(0xFF7A0C11))),
-                Expanded(flex: (share(fatKcal) * 1000).round().clamp(0, 1000), child: _bar(const Color(0xFF3A3A3D))),
-              ],
-            ),
-          ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              Expanded(child: Text('${l.nutProtein} ${round1(proteinKcal)}', style: _barLabel())),
-              Expanded(
-                child: Text('${l.nutCarbs} ${round1(carbsKcal)}',
-                    textAlign: TextAlign.center, style: _barLabel()),
-              ),
-              Expanded(
-                child: Text('${l.nutFat} ${round1(fatKcal)}',
-                    textAlign: TextAlign.end, style: _barLabel()),
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 
