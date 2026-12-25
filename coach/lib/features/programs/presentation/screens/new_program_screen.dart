@@ -17,6 +17,7 @@ import '../../../catalogue/domain/catalogue_exercise.dart';
 import '../../domain/program_draft.dart';
 import '../../domain/program_saver.dart';
 import '../widgets/catalogue_picker.dart';
+import '../widgets/new_program_day_card.dart';
 
 part 'new_program_screen_sections.dart';
 
@@ -208,7 +209,15 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
                   const SizedBox(height: 10),
                   for (var i = 0; i < _draft.days.length; i++) ...[
                     if (i > 0) const SizedBox(height: 9),
-                    _dayCard(l, i),
+                    NewProgramDayCard(
+                      index: i,
+                      day: _draft.days[i],
+                      onRename: (value) => _draft.days[i].name = value,
+                      onEditExercise: (e) => _editExercise(_draft.days[i], e),
+                      onRemoveExercise: (e) => setState(
+                          () => _draft.days[i].exercises.removeAt(e)),
+                      onPickExercises: () => _pickExercises(i),
+                    ),
                   ],
                   const SizedBox(height: 9),
                   GestureDetector(
