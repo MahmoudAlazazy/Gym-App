@@ -6,8 +6,7 @@ extension _MealEditorScreenStateSections on _MealEditorScreenState {
     try {
       final photo = await PhotoPickerService.pick();
       if (photo == null || !mounted) return;
-      setState(() => _photoBytes = photo.bytes);
-      _pendingExtension = photo.extension;
+      _cubit.pickPhoto(photo.bytes, photo.extension);
     } catch (_) {
       if (!mounted) return;
       _toast(l.photoFailed);
@@ -16,44 +15,14 @@ extension _MealEditorScreenStateSections on _MealEditorScreenState {
 
   Future<void> _lookUpBarcode() async {
     final l = AppLocalizations.of(context);
-    final code = _barcode.text.trim();
-    if (code.isEmpty) return;
-    setState(() => _lookingUp = true);
-    try {
-      final product = await mealsContainer<BarcodeLookup>().byBarcode(code);
-      if (!mounted) return;
-      if (product == null) {
-        _toast(l.barcodeNotFound);
-        return;
-      }
-      setState(() {
-        _barcode.text = product.barcode;
-        final looksArabic = RegExp(r'[\u0600-\u06FF]').hasMatch(product.name);
-        if (looksArabic) {
-          _nameAr.text = product.name;
-          if (_nameEn.text.trim().isEmpty) _nameEn.text = product.name;
-        } else {
-          _nameEn.text = product.name;
-        }
-        if (product.kcalPer100g != null) {
-          _kcal.text = writeMealNumber(product.kcalPer100g);
-        }
-        if (product.proteinPer100g != null) {
-          _protein.text = writeMealNumber(product.proteinPer100g);
-        }
-        if (product.carbsPer100g != null) {
-          _carbs.text = writeMealNumber(product.carbsPer100g);
-        }
-        if (product.fatPer100g != null) {
-          _fat.text = writeMealNumber(product.fatPer100g);
-        }
-      });
-    } catch (_) {
-      if (!mounted) return;
-      _toast(l.barcodeFailed);
-    } finally {
-      if (mounted) setState(() => _lookingUp = false);
-    }
+    final message = await _cubit.lookUpBarcode(
+      _barcode.text,
+      lookup: (code) => mealsContainer<BarcodeLookup>().byBarcode(code),
+      notFoundMessage: l.barcodeNotFound,
+      failedMessage: l.barcodeFailed,
+    );
+    if (!mounted || message == null) return;
+    _toast(message);
   }
 
   Future<void> _pickFromCatalogue() async {
@@ -64,60 +33,23 @@ extension _MealEditorScreenStateSections on _MealEditorScreenState {
       builder: (_) => const _CatalogueSheet(),
     );
     if (food == null || !mounted) return;
-    setState(() {
-      _nameEn.text = food.nameEn;
-      if (food.nameAr != null && food.nameAr!.trim().isNotEmpty) {
-        _nameAr.text = food.nameAr!;
-      }
-      _kcal.text = writeMealNumber(food.kcal);
-      _protein.text = writeMealNumber(food.proteinG);
-      _carbs.text = writeMealNumber(food.carbsG);
-      _fat.text = writeMealNumber(food.fatG);
-      _sourceFdcId = food.fdcId;
-    });
+    _cubit.applyCatalogue(food);
   }
 
   Future<void> _save() async {
     final l = AppLocalizations.of(context);
-    // The rules about what a meal needs, and how a typed number is read, are the
-    // form's (meal_form.dart); this method only does what a screen does.
-    final form = MealForm(
-      id: widget.meal?.id,
-      nameEn: _nameEn.text,
-      nameAr: _nameAr.text,
-      kcal: _kcal.text,
-      protein: _protein.text,
-      carbs: _carbs.text,
-      fat: _fat.text,
-      barcode: _barcode.text,
-      photoPath: _photoPath,
-      sourceFdcId: _sourceFdcId,
-    );
-    final problem = form.problem;
-    if (problem != null) {
-      _toast(switch (problem) {
-        MealFormProblem.needsName => l.mealNameRequired,
-        MealFormProblem.needsCalories => l.kcalRequired,
-      });
-      return;
-    }
-    setState(() => _saving = true);
-    try {
-      var uploaded = _photoPath;
-      final bytes = _photoBytes;
-      if (bytes != null) {
-        uploaded = await widget.repository
-            .uploadPhoto(bytes: bytes, extension: _pendingExtension);
-      }
-      await widget.repository.saveMeal(form.toDraft(uploadedPhotoPath: uploaded));
-      if (!mounted) return;
-      _toast(l.mealSaved);
-      Navigator.of(context).pop(true);
-    } catch (error, stack) {
-      AppLog.warn('meal_editor', error, stack);
-      if (!mounted) return;
-      setState(() => _saving = false);
-      _toast(l.saveFailed);
+    final outcome = await _cubit.save(widget.repository);
+    if (!mounted) return;
+    switch (outcome) {
+      case MealSaveOutcome.saved:
+        _toast(l.mealSaved);
+        Navigator.of(context).pop(true);
+      case MealSaveOutcome.needsName:
+        _toast(l.mealNameRequired);
+      case MealSaveOutcome.needsCalories:
+        _toast(l.kcalRequired);
+      case MealSaveOutcome.failed:
+        _toast(l.saveFailed);
     }
   }
 
@@ -132,26 +64,6 @@ extension _MealEditorScreenStateSections on _MealEditorScreenState {
     } catch (_) {
       if (!mounted) return;
       _toast(l.saveFailed);
-    }
-  }
-}
-
-extension _CatalogueSheetStateSections on _CatalogueSheetState {
-  Future<void> _search(String query) async {
-    try {
-      final foods = await mealsContainer<MealsRepository>().searchCatalogue(query);
-      if (!mounted) return;
-      setState(() {
-        _foods = foods;
-        _loading = false;
-        _failure = null;
-      });
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _failure = error;
-        _loading = false;
-      });
     }
   }
 }

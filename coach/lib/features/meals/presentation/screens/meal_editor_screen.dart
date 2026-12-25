@@ -1,12 +1,11 @@
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/barcode_lookup.dart';
 import '../../data/meals_repository.dart';
 import '../../di/meals_module.dart';
 import '../../../../core/services/photo_picker.dart';
-import '../../../../core/observability/app_log.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/coach_field.dart';
@@ -18,7 +17,7 @@ import '../../../../core/ui/widgets/section_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/meals_repository.dart';
 import '../../domain/coach_meal.dart';
-import '../../domain/meal_form.dart';
+import '../meal_editor_cubit.dart';
 import '../meals_cubit.dart';
 import '../widgets/meal_barcode_card.dart';
 import '../widgets/meal_photo_card.dart';
@@ -48,37 +47,39 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
   final _fat = TextEditingController();
   final _barcode = TextEditingController();
 
-  Uint8List? _photoBytes;
-  String? _photoPath;
-  int? _sourceFdcId;
-  bool _saving = false;
-  bool _lookingUp = false;
-  String? _existingPhotoUrl;
+  late final MealEditorCubit _cubit = MealEditorCubit(meal: widget.meal);
 
   @override
   void initState() {
     super.initState();
-    final meal = widget.meal;
-    if (meal != null) {
-      _nameAr.text = meal.nameAr ?? '';
-      _nameEn.text = meal.nameEn;
-      _kcal.text = writeMealNumber(meal.kcal);
-      _protein.text = writeMealNumber(meal.proteinG);
-      _carbs.text = writeMealNumber(meal.carbsG);
-      _fat.text = writeMealNumber(meal.fatG);
-      _barcode.text = meal.barcode ?? '';
-      _photoPath = meal.photoPath;
-      _sourceFdcId = meal.sourceFdcId;
+    _mirror(_cubit.state);
+    _cubit.stream.listen(_mirror);
+  }
+
+  /// The fields mirror the draft: typing writes to the cubit, and a lookup or a
+  /// catalogue row writes back through here. A field that already holds the
+  /// value is left alone, so the cursor is never moved while he types.
+  void _mirror(MealEditorState state) {
+    void put(TextEditingController field, String value) {
+      if (field.text != value) field.text = value;
     }
+
+    put(_nameAr, state.nameAr);
+    put(_nameEn, state.nameEn);
+    put(_kcal, state.kcal);
+    put(_protein, state.protein);
+    put(_carbs, state.carbs);
+    put(_fat, state.fat);
+    put(_barcode, state.barcode);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final path = _photoPath;
-    if (path == null || path.isEmpty || _existingPhotoUrl != null) return;
+    final path = _cubit.state.photoPath;
+    if (path == null || path.isEmpty || _cubit.state.existingPhotoUrl != null) return;
     widget.repository.photoUrl(path).then((url) {
-      if (mounted) setState(() => _existingPhotoUrl = url);
+      if (mounted && url != null) _cubit.setExistingPhotoUrl(url);
     }).catchError((Object _) => null);
   }
 
@@ -91,10 +92,9 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
     _carbs.dispose();
     _fat.dispose();
     _barcode.dispose();
+    _cubit.close();
     super.dispose();
   }
-
-  String _pendingExtension = 'jpg';
 
   void _toast(String message) {
     ScaffoldMessenger.of(context)
@@ -105,6 +105,13 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    return BlocBuilder<MealEditorCubit, MealEditorState>(
+      bloc: _cubit,
+      builder: (context, state) => _screen(l, state),
+    );
+  }
+
+  Widget _screen(AppLocalizations l, MealEditorState state) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -138,7 +145,10 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                 children: [
-                  MealPhotoCard(bytes: _photoBytes, url: _existingPhotoUrl, onTap: _pickPhoto),
+                  MealPhotoCard(
+                      bytes: state.photoBytes,
+                      url: state.existingPhotoUrl,
+                      onTap: _pickPhoto),
                   const SizedBox(height: 14),
                   CoachField(
                       key: const ValueKey<String>('meal-name-ar'),
@@ -211,7 +221,7 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
                   const SizedBox(height: 14),
                   MealBarcodeCard(
                     controller: _barcode,
-                    lookingUp: _lookingUp,
+                    lookingUp: state.lookingUp,
                     onLookUp: _lookUpBarcode,
                     onPickCatalogue: _pickFromCatalogue,
                   ),
@@ -237,7 +247,7 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
               child: PrimaryButton(
                 label: l.commonSave,
-                onPressed: _saving ? null : _save,
+                onPressed: state.saving ? null : _save,
               ),
             ),
           ],
@@ -260,20 +270,34 @@ class _CatalogueSheet extends StatefulWidget {
 }
 
 class _CatalogueSheetState extends State<_CatalogueSheet> {
-  List<CatalogueFood> _foods = const [];
-  bool _loading = true;
-  Object? _failure;
+  late final CatalogueSearchCubit _cubit =
+      CatalogueSearchCubit(search: mealsContainer<MealsRepository>().searchCatalogue);
+  bool _asked = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_loading) return;
-    _search('');
+    if (_asked) return;
+    _asked = true;
+    _cubit.run('');
+  }
+
+  @override
+  void dispose() {
+    _cubit.close();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    return BlocBuilder<CatalogueSearchCubit, CatalogueSearchState>(
+      bloc: _cubit,
+      builder: (context, state) => _sheet(l, state),
+    );
+  }
+
+  Widget _sheet(AppLocalizations l, CatalogueSearchState state) {
     return Padding(
       padding:
           EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
@@ -294,10 +318,7 @@ class _CatalogueSheetState extends State<_CatalogueSheet> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 18),
                 child: TextField(
-                  onChanged: (value) {
-                    setState(() => _loading = true);
-                    _search(value);
-                  },
+                  onChanged: _cubit.run,
                   style: AppTypography.label.copyWith(fontSize: 13.5),
                   decoration: InputDecoration(
                     hintText: l.catalogueSearch,
@@ -308,7 +329,7 @@ class _CatalogueSheetState extends State<_CatalogueSheet> {
               ),
               const SizedBox(height: 12),
               Expanded(
-                child: _loading
+                child: state.loading
                     ? const Center(
                         child: SizedBox(
                           width: 22,
@@ -317,17 +338,14 @@ class _CatalogueSheetState extends State<_CatalogueSheet> {
                               strokeWidth: 2, color: AppColors.red),
                         ),
                       )
-                    : _failure != null
+                    : state.failure != null
                         ? LoadErrorState(
                             title: l.loadErrorTitle,
                             message: l.loadErrorBody,
                             retryLabel: l.retry,
-                            onRetry: () {
-                              setState(() => _loading = true);
-                              _search('');
-                            },
+                            onRetry: () => _cubit.run(''),
                           )
-                        : _foods.isEmpty
+                        : state.foods.isEmpty
                             ? Center(
                                 child: ScriptText(l.catalogueEmpty,
                                     style: AppTypography.subtitle.copyWith(
@@ -337,11 +355,11 @@ class _CatalogueSheetState extends State<_CatalogueSheet> {
                             : ListView.separated(
                                 padding:
                                     const EdgeInsets.fromLTRB(18, 0, 18, 18),
-                                itemCount: _foods.length,
+                                itemCount: state.foods.length,
                                 separatorBuilder: (_, __) =>
                                     const Divider(height: 1),
                                 itemBuilder: (context, index) {
-                                  final food = _foods[index];
+                                  final food = state.foods[index];
                                   return ListTile(
                                     contentPadding: EdgeInsets.zero,
                                     onTap: () =>
