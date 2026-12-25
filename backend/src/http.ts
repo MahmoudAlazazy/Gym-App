@@ -7,7 +7,7 @@ import { corsOrigins } from './security';
 import { signUploadUrls } from './security';
 
 export type Tag = 'Auth' | 'Catalogue' | 'Uploads' | 'Notifications' | 'Content' | 'Client' | 'Coach' | 'Super Admin';
-export const TAG_ORDER: Tag[] = ['Auth', 'Catalogue', 'Uploads', 'Notifications', 'Content', 'Client', 'Coach', 'Super Admin'];
+export const TAG_ORDER: Tag[] = ['Auth', 'Client', 'Coach', 'Super Admin', 'Catalogue', 'Content', 'Notifications', 'Uploads'];
 
 export type AuthLevel = 'public' | 'any' | 'client' | 'coach' | 'coach-approved' | 'admin';
 
@@ -283,10 +283,10 @@ export function buildOpenApi(): any {
     // error shape. The document said "Success" and nothing else, so a generated
     // client had no type for either.
     const responses: Record<string, any> = {
-      '200': { description: 'Success', content: { 'application/json': { schema: ENVELOPE_SCHEMA } } },
+      '200': { description: 'Success', content: { 'application/json': { schema: { $ref: '#/components/schemas/Envelope' } } } },
     };
     for (const [code, description] of Object.entries(spec.responses ?? {})) {
-      responses[code] = { description, content: { 'application/json': { schema: ERROR_SCHEMA } } };
+      responses[code] = { description, content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } };
     }
     if (spec.auth !== 'public') {
       responses['401'] = { description: 'Missing, invalid or expired access token' };
@@ -324,6 +324,13 @@ export function buildOpenApi(): any {
         'A token from one surface is refused on another: the guard answers `403 role_forbidden`.',
         '',
         'Sign in with `POST /api/auth/login`, then press **Authorize** and paste the `access_token`.',
+        '',
+        '**Versioning.** Every path here is the canonical `/api/v1/...` path. The same path without the version',
+        '(`/api/...`) also answers, as an alias kept for older builds; it is deliberately not listed again, and',
+        '`meta.api_version` always reports `v1`. Both answer with exactly the same body.',
+        '',
+        '**Shapes.** Every success is `{ data, meta }` and every failure is `{ error: { code, message, details }, meta }`,',
+        'including the ones a guard produces before the handler runs.',
       ].join('\n'),
     },
     servers: [{ url: env.publicBaseUrl }],
@@ -347,6 +354,10 @@ export function buildOpenApi(): any {
     components: {
       securitySchemes: {
         bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+      },
+      schemas: {
+        Envelope: ENVELOPE_SCHEMA,
+        Error: ERROR_SCHEMA,
       },
     },
     paths,
