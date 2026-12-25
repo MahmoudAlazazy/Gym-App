@@ -1284,18 +1284,26 @@ route({
   tag: 'Coach',
   summary: 'Sessions on my calendar',
   auth: 'coach-approved',
-  query: z.object({ when: z.enum(['upcoming', 'past', 'all']).default('upcoming') }),
+  query: z.object({
+    when: z.enum(['upcoming', 'past', 'all']).default('upcoming'),
+    page: z.coerce.number().int().min(1).optional(),
+    limit: z.coerce.number().int().min(1).max(200).optional(),
+  }),
   handler: async ({ query, user }: Ctx) => {
     const filter = query.when === 'upcoming' ? `and s.starts_at >= now()` : query.when === 'past' ? `and s.starts_at < now()` : '';
+    const { page, limit, offset } = pagination(query);
+    const total = await scalar<number>(`select count(*)::int from api.sessions s where s.coach_id = $1 ${filter}`, [user!.id]);
     const items = await q<any>(
       `select s.*, u.full_name as client_name, w.title as workout_title
          from api.sessions s
          join api.users u on u.id = s.client_id
          left join api.workouts w on w.id = s.workout_id
-        where s.coach_id = $1 ${filter} order by s.starts_at desc limit 100`,
+        where s.coach_id = $1 ${filter} order by s.starts_at desc limit ${limit} offset ${offset}`,
       [user!.id],
     );
-    return { items };
+    // `items` stays where it was: the page fields are added beside it, so a
+    // client that reads only `items` keeps working unchanged.
+    return list(items, Number(total ?? items.length), page, limit);
   },
 });
 
@@ -2054,15 +2062,21 @@ route({
   tag: 'Coach',
   summary: 'Payments on my subscriptions',
   auth: 'coach-approved',
-  handler: async ({ user }: Ctx) => {
+  query: z.object({
+    page: z.coerce.number().int().min(1).optional(),
+    limit: z.coerce.number().int().min(1).max(200).optional(),
+  }),
+  handler: async ({ query, user }: Ctx) => {
+    const { page, limit, offset } = pagination(query);
+    const total = await scalar<number>(`select count(*)::int from api.payments p where p.coach_id = $1`, [user!.id]);
     const items = await q<any>(
       `select p.id, p.amount_cents, p.currency, p.status, p.created_at,
               p.client_id, u.full_name as client_name
          from api.payments p left join api.users u on u.id = p.client_id
-        where p.coach_id = $1 order by p.created_at desc limit 200`,
+        where p.coach_id = $1 order by p.created_at desc limit ${limit} offset ${offset}`,
       [user!.id],
     );
-    return { items };
+    return list(items, Number(total ?? items.length), page, limit);
   },
 });
 
@@ -2072,7 +2086,16 @@ route({
   tag: 'Coach',
   summary: 'Conversations list: last message and unread count per client',
   auth: 'coach-approved',
-  handler: async ({ user }: Ctx) => {
+  query: z.object({
+    page: z.coerce.number().int().min(1).optional(),
+    limit: z.coerce.number().int().min(1).max(100).optional(),
+  }),
+  handler: async ({ query, user }: Ctx) => {
+    const { page, limit, offset } = pagination(query);
+    const total = await scalar<number>(
+      `select count(distinct m.client_id)::int from api.chat_messages m where m.coach_id = $1`,
+      [user!.id],
+    );
     const items = await q<any>(
       `select m.client_id, u.full_name as client_name, u.avatar_url,
               (array_agg(m.body order by m.created_at desc))[1] as last_message,
@@ -2081,9 +2104,9 @@ route({
          from api.chat_messages m join api.users u on u.id = m.client_id
         where m.coach_id = $1
         group by m.client_id, u.full_name, u.avatar_url
-        order by last_at desc`,
+        order by last_at desc limit ${limit} offset ${offset}`,
       [user!.id],
     );
-    return { items };
+    return list(items, Number(total ?? items.length), page, limit);
   },
 });

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { one, q, tx } from '../db';
+import { one, q, scalar, tx } from '../db';
 import { ApiError, audit, badRequest, conflict, forbidden, list, notFound, pagination, today } from '../util';
 import { announceChatMessage } from '../live';
 import { Ctx, route } from '../http';
@@ -1161,16 +1161,22 @@ route({
   tag: 'Client',
   summary: 'My booked sessions with the coach',
   auth: 'client',
-  query: z.object({ when: z.enum(['upcoming', 'past', 'all']).default('upcoming') }),
+  query: z.object({
+    when: z.enum(['upcoming', 'past', 'all']).default('upcoming'),
+    page: z.coerce.number().int().min(1).optional(),
+    limit: z.coerce.number().int().min(1).max(100).optional(),
+  }),
   handler: async ({ query, user }: Ctx) => {
     const filter =
       query.when === 'upcoming' ? `and s.starts_at >= now()` : query.when === 'past' ? `and s.starts_at < now()` : '';
+    const { page, limit, offset } = pagination(query);
+    const total = await scalar<number>(`select count(*)::int from api.sessions s where s.client_id = $1 ${filter}`, [user!.id]);
     const items = await q<any>(
       `select s.*, u.full_name as coach_name from api.sessions s join api.users u on u.id = s.coach_id
-        where s.client_id = $1 ${filter} order by s.starts_at desc limit 50`,
+        where s.client_id = $1 ${filter} order by s.starts_at desc limit ${limit} offset ${offset}`,
       [user!.id],
     );
-    return { items };
+    return list(items, Number(total ?? items.length), page, limit);
   },
 });
 
