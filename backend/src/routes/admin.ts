@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { one, q, tx } from '../db';
 import { ApiError, audit, badRequest, conflict, list, notFound, pagination } from '../util';
 import { Ctx, route } from '../http';
+import { enqueue } from '../jobs';
 import { addMonths, commission, recordPayment, refreshClientsCount } from '../domain';
 import { coachDecisionEmail, sendMail } from '../mailer';
 
@@ -805,10 +806,16 @@ route({
         );
     const title = body.title ?? body.body.slice(0, 60);
     for (const r of recipients) {
-      await q(
-        `insert into api.notifications (user_id, kind, title, body, data) values ($1,'announcement',$2,$3,$4)`,
+      const row = await q<{ id: string }>(
+        `insert into api.notifications (user_id, kind, title, body, data) values ($1,'announcement',$2,$3,$4) returning id`,
         [r.id, title, body.body, JSON.stringify({ from: user!.id })],
       );
+      // The row is the record; the push is queued so a broadcast to hundreds of
+      // people is not hundreds of provider calls inside one request.
+      await enqueue('push', {
+        userId: r.id,
+        message: { title, body: body.body, data: { kind: 'announcement', notification_id: row[0]?.id ?? '' } },
+      });
     }
     await audit({
       actorId: user!.id,

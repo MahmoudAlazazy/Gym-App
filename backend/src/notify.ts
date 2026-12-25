@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { env } from './env';
 import { q } from './db';
+import { enqueue, registerJob } from './jobs';
 
 /// One notification, written by the server when something happens.
 ///
@@ -17,18 +18,26 @@ export interface NotifyInput {
 }
 
 export async function notify(input: NotifyInput): Promise<{ id: string; pushed: number }> {
+  // `pushed` is kept in the answer for callers that log it, but delivery is now
+  // the worker's: 0 here means "queued", not "no devices".  
   const row = await q<{ id: string }>(
     `insert into api.notifications (user_id, kind, title, body, data)
      values ($1,$2,$3,$4,$5) returning id`,
     [input.userId, input.kind, input.title, input.body ?? null, input.data ? JSON.stringify(input.data) : null],
   );
   const id = row[0]?.id ?? '';
-  const pushed = await pushToUser(input.userId, {
-    title: input.title,
-    body: input.body ?? '',
-    data: { kind: input.kind, notification_id: id, ...(input.data ?? {}) },
+  // The row is the record and it is already stored, which is all the caller
+  // needs. The push goes to the outbox: a slow or failing provider used to hold
+  // the request open and lose the send when it failed.
+  await enqueue('push', {
+    userId: input.userId,
+    message: {
+      title: input.title,
+      body: input.body ?? '',
+      data: { kind: input.kind, notification_id: id, ...(input.data ?? {}) },
+    },
   });
-  return { id, pushed };
+  return { id, pushed: 0 };
 }
 
 /// True when a Firebase service account is configured. Until then every push is
@@ -138,3 +147,8 @@ export async function pushToUser(userId: string, message: PushMessage): Promise<
   }
   return sent;
 }
+
+// The worker's side of a queued push.
+registerJob('push', async (payload: any) => {
+  await pushToUser(payload.userId, payload.message);
+});

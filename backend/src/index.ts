@@ -5,6 +5,7 @@ import { runMigrations } from './migrate';
 import { initMailer } from './mailer';
 import { hashPassword } from './auth';
 import { startLiveChannel, stopLiveChannel } from './live';
+import { startWorker, stopWorker } from './jobs';
 
 async function ensureAdmin(): Promise<void> {
   const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
@@ -41,6 +42,8 @@ async function main(): Promise<void> {
   await initMailer();
   // The chat's live channel: one LISTEN connection, held for the process's life.
   await startLiveChannel();
+  // Deliveries that outlive the request they came from.
+  startWorker();
   const app = createApp();
   const server = app.listen(env.port, () => {
     console.log(`[boot] ${env.appName} API on ${env.publicBaseUrl} (port ${env.port})`);
@@ -49,6 +52,7 @@ async function main(): Promise<void> {
   const shutdown = async (signal: string) => {
     console.log(`[boot] ${signal} received, closing`);
     server.close();
+    stopWorker();
     await stopLiveChannel().catch(() => undefined);
     await pool.end().catch(() => undefined);
     process.exit(0);
