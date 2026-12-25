@@ -131,7 +131,7 @@ function AdminOverview() {
                 to="/subscriptions"
               />
               <AttentionTile label={t('حسابات موقوفة')} value={data.suspendedUsers} to="/people" />
-              <AttentionTile label={t('تسجيلات آخر أسبوع')} value={data.signupsThisWeek} />
+              <AttentionTile label={t('تسجيلات هذا الأسبوع')} value={data.signupsThisWeek} />
             </div>
           ) : (
             <div className="mt-3 h-[74px] animate-pulse rounded-[14px] bg-white/[0.04]" />

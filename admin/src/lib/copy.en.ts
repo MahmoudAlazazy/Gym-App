@@ -977,4 +977,5 @@ export const EN: Record<string, string> = {
   "حسابات موقوفة": "Suspended accounts",
   "تسجيلات آخر أسبوع": "Signups this week",
   "أحدث الأعضاء في صفحة العملاء، وترتيب المدربين في صفحة المدربين.": "The newest members are on the clients page, and the coaches' ranking is on the coaches page.",
+  "تسجيلات هذا الأسبوع": "Signups this week",
 };

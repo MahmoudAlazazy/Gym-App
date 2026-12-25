@@ -25,7 +25,7 @@ export interface OverviewData {
   suspendedUsers: number;
   /** Receipts waiting for a review: the queue itself lives on its own page. */
   receiptsWaiting: number;
-  /** Accounts created in the last seven days, as the API counts them. */
+  /** Accounts created in the current week, the API's own weekly bucket. */
   signupsThisWeek: number;
 }
 
@@ -68,6 +68,8 @@ export async function loadOverview(): Promise<OverviewData> {
       .sort((a, b) => a.month.localeCompare(b.month)),
     suspendedUsers: data.users.suspended ?? 0,
     receiptsWaiting: data.receipts?.waiting ?? 0,
-    signupsThisWeek: data.signups.reduce((sum, row) => sum + Number(row.total ?? 0), 0),
+    // The API buckets signups by week over eight weeks; the last bucket is the
+    // current week. Summing them would report two months as "this week".
+    signupsThisWeek: Number(data.signups[data.signups.length - 1]?.total ?? 0),
   };
 }
