@@ -9,6 +9,8 @@
  * on its own, and a 401 clears it so a stale token cannot make a screen look
  * empty when it is really signed out.
  */
+import type { ApiPathWithQuery } from './api.generated';
+
 const CONFIGURED = ((import.meta as { env?: Record<string, string | undefined> }).env?.VITE_API_URL ?? '')
   .trim()
   .replace(/\/+$/, '');
@@ -209,7 +211,7 @@ interface Envelope<T> {
  * A 401 clears the token: the console then shows the sign-in screen instead of
  * an empty list that looks like "there is nothing here".
  */
-export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function apiRequest<T>(path: ApiPathWithQuery, init: RequestInit = {}): Promise<T> {
   if (!hasApiConfig) throw new ApiError(0, 'not_configured', 'VITE_API_URL is not set for this build.');
 
   const token = storedToken();
@@ -268,9 +270,9 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
 }
 
 export const api = {
-  get: <T>(path: string) => apiRequest<T>(path),
-  post: <T>(path: string, body?: unknown) =>
+  get: <T>(path: ApiPathWithQuery) => apiRequest<T>(path),
+  post: <T>(path: ApiPathWithQuery, body?: unknown) =>
     apiRequest<T>(path, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) }),
-  patch: <T>(path: string, body: unknown) => apiRequest<T>(path, { method: 'PATCH', body: JSON.stringify(body) }),
-  put: <T>(path: string, body: unknown) => apiRequest<T>(path, { method: 'PUT', body: JSON.stringify(body) }),
+  patch: <T>(path: ApiPathWithQuery, body: unknown) => apiRequest<T>(path, { method: 'PATCH', body: JSON.stringify(body) }),
+  put: <T>(path: ApiPathWithQuery, body: unknown) => apiRequest<T>(path, { method: 'PUT', body: JSON.stringify(body) }),
 };

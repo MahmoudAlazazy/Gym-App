@@ -1,6 +1,7 @@
 import type { CoachApplication } from '../domain/application';
 import type { ApplicationStatus } from '../lib/database.types';
 import { api } from '../lib/api';
+import type { ApiPathFilled } from '../lib/api.generated';
 
 export const APPLICATIONS_PAGE_SIZE = 10;
 
@@ -89,7 +90,7 @@ export async function reviewApplication(params: {
   approve: boolean;
   note: string | null;
 }): Promise<string> {
-  const path = `/api/v1/admin/coach-applications/${params.applicationId}/${params.approve ? 'approve' : 'reject'}`;
+  const path: ApiPathFilled = `/api/v1/admin/coach-applications/${params.applicationId}/${params.approve ? 'approve' : 'reject'}`;
   const result = params.approve
     ? await api.post<{ status: string; email_sent?: boolean }>(path)
     : await api.post<{ status: string }>(path, { reason: params.note ?? undefined });

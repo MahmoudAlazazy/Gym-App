@@ -12,7 +12,8 @@
     "check:csp": "node scripts/check-csp.mjs",
     "verify:console": "node scripts/verify-console-build.mjs",
     "preview": "vite preview",
-    "test": "tsc -p tsconfig.test.json && node scripts/fix-test-imports.mjs && node --test \"test/*.test.mjs\""
+    "test": "tsc -p tsconfig.test.json && node scripts/fix-test-imports.mjs && node --test \"test/*.test.mjs\"",
+    "gen:types": "node scripts/gen-api-types.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.7",

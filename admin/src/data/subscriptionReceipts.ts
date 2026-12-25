@@ -1,6 +1,7 @@
 import type { PendingReceipt, ReceiptFilter, ReviewDecision } from '../domain/subscriptionReceipt';
 import type { SubscriptionStatus } from '../lib/database.types';
 import { api } from '../lib/api';
+import type { ApiPathFilled } from '../lib/api.generated';
 
 export const RECEIPTS_PAGE_SIZE = 20;
 
@@ -79,7 +80,7 @@ export async function reviewReceipt(params: {
   decision: ReviewDecision;
   note: string | null;
 }): Promise<ReviewDecision> {
-  const path = `/api/v1/admin/subscriptions/${params.subscriptionId}/${params.decision === 'active' ? 'approve' : 'reject'}`;
+  const path: ApiPathFilled = `/api/v1/admin/subscriptions/${params.subscriptionId}/${params.decision === 'active' ? 'approve' : 'reject'}`;
   const result =
     params.decision === 'active'
       ? await api.post<{ status?: string }>(path)

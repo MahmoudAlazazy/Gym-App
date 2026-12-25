@@ -43,6 +43,9 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: The endpoint list matches the API contract
+        run: npm run gen:types -- --check
+
       - name: Build the copy the API serves
         run: npm run build:console
 
