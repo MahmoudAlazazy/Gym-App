@@ -54,9 +54,13 @@ export function PaymentDestinationsCard() {
         <Skeleton className="mt-4 h-24 w-full rounded-[14px]" />
       ) : (
         <>
+          {/* One short line that wraps inside its own box: the longer sentence
+              ran to the card's edge and read as if it had been cut. */}
           {nothingSaved ? (
-            <div className="mt-3 rounded-[12px] border border-dashed border-hairline-strong px-3 py-2.5 text-[12px] text-fg-dim">
-              {t('مفيش أرقام محفوظة. اكتب رقم واحد على الأقل واحفظ، وهيظهر في التطبيقين.')}
+            <div className="mt-3 rounded-[12px] border border-dashed border-hairline-strong px-3.5 py-3">
+              <p className="whitespace-normal break-words text-[12px] leading-relaxed text-fg-dim">
+                {t('مفيش أرقام محفوظة لسه. اكتب رقم واحد على الأقل واحفظ.')}
+              </p>
             </div>
           ) : null}
 
