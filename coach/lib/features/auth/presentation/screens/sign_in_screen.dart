@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/di/app_scope.dart';
+import '../../../coach_onboarding/data/coach_application_repository.dart';
+import '../../di/auth_module.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/auth_surface.dart';
@@ -197,7 +198,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                 onPressed: () => Navigator.of(context).push(
                                   MaterialPageRoute<void>(
                                     builder: (_) => CoachApplicationFlow(
-                                      repository: AppScope.of(context).application,
+                                      repository: authContainer<CoachApplicationRepository>(),
                                     ),
                                   ),
                                 ),

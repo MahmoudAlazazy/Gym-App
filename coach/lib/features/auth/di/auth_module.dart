@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 
+import '../../coach_onboarding/data/coach_application_repository.dart';
 import '../data/coach_repository.dart';
 import '../presentation/session_cubit.dart';
 
@@ -12,9 +13,17 @@ void registerAuthModule(
   GetIt getIt, {
   required CoachRepository repository,
   required Stream<void> expired,
+  CoachApplicationRepository? application,
 }) {
   if (getIt.isRegistered<CoachRepository>()) getIt.unregister<CoachRepository>();
   getIt.registerSingleton<CoachRepository>(repository);
+
+  if (getIt.isRegistered<CoachApplicationRepository>()) {
+    getIt.unregister<CoachApplicationRepository>();
+  }
+  if (application != null) {
+    getIt.registerSingleton<CoachApplicationRepository>(application);
+  }
 
   if (getIt.isRegistered<SessionCubit>()) getIt.unregister<SessionCubit>();
   getIt.registerFactory<SessionCubit>(

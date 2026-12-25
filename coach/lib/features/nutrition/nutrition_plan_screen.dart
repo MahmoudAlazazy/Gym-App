@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../core/di/app_scope.dart';
 import '../../core/network/api_client.dart';
+import 'di/nutrition_module.dart';
 import '../../core/network/api_config.dart';
 import '../../core/network/secure_token_store.dart';
 import '../../core/network/token_store.dart';
@@ -26,15 +26,15 @@ import 'widgets/food_search_sheet.dart';
 /// The plan feature is API-only, so a build on the demo wiring (which has no
 /// client) still opens the screen with an empty plan rather than crashing: it
 /// gets a client of its own, built from the same one address.
-ApiNutritionRepository defaultNutritionRepository(BuildContext context) {
-  final scope = AppScope.of(context);
-  return ApiNutritionRepository(
-    scope.api ??
-        ApiClient(
-          tokenStore: SessionAwareTokenStore(SecureTokenStore()),
-          baseUrl: ApiConfig.normalizedBaseUrl,
-        ),
-  );
+ApiNutritionRepository defaultNutritionRepository() {
+  final registered = nutritionRepositoryOrNull();
+  if (registered != null) return registered;
+  // No client in this build: one of its own, from the same one address, so the
+  // screen still opens with an empty plan instead of crashing.
+  return ApiNutritionRepository(ApiClient(
+    tokenStore: SessionAwareTokenStore(SecureTokenStore()),
+    baseUrl: ApiConfig.normalizedBaseUrl,
+  ));
 }
 
 /// One client's nutrition plan, built out of the food catalogue.
@@ -78,7 +78,7 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
     // widget is attached: the first read happens here, not in initState.
     if (_wired) return;
     _wired = true;
-    _repo = widget.repository ?? defaultNutritionRepository(context);
+    _repo = widget.repository ?? defaultNutritionRepository();
     _load();
   }
 

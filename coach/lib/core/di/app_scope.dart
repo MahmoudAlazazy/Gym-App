@@ -24,6 +24,7 @@ import '../../features/meals/data/api_meals_repository.dart';
 import '../../features/meals/data/barcode_lookup.dart';
 import '../../features/meals/data/meals_repository.dart';
 import '../../features/meals/di/meals_module.dart';
+import '../../features/nutrition/di/nutrition_module.dart';
 import '../../features/memberships/data/api_memberships_repository.dart';
 import '../../features/memberships/data/memberships_repository.dart';
 import '../../features/memberships/di/memberships_module.dart';
@@ -140,8 +141,12 @@ class AppScope extends InheritedWidget {
   /// repositories of the scope above the screen, or the screen would ask a
   /// container that was never filled.
   void _wireContainers() {
-    registerAuthModule(authContainer,
-        repository: coach, expired: expiry?.onExpired ?? const Stream<void>.empty());
+    registerAuthModule(
+      authContainer,
+      repository: coach,
+      expired: expiry?.onExpired ?? const Stream<void>.empty(),
+      application: application,
+    );
     registerHomeModule(
       homeContainer,
       clients: clients,
@@ -162,6 +167,7 @@ class AppScope extends InheritedWidget {
     registerSessionsModule(sessionsContainer, repository: sessions, assignments: assignments);
     registerMembershipsModule(membershipsContainer, repository: memberships);
     registerFormChecksModule(formChecksContainer, repository: formChecks, analysis: analysis);
+    registerNutritionModule(nutritionContainer, api: api);
   }
 
   static AppScope of(BuildContext context) {
