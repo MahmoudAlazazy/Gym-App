@@ -3,7 +3,7 @@ import { one, q, tx } from '../db';
 import { ApiError, audit, badRequest, conflict, list, notFound, pagination } from '../util';
 import { Ctx, route } from '../http';
 import { enqueue } from '../jobs';
-import { addMonths, commission, recordPayment, refreshClientsCount } from '../domain';
+import { addMonths, clientCoachPlatformCents, commission, commissionPercent, platformOwnedCents, platformShareCents, recordPayment, refreshClientsCount, splitPayment } from '../domain';
 import { coachDecisionEmail, sendMail } from '../mailer';
 
 const uuid = z.string().uuid();
@@ -38,11 +38,23 @@ route({
          from api.subscriptions`,
     );
     const money = await one<any>(
-      `select coalesce(sum(amount_cents),0)::bigint as paid_cents, count(*)::int as payments
+      `select coalesce(sum(amount_cents) filter (where kind = 'client_payment'), 0)::bigint as client_cents,
+              coalesce(sum(amount_cents) filter (where kind = 'coach_subscription'), 0)::bigint as coach_subscription_cents,
+              coalesce(sum(amount_cents) filter (where kind = 'client_platform'), 0)::bigint as client_plan_cents,
+              coalesce(sum(amount_cents), 0)::bigint as paid_cents,
+              count(*)::int as payments
          from api.payments where status = 'paid'`,
     );
     const rates = await commission();
     const gross = Number(money?.paid_cents ?? 0);
+    const clientGross = Number(money?.client_cents ?? 0);
+    const coachSubGross = Number(money?.coach_subscription_cents ?? 0);
+    const clientPlanGross = Number(money?.client_plan_cents ?? 0);
+    // The coach's subscription and the client's own plan are the platform's in
+    // full. Only money a client pays a coach is shared, and that is the one
+    // stream a commission rate touches.
+    const clientPlatform = await clientCoachPlatformCents(rates);
+    const coachSubPlatform = coachSubGross + clientPlanGross;
     return {
       users,
       coaches,
@@ -50,7 +62,12 @@ route({
       payments: { paid_cents: gross, count: Number(money?.payments ?? 0) },
       commission: {
         ...rates,
-        platform_cents: Math.round((gross * rates.coach_subscription_percent) / 100),
+        platform_cents: clientPlatform + coachSubPlatform,
+        client_cents: clientGross,
+        coach_subscription_cents: coachSubGross,
+        client_plan_cents: clientPlanGross,
+        client_platform_cents: clientPlatform,
+        coach_subscription_platform_cents: coachSubPlatform,
       },
     };
   },
@@ -632,8 +649,8 @@ route({
       );
       if (!updated.rows.length) throw conflict('That subscription was reviewed a moment ago.', 'already_reviewed');
       const payment = await c.query(
-        `insert into api.payments (subscription_id, client_id, coach_id, amount_cents, currency, status, method, reference)
-         values ($1,$2,$3,$4,$5,'paid','transfer_receipt',$6) returning *`,
+        `insert into api.payments (subscription_id, client_id, coach_id, amount_cents, currency, status, method, reference, kind)
+         values ($1,$2,$3,$4,$5,'paid','transfer_receipt',$6,'client_payment') returning *`,
         [sub.id, sub.client_id, sub.coach_id, sub.price_cents, sub.currency, sub.receipt_url ?? null],
       );
       await c.query(
@@ -707,8 +724,14 @@ route({
   auth: 'admin',
   body: z.object({
     subscription_id: uuid.optional(),
-    coach_id: uuid,
+    // A client paying the platform for his own plan has no coach on the row.
+    coach_id: uuid.optional(),
     client_id: uuid.optional(),
+    // Three streams: a client paying a coach (the only one a commission is
+    // taken from), a coach paying the platform for his own subscription, and a
+    // client with no coach paying the platform his own subscription. The last
+    // two are the platform's in full.
+    kind: z.enum(['client_payment', 'coach_subscription', 'client_platform']).optional(),
     amount_cents: z.coerce.number().int().min(0).max(100_000_000),
     currency: z.string().trim().length(3).default('EGP'),
     status: z.enum(['pending', 'paid', 'failed', 'refunded']).default('paid'),
@@ -719,9 +742,10 @@ route({
     // Null, not '': an empty string into a uuid column was a 22P02 cast error
     // that surfaced as a 500 instead of a validated request.
     const row = await recordPayment({
-      subscription_id: body.subscription_id ?? (null as unknown as string),
-      client_id: body.client_id ?? (null as unknown as string),
-      coach_id: body.coach_id,
+      subscription_id: body.subscription_id ?? null,
+      client_id: body.client_id ?? null,
+      kind: body.kind,
+      coach_id: body.coach_id ?? null,
       amount_cents: body.amount_cents,
       currency: body.currency,
       status: body.status,
@@ -735,7 +759,7 @@ route({
       action: 'payment.record',
       entity: 'payment',
       entityId: row?.id ?? null,
-      details: { amount_cents: body.amount_cents, currency: body.currency, status: body.status, coach_id: body.coach_id },
+      details: { amount_cents: body.amount_cents, currency: body.currency, status: body.status, coach_id: body.coach_id, kind: row?.kind }, 
     });
     return { payment: row };
   },
@@ -749,19 +773,59 @@ route({
   auth: 'admin',
   handler: async () => {
     const rates = await commission();
+    // Grouped by month, kind and rate, so a coach on his own rate is charged at
+    // his rate inside the month he earned it, and the two kinds never borrow
+    // each other's percentage.
     const rows = await q<any>(
-      `select to_char(date_trunc('month', created_at), 'YYYY-MM') as month,
-              coalesce(sum(amount_cents),0)::bigint as gross_cents,
+      `select to_char(date_trunc('month', p.created_at), 'YYYY-MM') as month,
+              p.kind,
+              coalesce(c.commission_percent, $1::numeric)::text as coach_percent,
+              coalesce(sum(p.amount_cents), 0)::text as cents,
               count(*)::int as payments
-         from api.payments where status = 'paid' group by 1 order by 1 desc limit 12`,
+         from api.payments p left join api.coaches c on c.user_id = p.coach_id
+        where p.status = 'paid'
+        group by 1, 2, 3
+        order by 1 desc`,
+      [rates.coach_subscription_percent],
     );
-    const items = rows.map((r) => ({
-      month: r.month,
-      gross_cents: Number(r.gross_cents),
-      platform_cents: Math.round((Number(r.gross_cents) * rates.coach_subscription_percent) / 100),
-      coach_cents: Number(r.gross_cents) - Math.round((Number(r.gross_cents) * rates.coach_subscription_percent) / 100),
-      payments: r.payments,
-    }));
+    const months = new Map<string, any>();
+    for (const r of rows) {
+      const m = months.get(r.month) ?? {
+        month: r.month,
+        gross_cents: 0,
+        client_cents: 0,
+        coach_subscription_cents: 0,
+        client_plan_cents: 0,
+        client_platform_cents: 0,
+        coach_subscription_platform_cents: 0,
+        payments: 0,
+      };
+      const cents = Number(r.cents);
+      const platform = platformShareCents(r.kind, cents, rates, Number(r.coach_percent));
+      if (r.kind === 'coach_subscription') {
+        m.coach_subscription_cents += cents;
+        m.coach_subscription_platform_cents += platform;
+      } else if (r.kind === 'client_platform') {
+        m.client_plan_cents = (m.client_plan_cents ?? 0) + cents;
+        m.coach_subscription_platform_cents += platform;
+      } else {
+        m.client_cents += cents;
+        m.client_platform_cents += platform;
+      }
+      m.gross_cents += cents;
+      m.payments += r.payments;
+      months.set(r.month, m);
+    }
+    const items = [...months.values()]
+      .sort((x, y) => (x.month < y.month ? 1 : -1))
+      .slice(0, 12)
+      .map((m) => ({
+        ...m,
+        platform_cents: m.client_platform_cents + m.coach_subscription_platform_cents,
+        // What the coach keeps: his client money minus the platform's share of
+        // it. Coach-subscription money is his own cost, not his income.
+        coach_cents: m.client_cents - m.client_platform_cents,
+      }));
     return { commission: rates, items };
   },
 });
@@ -778,14 +842,16 @@ route({
       `select p.coach_id, u.full_name as coach_name, coalesce(sum(p.amount_cents),0)::bigint as gross_cents,
               count(*)::int as payments, max(p.created_at) as last_payment_at, c.commission_percent
          from api.payments p join api.users u on u.id = p.coach_id left join api.coaches c on c.user_id = p.coach_id
-        where p.status = 'paid' group by p.coach_id, u.full_name, c.commission_percent order by gross_cents desc`,
+        where p.status = 'paid' and p.kind = 'client_payment'
+        group by p.coach_id, u.full_name, c.commission_percent order by gross_cents desc`,
     );
     return {
       commission: rates,
       items: items.map((r) => {
-        const percent = Number(r.commission_percent ?? rates.coach_subscription_percent);
+        const percent = commissionPercent(rates, r.commission_percent === null ? null : Number(r.commission_percent));
         const gross = Number(r.gross_cents);
-        return { ...r, gross_cents: gross, commission_percent: percent, commission_cents: Math.round((gross * percent) / 100), net_cents: gross - Math.round((gross * percent) / 100) };
+        const share = splitPayment(gross, percent);
+        return { ...r, gross_cents: gross, commission_percent: percent, commission_cents: share.platform_cents, net_cents: share.net_cents };
       }),
     };
   },
@@ -944,7 +1010,7 @@ route({
       one<any>(
         `select coalesce(sum(amount_cents),0)::bigint as gross_cents, count(*)::int as payments,
                 coalesce(min(currency),'EGP') as currency
-           from api.payments where coach_id = $1 and status = 'paid'`,
+           from api.payments where coach_id = $1 and status = 'paid' and kind = 'client_payment'`,
         [params.id],
       ),
     ]);

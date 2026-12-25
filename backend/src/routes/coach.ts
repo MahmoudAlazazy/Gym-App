@@ -4,7 +4,7 @@ import { ApiError, badRequest, conflict, forbidden, idempotent, list, notFound, 
 import { announceChatMessage, onChatMessage } from '../live';
 import { Ctx, route } from '../http';
 import { notify } from '../notify';
-import { assertCoachOwnsClient, clientOfCoach, commission, coachPlanOwned, recordPayment, workoutOwned } from '../domain';
+import { assertCoachOwnsClient, clientOfCoach, commission, commissionPercent, coachPlanOwned, recordPayment, splitPayment, workoutOwned } from '../domain';
 
 /// A file a deleted message carried is not kept. Only a URL this API served is
 /// touched: anything else belongs to someone else and is left alone.
@@ -1933,26 +1933,30 @@ route({
   handler: async ({ user }: Ctx) => {
     const rates = await commission();
     const coach = await one<any>(`select commission_percent from api.coaches where user_id = $1`, [user!.id]);
-    const percent = Number(coach?.commission_percent ?? rates.coach_subscription_percent);
+    // What a coach earns is what his clients pay him. His own subscription to
+    // the platform is his cost, not his income, so it is not in this number.
+    // His rate is his own where the admin set one, otherwise the admin's
+    // client-payment rate; the coach-subscription rate never applies to him.
+    const percent = commissionPercent(rates, coach?.commission_percent === null || coach?.commission_percent === undefined ? null : Number(coach.commission_percent));
     const totals = await one<any>(
       `select coalesce(sum(amount_cents),0)::bigint as gross_cents, count(*)::int as payments
-         from api.payments where coach_id = $1 and status = 'paid'`,
+         from api.payments where coach_id = $1 and status = 'paid' and kind = 'client_payment'`,
       [user!.id],
     );
     const gross = Number(totals?.gross_cents ?? 0);
-    const commissionCents = Math.round((gross * percent) / 100);
+    const share = splitPayment(gross, percent);
     const monthly = await q<any>(
       `select to_char(date_trunc('month', created_at), 'YYYY-MM') as month,
               coalesce(sum(amount_cents),0)::bigint as gross_cents, count(*)::int as payments
-         from api.payments where coach_id = $1 and status = 'paid' group by 1 order by 1 desc limit 12`,
+         from api.payments where coach_id = $1 and status = 'paid' and kind = 'client_payment' group by 1 order by 1 desc limit 12`,
       [user!.id],
     );
     return {
       commission_percent: percent,
       currency: 'EGP',
       gross_cents: gross,
-      commission_cents: commissionCents,
-      net_cents: gross - commissionCents,
+      commission_cents: share.platform_cents,
+      net_cents: share.net_cents,
       payments: Number(totals?.payments ?? 0),
       monthly,
     };
@@ -2036,7 +2040,8 @@ route({
       `select coalesce(sum(amount_cents),0)::bigint as gross_cents, count(*)::int as payments,
               coalesce(min(currency),'EGP') as currency
          from api.payments
-        where coach_id = $1 and status = 'paid' and created_at >= date_trunc('month', now())`,
+        where coach_id = $1 and status = 'paid' and kind = 'client_payment'
+          and created_at >= date_trunc('month', now())`,
       [user!.id],
     );
     return {
