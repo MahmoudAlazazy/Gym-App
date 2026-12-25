@@ -53,8 +53,9 @@ async function resetRowForCode(email: string, code: string): Promise<any> {
   return reset;
 }
 
-// Matches the rule the client app already enforces on its form (6 characters).
-const passwordSchema = z.string().min(6, 'Password must be at least 6 characters').max(72);
+// Eight characters minimum. The old six matched the app's form, which is not a
+// security argument: this account sees a client's weight, injuries and photos.
+const passwordSchema = z.string().min(8, 'Password must be at least 8 characters').max(72);
 
 const registerBody = z.object({
   email: emailSchema,

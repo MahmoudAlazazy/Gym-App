@@ -12,9 +12,12 @@ async function ensureAdmin(): Promise<void> {
   if (!email || !password) return;
   const existing = await one<{ id: string; role: string }>(`select id, role from api.users where lower(email) = $1`, [email]);
   if (existing) {
+    // Never a silent promotion: a typo in ADMIN_EMAIL used to turn whichever
+    // account held that address into an admin on the next boot, with no audit
+    // line. The address is logged and left alone; making someone an admin is a
+    // deliberate act through the admin API, which writes the audit trail.
     if (existing.role !== 'admin') {
-      await q(`update api.users set role = 'admin', email_verified_at = coalesce(email_verified_at, now()) where id = $1`, [existing.id]);
-      console.log(`[boot] promoted ${email} to admin`);
+      console.warn(`[boot] ADMIN_EMAIL ${email} belongs to a ${existing.role} account; not promoting it`);
     }
     return;
   }

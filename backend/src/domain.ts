@@ -60,7 +60,10 @@ export async function coachPlanOwned(coachId: string, planId: string): Promise<a
 }
 
 export async function workoutOwned(coachId: string, workoutId: string): Promise<any> {
-  const row = await one<any>(`select * from api.workouts where id = $1 and coach_id = $2`, [workoutId, coachId]);
+  const row = await one<any>(
+    `select * from api.workouts where id = $1 and coach_id = $2 and archived_at is null`,
+    [workoutId, coachId],
+  );
   if (!row) throw notFound('No such workout for this coach');
   return row;
 }

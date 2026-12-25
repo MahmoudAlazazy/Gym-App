@@ -132,6 +132,15 @@ export function createApp() {
   };
   app.get('/api/health', health);
   app.get(`/api/${API_VERSION}/health`, health);
+  // Readiness answers for the database: a process that cannot reach Postgres is
+  // alive but cannot serve, and a 200 with `db: down` inside told every monitor
+  // the opposite.
+  const ready = async (_req: any, res: any) => {
+    const up = await ping();
+    res.status(up ? 200 : 503).json({ status: up ? 'ready' : 'not_ready', db: up ? 'up' : 'down' });
+  };
+  app.get('/api/health/ready', ready);
+  app.get(`/api/${API_VERSION}/health/ready`, ready);
 
   registerRoutes(app);
 

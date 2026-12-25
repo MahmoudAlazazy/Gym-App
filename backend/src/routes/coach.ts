@@ -8,15 +8,19 @@ import { assertCoachOwnsClient, clientOfCoach, commission, coachPlanOwned, recor
 
 /// A file a deleted message carried is not kept. Only a URL this API served is
 /// touched: anything else belongs to someone else and is left alone.
-async function dropUploadFor(url: string | null): Promise<void> {
+async function dropUploadFor(url: string | null, ownerId: string): Promise<void> {
   if (!url) return;
   const match = /\/uploads\/([0-9a-f-]{36})$/i.exec(url);
   if (!match) return;
-  await q(`delete from api.uploads where id = $1`, [match[1]]);
+  await q(`delete from api.uploads where id = $1 and owner_id = $2`, [match[1], ownerId]);
 }
 
 
 const uuid = z.string().uuid();
+
+/** Live chat streams one coach may hold open at once. */
+const MAX_STREAMS_PER_COACH = 2;
+const openStreams = new Map<string, number>();
 
 /* ------------------------------ profile + application (pending coaches allowed) ------------------------------ */
 
@@ -654,7 +658,7 @@ route({
                + (select count(*)::int from api.sessions bs
                    where bs.workout_id = w.id and bs.coach_id = $1 and bs.status <> 'canceled'
                      and bs.starts_at >= date_trunc('week', current_date))) as assigned_this_week
-         from api.workouts w where w.coach_id = $1 order by w.created_at desc`,
+         from api.workouts w where w.coach_id = $1 and w.archived_at is null order by w.created_at desc`,
       [user!.id],
     );
     // The catalogue carries each exercise's picture; the row only points at it.
@@ -665,7 +669,7 @@ route({
               c.media_path, c.media_clip_path
          from api.workout_exercises e join api.workouts w on w.id = e.workout_id
          left join api.exercise_catalogue c on c.id = e.catalogue_id
-        where w.coach_id = $1 order by e.position_index, e.created_at`,
+        where w.coach_id = $1 and w.archived_at is null order by e.position_index, e.created_at`,
       [user!.id],
     );
     const byWorkout = new Map<string, any[]>();
@@ -714,23 +718,27 @@ route({
       .default([]),
   }),
   handler: async ({ body, user }: Ctx) => {
-    const workout = await one<any>(
-      `insert into api.workouts (coach_id, title, description, level, duration_minutes, cover_url)
-       values ($1,$2,$3,$4,$5,$6) returning *`,
-      [user!.id, body.title, body.description ?? null, body.level, body.duration_minutes ?? null, body.cover_url ?? null],
-    );
-    const exercises = [];
-    for (let i = 0; i < body.exercises.length; i++) {
-      const e = body.exercises[i];
-      exercises.push(
-        await one<any>(
+    // The template and its exercises are one workout: a failure half way used to
+    // leave an empty template behind.
+    return tx(async (c) => {
+      const created = await c.query(
+        `insert into api.workouts (coach_id, title, description, level, duration_minutes, cover_url)
+         values ($1,$2,$3,$4,$5,$6) returning *`,
+        [user!.id, body.title, body.description ?? null, body.level, body.duration_minutes ?? null, body.cover_url ?? null],
+      );
+      const workout = created.rows[0];
+      const exercises = [];
+      for (let i = 0; i < body.exercises.length; i++) {
+        const e = body.exercises[i];
+        const row = await c.query(
           `insert into api.workout_exercises (workout_id, catalogue_id, name, sets, reps, rest_seconds, target_muscle, video_url, notes, position_index, target_weight_kg)
            values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning *`,
-          [workout!.id, e.catalogue_id ?? null, e.name, e.sets, e.reps, e.rest_seconds, e.target_muscle ?? null, e.video_url ?? null, e.notes ?? null, i, e.target_weight_kg ?? null],
-        ),
-      );
-    }
-    return { workout, exercises };
+          [workout.id, e.catalogue_id ?? null, e.name, e.sets, e.reps, e.rest_seconds, e.target_muscle ?? null, e.video_url ?? null, e.notes ?? null, i, e.target_weight_kg ?? null],
+        );
+        exercises.push(row.rows[0]);
+      }
+      return { workout, exercises };
+    });
   },
 });
 
@@ -884,12 +892,17 @@ route({
   method: 'delete',
   path: '/api/coach/workouts/:id',
   tag: 'Coach',
-  summary: 'Delete a workout template',
+  summary: 'Retire a workout template (archived, never deleted)',
+  description:
+    'The row is archived, not dropped. `workout_assignments.workout_id` and `workout_logs.assignment_id` are ON DELETE CASCADE, so a real delete took every assignment and every logged set of every client who ever trained it with it - irreversibly. An archived template disappears from every list and cannot be assigned again, and the history stays.',
   auth: 'coach-approved',
   handler: async ({ params, user }: Ctx) => {
     await workoutOwned(user!.id, params.id);
-    await q(`delete from api.workouts where id = $1 and coach_id = $2`, [params.id, user!.id]);
-    return { status: 'deleted', id: params.id };
+    await q(`update api.workouts set archived_at = now(), updated_at = now() where id = $1 and coach_id = $2`, [
+      params.id,
+      user!.id,
+    ]);
+    return { status: 'archived', id: params.id };
   },
 });
 
@@ -1740,6 +1753,13 @@ route({
     // The same ownership check the read and the send make: a stream is not a
     // way to watch a client that is not his.
     await assertCoachOwnsClient(user!.id, params.clientId);
+    // An open stream holds a socket and a listener for as long as the app keeps
+    // it, and nothing used to limit how many one coach could open.
+    const open = openStreams.get(user!.id) ?? 0;
+    if (open >= MAX_STREAMS_PER_COACH) {
+      throw new ApiError(429, 'too_many_streams', 'You already have two live chats open. Close one and try again.');
+    }
+    openStreams.set(user!.id, open + 1);
     res.writeHead(200, {
       'Content-Type': 'text/event-stream; charset=utf-8',
       'Cache-Control': 'no-cache, no-transform',
@@ -1760,9 +1780,15 @@ route({
       }
     }, 20_000);
     if (typeof heartbeat.unref === 'function') heartbeat.unref();
+    let closed = false;
     const done = () => {
+      if (closed) return;
+      closed = true;
       clearInterval(heartbeat);
       unsubscribe();
+      const left = (openStreams.get(user!.id) ?? 1) - 1;
+      if (left <= 0) openStreams.delete(user!.id);
+      else openStreams.set(user!.id, left);
       try {
         res.end();
       } catch {
@@ -1771,6 +1797,8 @@ route({
     };
     req.on('close', done);
     req.on('error', done);
+    // A write into a socket that died throws on the response, not on the request.
+    res.on('error', done);
     // The response stays open, so the handler returns nothing to wrap.
     return undefined;
   },
@@ -1853,7 +1881,7 @@ route({
         where id = $1 returning *`,
       [row.id, user!.id],
     );
-    await dropUploadFor(row.attachment_url);
+    await dropUploadFor(row.attachment_url, user!.id);
     return { status: 'deleted', message: updated };
   },
 });
@@ -1921,9 +1949,9 @@ route({
   auth: 'coach-approved',
   handler: async ({ user }: Ctx) => {
     const clients = await one<any>(
-      `select count(*)::int as active,
-              count(*) filter (where status in ('active','past_due'))::int as total
-         from api.subscriptions where coach_id = $1 and status in ('active','past_due')`,
+      `select count(*) filter (where status in ('active','past_due'))::int as active,
+              count(distinct client_id)::int as total
+         from api.subscriptions where coach_id = $1`,
       [user!.id],
     );
     // Adherence is what the server counted, never a number the app made up:

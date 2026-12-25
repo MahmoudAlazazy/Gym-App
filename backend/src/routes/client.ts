@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { one, q } from '../db';
+import { one, q, tx } from '../db';
 import { ApiError, audit, badRequest, conflict, forbidden, list, notFound, pagination, today } from '../util';
 import { announceChatMessage } from '../live';
 import { Ctx, route } from '../http';
@@ -9,11 +9,14 @@ import { notify } from '../notify';
 
 /// A file a deleted message carried is not kept. Only a URL this API served is
 /// touched: anything else belongs to someone else and is left alone.
-async function dropUploadFor(url: string | null): Promise<void> {
+async function dropUploadFor(url: string | null, ownerId: string): Promise<void> {
   if (!url) return;
   const match = /\/uploads\/([0-9a-f-]{36})$/i.exec(url);
   if (!match) return;
-  await q(`delete from api.uploads where id = $1`, [match[1]]);
+  // Only the uploader's own file. Without the owner condition, anyone holding
+  // someone else's file URL could attach it to a message and delete the message,
+  // which took the file with it.
+  await q(`delete from api.uploads where id = $1 and owner_id = $2`, [match[1], ownerId]);
 }
 
 
@@ -1129,7 +1132,7 @@ route({
         where id = $1 returning *`,
       [row.id, user!.id],
     );
-    await dropUploadFor(row.attachment_url);
+    await dropUploadFor(row.attachment_url, user!.id);
     return { status: 'deleted', message: updated };
   },
 });
@@ -1414,26 +1417,31 @@ route({
     // His own workout: created_by is him and coach_id stays null, whether or not
     // he has a coach. A plan he built himself is not the coach's, so it never
     // lands in the coach's lists and only he can change it.
-    const workout = await one<any>(
-      `insert into api.workouts (coach_id, created_by, title, level, is_template)
-       values (null,$1,$2,$3,false) returning *`,
-      [user!.id, body.title, body.level],
-    );
-    for (let i = 0; i < body.exercises.length; i++) {
-      const e = body.exercises[i];
-      await q(
-        `insert into api.workout_exercises (workout_id, catalogue_id, name, sets, reps, rest_seconds, target_muscle, position_index, target_weight_kg)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-        [workout!.id, e.catalogue_id ?? null, e.name, e.sets, e.reps, e.rest_seconds, e.target_muscle ?? null, i, e.target_weight_kg ?? null],
+    // The workout, its exercises and today's assignment are one unit: a failure
+    // half way used to leave a workout nobody can see.
+    return tx(async (c) => {
+      const created = await c.query(
+        `insert into api.workouts (coach_id, created_by, title, level, is_template)
+         values (null,$1,$2,$3,false) returning *`,
+        [user!.id, body.title, body.level],
       );
-    }
-    const assignment = await one<any>(
-      `insert into api.workout_assignments (workout_id, client_id, coach_id, scheduled_for)
-       values ($1,$2,$3,$4) returning *`,
-      [workout!.id, user!.id, null, body.scheduled_for ?? today()],
-    );
-    const exercises = await q<any>(`select * from api.workout_exercises where workout_id = $1 order by position_index`, [workout!.id]);
-    return { workout, exercises, assignment };
+      const workout = created.rows[0];
+      for (let i = 0; i < body.exercises.length; i++) {
+        const e = body.exercises[i];
+        await c.query(
+          `insert into api.workout_exercises (workout_id, catalogue_id, name, sets, reps, rest_seconds, target_muscle, position_index, target_weight_kg)
+           values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+          [workout.id, e.catalogue_id ?? null, e.name, e.sets, e.reps, e.rest_seconds, e.target_muscle ?? null, i, e.target_weight_kg ?? null],
+        );
+      }
+      const assigned = await c.query(
+        `insert into api.workout_assignments (workout_id, client_id, coach_id, scheduled_for)
+         values ($1,$2,$3,$4) returning *`,
+        [workout.id, user!.id, null, body.scheduled_for ?? today()],
+      );
+      const rows = await c.query(`select * from api.workout_exercises where workout_id = $1 order by position_index`, [workout.id]);
+      return { workout, exercises: rows.rows, assignment: assigned.rows[0] };
+    });
   },
 });
 

@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { one, q } from '../db';
-import { ApiError, audit, badRequest, list, notFound, pagination } from '../util';
+import { one, q, tx } from '../db';
+import { ApiError, audit, badRequest, conflict, list, notFound, pagination } from '../util';
 import { Ctx, route } from '../http';
 import { addMonths, commission, recordPayment } from '../domain';
 import { coachDecisionEmail, sendMail } from '../mailer';
@@ -578,29 +578,38 @@ route({
     );
     if (!sub) throw notFound('No such subscription');
     if (sub.status === 'active') return { status: 'already_active', subscription: sub };
+    // One review, one outcome. A rejected or cancelled subscription is not a
+    // pending one, and approving it again used to write a second payment row for
+    // the same period.
+    if (sub.status !== 'pending') {
+      throw conflict(`Only a pending subscription can be approved; this one is ${sub.status}.`, 'not_pending');
+    }
     const start = new Date();
     const end = await addMonths(start, sub.interval_months ?? 1);
-    const updated = await one<any>(
-      `update api.subscriptions set status = 'active', started_at = $2, current_period_end = $3,
-         reviewed_by = $4, reviewed_at = now(), updated_at = now()
-       where id = $1 returning *`,
-      [params.id, start.toISOString(), end.toISOString(), user!.id],
-    );
-    const payment = await recordPayment({
-      subscription_id: sub.id,
-      client_id: sub.client_id,
-      coach_id: sub.coach_id,
-      amount_cents: sub.price_cents,
-      currency: sub.currency,
-      status: 'paid',
-      method: 'transfer_receipt',
-      reference: sub.receipt_url ?? null,
+    // Access, the money row and the coach's counter are one act: they commit
+    // together or not at all. They used to be three separate writes, so a failed
+    // payment left an active subscription that nobody had paid for.
+    const result = await tx(async (c) => {
+      const updated = await c.query(
+        `update api.subscriptions set status = 'active', started_at = $2, current_period_end = $3,
+           reviewed_by = $4, reviewed_at = now(), updated_at = now()
+         where id = $1 and status = 'pending' returning *`,
+        [params.id, start.toISOString(), end.toISOString(), user!.id],
+      );
+      if (!updated.rows.length) throw conflict('That subscription was reviewed a moment ago.', 'already_reviewed');
+      const payment = await c.query(
+        `insert into api.payments (subscription_id, client_id, coach_id, amount_cents, currency, status, method, reference)
+         values ($1,$2,$3,$4,$5,'paid','transfer_receipt',$6) returning *`,
+        [sub.id, sub.client_id, sub.coach_id, sub.price_cents, sub.currency, sub.receipt_url ?? null],
+      );
+      await c.query(
+        `update api.coaches set clients_count = (select count(*) from api.subscriptions where coach_id = $1 and status = 'active') where user_id = $1`,
+        [sub.coach_id],
+      );
+      return { subscription: updated.rows[0], payment: payment.rows[0] };
     });
-    await q(`update api.coaches set clients_count = (select count(*) from api.subscriptions where coach_id = $1 and status = 'active') where user_id = $1`, [
-      sub.coach_id,
-    ]);
     await audit({ actorId: user!.id, actorEmail: user!.email, action: 'subscription.approve', entity: 'subscription', entityId: sub.id, details: { amount_cents: sub.price_cents, currency: sub.currency } });
-    return { status: 'activated', subscription: updated, payment };
+    return { status: 'activated', ...result };
   },
 });
 
@@ -671,16 +680,27 @@ route({
     method: z.string().trim().max(40).optional(),
     reference: z.string().trim().max(120).optional(),
   }),
-  handler: async ({ body }: Ctx) => {
+  handler: async ({ body, user }: Ctx) => {
+    // Null, not '': an empty string into a uuid column was a 22P02 cast error
+    // that surfaced as a 500 instead of a validated request.
     const row = await recordPayment({
-      subscription_id: body.subscription_id ?? '',
-      client_id: body.client_id ?? '',
+      subscription_id: body.subscription_id ?? (null as unknown as string),
+      client_id: body.client_id ?? (null as unknown as string),
       coach_id: body.coach_id,
       amount_cents: body.amount_cents,
       currency: body.currency,
       status: body.status,
       method: body.method ?? 'manual',
       reference: body.reference ?? null,
+    });
+    // Money written by hand is money somebody has to be able to explain later.
+    await audit({
+      actorId: user!.id,
+      actorEmail: user!.email,
+      action: 'payment.record',
+      entity: 'payment',
+      entityId: row?.id ?? null,
+      details: { amount_cents: body.amount_cents, currency: body.currency, status: body.status, coach_id: body.coach_id },
     });
     return { payment: row };
   },
@@ -1097,7 +1117,9 @@ route({
   handler: async ({ query }: Ctx) => {
     const { page, limit, offset } = pagination(query);
     const params: unknown[] = [];
-    let clause = `where s.receipt_url is not null`;
+    // A pending subscription with no receipt is a person waiting for an answer,
+    // so the queue shows it rather than hiding it behind the receipt filter.
+    let clause = `where (s.receipt_url is not null or s.status = 'pending')`;
     if (query.status) {
       params.push(query.status);
       clause += ` and s.status = $${params.length}`;

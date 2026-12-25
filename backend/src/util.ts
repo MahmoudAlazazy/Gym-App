@@ -50,9 +50,20 @@ export function list<T>(items: T[], total: number, page: number, limit: number) 
   return { items, page, limit, total, has_more: page * limit < total };
 }
 
-/** Local YYYY-MM-DD, used for date columns. */
+/**
+ * Today on the club's own calendar, not on UTC.
+ *
+ * `toISOString()` answers the UTC date, so between midnight and 02:00 in Cairo
+ * every date column (a meal, an assignment) was written as the day before while
+ * the water counter used Africa/Cairo and said today. One day, one definition.
+ */
 export function today(): string {
-  return new Date().toISOString().slice(0, 10);
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Cairo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
 }
 
 export function maskEmail(email: string): string {
@@ -72,6 +83,11 @@ export async function idempotent<T>(opts: {
 }): Promise<T> {
   const { key, route, userId, run } = opts;
   if (!key) return run();
+  // An anonymous write has no account to scope a stored response to, and a
+  // registration response carries a token pair: two callers who happen to send
+  // the same key would share one session. So an anonymous route never reads or
+  // writes the store; it runs every time and lets its own unique index decide.
+  if (userId === null) return run();
   const { one, q } = await import('./db');
   // Scoped to the caller: an idempotency key is a client-chosen string, and the
   // stored response can contain a token pair. Looking it up by key and route
