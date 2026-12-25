@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -7,6 +8,7 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/coach_plan.dart';
 import '../memberships_cubit.dart';
+import '../plan_editor_cubit.dart';
 
 /// The sheet that writes or retires a tier: its name in both languages, its
 /// price, its length and what it includes.
@@ -27,8 +29,7 @@ class PlanEditorState extends State<PlanEditor> {
   late final TextEditingController _price;
   late final TextEditingController _sessions;
   late final TextEditingController _features;
-  late int _interval;
-  bool _retired = false;
+  late final PlanFormCubit _cubit;
 
   @override
   void initState() {
@@ -43,7 +44,11 @@ class PlanEditorState extends State<PlanEditor> {
     _sessions =
         TextEditingController(text: plan?.sessionsPerMonth?.toString() ?? '');
     _features = TextEditingController(text: plan?.features.join('\n') ?? '');
-    _interval = plan?.intervalMonths ?? 1;
+    _cubit = PlanFormCubit(
+      name: plan?.name ?? '',
+      price: plan == null ? '' : (plan.priceCents ~/ 100).toString(),
+      interval: plan?.intervalMonths ?? 1,
+    );
   }
 
   @override
@@ -54,6 +59,7 @@ class PlanEditorState extends State<PlanEditor> {
     _price.dispose();
     _sessions.dispose();
     _features.dispose();
+    _cubit.close();
     super.dispose();
   }
 
@@ -61,6 +67,17 @@ class PlanEditorState extends State<PlanEditor> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final controller = widget.controller;
+    return BlocBuilder<PlanFormCubit, PlanFormState>(
+      bloc: _cubit,
+      builder: (context, draft) => _form(l, controller, draft),
+    );
+  }
+
+  Widget _form(
+    AppLocalizations l,
+    MembershipsCubit controller,
+    PlanFormState draft,
+  ) {
     return Padding(
       padding: EdgeInsets.only(
         left: 16,
@@ -80,7 +97,7 @@ class PlanEditorState extends State<PlanEditor> {
               controller: _name,
               style: AppTypography.bodyText.copyWith(fontSize: 13.5),
               decoration: InputDecoration(labelText: l.planNameLabel),
-              onChanged: (_) => setState(() {}),
+              onChanged: _cubit.setName,
             ),
             const SizedBox(height: 10),
             TextField(
@@ -94,7 +111,7 @@ class PlanEditorState extends State<PlanEditor> {
               keyboardType: TextInputType.number,
               style: AppTypography.bodyText.copyWith(fontSize: 13.5),
               decoration: InputDecoration(labelText: l.planPriceLabel),
-              onChanged: (_) => setState(() {}),
+              onChanged: _cubit.setPrice,
             ),
             const SizedBox(height: 10),
             TextField(
@@ -102,7 +119,6 @@ class PlanEditorState extends State<PlanEditor> {
               keyboardType: TextInputType.number,
               style: AppTypography.bodyText.copyWith(fontSize: 13.5),
               decoration: InputDecoration(labelText: l.planSessionsLabel),
-              onChanged: (_) => setState(() {}),
             ),
             if (widget.plan == null) ...[
               const SizedBox(height: 14),
@@ -119,8 +135,8 @@ class PlanEditorState extends State<PlanEditor> {
                               ? l.planPerMonth
                               : l.planPerMonths(months),
                           style: AppTypography.label.copyWith(fontSize: 12)),
-                      selected: _interval == months,
-                      onSelected: (_) => setState(() => _interval = months),
+                      selected: draft.interval == months,
+                      onSelected: (_) => _cubit.setInterval(months),
                     ),
                 ],
               ),
@@ -177,7 +193,7 @@ class PlanEditorState extends State<PlanEditor> {
             const SizedBox(height: 14),
             PrimaryButton(
               label: controller.busy ? l.commonSaving : l.planSaveForReview,
-              onPressed: _canSave() ? _save : null,
+              onPressed: _cubit.canSave(busy: widget.controller.busy) ? _save : null,
             ),
             if (widget.plan != null && widget.plan!.isActive) ...[
               const SizedBox(height: 10),
@@ -210,13 +226,6 @@ class PlanEditorState extends State<PlanEditor> {
       .where((line) => line.isNotEmpty)
       .toList();
 
-  bool _canSave() {
-    if (widget.controller.busy || _retired) return false;
-    if (_name.text.trim().length < 2) return false;
-    final price = int.tryParse(_price.text.trim());
-    return price != null && price >= 0;
-  }
-
   Future<void> _save() async {
     final price = int.tryParse(_price.text.trim()) ?? 0;
     final sessions = int.tryParse(_sessions.text.trim());
@@ -226,7 +235,7 @@ class PlanEditorState extends State<PlanEditor> {
       id: widget.plan?.id,
       name: _name.text.trim(),
       priceCents: price * 100,
-      intervalMonths: _interval,
+      intervalMonths: _cubit.state.interval,
       sessionsPerMonth: sessions,
       features: features,
       nameAr: _nameAr.text.trim(),
@@ -239,10 +248,10 @@ class PlanEditorState extends State<PlanEditor> {
   Future<void> _retire() async {
     final plan = widget.plan;
     if (plan == null) return;
-    setState(() => _retired = true);
+    _cubit.retiring(true);
     final ok = await widget.controller.retire(plan.id);
     if (!mounted) return;
-    setState(() => _retired = false);
+    _cubit.retiring(false);
     if (ok) await Navigator.of(context).maybePop();
   }
 }
