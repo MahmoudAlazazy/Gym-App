@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,6 +17,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../di/chat_module.dart';
 import '../../domain/chat_message.dart';
 import '../chat_thread_cubit.dart';
+import '../widgets/pending_message_bubble.dart';
 import '../pending_message.dart';
 import '../widgets/chat_day_divider.dart';
 import '../widgets/chat_message_row.dart';
@@ -221,7 +221,10 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
     // What the coach just sent sits under the last confirmed message, in the
     // order he sent it, until the server has each one.
     for (final local in pending) {
-      rows.add(_pendingBubble(l, local));
+      rows.add(PendingMessageBubble(
+          local: local,
+          onRetry: (message) => _cubit?.retry(message),
+        ));
     }
     return rows;
   }
@@ -229,13 +232,6 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
   /// A message that is on its way. It looks like the bubble it will become, and
   /// says quietly that it is still going. One that failed says so and offers
   /// the retry on the bubble itself.
-
-  String _clockText(int? seconds) {
-    if (seconds == null) return '--:--';
-    final m = (seconds ~/ 60).toString().padLeft(2, '0');
-    final s = (seconds % 60).toString().padLeft(2, '0');
-    return '$m:$s';
-  }
 
   /// A long press offers the two kinds of delete. A message that never reached
   /// the server has nothing to delete.
