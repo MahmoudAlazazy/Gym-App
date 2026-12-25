@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../widgets/frosted_overlay.dart';
+import '../frosted_picker_cubits.dart';
+import 'frosted_overlay.dart';
 
 /// The list of countries the phone field picks from, in a frosted sheet.
 class RegistrationCountrySheet extends StatefulWidget {
@@ -19,17 +21,26 @@ class RegistrationCountrySheet extends StatefulWidget {
 
 class RegistrationCountrySheetState extends State<RegistrationCountrySheet> {
   final _query = TextEditingController();
+  final CountrySearchCubit _search = CountrySearchCubit();
 
   @override
   void dispose() {
     _query.dispose();
+    _search.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    return BlocBuilder<CountrySearchCubit, CountrySearchState>(
+      bloc: _search,
+      builder: (context, search) => _sheet(context, search),
+    );
+  }
+
+  Widget _sheet(BuildContext context, CountrySearchState search) {
     final t = AppLocalizations.of(context);
-    final q = _query.text.trim().toLowerCase();
+    final q = search.needle;
     final shown = q.isEmpty
         ? widget.countries
         : widget.countries
@@ -76,7 +87,7 @@ class RegistrationCountrySheetState extends State<RegistrationCountrySheet> {
                   Expanded(
                     child: TextField(
                       controller: _query,
-                      onChanged: (_) => setState(() {}),
+                      onChanged: _search.search,
                       style: AppTypography.bodyText.copyWith(fontSize: 14),
                       cursorColor: AppColors.red,
                       decoration: InputDecoration(
