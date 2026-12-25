@@ -22,8 +22,13 @@ export interface ChatSignal {
   clientId: string;
   coachId: string;
   messageId: string;
-  /** The message row as the chat returns it, so a stream needs no second read. */
-  message: Record<string, unknown>;
+  /**
+   * The message row, when the caller has it in hand. It is never put on the
+   * wire: Postgres refuses a NOTIFY payload over 8000 bytes, so a long message
+   * used to make `pg_notify` throw, get logged, and never reach the stream at
+   * all. The ids are what travels; the stream reads the row.
+   */
+  message?: Record<string, unknown>;
 }
 
 const CHANNEL = 'fitclub_chat_message';
@@ -40,8 +45,16 @@ let connecting: Promise<void> | null = null;
  * poll, so a failed announcement is logged and never thrown into the send.
  */
 export async function announceChatMessage(signal: ChatSignal): Promise<void> {
+  // Only the identifiers travel. The row can be kilobytes long, and a NOTIFY
+  // payload is capped at 8000 bytes: sending the row meant a long message was
+  // silently never announced.
+  const payload = JSON.stringify({
+    clientId: signal.clientId,
+    coachId: signal.coachId,
+    messageId: signal.messageId,
+  });
   try {
-    await q('select pg_notify($1, $2)', [CHANNEL, JSON.stringify(signal)]);
+    await q('select pg_notify($1, $2)', [CHANNEL, payload]);
   } catch (error: any) {
     console.error('[live] announce failed', error?.message || error);
   }
@@ -91,13 +104,29 @@ async function connect(): Promise<void> {
   console.log('[live] listening for chat messages');
 }
 
+let retryDelayMs = 5_000;
+
+function scheduleRetry(): void {
+  // The first connect used to be a single attempt: a database that was not
+  // awake yet at boot left the process listening to nothing for its whole life.
+  const delay = retryDelayMs;
+  retryDelayMs = Math.min(retryDelayMs * 2, 60_000);
+  const retry = setTimeout(() => void startLiveChannel(), delay);
+  if (typeof retry.unref === 'function') retry.unref();
+  console.error(`[live] retrying the listener in ${Math.round(delay / 1000)}s`);
+}
+
 /** Start the listener. Safe to call more than once. */
 export function startLiveChannel(): Promise<void> {
   if (listener) return Promise.resolve();
   if (connecting) return connecting;
   connecting = connect()
+    .then(() => {
+      retryDelayMs = 5_000;
+    })
     .catch((error: any) => {
       console.error('[live] could not listen', error?.message || error);
+      scheduleRetry();
     })
     .finally(() => {
       connecting = null;

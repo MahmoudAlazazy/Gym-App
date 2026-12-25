@@ -29,6 +29,10 @@ test('routes on a real database', { skip }, async (t) => {
   await runMigrations();
   const { q, one, pool } = await import('../dist/db.js');
   const { createApp } = await import('../dist/app.js');
+  // The stream only hears anything when the Postgres listener is running, which
+  // the server process starts at boot and a bare createApp() does not.
+  const { startLiveChannel, stopLiveChannel } = await import('../dist/live.js');
+  await startLiveChannel();
 
   const server = http.createServer(createApp());
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -193,6 +197,41 @@ test('routes on a real database', { skip }, async (t) => {
     assert.equal(myFile.n, 0, 'his own attachment goes with his own message');
   });
 
+  await t.test('F-13: a long message still reaches the live stream', async () => {
+    const longBody = 'ط'.repeat(1999);
+    const controller = new AbortController();
+    const stream = await fetch(`${base}/coach/chat/${client.id}/stream`, {
+      headers: { authorization: `Bearer ${coachToken}`, accept: 'text/event-stream' },
+      signal: controller.signal,
+    });
+    assert.equal(stream.status, 200);
+    const reader = stream.body.getReader();
+    const decoder = new TextDecoder();
+    let seen = '';
+    const pump = (async () => {
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) return seen;
+        seen += decoder.decode(value, { stream: true });
+        if (seen.includes('event: message')) return seen;
+      }
+    })();
+
+    const sent = await call('/client/chat', {
+      method: 'POST',
+      token: clientToken,
+      body: { coach_id: coach.id, body: longBody },
+    });
+    assert.equal(sent.status, 200);
+
+    const arrived = await Promise.race([pump, new Promise((r) => setTimeout(() => r('TIMEOUT'), 8000))]);
+    controller.abort();
+    assert.notEqual(arrived, 'TIMEOUT', 'the stream received nothing');
+    assert.ok(arrived.includes('event: message'), 'the stream carried the message');
+    assert.ok(arrived.includes(sent.body.message.id), 'and it is the message that was just sent');
+  });
+
+  await stopLiveChannel();
   await new Promise((r) => server.close(r));
   await pool.end();
 });

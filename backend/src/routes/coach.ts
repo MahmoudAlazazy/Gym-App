@@ -1778,7 +1778,17 @@ route({
     res.write(': connected\n\n');
     const unsubscribe = onChatMessage((signal) => {
       if (signal.clientId !== params.clientId || signal.coachId !== user!.id) return;
-      res.write(`event: message\ndata: ${JSON.stringify(signal.message)}\n\n`);
+      // The signal carries ids, not the row: the stream reads the message it
+      // names. The event the app receives is the same shape it always was.
+      void (async () => {
+        try {
+          const row = signal.message ?? (await one<any>(`select * from api.chat_messages where id = $1`, [signal.messageId]));
+          if (!row) return;
+          res.write(`event: message\ndata: ${JSON.stringify(row)}\n\n`);
+        } catch (error: any) {
+          console.error('[live] stream read failed', error?.message || error);
+        }
+      })();
     });
     const heartbeat = setInterval(() => {
       try {
