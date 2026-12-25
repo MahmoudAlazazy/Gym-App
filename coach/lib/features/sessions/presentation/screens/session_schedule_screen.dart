@@ -15,6 +15,7 @@ import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../clients/domain/coach_client.dart';
 import '../../domain/coach_session.dart';
+import '../../domain/session_booking.dart';
 import '../../../../core/observability/app_log.dart';
 
 /// Books a session with a client: who, when, how long, what he trains and
@@ -179,25 +180,34 @@ class _SessionScheduleScreenState extends State<SessionScheduleScreen> {
 
   Future<void> _schedule() async {
     final l = AppLocalizations.of(context);
-    final clientId = _clientId;
-    if (clientId == null) {
-      _toast(l.scheduleClientRequired);
-      return;
-    }
-    final startsAt = DateTime(_date.year, _date.month, _date.day, _time.hour, _time.minute);
-    if (!startsAt.isAfter(AppClock.now())) {
-      _toast(l.scheduleTimeFuture);
+    // Who, when and for how long are the booking's rules
+    // (domain/session_booking.dart); this only reports what it refuses.
+    final booking = SessionBooking(
+      clientId: _clientId,
+      day: _date,
+      start: _time,
+      minutes: _minutes,
+      workoutId: _workout?.id,
+      location: _online ? l.scheduleOnline : l.scheduleAtGym,
+      notes: _notes.text.trim(),
+    );
+    final problem = booking.problem();
+    if (problem != null) {
+      _toast(switch (problem) {
+        BookingProblem.needsClient => l.scheduleClientRequired,
+        BookingProblem.needsFutureTime => l.scheduleTimeFuture,
+      });
       return;
     }
     setState(() => _saving = true);
     try {
       await AppScope.of(context).sessions.scheduleSession(
-            clientId: clientId,
-            startsAt: startsAt,
-            endsAt: startsAt.add(Duration(minutes: _minutes)),
-            workoutId: _workout?.id,
-            location: _online ? l.scheduleOnline : l.scheduleAtGym,
-            notes: _notes.text.trim(),
+            clientId: booking.clientId!,
+            startsAt: booking.startsAt,
+            endsAt: booking.endsAt,
+            workoutId: booking.workoutId,
+            location: booking.location,
+            notes: booking.notes ?? '',
           );
       if (!mounted) return;
       _toast(l.scheduleSaved);
