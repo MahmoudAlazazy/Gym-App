@@ -149,12 +149,10 @@ export default function ClientDetailPage() {
                 ) : (
                   <span className="text-fg-dim">{t('لا يوجد رقم على الحساب')}</span>
                 )}
-                <span className="text-fg-dim">·</span>
-                <span>
+                <span className="before:text-fg-dim before:content-['·']">
                   {t('انضم')} {formatDay(client.joinedAt)}
                 </span>
-                <span className="text-fg-dim">·</span>
-                <span>
+                <span className="before:text-fg-dim before:content-['·']">
                   {t('آخر نشاط')} {lastActivity ? relativeDay(lastActivity) : t('لا يوجد نشاط مسجّل')}
                 </span>
               </p>
