@@ -103,6 +103,49 @@ test('routes on a real database', { skip }, async (t) => {
     assert.equal(second.body.has_more, false);
   });
 
+  await t.test('F-04: one review, one payment, and the second approval is refused', async () => {
+    const admin = await one(`insert into api.users (email,password_hash,role,full_name,email_verified_at) values ('a@test.local','x','admin','Admin',now()) returning id`);
+    const adminToken = tok({ sub: admin.id, role: 'admin' });
+    const plan = await one(`select id from api.plans where coach_id = $1 limit 1`, [coach.id]);
+    const sub = await one(
+      `insert into api.subscriptions (client_id, coach_id, plan_id, status, receipt_url)
+       values ($1,$2,$3,'pending','https://example.test/r.jpg') returning id`,
+      [client.id, coach.id, plan.id],
+    );
+    const first = await call(`/admin/subscriptions/${sub.id}/approve`, { method: 'POST', token: adminToken, body: {} });
+    assert.equal(first.status, 200);
+    assert.equal(first.body.status, 'activated');
+    // The second review is answered, not repeated: same outcome, no second row.
+    const second = await call(`/admin/subscriptions/${sub.id}/approve`, { method: 'POST', token: adminToken, body: {} });
+    assert.equal(second.body.status, 'already_active', 'the second review changes nothing');
+    const paid = await one(`select count(*)::int as n from api.payments where subscription_id = $1`, [sub.id]);
+    assert.equal(paid.n, 1, 'one period, one payment row');
+    const subRow = await one(`select status from api.subscriptions where id = $1`, [sub.id]);
+    assert.equal(subRow.status, 'active');
+  });
+
+  await t.test('F-22: the coach home tells current clients apart from clients ever', async () => {
+    const plan = await one(`select id from api.plans where coach_id = $1 limit 1`, [coach.id]);
+    const other = await one(`insert into api.users (email,password_hash,role,full_name,email_verified_at) values ('u2@test.local','x','client','Client Two',now()) returning id`);
+    await q(
+      `insert into api.subscriptions (client_id, coach_id, plan_id, status, started_at, current_period_end)
+       values ($1,$2,$3,'active', now(), now() + interval '30 days')`,
+      [other.id, coach.id, plan.id],
+    );
+    // A third client whose subscription ended: he is still someone this coach
+    // had, and he is not an active client today.
+    const gone = await one(`insert into api.users (email,password_hash,role,full_name,email_verified_at) values ('u3@test.local','x','client','Client Three',now()) returning id`);
+    await q(
+      `insert into api.subscriptions (client_id, coach_id, plan_id, status, started_at, current_period_end, canceled_at)
+       values ($1,$2,$3,'canceled', now() - interval '60 days', now() - interval '30 days', now() - interval '30 days')`,
+      [gone.id, coach.id, plan.id],
+    );
+    const home = await call('/coach/home', { token: coachToken });
+    assert.equal(home.status, 200);
+    assert.equal(home.body.clients.total, 3, 'three distinct clients ever');
+    assert.equal(home.body.clients.active, 2, 'two of them active now');
+  });
+
   await new Promise((r) => server.close(r));
   await pool.end();
 });
