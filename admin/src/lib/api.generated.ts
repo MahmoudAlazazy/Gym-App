@@ -20,19 +20,21 @@ export type ApiPath =
   | '/api/v1/admin/coaches/{id}'
   | '/api/v1/admin/content/pages'
   | '/api/v1/admin/content/pages/{slug}'
+  | '/api/v1/admin/errors'
+  | '/api/v1/admin/memberships'
   | '/api/v1/admin/overview'
   | '/api/v1/admin/payments'
   | '/api/v1/admin/plans'
+  | '/api/v1/admin/plans/{id}'
   | '/api/v1/admin/platform-plans'
   | '/api/v1/admin/platform-plans/{id}'
-  | '/api/v1/admin/plans/{id}'
   | '/api/v1/admin/receipts'
   | '/api/v1/admin/revenue'
   | '/api/v1/admin/settings'
   | '/api/v1/admin/settings/client-plan'
   | '/api/v1/admin/settings/client-trial'
-  | '/api/v1/admin/settings/payment-destinations'
   | '/api/v1/admin/settings/commission'
+  | '/api/v1/admin/settings/payment-destinations'
   | '/api/v1/admin/stats'
   | '/api/v1/admin/subscriptions'
   | '/api/v1/admin/subscriptions/{id}/approve'
@@ -76,6 +78,8 @@ export type ApiPath =
   | '/api/v1/client/nutrition-plan/items/{itemId}'
   | '/api/v1/client/nutrition-plan/meals/{mealId}'
   | '/api/v1/client/nutrition-plan/meals/{mealId}/eaten'
+  | '/api/v1/client/plan'
+  | '/api/v1/client/plan/subscribe'
   | '/api/v1/client/program'
   | '/api/v1/client/progress'
   | '/api/v1/client/sessions'
@@ -98,6 +102,7 @@ export type ApiPath =
   | '/api/v1/coach/assignments'
   | '/api/v1/coach/chat/{clientId}'
   | '/api/v1/coach/chat/{clientId}/read'
+  | '/api/v1/coach/chat/{clientId}/stream'
   | '/api/v1/coach/chat/{clientId}/{messageId}'
   | '/api/v1/coach/clients'
   | '/api/v1/coach/clients/{clientId}/meals/{mealId}'
@@ -140,6 +145,7 @@ export type ApiPath =
   | '/api/v1/notifications/read-all'
   | '/api/v1/notifications/unread-count'
   | '/api/v1/notifications/{id}/read'
+  | '/api/v1/payment-destinations'
   | '/api/v1/uploads'
   | '/api/v1/uploads/{id}'
   ;
@@ -151,9 +157,9 @@ export type ApiPathFilled =
   | `/api/v1/admin/coach-applications/${string}/approve`
   | `/api/v1/admin/coach-applications/${string}/reject`
   | `/api/v1/admin/coaches/${string}`
-  | `/api/v1/admin/platform-plans/${string}`
   | `/api/v1/admin/content/pages/${string}`
   | `/api/v1/admin/plans/${string}`
+  | `/api/v1/admin/platform-plans/${string}`
   | `/api/v1/admin/subscriptions/${string}/approve`
   | `/api/v1/admin/subscriptions/${string}/reject`
   | `/api/v1/admin/users/${string}`
@@ -178,6 +184,7 @@ export type ApiPathFilled =
   | `/api/v1/client/workouts/${string}/start`
   | `/api/v1/coach/chat/${string}`
   | `/api/v1/coach/chat/${string}/read`
+  | `/api/v1/coach/chat/${string}/stream`
   | `/api/v1/coach/chat/${string}/${string}`
   | `/api/v1/coach/clients/${string}/meals/${string}`
   | `/api/v1/coach/clients/${string}`
@@ -222,19 +229,21 @@ export const API_OPERATIONS: Record<ApiPath, readonly string[]> = {
   '/api/v1/admin/coaches/{id}': ['GET', 'PATCH'],
   '/api/v1/admin/content/pages': ['GET'],
   '/api/v1/admin/content/pages/{slug}': ['PUT'],
+  '/api/v1/admin/errors': ['GET'],
+  '/api/v1/admin/memberships': ['GET'],
   '/api/v1/admin/overview': ['GET'],
   '/api/v1/admin/payments': ['GET', 'POST'],
   '/api/v1/admin/plans': ['GET'],
+  '/api/v1/admin/plans/{id}': ['PATCH'],
   '/api/v1/admin/platform-plans': ['GET', 'POST'],
   '/api/v1/admin/platform-plans/{id}': ['PATCH'],
-  '/api/v1/admin/plans/{id}': ['PATCH'],
   '/api/v1/admin/receipts': ['GET'],
   '/api/v1/admin/revenue': ['GET'],
   '/api/v1/admin/settings': ['GET'],
   '/api/v1/admin/settings/client-plan': ['PUT'],
   '/api/v1/admin/settings/client-trial': ['PUT'],
-  '/api/v1/admin/settings/payment-destinations': ['PUT'],
   '/api/v1/admin/settings/commission': ['PUT'],
+  '/api/v1/admin/settings/payment-destinations': ['PUT'],
   '/api/v1/admin/stats': ['GET'],
   '/api/v1/admin/subscriptions': ['GET'],
   '/api/v1/admin/subscriptions/{id}/approve': ['POST'],
@@ -278,6 +287,8 @@ export const API_OPERATIONS: Record<ApiPath, readonly string[]> = {
   '/api/v1/client/nutrition-plan/items/{itemId}': ['PUT'],
   '/api/v1/client/nutrition-plan/meals/{mealId}': ['PUT'],
   '/api/v1/client/nutrition-plan/meals/{mealId}/eaten': ['DELETE', 'POST'],
+  '/api/v1/client/plan': ['GET'],
+  '/api/v1/client/plan/subscribe': ['POST'],
   '/api/v1/client/program': ['GET'],
   '/api/v1/client/progress': ['GET'],
   '/api/v1/client/sessions': ['GET'],
@@ -300,6 +311,7 @@ export const API_OPERATIONS: Record<ApiPath, readonly string[]> = {
   '/api/v1/coach/assignments': ['GET', 'POST'],
   '/api/v1/coach/chat/{clientId}': ['GET', 'POST'],
   '/api/v1/coach/chat/{clientId}/read': ['POST'],
+  '/api/v1/coach/chat/{clientId}/stream': ['GET'],
   '/api/v1/coach/chat/{clientId}/{messageId}': ['DELETE'],
   '/api/v1/coach/clients': ['GET'],
   '/api/v1/coach/clients/{clientId}/meals/{mealId}': ['PATCH'],
@@ -342,6 +354,7 @@ export const API_OPERATIONS: Record<ApiPath, readonly string[]> = {
   '/api/v1/notifications/read-all': ['POST'],
   '/api/v1/notifications/unread-count': ['GET'],
   '/api/v1/notifications/{id}/read': ['POST'],
+  '/api/v1/payment-destinations': ['GET'],
   '/api/v1/uploads': ['POST'],
   '/api/v1/uploads/{id}': ['DELETE', 'GET'],
 };
@@ -349,4 +362,4 @@ export const API_OPERATIONS: Record<ApiPath, readonly string[]> = {
 /** The contract this file was generated from, for a reader who wants the whole of it. */
 export const API_TITLE = "FIT CLUB API";
 export const API_VERSION = "1.0.0";
-export const API_PATH_COUNT = 130;
+export const API_PATH_COUNT = 141;

@@ -798,6 +798,66 @@ route({
 });
 
 route({
+  method: 'get',
+  path: '/api/admin/memberships',
+  tag: 'Super Admin',
+  summary: 'Every membership in one list: coach, platform plan, and trial',
+  description:
+    'One row per membership wherever it lives. A subscription to a coach, a client paying the platform for his own plan, and a client on a free trial all answer the same shape, so the console shows them in one list instead of three screens. The commission column is the rate the platform takes from that row and only exists on the coach stream.',
+  auth: 'admin',
+  query: z.object({
+    kind: z.enum(['coach', 'platform', 'trial']).optional(),
+    limit: z.coerce.number().int().min(1).max(200).default(100),
+  }),
+  handler: async ({ query }: Ctx) => {
+    // The rate the platform keeps from a client's subscription to a coach: the
+    // coach's own rate when the admin set one, the admin's rate otherwise.
+    const rates = await commission();
+    const params: unknown[] = [rates.coach_subscription_percent];
+    let where = '';
+    if (query.kind) {
+      params.push(query.kind);
+      where = `where kind = $${params.length}`;
+    }
+    params.push(query.limit);
+    const rows = await q<any>(
+      `with rows as (
+         select 'coach'::text as kind, s.id::text as id, s.status,
+                s.started_at, s.current_period_end,
+                p.name as plan_name, p.price_cents, p.currency, p.interval_months,
+                s.client_id::text as client_id, cu.full_name as client_name,
+                s.coach_id::text as coach_id, ku.full_name as coach_name,
+                coalesce(c.commission_percent, $1::numeric)::text as commission_percent
+           from api.subscriptions s
+           left join api.plans p on p.id = s.plan_id
+           left join api.users cu on cu.id = s.client_id
+           left join api.users ku on ku.id = s.coach_id
+           left join api.coaches c on c.user_id = s.coach_id
+         union all
+         select 'platform'::text, cs.id::text, cs.status,
+                cs.started_at, cs.current_period_end,
+                p.name, p.price_cents, p.currency, p.interval_months,
+                cs.client_id::text, u.full_name, null::text, null::text, null::text
+           from api.client_platform_subscriptions cs
+           left join api.plans p on p.id = cs.plan_id
+           left join api.users u on u.id = cs.client_id
+         union all
+         select 'trial'::text, t.client_id::text,
+                case when t.ends_at > now() then 'active' else 'expired' end,
+                t.started_at, t.ends_at,
+                null::text, null::bigint, null::text, null::integer,
+                t.client_id::text, u.full_name, null::text, null::text, null::text
+           from api.client_trials t
+           left join api.users u on u.id = t.client_id
+       )
+       select * from rows ${where} order by started_at desc nulls last limit $${params.length}`,
+      params,
+    );
+    return { items: rows };
+  },
+});
+
+route({
   method: 'post',
   path: '/api/admin/subscriptions/:id/approve',
   tag: 'Super Admin',
