@@ -1,7 +1,7 @@
 import { EventEmitter } from 'events';
 import { Client } from 'pg';
 import { env } from './env';
-import { q } from './db';
+import { connectionString, q, sslConfig } from './db';
 
 /**
  * The chat's live channel.
@@ -78,8 +78,8 @@ export function onChatMessage(fn: (signal: ChatSignal) => void): () => void {
 
 async function connect(): Promise<void> {
   const client = new Client({
-    connectionString: env.databaseUrl,
-    ssl: env.databaseSsl ? { rejectUnauthorized: false } : undefined,
+    connectionString: connectionString(env.databaseUrl),
+    ssl: sslConfig(),
     application_name: 'fitclub-api-live',
   });
   client.on('notification', (note) => {
