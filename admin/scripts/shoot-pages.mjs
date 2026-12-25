@@ -22,6 +22,17 @@ const TOKEN = readFileSync('/tmp/tok', 'utf8').trim();
 const WIDTHS = process.argv.slice(2).map(Number).filter(Boolean);
 const SIZES = WIDTHS.length ? WIDTHS : [360, 768, 1440];
 
+async function firstIds() {
+  const get = async (path) => {
+    const r = await fetch(API + path, { headers: { authorization: `Bearer ${TOKEN}` } });
+    const j = await r.json();
+    return j?.data?.items?.[0] ?? null;
+  };
+  const client = await get('/api/v1/admin/users?role=client&page=1&limit=1');
+  const coach = await get('/api/v1/admin/coaches?page=1&limit=1');
+  return { client: client?.id, coach: coach?.user_id };
+}
+
 const PAGES = [
   ['overview', '/console/overview'],
   ['coaches', '/console/coaches'],
@@ -37,6 +48,10 @@ const PAGES = [
   ['pages', '/console/pages'],
   ['audit', '/console/audit'],
 ];
+
+const ids = await firstIds();
+if (ids.client) PAGES.push(['client-detail', `/console/clients/${ids.client}`]);
+if (ids.coach) PAGES.push(['coach-detail', `/console/coaches/${ids.coach}`]);
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -96,10 +111,10 @@ for (const width of SIZES) {
       const wide = [];
       for (const el of document.querySelectorAll('body *')) {
         const rect = el.getBoundingClientRect();
-        if (rect.width > window.innerWidth + 1 && rect.height > 24) {
+        if (rect.width > window.innerWidth + 1 && el.children.length === 0) {
           const style = getComputedStyle(el);
           if (style.overflowX !== 'auto' && style.overflowX !== 'scroll') {
-            wide.push(`${el.tagName.toLowerCase()}.${String(el.className).slice(0, 40)} ${Math.round(rect.width)}px`);
+            wide.push(`${el.tagName.toLowerCase()}.${String(el.className).slice(0, 30)} ${Math.round(rect.width)}px :: ${String(el.textContent).replace(/\s+/g, ' ').slice(0, 60)}`);
           }
         }
       }

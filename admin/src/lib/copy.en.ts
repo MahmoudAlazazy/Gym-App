@@ -856,4 +856,5 @@ export const EN: Record<string, string> = {
   'تغيير نسبة العمولة': 'Commission rate changed',
   'قبول هدف العميل': 'Client target accepted',
   '{0} إجراء في الصفحة دي، من {1}.': '{0} actions on this page, of {1}.',
+  'حسابات': 'Accounts',
 };

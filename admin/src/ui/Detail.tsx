@@ -31,7 +31,7 @@ export function DetailRow({ label, mono, children }: { label: string; mono?: boo
     // instead of running over the value beside it.
     <div className="grid grid-cols-[minmax(6.5rem,auto)_minmax(0,1fr)] items-start gap-x-4 gap-y-0.5">
       <dt className="label min-w-0 break-words pt-[1px]">{label}</dt>
-      <dd className={cn('min-w-0 break-words text-[13px] leading-snug text-fg-secondary', mono ? 'num' : '')}>{children}</dd>
+      <dd className={cn('min-w-0 [overflow-wrap:anywhere] text-[13px] leading-snug text-fg-secondary', mono ? 'num' : '')}>{children}</dd>
     </div>
   );
 }

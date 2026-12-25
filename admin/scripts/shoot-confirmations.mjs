@@ -15,7 +15,9 @@ import { extname, join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 
 const ROOT = resolve('dist');
-const OUT = '/downloads/confirmations';
+const OUT = process.env.SHOT_OUT || '/downloads/confirmations';
+const WIDTH = Number(process.env.SHOT_WIDTH || 1440);
+const HEIGHT = Number(process.env.SHOT_HEIGHT || 900);
 const PORT = 4319;
 
 const TYPES = {
@@ -259,7 +261,7 @@ const all = process.env.PLAIN ? PLAIN : SHOTS;
 const list = only ? all.filter((shot) => shot.name.includes(only)) : all;
 const results = [];
 
-const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: 2 });
 await context.addInitScript(
   ({ table }) => {
     window.localStorage.setItem('fitclub.admin.token', 'a');

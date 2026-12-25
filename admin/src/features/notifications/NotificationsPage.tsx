@@ -190,7 +190,7 @@ export default function NotificationsPage() {
                     ? countLabel(coaches, t('مدرب'), t('مدربين'))
                     : option.value === 'client'
                       ? countLabel(clients, t('عميل'), t('عملاء'))
-                      : countLabel(everyone, t('حساب'), t('حساب'));
+                      : countLabel(everyone, t('حساب'), t('حسابات'));
                 return (
                   <button
                     key={option.value}
@@ -297,7 +297,7 @@ export default function NotificationsPage() {
             <div className="band rounded-inner px-4 py-3.5">
               <p className="label text-fg-secondary">
                 {' '}{t('على وشك إرسال إشعار إلى')}{' '}{audience.kind === 'everyone' ? (
-                  <span className="num ms-2 text-fg-dim">{countLabel(everyone, t('حساب'), t('حساب'))}</span>
+                  <span className="num ms-2 text-fg-dim">{countLabel(everyone, t('حساب'), t('حسابات'))}</span>
                 ) : null}
               </p>
 
@@ -317,7 +317,7 @@ export default function NotificationsPage() {
                   {' '}{t('لا يوجد حساب مدرب أو عميل بعد، فلا أحد يُرسل إليه إشعار.')}{' '}</p>
               ) : (
                 <p className="mt-2 text-[12.5px] leading-relaxed text-fg-secondary">
-                  {tt`كل حساب للمدربين والعملاء: ${countLabel(everyone, t('حساب'), t('حساب'))} (${countLabel(coaches, t('مدرب'), t('مدربين'))} و${countLabel(clients, t('عميل'), t('عملاء'))}). الإرسال يتم على الخادم لكل حساب نشط، دون سقف.`}
+                  {tt`كل حساب للمدربين والعملاء: ${countLabel(everyone, t('حساب'), t('حسابات'))} (${countLabel(coaches, t('مدرب'), t('مدربين'))} و${countLabel(clients, t('عميل'), t('عملاء'))}). الإرسال يتم على الخادم لكل حساب نشط، دون سقف.`}
                 </p>
               )}
             </div>
@@ -328,7 +328,7 @@ export default function NotificationsPage() {
               <p className="flex items-center gap-2 text-[13px] font-semibold text-green">
                 <Icon name="check" size={15} />
                 {' '}{t('أُرسلت إلى')}{' '}
-                {sentSummary.count === 1 ? sentSummary.names[0] : countLabel(sentSummary.count, t('حساب'), t('حساب'))} {' '}
+                {sentSummary.count === 1 ? sentSummary.names[0] : countLabel(sentSummary.count, t('حساب'), t('حسابات'))} {' '}
                 {t('في')}{' '}{formatTimestamp(sentSummary.at)}
               </p>
               <p className="mt-1 text-[12px] leading-relaxed text-fg-secondary">
@@ -344,7 +344,7 @@ export default function NotificationsPage() {
               <p className="mt-2 text-[13px] text-fg">
                 {audience.kind === 'one'
                   ? tt`تذهب إلى ${audience.recipient.name} وحده، في قائمته في التطبيق.`
-                  : tt`تذهب إلى كل حسابات المدربين والعملاء مرة واحدة: ${countLabel(everyone, t('حساب'), t('حساب'))}.`}
+                  : tt`تذهب إلى كل حسابات المدربين والعملاء مرة واحدة: ${countLabel(everyone, t('حساب'), t('حسابات'))}.`}
               </p>
               <p className="quote mt-2.5 whitespace-pre-wrap text-[13px] leading-relaxed text-fg-secondary">{trimmed}</p>
               {send.error ? (
@@ -359,7 +359,7 @@ export default function NotificationsPage() {
                 <Button size="sm" loading={send.isPending} onClick={() => send.mutate()}>
                   {audience.kind === 'one'
                     ? tt`أرسل إلى ${audience.recipient.name}`
-                    : tt`أرسل إلى ${countLabel(everyone, t('حساب'), t('حساب'))}`}
+                    : tt`أرسل إلى ${countLabel(everyone, t('حساب'), t('حسابات'))}`}
                 </Button>
                 <Button size="sm" variant="secondary" onClick={() => setStep('edit')} disabled={send.isPending}>
                   {' '}{t('رجوع')}{' '}</Button>
