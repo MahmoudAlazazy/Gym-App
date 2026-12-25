@@ -154,12 +154,14 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
                       key: const ValueKey<String>('meal-name-ar'),
                       label: l.nameAr,
                       controller: _nameAr,
+                      onChanged: _cubit.setNameAr,
                       hint: l.nameAr),
                   const SizedBox(height: 12),
                   CoachField(
                       key: const ValueKey<String>('meal-name-en'),
                       label: l.nameEn,
                       controller: _nameEn,
+                      onChanged: _cubit.setNameEn,
                       hint: l.mealNameHint),
                   const SizedBox(height: 14),
                   SectionCard(
@@ -173,6 +175,7 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
                                 key: const ValueKey<String>('meal-kcal'),
                                 label: l.kcalLabel,
                                 controller: _kcal,
+                                onChanged: _cubit.setKcal,
                                 keyboardType:
                                     const TextInputType.numberWithOptions(
                                         decimal: true),
@@ -188,6 +191,7 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
                               child: CoachField(
                                 label: l.proteinLabel,
                                 controller: _protein,
+                                onChanged: _cubit.setProtein,
                                 keyboardType:
                                     const TextInputType.numberWithOptions(
                                         decimal: true),
@@ -198,6 +202,7 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
                               child: CoachField(
                                 label: l.carbsLabel,
                                 controller: _carbs,
+                                onChanged: _cubit.setCarbs,
                                 keyboardType:
                                     const TextInputType.numberWithOptions(
                                         decimal: true),
@@ -208,6 +213,7 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
                               child: CoachField(
                                 label: l.fatLabel,
                                 controller: _fat,
+                                onChanged: _cubit.setFat,
                                 keyboardType:
                                     const TextInputType.numberWithOptions(
                                         decimal: true),
@@ -221,6 +227,7 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
                   const SizedBox(height: 14),
                   MealBarcodeCard(
                     controller: _barcode,
+                    onChanged: _cubit.setBarcode,
                     lookingUp: state.lookingUp,
                     onLookUp: _lookUpBarcode,
                     onPickCatalogue: _pickFromCatalogue,

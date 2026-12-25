@@ -12,12 +12,17 @@ class MealBarcodeCard extends StatelessWidget {
   const MealBarcodeCard({
     super.key,
     required this.controller,
+    this.onChanged,
     required this.lookingUp,
     required this.onLookUp,
     required this.onPickCatalogue,
   });
 
   final TextEditingController controller;
+
+  /// What was typed, so the screen's own state knows the code before a lookup.
+  final ValueChanged<String>? onChanged;
+
   final bool lookingUp;
   final VoidCallback onLookUp;
   final VoidCallback onPickCatalogue;
@@ -32,6 +37,7 @@ class MealBarcodeCard extends StatelessWidget {
           CoachField(
             label: l.barcodeLabel,
             controller: controller,
+            onChanged: onChanged,
             keyboardType: TextInputType.number,
             hint: '6221034100706',
           ),

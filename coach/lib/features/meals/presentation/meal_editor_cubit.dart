@@ -120,6 +120,16 @@ class MealEditorCubit extends Cubit<MealEditorState> {
 
   void setExistingPhotoUrl(String url) => emit(state.copyWith(existingPhotoUrl: url));
 
+  /// What he types. The fields mirror this state, so a value that came back
+  /// from a lookup and a value he typed are the same thing to the save.
+  void setNameAr(String value) => emit(state.copyWith(nameAr: value));
+  void setNameEn(String value) => emit(state.copyWith(nameEn: value));
+  void setKcal(String value) => emit(state.copyWith(kcal: value));
+  void setProtein(String value) => emit(state.copyWith(protein: value));
+  void setCarbs(String value) => emit(state.copyWith(carbs: value));
+  void setFat(String value) => emit(state.copyWith(fat: value));
+  void setBarcode(String value) => emit(state.copyWith(barcode: value));
+
   void pickPhoto(Uint8List bytes, String extension) =>
       emit(state.copyWith(photoBytes: bytes, pendingExtension: extension));
 
