@@ -17,6 +17,7 @@ import '../../features/coach_onboarding/data/api_coach_application_repository.da
 import '../../features/coach_onboarding/data/coach_application_repository.dart';
 import '../../features/form_checks/data/api_form_checks_repository.dart';
 import '../../features/form_checks/data/form_checks_repository.dart';
+import '../../features/form_checks/di/form_checks_module.dart';
 import '../../features/home/data/api_home_source.dart';
 import '../../features/home/di/home_module.dart';
 import '../../features/meals/data/api_meals_repository.dart';
@@ -25,6 +26,7 @@ import '../../features/meals/data/meals_repository.dart';
 import '../../features/meals/di/meals_module.dart';
 import '../../features/memberships/data/api_memberships_repository.dart';
 import '../../features/memberships/data/memberships_repository.dart';
+import '../../features/memberships/di/memberships_module.dart';
 import '../../features/programs/data/api_programs_repository.dart';
 import '../../features/programs/data/programs_repository.dart';
 import '../../features/programs/di/programs_module.dart';
@@ -153,6 +155,8 @@ class AppScope extends InheritedWidget {
     registerClientsModule(clientsContainer, repository: clients);
     registerChatModule(chatContainer, repository: chat);
     registerSessionsModule(sessionsContainer, repository: sessions);
+    registerMembershipsModule(membershipsContainer, repository: memberships);
+    registerFormChecksModule(formChecksContainer, repository: formChecks);
   }
 
   static AppScope of(BuildContext context) {
