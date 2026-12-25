@@ -971,4 +971,10 @@ export const EN: Record<string, string> = {
   "أسعار اشتراك العميل من غير مدرب بقت في صفحة الخطط والعضويات:": "The prices for a client with no coach are on the plans page now:",
   "أرقام الدفع اللي العميل والمدرب بيحوّلوا عليها بقت في الإعدادات:": "The numbers clients and coaches transfer to are in settings now:",
   "مفيش أرقام محفوظة لسه. اكتب رقم واحد على الأقل واحفظ.": "No numbers saved yet. Write at least one and save it.",
+
+  // ---- Overview: attention only -------------------------------------------
+  "إيصالات مستنية المراجعة": "Receipts waiting for review",
+  "حسابات موقوفة": "Suspended accounts",
+  "تسجيلات آخر أسبوع": "Signups this week",
+  "أحدث الأعضاء في صفحة العملاء، وترتيب المدربين في صفحة المدربين.": "The newest members are on the clients page, and the coaches' ranking is on the coaches page.",
 };
