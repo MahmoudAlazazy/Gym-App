@@ -857,4 +857,10 @@ export const EN: Record<string, string> = {
   'قبول هدف العميل': 'Client target accepted',
   '{0} إجراء في الصفحة دي، من {1}.': '{0} actions on this page, of {1}.',
   'حسابات': 'Accounts',
+  'الرجوع متاح {0} ثانية': 'Undo available for {0} seconds',
+  'رجّع': 'Undo',
+  'بيرجع…': 'Undoing…',
+  'تم الرجوع عن الإجراء': 'Undone',
+  'الحالة رجعت زي ما كانت قبل الإجراء.': 'The record is back to how it was before the action.',
+  'الإجراء ده مفيش رجوع فيه.': 'This action has no way back.',
 };

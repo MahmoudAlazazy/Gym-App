@@ -49,6 +49,7 @@ const PAGES = [
   ['audit', '/console/audit'],
 ];
 
+PAGES.push(['undo', '/console/undo-preview']);
 const ids = await firstIds();
 if (ids.client) PAGES.push(['client-detail', `/console/clients/${ids.client}`]);
 if (ids.coach) PAGES.push(['coach-detail', `/console/coaches/${ids.coach}`]);
@@ -122,8 +123,8 @@ for (const width of SIZES) {
     });
     const flag = metrics.overflow > 0 || metrics.failed ? 'OVERFLOW' : 'ok';
     console.log(`${width} ${name.padEnd(14)} ${flag} overflow=${metrics.overflow}${metrics.failed ? ' SCREEN-FAILED' : ''}${metrics.wide.length ? ' wide: ' + metrics.wide.join(' | ') : ''}`);
-    if (width === 360) {
-      await page.screenshot({ path: join(OUT, `${name}-360.png`), fullPage: true });
+    if (width === 360 || name === 'undo') {
+      await page.screenshot({ path: join(OUT, `${name}-${width}.png`), fullPage: false });
     }
   }
   await page.close();
