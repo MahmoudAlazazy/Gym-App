@@ -251,7 +251,12 @@ await new Promise((done) => server.listen(PORT, done));
 
 const browser = await chromium.launch();
 const only = process.env.SHOT ?? '';
-const list = only ? SHOTS.filter((shot) => shot.name.includes(only)) : SHOTS;
+const PLAIN = [
+  { name: 'receipts-plain', path: '/console/receipts' },
+  { name: 'settings-plain', path: '/console/settings' },
+];
+const all = process.env.PLAIN ? PLAIN : SHOTS;
+const list = only ? all.filter((shot) => shot.name.includes(only)) : all;
 const results = [];
 
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
@@ -289,11 +294,24 @@ for (const shot of list) {
   try {
     await page.goto(`http://localhost:${PORT}${shot.path}`, { waitUntil: 'domcontentloaded', timeout: 8000 });
     await page.waitForTimeout(700);
-    await shot.open(page);
-    await page.getByRole('dialog').waitFor({ timeout: 4000 });
+    if (shot.open) {
+      await shot.open(page);
+      await page.getByRole('dialog').waitFor({ timeout: 4000 });
+    }
     await page.waitForTimeout(250);
     const file = join(OUT, `${shot.name}.png`);
     await page.screenshot({ path: file });
+    // The strip at the bottom of a list, where the pager and the counts live.
+    const pager = page.locator('p.num').first();
+    if (await pager.count()) {
+      const box = await pager.boundingBox();
+      if (box) {
+        await page.screenshot({
+          path: join(OUT, `${shot.name}-pager.png`),
+          clip: { x: Math.max(0, box.x - 340), y: Math.max(0, box.y - 26), width: 700, height: 90 },
+        });
+      }
+    }
     results.push({ shot: shot.name, ok: true, file });
   } catch (error) {
     results.push({ shot: shot.name, ok: false, error: String(error).split('\n')[0] });
