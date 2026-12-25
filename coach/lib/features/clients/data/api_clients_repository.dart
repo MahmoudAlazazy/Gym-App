@@ -16,7 +16,7 @@ import '../../../core/data/read_cache.dart';
 /// sessions, the last message and the questionnaire answers, so the list costs
 /// one request. The client page then adds that client's assignments and meal
 /// check-ins.
-class ApiClientsRepository implements ClientsRepository {
+class ApiClientsRepository implements ClientsRepository, PagedClientsRepository {
   ApiClientsRepository(this._api, {ReadCache? cache}) : _cache = cache ?? ReadCache();
 
   final ApiClient _api;
@@ -46,6 +46,27 @@ class ApiClientsRepository implements ClientsRepository {
         final data = await _api.get('/api/v1/coach/clients');
         return [for (final row in _items(data)) _client(row)];
       });
+
+  /// The roster a page at a time. The first page is the one the cache holds, so
+  /// opening the list twice in a minute is still one request; later pages are
+  /// asked for as they are scrolled to.
+  @override
+  Future<ClientsPage> loadClientsPage({int page = 1, int limit = 50}) async {
+    Future<ClientsPage> ask() async {
+      final data = await _api.get('/api/v1/coach/clients', query: {
+        'page': page,
+        'limit': limit,
+      });
+      final rows = _items(data);
+      return ClientsPage(
+        items: [for (final row in rows) _client(row)],
+        hasMore: data is Map<String, dynamic> && data['has_more'] == true,
+      );
+    }
+
+    if (page > 1) return ask();
+    return _cache.read('clients', ask);
+  }
 
   CoachClient _client(Map<String, dynamic> row) {
     final id = row['id'] as String? ?? '';

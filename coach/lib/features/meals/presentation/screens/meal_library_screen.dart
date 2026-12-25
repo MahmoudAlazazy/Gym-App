@@ -115,11 +115,23 @@ class MealLibraryScreen extends StatelessWidget {
         ),
       );
     }
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 92),
-      itemCount: meals.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 10),
-      itemBuilder: (context, index) => _card(context, l, controller, meals[index]),
+    // The library is read a page at a time: scrolling near the end asks for the
+    // next one, so a coach with a long library reads what he scrolls to.
+    return NotificationListener<ScrollNotification>(
+      onNotification: (note) {
+        if (note.metrics.axis == Axis.vertical &&
+            note.metrics.extentAfter < 400 &&
+            (controller?.state.hasMore ?? false)) {
+          controller?.loadMore();
+        }
+        return false;
+      },
+      child: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 92),
+        itemCount: meals.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        itemBuilder: (context, index) => _card(context, l, controller, meals[index]),
+      ),
     );
   }
 

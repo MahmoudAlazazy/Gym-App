@@ -74,33 +74,60 @@ class ApiChatRepository implements ChatRepository {
     ];
   });
 
+  /// The thread, live.
+  ///
+  /// The API pushes a message when it is written, so the stream is the first
+  /// way to hear about one. A stream that cannot open, or that drops, falls back
+  /// to asking on [pollInterval] with a widening gap while the thread is quiet,
+  /// and tries the stream again afterwards: the poll is the safety net, not the
+  /// way the chat works.
   @override
   Stream<List<ChatMessage>> watchThread(String clientId) async* {
     final first = await loadThread(clientId);
-    final opened = first.getOrElse((_) => const <ChatMessage>[]);
-    yield opened;
-    var last = opened;
-    var wait = pollInterval;
-    // A quiet thread is polled less and less, up to this cap: the cost of an
-    // open thread follows the conversation instead of the clock.
-    final idleCap = pollInterval * 5;
+    var last = first.getOrElse((_) => const <ChatMessage>[]);
+    yield last;
     while (true) {
-      await Future<void>.delayed(wait);
-      final result = await loadThread(clientId);
-      final next = result.getOrElse((_) => last);
-      final changed = next.length != last.length ||
-          (next.isNotEmpty && last.isNotEmpty && next.last.id != last.last.id);
-      if (changed) {
-        last = next;
-        wait = pollInterval;
-        yield next;
-      } else {
-        // Nothing new: back off, and say nothing. A failed poll lands here too,
-        // so the last good thread stays on screen and the next tick retries.
-        wait = wait * 2 > idleCap ? idleCap : wait * 2;
+      var opened = false;
+      try {
+        await for (final _ in _api.events('/api/v1/coach/chat/$clientId/stream')) {
+          opened = true;
+          // The event says which message arrived; the thread is read once for
+          // the row itself, so the stream and the send path agree on one shape.
+          final next = (await loadThread(clientId)).getOrElse((_) => last);
+          if (_changed(next, last)) {
+            last = next;
+            yield next;
+          }
+        }
+      } catch (_) {
+        // Not available, or it dropped. The fallback below covers it.
+      }
+      if (opened) {
+        // It was live and then ended: a moment before trying again, so a
+        // flapping socket does not spin.
+        await Future<void>.delayed(const Duration(seconds: 2));
+        continue;
+      }
+      // No live channel: ask, less and less often while nothing changes.
+      var wait = pollInterval;
+      final idleCap = pollInterval * 5;
+      for (var attempt = 0; attempt < 15; attempt++) {
+        await Future<void>.delayed(wait);
+        final next = (await loadThread(clientId)).getOrElse((_) => last);
+        if (_changed(next, last)) {
+          last = next;
+          wait = pollInterval;
+          yield next;
+        } else {
+          wait = wait * 2 > idleCap ? idleCap : wait * 2;
+        }
       }
     }
   }
+
+  bool _changed(List<ChatMessage> next, List<ChatMessage> last) =>
+      next.length != last.length ||
+      (next.isNotEmpty && last.isNotEmpty && next.last.id != last.last.id);
 
   @override
   Future<Either<ChatFailure, Unit>> send({

@@ -165,6 +165,56 @@ class ApiClient {
     throw _errorFrom(response.statusCode, decoded);
   }
 
+  /// A server-sent stream: every `data:` line the API writes, decoded.
+  ///
+  /// The request keeps the client's own budget for the answer's headers, not for
+  /// the connection's life: a stream is meant to stay open. A 401 refreshes the
+  /// token once, the same way a read does, and a refused stream throws so the
+  /// caller can fall back to asking instead of listening.
+  Stream<Map<String, dynamic>> events(
+    String path, {
+    Map<String, dynamic>? query,
+    bool isRetry = false,
+  }) async* {
+    final headers = <String, String>{'Accept': 'text/event-stream'};
+    final token = await _tokens.readAccessToken();
+    if (token != null && token.isNotEmpty) headers['Authorization'] = 'Bearer $token';
+
+    final request = http.Request('GET', _uri(path, query));
+    request.headers.addAll(headers);
+    final response = await _http.send(request).timeout(timeout);
+
+    if (response.statusCode == 401 && !isRetry) {
+      final refreshed = await _refreshOnce();
+      if (refreshed) {
+        yield* events(path, query: query, isRetry: true);
+        return;
+      }
+      onSessionExpired?.call();
+      throw const AppException('Your session ended. Sign in again.', code: 'session_expired');
+    }
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw AppException('The live chat is not available.', code: 'http_${response.statusCode}');
+    }
+
+    var pending = '';
+    await for (final chunk in response.stream.transform(utf8.decoder)) {
+      pending += chunk;
+      var newline = pending.indexOf('\n');
+      while (newline >= 0) {
+        final line = pending.substring(0, newline).trimRight();
+        pending = pending.substring(newline + 1);
+        newline = pending.indexOf('\n');
+        // Comments (": ping") keep the connection warm and carry nothing.
+        if (!line.startsWith('data:')) continue;
+        final payload = line.substring(5).trim();
+        if (payload.isEmpty) continue;
+        final decoded = _decode(payload);
+        if (decoded is Map<String, dynamic>) yield decoded;
+      }
+    }
+  }
+
   AppException _errorFrom(int status, Object? decoded) {
     if (decoded is Map<String, dynamic>) {
       final error = decoded['error'];

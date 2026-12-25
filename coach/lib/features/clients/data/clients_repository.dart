@@ -10,6 +10,23 @@ import '../domain/nutrition_targets.dart';
 /// client's profile row at all. The reads are narrow and named, and the join
 /// happens here rather than in a view, so a project missing an optional table
 /// still shows the clients.
+/// One page of the roster, and whether another page follows.
+class ClientsPage {
+  const ClientsPage({required this.items, this.hasMore = false});
+
+  final List<CoachClient> items;
+  final bool hasMore;
+}
+
+/// A roster that can be read a page at a time.
+///
+/// Separate from [ClientsRepository] on purpose: a demo or a test that only
+/// knows how to hand back the whole list keeps working, and the screen asks for
+/// a page only when the repository in front of it can serve one.
+abstract class PagedClientsRepository {
+  Future<ClientsPage> loadClientsPage({int page, int limit});
+}
+
 abstract class ClientsRepository {
   Future<List<CoachClient>> loadClients();
 
