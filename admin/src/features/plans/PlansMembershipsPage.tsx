@@ -164,7 +164,7 @@ function PlanSection({
           <EmptyState title={t('تعذّرت قراءة الخطط')} body={(query.error as Error)?.message ?? ''} />
         </div>
       ) : (query.data ?? []).length === 0 ? (
-        <p className="mt-4 text-[12.5px] text-fg-dim">{t('مفيش خطط لسه.')}</p>
+        <p className="mt-4 text-[12.5px] text-fg-dim">{t('مفيش خطط لسه — اضغط إضافة خطة عشان تضيف أول واحدة.')}</p>
       ) : (
         <div className="table-frame mt-4">
           <table className="data-table">
