@@ -5,16 +5,13 @@ import { ApiError, addMinutes, badRequest, conflict, idempotent, randomCode, ran
 import { Ctx, route, versionedPath } from '../http';
 import {
   AuthUser,
-  clearedSessionCookies,
   getUserById,
   hashPassword,
   issueTokens,
   publicUser,
-  refreshTokenFromCookie,
   revokeAllForUser,
   revokeRefreshToken,
   rotateRefreshToken,
-  sessionCookies,
   verifyPassword,
 } from '../auth';
 import { passwordResetEmail, sendMail, verificationEmail } from '../mailer';
@@ -77,9 +74,7 @@ const loginBody = z.object({
   password: z.string().min(1).max(72),
 });
 
-// A browser has no body to send here: its refresh token is in an HttpOnly
-// cookie. The apps still send theirs in the body, which is what they always did.
-const refreshBody = z.object({ refresh_token: z.string().min(10).optional() });
+const refreshBody = z.object({ refresh_token: z.string().min(10) });
 /** Wrong reset codes allowed before that reset is burned. */
 const MAX_RESET_ATTEMPTS = 8;
 const forgotBody = z.object({ email: emailSchema });
@@ -434,7 +429,7 @@ route({
   auth: 'public',
   body: loginBody,
   responses: { '401': 'Wrong email or password', '403': 'Email not confirmed yet, or account suspended' },
-  handler: async ({ body, req, res }: Ctx) => {
+  handler: async ({ body, req }: Ctx) => {
     rateLimit(`login:${clientIp(req)}`, 25, 15 * 60_000);
     rateLimit(`login:${body.email}`, 10, 15 * 60_000);
     const row = await one<any>(
@@ -471,9 +466,6 @@ route({
     if (row.status !== 'active') throw new ApiError(403, 'account_suspended', 'This account is suspended.');
     const tokens = await issueTokens({ id: row.id, role: row.role, email: row.email }, req.headers['user-agent']);
     const user = await getUserById(row.id);
-    // The browser gets the same pair as cookies it cannot read, so the console
-    // never has to keep a refresh token in local storage.
-    for (const header of sessionCookies(tokens)) res.append('Set-Cookie', header);
     return { user: publicUser(user as AuthUser), ...tokens };
   },
 });
@@ -525,11 +517,8 @@ route({
   auth: 'public',
   body: refreshBody,
   responses: { '401': 'Refresh token invalid, revoked or expired' },
-  handler: async ({ body, req, res }: Ctx) => {
-    const raw = body.refresh_token ?? refreshTokenFromCookie(req);
-    if (!raw) throw unauthorized('No refresh token was sent.');
-    const { tokens, user } = await rotateRefreshToken(raw, req.headers['user-agent']);
-    for (const header of sessionCookies(tokens)) res.append('Set-Cookie', header);
+  handler: async ({ body, req }: Ctx) => {
+    const { tokens, user } = await rotateRefreshToken(body.refresh_token, req.headers['user-agent']);
     return { user: publicUser(user), ...tokens };
   },
 });
@@ -541,11 +530,8 @@ route({
   summary: 'Revoke a refresh token',
   auth: 'public',
   body: refreshBody,
-  handler: async ({ body, req, res }: Ctx) => {
-    const raw = body.refresh_token ?? refreshTokenFromCookie(req);
-    if (raw) await revokeRefreshToken(raw);
-    // A sign-out that leaves the cookie behind is not a sign-out.
-    for (const header of clearedSessionCookies()) res.append('Set-Cookie', header);
+  handler: async ({ body }: Ctx) => {
+    await revokeRefreshToken(body.refresh_token);
     return { status: 'logged_out' };
   },
 });
