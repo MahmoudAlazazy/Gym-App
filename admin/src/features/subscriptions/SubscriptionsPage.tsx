@@ -35,9 +35,14 @@ const KIND_LABELS: Record<MembershipKind, string> = {
   },
 };
 
+/**
+ * A kind is not a state. Every kind wears the quiet pill: red belongs to a row
+ * that is rejected or expired, and a page where every row shouts reads as a page
+ * full of errors.
+ */
 const KIND_TONE: Record<MembershipKind, 'neutral' | 'red' | 'green' | 'gold'> = {
-  coach: 'red',
-  platform: 'gold',
+  coach: 'neutral',
+  platform: 'neutral',
   trial: 'neutral',
 };
 
