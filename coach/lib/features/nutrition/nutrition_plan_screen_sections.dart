@@ -1,11 +1,12 @@
 part of 'nutrition_plan_screen.dart';
 
 extension _NutritionPlanScreenStateSections on _NutritionPlanScreenState {
-  Widget _body(AppLocalizations l) {
-    if (_loading) {
+  Widget _body(AppLocalizations l, NutritionPlanState state) {
+    final plan = state.plan;
+    if (state.loading) {
       return const Center(child: CircularProgressIndicator(color: AppColors.red));
     }
-    if (_error != null && _plan == null) {
+    if (state.failure != null && plan == null) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -14,17 +15,16 @@ extension _NutritionPlanScreenStateSections on _NutritionPlanScreenState {
             children: [
               Text(l.nutLoadFailed, style: AppTypography.bodyText, textAlign: TextAlign.center),
               const SizedBox(height: 12),
-              PrimaryButton(label: l.nutRetry, expanded: false, height: 42, onPressed: _load),
+              PrimaryButton(label: l.nutRetry, expanded: false, height: 42, onPressed: () => context.read<NutritionPlanCubit>().load()),
             ],
           ),
         ),
       );
     }
-    final plan = _plan!;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 18),
       children: [
-        NutritionTotalCard(plan: plan),
+        NutritionTotalCard(plan: plan!),
         const SizedBox(height: 12),
         SectionCard(
           title: l.nutPlanTitle,
@@ -45,10 +45,10 @@ extension _NutritionPlanScreenStateSections on _NutritionPlanScreenState {
           ),
         ),
         const SizedBox(height: 14),
-        if (plan.meals.isEmpty)
+        if (plan!.meals.isEmpty)
           SectionCard(child: Text(l.nutEmpty, style: AppTypography.subtitle)),
-        for (final meal in plan.meals) ...[
-          _mealCard(plan, meal, l),
+        for (final meal in plan!.meals) ...[
+          _mealCard(plan!, meal, l),
           const SizedBox(height: 10),
         ],
         const SizedBox(height: 2),
