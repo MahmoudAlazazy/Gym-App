@@ -105,8 +105,11 @@ class ApiMembershipDataSource implements MembershipDataSource {
   @override
   Future<void> submit(
       {required MembershipPlan plan, required String receiptPath}) async {
+    // The coach whose page the plan was on. A plan the club owns belongs to no
+    // coach, and the subscription has to name the one who delivers it.
     await _api.post('/api/v1/client/subscriptions', body: {
       'plan_id': plan.id,
+      'coach_id': plan.coachId,
       'receipt_url': receiptPath,
     });
   }

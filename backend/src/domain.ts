@@ -54,7 +54,9 @@ export async function assertCoachOwnsClient(coachId: string, clientId: string): 
 }
 
 export async function coachPlanOwned(coachId: string, planId: string): Promise<any> {
-  const row = await one<any>(`select * from api.plans where id = $1 and coach_id = $2`, [planId, coachId]);
+  // Only what he wrote. A plan the admin made for him sits on his price list but
+  // is not his to edit, so it is not found here either.
+  const row = await one<any>(`select * from api.plans where id = $1 and coach_id = $2 and origin = 'coach'`, [planId, coachId]);
   if (!row) throw notFound('No such plan for this coach');
   return row;
 }

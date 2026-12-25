@@ -220,7 +220,9 @@ route({
               (select round(nullif(count(*), 0)::numeric / 4, 1)::float8 from api.sessions s
                 where s.coach_id = c.user_id and s.status = 'completed'
                   and s.starts_at >= now() - interval '28 days') as sessions_per_week,
-              (select min(price_cents) from api.plans p where p.coach_id = c.user_id and p.is_active) as from_price_cents
+              (select min(price_cents) from api.plans p
+                where (p.coach_id = c.user_id or p.coach_id is null)
+                  and p.is_active and p.review_status = 'approved') as from_price_cents
          from api.coaches c join api.users u on u.id = c.user_id
          left join lateral (
            select count(*)::int as n from api.subscriptions s
@@ -259,9 +261,10 @@ route({
     if (!row) throw notFound('No such coach');
     const plans = await q<any>(
       // On sale means approved and active: a tier the admin has not passed yet is
-      // not something a client can buy.
+      // not something a client can buy. The club's own plans belong on every
+      // coach's page, so a plan with no coach is part of this list.
       `select id, name, name_ar, description, price_cents, currency, interval_months, sessions_per_month, features, features_ar
-         from api.plans where coach_id = $1 and is_active and review_status = 'approved'
+         from api.plans where (coach_id = $1 or coach_id is null) and is_active and review_status = 'approved'
         order by sort_order, price_cents`,
       [params.id],
     );
@@ -279,8 +282,9 @@ route({
     const items = await q<any>(
       // On sale means approved and active, in both places this list is served
       // from: a tier the admin has not passed is not something a client can buy.
+      // The club's own plans are sold on every coach's page.
       `select id, name, name_ar, description, price_cents, currency, interval_months, sessions_per_month, features, features_ar
-         from api.plans where coach_id = $1 and is_active and review_status = 'approved'
+         from api.plans where (coach_id = $1 or coach_id is null) and is_active and review_status = 'approved'
         order by sort_order, price_cents`,
       [params.id],
     );
@@ -295,9 +299,14 @@ route({
   path: '/api/client/subscriptions',
   tag: 'Client',
   summary: 'Subscribe to a coach plan by sending a transfer receipt',
-  description: 'Creates a `pending` subscription. An admin reviews the receipt and activates it.',
+  description:
+    'Creates a `pending` subscription. An admin reviews the receipt and activates it. A plan of the club\'s own has no coach, so the coach whose page the client bought it from is sent with it.',
   auth: 'client',
-  body: z.object({ plan_id: uuid, receipt_url: z.string().trim().max(500).optional() }),
+  body: z.object({
+    plan_id: uuid,
+    receipt_url: z.string().trim().max(500).optional(),
+    coach_id: uuid.optional(),
+  }),
   responses: { '409': 'Already subscribed or waiting for review' },
   handler: async ({ body, user }: Ctx) => {
     const plan = await one<any>(
@@ -305,6 +314,24 @@ route({
       [body.plan_id],
     );
     if (!plan) throw notFound('No such active plan');
+    // A plan made for one coach is bought from that coach, whatever the app sent.
+    // A plan of the club's own is bought from the page it was shown on, so that
+    // coach is the one who has to deliver it.
+    let coachId: string | null = plan.coach_id ?? null;
+    if (!coachId) {
+      if (!body.coach_id) {
+        throw badRequest(
+          'This plan is sold by every coach, so send the coach the client bought it from as `coach_id`.',
+          { field: 'coach_id' },
+        );
+      }
+      const coach = await one<{ user_id: string }>(
+        `select user_id from api.coaches where user_id = $1 and approval_status = 'approved' and is_listed`,
+        [body.coach_id],
+      );
+      if (!coach) throw notFound('No such coach');
+      coachId = coach.user_id;
+    }
     const open = await one<any>(
       `select id, status from api.subscriptions where client_id = $1 and status in ('pending','active','past_due') limit 1`,
       [user!.id],
@@ -313,7 +340,7 @@ route({
     const row = await one<any>(
       `insert into api.subscriptions (client_id, coach_id, plan_id, status, receipt_url)
        values ($1,$2,$3,'pending',$4) returning *`,
-      [user!.id, plan.coach_id, plan.id, body.receipt_url ?? null],
+      [user!.id, coachId, plan.id, body.receipt_url ?? null],
     );
     return {
       subscription: row,

@@ -16,6 +16,7 @@ import { Skeleton } from '../../ui/Skeleton';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { t, tt } from '../../lib/copy';
 import { initials } from '../applications/ApplicationsPage';
+import { PlanFormDialog } from './PlanFormDialog';
 
 const FILTERS: { value: PlanReviewStatus | ''; label: string }[] = [
   { value: 'pending', get label() { return t('تحت المراجعة'); } },
@@ -39,17 +40,19 @@ function intervalLabel(months: number): string {
 }
 
 /**
- * The tiers a coach put up, waiting for a decision.
+ * The plans a client can buy: the club's own, the ones made for one coach, and
+ * the coach's own waiting for a decision.
  *
- * A tier is written `pending` and stays off sale until it is approved here, so
- * this screen is the difference between a coach who can sell and one who cannot.
- * Approving puts it on sale; refusing keeps it off sale and carries the reason
- * back to him.
+ * A coach's plan is written `pending` and stays off sale until it is approved
+ * here, so this screen is the difference between a coach who can sell and one who
+ * cannot. A plan the club writes is on sale at once: it is written above, in the
+ * same screen, and it is the admin's own price list.
  */
 export default function PlansPage() {
   const [status, setStatus] = useState<PlanReviewStatus | ''>('pending');
   const [page, setPage] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
   const queryClient = useQueryClient();
 
   const plans = useQuery({
@@ -119,7 +122,7 @@ export default function PlansPage() {
             </p>
             <p className="mt-1.5 text-[11px] leading-relaxed text-fg-dim">
               {totalAll === 0
-                ? t('مفيش أي باقة اتعملت لحد الآن. المدرب بيعمل باقته من تطبيق الكوتش.')
+                ? t('مفيش أي باقة اتعملت لحد الآن. اكتب أول باقة من فوق، أو استنى باقة من مدرب.')
                 : tt`${totalAll} باقة في الإجمالي، ولا واحدة في الفلتر ده.`}
             </p>
           </div>
@@ -139,7 +142,7 @@ export default function PlansPage() {
                 selected={plan.id === selectedId}
                 onSelect={() => setSelectedId(plan.id)}
                 title={plan.nameAr ?? plan.name}
-                subtitle={plan.coachName ?? t('مدرب من غير اسم')}
+                subtitle={plan.coachName ?? t('كل المدربين')}
                 status={<Badge tone={STATUS_TONE[plan.reviewStatus]}>{STATUS_LABEL[plan.reviewStatus]()}</Badge>}
                 meta={
                   <>
@@ -190,7 +193,10 @@ export default function PlansPage() {
       <ScreenHeader
         eyebrow={t('باقات المدربين')}
         title={t('باقات المدربين')}
-        subtitle={t('الباقة مبتظهرش للعملاء ومبتتباعش غير بعد الموافقة هنا. الرفض بيسيبها مقفولة وبيرجّع السبب للمدرب.')}
+        subtitle={t('الباقة اللي بيكتبها المدرب مبتظهرش للعملاء ومبتتباعش غير بعد الموافقة هنا. الباقة اللي بتكتبها انت بتتعرض على طول.')}
+        actions={
+          <Button onClick={() => setCreating(true)}>{t('باقة جديدة')}</Button>
+        }
       />
 
       {review.isError ? (
@@ -212,6 +218,8 @@ export default function PlansPage() {
       ) : (
         <MasterDetail list={list} detail={detail} />
       )}
+
+      <PlanFormDialog open={creating} onClose={() => setCreating(false)} />
     </div>
   );
 }
@@ -230,12 +238,12 @@ function PlanDetail(props: {
   return (
     <div className="pane-enter flex min-h-0 flex-1 flex-col">
       <IdentityBand
-        initials={initials(plan.coachName)}
+        initials={initials(plan.coachName ?? plan.nameAr ?? plan.name)}
         name={plan.nameAr ?? plan.name}
         status={<Badge tone={STATUS_TONE[plan.reviewStatus]}>{STATUS_LABEL[plan.reviewStatus]()}</Badge>}
         line={
           <>
-            {plan.coachName ?? t('مدرب من غير اسم')}
+            {plan.coachName ?? t('كل المدربين')}
             {plan.updatedAt ? <span className="text-fg-dim">{` / ${formatDay(plan.updatedAt)}`}</span> : null}
           </>
         }
@@ -261,11 +269,16 @@ function PlanDetail(props: {
             </DetailRow>
           </DetailSection>
 
-          <DetailSection label={t('المدرب')}>
-            <DetailRow label={t('الاسم')}>{plan.coachName ?? <DetailMissing>{t('غير مذكور')}</DetailMissing>}</DetailRow>
-            <DetailRow label={t('البريد الإلكتروني')}>
-              {plan.coachEmail ?? <DetailMissing>{t('غير مذكور')}</DetailMissing>}
+          <DetailSection label={plan.coachId === null ? t('الجهة') : t('المدرب')}>
+            <DetailRow label={plan.coachId === null ? t('بتتعرض لـ') : t('الاسم')}>
+              {plan.coachName ?? t('كل المدربين')}
             </DetailRow>
+            {/* A plan for every coach has no one coach's address to print. */}
+            {plan.coachId === null ? null : (
+              <DetailRow label={t('البريد الإلكتروني')}>
+                {plan.coachEmail ?? <DetailMissing>{t('غير مذكور')}</DetailMissing>}
+              </DetailRow>
+            )}
           </DetailSection>
 
           {plan.reviewNote ? (
@@ -316,9 +329,10 @@ function PlanDetail(props: {
           <div>
             <p className="text-[13px] text-fg-secondary">
               {plan.reviewStatus === 'rejected' ? t('مرفوضة') : t('معروضة للبيع')}
-              {plan.reviewedByName ? ` / ${plan.reviewedByName}` : ''}
+              {plan.reviewedByName && plan.origin === 'coach' ? ` / ${plan.reviewedByName}` : ''}
             </p>
-            {plan.reviewNote ? (
+            {/* The club wrote this one, so there was no decision to note. */}
+            {plan.origin === 'admin' ? null : plan.reviewNote ? (
               <p className="mt-1 text-[12px] leading-relaxed text-fg-dim">{t('ملاحظة:')}{' '}{plan.reviewNote}</p>
             ) : (
               <p className="mt-1 text-[11px] text-fg-dim">{t('لا يوجد ملاحظة على القرار.')}</p>
@@ -336,10 +350,10 @@ function PlanDetail(props: {
             : t('الرفض بيسيب الباقة مقفولة ومش بتظهر للعملاء، والسبب اللي كتبته بيرجع للمدرب.')
         }
         facts={[
-          { label: t('المدرب'), value: plan.coachName ?? t('مدرب من غير اسم') },
           { label: t('الباقة'), value: plan.nameAr ?? plan.name },
           { label: t('السعر'), value: formatCents(plan.priceCents, plan.currency) },
           { label: t('المدة'), value: intervalLabel(plan.intervalMonths) },
+          { label: t('لمين؟'), value: plan.coachName ?? t('كل المدربين') },
         ]}
         confirmLabel={pending === 'approve' ? t('أيوه، اعرضها') : t('أيوه، ارفض')}
         busy={props.busy}

@@ -12,11 +12,16 @@ export const PLANS_PAGE_SIZE = 10;
 
 export type PlanReviewStatus = 'pending' | 'approved' | 'rejected';
 
+/** Who wrote the plan: a coach, or the club. */
+export type PlanOrigin = 'coach' | 'admin';
+
 export interface PlanRow {
   id: string;
-  coachId: string;
+  /** Null on a plan the club owns: it is shown on every coach's page. */
+  coachId: string | null;
   coachName: string | null;
   coachEmail: string | null;
+  origin: PlanOrigin;
   name: string;
   nameAr: string | null;
   priceCents: number;
@@ -34,9 +39,10 @@ export interface PlanRow {
 
 interface ApiPlan {
   id: string;
-  coach_id: string;
+  coach_id: string | null;
   coach_name: string | null;
   coach_email: string | null;
+  origin: PlanOrigin | null;
   name: string;
   name_ar: string | null;
   price_cents: number | string;
@@ -83,9 +89,11 @@ export async function listPlans(params: {
 function toRow(row: ApiPlan): PlanRow {
   return {
     id: row.id,
-    coachId: row.coach_id,
+    coachId: row.coach_id ?? null,
     coachName: row.coach_name,
     coachEmail: row.coach_email,
+    // Rows written before the club sold plans of its own are all a coach's.
+    origin: row.origin ?? 'coach',
     name: row.name,
     nameAr: row.name_ar,
     priceCents: Number(row.price_cents),
@@ -113,4 +121,37 @@ export async function reviewPlan(input: {
     { review_status: input.approve ? 'approved' : 'rejected', review_note: input.note },
   );
   return data.plan.review_status;
+}
+
+export interface NewPlan {
+  /** Null writes the plan for every coach. */
+  coachId: string | null;
+  name: string;
+  nameAr: string;
+  priceCents: number;
+  intervalMonths: number;
+  sessionsPerMonth: number | null;
+  features: string[];
+  featuresAr: string[];
+}
+
+/**
+ * Write a plan the club owns.
+ *
+ * It is on sale as soon as it is written: the admin is the one who approves
+ * plans, so there is nobody to approve his. The target decides where it shows:
+ * every coach's page, or one coach's alone.
+ */
+export async function createPlan(input: NewPlan): Promise<PlanRow> {
+  const data = await api.post<{ plan: ApiPlan }>('/api/v1/admin/plans', {
+    coach_id: input.coachId,
+    name: input.name,
+    name_ar: input.nameAr,
+    price_cents: input.priceCents,
+    interval_months: input.intervalMonths,
+    sessions_per_month: input.sessionsPerMonth ?? undefined,
+    features: input.features,
+    features_ar: input.featuresAr,
+  });
+  return toRow(data.plan);
 }

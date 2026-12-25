@@ -94,13 +94,16 @@ void main() {
   });
 
   test(
-      'submitting a receipt sends the plan and the uploaded receipt, nothing else',
+      'submitting a receipt sends the plan, the coach and the receipt, nothing else',
       () async {
     final offers = await _source().load();
     await _source().submit(
         plan: offers.plans.single, receiptPath: 'https://cdn.test/r2.pdf');
     final body = jsonDecode(_sent.single) as Map<String, dynamic>;
     expect(body['plan_id'], 'p1');
+    // A plan the club owns has no coach of its own, so the subscription names
+    // the coach whose page it was bought from.
+    expect(body['coach_id'], 'c1');
     expect(body['receipt_url'], 'https://cdn.test/r2.pdf');
     expect(body.containsKey('status'), isFalse);
   });

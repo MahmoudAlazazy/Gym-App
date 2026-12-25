@@ -386,11 +386,14 @@ route({
   method: 'get',
   path: '/api/admin/plans',
   tag: 'Super Admin',
-  summary: 'The tiers coaches put up, and the ones waiting for review',
+  summary: 'Every plan: the club\'s own, the ones made for one coach, and what waits for review',
+  description:
+    'A plan with no coach is the club\'s general plan and is shown to every coach. The list is left-joined to the coach for that reason: a general plan has no coach name to print.',
   auth: 'admin',
   query: z.object({
     status: z.enum(['pending', 'approved', 'rejected']).optional(),
     coach_id: uuid.optional(),
+    origin: z.enum(['coach', 'admin']).optional(),
     page: z.coerce.number().int().min(1).default(1),
     limit: z.coerce.number().int().min(1).max(100).default(20),
   }),
@@ -406,6 +409,10 @@ route({
       params.push(query.coach_id);
       clauses.push(`p.coach_id = $${params.length}`);
     }
+    if (query.origin) {
+      params.push(query.origin);
+      clauses.push(`p.origin = $${params.length}`);
+    }
     const where = clauses.length ? `where ${clauses.join(' and ')}` : '';
     const total = await one<{ count: string }>(
       `select count(*)::text as count from api.plans p ${where}`,
@@ -415,7 +422,7 @@ route({
       `select p.*, u.full_name as coach_name, u.email as coach_email,
               r.full_name as reviewed_by_name
          from api.plans p
-         join api.users u on u.id = p.coach_id
+         left join api.users u on u.id = p.coach_id
          left join api.users r on r.id = p.reviewed_by
          ${where}
         order by case p.review_status when 'pending' then 0 else 1 end,
@@ -428,16 +435,80 @@ route({
 });
 
 route({
+  method: 'post',
+  path: '/api/admin/plans',
+  tag: 'Super Admin',
+  summary: 'Write a plan for every coach, or for one coach',
+  description:
+    'A plan with no coach is the club\'s own and is shown on every coach\'s page. A plan with a coach is shown on that coach\'s page only. The admin wrote it, so it is on sale at once: the review exists for what a coach writes.',
+  auth: 'admin',
+  body: z.object({
+    coach_id: uuid.nullable().optional(),
+    name: z.string().trim().min(2).max(120),
+    name_ar: z.string().trim().min(2).max(120).optional(),
+    description: z.string().trim().max(1000).optional(),
+    price_cents: z.coerce.number().int().min(0).max(100_000_000),
+    currency: z.string().trim().length(3).default('EGP'),
+    interval_months: z.coerce
+      .number()
+      .int()
+      .refine((v) => [1, 3, 6, 12].includes(v), 'Use 1, 3, 6 or 12'),
+    sessions_per_month: z.coerce.number().int().min(0).max(60).optional(),
+    features: z.array(z.string().trim().max(120)).max(12).default([]),
+    features_ar: z.array(z.string().trim().max(120)).max(12).default([]),
+  }),
+  handler: async ({ body, user }: Ctx) => {
+    const coachId: string | null = body.coach_id ?? null;
+    if (coachId) {
+      // A plan made for one coach has to name a coach who exists, or it would be
+      // sold on a page nobody can open.
+      const coach = await one<{ user_id: string }>(`select user_id from api.coaches where user_id = $1`, [coachId]);
+      if (!coach) throw notFound('No such coach');
+    }
+    const row = await one<any>(
+      `insert into api.plans (coach_id, origin, created_by, name, name_ar, description, price_cents,
+                              currency, interval_months, sessions_per_month, features, features_ar,
+                              review_status, is_active)
+       values ($1, 'admin', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'approved', true)
+       returning *`,
+      [
+        coachId,
+        user!.id,
+        body.name,
+        body.name_ar ?? null,
+        body.description ?? null,
+        body.price_cents,
+        body.currency.toUpperCase(),
+        body.interval_months,
+        body.sessions_per_month ?? null,
+        body.features,
+        body.features_ar,
+      ],
+    );
+    await audit({
+      actorId: user!.id,
+      actorEmail: user!.email,
+      action: 'plan.create',
+      entity: 'plan',
+      entityId: row?.id ?? null,
+      details: { coach_id: coachId, name: body.name, price_cents: body.price_cents },
+    });
+    return { plan: row };
+  },
+});
+
+route({
   method: 'patch',
   path: '/api/admin/plans/:id',
   tag: 'Super Admin',
-  summary: 'Approve, refuse or correct a tier',
+  summary: 'Approve, refuse, correct or retarget a plan',
   description:
-    'Approving puts the tier on sale. Refusing keeps it off sale and carries the reason back to the coach. A correction is written by the admin and stays approved.',
+    'Approving puts the tier on sale. Refusing keeps it off sale and carries the reason back to the coach. A correction is written by the admin and stays approved. Retargeting moves a plan between one coach and every coach; a plan left with no coach is the club\'s own, and stays the admin\'s.',
   auth: 'admin',
   body: z.object({
     review_status: z.enum(['approved', 'rejected']).optional(),
     review_note: z.string().trim().max(500).nullable().optional(),
+    coach_id: uuid.nullable().optional(),
     name: z.string().trim().min(2).max(120).optional(),
     name_ar: z.string().trim().max(120).nullable().optional(),
     price_cents: z.coerce.number().int().min(0).max(100_000_000).optional(),
@@ -461,6 +532,11 @@ route({
       body.interval_months !== undefined ||
       body.features !== undefined ||
       body.features_ar !== undefined;
+    if (body.coach_id) {
+      const coach = await one<{ user_id: string }>(`select user_id from api.coaches where user_id = $1`, [body.coach_id]);
+      if (!coach) throw notFound('No such coach');
+    }
+    const retargeted = body.coach_id !== undefined;
     const updated = await one<any>(
       `update api.plans set
          name = coalesce($2, name),
@@ -473,6 +549,10 @@ route({
          review_status = $10,
          review_note = case when $11::boolean then $12::text else review_note end,
          reviewed_by = $13,
+         coach_id = case when $14::boolean then $15::uuid else coach_id end,
+         -- A plan the admin moves to every coach is the club's own plan, and the
+         -- database holds him to that: only an admin plan may have no coach.
+         origin = case when $14::boolean and $15::uuid is null then 'admin' else origin end,
          reviewed_at = now(),
          updated_at = now()
        where id = $1 returning *`,
@@ -490,6 +570,8 @@ route({
         body.review_note !== undefined,
         body.review_note ?? null,
         user!.id,
+        retargeted,
+        body.coach_id ?? null,
       ],
     );
     await audit({
@@ -499,11 +581,11 @@ route({
       entity: 'plan',
       entityId: params.id,
       details: {
-        coach_id: plan.coach_id,
+        coach_id: updated?.coach_id ?? plan.coach_id,
         from: plan.review_status,
         to: status,
         note: body.review_note ?? null,
-        changed: corrected ? body : null,
+        changed: corrected || retargeted ? body : null,
       },
     });
     return { plan: updated };

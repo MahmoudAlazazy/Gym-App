@@ -39,7 +39,7 @@ route({
       `select * from api.coach_applications where coach_id = $1 order by created_at desc limit 1`,
       [user!.id],
     );
-    const plans = await q<any>(`select id, name, price_cents, currency, interval_months, is_active from api.plans where coach_id = $1`, [
+    const plans = await q<any>(`select id, name, price_cents, currency, interval_months, is_active from api.plans where coach_id = $1 and origin = 'coach'`, [
       user!.id,
     ]);
     const profile = await one<any>(`select phone, avatar_url from api.users where id = $1`, [user!.id]);
@@ -482,7 +482,12 @@ route({
   summary: 'My plans',
   auth: 'coach-approved',
   handler: async ({ user }: Ctx) => {
-    const items = await q<any>(`select * from api.plans where coach_id = $1 order by sort_order, price_cents`, [user!.id]);
+    // His own tiers. A plan the admin made for him is on his price list for
+    // clients, but it is the admin's to change, so it is not returned here.
+    const items = await q<any>(
+      `select * from api.plans where coach_id = $1 and origin = 'coach' order by sort_order, price_cents`,
+      [user!.id],
+    );
     return { items };
   },
 });
@@ -510,9 +515,10 @@ route({
     // A tier a client can buy is a price somebody reviewed: it is created
     // pending, and the admin's approval is what puts it on sale.
     const row = await one<any>(
-      `insert into api.plans (coach_id, name, description, price_cents, currency, interval_months,
-                              sessions_per_month, features, sort_order, name_ar, features_ar, review_status)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'pending') returning *`,
+      `insert into api.plans (coach_id, origin, created_by, name, description, price_cents, currency,
+                              interval_months, sessions_per_month, features, sort_order, name_ar,
+                              features_ar, review_status)
+       values ($1,'coach',$1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'pending') returning *`,
       [
         user!.id,
         body.name,
@@ -1900,9 +1906,12 @@ route({
       `select count(*)::text as count from api.form_checks where coach_id = $1 and status = 'pending'`,
       [user!.id],
     );
-    const plans = await one<{ count: string }>(`select count(*)::text as count from api.plans where coach_id = $1`, [user!.id]);
+    const plans = await one<{ count: string }>(
+      `select count(*)::text as count from api.plans where coach_id = $1 and origin = 'coach'`,
+      [user!.id],
+    );
     const activePlans = await one<{ count: string }>(
-      `select count(*)::text as count from api.plans where coach_id = $1 and is_active`,
+      `select count(*)::text as count from api.plans where coach_id = $1 and origin = 'coach' and is_active`,
       [user!.id],
     );
     const paid = await one<any>(
