@@ -34,10 +34,10 @@ test('routes on a real database', { skip }, async (t) => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}/api/v1`;
   const tok = (p) => jwt.sign({ typ: 'access', tv: 0, ...p }, SECRET, { expiresIn: 300 });
-  const call = async (path, { method = 'GET', body, token } = {}) => {
+  const call = async (path, { method = 'GET', body, token, headers = {} } = {}) => {
     const r = await fetch(base + path, {
       method,
-      headers: { accept: 'application/json', ...(body ? { 'content-type': 'application/json' } : {}), ...(token ? { authorization: `Bearer ${token}` } : {}) },
+      headers: { accept: 'application/json', ...(body ? { 'content-type': 'application/json' } : {}), ...(token ? { authorization: `Bearer ${token}` } : {}), ...headers },
       body: body ? JSON.stringify(body) : undefined,
     });
     const text = await r.text();
@@ -144,6 +144,53 @@ test('routes on a real database', { skip }, async (t) => {
     assert.equal(home.status, 200);
     assert.equal(home.body.clients.total, 3, 'three distinct clients ever');
     assert.equal(home.body.clients.active, 2, 'two of them active now');
+  });
+
+  await t.test('F-02: two signups sharing an idempotency key are two accounts, not one session', async () => {
+    const key = 'shared-key-0001';
+    const one1 = await call('/auth/register', {
+      method: 'POST',
+      headers: { 'idempotency-key': key },
+      body: { email: 'first@test.local', password: 'LongEnough123', full_name: 'First', role: 'client' },
+    });
+    const two = await call('/auth/register', {
+      method: 'POST',
+      headers: { 'idempotency-key': key },
+      body: { email: 'second@test.local', password: 'LongEnough123', full_name: 'Second', role: 'client' },
+    });
+    assert.equal(one1.status, 200);
+    assert.equal(two.status, 200);
+    assert.notEqual(two.body.user.email, one1.body.user.email, 'the second signup is its own account');
+    assert.notEqual(two.body.access_token, one1.body.access_token, 'and its own session, not a replay of the first');
+    const accounts = await one(`select count(*)::int as n from api.users where email in ('first@test.local','second@test.local')`);
+    assert.equal(accounts.n, 2);
+  });
+
+  await t.test('F-15: deleting a message never takes a file that is not yours', async () => {
+    const mine = await one(`insert into api.uploads (owner_id, mime, byte_size, data) values ($1,'image/jpeg',10,decode('00','hex')) returning id`, [client.id]);
+    const theirs = await one(`insert into api.uploads (owner_id, mime, byte_size, data) values ($1,'image/jpeg',10,decode('00','hex')) returning id`, [coach.id]);
+    // The client attaches the coach's file URL to a message of his own.
+    const sent = await call('/client/chat', {
+      method: 'POST',
+      token: clientToken,
+      body: { coach_id: coach.id, body: 'see this', attachment_url: `/uploads/${theirs.id}` },
+    });
+    assert.equal(sent.status, 200);
+    const messageId = sent.body.message?.id ?? sent.body.id;
+    const del = await call(`/client/chat/${messageId}?scope=everyone`, { method: 'DELETE', token: clientToken });
+    assert.equal(del.status, 200);
+    const theirFile = await one(`select count(*)::int as n from api.uploads where id = $1`, [theirs.id]);
+    assert.equal(theirFile.n, 1, "the file that belongs to someone else is untouched");
+    // And the same path does clean up the client's own attachment.
+    const own = await call('/client/chat', {
+      method: 'POST',
+      token: clientToken,
+      body: { coach_id: coach.id, body: 'mine', attachment_url: `/uploads/${mine.id}` },
+    });
+    const ownId = own.body.message?.id ?? own.body.id;
+    await call(`/client/chat/${ownId}?scope=everyone`, { method: 'DELETE', token: clientToken });
+    const myFile = await one(`select count(*)::int as n from api.uploads where id = $1`, [mine.id]);
+    assert.equal(myFile.n, 0, 'his own attachment goes with his own message');
   });
 
   await new Promise((r) => server.close(r));
