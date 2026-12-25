@@ -90,7 +90,7 @@ Future<void> _pump(WidgetTester tester, Widget screen,
     locale: const Locale('ar'),
     supportedLocales: const [Locale('en'), Locale('ar')],
     localizationsDelegates: AppLocalizations.localizationsDelegates,
-    home: screen,
+    home: withFakeImageCache(screen, failing: true),
   ));
   // Let the load fail, which is the state under test.
   await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 400)));
@@ -99,7 +99,6 @@ Future<void> _pump(WidgetTester tester, Widget screen,
 
 void main() {
   testWidgets('a meal in the library falls back to its own mark', (tester) async {
-    useFakeImageCache(failing: true);
     final cubit = MealsCubit(_Meals());
     await cubit.load();
     await _pump(tester, MealLibraryScreen(controller: cubit));
@@ -111,7 +110,6 @@ void main() {
 
   testWidgets('the meal editor falls back to the card that asks for a photo',
       (tester) async {
-    useFakeImageCache(failing: true);
     await _pump(tester, MealEditorScreen(repository: _Meals(), meal: _meal));
 
     expect(find.byIcon(Icons.add_a_photo_outlined), findsWidgets);
@@ -121,7 +119,6 @@ void main() {
   });
 
   testWidgets('a client check-in falls back to its own mark', (tester) async {
-    useFakeImageCache(failing: true);
     final detail = ClientDetailCubit(_Clients(), 'c-1');
     await detail.load();
     await _pump(tester, ClientDetailScreen(clientId: 'c-1', controller: detail),

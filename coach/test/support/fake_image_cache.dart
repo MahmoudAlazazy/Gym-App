@@ -3,10 +3,10 @@ import 'dart:typed_data';
 import 'package:file/file.dart';
 import 'package:file/local.dart';
 import 'package:fit_club_coach/core/ui/widgets/network_photo.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_cache_manager/src/result/file_info.dart';
 import 'package:flutter_cache_manager/src/result/file_response.dart';
-import 'package:flutter_test/flutter_test.dart';
 
 /// A cache manager that answers from memory instead of the phone's disk.
 ///
@@ -62,8 +62,12 @@ class FakeImageCache implements BaseCacheManager {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// Points the app's pictures at [FakeImageCache] for the rest of the test.
-void useFakeImageCache({bool failing = false}) {
-  NetworkPhoto.cacheManager = FakeImageCache(failing: failing);
-  addTearDown(() => NetworkPhoto.cacheManager = null);
-}
+/// Wraps [child] so every picture inside it goes through a [FakeImageCache].
+///
+/// The cache reaches the pictures through the tree, not through a static, so a
+/// test scopes exactly the widgets it pumps.
+Widget withFakeImageCache(Widget child, {bool failing = false}) =>
+    ImageCacheScope(
+      cacheManager: FakeImageCache(failing: failing),
+      child: child,
+    );

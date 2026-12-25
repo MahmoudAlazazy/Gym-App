@@ -1,17 +1,38 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+
+/// The cache every network picture in the app goes through.
+///
+/// The app leaves it unset, so the pictures use the plugin's own cache on the
+/// phone's disk. A test wraps its tree in an [ImageCacheScope] and the pictures
+/// inside it answer from wherever the test says, which is the only way a widget
+/// test can load one at all: the plugin reaches for `path_provider`, and a test
+/// binding has none.
+class ImageCacheScope extends InheritedWidget {
+  const ImageCacheScope({
+    super.key,
+    required this.cacheManager,
+    required super.child,
+  });
+
+  final BaseCacheManager cacheManager;
+
+  static BaseCacheManager? of(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<ImageCacheScope>()
+      ?.cacheManager;
+
+  @override
+  bool updateShouldNotify(ImageCacheScope oldWidget) =>
+      oldWidget.cacheManager != cacheManager;
+}
 
 /// A picture that came from the network, decoded at the size it is drawn and
 /// kept on the phone.
 ///
-/// It is one widget for every network picture in the app so the cache has one
-/// seam: [cacheManager] is null in the app (the plugin's own cache, on disk) and
-/// a test hands in a manager that answers from memory. Without that seam the
-/// widget tests could not run at all: the plugin reaches for `path_provider`,
-/// which a test binding does not have, and the load failed before the fallback
-/// could be drawn.
+/// It is one widget for every network picture in the app, so the cache has one
+/// seam: the nearest [ImageCacheScope] above it, or the plugin's own cache when
+/// there is none.
 class NetworkPhoto extends StatelessWidget {
   const NetworkPhoto({
     super.key,
@@ -23,10 +44,6 @@ class NetworkPhoto extends StatelessWidget {
     this.placeholder,
     this.fallback,
   });
-
-  /// The cache the pictures go through. Null means the plugin's own.
-  @visibleForTesting
-  static BaseCacheManager? cacheManager;
 
   final String url;
   final double? width;
@@ -49,7 +66,7 @@ class NetworkPhoto extends StatelessWidget {
     final broken = fallback ?? const SizedBox.shrink();
     return CachedNetworkImage(
       imageUrl: url,
-      cacheManager: cacheManager,
+      cacheManager: ImageCacheScope.of(context),
       width: width,
       height: height,
       fit: fit,
