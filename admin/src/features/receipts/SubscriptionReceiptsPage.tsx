@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useIdentity } from '../../app/identity';
+import { offerUndo } from '../../lib/undo';
 import { RECEIPTS_BUCKET } from '../../data/receipts';
 import { RECEIPTS_PAGE_SIZE, listReceipts, reviewReceipt } from '../../data/subscriptionReceipts';
 import {
@@ -64,6 +65,11 @@ export default function SubscriptionReceiptsPage() {
     mutationFn: (input: { subscriptionId: string; decision: ReviewDecision; note: string | null }) =>
       reviewReceipt({ ...input, reviewerId: identity.userId }),
     onSuccess: async () => {
+      offerUndo({
+        message: t('قرار الإيصال'),
+        onUndo: null,
+        noUndoReason: t('الإجراء ده بيسجّل حركة على السيرفر ومفيش رجوع من الشاشة: التصحيح إجراء على السيرفر.'),
+      });
       setSelectedId(null);
       await queryClient.invalidateQueries({ queryKey: ['receipt-queue'] });
       await queryClient.invalidateQueries({ queryKey: ['overview'] });

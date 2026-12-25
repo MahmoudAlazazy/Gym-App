@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { clientDetail } from '../../data/clientDetail';
 import { setAccountStatus } from '../../data/people';
+import { offerUndo } from '../../lib/undo';
 import { activityLabel } from '../../data/activity';
 import { formatCents } from '../../domain/money';
 import { periodLabel, SUBSCRIPTION_STATUS_LABELS, SUBSCRIPTION_STATUS_TONE } from '../../domain/subscription';
@@ -76,7 +77,16 @@ export default function ClientDetailPage() {
   // every authenticated call, so the button only asks.
   const suspension = useMutation({
     mutationFn: (suspended: boolean) => setAccountStatus(clientId, suspended),
-    onSuccess: () => {
+    onSuccess: (_data, suspended) => {
+      offerUndo({
+        message: suspended ? t('تم وقف الحساب') : t('تم رجوع الحساب للعمل'),
+        onUndo: async () => {
+          await setAccountStatus(clientId, !suspended);
+          await queryClient.invalidateQueries({ queryKey: ['client', clientId] });
+          await queryClient.invalidateQueries({ queryKey: ['clients'] });
+          await queryClient.invalidateQueries({ queryKey: ['accounts'] });
+        },
+      });
       void queryClient.invalidateQueries({ queryKey: ['client', clientId] });
       void queryClient.invalidateQueries({ queryKey: ['clients'] });
       void queryClient.invalidateQueries({ queryKey: ['accounts'] });
@@ -136,7 +146,9 @@ export default function ClientDetailPage() {
                 <h1 className="text-2xl font-extrabold tracking-tight text-fg">{client.name ?? t('بدون اسم')}</h1>
                 <Badge tone={suspended ? 'red' : 'green'}>{suspended ? t('موقوف') : t('نشط')}</Badge>
                 {subscription ? (
-                  <Badge tone={SUBSCRIPTION_STATUS_TONE[subscription.status]}>{SUBSCRIPTION_STATUS_LABELS[subscription.status]}</Badge>
+                  <Badge tone={SUBSCRIPTION_STATUS_TONE[subscription.status]}>
+                    {subscription.status === 'active' ? t('مشترك') : SUBSCRIPTION_STATUS_LABELS[subscription.status]}
+                  </Badge>
                 ) : (
                   <Badge tone="neutral">{t('بدون اشتراك')}</Badge>
                 )}

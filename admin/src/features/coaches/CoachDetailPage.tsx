@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { coachDetail } from '../../data/coachDetail';
 import { setAccountStatus } from '../../data/people';
+import { offerUndo } from '../../lib/undo';
 import { activityLabel } from '../../data/activity';
 import { formatCents } from '../../domain/money';
 import { periodLabel, SUBSCRIPTION_STATUS_LABELS, SUBSCRIPTION_STATUS_TONE } from '../../domain/subscription';
@@ -29,7 +30,16 @@ export default function CoachDetailPage() {
   // The API enforces a suspension; this button only asks for it.
   const suspension = useMutation({
     mutationFn: (suspended: boolean) => setAccountStatus(coachId, suspended),
-    onSuccess: () => {
+    onSuccess: (_data, suspended) => {
+      offerUndo({
+        message: suspended ? t('تم وقف حساب المدرب') : t('تم رجوع حساب المدرب للعمل'),
+        onUndo: async () => {
+          await setAccountStatus(coachId, !suspended);
+          await queryClient.invalidateQueries({ queryKey: ['coach', coachId] });
+          await queryClient.invalidateQueries({ queryKey: ['coaches'] });
+          await queryClient.invalidateQueries({ queryKey: ['accounts'] });
+        },
+      });
       void queryClient.invalidateQueries({ queryKey: ['coach', coachId] });
       void queryClient.invalidateQueries({ queryKey: ['coaches'] });
       void queryClient.invalidateQueries({ queryKey: ['accounts'] });

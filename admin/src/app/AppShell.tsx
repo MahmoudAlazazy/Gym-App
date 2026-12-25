@@ -6,6 +6,7 @@ import { Icon, type IconName } from '../ui/Icon';
 import { cn } from '../lib/cn';
 import { t } from '../lib/copy';
 import { LanguageSwitch } from '../ui/LanguageSwitch';
+import { UndoHost } from '../lib/undo';
 
 type NavItem = { to: string; label: string; icon: IconName; adminOnly?: boolean };
 
@@ -128,6 +129,7 @@ export function AppShell() {
           </div>
         </main>
       </div>
+      <UndoHost />
     </div>
   );
 }

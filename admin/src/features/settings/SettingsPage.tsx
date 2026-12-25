@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useIdentity } from '../../app/identity';
 import { readSettings, saveSettings } from '../../data/settings';
+import { offerUndo } from '../../lib/undo';
 import { earningsByCoach, revenueByMonth } from '../../data/money';
 import type { CommissionBasis } from '../../lib/database.types';
 import { commission, commissionReason, type CommissionConfig } from '../../domain/commission';
@@ -71,12 +72,20 @@ export default function SettingsPage() {
 
   useEffect(() => {
     if (!current) return;
+    // What is stored right now, kept so the undo has something to put back.
+    previous.current = {
+      percentCoachSubscription: current.commissionPercentCoachSubscription,
+      percentClientPayment: current.commissionPercentClientPayment,
+      basis: current.commissionBasis ?? null,
+    };
     setCoachPercent(current.commissionPercentCoachSubscription === null ? '' : String(current.commissionPercentCoachSubscription));
     setClientPercent(current.commissionPercentClientPayment === null ? '' : String(current.commissionPercentClientPayment));
     setBasis(current.commissionBasis ?? '');
   }, [current]);
 
-  const save = useMutation({
+    const previous = useRef<{ percentCoachSubscription: number | null; percentClientPayment: number | null; basis: CommissionBasis | null } | null>(null);
+
+const save = useMutation({
     mutationFn: () =>
       saveSettings({
         percentCoachSubscription: parsePercent(coachPercent),
@@ -86,6 +95,18 @@ export default function SettingsPage() {
       }),
     onSuccess: async () => {
       setSaved(true);
+      const before = previous.current;
+      offerUndo({
+        message: t('تم حفظ إعدادات العمولة'),
+        onUndo: before
+          ? async () => {
+              await saveSettings({ ...before, adminId: userId });
+              await queryClient.invalidateQueries({ queryKey: ['settings'] });
+              await queryClient.invalidateQueries({ queryKey: ['overview'] });
+            }
+          : null,
+        noUndoReason: t('القيم القديمة مش مقروءة، فمفيش رجوع من الشاشة دي.'),
+      });
       await queryClient.invalidateQueries({ queryKey: ['settings'] });
       await queryClient.invalidateQueries({ queryKey: ['overview'] });
     },

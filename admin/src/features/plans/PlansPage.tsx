@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PLANS_PAGE_SIZE, listPlans, reviewPlan, type PlanReviewStatus, type PlanRow } from '../../data/plans';
+import { offerUndo } from '../../lib/undo';
 import { formatCents } from '../../domain/money';
 import { formatDay } from '../../lib/format';
 import { Badge } from '../../ui/Badge';
@@ -61,6 +62,11 @@ export default function PlansPage() {
   const review = useMutation({
     mutationFn: (input: { planId: string; approve: boolean; note: string | null }) => reviewPlan(input),
     onSuccess: async () => {
+      offerUndo({
+        message: t('قرار الباقة'),
+        onUndo: null,
+        noUndoReason: t('الإجراء ده بيسجّل حركة على السيرفر ومفيش رجوع من الشاشة: التصحيح إجراء على السيرفر.'),
+      });
       setSelectedId(null);
       await queryClient.invalidateQueries({ queryKey: ['plans'] });
       await queryClient.invalidateQueries({ queryKey: ['coaches'] });

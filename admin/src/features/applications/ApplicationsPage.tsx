@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { APPLICATIONS_PAGE_SIZE, listApplications, reviewApplication } from '../../data/applications';
+import { offerUndo } from '../../lib/undo';
 import { APPLICATION_STATUS_LABELS, type CoachApplication } from '../../domain/application';
 import type { ApplicationStatus } from '../../lib/database.types';
 import { formatDay, formatTimestamp } from '../../lib/format';
@@ -64,6 +65,11 @@ export default function ApplicationsPage() {
   const review = useMutation({
     mutationFn: (input: { applicationId: string; approve: boolean; note: string | null }) => reviewApplication(input),
     onSuccess: async () => {
+      offerUndo({
+        message: t('قرار طلب المدرب'),
+        onUndo: null,
+        noUndoReason: t('الإجراء ده بيسجّل حركة على السيرفر ومفيش رجوع من الشاشة: التصحيح إجراء على السيرفر.'),
+      });
       setSelectedId(null);
       await queryClient.invalidateQueries({ queryKey: ['applications'] });
       await queryClient.invalidateQueries({ queryKey: ['overview'] });

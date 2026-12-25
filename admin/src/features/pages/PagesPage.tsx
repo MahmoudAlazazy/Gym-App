@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { readPage, readPages, savePage, type ContentPageDraft, type ContentPageRow } from '../../data/pages';
+import { offerUndo } from '../../lib/undo';
 import { formatTimestamp } from '../../lib/format';
 import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
@@ -56,19 +57,36 @@ export default function PagesPage() {
       if (slug !== null && page.data === null) setDraft(EMPTY);
       return;
     }
-    setDraft({
+    const asLoaded: ContentPageDraft = {
       title_ar: loaded.title_ar,
       title_en: loaded.title_en,
       body_ar: loaded.body_ar,
       body_en: loaded.body_en,
       published: loaded.published,
-    });
+    };
+    // What the page held when it was opened, kept so the undo can put it back.
+    previous.current = asLoaded;
+    setDraft(asLoaded);
   }, [page.data, page.isError, slug]);
 
-  const save = useMutation({
+    const previous = useRef<ContentPageDraft | null>(null);
+
+const save = useMutation({
     mutationFn: () => savePage(slug as string, draft),
     onSuccess: async () => {
       setSaved(true);
+      const before = previous.current;
+      offerUndo({
+        message: t('تم حفظ الصفحة'),
+        onUndo: before
+          ? async () => {
+              await savePage(slug as string, before);
+              await queryClient.invalidateQueries({ queryKey: ['content-pages'] });
+              await queryClient.invalidateQueries({ queryKey: ['content-page', slug] });
+            }
+          : null,
+        noUndoReason: t('الصفحة اللي قبل التعديل مش مقروءة، فمفيش رجوع من الشاشة دي.'),
+      });
       await queryClient.invalidateQueries({ queryKey: ['content-pages'] });
       await queryClient.invalidateQueries({ queryKey: ['content-page', slug] });
     },
