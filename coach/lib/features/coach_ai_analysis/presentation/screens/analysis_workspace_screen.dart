@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
@@ -13,6 +14,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../form_checks/domain/form_check.dart';
 import '../../domain/exercise_spec.dart';
 import '../analysis_cubit.dart';
+import '../player_chrome_cubit.dart';
 import '../widgets/analysis_report_body.dart';
 import '../analysis_text.dart';
 import '../widgets/pose_overlay.dart';
@@ -48,12 +50,7 @@ class AnalysisWorkspaceScreen extends StatefulWidget {
 
 class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
   VideoPlayerController? _video;
-  bool _videoReady = false;
-  bool _videoFailed = false;
-  bool _overlayOn = true;
-  bool _fullscreen = false;
-  double _speed = 1;
-  Duration _position = Duration.zero;
+  final PlayerChromeCubit _chrome = PlayerChromeCubit();
   final TextEditingController _notes = TextEditingController();
   final TextEditingController _mark = TextEditingController();
 
@@ -73,21 +70,20 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
     _mark.dispose();
     _video?.removeListener(_onTick);
     _video?.dispose();
+    _chrome.close();
     super.dispose();
   }
 
   void _onTick() {
     final video = _video;
     if (video == null || !mounted) return;
-    final position = video.value.position;
-    if (position == _position) return;
-    setState(() => _position = position);
+    _chrome.tick(video.value.position);
   }
 
   Future<void> _openVideo() async {
     final url = widget.formCheck.videoUrl;
     if (url == null || url.isEmpty) {
-      setState(() => _videoFailed = true);
+      _chrome.videoFailed();
       return;
     }
     final controller = VideoPlayerController.networkUrl(Uri.parse(url));
@@ -96,42 +92,45 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
       await controller.initialize();
       if (!mounted) return;
       controller.addListener(_onTick);
-      setState(() => _videoReady = true);
+      _chrome.videoReady();
     } catch (error, stack) {
       AppLog.warn('analysis_workspace_screen', error, stack);
       if (!mounted) return;
-      setState(() => _videoFailed = true);
+      _chrome.videoFailed();
     }
   }
 
   Future<void> _seek(Duration position) async {
     final video = _video;
-    if (video == null || !_videoReady) return;
+    if (video == null || !_chrome.state.ready) return;
     await video.seekTo(position);
-    setState(() => _position = position);
+    _chrome.seeked(position);
   }
 
   void _togglePlay() {
     final video = _video;
     if (video == null) return;
-    setState(() {
-      if (video.value.isPlaying) {
-        video.pause();
-      } else {
-        video.play();
-      }
-    });
+    if (video.value.isPlaying) {
+      video.pause();
+      _chrome.setPlaying(false);
+    } else {
+      video.play();
+      _chrome.setPlaying(true);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<AnalysisCubit, AnalysisState>(
       bloc: widget.controller,
-      builder: (context, _) => _body(context),
+      builder: (context, _) => BlocBuilder<PlayerChromeCubit, PlayerChromeState>(
+        bloc: _chrome,
+        builder: (context, chrome) => _body(context, chrome),
+      ),
     );
   }
 
-  Widget _body(BuildContext context) {
+  Widget _body(BuildContext context, PlayerChromeState chrome) {
     final l = AppLocalizations.of(context);
     final text = AnalysisText(arabic: Localizations.localeOf(context).languageCode == 'ar');
     final report = _controller.report;
@@ -141,7 +140,7 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            if (!_fullscreen)
+            if (!chrome.fullscreen)
               Padding(
                 padding: const EdgeInsets.fromLTRB(8, 10, 16, 0),
                 child: Row(
@@ -175,18 +174,19 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
               ),
             Expanded(
               child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(_fullscreen ? 0 : 16, 12, _fullscreen ? 0 : 16, 30),
+                padding: EdgeInsets.fromLTRB(
+                    chrome.fullscreen ? 0 : 16, 12, chrome.fullscreen ? 0 : 16, 30),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _player(l),
-                    if (!_fullscreen) ...[
+                    _player(l, chrome),
+                    if (!chrome.fullscreen) ...[
                       const SizedBox(height: 10),
-                      _playerControls(l),
+                      _playerControls(l, chrome),
                       const SizedBox(height: 16),
                       if (report == null) _analyseCard(l, text) else ...analysisReportBody(
                           context, text, report, _controller, _seek,
-                          position: _position,
+                          position: chrome.position,
                           duration: _video?.value.duration,
                           onSend: widget.onSend,
                         ),
@@ -201,15 +201,15 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
     );
   }
 
-  Widget _player(AppLocalizations l) {
+  Widget _player(AppLocalizations l, PlayerChromeState chrome) {
     final video = _video;
     final aspect = (video != null && video.value.isInitialized && video.value.aspectRatio > 0)
         ? video.value.aspectRatio
         : 16 / 9;
-    final frame = _overlayOn ? _controller.poseAt(_position.inMilliseconds) : null;
+    final frame = chrome.overlayOn ? _controller.poseAt(chrome.position.inMilliseconds) : null;
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(_fullscreen ? 0 : 16),
+      borderRadius: BorderRadius.circular(chrome.fullscreen ? 0 : 16),
       child: Container(
         color: AppColors.surface,
         child: AspectRatio(
@@ -217,7 +217,7 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              if (_videoReady && video != null)
+              if (chrome.ready && video != null)
                 FittedBox(
                   fit: BoxFit.contain,
                   child: SizedBox(
@@ -232,25 +232,27 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        _videoFailed ? Icons.videocam_off_outlined : Icons.hourglass_empty_rounded,
+                        chrome.failed
+                            ? Icons.videocam_off_outlined
+                            : Icons.hourglass_empty_rounded,
                         color: AppColors.textDim,
                         size: 24,
                       ),
                       const SizedBox(height: 8),
                       ScriptText(
-                        _videoFailed ? l.formCheckVideoFailed : l.formCheckLoadingClip,
+                        chrome.failed ? l.formCheckVideoFailed : l.formCheckLoadingClip,
                         style: AppTypography.caption.copyWith(fontSize: 11.5),
                       ),
                     ],
                   ),
                 ),
-              if (_overlayOn) PoseOverlay(frame: frame),
-              if (_fullscreen)
+              if (chrome.overlayOn) PoseOverlay(frame: frame),
+              if (chrome.fullscreen)
                 Positioned(
                   top: 8,
                   right: 8,
                   child: GestureDetector(
-                    onTap: () => setState(() => _fullscreen = false),
+                    onTap: _chrome.exitFullscreen,
                     child: Container(
                       padding: const EdgeInsets.all(8),
                       decoration: const BoxDecoration(color: AppColors.scrimStrong, shape: BoxShape.circle),

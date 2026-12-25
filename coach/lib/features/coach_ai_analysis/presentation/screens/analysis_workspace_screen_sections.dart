@@ -1,9 +1,9 @@
 part of 'analysis_workspace_screen.dart';
 
 extension _AnalysisWorkspaceScreenStateSections on _AnalysisWorkspaceScreenState {
-  Widget _playerControls(AppLocalizations l) {
+  Widget _playerControls(AppLocalizations l, PlayerChromeState chrome) {
     final video = _video;
-    final playing = video?.value.isPlaying ?? false;
+    final playing = chrome.playing;
     final duration = video?.value.duration ?? Duration.zero;
     return Column(
       children: [
@@ -28,7 +28,7 @@ extension _AnalysisWorkspaceScreenStateSections on _AnalysisWorkspaceScreenState
             // edge.
             Flexible(
               child: ScriptText(
-                '${_stamp(_position.inMilliseconds)} / ${_stamp(duration.inMilliseconds)}',
+                '${_stamp(chrome.position.inMilliseconds)} / ${_stamp(duration.inMilliseconds)}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.caption.copyWith(
@@ -41,22 +41,18 @@ extension _AnalysisWorkspaceScreenStateSections on _AnalysisWorkspaceScreenState
             const SizedBox(width: 6),
             _chip(
               label: l.analysisOverlay,
-              active: _overlayOn,
-              onTap: () => setState(() => _overlayOn = !_overlayOn),
+              active: chrome.overlayOn,
+              onTap: _chrome.toggleOverlay,
             ),
             const SizedBox(width: 6),
             _chip(
-              label: _speed == 1 ? '1x' : '0.5x',
-              active: _speed != 1,
-              onTap: () {
-                final next = _speed == 1 ? 0.5 : 1.0;
-                setState(() => _speed = next);
-                _video?.setPlaybackSpeed(next);
-              },
+              label: chrome.speed == 1 ? '1x' : '0.5x',
+              active: chrome.speed != 1,
+              onTap: () => _video?.setPlaybackSpeed(_chrome.toggleSpeed()),
             ),
             const SizedBox(width: 6),
             GestureDetector(
-              onTap: () => setState(() => _fullscreen = true),
+              onTap: _chrome.enterFullscreen,
               child: const Icon(Icons.fullscreen_rounded, size: 20, color: AppColors.textSecondary),
             ),
           ],
