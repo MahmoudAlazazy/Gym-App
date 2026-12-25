@@ -52,7 +52,7 @@ import '../session/session_expiry.dart';
 /// handed to the features. None of them is static, so two apps in one process
 /// (a test run, a second engine) never share a token, a client or a stream.
 class AppScope extends InheritedWidget {
-  const AppScope({
+  AppScope({
     super.key,
     required this.coach,
     required this.application,
@@ -74,7 +74,9 @@ class AppScope extends InheritedWidget {
     this.home,
     this.clock,
     required super.child,
-  });
+  }) {
+    _wireContainers();
+  }
 
   final CoachRepository coach;
 
@@ -129,6 +131,30 @@ class AppScope extends InheritedWidget {
   /// test built the scope without one.
   final SessionExpiry? expiry;
 
+  /// Fills each feature's container from this scope.
+  ///
+  /// It runs here, not in [live] or [demo], because a scope built by hand (a
+  /// test mounting one screen) is still a scope: the containers must hold the
+  /// repositories of the scope above the screen, or the screen would ask a
+  /// container that was never filled.
+  void _wireContainers() {
+    registerAuthModule(authContainer,
+        repository: coach, expired: expiry?.onExpired ?? const Stream<void>.empty());
+    registerHomeModule(
+      homeContainer,
+      clients: clients,
+      assignments: assignments,
+      meals: meals,
+      apiHome: home,
+      clock: clock,
+    );
+    registerProgramsModule(programsContainer, repository: programs, sessions: sessions);
+    registerMealsModule(mealsContainer, repository: meals);
+    registerClientsModule(clientsContainer, repository: clients);
+    registerChatModule(chatContainer, repository: chat);
+    registerSessionsModule(sessionsContainer, repository: sessions);
+  }
+
   static AppScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();
     assert(scope != null, 'AppScope is missing above this widget');
@@ -165,19 +191,6 @@ class AppScope extends InheritedWidget {
     final programs = ApiProgramsRepository(api);
     final sessions = ApiSessionsRepository(api);
 
-    registerAuthModule(authContainer, repository: coach, expired: expiry.onExpired);
-    registerHomeModule(
-      homeContainer,
-      clients: clients,
-      assignments: assignments,
-      meals: meals,
-      apiHome: home,
-    );
-    registerProgramsModule(programsContainer, repository: programs, sessions: sessions);
-    registerMealsModule(mealsContainer, repository: meals);
-    registerClientsModule(clientsContainer, repository: clients);
-    registerChatModule(chatContainer, repository: chat);
-    registerSessionsModule(sessionsContainer, repository: sessions);
 
     return AppScope(
       coach: coach,
@@ -205,19 +218,6 @@ class AppScope extends InheritedWidget {
   factory AppScope.demo({required Widget child, DemoBackend? backend}) {
     backend ??= DemoBackend();
     final expiry = SessionExpiry();
-    registerAuthModule(authContainer, repository: backend, expired: expiry.onExpired);
-    registerHomeModule(
-      homeContainer,
-      clients: backend,
-      assignments: backend,
-      meals: backend,
-      clock: () => backend!.clock,
-    );
-    registerProgramsModule(programsContainer, repository: backend, sessions: backend);
-    registerMealsModule(mealsContainer, repository: backend);
-    registerClientsModule(clientsContainer, repository: backend);
-    registerChatModule(chatContainer, repository: backend);
-    registerSessionsModule(sessionsContainer, repository: backend);
     return AppScope(
       coach: backend,
       application: backend,

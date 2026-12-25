@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/di/app_scope.dart';
+import '../../di/sessions_module.dart';
+import '../sessions_cubit.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/app_chip.dart';
@@ -11,7 +12,6 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/widgets/section_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/coach_session.dart';
-import '../../../../core/observability/app_log.dart';
 
 /// Writes a session: its name, its level, and the exercises with their sets,
 /// reps and rest. This is what a program day points at and what a client is
@@ -65,24 +65,23 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
       return;
     }
     setState(() => _saving = true);
-    try {
-      await AppScope.of(context).sessions.saveSession(
-            id: widget.session?.id,
-            title: _title.text.trim(),
-            description: _description.text.trim(),
-            level: _level,
-            durationMinutes: int.tryParse(_minutes.text.trim()),
-            exercises: _exercises,
-          );
-      if (!mounted) return;
+    // The write goes through the sessions cubit, which owns the repository.
+    final savedId = await sessionsContainer<SessionsCubit>().save(
+      id: widget.session?.id,
+      title: _title.text.trim(),
+      description: _description.text.trim(),
+      level: _level,
+      durationMinutes: int.tryParse(_minutes.text.trim()),
+      exercises: _exercises,
+    );
+    if (!mounted) return;
+    if (savedId != null) {
       _toast(l.sessionSaved);
       Navigator.of(context).pop(true);
-    } catch (error, stack) {
-      AppLog.warn('session_editor_screen', error, stack);
-      if (!mounted) return;
-      setState(() => _saving = false);
-      _toast(l.saveFailed);
+      return;
     }
+    setState(() => _saving = false);
+    _toast(l.saveFailed);
   }
 
   Future<void> _delete() async {
@@ -114,15 +113,13 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    try {
-      await AppScope.of(context).sessions.deleteSession(session.id);
-      if (!mounted) return;
+    final deleted = await sessionsContainer<SessionsCubit>().delete(session.id);
+    if (!mounted) return;
+    if (deleted) {
       Navigator.of(context).pop(true);
-    } catch (error, stack) {
-      AppLog.warn('session_editor_screen', error, stack);
-      if (!mounted) return;
-      _toast(l.saveFailed);
+      return;
     }
+    _toast(l.saveFailed);
   }
 
   void _toast(String message) {

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/di/app_scope.dart';
+import '../../../clients/di/clients_module.dart';
+import '../../../clients/presentation/clients_cubit.dart';
+import '../../di/sessions_module.dart';
+import '../sessions_cubit.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/app_chip.dart';
@@ -84,14 +87,18 @@ class _SessionScheduleScreenState extends State<SessionScheduleScreen> {
   }
 
   Future<void> _load() async {
-    final scope = AppScope.of(context);
     setState(() {
       _loading = true;
       _failure = null;
     });
     try {
-      final clients = await scope.clients.loadClients();
-      final workouts = await scope.sessions.loadSessions();
+      // Both lists come from the features that own them, not from the scope.
+      final clientsCubit = clientsContainer<ClientsCubit>();
+      final sessionsCubit = sessionsContainer<SessionsCubit>();
+      await clientsCubit.load();
+      await sessionsCubit.load();
+      final clients = clientsCubit.clients;
+      final workouts = sessionsCubit.sessions;
       if (!mounted) return;
       setState(() {
         _clients = clients;
@@ -201,17 +208,15 @@ class _SessionScheduleScreenState extends State<SessionScheduleScreen> {
     }
     setState(() => _saving = true);
     try {
-      await AppScope.of(context).sessions.scheduleSession(
-            clientId: booking.clientId!,
-            startsAt: booking.startsAt,
-            endsAt: booking.endsAt,
-            workoutId: booking.workoutId,
-            location: booking.location,
-            notes: booking.notes ?? '',
-          );
+      final booked = await sessionsContainer<SessionsCubit>().book(booking);
       if (!mounted) return;
-      _toast(l.scheduleSaved);
-      Navigator.of(context).pop(true);
+      if (booked) {
+        _toast(l.scheduleSaved);
+        Navigator.of(context).pop(true);
+        return;
+      }
+      setState(() => _saving = false);
+      _toast(l.scheduleFailed);
     } catch (error, stack) {
       AppLog.warn('session_schedule_screen', error, stack);
       if (!mounted) return;
