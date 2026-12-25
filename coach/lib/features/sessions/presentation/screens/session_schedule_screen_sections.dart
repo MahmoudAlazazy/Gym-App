@@ -1,8 +1,8 @@
 part of 'session_schedule_screen.dart';
 
 extension _SessionScheduleScreenStateSections on _SessionScheduleScreenState {
-  Widget _body(AppLocalizations l) {
-    if (_loading) {
+  Widget _body(AppLocalizations l, SessionScheduleState state) {
+    if (state.loading) {
       return const Center(
         child: SizedBox(
           width: 22,
@@ -11,12 +11,12 @@ extension _SessionScheduleScreenStateSections on _SessionScheduleScreenState {
         ),
       );
     }
-    if (_failure != null) {
+    if (state.failure != null) {
       return LoadErrorState(
         title: l.loadErrorTitle,
         message: l.loadErrorBody,
         retryLabel: l.retry,
-        onRetry: _load,
+        onRetry: _cubit!.load,
       );
     }
     return ListView(
@@ -24,7 +24,7 @@ extension _SessionScheduleScreenStateSections on _SessionScheduleScreenState {
       children: [
         SectionCard(
           title: l.scheduleClient,
-          child: _clients.isEmpty
+          child: state.clients.isEmpty
               ? ScriptText(l.scheduleNoClients,
                   style: AppTypography.subtitle
                       .copyWith(fontSize: 13, color: AppColors.textDim))
@@ -32,11 +32,11 @@ extension _SessionScheduleScreenStateSections on _SessionScheduleScreenState {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    for (final client in _clients)
+                    for (final client in state.clients)
                       AppChip(
                         label: (client.fullName ?? '').isEmpty ? l.clientNoName : client.fullName!,
-                        selected: client.id == _clientId,
-                        onTap: () => setState(() => _clientId = client.id),
+                        selected: client.id == state.clientId,
+                        onTap: () => _cubit!.selectClient(client.id),
                       ),
                   ],
                 ),
@@ -80,8 +80,8 @@ extension _SessionScheduleScreenStateSections on _SessionScheduleScreenState {
               for (final minutes in const [45, 60, 90])
                 AppChip(
                   label: l.durationChip(minutes),
-                  selected: minutes == _minutes,
-                  onTap: () => setState(() => _minutes = minutes),
+                  selected: minutes == state.minutes,
+                  onTap: () => _cubit!.setMinutes(minutes),
                 ),
             ],
           ),
@@ -90,11 +90,11 @@ extension _SessionScheduleScreenStateSections on _SessionScheduleScreenState {
         SectionCard(
           title: l.scheduleWorkout,
           trailing: TextButton(
-            onPressed: _workouts.isEmpty ? null : _pickWorkout,
+            onPressed: state.workouts.isEmpty ? null : _pickWorkout,
             child: ScriptText(l.scheduleChange,
                 style: AppTypography.label.copyWith(fontSize: 12, color: AppColors.red)),
           ),
-          child: ScheduledWorkoutRow(workout: _workout, hasWorkouts: _workouts.isNotEmpty),
+          child: ScheduledWorkoutRow(workout: state.workout, hasWorkouts: state.workouts.isNotEmpty),
         ),
         const SizedBox(height: 14),
         SectionCard(
@@ -107,13 +107,13 @@ extension _SessionScheduleScreenStateSections on _SessionScheduleScreenState {
                 children: [
                   AppChip(
                     label: l.scheduleAtGym,
-                    selected: !_online,
-                    onTap: () => setState(() => _online = false),
+                    selected: !state.online,
+                    onTap: () => _cubit!.setOnline(false),
                   ),
                   AppChip(
                     label: l.scheduleOnline,
-                    selected: _online,
-                    onTap: () => setState(() => _online = true),
+                    selected: state.online,
+                    onTap: () => _cubit!.setOnline(true),
                   ),
                 ],
               ),

@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/sessions_repository.dart';
 import '../domain/coach_session.dart';
+import 'session_schedule_cubit.dart';
 import 'session_editor_cubit.dart';
 import '../domain/session_booking.dart';
 
@@ -19,7 +20,8 @@ class SessionsState {
 }
 
 /// The sessions list's state, and the two actions that change it.
-class SessionsCubit extends Cubit<SessionsState> implements SessionSaver {
+class SessionsCubit extends Cubit<SessionsState>
+    implements SessionSaver, ScheduleSessionSource {
   SessionsCubit(this._repo) : super(const SessionsState());
 
   final SessionsRepository _repo;

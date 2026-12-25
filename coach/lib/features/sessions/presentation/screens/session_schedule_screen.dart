@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../clients/di/clients_module.dart';
 import '../../../clients/presentation/clients_cubit.dart';
 import '../../di/sessions_module.dart';
+import '../session_schedule_cubit.dart';
 import '../sessions_cubit.dart';
 import '../widgets/scheduled_workout_row.dart';
 import '../../../../core/ui/theme/app_colors.dart';
@@ -17,10 +19,7 @@ import '../../../../core/ui/widgets/section_card.dart';
 import '../../../../core/utils/app_clock.dart';
 import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../clients/domain/coach_client.dart';
 import '../../domain/coach_session.dart';
-import '../../domain/session_booking.dart';
-import '../../../../core/observability/app_log.dart';
 
 part 'session_schedule_screen_sections.dart';
 
@@ -42,94 +41,53 @@ class _SessionScheduleScreenState extends State<SessionScheduleScreen> {
   final _timeText = TextEditingController();
   final _notes = TextEditingController();
 
-  List<CoachClient> _clients = const [];
-  List<CoachSession> _workouts = const [];
-  Object? _failure;
-  bool _loading = true;
-
-  String? _clientId;
-  late DateTime _date;
-  late TimeOfDay _time;
-  int _minutes = 60;
-  CoachSession? _workout;
-  bool _online = false;
-  bool _saving = false;
-
-  @override
-  void initState() {
-    super.initState();
-    final now = AppClock.now();
-    _date = DateTime(now.year, now.month, now.day);
-    // The next full hour, so the screen opens on a time a coach could actually
-    // book instead of one that has already passed.
-    _time = TimeOfDay(hour: (now.hour + 1) % 24, minute: 0);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _syncFields();
-    });
-  }
+  SessionScheduleCubit? _cubit;
+  bool _wired = false;
 
   /// The scope is an inherited widget, so it cannot be read from `initState`:
   /// the read happens once, here, after the first build has a context.
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_loading && _failure == null && _clients.isEmpty && !_asked) {
-      _asked = true;
-      _load();
-    }
+    if (_wired) return;
+    _wired = true;
+    _cubit = SessionScheduleCubit(
+      clients: clientsContainer<ClientsCubit>(),
+      sessions: sessionsContainer<SessionsCubit>(),
+    )..load();
+    // The two fields speak the picked date and time; the first fill waits for
+    // a context that can translate.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _syncFields();
+    });
   }
-
-  bool _asked = false;
 
   @override
   void dispose() {
     _dateText.dispose();
     _timeText.dispose();
     _notes.dispose();
+    _cubit?.close();
     super.dispose();
-  }
-
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _failure = null;
-    });
-    try {
-      // Both lists come from the features that own them, not from the scope.
-      final clientsCubit = clientsContainer<ClientsCubit>();
-      final sessionsCubit = sessionsContainer<SessionsCubit>();
-      await clientsCubit.load();
-      await sessionsCubit.load();
-      final clients = clientsCubit.clients;
-      final workouts = sessionsCubit.sessions;
-      if (!mounted) return;
-      setState(() {
-        _clients = clients;
-        _workouts = workouts;
-        _loading = false;
-      });
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _failure = error;
-        _loading = false;
-      });
-    }
   }
 
   /// Writes the picked date and time into the two fields, in the language the
   /// screen is speaking.
   void _syncFields() {
     final l = AppLocalizations.of(context);
-    _dateText.text = DateLabels.day(l, _date);
-    _timeText.text = _time.format(context);
+    final state = _cubit!.state;
+    final date = state.date;
+    final time = state.time;
+    if (date == null || time == null) return;
+    _dateText.text = DateLabels.day(l, date);
+    _timeText.text = time.format(context);
   }
 
   Future<void> _pickDate() async {
     final now = AppClock.now();
     final picked = await showDatePicker(
       context: context,
-      initialDate: _date,
+      initialDate: _cubit!.state.date ?? now,
       firstDate: DateTime(now.year, now.month, now.day),
       lastDate: now.add(const Duration(days: 180)),
       builder: (context, child) => Theme(
@@ -144,14 +102,14 @@ class _SessionScheduleScreenState extends State<SessionScheduleScreen> {
       ),
     );
     if (picked == null) return;
-    setState(() => _date = picked);
+    _cubit!.setDate(picked);
     _syncFields();
   }
 
   Future<void> _pickTime() async {
     final picked = await showTimePicker(
       context: context,
-      initialTime: _time,
+      initialTime: _cubit!.state.time ?? TimeOfDay.now(),
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
           colorScheme: const ColorScheme.dark(
@@ -164,7 +122,7 @@ class _SessionScheduleScreenState extends State<SessionScheduleScreen> {
       ),
     );
     if (picked == null) return;
-    setState(() => _time = picked);
+    _cubit!.setTime(picked);
     _syncFields();
   }
 
@@ -176,10 +134,11 @@ class _SessionScheduleScreenState extends State<SessionScheduleScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) => _WorkoutSheet(workouts: _workouts, chosen: _workout),
+      builder: (context) =>
+          _WorkoutSheet(workouts: _cubit!.state.workouts, chosen: _cubit!.state.workout),
     );
     if (picked == null) return;
-    setState(() => _workout = picked.workout);
+    _cubit!.selectWorkout(picked.workout);
   }
 
   void _toast(String message) {
@@ -190,48 +149,31 @@ class _SessionScheduleScreenState extends State<SessionScheduleScreen> {
 
   Future<void> _schedule() async {
     final l = AppLocalizations.of(context);
-    // Who, when and for how long are the booking's rules
-    // (domain/session_booking.dart); this only reports what it refuses.
-    final booking = SessionBooking(
-      clientId: _clientId,
-      day: _date,
-      start: _time,
-      minutes: _minutes,
-      workoutId: _workout?.id,
-      location: _online ? l.scheduleOnline : l.scheduleAtGym,
-      notes: _notes.text.trim(),
+    final result = await _cubit!.schedule(
+      onlineLabel: l.scheduleOnline,
+      gymLabel: l.scheduleAtGym,
+      notes: _notes.text,
     );
-    final problem = booking.problem();
-    if (problem != null) {
-      _toast(switch (problem) {
-        BookingProblem.needsClient => l.scheduleClientRequired,
-        BookingProblem.needsFutureTime => l.scheduleTimeFuture,
-      });
-      return;
-    }
-    setState(() => _saving = true);
-    try {
-      final booked = await sessionsContainer<SessionsCubit>().book(booking);
-      if (!mounted) return;
-      if (booked) {
+    if (!mounted) return;
+    switch (result) {
+      case ScheduleResult.saved:
         _toast(l.scheduleSaved);
         Navigator.of(context).pop(true);
-        return;
-      }
-      setState(() => _saving = false);
-      _toast(l.scheduleFailed);
-    } catch (error, stack) {
-      AppLog.warn('session_schedule_screen', error, stack);
-      if (!mounted) return;
-      setState(() => _saving = false);
-      _toast(l.scheduleFailed);
+      case ScheduleResult.needsClient:
+        _toast(l.scheduleClientRequired);
+      case ScheduleResult.needsFutureTime:
+        _toast(l.scheduleTimeFuture);
+      case ScheduleResult.failed:
+        _toast(l.scheduleFailed);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Scaffold(
+    return BlocBuilder<SessionScheduleCubit, SessionScheduleState>(
+      bloc: _cubit,
+      builder: (context, state) => Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
@@ -252,16 +194,19 @@ class _SessionScheduleScreenState extends State<SessionScheduleScreen> {
                 ],
               ),
             ),
-            Expanded(child: _body(l)),
+            Expanded(child: _body(l, state)),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
               child: PrimaryButton(
                 label: l.scheduleSessionAction,
-                onPressed: (_saving || _loading || _failure != null) ? null : _schedule,
+                onPressed: (state.saving || state.loading || state.failure != null)
+                    ? null
+                    : _schedule,
               ),
             ),
           ],
         ),
+      ),
       ),
     );
   }

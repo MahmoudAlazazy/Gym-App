@@ -1,5 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../sessions/presentation/session_schedule_cubit.dart';
+
 import '../data/clients_repository.dart';
 import '../domain/client_detail.dart';
 import '../domain/coach_client.dart';
@@ -23,7 +25,7 @@ class ClientsState {
 }
 
 /// The client list's state, and the search that filters it.
-class ClientsCubit extends Cubit<ClientsState> {
+class ClientsCubit extends Cubit<ClientsState> implements ScheduleClientSource {
   ClientsCubit(this._repo) : super(const ClientsState());
 
   final ClientsRepository _repo;
