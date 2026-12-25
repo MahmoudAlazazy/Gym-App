@@ -8,3 +8,6 @@
 tags:
   golden:
     description: Pixel plates of captured screens; they need the reference font rendering.
+  live:
+    description: Talks to the deployed API with the demo account; run with --run-skipped --tags live.
+    skip: "needs the deployed API and the demo account"
