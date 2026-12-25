@@ -241,7 +241,7 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
           label: t.emailAddress,
           controller: _email,
           keyboard: TextInputType.emailAddress,
-          onChanged: (_) => setState(() {}),
+          onChanged: _cubit.setEmail,
         ),
         const SizedBox(height: 12),
         CoachField(
@@ -249,7 +249,7 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
           label: t.phone,
           controller: _phone,
           keyboard: TextInputType.phone,
-          onChanged: (_) => setState(() {}),
+          onChanged: _cubit.setPhone,
         ),
         const SizedBox(height: 12),
         CoachPickerField(

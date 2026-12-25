@@ -234,8 +234,7 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
                                   isLast: i == exercises.length - 1,
                                   onEdit: () => _addExercise(
                                       existing: exercises[i], index: i),
-                                  onRemove: () => setState(
-                                      () => _cubit.removeExercise(i)),
+                                  onRemove: () => _cubit.removeExercise(i),
                                 ),
                             ],
                           ),

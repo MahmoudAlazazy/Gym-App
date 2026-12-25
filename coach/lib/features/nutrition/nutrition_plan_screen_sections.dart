@@ -104,7 +104,7 @@ extension _NutritionPlanScreenStateSections on _NutritionPlanScreenState {
               IconButton(
                 tooltip: l.nutRemove,
                 visualDensity: VisualDensity.compact,
-                onPressed: () => setState(() => plan.meals.remove(meal)),
+                onPressed: () => context.read<NutritionPlanCubit>().removeMeal(meal),
                 icon: const Icon(Icons.close_rounded, size: 15, color: AppColors.textDim),
               ),
             ],
@@ -163,7 +163,7 @@ extension _NutritionPlanScreenStateSections on _NutritionPlanScreenState {
                     IconButton(
                       tooltip: l.nutRemove,
                       visualDensity: VisualDensity.compact,
-                      onPressed: () => setState(() => meal.items.remove(item)),
+                      onPressed: () => context.read<NutritionPlanCubit>().removeItem(meal, item),
                       icon: const Icon(Icons.close_rounded, size: 14, color: AppColors.textDim),
                     ),
                   ],
