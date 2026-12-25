@@ -9,3 +9,4 @@ dist
 !.env.example
 dist-console
 dist-pages
+.test-build/

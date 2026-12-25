@@ -9,7 +9,9 @@
  * on its own, and a 401 clears it so a stale token cannot make a screen look
  * empty when it is really signed out.
  */
-const CONFIGURED = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '');
+const CONFIGURED = ((import.meta as { env?: Record<string, string | undefined> }).env?.VITE_API_URL ?? '')
+  .trim()
+  .replace(/\/+$/, '');
 
 /**
  * Where the API is.
