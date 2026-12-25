@@ -1,5 +1,4 @@
 import 'analysis_report.dart';
-import '../../../core/utils/json_value.dart';
 
 /// What the coach did with one finding.
 enum FindingDecision {
@@ -38,17 +37,6 @@ class FindingReview {
         editedText: clearText ? null : (editedText ?? this.editedText),
       );
 
-  Map<String, dynamic> toJson() => <String, dynamic>{
-        'code': code,
-        'decision': decision.name,
-        if (editedText != null) 'edited_text': editedText,
-      };
-
-  static FindingReview fromJson(Map<String, dynamic> json) => FindingReview(
-        code: json['code'] as String? ?? '',
-        decision: FindingDecision.parse(json['decision'] as String?),
-        editedText: json['edited_text'] as String?,
-      );
 }
 
 /// A moment the coach marked himself, with what he wants to say about it.
@@ -58,15 +46,6 @@ class TimestampMark {
   final int timestampMs;
   final String note;
 
-  Map<String, dynamic> toJson() => <String, dynamic>{
-        'timestamp_ms': timestampMs,
-        'note': note,
-      };
-
-  static TimestampMark fromJson(Map<String, dynamic> json) => TimestampMark(
-        timestampMs: (json['timestamp_ms'] as num?)?.toInt() ?? 0,
-        note: json['note'] as String? ?? '',
-      );
 }
 
 /// The coach's review of a report: what he kept, what he dropped, what he
@@ -167,30 +146,4 @@ class CoachReview {
     return paragraphs.join('\n\n');
   }
 
-  Map<String, dynamic> toJson() => <String, dynamic>{
-        'findings': findings.values.map((finding) => finding.toJson()).toList(growable: false),
-        'marks': marks.map((mark) => mark.toJson()).toList(growable: false),
-        'notes': notes,
-        if (approvedAt != null) 'approved_at': approvedAt!.toUtc().toIso8601String(),
-      };
-
-  static CoachReview fromJson(String formCheckId, Map<String, dynamic> json) {
-    final findings = <String, FindingReview>{};
-    for (final raw in json['findings'] as List<dynamic>? ?? const <dynamic>[]) {
-      if (raw is! Map<String, dynamic>) continue;
-      final finding = FindingReview.fromJson(raw);
-      if (finding.code.isEmpty) continue;
-      findings[finding.code] = finding;
-    }
-    return CoachReview(
-      formCheckId: formCheckId,
-      findings: findings,
-      marks: <TimestampMark>[
-        for (final raw in json['marks'] as List<dynamic>? ?? const <dynamic>[])
-          if (raw is Map<String, dynamic>) TimestampMark.fromJson(raw),
-      ],
-      notes: json['notes'] as String? ?? '',
-      approvedAt: JsonValue.date(json['approved_at']),
-    );
-  }
 }

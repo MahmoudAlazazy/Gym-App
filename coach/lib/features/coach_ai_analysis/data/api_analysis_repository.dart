@@ -1,6 +1,7 @@
 import '../../../core/network/api_client.dart';
 import '../domain/analysis_report.dart';
 import 'analysis_report_json.dart';
+import 'coach_review_json.dart';
 import '../domain/analysis_repository.dart';
 import '../domain/coach_review.dart';
 
@@ -25,7 +26,7 @@ class ApiAnalysisRepository implements AnalysisRepository {
           ? analysisReportFromJson(formCheckId, rawReport)
           : null,
       review: rawReview is Map<String, dynamic>
-          ? CoachReview.fromJson(formCheckId, rawReview)
+          ? coachReviewFromJson(formCheckId, rawReview)
           : null,
     );
   }
