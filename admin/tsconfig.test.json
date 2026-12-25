@@ -27,6 +27,7 @@
     "src/domain/subscriptionReceipt.ts",
     "src/domain/announcement.ts",
     "src/domain/settings.ts",
-    "src/data/settings.ts"
+    "src/data/settings.ts",
+    "src/data/plans.ts"
   ]
 }
