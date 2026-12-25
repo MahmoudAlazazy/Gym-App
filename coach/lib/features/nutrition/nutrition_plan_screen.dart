@@ -2,11 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../core/network/api_client.dart';
 import 'di/nutrition_module.dart';
-import '../../core/network/api_config.dart';
-import '../../core/network/secure_token_store.dart';
-import '../../core/network/token_store.dart';
 import '../../core/ui/theme/app_colors.dart';
 import '../../core/ui/theme/app_typography.dart';
 import '../../core/ui/widgets/primary_button.dart';
@@ -20,22 +16,12 @@ import 'nutrition_plan.dart';
 import 'widgets/food_search_sheet.dart';
 
 /// The repository this screen reads with when its caller did not hand it one:
-/// the client the rest of the app shares, so a second client cannot become a
-/// second token refresh on the same expired session.
+/// the one the nutrition module holds, built over the app's single API client.
 ///
-/// The plan feature is API-only, so a build on the demo wiring (which has no
-/// client) still opens the screen with an empty plan rather than crashing: it
-/// gets a client of its own, built from the same one address.
-ApiNutritionRepository defaultNutritionRepository() {
-  final registered = nutritionRepositoryOrNull();
-  if (registered != null) return registered;
-  // No client in this build: one of its own, from the same one address, so the
-  // screen still opens with an empty plan instead of crashing.
-  return ApiNutritionRepository(ApiClient(
-    tokenStore: SessionAwareTokenStore(SecureTokenStore()),
-    baseUrl: ApiConfig.normalizedBaseUrl,
-  ));
-}
+/// The plan feature is API-only, so a build on the demo wiring has no repository
+/// and the screen says so. It does not build a client of its own: a second client
+/// is a second token refresh on the same expired session.
+ApiNutritionRepository? defaultNutritionRepository() => nutritionRepositoryOrNull();
 
 /// One client's nutrition plan, built out of the food catalogue.
 ///
@@ -60,7 +46,7 @@ class NutritionPlanScreen extends StatefulWidget {
 }
 
 class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
-  late final ApiNutritionRepository _repo;
+  ApiNutritionRepository? _repo;
   bool _wired = false;
   late final TextEditingController _title = TextEditingController();
   late final TextEditingController _note = TextEditingController();
@@ -79,6 +65,13 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
     if (_wired) return;
     _wired = true;
     _repo = widget.repository ?? defaultNutritionRepository();
+    if (_repo == null) {
+      setState(() {
+        _loading = false;
+        _error = AppLocalizations.of(context).newProgramCatalogueNeedsServer;
+      });
+      return;
+    }
     _load();
   }
 
@@ -99,7 +92,7 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
       _error = null;
     });
     try {
-      final existing = await _repo.forClient(widget.clientId);
+      final existing = await _repo!.forClient(widget.clientId);
       if (!mounted) return;
       setState(() {
         _plan = existing ??
@@ -130,9 +123,9 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
     try {
       plan.title = _title.text.trim().isEmpty ? plan.title : _title.text.trim();
       plan.note = _note.text.trim();
-      plan.id ??= await _repo.create(clientId: widget.clientId, title: plan.title);
-      final saved = await _repo.save(plan);
-      if (send) await _repo.send(saved.id!);
+      plan.id ??= await _repo!.create(clientId: widget.clientId, title: plan.title);
+      final saved = await _repo!.save(plan);
+      if (send) await _repo!.send(saved.id!);
       if (!mounted) return;
       setState(() {
         if (send) plan.status = 'sent';
@@ -167,7 +160,7 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.sheet,
-      builder: (_) => FoodSearchSheet(repository: _repo, l: l),
+      builder: (_) => FoodSearchSheet(repository: _repo!, l: l),
     );
     if (food == null || !mounted) return;
     final grams = await _askGrams(l, initial: 100, name: food.displayName, food: food);
