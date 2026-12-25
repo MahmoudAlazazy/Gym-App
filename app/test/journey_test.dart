@@ -157,6 +157,6 @@ void main() {
 
     expect(arrived, isFalse);
     expect(
-        find.text('The password needs at least 6 characters.'), findsOneWidget);
+        find.text('The password needs at least 8 characters.'), findsOneWidget);
   });
 }
