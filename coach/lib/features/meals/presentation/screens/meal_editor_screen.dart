@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../../../core/di/app_scope.dart';
 import '../../../../core/services/photo_picker.dart';
@@ -17,7 +16,6 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/meals_repository.dart';
 import '../../domain/coach_meal.dart';
 import '../meals_cubit.dart';
-import '../../../../core/observability/app_log.dart';
 
 /// Writes one meal: a name, its numbers, a photo, and where the numbers came
 /// from — the catalogue, a barcode scan, or the coach's own entry.
@@ -95,8 +93,7 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
       if (photo == null || !mounted) return;
       setState(() => _photoBytes = photo.bytes);
       _pendingExtension = photo.extension;
-    } catch (error, stack) {
-      AppLog.warn('meal_editor_screen', error, stack);
+    } catch (_) {
       if (!mounted) return;
       _toast(l.photoFailed);
     }
@@ -138,8 +135,7 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
           _fat.text = _trim(product.fatPer100g);
         }
       });
-    } catch (error, stack) {
-      AppLog.warn('meal_editor_screen', error, stack);
+    } catch (_) {
       if (!mounted) return;
       _toast(l.barcodeFailed);
     } finally {
@@ -204,8 +200,7 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
       if (!mounted) return;
       _toast(l.mealSaved);
       Navigator.of(context).pop(true);
-    } catch (error, stack) {
-      AppLog.warn('meal_editor_screen', error, stack);
+    } catch (_) {
       if (!mounted) return;
       setState(() => _saving = false);
       _toast(l.saveFailed);
@@ -220,8 +215,7 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
       await widget.repository.deleteMeal(meal.id);
       if (!mounted) return;
       Navigator.of(context).pop(true);
-    } catch (error, stack) {
-      AppLog.warn('meal_editor_screen', error, stack);
+    } catch (_) {
       if (!mounted) return;
       _toast(l.saveFailed);
     }
@@ -464,16 +458,13 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
               Image.memory(bytes,
                   fit: BoxFit.cover, cacheWidth: _photoDecodeWidth(context))
             else if (url != null)
-              CachedNetworkImage(
-                  imageUrl: url,
+              Image.network(url,
                   fit: BoxFit.cover,
-                  memCacheWidth: _photoDecodeWidth(context),
-                  placeholder: (context, url) =>
-                      const ColoredBox(color: AppColors.surfaceDeep),
+                  cacheWidth: _photoDecodeWidth(context),
                   // A picture that will not load leaves the card that asks for
                   // one: the framework's red X and its English error line are
                   // not something a coach should ever be shown.
-                  errorWidget: (context, url, error) => const ColoredBox(
+                  errorBuilder: (context, error, stack) => const ColoredBox(
                         color: AppColors.surfaceDeep,
                         child: Center(
                           child: Icon(Icons.add_a_photo_outlined,
