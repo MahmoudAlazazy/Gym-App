@@ -5,16 +5,15 @@ import '../../../../core/network/api_config.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/load_states.dart';
-import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../programs/di/programs_module.dart';
 import '../../../sessions/di/sessions_module.dart';
 import '../../../sessions/domain/coach_session.dart';
 import '../../../sessions/presentation/sessions_cubit.dart';
-import '../../../sessions/presentation/widgets/assign_sheet.dart';
 import '../../domain/training_program.dart';
 import '../programs_cubit.dart';
+import '../widgets/program_detail_header.dart';
 import 'program_editor_screen.dart';
 import '../../../../core/ui/widgets/network_photo.dart';
 
@@ -98,14 +97,21 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
                   child: ListView(
                     padding: EdgeInsets.zero,
                     children: [
-                      _cover(l, program),
+                      ProgramDetailCover(
+                        program: program,
+                        week: _week,
+                        onEdit: () => _openEditor(context, program),
+                      ),
                       _weekBar(l, program),
                       _timeline(l, program, sessions.sessions),
                       const SizedBox(height: 18),
                     ],
                   ),
                 ),
-                _footer(l, program),
+                ProgramDetailFooter(
+                  program: program,
+                  onEdit: () => _openEditor(context, program),
+                ),
               ],
             ),
           );
@@ -132,41 +138,6 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
   }
 
   // ---------------------------------------------------------------- the cover
-
-  Widget _statusPill(AppLocalizations l, bool isActive) {
-    final color = isActive ? AppColors.greenBright : AppColors.textSecondary;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: AppColors.background.withValues(alpha: 0.75),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha: 0.45)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(isActive ? Icons.check_circle_rounded : Icons.block_rounded, size: 11, color: color),
-          const SizedBox(width: 5),
-          Text(
-            isActive ? l.plansFilterActive : l.plansFilterExpired,
-            style: AppTypography.label.copyWith(fontSize: 9.5, color: color),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// A program has no picture of its own, so the cover borrows one of the app's
-  /// own photographs, chosen from the id so it stays put between visits.
-  String _artwork(TrainingProgram program) {
-    const artwork = <String>[
-      'assets/images/gym_bg.jpg',
-      'assets/images/coach_hero.jpg',
-      'assets/images/coach_card.jpg',
-      'assets/images/coach_bg.png',
-    ];
-    return artwork[program.id.hashCode.abs() % artwork.length];
-  }
 
   // ------------------------------------------------------------- the week bar
 
