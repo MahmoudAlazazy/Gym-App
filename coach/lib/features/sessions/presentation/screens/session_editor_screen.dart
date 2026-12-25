@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../di/sessions_module.dart';
 import '../sessions_cubit.dart';
+import '../widgets/session_exercise_row.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/app_chip.dart';
@@ -224,7 +225,15 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
                         : Column(
                             children: [
                               for (var i = 0; i < _exercises.length; i++)
-                                _exerciseRow(l, i),
+                                SessionExerciseRow(
+                                  exercise: _exercises[i],
+                                  index: i,
+                                  isLast: i == _exercises.length - 1,
+                                  onEdit: () => _addExercise(
+                                      existing: _exercises[i], index: i),
+                                  onRemove: () => setState(
+                                      () => _exercises.removeAt(i)),
+                                ),
                             ],
                           ),
                   ),
@@ -244,70 +253,6 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
     );
   }
 
-  Widget _exerciseRow(AppLocalizations l, int index) {
-    final exercise = _exercises[index];
-    return Padding(
-      padding: EdgeInsets.only(bottom: index == _exercises.length - 1 ? 0 : 8),
-      child: Row(
-        children: [
-          Container(
-            width: 26,
-            height: 26,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.surfaceRaised,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: ScriptText('${index + 1}',
-                style: AppTypography.caption.copyWith(fontSize: 11)),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ScriptText(exercise.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.label.copyWith(fontSize: 13.5)),
-                const SizedBox(height: 2),
-                ScriptText(
-                  // The line the client will read: sets, reps, the weight on the
-                  // bar, then the rest.
-                  exercise.targetWeightKg == null
-                      ? '${exercise.sets} × ${exercise.reps} · '
-                          '${l.restSecondsShort(exercise.restSeconds)}'
-                      : '${exercise.sets} × ${exercise.reps} · '
-                          '${_weightLabel(exercise.targetWeightKg!)} · '
-                          '${l.restSecondsShort(exercise.restSeconds)}',
-                  style: AppTypography.caption.copyWith(fontSize: 10.5),
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            onPressed: () => _addExercise(existing: exercise, index: index),
-            icon: const Icon(Icons.edit_outlined,
-                size: 16, color: AppColors.textDim),
-            visualDensity: VisualDensity.compact,
-          ),
-          IconButton(
-            onPressed: () => setState(() => _exercises.removeAt(index)),
-            icon: const Icon(Icons.close_rounded,
-                size: 16, color: AppColors.textDim),
-            visualDensity: VisualDensity.compact,
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// 40 rather than 40.0, and 42.5 kept as it is: the coach writes kilos the way
-  /// the gym does.
-  static String _weightLabel(double kg) =>
-      kg == kg.roundToDouble() ? '${kg.round()} $_kg' : '${kg.toStringAsFixed(1)} $_kg';
-
-  static const String _kg = 'كجم';
 
   /// The weight the coach means, out of the field that holds it.
   ///
@@ -328,7 +273,7 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
     final reps = TextEditingController(text: existing?.reps ?? '10');
     final rest = TextEditingController(text: '${existing?.restSeconds ?? 60}');
     final weight = TextEditingController(
-        text: existing?.targetWeightKg == null ? '' : _weightLabel(existing!.targetWeightKg!));
+        text: existing?.targetWeightKg == null ? '' : weightLabel(existing!.targetWeightKg!));
 
     final result = await showModalBottomSheet<SessionExercise>(
       context: context,
