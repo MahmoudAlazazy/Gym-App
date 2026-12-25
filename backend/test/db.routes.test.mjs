@@ -92,8 +92,8 @@ test('routes on a real database', { skip }, async (t) => {
   await t.test('F-24: a list that grew answers page, limit, total and has_more', async () => {
     for (let i = 0; i < 3; i += 1) {
       await q(
-        `insert into api.payments (coach_id, client_id, amount_cents, status, kind)
-         values ($1,$2,1000,'paid','client_payment')`,
+        `insert into api.payments (coach_id, client_id, amount_cents, status)
+         values ($1,$2,1000,'paid')`,
         [coach.id, client.id],
       );
     }
