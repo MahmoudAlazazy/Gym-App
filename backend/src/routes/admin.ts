@@ -516,13 +516,18 @@ route({
   tag: 'Super Admin',
   summary: 'Audit trail of admin actions',
   auth: 'admin',
-  query: z.object({ limit: z.coerce.number().int().min(1).max(200).default(50) }),
+  query: z.object({
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(200).default(50),
+  }),
   handler: async ({ query }: Ctx) => {
+    const { page, limit, offset } = pagination(query);
+    const total = await one<{ count: string }>(`select count(*)::text as count from api.audit_log`);
     const items = await q<any>(
       `select id, actor_id, actor_email, action, entity, entity_id, details, ip, created_at
-         from api.audit_log order by created_at desc limit ${query.limit}`,
+         from api.audit_log order by created_at desc limit ${limit} offset ${offset}`,
     );
-    return { items };
+    return list(items, Number(total?.count ?? 0), page, limit);
   },
 });
 
