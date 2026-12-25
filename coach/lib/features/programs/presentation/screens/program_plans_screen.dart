@@ -9,9 +9,9 @@ import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../programs/di/programs_module.dart';
-import '../../../sessions/presentation/widgets/assign_sheet.dart';
 import '../../domain/training_program.dart';
 import '../programs_cubit.dart';
+import '../widgets/program_plan_card.dart';
 import 'new_program_screen.dart';
 import 'program_detail_screen.dart';
 import 'program_editor_screen.dart';
@@ -211,109 +211,13 @@ class _ProgramPlansScreenState extends State<ProgramPlansScreen> {
             builder: (_) => ProgramDetailScreen(programId: program.id)),
       ),
       behavior: HitTestBehavior.opaque,
-      child: _planCardBody(l, program),
-    );
-  }
-
-  Widget _artwork(TrainingProgram program, AppLocalizations l) {
-    final artwork = _artworkFor(program);
-    return SizedBox(
-      width: 104,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(artwork, fit: BoxFit.cover),
-          PositionedDirectional(start: 6, top: 6, child: _statusPill(l, program.isActive)),
-        ],
+      child: ProgramPlanCardBody(
+        program: program,
+        onEdit: () => _openEditor(context, program),
       ),
     );
   }
 
-  /// A program carries no picture of its own, so the card borrows one of the
-  /// app's own gym photographs, chosen from the program's id so it stays put.
-  String _artworkFor(TrainingProgram program) {
-    const artwork = <String>[
-      'assets/images/gym_bg.jpg',
-      'assets/images/coach_hero.jpg',
-      'assets/images/coach_card.jpg',
-      'assets/images/coach_bg.png',
-    ];
-    return artwork[program.id.hashCode.abs() % artwork.length];
-  }
-
-  Widget _statusPill(AppLocalizations l, bool isActive) {
-    final color = isActive ? AppColors.greenBright : AppColors.textSecondary;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3.5),
-      decoration: BoxDecoration(
-        color: AppColors.background.withValues(alpha: 0.82),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha: 0.45)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(isActive ? Icons.check_circle_rounded : Icons.block_rounded,
-              size: 11, color: color),
-          const SizedBox(width: 4),
-          Text(
-            isActive ? l.plansFilterActive : l.plansFilterExpired,
-            style: AppTypography.label.copyWith(fontSize: 9.5, color: color),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _meta(String text, IconData icon) {
-    return Row(
-      children: [
-        Icon(icon, size: 13, color: AppColors.textDim),
-        const SizedBox(width: 7),
-        Expanded(
-          child: ScriptText(
-            text,
-            maxLines: 2,
-            style: AppTypography.caption
-                .copyWith(fontSize: 11.5, color: AppColors.textSecondary),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _menu(AppLocalizations l, TrainingProgram program) {
-    return PopupMenuButton<String>(
-      tooltip: '',
-      color: AppColors.surfaceAlt,
-      padding: EdgeInsets.zero,
-      icon: const Padding(
-        padding: EdgeInsets.only(top: 2),
-        child: Icon(Icons.more_vert_rounded,
-            size: 19, color: AppColors.textSecondary),
-      ),
-      onSelected: (value) {
-        if (value == 'edit') _openEditor(context, program);
-        if (value == 'assign') AssignSheet.show(context);
-      },
-      itemBuilder: (context) => [
-        PopupMenuItem<String>(
-          value: 'edit',
-          child: ScriptText(l.plansEdit,
-              style: AppTypography.bodyText.copyWith(fontSize: 13)),
-        ),
-        PopupMenuItem<String>(
-          value: 'assign',
-          child: ScriptText(l.plansAssign,
-              style: AppTypography.bodyText.copyWith(fontSize: 13)),
-        ),
-      ],
-    );
-  }
-
-  /// A new program is written on the one-page builder; an existing one opens
-  /// in the editor. Both return here and the list re-reads the server, so the
-  /// card that appears is the row the API saved.
   Future<void> _openEditor(BuildContext context,
       [TrainingProgram? program]) async {
     await Navigator.of(context).push(
