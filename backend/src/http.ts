@@ -2,7 +2,8 @@ import { Express, NextFunction, Request, Response } from 'express';
 import { z } from 'zod';
 import { env } from './env';
 import { ApiError, pagination } from './util';
-import { AuthUser, Role, userFromRequest } from './auth';
+import { AuthUser, Role, authSource, userFromRequest } from './auth';
+import { corsOrigins } from './security';
 import { signUploadUrls } from './security';
 
 export type Tag = 'Auth' | 'Catalogue' | 'Uploads' | 'Notifications' | 'Content' | 'Client' | 'Coach' | 'Super Admin';
@@ -104,6 +105,18 @@ export function registerRoutes(app: Express): void {
       const user = await userFromRequest(req);
       if (spec.auth !== 'public' && !user) {
         throw new ApiError(401, 'unauthorized', 'This endpoint needs a Bearer access token');
+      }
+      // A cookie session is sent by the browser itself, so another site could
+      // make the browser spend an admin's session on a write. A Bearer session
+      // cannot be borrowed that way: no other site holds the token. So the
+      // origin is checked for cookie writes, and only for them.
+      if (user && authSource(req) === 'cookie' && !['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+        const origin = String(req.headers.origin || '').replace(/\/+$/, '');
+        const allowed = corsOrigins();
+        const known = allowed === 'reflect-any' ? true : origin !== '' && allowed.includes(origin);
+        if (!known) {
+          throw new ApiError(403, 'csrf_origin', 'A cookie session may only write from a known origin.');
+        }
       }
       if (user) checkRole(user, spec.auth, spec.path);
       const body = spec.body ? parseStrict<any>(spec.body, req.body) : req.body;
