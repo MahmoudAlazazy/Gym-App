@@ -35,7 +35,7 @@ function StatusPill({ status }: { status: SubscriptionStatus | null }) {
  */
 export function MembersTable({ read }: { read: Read<AdminClientRow> }) {
   return (
-    <section className="surface-raised rounded-card px-4 pb-3 pt-3.5">
+    <section className="surface-raised min-w-0 rounded-card px-4 pb-3 pt-3.5">
       <div className="flex items-center gap-2.5">
         <span className="grid size-[30px] shrink-0 place-items-center rounded-[10px] bg-gradient-to-b from-[#ff2a33] to-[#bf0f17] shadow-[0_10px_22px_-12px_rgba(230,23,31,1),inset_0_1px_0_rgba(255,255,255,0.35)]">
           <Icon name="user-plus" size={16} className="text-[#1a0507]" />
@@ -48,6 +48,7 @@ export function MembersTable({ read }: { read: Read<AdminClientRow> }) {
       ) : read.rows.length === 0 ? (
         <p className="mt-3 pb-3 text-[12px] text-fg-secondary">{t('لا يوجد عملاء على المنصة بعد.')}</p>
       ) : (
+        <div className="min-w-0 overflow-x-auto">
         <table className="mt-2 w-full border-collapse">
           <thead>
             <tr>
@@ -84,6 +85,7 @@ export function MembersTable({ read }: { read: Read<AdminClientRow> }) {
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </section>
   );

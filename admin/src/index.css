@@ -121,7 +121,10 @@
 
   /* The frame a data table sits in: a surface, so it is not a bare bordered box. */
   .table-frame {
-    overflow: hidden;
+    /* A wide table scrolls inside its own frame instead of being clipped: on a
+       phone the columns past the edge were cut off with no way to reach them. */
+    overflow-x: auto;
+    overflow-y: hidden;
     border-radius: var(--radius-panel);
     border: 1px solid var(--color-hairline);
     border-top-color: rgba(255, 255, 255, 0.13);
