@@ -1,3 +1,5 @@
+import { t } from '../lib/copy';
+
 /** The bucket names the old console used. Kept so the screens can name a file. */
 export const COACH_DOCS_BUCKET = 'coach-docs';
 export const RECEIPTS_BUCKET = 'receipts';
@@ -28,7 +30,7 @@ export async function receiptUrl(
   const raw = path?.trim() ?? '';
   if (raw.length === 0) return { status: 'none' };
   if (!/^https?:\/\//i.test(raw)) {
-    return { status: 'failed', message: 'This row holds a file name from the old storage, and the API has no file under it.' };
+    return { status: 'failed', message: t('هذا الصف يحمل اسم ملف من التخزين القديم، ولا يوجد ملف تحته في الـAPI.') };
   }
   return { status: 'ok', url: raw, isImage: IMAGE.test(raw), objectPath: raw };
 }

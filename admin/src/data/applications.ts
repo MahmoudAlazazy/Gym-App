@@ -18,6 +18,7 @@ interface ApiApplication {
   created_at: string;
   reviewed_at: string | null;
   review_note: string | null;
+  reviewed_by_name: string | null;
   full_name: string | null;
   email: string | null;
   phone: string | null;
@@ -33,21 +34,26 @@ interface ApiApplication {
 /**
  * The application queue, from the API.
  *
- * The API filters by status and returns the newest decisions with the person's
- * own details, so the screen does not join anything.
+ * One request per view: the API filters by status, pages the queue and returns
+ * both counts, so the screen prints the server's numbers instead of reading the
+ * same status twice and calling the second read a total.
  */
 export async function listApplications(params: {
   status: ApplicationStatus | null;
   page: number;
 }): Promise<ApplicationPage> {
-  const status = params.status ?? 'pending';
-  const [page_, all] = await Promise.all([
-    api.get<{ items: ApiApplication[] }>(`/api/v1/admin/coach-applications?status=${status}`),
-    api.get<{ items: ApiApplication[] }>('/api/v1/admin/coach-applications?status=pending'),
-  ]);
+  const query = new URLSearchParams({
+    page: String(params.page + 1),
+    limit: String(APPLICATIONS_PAGE_SIZE),
+  });
+  if (params.status) query.set('status', params.status);
 
-  const rows = page_.items
-    .map((row) => ({
+  const data = await api.get<{ items: ApiApplication[]; total: number; total_all?: number }>(
+    `/api/v1/admin/coach-applications?${query.toString()}`,
+  );
+
+  return {
+    rows: data.items.map((row) => ({
       id: row.id,
       userId: row.coach_id,
       fullName: row.full_name,
@@ -63,17 +69,12 @@ export async function listApplications(params: {
       status: row.status,
       submittedAt: row.created_at,
       reviewedAt: row.reviewed_at,
-      reviewedByName: null,
+      reviewedByName: row.reviewed_by_name ?? null,
       reviewNote: row.review_note,
       createdAt: row.created_at,
-    }))
-    .sort((a, b) => (a.submittedAt < b.submittedAt ? -1 : 1));
-
-  const from = params.page * APPLICATIONS_PAGE_SIZE;
-  return {
-    rows: rows.slice(from, from + APPLICATIONS_PAGE_SIZE),
-    total: rows.length,
-    totalAll: all.items.length,
+    })),
+    total: data.total ?? data.items.length,
+    totalAll: data.total_all ?? 0,
   };
 }
 

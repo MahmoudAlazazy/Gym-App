@@ -5,7 +5,8 @@ export interface PlatformSettings {
   commissionPercentCoachSubscription: number | null;
   commissionPercentClientPayment: number | null;
   commissionBasis: CommissionBasis | null;
-  updatedAt: string;
+  /** Null when no settings row exists: nothing has ever been saved from here. */
+  updatedAt: string | null;
   updatedBy: string | null;
 }
 

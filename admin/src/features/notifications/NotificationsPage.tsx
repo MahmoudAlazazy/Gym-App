@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { listRecipients, listSent, refusedReason, sendAnnouncement, SENT_PAGE_SIZE, SENT_SCAN_LIMIT } from '../../data/announcements';
+import { audienceSize, listRecipients, listSent, refusedReason, sendAnnouncement, SENT_PAGE_SIZE } from '../../data/announcements';
 import {
   audienceLabel,
   MESSAGE_LIMIT,
@@ -44,7 +44,12 @@ function initialsOf(name: string): string {
 /** The line under a name in the picker: the email is what tells two people apart. */
 function recipientLine(recipient: Recipient): string {
   const role = recipient.role === 'coach' ? t('المدرب') : t('العميل');
-  return recipient.email ? `${role} · ${recipient.email}` : `${role} · no email on the account`;
+  return recipient.email ? `${role} · ${recipient.email}` : `${role} · ${t('لا يوجد بريد على الحساب')}`;
+}
+
+/** "1 coach", "2 coaches": a count under a choice, in the language on screen. */
+function countLabel(count: number, one: string, many: string): string {
+  return `${count.toLocaleString('en-GB')} ${count === 1 ? one : many}`;
 }
 
 export default function NotificationsPage() {
@@ -59,10 +64,17 @@ export default function NotificationsPage() {
 
   const debouncedSearch = useDebounced(search, 250);
 
+  // One page of the search, from the server: the picker no longer walks every
+  // account twenty requests deep before it can show a name.
   const recipients = useQuery({
-    queryKey: ['recipients', debouncedSearch],
-    queryFn: () => listRecipients(debouncedSearch),
+    queryKey: ['recipients', mode, debouncedSearch],
+    queryFn: () => listRecipients({ role: mode === 'client' ? 'client' : 'coach', search: debouncedSearch }),
+    enabled: mode === 'coach' || mode === 'client',
   });
+
+  // The counts on the three choices, from two one-row reads rather than a list
+  // of everyone the console had to hold in memory in order to count it.
+  const size = useQuery({ queryKey: ['audience-size'], queryFn: audienceSize });
 
   const sent = useQuery({
     queryKey: ['sent', page],
@@ -70,12 +82,12 @@ export default function NotificationsPage() {
     placeholderData: keepPreviousData,
   });
 
-  const coaches = recipients.data?.coaches ?? [];
-  const clients = recipients.data?.clients ?? [];
-  const everyone = useMemo(() => [...coaches, ...clients], [coaches, clients]);
-  const suspendedCount = everyone.filter((row) => row.suspended).length;
+  const coaches = size.data?.coaches ?? 0;
+  const clients = size.data?.clients ?? 0;
+  const everyone = coaches + clients;
 
-  const pool = mode === 'coach' ? coaches : mode === 'client' ? clients : [];
+  const pool = recipients.data?.rows ?? [];
+  const poolTotal = recipients.data?.total ?? 0;
   const selected = pool.find((row) => row.id === selectedId) ?? null;
 
   const audience: Audience | null =
@@ -85,12 +97,14 @@ export default function NotificationsPage() {
   const canSend = trimmed.length > 0 && trimmed.length <= MESSAGE_LIMIT && audience !== null;
 
   const send = useMutation({
-    mutationFn: () =>
-      sendAnnouncement(trimmed, audience?.kind === 'one' ? [audience.recipient.id] : everyone.map((row) => row.id)),
+    mutationFn: () => {
+      if (!audience) throw new Error('No audience was chosen.');
+      return sendAnnouncement(trimmed, audience);
+    },
     onSuccess: async (count) => {
       setSentSummary({
         count,
-        names: audience?.kind === 'one' ? [audience.recipient.name] : everyone.map((row) => row.name),
+        names: audience?.kind === 'one' ? [audience.recipient.name] : [],
         at: new Date().toISOString(),
       });
       setStep('sent');
@@ -173,10 +187,10 @@ export default function NotificationsPage() {
                 const active = mode === option.value;
                 const count =
                   option.value === 'coach'
-                    ? `${coaches.length} ${coaches.length === 1 ? 'coach' : 'coaches'}`
+                    ? countLabel(coaches, t('مدرب'), t('مدربين'))
                     : option.value === 'client'
-                      ? `${clients.length} ${clients.length === 1 ? 'client' : 'clients'}`
-                      : `${everyone.length} ${everyone.length === 1 ? 'person' : 'people'}`;
+                      ? countLabel(clients, t('عميل'), t('عملاء'))
+                      : countLabel(everyone, t('حساب'), t('حساب'));
                 return (
                   <button
                     key={option.value}
@@ -225,8 +239,10 @@ export default function NotificationsPage() {
               ) : pool.length === 0 ? (
                 <p className="rounded-inner border border-hairline px-4 py-6 text-center text-[12.5px] text-fg-dim">
                   {debouncedSearch.trim() === ''
-                    ? `There is no ${mode === 'coach' ? 'coach' : 'client'} account yet, so there is nobody to write to.`
-                    : `No ${mode === 'coach' ? 'coach' : 'client'} matches “${debouncedSearch.trim()}”.`}
+                    ? mode === 'coach'
+                      ? t('لا يوجد حساب مدرب بعد، فلا أحد يُرسل إليه.')
+                      : t('لا يوجد حساب عميل بعد، فلا أحد يُرسل إليه.')
+                    : tt`لا يوجد ${mode === 'coach' ? t('مدرب') : t('عميل')} يطابق «${debouncedSearch.trim()}».`}
                 </p>
               ) : (
                 <div className="max-h-72 overflow-y-auto rounded-inner border border-hairline">
@@ -269,6 +285,11 @@ export default function NotificationsPage() {
                   })}
                 </div>
               )}
+              {poolTotal > pool.length ? (
+                <p className="text-[11px] leading-relaxed text-fg-dim">
+                  {tt`تظهر أول ${pool.length.toLocaleString('en-GB')} من ${poolTotal.toLocaleString('en-GB')}. اكتب حرفًا من الاسم أو البريد لتضيّق البحث.`}
+                </p>
+              ) : null}
             </div>
           ) : null}
 
@@ -276,10 +297,7 @@ export default function NotificationsPage() {
             <div className="band rounded-inner px-4 py-3.5">
               <p className="label text-fg-secondary">
                 {' '}{t('على وشك إرسال إشعار إلى')}{' '}{audience.kind === 'everyone' ? (
-                  <span className="num ms-2 text-fg-dim">
-                    {everyone.length} {everyone.length === 1 ? 'person' : 'people'}
-                    {suspendedCount > 0 ? tt` · ${suspendedCount} موقوف` : ''}
-                  </span>
+                  <span className="num ms-2 text-fg-dim">{countLabel(everyone, t('حساب'), t('حساب'))}</span>
                 ) : null}
               </p>
 
@@ -294,20 +312,12 @@ export default function NotificationsPage() {
                   </div>
                   {audience.recipient.suspended ? <Badge tone="red">{t('موقوف')}</Badge> : null}
                 </div>
-              ) : everyone.length === 0 ? (
+              ) : everyone === 0 ? (
                 <p className="mt-2 text-[12.5px] text-fg-dim">
                   {' '}{t('لا يوجد حساب مدرب أو عميل بعد، فلا أحد يُرسل إليه إشعار.')}{' '}</p>
               ) : (
                 <p className="mt-2 text-[12.5px] leading-relaxed text-fg-secondary">
-                  {everyone.map((row, index) => (
-                    <span key={row.id}>
-                      {index > 0 ? <span className="text-fg-dim">, </span> : null}
-                      <span className={row.suspended ? 'text-fg-dim' : undefined}>
-                        {row.name}
-                        {row.suspended ? ' (Suspended)' : ''}
-                      </span>
-                    </span>
-                  ))}
+                  {tt`كل حساب للمدربين والعملاء: ${countLabel(everyone, t('حساب'), t('حساب'))} (${countLabel(coaches, t('مدرب'), t('مدربين'))} و${countLabel(clients, t('عميل'), t('عملاء'))}). الإرسال يتم على الخادم لكل حساب نشط، دون سقف.`}
                 </p>
               )}
             </div>
@@ -317,11 +327,12 @@ export default function NotificationsPage() {
             <div className="rounded-inner border border-green/30 bg-green/[0.06] px-4 py-3.5">
               <p className="flex items-center gap-2 text-[13px] font-semibold text-green">
                 <Icon name="check" size={15} />
-                {' '}{t('أُرسلت إلى')}{' '}{sentSummary.count === 1 ? sentSummary.names[0] : `${sentSummary.count} people`} {' '}{t('في')}{' '}
-                {formatTimestamp(sentSummary.at)}
+                {' '}{t('أُرسلت إلى')}{' '}
+                {sentSummary.count === 1 ? sentSummary.names[0] : countLabel(sentSummary.count, t('حساب'), t('حساب'))} {' '}
+                {t('في')}{' '}{formatTimestamp(sentSummary.at)}
               </p>
               <p className="mt-1 text-[12px] leading-relaxed text-fg-secondary">
-                {' '}{t('وهي في')}{' '}{sentSummary.count === 1 ? 'his' : 'their'} {' '}{t('القائمة في التطبيق الآن، والصف أدناه يسجّلها. لم يُخصم من أحد شيء.')}{' '}</p>
+                {' '}{t('وهي في قائمة كل واحد منهم في التطبيق الآن، والصف أدناه يسجّلها. لم يُخصم من أحد شيء.')}{' '}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button size="sm" variant="secondary" onClick={startOver}>
                   {' '}{t('اكتب رسالة أخرى')}{' '}</Button>
@@ -332,8 +343,8 @@ export default function NotificationsPage() {
               <p className="label text-red">{t('راجع قبل ما تتبعت')}</p>
               <p className="mt-2 text-[13px] text-fg">
                 {audience.kind === 'one'
-                  ? `This goes to ${audience.recipient.name} only, in ${audience.recipient.role === 'coach' ? 'his coach' : 'his client'} list.`
-                  : `This goes to all ${everyone.length} coach and client accounts at once.`}
+                  ? tt`تذهب إلى ${audience.recipient.name} وحده، في قائمته في التطبيق.`
+                  : tt`تذهب إلى كل حسابات المدربين والعملاء مرة واحدة: ${countLabel(everyone, t('حساب'), t('حساب'))}.`}
               </p>
               <p className="quote mt-2.5 whitespace-pre-wrap text-[13px] leading-relaxed text-fg-secondary">{trimmed}</p>
               {send.error ? (
@@ -347,8 +358,8 @@ export default function NotificationsPage() {
               <div className="mt-3.5 flex flex-wrap items-center gap-2">
                 <Button size="sm" loading={send.isPending} onClick={() => send.mutate()}>
                   {audience.kind === 'one'
-                    ? `Send to ${audience.recipient.name}`
-                    : `Send to all ${everyone.length}`}
+                    ? tt`أرسل إلى ${audience.recipient.name}`
+                    : tt`أرسل إلى ${countLabel(everyone, t('حساب'), t('حساب'))}`}
                 </Button>
                 <Button size="sm" variant="secondary" onClick={() => setStep('edit')} disabled={send.isPending}>
                   {' '}{t('رجوع')}{' '}</Button>
@@ -411,7 +422,9 @@ export default function NotificationsPage() {
                         <p className="line-clamp-2 max-w-xl text-fg-secondary">{row.body}</p>
                       </td>
                       <td className="whitespace-nowrap">
-                        <span className={row.readCount > 0 ? 'text-fg-secondary' : 'text-fg-dim'}>{readLabel(row)}</span>
+                        <span className={row.readCount !== null && row.readCount > 0 ? 'text-fg-secondary' : 'text-fg-dim'}>
+                          {readLabel(row)}
+                        </span>
                       </td>
                     </tr>
                   ))}
@@ -419,11 +432,6 @@ export default function NotificationsPage() {
               </table>
             </div>
           )}
-
-          {(sent.data?.scanned ?? 0) >= SENT_SCAN_LIMIT ? (
-            <p className="pt-2 text-[11px] leading-relaxed text-fg-dim">
-              {' '}{t('قُرئت أحدث')}{' '}{SENT_SCAN_LIMIT.toLocaleString('en-GB')} {' '}{t('رسالة فقط، فإرسال أقدم من ذلك قد لا يظهر هنا.')}{' '}</p>
-          ) : null}
 
           {sentTotal > SENT_PAGE_SIZE ? (
             <div className="pt-3">

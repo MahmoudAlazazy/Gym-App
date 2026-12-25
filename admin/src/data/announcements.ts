@@ -1,21 +1,23 @@
-import type { Recipient, RecipientRole, SentAnnouncement } from '../domain/announcement';
+import type { Audience, Recipient, RecipientRole, SentAnnouncement } from '../domain/announcement';
 import { api } from '../lib/api';
+import { t } from '../lib/copy';
 
-// The users endpoint refuses more than 100 rows per request, so the list is
-// read a page at a time until every account is in: asking for 500 in one go
-// came back 400 and left the screen with nobody to send to.
-const RECIPIENT_PAGE = 100;
-const RECIPIENT_MAX_PAGES = 20;
+/**
+ * How many accounts one picker request asks for.
+ *
+ * The users endpoint refuses more than 100 rows per request. The search runs on
+ * the server and the total comes back with the page, so the screen can say it
+ * is showing a slice instead of reading the whole club twenty requests deep.
+ */
+const RECIPIENT_LIMIT = 100;
+
 export const SENT_PAGE_SIZE = 20;
-/** Kept for the screen's own wording about how much of the history it read. */
-export const SENT_SCAN_LIMIT = 50;
 
-export type RecipientList = {
-  coaches: Recipient[];
-  clients: Recipient[];
-  /** How many accounts exist in total, so the screen can say when it is showing a slice. */
+export interface RecipientList {
+  rows: Recipient[];
+  /** How many accounts match, on the server, so the screen can say "100 of 340". */
   total: number;
-};
+}
 
 interface ApiAccount {
   id: string;
@@ -25,52 +27,69 @@ interface ApiAccount {
   status: 'active' | 'suspended';
 }
 
-/**
- * Every account that can receive a message, split by role, from the API.
- *
- * Admins are dropped here: a message to an admin has no app to land in.
- */
-export async function listRecipients(search: string): Promise<RecipientList> {
-  const rows: ApiAccount[] = [];
-  let total = 0;
-  for (let index = 0; index < RECIPIENT_MAX_PAGES; index += 1) {
-    const query = new URLSearchParams({ limit: String(RECIPIENT_PAGE), page: String(index + 1) });
-    if (search.trim() !== '') query.set('q', search.trim());
-    const page = await api.get<{ items: ApiAccount[]; total: number }>(`/api/v1/admin/users?${query.toString()}`);
-    rows.push(...page.items);
-    total = page.total;
-    if (rows.length >= total || page.items.length === 0) break;
-  }
+/** The counts on the three choices, read from the same endpoint the picker uses. */
+export interface AudienceSize {
+  coaches: number;
+  clients: number;
+}
 
-  const recipients = rows
-    .filter((row) => row.role === 'coach' || row.role === 'client')
-    .map<Recipient>((row) => ({
-      id: row.id,
-      name: row.full_name?.trim() || 'No name on the account',
-      email: row.email,
-      role: row.role as RecipientRole,
-      suspended: row.status === 'suspended',
-    }));
-
+function toRecipient(row: ApiAccount): Recipient {
   return {
-    coaches: recipients.filter((row) => row.role === 'coach'),
-    clients: recipients.filter((row) => row.role === 'client'),
-    total,
+    id: row.id,
+    name: row.full_name?.trim() || t('حساب من غير اسم'),
+    email: row.email,
+    role: row.role as RecipientRole,
+    suspended: row.status === 'suspended',
   };
+}
+
+/**
+ * The accounts of one role that match a search, from the API.
+ *
+ * Admins are excluded by the role filter itself: a message to an admin has no
+ * app to land in.
+ */
+export async function listRecipients(params: { role: RecipientRole; search: string }): Promise<RecipientList> {
+  const query = new URLSearchParams({ role: params.role, page: '1', limit: String(RECIPIENT_LIMIT) });
+  const term = params.search.trim();
+  if (term !== '') query.set('q', term);
+  const page = await api.get<{ items: ApiAccount[]; total: number }>(`/api/v1/admin/users?${query.toString()}`);
+  return {
+    rows: page.items.filter((row) => row.role === params.role).map(toRecipient),
+    total: page.total ?? page.items.length,
+  };
+}
+
+/** How many coaches and clients exist: two one-row reads, not a list of everyone. */
+export async function audienceSize(): Promise<AudienceSize> {
+  const [coaches, clients] = await Promise.all([
+    api.get<{ total: number }>('/api/v1/admin/users?role=coach&limit=1&page=1'),
+    api.get<{ total: number }>('/api/v1/admin/users?role=client&limit=1&page=1'),
+  ]);
+  return { coaches: coaches.total ?? 0, clients: clients.total ?? 0 };
 }
 
 /**
  * Write the message: the API writes one notification row per person, which is
  * what both apps read.
  *
- * Returns how many people now have it.
+ * "Everyone" is the API's own audience rather than a list of ids this console
+ * assembled: the server sends it to every active coach and client account, so a
+ * broadcast is never quietly cut off at the number of accounts one browser
+ * managed to read. Returns how many people now have it.
  */
-export async function sendAnnouncement(body: string, userIds: string[]): Promise<number> {
-  if (userIds.length === 0) throw new Error('There is nobody to send this to.');
-  const result = await api.post<{ status: string; recipients: number }>('/api/v1/admin/announcements', {
-    body,
-    user_ids: userIds,
-  });
+export async function sendAnnouncement(body: string, audience: Audience): Promise<number> {
+  const result =
+    audience.kind === 'one'
+      ? await api.post<{ status: string; recipients: number }>('/api/v1/admin/announcements', {
+          body,
+          user_ids: [audience.recipient.id],
+        })
+      : await api.post<{ status: string; recipients: number }>('/api/v1/admin/announcements', {
+          body,
+          audience: 'all',
+        });
+  if (!result.recipients) throw new Error('The API recorded no recipients.');
   return result.recipients;
 }
 
@@ -79,31 +98,32 @@ interface ApiSent {
   body: string | null;
   data: { from?: string } | null;
   recipients: number;
+  reads: number | null;
   sent_at: string;
 }
 
 /**
  * What has been sent from here, one line per send, newest first.
  *
- * The API groups the rows itself, so a message to twenty people is one line.
+ * The API groups the rows itself, pages them and counts the opens it recorded,
+ * so a message to twenty people is one line and "opened by 3" is measured.
  */
-export async function listSent(page: number): Promise<{ rows: SentAnnouncement[]; total: number; scanned: number }> {
-  const data = await api.get<{ items: ApiSent[] }>('/api/v1/admin/announcements');
-  const grouped: SentAnnouncement[] = data.items.map((row, index) => ({
-    batchId: `${row.sent_at}-${index}`,
-    body: row.body ?? row.title,
-    sentAt: row.sent_at,
-    recipientCount: row.recipients,
-    // The API does not report reads per send, and the console does not invent one.
-    readCount: 0,
-    names: [],
-  }));
-
-  const from = page * SENT_PAGE_SIZE;
+export async function listSent(page: number): Promise<{ rows: SentAnnouncement[]; total: number }> {
+  const data = await api.get<{ items: ApiSent[]; total: number }>(
+    `/api/v1/admin/announcements?page=${page + 1}&limit=${SENT_PAGE_SIZE}`,
+  );
   return {
-    rows: grouped.slice(from, from + SENT_PAGE_SIZE),
-    total: grouped.length,
-    scanned: grouped.length,
+    rows: data.items.map((row, index) => ({
+      batchId: `${row.sent_at}-${index}`,
+      body: row.body ?? row.title,
+      sentAt: row.sent_at,
+      recipientCount: row.recipients,
+      // The API counts the rows that carry a read time; null means it did not
+      // say, and the screen then prints no number at all.
+      readCount: row.reads ?? null,
+      names: [],
+    })),
+    total: data.total ?? data.items.length,
   };
 }
 

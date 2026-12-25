@@ -1,9 +1,10 @@
 import { lazy, Suspense } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Button } from '../ui/Button';
-import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './AuthProvider';
 import { AppShell } from './AppShell';
+import { ErrorBoundary } from './ErrorBoundary';
 import { BootScreen, PageSkeleton } from './BootScreen';
 import { ConfigMissing } from './ConfigMissing';
 import { RequireRole, RequireSession } from './RequireRole';
@@ -60,7 +61,26 @@ export function App() {
         {/* Pages serves this app under /Gym-App/, so the router needs the same
             prefix the build used. BASE_URL is "/" on a plain build. */}
         <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>
-          <Routes>
+          <RoutedScreens />
+        </BrowserRouter>
+        </AuthProvider>
+      </QueryClientProvider>
+    </LocaleProvider>
+  );
+}
+
+/**
+ * The screens, behind a boundary keyed on the path.
+ *
+ * A screen that throws shows the boundary's apology instead of a blank page,
+ * and walking to another screen resets it, so one broken page never strands him
+ * on the error.
+ */
+function RoutedScreens() {
+  const location = useLocation();
+  return (
+    <ErrorBoundary key={location.pathname}>
+      <Routes>
             <Route
               path="/signin"
               element={
@@ -86,14 +106,11 @@ export function App() {
                 <Route path="/notifications" element={admin(<NotificationsPage />)} />
                 <Route path="/settings" element={admin(<SettingsPage />)} />
                 <Route path="/pages" element={admin(<PagesPage />)} />
-                <Route path="*" element={<NotFoundPage />} />
+                    <Route path="*" element={<NotFoundPage />} />
               </Route>
             </Route>
-          </Routes>
-        </BrowserRouter>
-        </AuthProvider>
-      </QueryClientProvider>
-    </LocaleProvider>
+      </Routes>
+    </ErrorBoundary>
   );
 }
 

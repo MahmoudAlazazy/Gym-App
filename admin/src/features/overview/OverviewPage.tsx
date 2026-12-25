@@ -30,12 +30,19 @@ function pounds(cents: number): string {
   return new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 }).format(cents / 100);
 }
 
+/**
+ * One console, two scopes: a coach's overview is his own numbers, an admin's is
+ * the platform's. The split is a component boundary so the admin screen's hooks
+ * never sit after a conditional return.
+ */
 export default function OverviewPage() {
-  // One console, two scopes: a coach's overview is his own numbers, and every
-  // read behind it is scoped by the policies rather than by a role check here.
   const identity = useIdentity();
   if (identity.role === 'coach') return <CoachOverview />;
+  return <AdminOverview />;
+}
 
+function AdminOverview() {
+  const identity = useIdentity();
   const overview = useQuery({ queryKey: ['overview'], queryFn: loadOverview });
 
   if (overview.isError) {

@@ -39,6 +39,39 @@ let memoryIdentity: unknown = null;
 /** Fired when the API refuses the token, so the shell can send him to sign in. */
 export const UNAUTHORIZED_EVENT = 'fitclub:unauthorized';
 
+/**
+ * How long one call may take before it is given up on.
+ *
+ * Render's free instance sleeps when nobody has asked it anything for a while,
+ * and the first request after that waits for the container to start. Without a
+ * limit the screen waits forever with no way out; with one, the caller gets a
+ * failure it can show and a retry button that works.
+ */
+export const REQUEST_TIMEOUT_MS = 25_000;
+
+/** One fetch, with a deadline, and a failure that is always an ApiError. */
+async function fetchWithDeadline(url: string, init: RequestInit): Promise<Response> {
+  const controller = new AbortController();
+  const outer = init.signal;
+  const relay = () => controller.abort();
+  if (outer) {
+    if (outer.aborted) controller.abort();
+    else outer.addEventListener('abort', relay);
+  }
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } catch (error) {
+    if (controller.signal.aborted && !outer?.aborted) {
+      throw new ApiError(0, 'timeout', `The API did not answer within ${REQUEST_TIMEOUT_MS / 1000} seconds. Try again.`);
+    }
+    throw new ApiError(0, 'network_error', `The API could not be reached: ${(error as Error).message}`);
+  } finally {
+    clearTimeout(timer);
+    outer?.removeEventListener('abort', relay);
+  }
+}
+
 /** The account the console last signed in with, kept next to the token. */
 export function storedIdentity<T>(): T | null {
   try {
@@ -106,7 +139,7 @@ async function refreshOnce(): Promise<boolean> {
     const refresh = storedRefreshToken();
     if (!refresh) return false;
     try {
-      const response = await fetch(`${BASE}/api/v1/auth/refresh`, {
+      const response = await fetchWithDeadline(`${BASE}/api/v1/auth/refresh`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ refresh_token: refresh }),
@@ -182,7 +215,7 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   if (init.body !== undefined && !headers.has('content-type')) headers.set('content-type', 'application/json');
   if (token) headers.set('authorization', `Bearer ${token}`);
 
-  let response = await fetch(`${BASE}${path}`, { ...init, headers });
+  let response = await fetchWithDeadline(`${BASE}${path}`, { ...init, headers });
 
   // An expired access token is not a signed-out admin: ask for a new pair once
   // and repeat the request before deciding anything.
@@ -191,11 +224,23 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
     if (init.body !== undefined && !retryHeaders.has('content-type')) retryHeaders.set('content-type', 'application/json');
     const fresh = storedToken();
     if (fresh) retryHeaders.set('authorization', `Bearer ${fresh}`);
-    response = await fetch(`${BASE}${path}`, { ...init, headers: retryHeaders });
+    response = await fetchWithDeadline(`${BASE}${path}`, { ...init, headers: retryHeaders });
   }
 
   const text = await response.text();
-  const body = text.length > 0 ? (JSON.parse(text) as Envelope<T> & { error?: { code: string; message: string } }) : null;
+  // A sleeping instance answers 502 with a page, not with the API's envelope:
+  // parsing that as JSON threw a SyntaxError the screens showed as a technical
+  // string, so a body that is not JSON becomes the same ApiError as any other
+  // failure, and the caller renders one message it knows.
+  let body: (Envelope<T> & { error?: { code: string; message: string } }) | null = null;
+  let unreadable = false;
+  if (text.trim().length > 0) {
+    try {
+      body = JSON.parse(text) as Envelope<T> & { error?: { code: string; message: string } };
+    } catch {
+      unreadable = true;
+    }
+  }
 
   if (!response.ok) {
     if (response.status === 401) {
@@ -205,9 +250,19 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
       window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
     }
     const error = body?.error;
-    throw new ApiError(response.status, error?.code ?? 'request_failed', error?.message ?? `The API answered ${response.status}.`);
+    throw new ApiError(
+      response.status,
+      error?.code ?? (unreadable ? 'unreadable_response' : 'request_failed'),
+      error?.message ??
+        (unreadable
+          ? `The API answered ${response.status} with something that is not JSON. The server may still be starting: try again in a moment.`
+          : `The API answered ${response.status}.`),
+    );
   }
-  return (body as Envelope<T>).data;
+  if (unreadable || body === null) {
+    throw new ApiError(response.status, 'unreadable_response', 'The API answered with something that is not JSON. Try again in a moment.');
+  }
+  return body.data;
 }
 
 export const api = {

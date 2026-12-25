@@ -53,7 +53,6 @@ export interface PaymentRow {
   status: PaymentStatus;
   coachName: string | null;
   clientName: string | null;
-  planName: string | null;
   paymobOrderId: string | null;
 }
 
@@ -87,7 +86,6 @@ export async function listPayments(page: number): Promise<PaymentPage> {
       status: row.status,
       coachName: row.coach_name,
       clientName: row.client_name,
-      planName: null,
       paymobOrderId: row.reference,
     })),
     total: data.total,
@@ -165,6 +163,7 @@ interface ApiEarning {
   coach_name: string | null;
   gross_cents: string | number;
   payments: number;
+  last_payment_at: string | null;
 }
 
 export async function earningsByCoach(): Promise<EarningsRead> {
@@ -177,7 +176,7 @@ export async function earningsByCoach(): Promise<EarningsRead> {
         currency: DEFAULT_CURRENCY,
         grossCents: Number(row.gross_cents),
         paymentCount: Number(row.payments),
-        lastPaymentAt: null,
+        lastPaymentAt: row.last_payment_at ?? null,
       })),
       unavailable: null,
     };

@@ -45,6 +45,10 @@ export default function PagesPage() {
   });
 
   useEffect(() => {
+    // A failed read is not an empty page: it leaves the editor alone and the
+    // screen says the read failed, so a published page is never replaced by a
+    // blank draft that saving would write over.
+    if (page.isError) return;
     const loaded = page.data;
     if (!loaded) {
       if (slug !== null && page.data === null) setDraft(EMPTY);
@@ -57,7 +61,7 @@ export default function PagesPage() {
       body_en: loaded.body_en,
       published: loaded.published,
     });
-  }, [page.data, slug]);
+  }, [page.data, page.isError, slug]);
 
   const save = useMutation({
     mutationFn: () => savePage(slug as string, draft),
@@ -146,6 +150,12 @@ export default function PagesPage() {
               </p>
             ) : page.isPending ? (
               <Skeleton className="h-64 w-full rounded-card" />
+            ) : page.isError ? (
+              <div className="px-4 pb-4">
+                <Notice tone="error" title={t('تعذّرت قراءة الصفحة')}>
+                  {page.error.message}
+                </Notice>
+              </div>
             ) : (
               <div className="space-y-4 px-4 pb-4">
                 <Field label={t('العنوان بالعربي')} htmlFor="title-ar">

@@ -6,22 +6,9 @@
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#050505" />
     <title>FIT CLUB | Platform console</title>
-    <script>
-      // The language someone chose wins, and a fresh load is English. It is set
-      // here, before the first paint, so the page never flips in front of them.
-      (function () {
-        var locale = 'en';
-        try {
-          if (window.localStorage.getItem('fitclub.console.locale') === 'ar') locale = 'ar';
-        } catch (error) {
-          /* storage refused: English, which is the default anyway */
-        }
-        var root = document.documentElement;
-        root.lang = locale;
-        root.dir = locale === 'ar' ? 'rtl' : 'ltr';
-        document.title = locale === 'ar' ? 'FIT CLUB | لوحة تحكم المنصة' : 'FIT CLUB | Platform console';
-      })();
-    </script>
+    <!-- The language, set before the first paint. Its own file so the document
+         can carry a content policy that allows no inline script. -->
+    <script src="%BASE_URL%boot-locale.js"></script>
     <link rel="preload" href="%BASE_URL%fonts/BarlowCondensed-800-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="%BASE_URL%fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="%BASE_URL%fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin />

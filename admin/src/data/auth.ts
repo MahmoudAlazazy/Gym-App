@@ -1,5 +1,5 @@
 import type { Role } from '../lib/database.types';
-import { api, clearSession, storeIdentity, storeRefreshToken, storeToken, storedIdentity, storedToken } from '../lib/api';
+import { api, clearSession, storeIdentity, storeRefreshToken, storeToken, storedIdentity, storedRefreshToken, storedToken } from '../lib/api';
 
 export interface Identity {
   userId: string;
@@ -39,7 +39,23 @@ export async function signIn(email: string, password: string): Promise<void> {
   });
 }
 
+/**
+ * Signing out: the session ends on the server first, then on this device.
+ *
+ * Clearing storage alone left the refresh token valid for its whole life, so a
+ * copy of it taken off a shared machine kept working after "sign out". The API
+ * revokes it; the local session is cleared either way, because a server that
+ * cannot be reached must not leave him signed in here.
+ */
 export async function signOut(): Promise<void> {
+  const refresh = storedRefreshToken();
+  if (refresh) {
+    try {
+      await api.post('/api/v1/auth/logout', { refresh_token: refresh });
+    } catch {
+      // The device still forgets the session below; the token expires on its own.
+    }
+  }
   clearSession();
 }
 

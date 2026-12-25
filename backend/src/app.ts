@@ -7,7 +7,7 @@ import { API_VERSION, buildOpenApi, docsHtml, registerRoutes } from './http';
 import { sendUpload } from './routes/uploads';
 import { ApiError } from './util';
 import { ping } from './db';
-import { corsOriginCheck, docsCsp, securityHeaders } from './security';
+import { consoleCsp, consoleScriptHashes, corsOriginCheck, docsCsp, securityHeaders } from './security';
 import { mailMode } from './mailer';
 import { ZodError } from 'zod';
 
@@ -85,6 +85,11 @@ export function createApp() {
    */
   const consoleDir = path.join(process.cwd(), 'public', 'console');
   if (fs.existsSync(consoleDir)) {
+    // The console document carries a session in local storage, so it gets the
+    // same treatment as /docs: a policy of its own, with its inline boot script
+    // allowed by hash. The hashes come from the build on disk, so the header and
+    // the document cannot drift.
+    const consolePolicy = consoleCsp(consoleScriptHashes(consoleDir), env.publicBaseUrl);
     app.use(
       '/console',
       express.static(consoleDir, {
@@ -94,6 +99,7 @@ export function createApp() {
         // The HTML names the hashed bundle of this exact deploy. It must never
         // be reused from a cache, or a browser asks for files that are gone.
         setHeaders: (res, filePath) => {
+          res.setHeader('Content-Security-Policy', consolePolicy);
           if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-store');
         },
       }),
@@ -101,6 +107,7 @@ export function createApp() {
     // A deep link such as /console/clients is the app's own route, not a file.
     app.get(['/console', '/console/*'], (_req, res) => {
       res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Content-Security-Policy', consolePolicy);
       res.sendFile(path.join(consoleDir, 'index.html'));
     });
   }

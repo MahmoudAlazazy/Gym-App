@@ -174,15 +174,40 @@ route({
   tag: 'Super Admin',
   summary: 'Coach applications waiting for a decision',
   auth: 'admin',
-  query: z.object({ status: z.enum(['pending', 'approved', 'rejected']).default('pending') }),
+  query: z.object({
+    // No status means every status, which is what the console's "all" filter asks for.
+    status: z.enum(['pending', 'approved', 'rejected']).optional(),
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(10),
+  }),
   handler: async ({ query }: Ctx) => {
-    const items = await q<any>(
-      `select a.*, u.email, u.full_name, u.phone, c.approval_status, c.headline, c.bio
-         from api.coach_applications a join api.users u on u.id = a.coach_id join api.coaches c on c.user_id = a.coach_id
-        where a.status = $1 order by a.created_at asc`,
-      [query.status],
+    // The queue is paged here rather than read whole and sliced in the browser:
+    // the counts the screen prints are then the server's own, and the request
+    // that carries them does not grow with the queue.
+    const { page, limit, offset } = pagination(query);
+    const params: unknown[] = [];
+    let clause = '';
+    if (query.status) {
+      params.push(query.status);
+      clause = `where a.status = $1`;
+    }
+    const totals = await one<{ status_total: string; all_total: string }>(
+      `select count(*)::text as status_total, count(*)::text as all_total
+         from api.coach_applications a ${clause}`,
+      params,
     );
-    return { items };
+    const items = await q<any>(
+      `select a.*, u.email, u.full_name, u.phone, c.approval_status, c.headline, c.bio,
+              (select ru.full_name from api.users ru where ru.id = a.reviewed_by) as reviewed_by_name
+         from api.coach_applications a join api.users u on u.id = a.coach_id join api.coaches c on c.user_id = a.coach_id
+        ${clause} order by a.created_at asc limit ${limit} offset ${offset}`,
+      params,
+    );
+    const allTotal = await one<{ count: string }>(`select count(*)::text as count from api.coach_applications`);
+    return {
+      ...list(items, Number(totals?.status_total ?? 0), page, limit),
+      total_all: Number(allTotal?.count ?? 0),
+    };
   },
 });
 
@@ -244,22 +269,41 @@ route({
   tag: 'Super Admin',
   summary: 'All coaches with their state',
   auth: 'admin',
-  query: z.object({ status: z.enum(['pending', 'approved', 'rejected']).optional() }),
+  query: z.object({
+    status: z.enum(['pending', 'approved', 'rejected']).optional(),
+    q: z.string().trim().max(80).optional(),
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(200).default(20),
+  }),
   handler: async ({ query }: Ctx) => {
+    const { page, limit, offset } = pagination(query);
     const params: unknown[] = [];
-    let clause = 'where u.deleted_at is null';
+    const where: string[] = ['u.deleted_at is null'];
     if (query.status) {
       params.push(query.status);
-      clause = `where u.deleted_at is null and c.approval_status = $1`;
+      where.push(`c.approval_status = $${params.length}`);
     }
-    const items = await q<any>(
-      `select c.*, u.email, u.full_name, u.avatar_url, u.status as account_status,
-              (select count(*)::int from api.subscriptions s join api.users cu on cu.id = s.client_id
-                where s.coach_id = c.user_id and s.status = 'active' and cu.deleted_at is null) as active_clients
-         from api.coaches c join api.users u on u.id = c.user_id ${clause} order by c.created_at desc`,
+    if (query.q) {
+      params.push(`%${query.q}%`);
+      where.push(`(u.full_name ilike $${params.length} or c.display_name ilike $${params.length} or c.headline ilike $${params.length} or c.city ilike $${params.length})`);
+    }
+    const clause = `where ${where.join(' and ')}`;
+    const total = await one<{ count: string }>(
+      `select count(*)::text as count from api.coaches c join api.users u on u.id = c.user_id ${clause}`,
       params,
     );
-    return { items };
+    // Ordered the way the console shows it: the coach with the most active
+    // clients first, newest account breaking a tie.
+    const items = await q<any>(
+      `select * from (
+         select c.*, u.email, u.full_name, u.avatar_url, u.status as account_status,
+                (select count(*)::int from api.subscriptions s join api.users cu on cu.id = s.client_id
+                  where s.coach_id = c.user_id and s.status = 'active' and cu.deleted_at is null) as active_clients
+           from api.coaches c join api.users u on u.id = c.user_id ${clause}
+       ) t order by active_clients desc, created_at desc limit ${limit} offset ${offset}`,
+      params,
+    );
+    return list(items, Number(total?.count ?? 0), page, limit);
   },
 });
 
@@ -672,7 +716,7 @@ route({
     const rates = await commission();
     const items = await q<any>(
       `select p.coach_id, u.full_name as coach_name, coalesce(sum(p.amount_cents),0)::bigint as gross_cents,
-              count(*)::int as payments, c.commission_percent
+              count(*)::int as payments, max(p.created_at) as last_payment_at, c.commission_percent
          from api.payments p join api.users u on u.id = p.coach_id left join api.coaches c on c.user_id = p.coach_id
         where p.status = 'paid' group by p.coach_id, u.full_name, c.commission_percent order by gross_cents desc`,
     );
@@ -718,11 +762,14 @@ route({
   handler: async ({ body, user }: Ctx) => {
     // The console picks people by name, so it sends their ids; a role audience
     // stays for a send that means "everyone" or "every coach".
+    // "Everyone" is every account with an app to receive it. An admin has no
+    // app, so a broadcast that included admins was a row nobody could ever
+    // open; the audience is the two roles the apps have.
     const recipients = body.user_ids && body.user_ids.length > 0
       ? await q<{ id: string }>(`select id from api.users where status = 'active' and id = any($1::uuid[])`, [body.user_ids])
       : await q<{ id: string }>(
           body.audience === 'all'
-            ? `select id from api.users where status = 'active'`
+            ? `select id from api.users where status = 'active' and role in ('coach','client')`
             : `select id from api.users where status = 'active' and role = $1`,
           body.audience === 'all' ? [] : [body.audience],
         );
@@ -751,13 +798,27 @@ route({
   tag: 'Super Admin',
   summary: 'Recent announcements',
   auth: 'admin',
-  handler: async () => {
-    const items = await q<any>(
-      `select title, body, data, count(*)::int as recipients, min(created_at) as sent_at
-         from api.notifications where kind = 'announcement'
-        group by title, body, data order by sent_at desc limit 50`,
+  query: z.object({
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(20),
+  }),
+  handler: async ({ query }: Ctx) => {
+    const { page, limit, offset } = pagination(query);
+    // The read count is the API's own: every notification row carries read_at
+    // when the person opens it, so "opened by 3 of 12" is measured, not assumed.
+    const total = await one<{ count: string }>(
+      `select count(*)::text as count from (
+         select title, body, data from api.notifications where kind = 'announcement' group by title, body, data
+       ) g`,
     );
-    return { items };
+    const items = await q<any>(
+      `select title, body, data, count(*)::int as recipients,
+              count(*) filter (where read_at is not null)::int as reads,
+              min(created_at) as sent_at
+         from api.notifications where kind = 'announcement'
+        group by title, body, data order by sent_at desc limit ${limit} offset ${offset}`,
+    );
+    return list(items, Number(total?.count ?? 0), page, limit);
   },
 });
 

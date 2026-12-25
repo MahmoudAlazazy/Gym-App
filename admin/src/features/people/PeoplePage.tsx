@@ -72,7 +72,7 @@ export default function PeoplePage() {
       />
 
       <p className="max-w-3xl text-[12px] leading-relaxed text-fg-dim">
-        {' '}{t('تغيير الصلاحية والإيقاف يعملان كدوال في قاعدة البيانات، والحدود في قاعدة البيانات نفسها: لا يمكنك تغيير صلاحيتك أو إيقاف نفسك، وآخر أدمن نشط لا يُخفَّض ولا يُوقَف. الإيقاف يمنع الدخول التالي أيضًا، فهو ليس ملصقًا على صف.')}{' '}</p>
+        {' '}{t('تغيير الصلاحية والإيقاف يمرّان على الـAPI، والحدود هناك: لا يمكنك تغيير صلاحيتك أو إيقاف نفسك، وآخر أدمن نشط لا يُخفَّض ولا يُوقَف. الإيقاف يمنع الدخول التالي أيضًا، فهو ليس ملصقًا على صف.')}{' '}</p>
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="min-w-56 flex-1">
@@ -127,20 +127,14 @@ export default function PeoplePage() {
       ) : null}
 
       {accounts.isError ? (
-        /admin_accounts|PGRST202|does not exist|schema cache/i.test(accounts.error.message) ? (
-          <Notice tone="warn" title={t('دوال الحسابات ليس على المشروع بعد')}>
-            {' '}{t('هذه الشاشة تنادي')}{' '}<code className="rounded bg-white/5 px-1.5 py-0.5">admin_accounts()</code>{t('، وهو في')}{' '}
-            <code className="rounded bg-white/5 px-1.5 py-0.5">/api/admin/users</code>{t('. أعد المحاولة بعد شوية.')}{' '}</Notice>
-        ) : (
-          <EmptyState
-            title={t('تعذّرت قراءة الحسابات')}
-            body={accounts.error.message}
-            action={
-              <Button variant="secondary" onClick={() => void accounts.refetch()}>
-                {' '}{t('أعد المحاولة')}{' '}</Button>
-            }
-          />
-        )
+        <EmptyState
+          title={t('تعذّرت قراءة الحسابات')}
+          body={accounts.error.message}
+          action={
+            <Button variant="secondary" onClick={() => void accounts.refetch()}>
+              {' '}{t('أعد المحاولة')}{' '}</Button>
+          }
+        />
       ) : accounts.isPending ? (
         <RowsSkeleton rows={6} />
       ) : rows.length === 0 ? (

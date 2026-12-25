@@ -235,8 +235,10 @@ function ApplicationDetail(props: {
         status={<Badge tone={STATUS_TONE[application.status]}>{APPLICATION_STATUS_LABELS[application.status]}</Badge>}
         line={
           <>
-            {application.submittedAt ? `Submitted ${formatTimestamp(application.submittedAt)}` : `Created ${formatDay(application.createdAt)}`}
-            {open ? <span className="text-gold/90">{` / ${waitingLabel(application)}`}</span> : null}
+            {application.submittedAt
+              ? tt`أُرسل ${formatTimestamp(application.submittedAt)}`
+              : tt`أُنشئ ${formatDay(application.createdAt)}`}
+            {open ? <span className="text-gold/90">{tt` / ${waitingLabel(application)}`}</span> : null}
           </>
         }
       />
@@ -333,8 +335,12 @@ function ApplicationDetail(props: {
           <div>
             <p className="text-[13px] text-fg-secondary">
               {application.status === 'rejected' ? t('مرفوض') : t('مقبول')}
-              {application.reviewedAt ? ` on ${formatTimestamp(application.reviewedAt)}` : ''}
-              {application.reviewedByName ? ` by ${application.reviewedByName}` : application.reviewedAt ? ' by an account that is no longer readable' : ''}
+              {application.reviewedAt ? tt` في ${formatTimestamp(application.reviewedAt)}` : ''}
+              {application.reviewedByName
+                ? tt` بواسطة ${application.reviewedByName}`
+                : application.reviewedAt
+                  ? t(' بواسطة حساب لم يعد مقروءًا')
+                  : ''}
             </p>
             {application.reviewNote ? (
               <p className="mt-1 text-[12px] leading-relaxed text-fg-dim">{t('ملاحظة:')}{' '}{application.reviewNote}</p>

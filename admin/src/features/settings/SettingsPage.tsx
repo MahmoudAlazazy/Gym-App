@@ -24,9 +24,18 @@ function parsePercent(value: string): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
+/**
+ * A field that is not empty and not a number between 0 and 100.
+ *
+ * "12أ" parses to null, which used to read as "no rate", so the save button
+ * stayed enabled and pressing it wrote null: one wrong keystroke cleared the
+ * commission. A value the box cannot read is now a refusal, not a deletion.
+ */
 function invalidPercent(value: string): boolean {
+  const trimmed = value.trim();
+  if (trimmed === '') return false;
   const parsed = parsePercent(value);
-  return parsed !== null && (parsed < 0 || parsed > 100);
+  return parsed === null || parsed < 0 || parsed > 100;
 }
 
 /** One tap on a stepper from an empty field has to land on a usable number. */
@@ -129,8 +138,8 @@ export default function SettingsPage() {
           title={settings.data.status === 'missing-table' ? t('جدول الإعدادات غير موجود') : t('صف الإعدادات ناقص')}
         >
           {settings.data.status === 'missing-table'
-            ? 'GET /api/admin/settings did not answer. The rates live in the API, so this is a read problem, not a missing table.'
-            : 'GET /api/admin/settings answered without a commission row.'}
+            ? t('قراءة الإعدادات لم ترجع. النسب محفوظة في الـAPI، فالمشكلة في القراءة لا في جدول ناقص.')
+            : t('قراءة الإعدادات رجعت من غير صف العمولة.')}
         </Notice>
       </div>
     );
@@ -309,8 +318,9 @@ export default function SettingsPage() {
             {anyInvalid ? <p className="text-xs text-red">{t('النسبة بين 0 و 100.')}</p> : null}
             {save.isError ? <p className="text-xs text-red">{save.error.message}</p> : null}
             <p className="ms-auto text-[11px] text-fg-dim">
-              {' '}{t('آخر تغيير')}{' '}{formatTimestamp(settingsRow.updatedAt)}
-              {settingsRow.updatedBy === userId ? ' by you' : settingsRow.updatedBy ? ' by another admin' : ''}.
+              {settingsRow.updatedAt
+                ? tt`آخر تغيير ${formatTimestamp(settingsRow.updatedAt)}${settingsRow.updatedBy === userId ? t(' بواسطتك') : settingsRow.updatedBy ? t(' بواسطة أدمن آخر') : ''}.`
+                : t('لم تُحفظ نسبة من هنا بعد.')}
             </p>
           </div>
         </Card>
@@ -346,7 +356,7 @@ function RateRow({
 
       <div>
         <div className="flex items-center gap-1.5">
-          <StepButton label={`Lower the ${label.toLowerCase()}`} onClick={() => onChange(step(value, -1))} disabled={value.trim() === ''}>
+          <StepButton label={tt`أنقص ${label}`} onClick={() => onChange(step(value, -1))} disabled={value.trim() === ''}>
             −
           </StepButton>
           <div
@@ -366,7 +376,7 @@ function RateRow({
             />
             <span className="text-[13px] font-semibold text-fg-dim">%</span>
           </div>
-          <StepButton label={`Raise the ${label.toLowerCase()}`} onClick={() => onChange(step(value, 1))}>
+          <StepButton label={tt`زوّد ${label}`} onClick={() => onChange(step(value, 1))}>
             +
           </StepButton>
         </div>

@@ -30,12 +30,21 @@ const SUB_TONE = {
   rejected: 'red',
 } as const;
 
+/**
+ * The money screen: the platform's view for an admin, a coach's own for a coach.
+ *
+ * The choice is a component boundary rather than an early return, so the admin
+ * screen's hooks are always the same hooks in the same order. Returning before
+ * them made the hook list depend on who was signed in, which the linter refuses
+ * and React cannot guarantee.
+ */
 export default function MoneyPage() {
-  // The platform view is admin-only by policy; a coach gets his own money from
-  // the payments on his subscriptions instead of a screen full of warnings.
   const identity = useIdentity();
   if (identity.role === 'coach') return <CoachMoney />;
+  return <AdminMoney />;
+}
 
+function AdminMoney() {
   const [paymentsPage, setMoneyPage] = useState(0);
   const [subsPage, setSubsPage] = useState(0);
   const [subStatus, setSubStatus] = useState<'' | SubscriptionStatus>('active');
@@ -195,7 +204,6 @@ export default function MoneyPage() {
                       <td className="px-4 py-3 text-fg">{payment.clientName ?? <span className="text-fg-dim">—</span>}</td>
                       <td className="px-4 py-3 text-fg-secondary">
                         {payment.coachName ?? <span className="text-fg-dim">—</span>}
-                        {payment.planName ? <p className="text-[11px] text-fg-dim">{payment.planName}</p> : null}
                       </td>
                       <td className="px-4 py-3">
                         <Badge tone={PAYMENT_TONE[payment.status]}>{PAYMENT_STATUS_LABELS[payment.status] ?? '—'}</Badge>

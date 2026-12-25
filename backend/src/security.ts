@@ -1,4 +1,6 @@
 import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
 import { NextFunction, Request, Response } from 'express';
 import { env, isProd } from './env';
 
@@ -35,6 +37,54 @@ export function docsCsp(): string {
     "frame-ancestors 'none'",
     "base-uri 'none'",
   ].join('; ');
+}
+
+/**
+ * The console's content policy.
+ *
+ * The console keeps its session in local storage, so any script that manages to
+ * run on the document can read a long-lived refresh token. There was no policy
+ * at all: this is the one the document needs, and nothing more. Its own bundle,
+ * its own fonts and images, its own API, and the inline boot script by hash
+ * rather than by allowing inline script outright.
+ */
+export function consoleCsp(scriptHashes: string[], apiOrigin = ''): string {
+  const api = apiOrigin.replace(/\/+$/, '');
+  const scripts = ["'self'", ...scriptHashes.map((hash) => `'sha256-${hash}'`)].join(' ');
+  return [
+    "default-src 'self'",
+    `script-src ${scripts}`,
+    // Inline style attributes are part of the design system's screens.
+    "style-src 'self' 'unsafe-inline'",
+    `img-src 'self' data: blob:${api ? ` ${api}` : ''}`,
+    "font-src 'self' data:",
+    `connect-src 'self'${api ? ` ${api}` : ''}`,
+    "media-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+  ].join('; ');
+}
+
+/**
+ * The hashes of the inline scripts in the console's own index.html.
+ *
+ * Read once at startup from the build that is actually on disk, so the policy
+ * and the document it protects can never drift apart.
+ */
+export function consoleScriptHashes(consoleDir: string): string[] {
+  try {
+    const html = fs.readFileSync(path.join(consoleDir, 'index.html'), 'utf8');
+    const hashes: string[] = [];
+    for (const match of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)) {
+      hashes.push(crypto.createHash('sha256').update(match[1]).digest('base64'));
+    }
+    return hashes;
+  } catch {
+    // No console build on disk: the header is simply not set.
+    return [];
+  }
 }
 
 /** An uploaded file is never a document: it may not load anything or run anything. */
