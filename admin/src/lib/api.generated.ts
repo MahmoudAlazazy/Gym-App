@@ -28,6 +28,8 @@ export type ApiPath =
   | '/api/v1/admin/revenue'
   | '/api/v1/admin/settings'
   | '/api/v1/admin/settings/client-plan'
+  | '/api/v1/admin/settings/client-trial'
+  | '/api/v1/admin/settings/payment-destinations'
   | '/api/v1/admin/settings/commission'
   | '/api/v1/admin/stats'
   | '/api/v1/admin/subscriptions'
@@ -225,6 +227,8 @@ export const API_OPERATIONS: Record<ApiPath, readonly string[]> = {
   '/api/v1/admin/revenue': ['GET'],
   '/api/v1/admin/settings': ['GET'],
   '/api/v1/admin/settings/client-plan': ['PUT'],
+  '/api/v1/admin/settings/client-trial': ['PUT'],
+  '/api/v1/admin/settings/payment-destinations': ['PUT'],
   '/api/v1/admin/settings/commission': ['PUT'],
   '/api/v1/admin/stats': ['GET'],
   '/api/v1/admin/subscriptions': ['GET'],

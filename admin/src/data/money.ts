@@ -278,3 +278,40 @@ export async function listClientOptions(): Promise<ClientOption[]> {
     .map((row) => ({ id: row.id, name: row.full_name?.trim() || t('بلا اسم') }))
     .sort((a, b) => a.name.localeCompare(b.name, 'ar'));
 }
+
+/** One place money can be sent: the admin's list, never a constant here. */
+export interface PaymentDestinationRow {
+  kind: string;
+  label: string;
+  value: string;
+}
+
+const DEFAULT_DESTINATIONS: PaymentDestinationRow[] = [
+  { kind: 'vodafone_cash', label: t('فودافون كاش'), value: '' },
+  { kind: 'instapay', label: t('إنستاباي'), value: '' },
+  { kind: 'bank', label: t('حساب بنكي'), value: '' },
+];
+
+/**
+ * Where a client or a coach sends the money, read from settings.
+ *
+ * The three known destinations are shown even before the admin has filled them,
+ * so the screen says what is missing instead of hiding the row. Anything else he
+ * added comes back as it was saved.
+ */
+export async function readPaymentDestinations(): Promise<PaymentDestinationRow[]> {
+  const data = await api.get<{ settings: { key: string; value: unknown }[] }>('/api/v1/admin/settings');
+  const row = data.settings.find((entry) => entry.key === 'payment_destinations');
+  const raw = (row?.value ?? {}) as { items?: PaymentDestinationRow[] } | PaymentDestinationRow[];
+  const items = Array.isArray(raw) ? raw : (raw.items ?? []);
+  const known = new Map(items.map((item) => [item.kind, item]));
+  const merged = DEFAULT_DESTINATIONS.map((preset) => known.get(preset.kind) ?? preset);
+  const extras = items.filter((item) => !DEFAULT_DESTINATIONS.some((preset) => preset.kind === item.kind));
+  return [...merged, ...extras];
+}
+
+export async function savePaymentDestinations(items: PaymentDestinationRow[]): Promise<void> {
+  await api.put('/api/v1/admin/settings/payment-destinations', {
+    items: items.filter((item) => item.value.trim() !== ''),
+  });
+}
