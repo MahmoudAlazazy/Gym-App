@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/di/app_scope.dart';
+import '../../../clients/di/clients_module.dart';
+import '../../../clients/presentation/clients_cubit.dart';
+import '../../data/assignments_repository.dart';
+import '../../di/sessions_module.dart';
+import '../sessions_cubit.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/app_chip.dart';
@@ -56,10 +60,14 @@ class _AssignSheetState extends State<AssignSheet> {
   }
 
   Future<void> _load() async {
-    final scope = AppScope.of(context);
     try {
-      final clients = await scope.clients.loadClients();
-      final sessions = await scope.sessions.loadSessions();
+      // Both lists come from the features that own them.
+      final clientsCubit = clientsContainer<ClientsCubit>();
+      final sessionsCubit = sessionsContainer<SessionsCubit>();
+      await clientsCubit.load();
+      await sessionsCubit.load();
+      final clients = clientsCubit.clients;
+      final sessions = sessionsCubit.sessions;
       if (!mounted) return;
       setState(() {
         _clients = clients;
@@ -85,7 +93,7 @@ class _AssignSheetState extends State<AssignSheet> {
     if (clientId == null || sessionId == null) return;
     setState(() => _saving = true);
     try {
-      await AppScope.of(context).assignments.assign(
+      await sessionsContainer<AssignmentsRepository>().assign(
             clientId: clientId,
             workoutId: sessionId,
             date: _date,
