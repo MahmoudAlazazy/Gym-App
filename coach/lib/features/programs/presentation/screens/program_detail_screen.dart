@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/network/api_config.dart';
 import '../../../../core/ui/theme/app_colors.dart';
@@ -12,6 +13,7 @@ import '../../../sessions/di/sessions_module.dart';
 import '../../../sessions/domain/coach_session.dart';
 import '../../../sessions/presentation/sessions_cubit.dart';
 import '../../domain/training_program.dart';
+import '../program_view_cubits.dart';
 import '../programs_cubit.dart';
 import '../widgets/program_detail_header.dart';
 import 'program_editor_screen.dart';
@@ -37,8 +39,7 @@ class ProgramDetailScreen extends StatefulWidget {
 class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
   ProgramsCubit? _programs;
   SessionsCubit? _sessions;
-  int _week = 1;
-  int? _openDay;
+  final ProgramWeekCubit _view = ProgramWeekCubit();
 
   @override
   void didChangeDependencies() {
@@ -52,6 +53,7 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
   void dispose() {
     _programs?.close();
     _sessions?.close();
+    _view.close();
     super.dispose();
   }
 
@@ -62,6 +64,18 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
     final sessions = _sessions;
     if (programs == null || sessions == null) return const SizedBox.shrink();
 
+    return BlocBuilder<ProgramWeekCubit, ProgramWeekState>(
+      bloc: _view,
+      builder: (context, view) => _screen(l, programs, sessions, view),
+    );
+  }
+
+  Widget _screen(
+    AppLocalizations l,
+    ProgramsCubit programs,
+    SessionsCubit sessions,
+    ProgramWeekState view,
+  ) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: BlocBuilder<ProgramsCubit, ProgramsState>(
@@ -99,11 +113,11 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
                     children: [
                       ProgramDetailCover(
                         program: program,
-                        week: _week,
+                        week: view.week,
                         onEdit: () => _openEditor(context, program),
                       ),
-                      _weekBar(l, program),
-                      _timeline(l, program, sessions.sessions),
+                      _weekBar(l, program, view),
+                      _timeline(l, program, sessions.sessions, view),
                       const SizedBox(height: 18),
                     ],
                   ),
@@ -141,9 +155,9 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
 
   // ------------------------------------------------------------- the week bar
 
-  Widget _weekBar(AppLocalizations l, TrainingProgram program) {
-    final canGoBack = _week > 1;
-    final canGoOn = _week < program.weeks;
+  Widget _weekBar(AppLocalizations l, TrainingProgram program, ProgramWeekState view) {
+    final canGoBack = _view.canGoBack();
+    final canGoOn = _view.canGoOn(program.weeks);
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       height: 42,
@@ -155,16 +169,16 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
       ),
       child: Row(
         children: [
-          _weekArrow(Icons.chevron_left_rounded, canGoBack, () => setState(() => _week--)),
+          _weekArrow(Icons.chevron_left_rounded, canGoBack, () => _view.back()),
           Expanded(
             child: Center(
               child: Text(
-                l.weekOfProgram(_week, program.weeks),
+                l.weekOfProgram(view.week, program.weeks),
                 style: AppTypography.label.copyWith(fontSize: 11.5, color: AppColors.textPrimary),
               ),
             ),
           ),
-          _weekArrow(Icons.chevron_right_rounded, canGoOn, () => setState(() => _week++)),
+          _weekArrow(Icons.chevron_right_rounded, canGoOn, () => _view.on(program.weeks)),
         ],
       ),
     );
@@ -191,6 +205,7 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
     List<CoachSession> sessions,
     ProgramDay day,
     bool open,
+    int openDay,
   ) {
     final session = _sessionFor(sessions, day);
     final exercises = session?.exercises ?? const <SessionExercise>[];
@@ -201,7 +216,7 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         GestureDetector(
-          onTap: () => setState(() => _openDay = open ? -1 : day.dayOfWeek),
+          onTap: () => _view.toggleDay(day.dayOfWeek, openDay: openDay),
           behavior: HitTestBehavior.opaque,
           child: Container(
             width: 22,
@@ -223,7 +238,7 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
         const SizedBox(width: 12),
         Expanded(
           child: GestureDetector(
-            onTap: () => setState(() => _openDay = open ? -1 : day.dayOfWeek),
+            onTap: () => _view.toggleDay(day.dayOfWeek, openDay: openDay),
             behavior: HitTestBehavior.opaque,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

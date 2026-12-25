@@ -1,10 +1,15 @@
 part of 'program_detail_screen.dart';
 
 extension _ProgramDetailScreenStateSections on _ProgramDetailScreenState {
-  Widget _timeline(AppLocalizations l, TrainingProgram program, List<CoachSession> sessions) {
+  Widget _timeline(
+    AppLocalizations l,
+    TrainingProgram program,
+    List<CoachSession> sessions,
+    ProgramWeekState view,
+  ) {
     final days = [
       for (final day in program.days)
-        if (day.weekIndex == _week && !day.isRest) day,
+        if (day.weekIndex == view.week && !day.isRest) day,
     ]..sort((a, b) => a.dayOfWeek.compareTo(b.dayOfWeek));
 
     if (days.isEmpty) {
@@ -17,7 +22,7 @@ extension _ProgramDetailScreenStateSections on _ProgramDetailScreenState {
       );
     }
 
-    final open = _openDay ?? days.first.dayOfWeek;
+    final open = view.openDayFor(days.first.dayOfWeek);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
       child: Stack(
@@ -31,7 +36,7 @@ extension _ProgramDetailScreenStateSections on _ProgramDetailScreenState {
           Column(
             children: [
               for (final day in days) ...[
-                _node(l, program, sessions, day, open == day.dayOfWeek),
+                _node(l, program, sessions, day, open == day.dayOfWeek, open),
                 const SizedBox(height: 14),
               ],
             ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -10,6 +11,7 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../programs/di/programs_module.dart';
 import '../../domain/training_program.dart';
+import '../program_view_cubits.dart';
 import '../programs_cubit.dart';
 import '../widgets/program_plan_card.dart';
 import 'new_program_screen.dart';
@@ -34,14 +36,11 @@ class ProgramPlansScreen extends StatefulWidget {
   State<ProgramPlansScreen> createState() => _ProgramPlansScreenState();
 }
 
-enum _PlanFilter { all, active, expired }
 
 class _ProgramPlansScreenState extends State<ProgramPlansScreen> {
   ProgramsCubit? _programs;
   final TextEditingController _search = TextEditingController();
-  _PlanFilter _filter = _PlanFilter.all;
-  bool _newestFirst = true;
-  String _query = '';
+  final ProgramListCubit _list = ProgramListCubit();
 
   @override
   void didChangeDependencies() {
@@ -60,16 +59,23 @@ class _ProgramPlansScreenState extends State<ProgramPlansScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    return BlocBuilder<ProgramListCubit, ProgramListState>(
+      bloc: _list,
+      builder: (context, list) => _screen(l, list),
+    );
+  }
+
+  Widget _screen(AppLocalizations l, ProgramListState list) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _header(l),
+            _header(l, list),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-              child: _searchField(l),
+              child: _searchField(l, list),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -120,20 +126,20 @@ class _ProgramPlansScreenState extends State<ProgramPlansScreen> {
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          _chip(l.plansFilterAll, all.length, _PlanFilter.all),
+          _chip(l.plansFilterAll, all.length, ProgramListFilter.all),
           const SizedBox(width: 8),
-          _chip(l.plansFilterActive, active, _PlanFilter.active),
+          _chip(l.plansFilterActive, active, ProgramListFilter.active),
           const SizedBox(width: 8),
-          _chip(l.plansFilterExpired, expired, _PlanFilter.expired),
+          _chip(l.plansFilterExpired, expired, ProgramListFilter.expired),
         ],
       ),
     );
   }
 
-  Widget _chip(String label, int count, _PlanFilter filter) {
-    final selected = _filter == filter;
+  Widget _chip(String label, int count, ProgramListFilter filter) {
+    final selected = _list.state.filter == filter;
     return GestureDetector(
-      onTap: () => setState(() => _filter = filter),
+      onTap: () => _list.pickFilter(filter),
       behavior: HitTestBehavior.opaque,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
@@ -170,12 +176,12 @@ class _ProgramPlansScreenState extends State<ProgramPlansScreen> {
   // ----------------------------------------------------------------- the list
 
   List<TrainingProgram> _visible(List<TrainingProgram> all) {
-    final query = _query.trim().toLowerCase();
+    final query = _list.state.query.trim().toLowerCase();
     final rows = [
       for (final program in all)
         if (_matchesFilter(program) && _matchesQuery(program, query)) program,
     ];
-    if (_newestFirst) {
+    if (_list.state.newestFirst) {
       rows.sort((a, b) {
         final left = a.createdAt;
         final right = b.createdAt;
@@ -189,10 +195,10 @@ class _ProgramPlansScreenState extends State<ProgramPlansScreen> {
     return rows;
   }
 
-  bool _matchesFilter(TrainingProgram program) => switch (_filter) {
-        _PlanFilter.all => true,
-        _PlanFilter.active => program.isActive,
-        _PlanFilter.expired => !program.isActive,
+  bool _matchesFilter(TrainingProgram program) => switch (_list.state.filter) {
+        ProgramListFilter.all => true,
+        ProgramListFilter.active => program.isActive,
+        ProgramListFilter.expired => !program.isActive,
       };
 
   bool _matchesQuery(TrainingProgram program, String query) {

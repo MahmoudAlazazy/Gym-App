@@ -1,7 +1,7 @@
 part of 'program_plans_screen.dart';
 
 extension _ProgramPlansScreenStateSections on _ProgramPlansScreenState {
-  Widget _header(AppLocalizations l) {
+  Widget _header(AppLocalizations l, ProgramListState list) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 6, 14, 0),
       child: Row(
@@ -36,15 +36,15 @@ extension _ProgramPlansScreenStateSections on _ProgramPlansScreenState {
             color: AppColors.surfaceAlt,
             icon: const Icon(Icons.tune_rounded,
                 size: 21, color: AppColors.textPrimary),
-            onSelected: (newest) => setState(() => _newestFirst = newest),
+            onSelected: _list.sortNewest,
             itemBuilder: (context) => [
               PopupMenuItem<bool>(
                 value: true,
-                child: _sortRow(l.plansSortNewest, _newestFirst),
+                child: _sortRow(l.plansSortNewest, list.newestFirst),
               ),
               PopupMenuItem<bool>(
                 value: false,
-                child: _sortRow(l.plansSortName, !_newestFirst),
+                child: _sortRow(l.plansSortName, !list.newestFirst),
               ),
             ],
           ),
@@ -53,7 +53,7 @@ extension _ProgramPlansScreenStateSections on _ProgramPlansScreenState {
     );
   }
 
-  Widget _searchField(AppLocalizations l) {
+  Widget _searchField(AppLocalizations l, ProgramListState list) {
     return Container(
       height: 46,
       padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -70,7 +70,7 @@ extension _ProgramPlansScreenStateSections on _ProgramPlansScreenState {
           Expanded(
             child: TextField(
               controller: _search,
-              onChanged: (value) => setState(() => _query = value),
+              onChanged: _list.search,
               textInputAction: TextInputAction.search,
               style: AppTypography.bodyText.copyWith(fontSize: 13.5),
               decoration: InputDecoration(
@@ -85,11 +85,11 @@ extension _ProgramPlansScreenStateSections on _ProgramPlansScreenState {
               ),
             ),
           ),
-          if (_query.isNotEmpty)
+          if (list.query.isNotEmpty)
             GestureDetector(
               onTap: () {
                 _search.clear();
-                setState(() => _query = '');
+                _list.clearSearch();
               },
               child: const Icon(Icons.close_rounded,
                   size: 17, color: AppColors.textSecondary),
