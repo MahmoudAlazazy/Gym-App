@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/app_scope.dart';
@@ -464,15 +465,16 @@ class HomeScreen extends StatelessWidget {
     final fallback = UserAvatar(name: name.isEmpty ? '?' : name, size: 52);
     if (url == null || url.isEmpty) return fallback;
     return ClipOval(
-      child: Image.network(
-        url,
+      child: CachedNetworkImage(
+        imageUrl: url,
         width: 52,
         height: 52,
         fit: BoxFit.cover,
         // Drawn at 52: decoding at the size it was uploaded holds megabytes of
         // pixels for a thumbnail. `UserAvatar` already follows this rule.
-        cacheWidth: (52 * MediaQuery.of(context).devicePixelRatio).round(),
-        errorBuilder: (context, error, stack) => fallback,
+        memCacheWidth: (52 * MediaQuery.of(context).devicePixelRatio).round(),
+        placeholder: (context, url) => fallback,
+        errorWidget: (context, url, error) => fallback,
       ),
     );
   }

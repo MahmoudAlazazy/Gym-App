@@ -3,6 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/di/app_scope.dart';
+import '../../core/network/api_client.dart';
+import '../../core/network/api_config.dart';
+import '../../core/network/secure_token_store.dart';
+import '../../core/network/token_store.dart';
 import '../../core/ui/theme/app_colors.dart';
 import '../../core/ui/theme/app_typography.dart';
 import '../../core/ui/widgets/primary_button.dart';
@@ -18,8 +22,20 @@ import 'widgets/food_search_sheet.dart';
 /// The repository this screen reads with when its caller did not hand it one:
 /// the client the rest of the app shares, so a second client cannot become a
 /// second token refresh on the same expired session.
-ApiNutritionRepository defaultNutritionRepository(BuildContext context) =>
-    ApiNutritionRepository(AppScope.of(context).api!);
+///
+/// The plan feature is API-only, so a build on the demo wiring (which has no
+/// client) still opens the screen with an empty plan rather than crashing: it
+/// gets a client of its own, built from the same one address.
+ApiNutritionRepository defaultNutritionRepository(BuildContext context) {
+  final scope = AppScope.of(context);
+  return ApiNutritionRepository(
+    scope.api ??
+        ApiClient(
+          tokenStore: SessionAwareTokenStore(SecureTokenStore()),
+          baseUrl: ApiConfig.normalizedBaseUrl,
+        ),
+  );
+}
 
 /// One client's nutrition plan, built out of the food catalogue.
 ///

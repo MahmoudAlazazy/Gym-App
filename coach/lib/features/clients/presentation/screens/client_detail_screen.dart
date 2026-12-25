@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/app_scope.dart';
@@ -558,13 +559,17 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
                               : Stack(
                                   fit: StackFit.expand,
                                   children: [
-                                    Image.network(meal.photoUrl!,
+                                    CachedNetworkImage(
+                                        imageUrl: meal.photoUrl!,
                                         fit: BoxFit.cover,
-                                        cacheWidth: (104 *
+                                        memCacheWidth: (104 *
                                                 MediaQuery.of(context)
                                                     .devicePixelRatio)
                                             .round(),
-                                        errorBuilder: (context, error, stack) =>
+                                        placeholder: (context, url) =>
+                                            const ColoredBox(
+                                                color: AppColors.surfaceCard),
+                                        errorWidget: (context, url, error) =>
                                             const ColoredBox(
                                               color: AppColors.surfaceCard,
                                               child: Icon(

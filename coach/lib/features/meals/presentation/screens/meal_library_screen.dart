@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/app_scope.dart';
@@ -150,13 +151,16 @@ class MealLibraryScreen extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: photo == null
                   ? const Icon(Icons.restaurant_outlined, size: 20, color: AppColors.textDim)
-                  : Image.network(photo,
+                  : CachedNetworkImage(
+                      imageUrl: photo,
                       fit: BoxFit.cover,
-                      cacheWidth:
+                      memCacheWidth:
                           (56 * MediaQuery.of(context).devicePixelRatio).round(),
+                      placeholder: (context, url) =>
+                          const ColoredBox(color: AppColors.surfaceAlt),
                       // A picture that does not answer is the same case as no
                       // picture: the tile's own mark, not Flutter's red X.
-                      errorBuilder: (context, error, stack) => const Icon(
+                      errorWidget: (context, url, error) => const Icon(
                           Icons.restaurant_outlined,
                           size: 20,
                           color: AppColors.textDim)),

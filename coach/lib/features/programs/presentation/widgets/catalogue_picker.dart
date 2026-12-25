@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../../../core/error/coach_error_text.dart';
 import '../../../../core/network/api_config.dart';
@@ -270,12 +271,13 @@ class CatalogueThumb extends StatelessWidget {
                 child: const Icon(Icons.image_not_supported_outlined,
                     size: 14, color: AppColors.textDim),
               )
-            : Image.network(
-                '${ApiConfig.normalizedBaseUrl}$value',
+            : CachedNetworkImage(
+                imageUrl: '${ApiConfig.normalizedBaseUrl}$value',
                 fit: BoxFit.cover,
-                cacheWidth:
+                memCacheWidth:
                     (size * MediaQuery.of(context).devicePixelRatio).round(),
-                errorBuilder: (context, error, stack) => Container(
+                placeholder: (context, url) => Container(color: AppColors.surfaceAlt),
+                errorWidget: (context, url, error) => Container(
                   color: AppColors.surfaceAlt,
                   child: const Icon(Icons.image_not_supported_outlined,
                       size: 14, color: AppColors.textDim),

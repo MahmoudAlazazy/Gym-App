@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/network/api_config.dart';
@@ -468,12 +469,13 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
                 color: AppColors.surfaceAlt,
                 child: const Icon(Icons.image_not_supported_outlined, size: 15, color: AppColors.textDim),
               )
-            : Image.network(
-                '${ApiConfig.normalizedBaseUrl}$path',
+            : CachedNetworkImage(
+                imageUrl: '${ApiConfig.normalizedBaseUrl}$path',
                 fit: BoxFit.cover,
-                cacheWidth:
+                memCacheWidth:
                     (40 * MediaQuery.of(context).devicePixelRatio).round(),
-                errorBuilder: (context, error, stack) => Container(
+                placeholder: (context, url) => Container(color: AppColors.surfaceAlt),
+                errorWidget: (context, url, error) => Container(
                   color: AppColors.surfaceAlt,
                   child: const Icon(Icons.image_not_supported_outlined, size: 15, color: AppColors.textDim),
                 ),

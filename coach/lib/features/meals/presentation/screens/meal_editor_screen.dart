@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../../../core/di/app_scope.dart';
 import '../../../../core/services/photo_picker.dart';
@@ -458,13 +459,16 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
               Image.memory(bytes,
                   fit: BoxFit.cover, cacheWidth: _photoDecodeWidth(context))
             else if (url != null)
-              Image.network(url,
+              CachedNetworkImage(
+                  imageUrl: url,
                   fit: BoxFit.cover,
-                  cacheWidth: _photoDecodeWidth(context),
+                  memCacheWidth: _photoDecodeWidth(context),
+                  placeholder: (context, url) =>
+                      const ColoredBox(color: AppColors.surfaceDeep),
                   // A picture that will not load leaves the card that asks for
                   // one: the framework's red X and its English error line are
                   // not something a coach should ever be shown.
-                  errorBuilder: (context, error, stack) => const ColoredBox(
+                  errorWidget: (context, url, error) => const ColoredBox(
                         color: AppColors.surfaceDeep,
                         child: Center(
                           child: Icon(Icons.add_a_photo_outlined,
