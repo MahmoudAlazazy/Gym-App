@@ -168,19 +168,7 @@ route({
 
 /* ------------------------------ coach approvals ------------------------------ */
 
-route({
-  method: 'get',
-  path: '/api/admin/coach-applications',
-  tag: 'Super Admin',
-  summary: 'Coach applications waiting for a decision',
-  auth: 'admin',
-  query: z.object({
-    // No status means every status, which is what the console's "all" filter asks for.
-    status: z.enum(['pending', 'approved', 'rejected']).optional(),
-    page: z.coerce.number().int().min(1).default(1),
-    limit: z.coerce.number().int().min(1).max(100).default(10),
-  }),
-  handler: async ({ query }: Ctx) => {
+async function coachApplications({ query }: Ctx) {
     // The queue is paged here rather than read whole and sliced in the browser:
     // the counts the screen prints are then the server's own, and the request
     // that carries them does not grow with the queue.
@@ -208,7 +196,22 @@ route({
       ...list(items, Number(totals?.status_total ?? 0), page, limit),
       total_all: Number(allTotal?.count ?? 0),
     };
-  },
+}
+
+route({
+  method: 'get',
+  path: '/api/admin/coach-applications',
+  tag: 'Super Admin',
+  summary: 'Coach applications waiting for a decision',
+  auth: 'admin',
+  query: z.object({
+    // No status means every status, which is what the console's "all" filter asks for.
+    status: z.enum(['pending', 'approved', 'rejected']).optional(),
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(10),
+  }),
+  handler: coachApplications,
+
 });
 
 route({
@@ -761,15 +764,16 @@ route({
   method: 'get',
   path: '/api/admin/applications',
   tag: 'Super Admin',
-  summary: 'Alias of /api/admin/coach-applications',
+  summary: 'Alias of /api/admin/coach-applications (same handler, same answer)',
+  description:
+    'Kept so an older caller does not break. It used to be a second, unpaged implementation that read the whole queue and drifted from the real one; it now runs the same handler.',
   auth: 'admin',
-  handler: async () => {
-    const items = await q<any>(
-      `select a.*, u.email, u.full_name from api.coach_applications a join api.users u on u.id = a.coach_id
-        where a.status = 'pending' order by a.created_at asc`,
-    );
-    return { items };
-  },
+  query: z.object({
+    status: z.enum(['pending', 'approved', 'rejected']).optional(),
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(10),
+  }),
+  handler: coachApplications,
 });
 
 route({

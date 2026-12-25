@@ -38,7 +38,11 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const routes: RouteSpec[] = [];
 
-/** Every route is versioned: /api/client/... is served at /api/v1/client/... */
+/**
+ * Every route is versioned: /api/client/... is served at /api/v1/client/...
+ * The unversioned path keeps answering as an alias (see registerRoutes), and
+ * only the versioned path is documented.
+ */
 export const API_VERSION = 'v1';
 export function versionedPath(path: string): string {
   return path.replace(/^\/api\//, `/api/${API_VERSION}/`);
@@ -143,7 +147,13 @@ export function registerRoutes(app: Express): void {
         next(err);
       }
     };
-    (app as any)[spec.method](versionedPath(spec.path), handler);
+    const canonical = versionedPath(spec.path);
+    (app as any)[spec.method](canonical, handler);
+    // The unversioned path answers too. Both shapes were in use - the apps call
+    // /api/v1, and an older build calls /api - and one of them 404ing was a
+    // deployment trap, not a version policy. The versioned path stays canonical:
+    // it is what the OpenAPI document describes and what api_version reports.
+    if (canonical !== spec.path) (app as any)[spec.method](spec.path, handler);
   }
 }
 
