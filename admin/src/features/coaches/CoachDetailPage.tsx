@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { coachDetail } from '../../data/coachDetail';
@@ -5,6 +6,7 @@ import { setAccountStatus } from '../../data/people';
 import { activityLabel } from '../../data/activity';
 import { formatCents } from '../../domain/money';
 import { periodLabel, SUBSCRIPTION_STATUS_LABELS, SUBSCRIPTION_STATUS_TONE } from '../../domain/subscription';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { formatDay, formatTimestamp, relativeDay } from '../../lib/format';
 import { Avatar } from '../../ui/Avatar';
 import { Badge } from '../../ui/Badge';
@@ -21,6 +23,8 @@ import { counted } from '../../lib/arabic';
 /** One coach: his numbers, his plans, and the people under him. */
 export default function CoachDetailPage() {
   const { coachId = '' } = useParams();
+  // Before any early return: a hook after one changes the hook list between renders.
+  const [confirming, setConfirming] = useState(false);
   const queryClient = useQueryClient();
   // The API enforces a suspension; this button only asks for it.
   const suspension = useMutation({
@@ -85,7 +89,7 @@ export default function CoachDetailPage() {
               <Button
                 variant={coach.accountStatus === 'suspended' ? 'primary' : 'secondary'}
                 disabled={suspension.isPending}
-                onClick={() => suspension.mutate(coach.accountStatus !== 'suspended')}
+                onClick={() => setConfirming(coach.accountStatus !== 'suspended')}
               >
                 {coach.accountStatus === 'suspended' ? t('رجّع الحساب') : t('وقف الحساب')}
               </Button>
@@ -236,6 +240,28 @@ export default function CoachDetailPage() {
           )}
         </div>
       </Card>
+      <ConfirmDialog
+        open={confirming}
+        title={coach.accountStatus === 'suspended' ? t('ترجّع حساب المدرب؟') : t('توقف حساب المدرب؟')}
+        body={
+          coach.accountStatus === 'suspended'
+            ? t('الحساب يرجع نشط، وخططه تفضل زي ما هي، ويقدر يدخل تاني.')
+            : t('الإيقاف بيمنع دخوله التطبيق وكل نداء منه، وعملاؤه بيفضلوا على اشتراكاتهم زي ما هي.')
+        }
+        facts={[
+          { label: t('المدرب'), value: coach.name ?? t('مدرب من غير اسم') },
+          { label: t('العملاء'), value: String(coach.clientsCount) },
+        ]}
+        warning={coach.accountStatus === 'suspended' ? null : t('ده بيقفل شغله مع عملائه: مش هيقدر يرد على شات ولا ينشر خطة.')}
+        confirmLabel={coach.accountStatus === 'suspended' ? t('أيوه، رجّعه') : t('أيوه، وقفه')}
+        busy={suspension.isPending}
+        onConfirm={() => {
+          setConfirming(false);
+          suspension.mutate(coach.accountStatus !== 'suspended');
+        }}
+        onClose={() => setConfirming(false)}
+      />
+
     </div>
   );
 }

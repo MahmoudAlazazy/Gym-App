@@ -14,6 +14,7 @@ import { Notice } from '../../ui/Notice';
 import { Pagination } from '../../ui/Pagination';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Skeleton } from '../../ui/Skeleton';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { DocumentLink } from '../receipts/DocumentLink';
 import { ReceiptPreview } from '../receipts/ReceiptPreview';
 import { t, tt } from '../../lib/copy';
@@ -226,6 +227,7 @@ function ApplicationDetail(props: {
 }) {
   const { application } = props;
   const [note, setNote] = useState('');
+  const [pending, setPending] = useState<'approve' | 'reject' | null>(null);
   const open = application.status === 'pending' || application.status === 'draft';
   return (
     <div className="pane-enter flex min-h-0 flex-1 flex-col">
@@ -312,14 +314,14 @@ function ApplicationDetail(props: {
                 loading={props.busy}
                 disabled={application.verificationPath === null}
                 title={application.verificationPath === null ? t('قاعدة البيانات بترفض القبول من غير مستند إثبات.') : undefined}
-                onClick={() => props.onReview(true, note.trim() === '' ? null : note.trim())}
+                onClick={() => setPending('approve')}
               >
                 {' '}{t('قبول')}{' '}</Button>
               <Button
                 size="sm"
                 variant="secondary"
                 disabled={props.busy}
-                onClick={() => props.onReview(false, note.trim() === '' ? null : note.trim())}
+                onClick={() => setPending('reject')}
               >
                 {' '}{t('رفض')}{' '}</Button>
             </div>
@@ -350,6 +352,30 @@ function ApplicationDetail(props: {
           </div>
         )}
       </ActionBar>
+
+      <ConfirmDialog
+        open={pending !== null}
+        title={pending === 'approve' ? t('قبول الطلب؟') : t('رفض الطلب؟')}
+        body={
+          pending === 'approve'
+            ? t('القبول بيرقّي الحساب لمدرب، ويكتب صفه في الدليل، ويبعتله بريد بالنتيجة. القرار مش بيتلغى من الكونسول.')
+            : t('الرفض بيقفل الطلب بس، والحساب بيفضل زي ما هو، والسبب اللي كتبته يوصل للمتقدم.')
+        }
+        facts={[
+          { label: t('المتقدم'), value: application.fullName ?? t('متقدم من غير اسم') },
+          { label: t('البريد الإلكتروني'), value: application.email ?? t('غير مذكور') },
+          { label: t('الموبايل'), value: application.phone ?? t('غير مذكور') },
+        ]}
+        warning={pending === 'approve' ? t('الترقية مش بترجع بضغطة: إرجاع الحساب لعميل إجراء على الخادم.') : null}
+        confirmLabel={pending === 'approve' ? t('أيوه، اقبل ورقّي') : t('أيوه، ارفض')}
+        busy={props.busy}
+        onConfirm={() => {
+          const decision = pending;
+          setPending(null);
+          if (decision) props.onReview(decision === 'approve', note.trim() === '' ? null : note.trim());
+        }}
+        onClose={() => setPending(null)}
+      />
     </div>
   );
 }

@@ -13,6 +13,7 @@ import { EmptyState } from '../../ui/EmptyState';
 import { Notice } from '../../ui/Notice';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Skeleton } from '../../ui/Skeleton';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { cn } from '../../lib/cn';
 import { t, tt } from '../../lib/copy';
 import { counted } from '../../lib/arabic';
@@ -64,6 +65,7 @@ export default function SettingsPage() {
   const [basis, setBasis] = useState<'' | CommissionBasis>('');
   const [saved, setSaved] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [confirming, setConfirming] = useState(false);
 
   const current = settings.data?.status === 'ok' ? settings.data.settings : null;
 
@@ -312,7 +314,7 @@ export default function SettingsPage() {
           </div>
 
           <div className="band mt-6 flex flex-wrap items-center gap-3 px-5 py-4">
-            <Button loading={save.isPending} disabled={anyInvalid} onClick={() => save.mutate()}>
+            <Button loading={save.isPending} disabled={anyInvalid} onClick={() => setConfirming(true)}>
               {' '}{t('حفظ')}{' '}</Button>
             {saved ? <p className="text-xs text-green">{t('تم الحفظ.')}</p> : null}
             {anyInvalid ? <p className="text-xs text-red">{t('النسبة بين 0 و 100.')}</p> : null}
@@ -325,6 +327,25 @@ export default function SettingsPage() {
           </div>
         </Card>
       ) : null}
+
+      <ConfirmDialog
+        open={confirming}
+        title={t('تحفظ النسب دي؟')}
+        body={t('النسبة بتحكم كل حساب عمولة في شاشات المال من اللحظة دي: اللي بيتخصم من اشتراكات المدربين ومدفوعات العملاء.')}
+        facts={[
+          { label: t('نسبة اشتراك المدرب'), value: coachValue === null ? t('بدون') : `${coachValue}%` },
+          { label: t('نسبة دفع العميل'), value: clientValue === null ? t('بدون') : `${clientValue}%` },
+          { label: t('بتتطبق على'), value: basis === '' ? t('لا يوجد اختيار') : (BASIS_OPTIONS.find((option) => option.value === basis)?.label ?? '') },
+        ]}
+        warning={t('الحفظ بيغيّر أرقام كل شاشة مال، ومفيش سجل تغييرات في الواجهة يرجّع النسبة القديمة.')}
+        confirmLabel={t('أيوه، احفظ')}
+        busy={save.isPending}
+        onConfirm={() => {
+          setConfirming(false);
+          save.mutate();
+        }}
+        onClose={() => setConfirming(false)}
+      />
     </div>
   );
 }
