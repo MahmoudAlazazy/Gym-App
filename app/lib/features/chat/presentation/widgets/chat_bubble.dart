@@ -120,13 +120,17 @@ class ChatBubble extends StatelessWidget {
           decoration: BoxDecoration(
             color: mine ? const Color(0x1AE6171F) : const Color(0xFF141414),
             borderRadius: mine
-                ? const BorderRadiusDirectional.horizontal(
-                    start: Radius.circular(12))
+                ? const BorderRadiusDirectional.only(
+                    topStart: Radius.circular(12),
+                    topEnd: Radius.circular(12),
+                    bottomStart: Radius.circular(12),
+                  )
                 : const BorderRadiusDirectional.horizontal(
                     end: Radius.circular(12)),
             border: Border.all(
-                color: mine ? AppColors.red : const Color(0xFF3A3A3D),
-                width: 2),
+              color: mine ? const Color(0x4DE6171F) : const Color(0xFF3A3A3D),
+              width: 2,
+            ),
           ),
           // Contrast, measured rather than eyeballed: white on #E6171F is 4.66:1
           // and the incoming #DCDCDE on #232323 is 10.8:1, both at or above the
