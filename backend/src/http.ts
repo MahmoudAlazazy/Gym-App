@@ -107,6 +107,8 @@ export function registerRoutes(app: Express): void {
     const handler = async (req: Request, res: Response, next: NextFunction) => {
       try {
       const user = await userFromRequest(req);
+      // Kept on the request so a fault can name the account it happened to.
+      (req as any).userId = user?.id ?? null;
       if (spec.auth !== 'public' && !user) {
         throw new ApiError(401, 'unauthorized', 'This endpoint needs a Bearer access token');
       }

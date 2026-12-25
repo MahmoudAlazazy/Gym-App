@@ -56,6 +56,36 @@ route({
   },
 });
 
+/* ------------------------------ errors ------------------------------ */
+
+route({
+  method: 'get',
+  path: '/api/admin/errors',
+  tag: 'Super Admin',
+  summary: 'Recent server faults, newest first',
+  description:
+    'One row per unhandled fault, with the request id the response carried, so a report from a user can be traced to the stack that caused it. Rows older than ERROR_RETENTION_DAYS (30 by default) are deleted on a timer.',
+  auth: 'admin',
+  query: z.object({
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(20),
+    request_id: z.string().trim().max(120).optional(),
+  }),
+  handler: async ({ query }: Ctx) => {
+    const { page, limit, offset } = pagination(query);
+    const params: unknown[] = [];
+    const clause = query.request_id ? 'where request_id = $1' : '';
+    if (query.request_id) params.push(query.request_id);
+    const total = await one<{ count: string }>(`select count(*)::text as count from api.error_log ${clause}`, params);
+    const items = await q<any>(
+      `select id, message, stack, method, route, status, request_id, user_id, source, created_at
+         from api.error_log ${clause} order by created_at desc limit ${limit} offset ${offset}`,
+      params,
+    );
+    return list(items, Number(total?.count ?? 0), page, limit);
+  },
+});
+
 /* ------------------------------ users ------------------------------ */
 
 route({

@@ -6,6 +6,7 @@ import { initMailer } from './mailer';
 import { hashPassword } from './auth';
 import { startLiveChannel, stopLiveChannel } from './live';
 import { startWorker, stopWorker } from './jobs';
+import { logError } from './errors';
 
 async function ensureAdmin(): Promise<void> {
   const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
@@ -61,7 +62,22 @@ async function main(): Promise<void> {
   process.on('SIGINT', () => void shutdown('SIGINT'));
 }
 
+// A fault outside any request still has to be readable afterwards.
+process.on('unhandledRejection', (reason: any) => {
+  logError({
+    message: reason?.message || String(reason),
+    stack: reason?.stack ?? null,
+    source: 'process',
+  });
+  console.error('[boot] unhandled rejection', reason?.message || reason);
+});
+process.on('uncaughtException', (error: any) => {
+  logError({ message: error?.message || String(error), stack: error?.stack ?? null, source: 'process' });
+  console.error('[boot] uncaught exception', error?.message || error);
+});
+
 main().catch((err) => {
+  logError({ message: err?.message || String(err), stack: err?.stack ?? null, source: 'process' });
   console.error('[boot] failed:', err?.message || err);
   process.exit(1);
 });

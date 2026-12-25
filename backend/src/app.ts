@@ -22,6 +22,7 @@ import './routes/coach';
 import './routes/nutrition';
 import './routes/admin';
 import './routes/content';
+import { logError } from './errors';
 
 export function createApp() {
   const app = express();
@@ -202,6 +203,17 @@ export function createApp() {
       res.status(413).json({ error: { code: 'payload_too_large', message: 'Body too large' }, meta: { request_id: (_req as any).requestId ?? null } });
       return;
     }
+    // Written down before it is answered: the response carries the request id,
+    // and this row is what that id points at.
+    logError({
+      message: err?.message || String(err),
+      stack: err?.stack ?? null,
+      method: (_req as any).method,
+      route: (_req as any).originalUrl || (_req as any).url,
+      status: 500,
+      requestId: (_req as any).requestId ?? null,
+      userId: (_req as any).userId ?? null,
+    });
     console.error('[api] unhandled error', err);
     res.status(500).json({
       error: { code: 'internal_error', message: 'Something went wrong on our side.' },
