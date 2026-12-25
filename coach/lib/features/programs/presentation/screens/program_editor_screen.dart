@@ -7,13 +7,13 @@ import '../../../../core/ui/widgets/primary_button.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/widgets/section_card.dart';
-import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../sessions/domain/coach_session.dart';
 import '../../di/programs_module.dart';
 import '../../domain/training_program.dart';
 import '../program_editor_cubit.dart';
 import '../programs_cubit.dart';
+import '../widgets/program_day_row.dart';
 import '../../../../core/observability/app_log.dart';
 
 part 'program_editor_screen_sections.dart';
@@ -302,7 +302,11 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
                         const SizedBox(height: 12),
                         // Sunday first, the way the client app's week runs.
                         for (final weekday in _weekOrder)
-                          _dayRow(context, l, weekday),
+                          ProgramDayRow(
+                            weekday: weekday,
+                            day: _day(_week, weekday),
+                            onTap: () => _pickSession(weekday),
+                          ),
                       ],
                     ),
                   ),
