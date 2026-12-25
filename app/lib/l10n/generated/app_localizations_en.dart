@@ -1120,7 +1120,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enterValidEmail => 'Enter a valid email address.';
 
   @override
-  String get passwordTooShort => 'The password needs at least 6 characters.';
+  String get passwordTooShort => 'The password needs at least 8 characters.';
 
   @override
   String get passwordsDoNotMatch => 'The two passwords do not match.';

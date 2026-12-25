@@ -132,7 +132,7 @@ class ResetPasswordController extends ChangeNotifier {
   Future<bool> savePassword(AppLocalizations t) async {
     final typed = password.text;
     _change(() {
-      passwordProblem = typed.length < 6 ? t.passwordTooShort : null;
+      passwordProblem = typed.length < 8 ? t.passwordTooShort : null;
       confirmProblem = confirm.text == typed ? null : t.passwordsDoNotMatch;
     });
     if (passwordProblem != null || confirmProblem != null) return false;

@@ -14,7 +14,7 @@ class AccountFormState {
   final bool obscure;
 
   /// An address has an @ in it and a password is long enough to be one.
-  bool get ready => email.trim().contains('@') && password.length >= 6;
+  bool get ready => email.trim().contains('@') && password.length >= 8;
 
   AccountFormState copyWith({String? email, String? password, bool? obscure}) =>
       AccountFormState(

@@ -169,8 +169,8 @@ class ResetPasswordCubit extends Cubit<ResetPasswordState> {
     required ResetWords words,
   }) async {
     emit(state.copyWith(
-      passwordProblem: password.length < 6 ? words.passwordTooShort : null,
-      clearPasswordProblem: password.length >= 6,
+      passwordProblem: password.length < 8 ? words.passwordTooShort : null,
+      clearPasswordProblem: password.length >= 8,
       confirmProblem: confirm == password ? null : words.passwordsDontMatch,
       clearConfirmProblem: confirm == password,
     ));

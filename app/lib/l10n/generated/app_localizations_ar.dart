@@ -1130,7 +1130,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enterValidEmail => 'اكتب بريد إلكتروني صحيح.';
 
   @override
-  String get passwordTooShort => 'كلمة السر لازم 6 حروف على الأقل.';
+  String get passwordTooShort => 'كلمة السر لازم 8 حروف على الأقل.';
 
   @override
   String get passwordsDoNotMatch => 'كلمتين السر مش زي بعض.';

@@ -508,7 +508,7 @@
   "languageStoredOnDevice": "محفوظة على الجهاز ده. بتفضل زي ما هي بعد ما تقفل التطبيق.",
   "enterYourName": "اكتب اسمك.",
   "enterValidEmail": "اكتب بريد إلكتروني صحيح.",
-  "passwordTooShort": "كلمة السر لازم 6 حروف على الأقل.",
+  "passwordTooShort": "كلمة السر لازم 8 حروف على الأقل.",
   "passwordsDoNotMatch": "كلمتين السر مش زي بعض.",
   "confirmYourEmail": "افتح بريدك وأكد العنوان، وبعدها سجّل الدخول.",
   "emailAlreadyUsed": "البريد ده عليه حساب بالفعل. سجّل الدخول بدل كده.",

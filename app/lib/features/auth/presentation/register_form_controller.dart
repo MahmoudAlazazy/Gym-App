@@ -68,7 +68,7 @@ class RegisterFormController extends ChangeNotifier {
       _change(() => problem = t.enterValidEmail);
       return null;
     }
-    if (password.text.length < 6) {
+    if (password.text.length < 8) {
       _change(() => problem = t.passwordTooShort);
       return null;
     }
