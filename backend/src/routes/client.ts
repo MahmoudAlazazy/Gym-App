@@ -1663,6 +1663,17 @@ route({
   },
 });
 
+route({
+  method: 'get',
+  path: '/api/payment-destinations',
+  tag: 'Client',
+  summary: 'Where money is sent, for any signed-in account',
+  description:
+    'The list the admin keeps: Vodafone Cash, InstaPay, a bank account, and whatever else he adds. Both apps draw it above the receipt upload, and neither carries a number of its own.',
+  auth: 'any',
+  handler: async () => ({ items: await paymentDestinations() }),
+});
+
 /* ------------------------------ the client's own plan ------------------------------ */
 
 route({

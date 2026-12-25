@@ -95,12 +95,14 @@ export async function recordPayment(opts: {
   /** Derived from the row when left out: money with a client on it is a client
    *  payment, money without one is a coach paying the platform. */
   kind?: PaymentKind;
+  /** How long the money buys, when whoever recorded it said. */
+  duration_months?: number | null;
 }) {
   const kind: PaymentKind =
     opts.kind ?? (opts.coach_id ? (opts.client_id ? 'client_payment' : 'coach_subscription') : 'client_platform');
   return one<any>(
-    `insert into api.payments (subscription_id, client_id, coach_id, amount_cents, currency, status, method, reference, raw, kind)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning *`,
+    `insert into api.payments (subscription_id, client_id, coach_id, amount_cents, currency, status, method, reference, raw, kind, duration_months)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning *`,
     [
       opts.subscription_id,
       opts.client_id,
@@ -112,6 +114,7 @@ export async function recordPayment(opts: {
       opts.reference ?? null,
       opts.raw ? JSON.stringify(opts.raw) : null,
       kind,
+      opts.duration_months ?? null,
     ],
   );
 }

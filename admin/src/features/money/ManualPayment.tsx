@@ -11,6 +11,24 @@ import { listCoachOptions } from '../../data/coaches';
 import { listClientOptions } from '../../data/money';
 import { t } from '../../lib/copy';
 
+/** One month to twelve, the way the admin says them. */
+const DURATION_MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+const DURATION_LABELS: Record<number, string> = {
+  1: t('شهر'),
+  2: t('شهرين'),
+  3: t('3 شهور'),
+  4: t('4 شهور'),
+  5: t('5 شهور'),
+  6: t('6 شهور'),
+  7: t('7 شهور'),
+  8: t('8 شهور'),
+  9: t('9 شهور'),
+  10: t('10 شهور'),
+  11: t('11 شهر'),
+  12: t('سنة'),
+};
+
 /**
  * Recording money by hand.
  *
@@ -25,6 +43,8 @@ export function ManualPayment({ clientPaymentPercent }: { clientPaymentPercent: 
   const [coachId, setCoachId] = useState('');
   const [clientId, setClientId] = useState('');
   const [method, setMethod] = useState('');
+  const [duration, setDuration] = useState(1);
+  const [durationOpen, setDurationOpen] = useState(false);
 
   const coaches = useQuery({ queryKey: ['coach-options'], queryFn: listCoachOptions });
   const clients = useQuery({ queryKey: ['client-options'], queryFn: listClientOptions });
@@ -39,6 +59,7 @@ export function ManualPayment({ clientPaymentPercent }: { clientPaymentPercent: 
     mutationFn: () =>
       recordPayment({
         kind,
+        durationMonths: duration,
         amountCents,
         coachId: kind === 'client_platform' ? null : coachId || null,
         clientId: kind === 'coach_subscription' ? null : clientId || null,
@@ -132,6 +153,47 @@ export function ManualPayment({ clientPaymentPercent }: { clientPaymentPercent: 
             value={method}
             onChange={(event) => setMethod(event.target.value)}
           />
+        </Field>
+        <Field label={t('المدة')} hint={t('الشهر لحد سنة')} htmlFor="manual-payment-duration">
+          <div className="relative">
+            <button
+              id="manual-payment-duration"
+              type="button"
+              aria-haspopup="listbox"
+              aria-expanded={durationOpen}
+              onClick={() => setDurationOpen((open) => !open)}
+              className="flex h-11 w-full items-center justify-between rounded-xl border border-hairline bg-field px-3.5 text-start text-sm text-fg"
+            >
+              <span>{DURATION_LABELS[duration]}</span>
+              <span className="text-fg-dim">▾</span>
+            </button>
+            {durationOpen ? (
+              <ul
+                role="listbox"
+                className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-xl border border-hairline-strong bg-surface-card p-1 shadow-lg"
+              >
+                {DURATION_MONTHS.map((months) => (
+                  <li key={months}>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={months === duration}
+                      onClick={() => {
+                        setDuration(months);
+                        setDurationOpen(false);
+                      }}
+                      className={
+                        'w-full rounded-lg px-3 py-2 text-start text-[13px] ' +
+                        (months === duration ? 'bg-surface-alt text-fg' : 'text-fg-secondary hover:bg-surface-alt')
+                      }
+                    >
+                      {DURATION_LABELS[months]}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
         </Field>
       </div>
 

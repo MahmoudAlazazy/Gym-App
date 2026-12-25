@@ -246,6 +246,8 @@ export async function saveClientPlan(input: { monthlyCents: number; quarterlyCen
 
 export interface RecordPaymentInput {
   kind: PaymentKind;
+  /** How long the money buys, in months: 1 to 12. */
+  durationMonths: number;
   amountCents: number;
   coachId: string | null;
   clientId: string | null;
@@ -257,6 +259,7 @@ export interface RecordPaymentInput {
 export async function recordPayment(input: RecordPaymentInput): Promise<void> {
   await api.post('/api/v1/admin/payments', {
     kind: input.kind,
+    duration_months: input.durationMonths,
     amount_cents: input.amountCents,
     coach_id: input.coachId ?? undefined,
     client_id: input.clientId ?? undefined,

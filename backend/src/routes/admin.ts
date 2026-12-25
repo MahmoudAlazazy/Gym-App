@@ -908,6 +908,8 @@ route({
     // client with no coach paying the platform his own subscription. The last
     // two are the platform's in full.
     kind: z.enum(['client_payment', 'coach_subscription', 'client_platform']).optional(),
+    // How long this money buys: one month to a year, or nothing said.
+    duration_months: z.coerce.number().int().min(1).max(12).optional(),
     amount_cents: z.coerce.number().int().min(0).max(100_000_000),
     currency: z.string().trim().length(3).default('EGP'),
     status: z.enum(['pending', 'paid', 'failed', 'refunded']).default('paid'),
@@ -927,6 +929,7 @@ route({
       status: body.status,
       method: body.method ?? 'manual',
       reference: body.reference ?? null,
+      duration_months: body.duration_months ?? null,
     });
     // Money written by hand is money somebody has to be able to explain later.
     await audit({
@@ -935,7 +938,7 @@ route({
       action: 'payment.record',
       entity: 'payment',
       entityId: row?.id ?? null,
-      details: { amount_cents: body.amount_cents, currency: body.currency, status: body.status, coach_id: body.coach_id, kind: row?.kind }, 
+      details: { amount_cents: body.amount_cents, currency: body.currency, status: body.status, coach_id: body.coach_id, kind: row?.kind, duration_months: body.duration_months ?? null }, 
     });
     return { payment: row };
   },
