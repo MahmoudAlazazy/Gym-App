@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -6,6 +7,7 @@ import '../../../../core/ui/widgets/auth_surface.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../account_form_cubit.dart';
 import '../widgets/coach_fields.dart';
 
 /// The account the application will belong to. A coach arrives here with
@@ -25,20 +27,26 @@ class AccountScreen extends StatefulWidget {
 class _AccountScreenState extends State<AccountScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
-  bool _obscure = true;
+  final AccountFormCubit _cubit = AccountFormCubit();
 
   @override
   void dispose() {
     _email.dispose();
     _password.dispose();
+    _cubit.close();
     super.dispose();
   }
-
-  bool get _ready => _email.text.trim().contains('@') && _password.text.length >= 6;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    return BlocBuilder<AccountFormCubit, AccountFormState>(
+      bloc: _cubit,
+      builder: (context, form) => _screen(l, form),
+    );
+  }
+
+  Widget _screen(AppLocalizations l, AccountFormState form) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Stack(
@@ -80,19 +88,19 @@ class _AccountScreenState extends State<AccountScreen> {
                         label: l.emailAddress,
                         controller: _email,
                         keyboard: TextInputType.emailAddress,
-                        onChanged: (_) => setState(() {}),
+                        onChanged: _cubit.setEmail,
                       ),
                       const SizedBox(height: 12),
                       CoachField(
                         icon: Icons.lock_outline,
                         label: l.password,
                         controller: _password,
-                        obscure: _obscure,
-                        onChanged: (_) => setState(() {}),
+                        obscure: form.obscure,
+                        onChanged: _cubit.setPassword,
                         trailing: GestureDetector(
-                          onTap: () => setState(() => _obscure = !_obscure),
+                          onTap: _cubit.toggleObscure,
                           child: Icon(
-                              _obscure
+                              form.obscure
                                   ? Icons.visibility_outlined
                                   : Icons.visibility_off_outlined,
                               size: 18,
@@ -102,7 +110,7 @@ class _AccountScreenState extends State<AccountScreen> {
                       const SizedBox(height: 22),
                       PrimaryButton(
                         label: l.continueLabel,
-                        onPressed: !_ready ? null : () => widget.onContinue(_email.text.trim(), _password.text),
+                        onPressed: !form.ready ? null : () => widget.onContinue(_email.text.trim(), _password.text),
                       ),
                       const SizedBox(height: 10),
                       TextButton(
