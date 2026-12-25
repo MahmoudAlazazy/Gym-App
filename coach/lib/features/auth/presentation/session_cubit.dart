@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/app_exception.dart';
 import '../data/coach_repository.dart';
+import 'reset_password_cubit.dart';
 import '../domain/coach_application_state.dart';
 import '../domain/coach_profile.dart';
 import '../../../core/observability/app_log.dart';
@@ -37,7 +38,7 @@ class SessionState {
 /// The coach app is coach-only: an account that signs in but is not a coach is
 /// told so plainly instead of being shown a coach's screens with nothing in
 /// them.
-class SessionCubit extends Cubit<SessionState> {
+class SessionCubit extends Cubit<SessionState> implements ResetPasswordSource {
   SessionCubit(this._repo, {Stream<void>? expired}) : super(const SessionState()) {
     // A refresh that could not happen has already cleared the tokens: the coach
     // is signed out now, not at the next launch.
