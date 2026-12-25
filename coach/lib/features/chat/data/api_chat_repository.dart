@@ -64,12 +64,27 @@ class ApiChatRepository implements ChatRepository {
     final first = await loadThread(clientId);
     final opened = first.getOrElse((_) => const <ChatMessage>[]);
     yield opened;
-    yield* Stream<List<ChatMessage>>.periodic(pollInterval)
-        .asyncMap((_) => loadThread(clientId))
-        .map((result) => result.getOrElse((_) => opened))
-        .handleError((Object _) {
-      // A failed poll leaves the last good thread on screen; the next tick retries.
-    });
+    var last = opened;
+    var wait = pollInterval;
+    // A quiet thread is polled less and less, up to this cap: the cost of an
+    // open thread follows the conversation instead of the clock.
+    final idleCap = pollInterval * 5;
+    while (true) {
+      await Future<void>.delayed(wait);
+      final result = await loadThread(clientId);
+      final next = result.getOrElse((_) => last);
+      final changed = next.length != last.length ||
+          (next.isNotEmpty && last.isNotEmpty && next.last.id != last.last.id);
+      if (changed) {
+        last = next;
+        wait = pollInterval;
+        yield next;
+      } else {
+        // Nothing new: back off, and say nothing. A failed poll lands here too,
+        // so the last good thread stays on screen and the next tick retries.
+        wait = wait * 2 > idleCap ? idleCap : wait * 2;
+      }
+    }
   }
 
   @override

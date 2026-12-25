@@ -12,6 +12,7 @@ class PendingMessage {
     this.seconds,
     this.localBytes,
     this.failed = false,
+    this.uploadedUrl,
   });
 
   final String localId;
@@ -22,11 +23,16 @@ class PendingMessage {
   final List<int>? localBytes;
   final bool failed;
 
+  /// The file's address once it has reached the server. Kept on the message so
+  /// a send that failed after the upload retries the send alone: no second copy
+  /// of the same picture, and no file left behind without a message.
+  final String? uploadedUrl;
+
   bool get isImage => attachmentType == 'image' && localBytes != null;
   bool get isAudio => attachmentType == 'audio';
   bool get isVideo => attachmentType == 'video';
 
-  PendingMessage copyWith({bool? failed}) => PendingMessage(
+  PendingMessage copyWith({bool? failed, String? uploadedUrl}) => PendingMessage(
         localId: localId,
         body: body,
         attachmentType: attachmentType,
@@ -34,5 +40,6 @@ class PendingMessage {
         seconds: seconds,
         localBytes: localBytes,
         failed: failed ?? this.failed,
+        uploadedUrl: uploadedUrl ?? this.uploadedUrl,
       );
 }

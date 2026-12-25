@@ -30,6 +30,12 @@ class ApiClient {
     // A free instance that has gone to sleep takes tens of seconds to wake: a
     // read that gives up at twenty reads as "no data" on the screen.
     this.timeout = const Duration(seconds: 35),
+    // A file is not a read: a clip on a slow connection takes longer than any
+    // answer the app waits for, so uploads get their own, longer budget.
+    this.uploadTimeout = const Duration(minutes: 2),
+    // Nothing above this is worth sending: the server refuses it, and the
+    // person waits for a refusal they could have been told at once.
+    this.maxUploadBytes = 25 * 1024 * 1024,
     this.onTokensChanged,
     this.onSessionExpired,
   })  : _tokens = tokenStore,
@@ -40,6 +46,14 @@ class ApiClient {
   final http.Client _http;
   final String _baseUrl;
   final Duration timeout;
+
+  /// How long a file upload may take before it gives up. Separate from
+  /// [timeout], which is sized for a JSON answer.
+  final Duration uploadTimeout;
+
+  /// The largest file the app will send. The server's own limit is the same
+  /// number, so a file refused here would have been refused there too.
+  final int maxUploadBytes;
 
   /// Called after a successful refresh so the session layer can keep the new
   /// pair where it keeps the signed-in user.
@@ -224,6 +238,12 @@ class ApiClient {
   /// way, so a caller never sees a status code.
   Future<Object?> uploadFile(String path,
       {required List<int> bytes, required String filename, String? contentType, bool isRetry = false}) async {
+    if (bytes.length > maxUploadBytes) {
+      throw AppException(
+        'That file is too large to send (limit ${maxUploadBytes ~/ (1024 * 1024)} MB).',
+        code: 'file_too_large',
+      );
+    }
     final token = await _tokens.readAccessToken();
     final request = http.MultipartRequest('POST', _uri(path));
     request.headers['Accept'] = 'application/json';
@@ -240,7 +260,7 @@ class ApiClient {
 
     http.StreamedResponse streamed;
     try {
-      streamed = await _http.send(request).timeout(timeout);
+      streamed = await _http.send(request).timeout(uploadTimeout);
     } on TimeoutException {
       throw const AppException('The upload took too long.', code: 'timeout');
     } catch (_) {

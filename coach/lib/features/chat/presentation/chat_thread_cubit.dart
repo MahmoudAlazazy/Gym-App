@@ -149,9 +149,11 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
 
   Future<void> _deliver(PendingMessage local) async {
     try {
-      String? url;
+      // A file that already reached the server keeps its address: a retry
+      // sends the message, not a second copy of the picture.
+      String? url = local.uploadedUrl;
       final bytes = local.localBytes;
-      if (bytes != null) {
+      if (url == null && bytes != null) {
         final uploaded = local.attachmentType == 'image'
             ? await _repo.uploadChatPhoto(bytes: bytes, extension: local.extension ?? 'jpg')
             : await _repo.uploadVoice(bytes: bytes, extension: local.extension ?? 'm4a');
@@ -160,6 +162,7 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
           return;
         }
         url = uploaded.getOrElse((_) => '');
+        if (url.isNotEmpty) _replace(local.localId, local.copyWith(uploadedUrl: url));
       }
       final sent = await _repo.send(
         clientId: clientId,
