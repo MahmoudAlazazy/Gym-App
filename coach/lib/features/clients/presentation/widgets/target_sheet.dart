@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -7,6 +8,7 @@ import '../../../../core/ui/widgets/primary_button.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/nutrition_targets.dart';
+import '../target_form_cubit.dart';
 
 /// Approving a client's nutrition targets.
 ///
@@ -44,7 +46,7 @@ class _TargetSheetState extends State<TargetSheet> {
   late final TextEditingController _carb;
   late final TextEditingController _fat;
   late final TextEditingController _fibre;
-  String? _error;
+  final TargetFormCubit _form = TargetFormCubit();
 
   @override
   void initState() {
@@ -65,6 +67,7 @@ class _TargetSheetState extends State<TargetSheet> {
     _carb.dispose();
     _fat.dispose();
     _fibre.dispose();
+    _form.close();
     super.dispose();
   }
 
@@ -79,35 +82,40 @@ class _TargetSheetState extends State<TargetSheet> {
     final fibreText = _fibre.text.trim();
     final fibre = fibreText.isEmpty ? null : int.tryParse(fibreText);
 
-    if (kcal == null || protein == null || carb == null || fat == null) {
-      setState(() => _error = l.targetsNumbersRequired);
+    final problem = _form.problem(
+      kcal: kcal,
+      protein: protein,
+      carb: carb,
+      fat: fat,
+      fibre: fibre,
+    );
+    if (problem != null) {
+      _form.failed(switch (problem) {
+        TargetProblem.missingNumber => l.targetsNumbersRequired,
+        TargetProblem.kcalRange => l.targetKcalRange,
+        TargetProblem.macroRange => l.targetMacroRange,
+      });
       return;
     }
-    if (kcal < 500 || kcal > 8000) {
-      setState(() => _error = l.targetKcalRange);
-      return;
-    }
-    if (protein < 0 ||
-        protein > 500 ||
-        carb < 0 ||
-        carb > 1000 ||
-        fat < 0 ||
-        fat > 400 ||
-        (fibre != null && (fibre < 0 || fibre > 200))) {
-      setState(() => _error = l.targetMacroRange);
-      return;
-    }
+    // The rule above is what makes these four real numbers.
     Navigator.of(context).pop(TargetNumbers(
-      energyKcal: kcal,
-      proteinG: protein,
-      carbG: carb,
-      fatG: fat,
+      energyKcal: kcal!,
+      proteinG: protein!,
+      carbG: carb!,
+      fatG: fat!,
       fibreG: fibre,
     ));
   }
 
   @override
   Widget build(BuildContext context) {
+    return BlocBuilder<TargetFormCubit, TargetFormState>(
+      bloc: _form,
+      builder: (context, form) => _sheet(context, form),
+    );
+  }
+
+  Widget _sheet(BuildContext context, TargetFormState form) {
     final l = AppLocalizations.of(context);
     final bottom = MediaQuery.of(context).viewInsets.bottom;
     return Padding(
@@ -184,9 +192,9 @@ class _TargetSheetState extends State<TargetSheet> {
                   ),
                 ],
               ),
-              if (_error != null) ...[
+              if (form.error != null) ...[
                 const SizedBox(height: 12),
-                ScriptText(_error!,
+                ScriptText(form.error!,
                     style: AppTypography.caption.copyWith(fontSize: 11.5, color: AppColors.red)),
               ],
               const SizedBox(height: 20),
