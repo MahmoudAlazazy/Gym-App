@@ -3,7 +3,7 @@ import { one, q, tx } from '../db';
 import { ApiError, audit, badRequest, conflict, forbidden, list, notFound, pagination, today } from '../util';
 import { announceChatMessage } from '../live';
 import { Ctx, route } from '../http';
-import { addMonths, commission, myCoachId, recordPayment } from '../domain';
+import { addMonths, commission, myCoachId, recordPayment, refreshClientsCount } from '../domain';
 import { env } from '../env';
 import { notify } from '../notify';
 
@@ -45,7 +45,7 @@ route({
               w.duration_minutes, w.level,
               (select count(*)::int from api.workout_exercises we where we.workout_id = w.id) as exercise_count
          from api.workout_assignments a join api.workouts w on w.id = a.workout_id
-        where a.client_id = $1 and a.scheduled_for = current_date
+        where a.client_id = $1 and a.scheduled_for = (now() at time zone 'Africa/Cairo')::date
         order by a.created_at desc limit 1`,
       [user!.id],
     );
@@ -70,15 +70,15 @@ route({
       `select a.id, a.scheduled_for, a.status, w.title, w.name_ar as title_ar
          from api.workout_assignments a join api.workouts w on w.id = a.workout_id
         where a.client_id = $1
-          and a.scheduled_for >= date_trunc('week', current_date)::date
-          and a.scheduled_for < (date_trunc('week', current_date) + interval '7 days')::date
+          and a.scheduled_for >= date_trunc('week', (now() at time zone 'Africa/Cairo')::date)::date
+          and a.scheduled_for < (date_trunc('week', (now() at time zone 'Africa/Cairo')::date) + interval '7 days')::date
         order by a.scheduled_for`,
       [user!.id],
     );
     const mealsToday = await one<any>(
       `select coalesce(sum(energy_kcal),0)::float as kcal, coalesce(sum(protein_g),0)::float as protein_g,
               coalesce(sum(carb_g),0)::float as carb_g, coalesce(sum(fat_g),0)::float as fat_g, count(*)::int as entries
-         from api.meal_entries where client_id = $1 and eaten_on = current_date`,
+         from api.meal_entries where client_id = $1 and eaten_on = (now() at time zone 'Africa/Cairo')::date`,
       [user!.id],
     );
     const target = await one<any>(
@@ -116,14 +116,14 @@ route({
     const week = await one<any>(
       `with days as (
          select distinct completed_at::date as day from api.workout_logs
-          where client_id = $1 and completed_at >= current_date - interval '30 days'
+          where client_id = $1 and completed_at >= (now() at time zone 'Africa/Cairo')::date - interval '30 days'
        ), this_week as (
-         select count(*)::int as n from days where day >= date_trunc('week', current_date)::date
+         select count(*)::int as n from days where day >= date_trunc('week', (now() at time zone 'Africa/Cairo')::date)::date
        ), anchor as (
          -- A streak is not broken by a day that has not finished yet: count
          -- back from today when today is logged, otherwise from yesterday.
-         select case when exists (select 1 from days where day = current_date)
-                     then current_date else current_date - 1 end as day
+         select case when exists (select 1 from days where day = (now() at time zone 'Africa/Cairo')::date)
+                     then (now() at time zone 'Africa/Cairo')::date else (now() at time zone 'Africa/Cairo')::date - 1 end as day
        ), streak as (
          select count(*)::int as n
            from (select day, row_number() over (order by day desc) as rn from days) s, anchor
@@ -141,7 +141,7 @@ route({
          join api.workout_assignments a on a.id = l.assignment_id
          left join api.workout_exercises we on we.id = l.exercise_id
          left join api.exercise_catalogue ec on ec.id = we.catalogue_id
-        where l.client_id = $1 and l.completed_at >= date_trunc('week', current_date)
+        where l.client_id = $1 and l.completed_at >= date_trunc('week', (now() at time zone 'Africa/Cairo')::date)
         order by l.completed_at`,
       [user!.id],
     );
@@ -360,6 +360,9 @@ route({
       [params.id, user!.id],
     );
     if (!row) throw notFound('No open subscription with that id');
+    // Cancelling changes who is on the coach's roster, so the stored count has
+    // to follow it or the coach page and the roster disagree.
+    await refreshClientsCount(row.coach_id);
     return { subscription: row };
   },
 });
@@ -637,8 +640,8 @@ route({
               (select count(*)::int from api.workout_exercises we where we.workout_id = w.id) as exercise_count
          from api.workout_assignments a join api.workouts w on w.id = a.workout_id
         where a.client_id = $1 and w.created_by = $1 and w.archived_at is null
-          and a.scheduled_for >= date_trunc('week', current_date)::date
-          and a.scheduled_for < date_trunc('week', current_date)::date + 7
+          and a.scheduled_for >= date_trunc('week', (now() at time zone 'Africa/Cairo')::date)::date
+          and a.scheduled_for < date_trunc('week', (now() at time zone 'Africa/Cairo')::date)::date + 7
         order by a.scheduled_for`,
       [user!.id],
     );
@@ -664,8 +667,8 @@ route({
          left join api.workouts w on w.id = d.workout_id
          left join api.workout_assignments a
                 on a.client_id = $1 and a.workout_id = d.workout_id
-               and a.scheduled_for >= date_trunc('week', current_date)::date
-               and a.scheduled_for < date_trunc('week', current_date)::date + 7
+               and a.scheduled_for >= date_trunc('week', (now() at time zone 'Africa/Cairo')::date)::date
+               and a.scheduled_for < date_trunc('week', (now() at time zone 'Africa/Cairo')::date)::date + 7
         where d.program_id = $2 and d.week_index = $3
         order by d.day_of_week`,
       [user!.id, program.id, weekIndex],
@@ -895,7 +898,7 @@ route({
               count(*) filter (where status = 'skipped')::int as skipped,
               count(*)::int as total
          from api.workout_assignments
-        where client_id = $1 and scheduled_for >= current_date - interval '30 days'`,
+        where client_id = $1 and scheduled_for >= (now() at time zone 'Africa/Cairo')::date - interval '30 days'`,
       [user!.id],
     );
     const sets = await one<any>(
@@ -907,7 +910,7 @@ route({
     );
     const meals = await one<any>(
       `select count(*)::int as entries, coalesce(avg(energy_kcal),0)::float as avg_kcal
-         from api.meal_entries where client_id = $1 and eaten_on >= current_date - interval '30 days'`,
+         from api.meal_entries where client_id = $1 and eaten_on >= (now() at time zone 'Africa/Cairo')::date - interval '30 days'`,
       [user!.id],
     );
     const weight = await q<any>(

@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { one, q, tx } from '../db';
 import { ApiError, audit, badRequest, conflict, list, notFound, pagination } from '../util';
 import { Ctx, route } from '../http';
-import { addMonths, commission, recordPayment } from '../domain';
+import { addMonths, commission, recordPayment, refreshClientsCount } from '../domain';
 import { coachDecisionEmail, sendMail } from '../mailer';
 
 const uuid = z.string().uuid();
@@ -627,6 +627,7 @@ route({
       [params.id, user!.id, body.reason ?? null],
     );
     if (!row) throw notFound('No such subscription');
+    await refreshClientsCount(row.coach_id);
     await audit({ actorId: user!.id, actorEmail: user!.email, action: 'subscription.reject', entity: 'subscription', entityId: params.id, details: { reason: body.reason ?? null } });
     return { status: 'rejected', subscription: row };
   },

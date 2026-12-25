@@ -169,10 +169,21 @@ function zodToSchema(schema: z.ZodTypeAny | undefined): any {
     case 'ZodLiteral':
       return { const: def.value };
     case 'ZodOptional':
-    case 'ZodNullable':
-    case 'ZodDefault':
     case 'ZodEffects':
       return zodToSchema(def.innerType ?? def.schema) ?? {};
+    case 'ZodNullable':
+      // Nullable and default used to be dropped, so a nullable field read as
+      // required and a defaulted one as if it had no default.
+      return { ...(zodToSchema(def.innerType) ?? {}), nullable: true };
+    case 'ZodDefault': {
+      let fallback: unknown;
+      try {
+        fallback = typeof def.defaultValue === 'function' ? def.defaultValue() : undefined;
+      } catch {
+        fallback = undefined;
+      }
+      return { ...(zodToSchema(def.innerType) ?? {}), ...(fallback === undefined ? {} : { default: fallback }) };
+    }
     case 'ZodObject': {
       const shape = def.shape();
       const properties: Record<string, any> = {};
@@ -197,6 +208,32 @@ function pathParams(path: string): string[] {
   return Array.from(path.matchAll(/\{([^}]+)\}/g)).map((m) => m[1]);
 }
 
+const ENVELOPE_SCHEMA = {
+  type: 'object',
+  properties: {
+    data: { description: 'The route payload. Absent on 204.' },
+    meta: {
+      type: 'object',
+      properties: { request_id: { type: 'string' }, api_version: { type: 'string' } },
+    },
+  },
+};
+
+const ERROR_SCHEMA = {
+  type: 'object',
+  properties: {
+    error: {
+      type: 'object',
+      properties: {
+        code: { type: 'string' },
+        message: { type: 'string' },
+        details: { description: 'Field errors, or the context the guard refused on.' },
+      },
+    },
+    meta: { type: 'object', properties: { request_id: { type: 'string' } } },
+  },
+};
+
 export function buildOpenApi(): any {
   const paths: Record<string, any> = {};
   for (const spec of routes) {
@@ -219,9 +256,14 @@ export function buildOpenApi(): any {
         });
       }
     }
-    const responses: Record<string, any> = { '200': { description: 'Success' } };
+    // Every route answers inside one envelope, and every failure inside one
+    // error shape. The document said "Success" and nothing else, so a generated
+    // client had no type for either.
+    const responses: Record<string, any> = {
+      '200': { description: 'Success', content: { 'application/json': { schema: ENVELOPE_SCHEMA } } },
+    };
     for (const [code, description] of Object.entries(spec.responses ?? {})) {
-      responses[code] = { description };
+      responses[code] = { description, content: { 'application/json': { schema: ERROR_SCHEMA } } };
     }
     if (spec.auth !== 'public') {
       responses['401'] = { description: 'Missing, invalid or expired access token' };

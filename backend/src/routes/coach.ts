@@ -290,10 +290,10 @@ const ROSTER_COLUMNS = `select u.id, u.email, u.full_name, u.phone, u.avatar_url
               (select count(*)::int from api.workout_assignments a where a.client_id = u.id and a.coach_id = $1 and a.status = 'done') as workouts_done,
               ((select count(*)::int from api.workout_assignments a
                  where a.client_id = u.id and a.coach_id = $1 and a.status = 'done'
-                   and a.scheduled_for >= date_trunc('week', current_date)::date)
+                   and a.scheduled_for >= date_trunc('week', (now() at time zone 'Africa/Cairo')::date)::date)
                + (select count(*)::int from api.sessions bs
                    where bs.client_id = u.id and bs.coach_id = $1 and bs.status = 'completed'
-                     and bs.starts_at >= date_trunc('week', current_date))) as sessions_this_week,
+                     and bs.starts_at >= date_trunc('week', (now() at time zone 'Africa/Cairo')::date))) as sessions_this_week,
               (select max(a.scheduled_for) from api.workout_assignments a
                 where a.client_id = u.id and a.coach_id = $1 and a.status = 'done') as last_trained_on,
               (select max(m.created_at) from api.chat_messages m where m.client_id = u.id and m.coach_id = $1) as last_message_at,
@@ -322,7 +322,7 @@ const ROSTER_FROM = `from api.subscriptions s join api.users u on u.id = s.clien
                from api.workout_assignments a join api.workouts w on w.id = a.workout_id
               where a.client_id = u.id and a.coach_id = $1
                 and a.status in ('scheduled','in_progress')
-                and a.scheduled_for >= current_date
+                and a.scheduled_for >= (now() at time zone 'Africa/Cairo')::date
              union all
              select b.start_at as scheduled_for, b.title, b.title_ar from (
                select se.starts_at as start_at, coalesce(se.title, bw.title) as title,
@@ -395,7 +395,7 @@ route({
     const assignments = await q<any>(
       `select a.id, a.scheduled_for, a.status, a.program_id, a.created_at,
               w.title, w.name_ar as title_ar, tp.title as program_title, tp.title_ar as program_title_ar,
-              (a.status <> 'scheduled' or a.scheduled_for <= current_date) as sent
+              (a.status <> 'scheduled' or a.scheduled_for <= (now() at time zone 'Africa/Cairo')::date) as sent
          from api.workout_assignments a
          join api.workouts w on w.id = a.workout_id
          left join api.training_programs tp on tp.id = a.program_id
@@ -448,7 +448,7 @@ route({
     await assertCoachOwnsClient(user!.id, params.id);
     const workouts = await one<any>(
       `select count(*) filter (where status = 'done')::int as done, count(*)::int as total
-         from api.workout_assignments where client_id = $1 and coach_id = $2 and scheduled_for >= current_date - interval '30 days'`,
+         from api.workout_assignments where client_id = $1 and coach_id = $2 and scheduled_for >= (now() at time zone 'Africa/Cairo')::date - interval '30 days'`,
       [params.id, user!.id],
     );
     const sets = await one<any>(
@@ -654,10 +654,10 @@ route({
               (select coalesce(sum(e.sets),0)::int from api.workout_exercises e where e.workout_id = w.id) as total_sets,
               ((select count(*)::int from api.workout_assignments a
                  where a.workout_id = w.id and a.coach_id = $1
-                   and a.scheduled_for >= date_trunc('week', current_date)::date)
+                   and a.scheduled_for >= date_trunc('week', (now() at time zone 'Africa/Cairo')::date)::date)
                + (select count(*)::int from api.sessions bs
                    where bs.workout_id = w.id and bs.coach_id = $1 and bs.status <> 'canceled'
-                     and bs.starts_at >= date_trunc('week', current_date))) as assigned_this_week
+                     and bs.starts_at >= date_trunc('week', (now() at time zone 'Africa/Cairo')::date))) as assigned_this_week
          from api.workouts w where w.coach_id = $1 and w.archived_at is null order by w.created_at desc`,
       [user!.id],
     );
@@ -1969,7 +1969,7 @@ route({
     const booked = await one<any>(
       `select coalesce(sum(extract(epoch from (ends_at - starts_at))), 0)::int as seconds
          from api.sessions
-        where coach_id = $1 and starts_at::date = current_date and status = 'scheduled'`,
+        where coach_id = $1 and (starts_at at time zone 'Africa/Cairo')::date = (now() at time zone 'Africa/Cairo')::date and status = 'scheduled'`,
       [user!.id],
     );
     const pending = await one<any>(
@@ -1984,7 +1984,7 @@ route({
       `select ${sessionColumns}
          from api.sessions s
          join api.users u on u.id = s.client_id
-        where s.coach_id = $1 and s.starts_at::date = current_date and s.status = 'scheduled'
+        where s.coach_id = $1 and (s.starts_at at time zone 'Africa/Cairo')::date = (now() at time zone 'Africa/Cairo')::date and s.status = 'scheduled'
         order by s.starts_at`,
       [user!.id],
     );

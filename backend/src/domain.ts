@@ -109,6 +109,14 @@ export async function recordPayment(opts: {
   );
 }
 
+/** Keep coaches.clients_count in step with the rows it counts. */
+export async function refreshClientsCount(coachId: string): Promise<void> {
+  await q(
+    `update api.coaches set clients_count = (select count(*) from api.subscriptions where coach_id = $1 and status = 'active') where user_id = $1`,
+    [coachId],
+  );
+}
+
 export async function addMonths(date: Date, months: number): Promise<Date> {
   const d = new Date(date.getTime());
   d.setMonth(d.getMonth() + months);
