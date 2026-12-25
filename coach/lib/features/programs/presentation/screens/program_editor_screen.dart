@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/di/app_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/coach_field.dart';
@@ -11,7 +10,10 @@ import '../../../../core/ui/widgets/section_card.dart';
 import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../sessions/domain/coach_session.dart';
+import '../../di/programs_module.dart';
 import '../../domain/training_program.dart';
+import '../program_editor_cubit.dart';
+import '../programs_cubit.dart';
 import '../../../../core/observability/app_log.dart';
 
 /// Writes a program: its name, its weeks, and which session each day carries.
@@ -49,12 +51,16 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
   int _week = 1;
   bool _saving = false;
   bool _loaded = false;
+  ProgramEditorCubit? _cubit;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_loaded) return;
     _loaded = true;
+    // The editor's writes come from the programs feature's container, not from
+    // the screen reaching into the scope for two repositories.
+    _cubit = programsContainer<ProgramEditorCubit>();
     final program = widget.program;
     if (program != null) {
       _title.text = program.title;
@@ -68,15 +74,9 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
   }
 
   Future<void> _loadSessions() async {
-    try {
-      final sessions = await AppScope.of(context).sessions.loadSessions();
-      if (!mounted) return;
-      setState(() => _sessions = sessions);
-    } catch (error, stack) {
-      AppLog.warn('program_editor_screen', error, stack);
-      if (!mounted) return;
-      setState(() => _sessions = const []);
-    }
+    final sessions = await _cubit?.loadSessions() ?? const <CoachSession>[];
+    if (!mounted) return;
+    setState(() => _sessions = sessions);
   }
 
   @override
@@ -98,34 +98,22 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
       return;
     }
     setState(() => _saving = true);
-    final repo = AppScope.of(context).programs;
-    try {
-      final String id;
-      if (widget.program == null) {
-        id = await repo.createProgram(
-          title: title,
-          weeks: _weeks,
-          notes: _notes.text.trim(),
-        );
-      } else {
-        id = widget.program!.id;
-        await repo.updateProgram(
-          id: id,
-          title: title,
-          weeks: _weeks,
-          notes: _notes.text.trim(),
-        );
-      }
-      await repo.saveDays(id, _days.values.toList());
-      if (!mounted) return;
+    final outcome = await _cubit!.save(
+      id: widget.program?.id,
+      title: title,
+      weeks: _weeks,
+      notes: _notes.text.trim(),
+      days: _days.values.toList(),
+    );
+    if (!mounted) return;
+    if (outcome.ok) {
       _toast(l.programSaved);
       Navigator.of(context).pop(true);
-    } catch (error, stack) {
-      AppLog.warn('program_editor_screen', error, stack);
-      if (!mounted) return;
-      setState(() => _saving = false);
-      _toast(l.saveFailed);
+      return;
     }
+    if (outcome.error != null) AppLog.warn('program_editor_screen', outcome.error!);
+    setState(() => _saving = false);
+    _toast(l.saveFailed);
   }
 
   Future<void> _delete() async {
@@ -157,15 +145,13 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    try {
-      await AppScope.of(context).programs.deleteProgram(program.id);
-      if (!mounted) return;
+    final deleted = await programsContainer<ProgramsCubit>().delete(program.id);
+    if (!mounted) return;
+    if (deleted) {
       Navigator.of(context).pop(true);
-    } catch (error, stack) {
-      AppLog.warn('program_editor_screen', error, stack);
-      if (!mounted) return;
-      _toast(l.saveFailed);
+      return;
     }
+    _toast(l.saveFailed);
   }
 
   void _toast(String message) {
