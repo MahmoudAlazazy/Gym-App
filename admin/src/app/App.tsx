@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { cloneElement, isValidElement, lazy, Suspense, type ReactElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Button } from '../ui/Button';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
@@ -12,7 +12,7 @@ import { hasApiConfig } from '../lib/api';
 import { EmptyState } from '../ui/EmptyState';
 import { ScreenHeader } from '../ui/ScreenHeader';
 import { t } from '../lib/copy';
-import { LocaleProvider } from '../lib/locale';
+import { LocaleProvider, useLocale } from '../lib/locale';
 
 const SignInPage = lazy(() => import('../features/auth/SignInPage'));
 const OverviewPage = lazy(() => import('../features/overview/OverviewPage'));
@@ -37,8 +37,27 @@ const queryClient = new QueryClient({
   },
 });
 
+/**
+ * The screen, rendered again when the language changes.
+ *
+ * A switch used to repaint the shell and leave the page in the language it was
+ * built with: React hands back the same element for a route it has already
+ * rendered, and an element it has seen is one it will not render again. Cloning
+ * the screen with the language as a prop makes it a new element, so every screen
+ * comes back in the language just picked, with what it was holding kept.
+ */
+function LocalizedScreen({ children }: { children: React.ReactNode }) {
+  const { locale } = useLocale();
+  if (!isValidElement(children)) return <>{children}</>;
+  return cloneElement(children as ReactElement<Record<string, unknown>>, { locale });
+}
+
 function page(node: React.ReactNode) {
-  return <Suspense fallback={<PageSkeleton />}>{node}</Suspense>;
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <LocalizedScreen>{node}</LocalizedScreen>
+    </Suspense>
+  );
 }
 
 /** A screen only an admin opens. The guard redirects; the policies do the rest. */

@@ -6,6 +6,7 @@ import { Icon, type IconName } from '../ui/Icon';
 import { cn } from '../lib/cn';
 import { t } from '../lib/copy';
 import { LanguageSwitch } from '../ui/LanguageSwitch';
+import { useLocale } from '../lib/locale';
 import { UndoHost } from '../lib/undo';
 
 type NavItem = { to: string; label: string; icon: IconName; adminOnly?: boolean };
@@ -34,6 +35,9 @@ const NAV: NavItem[] = [
 ];
 
 export function AppShell() {
+  // Reading the language here is what repaints the navigation when it changes;
+  // the screens themselves are re-rendered by LocalizedScreen.
+  useLocale();
   const identity = useIdentity();
   const { signOut } = useAuth();
   const location = useLocation();

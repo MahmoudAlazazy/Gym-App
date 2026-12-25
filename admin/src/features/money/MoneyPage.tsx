@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { readSettings } from '../../data/settings';
-import { earningsByCoach, listPayments, listSubscriptions, revenueByMonth, MONEY_PAGE_SIZE, PAYMENTS_PAGE_SIZE } from '../../data/money';
+import { earningsByCoach, listPayments, revenueByMonth, PAYMENTS_PAGE_SIZE } from '../../data/money';
 import { commissionCovers } from '../../domain/commission';
 import { RevenueChart } from './RevenueChart';
 import { useIdentity } from '../../app/identity';
@@ -10,27 +11,17 @@ import { ManualPayment } from './ManualPayment';
 import { ClientPlanCard } from './ClientPlanCard';
 import { formatCents, formatMonth } from '../../domain/money';
 import { toCommissionConfig } from '../../domain/settings';
-import type { SubscriptionStatus } from '../../lib/database.types';
 import { formatDay, formatTimestamp } from '../../lib/format';
-import { PAYMENT_STATUS_LABELS, SUBSCRIPTION_STATUS_LABELS } from '../../domain/subscription';
+import { PAYMENT_STATUS_LABELS } from '../../domain/subscription';
 import { Badge } from '../../ui/Badge';
 import { EmptyState } from '../../ui/EmptyState';
 import { Notice } from '../../ui/Notice';
 import { Pagination } from '../../ui/Pagination';
 import { ScreenHeader } from '../../ui/ScreenHeader';
-import { Select } from '../../ui/Field';
 import { Skeleton } from '../../ui/Skeleton';
 import { t, tt } from '../../lib/copy';
 
 const PAYMENT_TONE = { paid: 'green', pending: 'gold', failed: 'red', refunded: 'neutral' } as const;
-const SUB_TONE = {
-  active: 'green',
-  pending: 'gold',
-  past_due: 'red',
-  canceled: 'neutral',
-  expired: 'neutral',
-  rejected: 'red',
-} as const;
 
 /**
  * The money screen: the platform's view for an admin, a coach's own for a coach.
@@ -48,8 +39,6 @@ export default function MoneyPage() {
 
 function AdminMoney() {
   const [paymentsPage, setMoneyPage] = useState(0);
-  const [subsPage, setSubsPage] = useState(0);
-  const [subStatus, setSubStatus] = useState<'' | SubscriptionStatus>('active');
 
   const settings = useQuery({ queryKey: ['settings'], queryFn: readSettings });
   const revenue = useQuery({ queryKey: ['revenue'], queryFn: revenueByMonth });
@@ -57,11 +46,6 @@ function AdminMoney() {
   const payments = useQuery({
     queryKey: ['payments', paymentsPage],
     queryFn: () => listPayments(paymentsPage),
-    placeholderData: keepPreviousData,
-  });
-  const subscriptions = useQuery({
-    queryKey: ['subscriptions', subsPage, subStatus],
-    queryFn: () => listSubscriptions({ page: subsPage, status: subStatus === '' ? null : subStatus }),
     placeholderData: keepPreviousData,
   });
 
@@ -285,88 +269,14 @@ function AdminMoney() {
         ) : null}
       </section>
 
-      <section>
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="section-heading">{t('الاشتراكات')}</h2>
-            <p className="mt-1.5 text-[12.5px] text-fg-secondary">
-              {' '}{t('الاشتراك الذي يحمله كل عميل. السعر المعروض هو سعر الخطة الحالي، وليس ما دفعه العميل.')}{' '}</p>
-          </div>
-          <div className="w-44">
-            <Select
-              aria-label={t('حالة الاشتراك')}
-              value={subStatus}
-              onChange={(event) => {
-                setSubStatus(event.target.value as '' | SubscriptionStatus);
-                setSubsPage(0);
-              }}
-            >
-              <option value="">{t('كل الحالات')}</option>
-              <option value="active">{t('نشط')}</option>
-              <option value="pending">{t('تحت المراجعة')}</option>
-              <option value="past_due">{t('متأخر')}</option>
-              <option value="canceled">{t('ملغي')}</option>
-              <option value="expired">{t('منتهي')}</option>
-            </Select>
-          </div>
-        </div>
-
-        {subscriptions.isError ? (
-          <div className="mt-3">
-            <EmptyState title={t('تعذّرت قراءة الاشتراكات')} body={subscriptions.error.message} />
-          </div>
-        ) : subscriptions.isPending ? (
-          <Skeleton className="mt-3 h-40 w-full rounded-[20px]" />
-        ) : subscriptions.data.rows.length === 0 ? (
-          <div className="mt-3">
-            <EmptyState
-              title={t('لا يوجد اشتراك في الفلتر ده')}
-              body={t('إذا كنت تعرف أن هناك عملاء يدفعون، فالقائمة الفارغة هنا معناها صلاحية ناقصة، لا منصة فارغة. صفحة الرئيسية تقارن هذا بعدد عملاء المدربين.')}
-            />
-          </div>
-        ) : (
-          <>
-            <div className="table-frame mt-3">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th className="px-4 py-3 font-semibold text-fg-secondary">{t('العميل')}</th>
-                    <th className="px-4 py-3 font-semibold text-fg-secondary">{t('المدرب')}</th>
-                    <th className="px-4 py-3 font-semibold text-fg-secondary">{t('الخطة')}</th>
-                    <th className="px-4 py-3 font-semibold text-fg-secondary">{t('الحالة')}</th>
-                    <th className="num px-4 py-3 text-end font-semibold text-fg-secondary">{t('الفترة تنتهي')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {subscriptions.data.rows.map((subscription) => (
-                    <tr key={subscription.id} className="border-b border-hairline last:border-b-0">
-                      <td className="px-4 py-3 text-fg">{subscription.clientName ?? <span className="text-fg-dim">—</span>}</td>
-                      <td className="px-4 py-3 text-fg-secondary">{subscription.coachName ?? <span className="text-fg-dim">—</span>}</td>
-                      <td className="px-4 py-3 text-fg-secondary">
-                        {subscription.planName ?? '—'}
-                        <p className="text-[11px] text-fg-dim">{formatCents(subscription.priceCents, subscription.currency)} {' '}{t('سعر الخطة')}</p>
-                      </td>
-                      <td className="px-4 py-3">
-                        <Badge tone={SUB_TONE[subscription.status]}>{SUBSCRIPTION_STATUS_LABELS[subscription.status]}</Badge>
-                      </td>
-                      <td className="num px-4 py-3 text-end text-[11px] text-fg-dim">
-                        {subscription.currentPeriodEnd ? formatDay(subscription.currentPeriodEnd.slice(0, 10)) : '—'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <Pagination
-              page={subsPage}
-              pageSize={MONEY_PAGE_SIZE}
-              total={subscriptions.data.total}
-              onPage={setSubsPage}
-              kind="subscription"
-            />
-          </>
-        )}
-      </section>
+      {/* The subscriptions used to live here, in a fourth table under the
+          payments. They are their own screen now: this page is money only. */}
+      <p className="text-[12px] text-fg-dim">
+        {t('الاشتراكات مش هنا. كل اشتراك — مع مدرب، أو على خطة المنصة، أو تجربة — ليه صفحته:')}{' '}
+        <Link to="/subscriptions" className="font-semibold text-red hover:underline">
+          {t('صفحة الاشتراكات')}
+        </Link>
+      </p>
 
       {!onClientMoney && !clientRateMissing ? (
         <Notice>
