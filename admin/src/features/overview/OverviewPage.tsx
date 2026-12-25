@@ -1,9 +1,10 @@
 import type { CSSProperties } from 'react';
-import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useIdentity } from '../../app/identity';
 import CoachOverview from './CoachOverview';
+import { CoachesPanel } from './CoachesPanel';
 import { KpiCard, KpiCardSkeleton } from './KpiCard';
+import { MembersTable } from './MembersTable';
 import { RevenuePanel } from './RevenuePanel';
 import { loadOverview, type OverviewData } from '../../data/overview';
 import { formatMonthName } from '../../domain/money';
@@ -108,47 +109,19 @@ function AdminOverview() {
         <div className="surface-raised h-[240px] animate-pulse rounded-card" />
       )}
 
-      {/* What needs attention, as numbers with a door to the list behind each
-          one. The lists themselves are pages: the newest members on the clients
-          page, the coaches' ranking on the coaches page. */}
-      <section className="reveal" style={{ '--i': 1 } as CSSProperties}>
-        <div className="surface-raised rounded-card px-4 pb-4 pt-3.5">
-          <div className="flex items-center gap-2.5">
-            <span aria-hidden className="h-5 w-[3px] rounded-full bg-red" />
-            <span className="text-[13px] font-bold text-fg">{t('محتاج انتباهك')}</span>
-          </div>
-
-          {data ? (
-            <div className="mt-3 grid gap-[10px] sm:grid-cols-2 xl:grid-cols-4">
-              <AttentionTile
-                label={t('إيصالات مستنية المراجعة')}
-                value={data.receiptsWaiting}
-                to="/receipts"
-              />
-              <AttentionTile
-                label={t('اشتراكات تحت المراجعة')}
-                value={data.pendingSubscriptions}
-                to="/subscriptions"
-              />
-              <AttentionTile label={t('حسابات موقوفة')} value={data.suspendedUsers} to="/people" />
-              <AttentionTile label={t('تسجيلات هذا الأسبوع')} value={data.signupsThisWeek} />
-            </div>
-          ) : (
-            <div className="mt-3 h-[74px] animate-pulse rounded-[14px] bg-white/[0.04]" />
-          )}
-
-          <p className="mt-3 text-[11.5px] text-fg-dim">
-            {t('أحدث الأعضاء في صفحة العملاء، وترتيب المدربين في صفحة المدربين.')}{' '}
-            <Link to="/clients" className="font-semibold text-red hover:underline">
-              {t('العملاء')}
-            </Link>
-            {' · '}
-            <Link to="/coaches" className="font-semibold text-red hover:underline">
-              {t('المدربون')}
-            </Link>
-          </p>
-        </div>
-      </section>
+      <div className="reveal grid gap-[15px] lg:grid-cols-2" style={{ '--i': 1 } as CSSProperties}>
+        {data ? (
+          <>
+            <MembersTable read={data.members} />
+            <CoachesPanel read={data.standing} />
+          </>
+        ) : (
+          <>
+            <div className="surface-raised h-[248px] animate-pulse rounded-card" />
+            <div className="surface-raised h-[248px] animate-pulse rounded-card" />
+          </>
+        )}
+      </div>
     </div>
   );
 }
@@ -175,24 +148,5 @@ function RevenueCard({ data }: { data: OverviewData }) {
       chip={chip}
       wave={0}
     />
-  );
-}
-
-/** One number that needs a person, and the page where the list behind it lives. */
-function AttentionTile({ label, value, to }: { label: string; value: number; to?: string }) {
-  const body = (
-    <div className="rounded-[14px] border border-hairline bg-white/[0.02] px-3 py-2.5">
-      <p className="num text-[20px] font-bold leading-none text-fg" dir="ltr">
-        {value}
-      </p>
-      <p className="mt-1.5 text-[11.5px] text-fg-secondary">{label}</p>
-    </div>
-  );
-  return to ? (
-    <Link to={to} className="block transition-colors duration-150 hover:opacity-90">
-      {body}
-    </Link>
-  ) : (
-    body
   );
 }
