@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'pose.dart';
+import '../../../core/utils/json_value.dart';
 
 /// Where an analysis is in its life, from the moment the coach starts it to the
 /// moment he has approved what goes back to the client.
@@ -533,7 +534,7 @@ class AnalysisReport {
       status: AnalysisStatus.parse(json['status'] as String?),
       modelVersion: json['model_version'] as String? ?? '',
       analysisVersion: _toInt(json['analysis_version']),
-      createdAt: DateTime.tryParse(json['created_at'] as String? ?? '')?.toLocal() ??
+      createdAt: JsonValue.date(json['created_at']) ??
           DateTime.now(),
       clipDuration: Duration(milliseconds: _toInt(json['clip_duration_ms'])),
       sampledFrames: _toInt(json['sampled_frames']),

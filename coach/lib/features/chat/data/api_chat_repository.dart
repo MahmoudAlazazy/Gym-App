@@ -6,6 +6,7 @@ import '../../../core/network/api_client.dart';
 import '../domain/chat_failure.dart';
 import '../domain/chat_message.dart';
 import 'chat_repository.dart';
+import '../../../core/utils/json_value.dart';
 
 /// The coach's inbox and threads, through the FIT CLUB API.
 ///
@@ -19,7 +20,7 @@ class ApiChatRepository implements ChatRepository {
   final ApiClient _api;
   final Duration pollInterval;
 
-  DateTime? _at(Object? value) => value is String ? DateTime.tryParse(value)?.toLocal() : null;
+  DateTime? _at(Object? value) => JsonValue.date(value);
 
   @override
   Future<Either<ChatFailure, List<Conversation>>> loadConversations() => guardChat(() async {

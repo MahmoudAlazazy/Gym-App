@@ -4,6 +4,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/mime_type.dart';
 import '../domain/coach_meal.dart';
 import 'meals_repository.dart';
+import '../../../core/utils/json_value.dart';
 
 /// The coach's meal library and the food catalogue behind it, through the API.
 ///
@@ -37,7 +38,7 @@ class ApiMealsRepository implements MealsRepository {
           carbsG: _num(row['carbs_g']),
           fatG: _num(row['fat_g']),
           photoPath: row['photo_url'] as String?,
-          createdAt: DateTime.tryParse(row['created_at'] as String? ?? '')?.toLocal(),
+          createdAt: JsonValue.date(row['created_at']),
         ),
     ];
   }

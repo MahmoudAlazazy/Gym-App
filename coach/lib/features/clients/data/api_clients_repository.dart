@@ -7,6 +7,7 @@ import '../domain/client_detail.dart';
 import '../domain/coach_client.dart';
 import '../domain/nutrition_targets.dart';
 import 'clients_repository.dart';
+import '../../../core/utils/json_value.dart';
 
 /// The coach's roster and one client's page, through the API.
 ///
@@ -19,8 +20,8 @@ class ApiClientsRepository implements ClientsRepository {
 
   final ApiClient _api;
 
-  double? _num(Object? v) => v is num ? v.toDouble() : (v is String ? double.tryParse(v) : null);
-  int? _int(Object? v) => v is num ? v.toInt() : (v is String ? int.tryParse(v) : null);
+  double? _num(Object? v) => JsonValue.number(v);
+  int? _int(Object? v) => JsonValue.integer(v);
 
   /// A field that reads as one line but is stored as a list.
   ///
@@ -28,29 +29,11 @@ class ApiClientsRepository implements ClientsRepository {
   /// them as one sentence. An empty array is "nothing reported", not an empty
   /// line, so it comes back as null. Reading the array as a string threw and
   /// took the whole roster down with it.
-  String? _line(Object? v) {
-    if (v == null) return null;
-    if (v is String) return v.trim().isEmpty ? null : v.trim();
-    if (v is List) {
-      final parts = v
-          .whereType<String>()
-          .map((part) => part.trim())
-          .where((part) => part.isNotEmpty)
-          .toList();
-      return parts.isEmpty ? null : parts.join(', ');
-    }
-    return null;
-  }
+  String? _line(Object? v) => JsonValue.line(v);
 
-  DateTime? _date(Object? v) {
-    final raw = v as String?;
-    if (raw == null || raw.isEmpty) return null;
-    return DateTime.tryParse(raw)?.toLocal();
-  }
+  DateTime? _date(Object? v) => JsonValue.date(v);
 
-  List<Map<String, dynamic>> _items(Object? data) => data is Map<String, dynamic>
-      ? (data['items'] as List<dynamic>? ?? const <dynamic>[]).whereType<Map<String, dynamic>>().toList()
-      : const <Map<String, dynamic>>[];
+  List<Map<String, dynamic>> _items(Object? data) => JsonValue.items(data);
 
   @override
   Future<List<CoachClient>> loadClients() async {

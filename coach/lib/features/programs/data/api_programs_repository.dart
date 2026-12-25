@@ -1,6 +1,7 @@
 import '../../../core/network/api_client.dart';
 import '../domain/training_program.dart';
 import 'programs_repository.dart';
+import '../../../core/utils/json_value.dart';
 
 /// The coach's programmes through the API.
 ///
@@ -30,7 +31,7 @@ class ApiProgramsRepository implements ProgramsRepository {
           weeks: _int(row['weeks'], 4),
           goal: row['goal'] as String?,
           notes: row['notes'] as String?,
-          createdAt: DateTime.tryParse(row['created_at'] as String? ?? '')?.toLocal(),
+          createdAt: JsonValue.date(row['created_at']),
           days: [
             for (final day in (row['days'] as List<dynamic>? ?? const <dynamic>[]).whereType<Map<String, dynamic>>())
               ProgramDay(

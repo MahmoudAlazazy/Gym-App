@@ -4,6 +4,7 @@ import '../../../core/network/mime_type.dart';
 import '../../../core/network/token_store.dart';
 import '../domain/entities/coach_application.dart';
 import 'coach_application_repository.dart';
+import '../../../core/utils/json_value.dart';
 
 /// The coach's application through the API.
 ///
@@ -30,7 +31,7 @@ class ApiCoachApplicationRepository implements CoachApplicationRepository {
         phone: row['phone'] as String?,
         dateOfBirth: row['date_of_birth'] == null
             ? null
-            : DateTime.tryParse((row['date_of_birth'] as String).substring(0, 10)),
+            : JsonValue.day(row['date_of_birth']),
         country: row['country'] as String?,
         specialities: (row['specialities'] as List<dynamic>? ?? const <dynamic>[]).whereType<String>().toList(),
         yearsExperience: _int(row['years_experience']),

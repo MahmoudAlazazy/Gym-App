@@ -1,7 +1,7 @@
-import 'package:fit_club_coach/core/utils/app_clock.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../sessions/domain/coach_session.dart';
+import '../../../core/utils/json_value.dart';
 
 /// The dashboard's numbers, as one answer from the API.
 ///
@@ -82,8 +82,7 @@ class ApiHomeSource {
   }
 
   Assignment _assignment(Map<String, dynamic> row) {
-    DateTime parse(Object? value) =>
-        value is String ? (DateTime.tryParse(value)?.toLocal() ?? AppClock.now()) : AppClock.now();
+    DateTime parse(Object? value) => JsonValue.dateOr(value);
     return Assignment(
       id: row['id'] as String? ?? '',
       clientId: row['client_id'] as String? ?? '',

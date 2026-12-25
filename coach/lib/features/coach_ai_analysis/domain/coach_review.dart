@@ -1,4 +1,5 @@
 import 'analysis_report.dart';
+import '../../../core/utils/json_value.dart';
 
 /// What the coach did with one finding.
 enum FindingDecision {
@@ -189,7 +190,7 @@ class CoachReview {
           if (raw is Map<String, dynamic>) TimestampMark.fromJson(raw),
       ],
       notes: json['notes'] as String? ?? '',
-      approvedAt: DateTime.tryParse(json['approved_at'] as String? ?? '')?.toLocal(),
+      approvedAt: JsonValue.date(json['approved_at']),
     );
   }
 }
