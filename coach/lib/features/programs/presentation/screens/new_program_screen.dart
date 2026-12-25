@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../di/programs_module.dart';
 import '../../../../core/error/coach_error_text.dart';
@@ -17,6 +17,7 @@ import '../../../catalogue/domain/catalogue_exercise.dart';
 import '../../domain/program_draft.dart';
 import '../../domain/program_saver.dart';
 import '../widgets/catalogue_picker.dart';
+import '../new_program_cubit.dart';
 import '../widgets/new_program_day_card.dart';
 
 part 'new_program_screen_sections.dart';
@@ -43,9 +44,7 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
   /// What is being written. The rules about what a complete programme is, and
   /// the order it is stored in, live in the draft and the saver; the screen
   /// keeps the controllers, the spinner and the sheets.
-  final ProgramDraft _draft = ProgramDraft();
-  bool _saving = false;
-  String? _error;
+  late final NewProgramCubit _cubit = NewProgramCubit();
   CatalogueRepository? _catalogue;
   bool _wired = false;
 
@@ -61,18 +60,14 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
   void dispose() {
     _title.dispose();
     _notes.dispose();
+    _cubit.close();
     super.dispose();
-  }
-
-  void _setDayCount(int count) {
-    setState(() => _draft.setDayCount(count));
   }
 
   Future<void> _pickExercises(int dayIndex) async {
     final catalogue = _catalogue;
-    final l = AppLocalizations.of(context);
     if (catalogue == null) {
-      setState(() => _error = l.newProgramCatalogueNeedsServer);
+      _cubit.catalogueMissing();
       return;
     }
     final picked = await showModalBottomSheet<List<CatalogueExercise>>(
@@ -84,48 +79,49 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
       builder: (_) => CataloguePicker(repository: catalogue),
     );
     if (picked == null || picked.isEmpty || !mounted) return;
-    setState(() => _draft.addExercises(dayIndex, picked));
+    _cubit.addExercises(dayIndex, picked);
   }
 
   Future<void> _save() async {
     final l = AppLocalizations.of(context);
-    _draft.title = _title.text;
-    _draft.notes = _notes.text;
-    final problem = _draft.problem;
-    if (problem != null) {
-      setState(() => _error = switch (problem) {
-            ProgramDraftProblem.needsName => l.newProgramNeedName,
-            ProgramDraftProblem.needsExercise => l.newProgramNeedExercise,
-          });
-      return;
-    }
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    final outcome = await programsContainer<ProgramSaver>()
-        .save(_draft, dayLabel: (index) => l.newProgramDay(index + 1));
+    final result = await _cubit.save(
+      saver: programsContainer<ProgramSaver>(),
+      title: _title.text,
+      notes: _notes.text,
+      dayLabel: (index) => l.newProgramDay(index + 1),
+    );
     if (!mounted) return;
-    switch (outcome.result) {
-      case ProgramSaveResult.saved:
-        Navigator.of(context).pop(true);
-      case ProgramSaveResult.notStarted:
-        setState(() {
-          _saving = false;
-          _error = l.newProgramSaveFailed(coachErrorText(l, outcome.error));
-        });
-      case ProgramSaveResult.partlySaved:
-        setState(() {
-          _saving = false;
-          _error = l.newProgramDaysNotSaved(coachErrorText(l, outcome.error));
-        });
-    }
+    if (result == ProgramSaveResult.saved) Navigator.of(context).pop(true);
+  }
+
+  /// The sentence under the save button. The problem is the cubit's; the words
+  /// are the screen's, because they are language.
+  String? _problemText(AppLocalizations l, NewProgramState state) {
+    final problem = state.problem;
+    if (problem == null) return null;
+    return switch (problem) {
+      NewProgramProblem.catalogueNeedsServer => l.newProgramCatalogueNeedsServer,
+      NewProgramProblem.needsName => l.newProgramNeedName,
+      NewProgramProblem.needsExercise => l.newProgramNeedExercise,
+      NewProgramProblem.saveFailed => l.newProgramSaveFailed(coachErrorText(l, state.error)),
+      NewProgramProblem.daysNotSaved => l.newProgramDaysNotSaved(coachErrorText(l, state.error)),
+    };
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final added = _draft.addedDayCount;
+    return BlocProvider<NewProgramCubit>.value(
+      value: _cubit,
+      child: BlocBuilder<NewProgramCubit, NewProgramState>(
+        builder: (context, state) => _scaffold(context, l, state),
+      ),
+    );
+  }
+
+  Widget _scaffold(BuildContext context, AppLocalizations l, NewProgramState state) {
+    final draft = state.draft;
+    final added = draft.addedDayCount;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -166,12 +162,12 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
                       Expanded(
                         child: _Stepper(
                           label: l.newProgramWeeks,
-                          value: '${_draft.weeks}',
-                          onMinus: _draft.weeks > 1
-                              ? () => setState(() => _draft.weeks -= 1)
+                          value: '${draft.weeks}',
+                          onMinus: draft.weeks > 1
+                              ? () => _cubit.setWeeks(draft.weeks - 1)
                               : null,
-                          onPlus: _draft.weeks < 52
-                              ? () => setState(() => _draft.weeks += 1)
+                          onPlus: draft.weeks < 52
+                              ? () => _cubit.setWeeks(draft.weeks + 1)
                               : null,
                         ),
                       ),
@@ -179,12 +175,12 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
                       Expanded(
                         child: _Stepper(
                           label: l.newProgramDaysPerWeek,
-                          value: '${_draft.days.length}',
-                          onMinus: _draft.days.length > 1
-                              ? () => _setDayCount(_draft.days.length - 1)
+                          value: '${draft.days.length}',
+                          onMinus: draft.days.length > 1
+                              ? () => _cubit.setDayCount(draft.days.length - 1)
                               : null,
-                          onPlus: _draft.days.length < 7
-                              ? () => _setDayCount(_draft.days.length + 1)
+                          onPlus: draft.days.length < 7
+                              ? () => _cubit.setDayCount(draft.days.length + 1)
                               : null,
                         ),
                       ),
@@ -200,29 +196,28 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
                               .copyWith(fontSize: 13)),
                       const SizedBox(width: 7),
                       Text(
-                        l.newProgramDaysAdded(added, _draft.days.length),
+                        l.newProgramDaysAdded(added, draft.days.length),
                         style: AppTypography.caption
                             .copyWith(fontSize: 10, color: AppColors.textDim),
                       ),
                     ],
                   ),
                   const SizedBox(height: 10),
-                  for (var i = 0; i < _draft.days.length; i++) ...[
+                  for (var i = 0; i < draft.days.length; i++) ...[
                     if (i > 0) const SizedBox(height: 9),
                     NewProgramDayCard(
                       index: i,
-                      day: _draft.days[i],
-                      onRename: (value) => _draft.days[i].name = value,
-                      onEditExercise: (e) => _editExercise(_draft.days[i], e),
-                      onRemoveExercise: (e) => setState(
-                          () => _draft.days[i].exercises.removeAt(e)),
+                      day: draft.days[i],
+                      onRename: (value) => draft.days[i].name = value,
+                      onEditExercise: (e) => _editExercise(draft.days[i], e),
+                      onRemoveExercise: (e) => _cubit.removeExercise(i, e),
                       onPickExercises: () => _pickExercises(i),
                     ),
                   ],
                   const SizedBox(height: 9),
                   GestureDetector(
-                    onTap: _draft.days.length < 7
-                        ? () => _setDayCount(_draft.days.length + 1)
+                    onTap: draft.days.length < 7
+                        ? () => _cubit.setDayCount(draft.days.length + 1)
                         : null,
                     behavior: HitTestBehavior.opaque,
                     child: Container(
@@ -259,9 +254,9 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
                 children: [
                   // Above the button, not at the end of the form: a save that
                   // refuses has to say why where the thumb already is.
-                  if (_error != null) ...[
+                  if (_problemText(l, state) != null) ...[
                     ScriptText(
-                      _error!,
+                      _problemText(l, state)!,
                       textAlign: TextAlign.center,
                       style: AppTypography.caption.copyWith(
                           fontSize: 11.5, color: const Color(0xFFFF8A8F)),
@@ -271,8 +266,8 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
                   PrimaryButton(
                 label: l.newProgramSave,
                 height: 50,
-                onPressed: _saving ? null : _save,
-                icon: _saving
+                onPressed: state.saving ? null : _save,
+                icon: state.saving
                     ? const SizedBox(
                         width: 16,
                         height: 16,
