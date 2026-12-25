@@ -65,10 +65,9 @@ class _RootShellState extends State<RootShell> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     // The state holders come from the container, which the scope fills when it
-    // is built. Reading the scope here and not in initState is what keeps a
-    // shell mounted by a test on the same path as one mounted by the app.
+    // is built, so this can run here and not in initState: a shell mounted by a
+    // test takes the same path as one mounted by the app.
     if (_home != null) return;
-    AppScope.of(context);
     _home = homeContainer<HomeCubit>()..load();
     _clients = clientsContainer<ClientsCubit>()..load();
     _meals = mealsContainer<MealsCubit>()..load();
