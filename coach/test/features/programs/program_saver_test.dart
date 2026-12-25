@@ -4,7 +4,6 @@ import 'package:fit_club_coach/features/programs/domain/program_draft.dart';
 import 'package:fit_club_coach/features/programs/domain/program_saver.dart';
 import 'package:fit_club_coach/features/programs/domain/training_program.dart';
 import 'package:fit_club_coach/features/sessions/data/sessions_repository.dart';
-import 'package:fit_club_coach/features/sessions/domain/booked_session.dart';
 import 'package:fit_club_coach/features/sessions/domain/coach_session.dart';
 import 'package:flutter_test/flutter_test.dart';
 

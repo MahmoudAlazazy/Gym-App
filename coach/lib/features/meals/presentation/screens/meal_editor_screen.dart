@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/di/app_scope.dart';
 import '../../../../core/services/photo_picker.dart';
+import '../../../../core/observability/app_log.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/coach_field.dart';
@@ -15,6 +16,7 @@ import '../../../../core/ui/widgets/section_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/meals_repository.dart';
 import '../../domain/coach_meal.dart';
+import '../../domain/meal_form.dart';
 import '../meals_cubit.dart';
 
 /// Writes one meal: a name, its numbers, a photo, and where the numbers came
@@ -54,10 +56,10 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
     if (meal != null) {
       _nameAr.text = meal.nameAr ?? '';
       _nameEn.text = meal.nameEn;
-      _kcal.text = _trim(meal.kcal);
-      _protein.text = _trim(meal.proteinG);
-      _carbs.text = _trim(meal.carbsG);
-      _fat.text = _trim(meal.fatG);
+      _kcal.text = writeMealNumber(meal.kcal);
+      _protein.text = writeMealNumber(meal.proteinG);
+      _carbs.text = writeMealNumber(meal.carbsG);
+      _fat.text = writeMealNumber(meal.fatG);
       _barcode.text = meal.barcode ?? '';
       _photoPath = meal.photoPath;
       _sourceFdcId = meal.sourceFdcId;
@@ -123,16 +125,16 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
           _nameEn.text = product.name;
         }
         if (product.kcalPer100g != null) {
-          _kcal.text = _trim(product.kcalPer100g);
+          _kcal.text = writeMealNumber(product.kcalPer100g);
         }
         if (product.proteinPer100g != null) {
-          _protein.text = _trim(product.proteinPer100g);
+          _protein.text = writeMealNumber(product.proteinPer100g);
         }
         if (product.carbsPer100g != null) {
-          _carbs.text = _trim(product.carbsPer100g);
+          _carbs.text = writeMealNumber(product.carbsPer100g);
         }
         if (product.fatPer100g != null) {
-          _fat.text = _trim(product.fatPer100g);
+          _fat.text = writeMealNumber(product.fatPer100g);
         }
       });
     } catch (_) {
@@ -156,51 +158,52 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
       if (food.nameAr != null && food.nameAr!.trim().isNotEmpty) {
         _nameAr.text = food.nameAr!;
       }
-      _kcal.text = _trim(food.kcal);
-      _protein.text = _trim(food.proteinG);
-      _carbs.text = _trim(food.carbsG);
-      _fat.text = _trim(food.fatG);
+      _kcal.text = writeMealNumber(food.kcal);
+      _protein.text = writeMealNumber(food.proteinG);
+      _carbs.text = writeMealNumber(food.carbsG);
+      _fat.text = writeMealNumber(food.fatG);
       _sourceFdcId = food.fdcId;
     });
   }
 
   Future<void> _save() async {
     final l = AppLocalizations.of(context);
-    final nameEn = _nameEn.text.trim();
-    final nameAr = _nameAr.text.trim();
-    if (nameEn.isEmpty && nameAr.isEmpty) {
-      _toast(l.mealNameRequired);
-      return;
-    }
-    final kcal = double.tryParse(_kcal.text.trim().replaceAll(',', '.'));
-    if (kcal == null) {
-      _toast(l.kcalRequired);
+    // The rules about what a meal needs, and how a typed number is read, are the
+    // form's (meal_form.dart); this method only does what a screen does.
+    final form = MealForm(
+      id: widget.meal?.id,
+      nameEn: _nameEn.text,
+      nameAr: _nameAr.text,
+      kcal: _kcal.text,
+      protein: _protein.text,
+      carbs: _carbs.text,
+      fat: _fat.text,
+      barcode: _barcode.text,
+      photoPath: _photoPath,
+      sourceFdcId: _sourceFdcId,
+    );
+    final problem = form.problem;
+    if (problem != null) {
+      _toast(switch (problem) {
+        MealFormProblem.needsName => l.mealNameRequired,
+        MealFormProblem.needsCalories => l.kcalRequired,
+      });
       return;
     }
     setState(() => _saving = true);
     try {
-      var photoPath = _photoPath;
+      var uploaded = _photoPath;
       final bytes = _photoBytes;
       if (bytes != null) {
-        photoPath = await widget.repository
+        uploaded = await widget.repository
             .uploadPhoto(bytes: bytes, extension: _pendingExtension);
       }
-      await widget.repository.saveMeal(CoachMealDraft(
-        id: widget.meal?.id,
-        nameEn: nameEn.isEmpty ? nameAr : nameEn,
-        nameAr: nameAr,
-        kcal: kcal,
-        proteinG: double.tryParse(_protein.text.trim().replaceAll(',', '.')),
-        carbsG: double.tryParse(_carbs.text.trim().replaceAll(',', '.')),
-        fatG: double.tryParse(_fat.text.trim().replaceAll(',', '.')),
-        photoPath: (photoPath?.isEmpty ?? true) ? null : photoPath,
-        barcode: _barcode.text.trim().isEmpty ? null : _barcode.text.trim(),
-        sourceFdcId: _sourceFdcId,
-      ));
+      await widget.repository.saveMeal(form.toDraft(uploadedPhotoPath: uploaded));
       if (!mounted) return;
       _toast(l.mealSaved);
       Navigator.of(context).pop(true);
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('meal_editor', error, stack);
       if (!mounted) return;
       setState(() => _saving = false);
       _toast(l.saveFailed);
@@ -511,12 +514,6 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
     );
   }
 
-  static String _trim(double? value) {
-    if (value == null) return '';
-    return value == value.roundToDouble()
-        ? '${value.round()}'
-        : value.toStringAsFixed(1);
-  }
 }
 
 /// The shared food catalogue, searched by name in either language.
