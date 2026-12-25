@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { cachedIdentity, fetchIdentity, signOut as signOutRequest, type Identity } from '../data/auth';
-import { hasApiConfig, storedToken, UNAUTHORIZED_EVENT } from '../lib/api';
+import { hasApiConfig, UNAUTHORIZED_EVENT } from '../lib/api';
 
 type Status = 'loading' | 'signedOut' | 'signedIn';
 
@@ -35,7 +35,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let active = true;
 
     async function boot() {
-      if (!hasApiConfig || !storedToken()) {
+      // No secret is stored here any more: the cookie is the session. The last
+      // account's name is only what decides whether asking the API is worth it.
+      if (!hasApiConfig || !cachedIdentity()) {
         if (active) setStatus('signedOut');
         return;
       }
@@ -72,7 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const reload = useCallback(async () => {
     setStatus('loading');
-    if (!hasApiConfig || !storedToken()) {
+    if (!hasApiConfig) {
       setIdentity(null);
       setStatus('signedOut');
       return false;
