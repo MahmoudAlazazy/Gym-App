@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -9,6 +10,7 @@ import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/chat_message.dart';
+import '../conversations_filter_cubit.dart';
 import '../conversations_cubit.dart';
 import 'chat_thread_screen.dart';
 
@@ -30,29 +32,39 @@ class ConversationsScreen extends StatefulWidget {
 
 class _ConversationsScreenState extends State<ConversationsScreen> {
   final _search = TextEditingController();
-  String _query = '';
+  final ConversationsFilterCubit _filter = ConversationsFilterCubit();
 
   @override
   void dispose() {
     _search.dispose();
+    _filter.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final cubit = widget.controller;
-    if (cubit == null) return _body(context, const ConversationsState());
-    return BlocBuilder<ConversationsCubit, ConversationsState>(
-      bloc: cubit,
-      builder: (context, state) => _body(context, state),
+    return BlocBuilder<ConversationsFilterCubit, ConversationsFilterState>(
+      bloc: _filter,
+      builder: (context, filter) {
+        if (cubit == null) return _body(context, const ConversationsState(), filter);
+        return BlocBuilder<ConversationsCubit, ConversationsState>(
+          bloc: cubit,
+          builder: (context, state) => _body(context, state, filter),
+        );
+      },
     );
   }
 
-  Widget _body(BuildContext context, ConversationsState state) {
+  Widget _body(
+    BuildContext context,
+    ConversationsState state,
+    ConversationsFilterState filter,
+  ) {
     final l = AppLocalizations.of(context);
     final all = state.conversations;
     final unread = state.unreadTotal;
-    final query = _query.trim().toLowerCase();
+    final query = filter.needle;
     final conversations = query.isEmpty
         ? all
         : all
@@ -98,7 +110,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                 ),
                 child: TextField(
                   controller: _search,
-                  onChanged: (value) => setState(() => _query = value),
+                  onChanged: _filter.search,
                   style: AppTypography.caption.copyWith(fontSize: 12),
                   decoration: InputDecoration(
                     isDense: true,

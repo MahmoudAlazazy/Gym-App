@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../coach_onboarding/data/coach_application_repository.dart';
 import '../../di/auth_module.dart';
@@ -13,6 +14,7 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../coach_onboarding/presentation/coach_application_flow.dart';
 import '../session_cubit.dart';
+import '../sign_in_form_cubit.dart';
 import 'coach_reset_password_screen.dart';
 
 /// The coach signs in here, with the account he coaches with.
@@ -32,12 +34,13 @@ class SignInScreen extends StatefulWidget {
 class _SignInScreenState extends State<SignInScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
-  bool _obscure = true;
+  final SignInFormCubit _form = SignInFormCubit();
 
   @override
   void dispose() {
     _email.dispose();
     _password.dispose();
+    _form.close();
     super.dispose();
   }
 
@@ -71,6 +74,13 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    return BlocBuilder<SignInFormCubit, SignInFormState>(
+      bloc: _form,
+      builder: (context, form) => _screen(l, form),
+    );
+  }
+
+  Widget _screen(AppLocalizations l, SignInFormState form) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Stack(
@@ -161,9 +171,9 @@ class _SignInScreenState extends State<SignInScreen> {
                                 icon: Icons.lock_outline,
                                 labelInside: true,
                                 suffix: IconButton(
-                                  onPressed: () => setState(() => _obscure = !_obscure),
+                                  onPressed: _form.toggleObscure,
                                   icon: Icon(
-                                    _obscure
+                                    form.obscure
                                         ? Icons.visibility_outlined
                                         : Icons.visibility_off_outlined,
                                     size: 18,

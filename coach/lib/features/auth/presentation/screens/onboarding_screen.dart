@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations_en.dart';
+import '../onboarding_cubit.dart';
 
 /// One line of a slide's headline. The accent line is the red one and is set
 /// larger than the lines around it.
@@ -43,16 +45,17 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   late final PageController _pages = PageController(initialPage: widget.initialPage);
-  late int _index = widget.initialPage;
+  late final OnboardingCubit _cubit = OnboardingCubit(initialPage: widget.initialPage);
 
   @override
   void dispose() {
     _pages.dispose();
+    _cubit.close();
     super.dispose();
   }
 
   void _next() {
-    if (_index < OnboardingScreen.slides.length - 1) {
+    if (!_cubit.isLast(OnboardingScreen.slides.length)) {
       _pages.nextPage(duration: const Duration(milliseconds: 260), curve: Curves.easeOut);
       return;
     }
@@ -61,6 +64,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return BlocBuilder<OnboardingCubit, OnboardingState>(
+      bloc: _cubit,
+      builder: (context, onboarding) => _screen(onboarding),
+    );
+  }
+
+  Widget _screen(OnboardingState onboarding) {
     final l = AppLocalizationsEn();
     final bottomInset = MediaQuery.of(context).padding.bottom;
     return Directionality(
@@ -73,7 +83,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             PageView.builder(
               controller: _pages,
               itemCount: OnboardingScreen.slides.length,
-              onPageChanged: (i) => setState(() => _index = i),
+              onPageChanged: _cubit.show,
               itemBuilder: (context, i) => _slide(i, l),
             ),
             Positioned(
@@ -98,7 +108,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       for (var i = 0; i < OnboardingScreen.slides.length; i++) ...[
-                        _dot(i == _index),
+                        _dot(i == onboarding.index),
                         if (i < OnboardingScreen.slides.length - 1)
                           const SizedBox(width: 9),
                       ],
@@ -106,7 +116,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   const SizedBox(height: 16),
                   PrimaryButton(
-                    label: _index == OnboardingScreen.slides.length - 1
+                    label: onboarding.index == OnboardingScreen.slides.length - 1
                         ? l.coachOnboardingFinish
                         : l.coachOnboardingNext,
                     height: 56,
