@@ -71,10 +71,19 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
         );
     _cubit = cubit;
     cubit.load();
+    // Scrolled to the oldest message on screen: ask for the page before it.
+    _scroll.addListener(_maybeLoadOlder);
+  }
+
+  void _maybeLoadOlder() {
+    if (!_scroll.hasClients) return;
+    if (_scroll.position.pixels > 48) return;
+    _cubit?.loadOlder();
   }
 
   @override
   void dispose() {
+    _scroll.removeListener(_maybeLoadOlder);
     if (widget.controller == null) _cubit?.close();
     _tick?.cancel();
     _recorder.dispose();

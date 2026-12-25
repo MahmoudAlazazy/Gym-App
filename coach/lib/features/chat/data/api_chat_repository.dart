@@ -40,8 +40,13 @@ class ApiChatRepository implements ChatRepository {
   });
 
   @override
-  Future<Either<ChatFailure, List<ChatMessage>>> loadThread(String clientId) => guardChat(() async {
-    final data = await _api.get('/api/v1/coach/chat/$clientId', query: {'limit': 100});
+  Future<Either<ChatFailure, List<ChatMessage>>> loadThread(String clientId,
+          {DateTime? before, int limit = 100}) =>
+      guardChat(() async {
+    final data = await _api.get('/api/v1/coach/chat/$clientId', query: {
+      'limit': limit,
+      if (before != null) 'before': before.toUtc().toIso8601String(),
+    });
     final items = data is Map<String, dynamic> ? (data['items'] as List<dynamic>?) ?? const <dynamic>[] : const <dynamic>[];
     return [
       for (final row in items.whereType<Map<String, dynamic>>())

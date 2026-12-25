@@ -18,6 +18,8 @@ class ChatThreadState extends Equatable {
     this.failure,
     this.live = false,
     this.loadedAt,
+    this.hasMore = true,
+    this.loadingOlder = false,
   });
 
   final List<ChatMessage> messages;
@@ -29,6 +31,15 @@ class ChatThreadState extends Equatable {
   final bool live;
   final DateTime? loadedAt;
 
+  /// True while the server may still hold messages older than the first one on
+  /// screen. The thread starts assuming it does, and stops once a page comes
+  /// back short.
+  final bool hasMore;
+
+  /// True while an older page is being fetched, so a scroll gesture cannot ask
+  /// twice for the same page.
+  final bool loadingOlder;
+
   bool get hasFailed => failure != null;
 
   ChatThreadState copyWith({
@@ -39,6 +50,8 @@ class ChatThreadState extends Equatable {
     bool clearFailure = false,
     bool? live,
     DateTime? loadedAt,
+    bool? hasMore,
+    bool? loadingOlder,
   }) =>
       ChatThreadState(
         messages: messages ?? this.messages,
@@ -47,10 +60,12 @@ class ChatThreadState extends Equatable {
         failure: clearFailure ? null : (failure ?? this.failure),
         live: live ?? this.live,
         loadedAt: loadedAt ?? this.loadedAt,
+        hasMore: hasMore ?? this.hasMore,
+        loadingOlder: loadingOlder ?? this.loadingOlder,
       );
 
   @override
-  List<Object?> get props => [messages, pending, busy, failure, live, loadedAt];
+  List<Object?> get props => [messages, pending, busy, failure, live, loadedAt, hasMore, loadingOlder];
 }
 
 /// One thread with one client, as a bloc.
@@ -90,6 +105,8 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
       messages: messages,
       busy: false,
       loadedAt: _clock(),
+      // A page shorter than the page size is the beginning of the thread.
+      hasMore: messages.length >= _pageSize,
       clearFailure: true,
     ));
     await _repo.markRead(clientId);
@@ -104,6 +121,36 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
       onDone: () => emit(state.copyWith(live: false)),
       cancelOnError: false,
     );
+  }
+
+  /// The page size every read asks for. Kept here so "short page" means the
+  /// same thing in both places it is decided.
+  static const int _pageSize = 100;
+
+  /// Reads the page before the oldest message on screen.
+  ///
+  /// Called when the thread is scrolled to its top; it does nothing while a page
+  /// is already on its way, when there is nothing older, or when the thread is
+  /// empty.
+  Future<void> loadOlder() async {
+    if (state.loadingOlder || !state.hasMore || state.messages.isEmpty) return;
+    emit(state.copyWith(loadingOlder: true));
+    final oldest = state.messages.first.sentAt;
+    final result = await _repo.loadThread(clientId, before: oldest);
+    final page = result.getOrElse((_) => const <ChatMessage>[]);
+    if (result.isLeft()) {
+      // The page did not arrive: leave the thread as it is and let the next
+      // scroll ask again, rather than showing a thread with a hole in it.
+      emit(state.copyWith(loadingOlder: false));
+      return;
+    }
+    final known = {for (final message in state.messages) message.id};
+    final older = [for (final message in page) if (!known.contains(message.id)) message];
+    emit(state.copyWith(
+      messages: [...older, ...state.messages],
+      loadingOlder: false,
+      hasMore: page.length >= _pageSize,
+    ));
   }
 
   String _nextLocalId() => 'local-${_clock().microsecondsSinceEpoch}-${_pendingCounter++}';

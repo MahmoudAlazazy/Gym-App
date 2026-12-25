@@ -1036,7 +1036,8 @@ class DemoBackend
   });
 
   @override
-  Future<Either<ChatFailure, List<ChatMessage>>> loadThread(String clientId) =>
+  Future<Either<ChatFailure, List<ChatMessage>>> loadThread(String clientId,
+          {DateTime? before, int limit = 100}) =>
       guardChat(() async {
         await _wait();
         return List.unmodifiable(_threads[clientId] ?? const <ChatMessage>[]);

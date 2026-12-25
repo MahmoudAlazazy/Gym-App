@@ -22,7 +22,9 @@ class _GatedRepository implements ChatRepository {
       const Right([]);
 
   @override
-  Future<Either<ChatFailure, List<ChatMessage>>> loadThread(String clientId) async => Right([
+  Future<Either<ChatFailure, List<ChatMessage>>> loadThread(String clientId,
+          {DateTime? before, int limit = 100}) async =>
+      Right([
         for (final body in sent)
           ChatMessage(
             id: 'server-${sent.indexOf(body)}',
