@@ -65,13 +65,9 @@ extension _NewProgramScreenStateSections on _NewProgramScreenState {
     );
     if (saved == null) return;
     if (!saved) {
-      setState(() => day.exercises.removeAt(index));
+      _cubit.removeExerciseFrom(day, index);
       return;
     }
-    setState(() {
-      draft.sets = sets;
-      draft.reps = reps.trim().isEmpty ? draft.reps : reps.trim();
-      draft.rest = rest;
-    });
+    _cubit.editExercise(day, index, sets: sets, reps: reps, rest: rest);
   }
 }

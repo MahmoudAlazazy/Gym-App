@@ -289,7 +289,7 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
     final draft = day.exercises[index];
     return GestureDetector(
       onTap: () => _editExercise(day, index),
-      onLongPress: () => setState(() => day.exercises.removeAt(index)),
+      onLongPress: () => _cubit.removeExerciseFrom(day, index),
       behavior: HitTestBehavior.opaque,
       child: CatalogueThumb(path: draft.exercise.mediaPath, size: 40),
     );

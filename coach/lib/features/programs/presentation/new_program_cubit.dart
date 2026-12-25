@@ -81,6 +81,12 @@ class NewProgramCubit extends Cubit<NewProgramState> {
     emit(state.copyWith(draft: draft));
   }
 
+  /// The same removal, for a chip that already holds its day.
+  void removeExerciseFrom(DayDraft day, int exerciseIndex) {
+    day.exercises.removeAt(exerciseIndex);
+    emit(state.copyWith(draft: draft));
+  }
+
   void removeExercise(int dayIndex, int exerciseIndex) {
     draft.days[dayIndex].exercises.removeAt(exerciseIndex);
     emit(state.copyWith(draft: draft));
