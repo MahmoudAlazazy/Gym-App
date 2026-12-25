@@ -11,6 +11,8 @@ import '../../../../core/ui/widgets/receipt_picker.dart';
 import '../../domain/coach_application_form.dart';
 import '../../domain/entities/coach_application.dart';
 import '../widgets/coach_decor.dart';
+import '../widgets/registration_country_sheet.dart';
+import '../widgets/registration_step_header.dart';
 import '../widgets/coach_fields.dart';
 import '../widgets/frosted_date_picker.dart';
 import '../widgets/frosted_overlay.dart';
@@ -183,7 +185,7 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
     final chosen = await showFrosted<String>(
       context: context,
       sheet: true,
-      builder: (_) => _CountrySheet(countries: _countries(t), selected: _country),
+      builder: (_) => RegistrationCountrySheet(countries: _countries(t), selected: _country),
     );
     if (chosen != null) setState(() => _country = chosen);
   }
@@ -252,7 +254,7 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 6, 24, 0),
-                  child: _StepHeader(step: _step, labels: [
+                  child: RegistrationStepHeader(step: _step, labels: [
                     t.stepPersonal,
                     t.stepProfessional,
                     t.stepVerification,
@@ -441,195 +443,3 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
 
 /// Numbered circles joined by a line, the first one red while it is the step
 /// being filled. His header, kept as a widget so all three steps share it.
-class _StepHeader extends StatelessWidget {
-  const _StepHeader({required this.step, required this.labels});
-
-  final int step;
-  final List<String> labels;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var i = 0; i < labels.length; i++) ...[
-          if (i > 0)
-            Expanded(
-              // The connector reaches both circles: the row is laid out from
-              // the top, so its offset is half the circle's height.
-              child: Padding(
-                padding: const EdgeInsets.only(top: 17, left: 2, right: 2),
-                child: Container(
-                  height: 2.5,
-                  color: step >= i ? AppColors.red : AppColors.lineSoft,
-                ),
-              ),
-            ),
-          Column(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: step == i ? AppColors.red : AppColors.surfaceDeep,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                      width: 1.4,
-                      color: step == i
-                          ? AppColors.red
-                          : step > i
-                              ? AppColors.red.withValues(alpha: 0.65)
-                              : AppColors.textSecondary.withValues(alpha: 0.45)),
-                ),
-                child: step > i
-                    ? const Icon(Icons.check, size: 17, color: Colors.white)
-                    : Text('${i + 1}',
-                        style: AppTypography.caption.copyWith(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: step == i ? Colors.white : AppColors.textPrimary)),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: 96,
-                child: Text(labels[i],
-                    maxLines: 2,
-                    textAlign: TextAlign.center,
-                    style: AppTypography.caption.copyWith(
-                        fontSize: 12,
-                        height: 1.15,
-                        fontWeight: step == i ? FontWeight.w700 : FontWeight.w500,
-                        color: step == i ? AppColors.textPrimary : AppColors.textSecondary)),
-              ),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// The country list, on the same frosted panel as the date picker so the two
-/// pickers read as one system.
-class _CountrySheet extends StatefulWidget {
-  const _CountrySheet({required this.countries, this.selected});
-
-  /// Stored value and the word for it in the current language.
-  final List<(String, String)> countries;
-  final String? selected;
-
-  @override
-  State<_CountrySheet> createState() => _CountrySheetState();
-}
-
-class _CountrySheetState extends State<_CountrySheet> {
-  final _query = TextEditingController();
-
-  @override
-  void dispose() {
-    _query.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final q = _query.text.trim().toLowerCase();
-    final shown = q.isEmpty
-        ? widget.countries
-        : widget.countries
-            .where((c) => c.$2.toLowerCase().contains(q) || c.$1.toLowerCase().contains(q))
-            .toList();
-
-    return FrostedPanel(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 16, 12, 10),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(t.chooseCountry,
-                      style: AppTypography.sectionTitle.copyWith(fontSize: 15)),
-                ),
-                GestureDetector(
-                  onTap: () => Navigator.of(context).pop(),
-                  behavior: HitTestBehavior.opaque,
-                  child: const Padding(
-                    padding: EdgeInsets.all(6),
-                    child: Icon(Icons.close, size: 18, color: AppColors.textDim),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
-            child: Container(
-              height: 42,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceSunken,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.surfaceRaised),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.search, size: 17, color: AppColors.textMuted),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextField(
-                      controller: _query,
-                      onChanged: (_) => setState(() {}),
-                      style: AppTypography.bodyText.copyWith(fontSize: 14),
-                      cursorColor: AppColors.red,
-                      decoration: InputDecoration(
-                        isDense: true,
-                        border: InputBorder.none,
-                        hintText: t.searchCountries,
-                        hintStyle:
-                            const TextStyle(color: AppColors.placeholder, fontSize: 13.5),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Flexible(
-            child: ListView.builder(
-              shrinkWrap: true,
-              itemCount: shown.length,
-              itemBuilder: (context, i) {
-                final (value, label) = shown[i];
-                final selected = value == widget.selected;
-                return InkWell(
-                  onTap: () => Navigator.of(context).pop(value),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(label,
-                              style: AppTypography.bodyText.copyWith(
-                                  fontSize: 14,
-                                  color: selected
-                                      ? AppColors.red
-                                      : AppColors.textPrimary)),
-                        ),
-                        if (selected)
-                          const Icon(Icons.check, size: 16, color: AppColors.red),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
