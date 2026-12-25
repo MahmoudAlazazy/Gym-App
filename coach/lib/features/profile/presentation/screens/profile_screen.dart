@@ -26,12 +26,10 @@ class ProfileScreen extends StatefulWidget {
     super.key,
     required this.controller,
     required this.session,
-    this.demo = false,
   });
 
   final ProfileCubit controller;
   final SessionCubit session;
-  final bool demo;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();

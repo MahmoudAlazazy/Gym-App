@@ -220,7 +220,7 @@ void main() {
     await shoot(
       tester,
       'home',
-      HomeScreen(controller: home, session: session, demo: true),
+      HomeScreen(controller: home, session: session),
       backend: demo,
     );
   });
@@ -229,7 +229,7 @@ void main() {
     final demo = DemoBackend(instant: true, at: _fixedNow);
     final clients = ClientsCubit(demo);
     await clients.load();
-    await shoot(tester, 'clients', ClientsScreen(controller: clients, demo: true), backend: demo);
+    await shoot(tester, 'clients', ClientsScreen(controller: clients), backend: demo);
   });
 
   testWidgets('client detail', (tester) async {
@@ -251,7 +251,7 @@ void main() {
     await shoot(
       tester,
       'meal-library',
-      MealLibraryScreen(controller: meals, demo: true),
+      MealLibraryScreen(controller: meals),
       backend: demo,
     );
   });
@@ -274,7 +274,7 @@ void main() {
     await shoot(
       tester,
       'conversations',
-      ConversationsScreen(controller: conversations, demo: true),
+      ConversationsScreen(controller: conversations),
       backend: demo,
     );
   });
@@ -356,7 +356,7 @@ void main() {
     await shoot(
       tester,
       'profile',
-      ProfileScreen(controller: ProfileCubit(session), session: session, demo: true),
+      ProfileScreen(controller: ProfileCubit(session), session: session),
       backend: demo,
     );
   });

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/di/app_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/load_states.dart';
@@ -272,7 +271,6 @@ class HomeScreen extends StatelessWidget {
 
   Widget _actions(
       BuildContext context, AppLocalizations l, HomeCubit? controller) {
-    final scope = AppScope.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -332,7 +330,6 @@ class HomeScreen extends StatelessWidget {
             ),
           ],
         ),
-        if (scope.demo) const SizedBox.shrink(),
       ],
     );
   }

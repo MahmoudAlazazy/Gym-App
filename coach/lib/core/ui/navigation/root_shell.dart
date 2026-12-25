@@ -147,7 +147,7 @@ class _RootShellState extends State<RootShell> {
       RootTab(
         icon: Icons.person_outline_rounded,
         label: l.navProfile,
-        screen: ProfileScreen(controller: profile, session: widget.session, demo: scope.demo),
+        screen: ProfileScreen(controller: profile, session: widget.session),
       ),
     ];
 
