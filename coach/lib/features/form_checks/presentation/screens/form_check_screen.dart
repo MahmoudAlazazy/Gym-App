@@ -22,6 +22,7 @@ import '../../../coach_ai_analysis/presentation/analysis_cubit.dart';
 import '../../../coach_ai_analysis/presentation/screens/analysis_workspace_screen.dart';
 import '../../domain/form_check.dart';
 import '../form_checks_cubit.dart';
+import '../../../../core/observability/app_log.dart';
 
 /// One clip: watch it, then answer it.
 ///
@@ -79,7 +80,8 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
       if (!mounted) return;
       setState(() => _videoReady = true);
       await controller.play();
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('form_check_screen', error, stack);
       // A clip that cannot be played here is said plainly, not left as a black
       // box that looks like a loading screen forever.
       if (!mounted) return;

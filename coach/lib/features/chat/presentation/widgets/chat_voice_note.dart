@@ -4,6 +4,7 @@ import 'package:just_audio/just_audio.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
+import '../../../../core/observability/app_log.dart';
 
 /// A recorded note: a play control, the clip's own length once it has loaded,
 /// and the progress of what is playing. The length comes from the file, not
@@ -50,7 +51,8 @@ class ChatVoiceNoteState extends State<ChatVoiceNote> {
     try {
       final length = await _player.setUrl(widget.url);
       if (mounted && length != null && length > Duration.zero) setState(() => _length = length);
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('chat_voice_note', error, stack);
       // A clip that will not load keeps the control disabled; the bubble says
       // nothing about a length it does not have.
     }

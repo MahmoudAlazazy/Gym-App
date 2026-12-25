@@ -15,6 +15,7 @@ import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../clients/domain/coach_client.dart';
 import '../../domain/coach_session.dart';
+import '../../../../core/observability/app_log.dart';
 
 /// Books a session with a client: who, when, how long, what he trains and
 /// where.
@@ -201,7 +202,8 @@ class _SessionScheduleScreenState extends State<SessionScheduleScreen> {
       if (!mounted) return;
       _toast(l.scheduleSaved);
       Navigator.of(context).pop(true);
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('session_schedule_screen', error, stack);
       if (!mounted) return;
       setState(() => _saving = false);
       _toast(l.scheduleFailed);

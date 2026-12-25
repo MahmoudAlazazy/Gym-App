@@ -11,6 +11,7 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/widgets/section_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/coach_session.dart';
+import '../../../../core/observability/app_log.dart';
 
 /// Writes a session: its name, its level, and the exercises with their sets,
 /// reps and rest. This is what a program day points at and what a client is
@@ -76,7 +77,8 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
       if (!mounted) return;
       _toast(l.sessionSaved);
       Navigator.of(context).pop(true);
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('session_editor_screen', error, stack);
       if (!mounted) return;
       setState(() => _saving = false);
       _toast(l.saveFailed);
@@ -116,7 +118,8 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
       await AppScope.of(context).sessions.deleteSession(session.id);
       if (!mounted) return;
       Navigator.of(context).pop(true);
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('session_editor_screen', error, stack);
       if (!mounted) return;
       _toast(l.saveFailed);
     }

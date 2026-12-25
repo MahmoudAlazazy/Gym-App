@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../data/chat_repository.dart';
 import '../domain/chat_message.dart';
 import 'pending_message.dart';
+import '../../../core/observability/app_log.dart';
 
 /// Everything the thread shows: what the server has, what is still on its way,
 /// and which of the two the screen is reading from.
@@ -181,7 +182,8 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
         pending: state.pending.where((p) => p.localId != local.localId).toList(),
         loadedAt: _clock(),
       ));
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('chat_thread_cubit', error, stack);
       _replace(local.localId, local.copyWith(failed: true));
     }
   }

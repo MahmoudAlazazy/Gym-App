@@ -12,6 +12,7 @@ import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../sessions/domain/coach_session.dart';
 import '../../domain/training_program.dart';
+import '../../../../core/observability/app_log.dart';
 
 /// Writes a program: its name, its weeks, and which session each day carries.
 ///
@@ -71,7 +72,8 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
       final sessions = await AppScope.of(context).sessions.loadSessions();
       if (!mounted) return;
       setState(() => _sessions = sessions);
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('program_editor_screen', error, stack);
       if (!mounted) return;
       setState(() => _sessions = const []);
     }
@@ -118,7 +120,8 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
       if (!mounted) return;
       _toast(l.programSaved);
       Navigator.of(context).pop(true);
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('program_editor_screen', error, stack);
       if (!mounted) return;
       setState(() => _saving = false);
       _toast(l.saveFailed);
@@ -158,7 +161,8 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
       await AppScope.of(context).programs.deleteProgram(program.id);
       if (!mounted) return;
       Navigator.of(context).pop(true);
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('program_editor_screen', error, stack);
       if (!mounted) return;
       _toast(l.saveFailed);
     }

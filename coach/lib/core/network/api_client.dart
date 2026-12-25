@@ -7,6 +7,7 @@ import 'package:http_parser/http_parser.dart';
 import '../error/app_exception.dart';
 import 'api_config.dart';
 import 'token_store.dart';
+import '../observability/app_log.dart';
 
 /// The one way the app talks to the FIT CLUB API.
 ///
@@ -131,7 +132,8 @@ class ApiClient {
           continue;
         }
         throw const AppException('The server took too long to answer.', code: 'timeout');
-      } catch (_) {
+      } catch (error, stack) {
+        AppLog.warn('api_client', error, stack);
         if (attempt < attempts) {
           await Future<void>.delayed(Duration(milliseconds: 400 * attempt));
           continue;
@@ -181,7 +183,8 @@ class ApiClient {
     if (body.isEmpty) return null;
     try {
       return jsonDecode(body);
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('api_client', error, stack);
       return null;
     }
   }
@@ -222,7 +225,8 @@ class ApiClient {
         } else {
           await _tokens.clear();
         }
-      } catch (_) {
+      } catch (error, stack) {
+        AppLog.warn('api_client', error, stack);
         // A refresh that fails for any reason leaves the session as it was;
         // the caller sees the 401 and the session layer signs the person out.
       } finally {
@@ -263,7 +267,8 @@ class ApiClient {
       streamed = await _http.send(request).timeout(uploadTimeout);
     } on TimeoutException {
       throw const AppException('The upload took too long.', code: 'timeout');
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('api_client', error, stack);
       throw const AppException('No connection. Check your internet and try again.', code: 'network');
     }
     final response = await http.Response.fromStream(streamed);

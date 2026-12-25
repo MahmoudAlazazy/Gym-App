@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
+import '../../../core/observability/app_log.dart';
 
 /// Fetches a clip to a file on the phone so it can be decoded.
 ///
@@ -65,7 +66,8 @@ class DeviceVideoDownloader implements VideoDownloader {
           onProgress?.call(-1);
         }
       }
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('video_downloader', error, stack);
       await sink.flush();
       await sink.close();
       if (await file.exists()) await file.delete();

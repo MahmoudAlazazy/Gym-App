@@ -19,6 +19,7 @@ import '../widgets/analysis_findings.dart';
 import '../widgets/analysis_review_section.dart';
 import '../widgets/analysis_timeline.dart';
 import '../widgets/pose_overlay.dart';
+import '../../../../core/observability/app_log.dart';
 
 /// The coach's workspace for one clip: watch it, analyse it, check what the
 /// rules found, and send only what he approved.
@@ -97,7 +98,8 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
       if (!mounted) return;
       controller.addListener(_onTick);
       setState(() => _videoReady = true);
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('analysis_workspace_screen', error, stack);
       if (!mounted) return;
       setState(() => _videoFailed = true);
     }

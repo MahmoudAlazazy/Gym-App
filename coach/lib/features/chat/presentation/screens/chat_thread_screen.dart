@@ -22,6 +22,7 @@ import '../chat_thread_cubit.dart';
 import '../pending_message.dart';
 import '../widgets/chat_day_divider.dart';
 import '../widgets/chat_voice_note.dart';
+import '../../../../core/observability/app_log.dart';
 
 /// One thread with one client.
 ///
@@ -116,7 +117,8 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
     bool started;
     try {
       started = await _recorder.start();
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('chat_thread_screen', error, stack);
       started = false;
     }
     if (!mounted) return;

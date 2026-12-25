@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/utils/app_clock.dart';
 import '../data/form_checks_repository.dart';
 import '../domain/form_check.dart';
+import '../../../core/observability/app_log.dart';
 
 /// Where the list of clips is.
 ///
@@ -94,7 +95,8 @@ class FormChecksCubit extends Cubit<FormChecksState> {
     if (check == null || check.isWatched) return;
     try {
       await _repo.markWatched(id);
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('form_checks_cubit', error, stack);
       return;
     }
     if (isClosed) return;

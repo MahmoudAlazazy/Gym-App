@@ -5,6 +5,7 @@ import '../domain/pose.dart';
 import 'pose_detector.dart';
 import 'video_downloader.dart';
 import 'video_frame_source.dart';
+import '../../../core/observability/app_log.dart';
 
 /// Where a run is.
 enum AnalysisStage {
@@ -197,19 +198,22 @@ class AnalysisPipeline {
       // private: all three are released however the run ended.
       try {
         await detector.close();
-      } catch (_) {
+      } catch (error, stack) {
+        AppLog.warn('analysis_pipeline', error, stack);
         // Nothing to add: the run is already over.
       }
       try {
         await frames.close();
-      } catch (_) {
+      } catch (error, stack) {
+        AppLog.warn('analysis_pipeline', error, stack);
         // Same rule: the decoder is being let go, and a refusal to close it is
         // not something the coach can act on.
       }
       if (downloaded != null) {
         try {
           await downloader.discard(downloaded);
-        } catch (_) {
+        } catch (error, stack) {
+          AppLog.warn('analysis_pipeline', error, stack);
           // The clip stays in the app's own cache directory when the discard
           // fails; the next run clears it. Nothing to tell the coach mid-run.
         }

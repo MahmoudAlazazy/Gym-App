@@ -6,6 +6,7 @@ import '../../../core/error/app_exception.dart';
 import '../data/coach_repository.dart';
 import '../domain/coach_application_state.dart';
 import '../domain/coach_profile.dart';
+import '../../../core/observability/app_log.dart';
 
 enum SessionStage { loading, signedOut, ready, notCoach, notApproved, unreachable }
 
@@ -71,7 +72,8 @@ class SessionCubit extends Cubit<SessionState> {
       } else {
         emit(const SessionState(stage: SessionStage.signedOut));
       }
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('session_cubit', error, stack);
       // Something else went wrong on the way: the same rule, the session is
       // kept and the screen offers the retry.
       emit(SessionState(stage: SessionStage.unreachable, profile: state.profile));
@@ -107,7 +109,8 @@ class SessionCubit extends Cubit<SessionState> {
         resetEmail: email.trim(),
       ));
       return true;
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('session_cubit', error, stack);
       emit(SessionState(stage: state.stage, profile: state.profile));
       return false;
     }
@@ -171,7 +174,8 @@ class SessionCubit extends Cubit<SessionState> {
   Future<void> signOut() async {
     try {
       await _repo.signOut();
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('session_cubit', error, stack);
       // The repository clears the stored pair before it tries to revoke it, so
       // a revoke that fails leaves nothing behind. Swallowing it here means a
       // coach with a bad connection still leaves the app when he asks to.
@@ -204,7 +208,8 @@ class SessionCubit extends Cubit<SessionState> {
         resetEmail: state.resetEmail,
       ));
       return true;
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('session_cubit', error, stack);
       return false;
     }
   }

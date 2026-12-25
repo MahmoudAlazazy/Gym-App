@@ -12,6 +12,7 @@ import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../clients/domain/coach_client.dart';
 import '../../domain/coach_session.dart';
+import '../../../../core/observability/app_log.dart';
 
 /// Puts one of the coach's sessions on a client's calendar.
 ///
@@ -93,7 +94,8 @@ class _AssignSheetState extends State<AssignSheet> {
       Navigator.of(context).pop(true);
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: ScriptText(l.assignDone)));
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('assign_sheet', error, stack);
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context)

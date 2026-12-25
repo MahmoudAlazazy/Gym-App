@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_image_compress/flutter_image_compress.dart';
+import '../observability/app_log.dart';
 
 /// Shrinks a picture before it goes up the wire.
 ///
@@ -28,7 +29,8 @@ class ImageCompressor {
       );
       if (shrunk.length >= bytes.length) return (bytes: bytes, extension: extension);
       return (bytes: shrunk, extension: 'jpg');
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('image_compressor', error, stack);
       // A format the compressor cannot read (some HEIC files) goes up as it is.
       return (bytes: bytes, extension: extension);
     }
