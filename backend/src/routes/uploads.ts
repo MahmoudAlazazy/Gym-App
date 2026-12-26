@@ -14,7 +14,7 @@ import { getObject, putObject, removeObject, storageConfigured } from '../storag
 /// A phone video is not a receipt. The cap the request may carry is the video
 /// one, and the handler holds images and documents to the smaller figure after
 /// it has the file, so a 12 MB JPEG is still refused.
-const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
+const MAX_VIDEO_BYTES = 80 * 1024 * 1024;
 const MAX_OTHER_BYTES = 8 * 1024 * 1024;
 
 const upload = multer({
@@ -125,7 +125,7 @@ route({
   tag: 'Uploads',
   summary: 'Upload a file (multipart field "file") and get a URL back',
   description:
-    'Files up to 8 MB, and videos up to 25 MB, stored in Postgres so they survive a host restart. Use the returned `url` anywhere the API asks for a receipt, meal photo, avatar or form-check clip.',
+    'Files up to 8 MB, and videos up to 80 MB, stored in Postgres so they survive a host restart. A clip is shrunk to 720p on the phone before it is sent, so the cap is a backstop. Use the returned `url` anywhere the API asks for a receipt, meal photo, avatar or form-check clip.',
   auth: 'any',
   responses: { '400': 'Unsupported file type', '413': 'File too large' },
   handler: async ({ req, res, user }: Ctx) => {

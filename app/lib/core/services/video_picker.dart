@@ -1,10 +1,12 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:video_player/video_player.dart';
 
 import 'document_picker.dart';
+import 'video_compressor.dart';
 
 /// A clip the client chose, with the length read from the file itself when the
 /// platform could give it.
@@ -63,17 +65,27 @@ class VideoPicker {
   /// A clip at [path], measured and read the same way the picker's own file is.
   Future<PickedClip> _read(String path) async {
     final file = File(Uri.parse(path).toFilePath());
-    final size = await file.length();
-    if (size > DocumentPicker.maxVideoBytes) {
-      throw const AppPickerException(VideoPicker.tooBig);
-    }
     final name = file.path.split('/').last;
     final extension =
         name.contains('.') ? name.split('.').last.toLowerCase() : 'mp4';
+    final bytes = await _shrink(file.path);
+    if (bytes.length > DocumentPicker.maxVideoBytes) {
+      throw const AppPickerException(VideoPicker.tooBig);
+    }
     return PickedClip(
-      PickedDocument(name: name, extension: extension, bytes: await file.readAsBytes()),
+      PickedDocument(name: name, extension: extension, bytes: bytes),
       durationSeconds: await _duration(file.path),
     );
+  }
+
+  /// The clip at 720p, which is what a form check needs: the same set reads the
+  /// same, and a phone's ordinary recording lands under the cap instead of
+  /// being refused for a size the compressor could have removed. A file the
+  /// compressor cannot touch is uploaded as it is.
+  Future<Uint8List> _shrink(String path) async {
+    final shrunk = await VideoCompressor.shrinkTo720(path);
+    if (shrunk != null) return shrunk;
+    return File(path).readAsBytes();
   }
 
   Future<PickedClip?> browse() => _pick(ImageSource.gallery);
@@ -90,13 +102,12 @@ class VideoPicker {
       rethrow;
     }
     if (file == null) return null; // cancelled, which is not a failure
-    // The length is read from the file itself before it is loaded: a three
-    // minute clip read into memory first is how a phone runs out of it.
-    final size = await file.length();
-    if (size > DocumentPicker.maxVideoBytes) {
+    // Shrunk before it is measured: a clip refused for being 30 MB is a clip
+    // the compressor would have taken to 4.
+    final bytes = await _shrink(file.path);
+    if (bytes.length > DocumentPicker.maxVideoBytes) {
       throw const AppPickerException(VideoPicker.tooBig);
     }
-    final bytes = await file.readAsBytes();
     final name = file.name.isEmpty ? 'clip.mp4' : file.name;
     final extension =
         name.contains('.') ? name.split('.').last.toLowerCase() : 'mp4';

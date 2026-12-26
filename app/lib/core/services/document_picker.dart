@@ -57,10 +57,11 @@ class DocumentPicker {
   /// A form-check clip: what a phone records, not a document.
   static const List<String> videoExtensions = ['mp4', 'mov', 'm4v'];
 
-  /// The clips bucket's own limit.
-  /// The API takes videos up to 25 MB. A clip bigger than that is refused
-  /// there, so the phone says so before it reads a single byte.
-  static const int maxVideoBytes = 10 * 1024 * 1024;
+  /// What the API takes for a clip, less a margin for the multipart wrapper.
+  /// The clip is shrunk to 720p before this is measured, so a phone's ordinary
+  /// two-minute recording lands far under it; the cap is the backstop for a
+  /// file the compressor could not touch.
+  static const int maxVideoBytes = 60 * 1024 * 1024;
 
   Future<PickedDocument?> pickVideo() async {
     final files = await FilePicker.pickFiles(
