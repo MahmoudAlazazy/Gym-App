@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -6,6 +7,7 @@ import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/utils/week_days.dart';
+import '../../../../core/ui/navigation/app_routes.dart';
 import '../../domain/entities/week_plan.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -225,11 +227,43 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                         icon: Icons.event_note_outlined,
                         title: AppLocalizations.of(context).noProgramYet,
                         body: AppLocalizations.of(context).nothingScheduled,
-                        action: TextButton(
-                          onPressed: controller.load,
-                          child: Text(AppLocalizations.of(context).retry,
-                              style: AppTypography.label.copyWith(
-                                  fontSize: 13, color: AppColors.red)),
+                        // A client with no coach, or a coach who has not
+                        // scheduled anything, builds his own plan: the builder
+                        // has always existed and was reachable only from the
+                        // screen index, so the empty week looked like a dead
+                        // end and the only button on it retried the same read.
+                        action: Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: 4,
+                          children: [
+                            TextButton(
+                              onPressed: () {
+                                // The screen's own way in when the route
+                                // supplied one, and the builder's route when
+                                // it did not: either way the empty week stops
+                                // being a dead end.
+                                final open = widget.onBuildOwn;
+                                if (open != null) {
+                                  open();
+                                  return;
+                                }
+                                context
+                                    .push(AppRoutes.ownPlanBuilder)
+                                    .then((_) => controller.load());
+                              },
+                              child: Text(
+                                  AppLocalizations.of(context).buildOwnPlan,
+                                  style: AppTypography.label.copyWith(
+                                      fontSize: 13, color: AppColors.red)),
+                            ),
+                            TextButton(
+                              onPressed: controller.load,
+                              child: Text(AppLocalizations.of(context).retry,
+                                  style: AppTypography.label.copyWith(
+                                      fontSize: 13,
+                                      color: AppColors.textSecondary)),
+                            ),
+                          ],
                         ),
                       ),
           ),
