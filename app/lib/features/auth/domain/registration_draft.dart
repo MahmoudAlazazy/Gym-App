@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../../../core/network/json_number.dart';
+
 import '../../onboarding/domain/entities/goal_profile.dart';
 
 /// Keeps a half-finished sign-up on the phone, so a restart in the middle of the
@@ -97,11 +99,15 @@ class RegistrationDraft {
     if (raw is Map) {
       answers = GoalAnswers(
         goal: FitnessGoal.parse(raw['goal'] as String?),
-        weightKg: (raw['weight_kg'] as num?)?.toDouble(),
-        heightCm: (raw['height_cm'] as num?)?.toDouble(),
-        age: (raw['age'] as num?)?.toInt(),
+        // The draft is read back from storage, and a value that came from the
+        // API is a string ("78.0") while one this app wrote is a number. A bare
+        // cast threw on the first kind and lost the whole questionnaire, so both
+        // shapes go through the helper that knows them.
+        weightKg: jsonDouble(raw['weight_kg']),
+        heightCm: jsonDouble(raw['height_cm']),
+        age: jsonInt(raw['age']),
         experience: ExperienceLevel.parse(raw['experience'] as String?),
-        daysPerWeek: (raw['days_per_week'] as num?)?.toInt(),
+        daysPerWeek: jsonInt(raw['days_per_week']),
         environment: TrainingEnvironment.parse(raw['environment'] as String?),
         injuries: raw['injuries'] as String?,
         preferredTime: raw['preferred_time'] as String?,
