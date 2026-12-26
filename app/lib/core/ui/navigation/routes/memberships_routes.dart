@@ -1,11 +1,19 @@
 // The memberships routes.
 
 import '../nav_support.dart';
+import '../../../../features/memberships/presentation/screens/client_plans_screen.dart';
 
 import 'package:go_router/go_router.dart';
 import '../route_paths.dart';
 
 Map<String, WidgetBuilder> get membershipsRoutes => {
+      // The plans a client with no coach can buy, and the trial that comes
+      // before them. The card is the coach profile's own, not a copy.
+      clientPlans: (context) {
+        final source = ServiceLocator.clientPlanSource;
+        if (source == null) return const RouteErrorScreen(route: clientPlans);
+        return ClientPlansScreen(source: source);
+      },
       // One coach's tiers, the receipt and the request. It replaces the old
       // memberships list and the separate confirmation screen: the client reads
       // what he can buy where he picks it, and the waiting state stays on the page
@@ -35,6 +43,7 @@ Map<String, WidgetBuilder> get membershipsRoutes => {
           onSubmit: submit == null
               ? null
               : (plan, path) => submit(plan: plan, receiptPath: path),
+          loadPaymentDestinations: ServiceLocator.loadPaymentDestinations,
           onSaved: submit == null
               ? null
               : ServiceLocator.notificationPresenter.ensurePermission,

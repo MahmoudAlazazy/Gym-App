@@ -2913,4 +2913,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mealCaloriesInvalid =>
       'Enter the calories as a number, or leave the box empty.';
+
+  @override
+  String get clientPlansTitle => 'Memberships';
+
+  @override
+  String get clientPlansHeading => 'Choose your plan';
+
+  @override
+  String get clientPlansSubtitle =>
+      'No coach holds your account, so your membership is with the club itself. The prices below are the ones the admin set.';
+
+  @override
+  String get clientPlansEmpty =>
+      'The admin has not added any plans yet. Check back later.';
+
+  @override
+  String get clientPlansSubscribe => 'Subscribe to the chosen plan';
+
+  @override
+  String get clientPlansTrialEnded =>
+      'Your free trial has ended. Choose a plan to carry on.';
+
+  @override
+  String get paymentSendTo => 'Send the money to any of these';
+
+  @override
+  String get paymentSendToHint =>
+      'After the transfer, upload the receipt below so the subscription is confirmed.';
 }

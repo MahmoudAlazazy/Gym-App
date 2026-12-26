@@ -1222,5 +1222,13 @@
   "resetChangedTitle": "تم تغيير كلمة السر",
   "restFinishedTitle": "خلص وقت الراحة",
   "restFinishedBody": "كمّل التمرينة.",
-  "mealCaloriesInvalid": "اكتب السعرات بالأرقام، أو سيب الخانة فاضية."
+  "mealCaloriesInvalid": "اكتب السعرات بالأرقام، أو سيب الخانة فاضية.",
+  "clientPlansTitle": "الاشتراكات",
+  "clientPlansHeading": "اختار اشتراكك",
+  "clientPlansSubtitle": "مفيش مدرب على حسابك، فاشتراكك مع النادي مباشرة. الأسعار اللي تحت هي اللي محدّدها الأدمن.",
+  "clientPlansEmpty": "الأدمن لسه ما حطش خطط. جرّب تاني بعدين.",
+  "clientPlansSubscribe": "اشترك في الخطة المختارة",
+  "clientPlansTrialEnded": "التجربة المجانية خلصت. اختار خطة عشان تكمّل.",
+  "paymentSendTo": "حوّل المبلغ على أي من دول",
+  "paymentSendToHint": "بعد التحويل، ارفع صورة الإيصال تحت عشان يتأكد الاشتراك."
 }

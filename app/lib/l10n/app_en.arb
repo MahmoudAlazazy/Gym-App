@@ -1263,5 +1263,13 @@
   "resetChangedTitle": "Password changed",
   "restFinishedTitle": "Rest finished",
   "restFinishedBody": "Next set when you are ready.",
-  "mealCaloriesInvalid": "Enter the calories as a number, or leave the box empty."
+  "mealCaloriesInvalid": "Enter the calories as a number, or leave the box empty.",
+  "clientPlansTitle": "Memberships",
+  "clientPlansHeading": "Choose your plan",
+  "clientPlansSubtitle": "No coach holds your account, so your membership is with the club itself. The prices below are the ones the admin set.",
+  "clientPlansEmpty": "The admin has not added any plans yet. Check back later.",
+  "clientPlansSubscribe": "Subscribe to the chosen plan",
+  "clientPlansTrialEnded": "Your free trial has ended. Choose a plan to carry on.",
+  "paymentSendTo": "Send the money to any of these",
+  "paymentSendToHint": "After the transfer, upload the receipt below so the subscription is confirmed."
 }

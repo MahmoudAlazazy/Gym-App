@@ -52,6 +52,9 @@ import '../../features/nutrition/data/api_nutrition_repository.dart';
 import '../../features/meals/domain/repositories/meal_repository.dart';
 import '../../features/meals/domain/usecases/meal_usecases.dart';
 import '../../features/memberships/data/datasources/api_coach_plans_source.dart';
+import '../../features/memberships/data/datasources/api_client_plan_source.dart';
+import '../../features/memberships/data/datasources/api_payment_destinations_source.dart';
+import '../../features/memberships/domain/entities/client_plan_access.dart';
 import '../../features/memberships/data/datasources/api_membership_data_source.dart';
 import '../../features/memberships/data/repositories/membership_repository_impl.dart';
 import '../../features/memberships/domain/repositories/coach_plans_source.dart';
@@ -114,6 +117,8 @@ abstract final class ServiceLocator {
   static AttributionRepository? _attributionRepository;
   static MembershipRepository? _membershipRepository;
   static CoachPlansSource? _coachPlansSource;
+  static ApiClientPlanSource? _clientPlanSource;
+  static ApiPaymentDestinationsSource? _paymentDestinationsSource;
   static ProgressRepository? _progressRepository;
   static ChatRepository? _chatRepository;
   static FormCheckRepository? _formCheckRepository;
@@ -197,6 +202,12 @@ abstract final class ServiceLocator {
     // only place a price list exists, so this has no Supabase twin.
     _coachPlansSource =
         ApiConfig.isConfigured ? ApiCoachPlansSource(apiClient) : null;
+    // The client's own plan, and where the money for it is sent. Both are the
+    // admin's data, read from the API so a price or a number never ships in the app.
+    _clientPlanSource =
+        ApiConfig.isConfigured ? ApiClientPlanSource(apiClient) : null;
+    _paymentDestinationsSource =
+        ApiConfig.isConfigured ? ApiPaymentDestinationsSource(apiClient) : null;
     _progressRepository = ProgressRepositoryImpl(ApiProgressDataSource(apiClient));
     _chatRepository = ChatRepositoryImpl(ApiChatSource(apiClient));
     _formCheckRepository = FormCheckRepositoryImpl(ApiFormCheckGateway(apiClient));
@@ -546,6 +557,16 @@ abstract final class ServiceLocator {
     final source = _coachPlansSource;
     return source == null ? null : LoadCoachPlans(source);
   }
+
+  /// Where the money is sent. Null in a build with no API: the payment screen
+  /// then shows the receipt step alone instead of an empty list.
+  static Future<List<PaymentDestination>> Function()? get loadPaymentDestinations {
+    final source = _paymentDestinationsSource;
+    return source == null ? null : source.read;
+  }
+
+  /// The client's own plan: his trial, and the plans the platform sells.
+  static ApiClientPlanSource? get clientPlanSource => _clientPlanSource;
 
   static SubmitMembershipRequest? get submitMembershipRequest {
     final repo = _membershipRepository;

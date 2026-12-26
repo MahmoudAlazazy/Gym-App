@@ -7,6 +7,7 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/receipt_picker.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
+import '../../domain/entities/client_plan_access.dart';
 import '../../domain/entities/membership_plan.dart';
 import '../../domain/usecases/load_coach_plans.dart';
 import '../../domain/usecases/load_membership_offers.dart';
@@ -14,6 +15,7 @@ import '../../../coaches/domain/entities/coach.dart';
 import '../../../coaches/domain/usecases/load_coaches.dart';
 import '../membership_detail_controller.dart';
 import '../widgets/membership_tier_card.dart';
+import '../widgets/payment_destinations_list.dart';
 
 /// One coach's memberships: pick a tier, attach the transfer receipt, send it.
 ///
@@ -38,6 +40,7 @@ class MembershipDetailScreen extends StatefulWidget {
     this.onUploadReceipt,
     this.onSubmit,
     this.onSaved,
+    this.loadPaymentDestinations,
     this.demo = false,
   });
 
@@ -88,6 +91,11 @@ class MembershipDetailScreen extends StatefulWidget {
   /// sells a tier and sends a receipt, and nothing else.
   final bool demo;
 
+  /// Where the money is sent, read from the admin's settings. Null in a build
+  /// with no API: the screen then shows the receipt step alone rather than an
+  /// empty list that looks like the admin forgot.
+  final Future<List<PaymentDestination>> Function()? loadPaymentDestinations;
+
   @override
   State<MembershipDetailScreen> createState() => _MembershipDetailScreenState();
 }
@@ -109,10 +117,25 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
     onSaved: widget.onSaved,
   );
 
+  List<PaymentDestination> _destinations = const [];
+
   @override
   void initState() {
     super.initState();
     _page.start();
+    _loadDestinations();
+  }
+
+  Future<void> _loadDestinations() async {
+    final load = widget.loadPaymentDestinations;
+    if (load == null) return;
+    try {
+      final rows = await load();
+      if (!mounted) return;
+      setState(() => _destinations = rows);
+    } catch (_) {
+      // A missing list is not a broken page: the receipt step still works.
+    }
   }
 
   @override
@@ -162,6 +185,10 @@ class _MembershipDetailScreenState extends State<MembershipDetailScreen> {
                   ..._tiers(l),
                   if (held == null) ...[
                     const SizedBox(height: 10),
+                    if (_destinations.isNotEmpty) ...[
+                      PaymentDestinationsList(destinations: _destinations),
+                      const SizedBox(height: 14),
+                    ],
                     Text(l.membershipTransferReceipt,
                         style: AppTypography.title.copyWith(fontSize: 15)),
                     const SizedBox(height: 10),

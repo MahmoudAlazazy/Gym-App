@@ -5416,6 +5416,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter the calories as a number, or leave the box empty.'**
   String get mealCaloriesInvalid;
+
+  /// No description provided for @clientPlansTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Memberships'**
+  String get clientPlansTitle;
+
+  /// No description provided for @clientPlansHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your plan'**
+  String get clientPlansHeading;
+
+  /// No description provided for @clientPlansSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No coach holds your account, so your membership is with the club itself. The prices below are the ones the admin set.'**
+  String get clientPlansSubtitle;
+
+  /// No description provided for @clientPlansEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The admin has not added any plans yet. Check back later.'**
+  String get clientPlansEmpty;
+
+  /// No description provided for @clientPlansSubscribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe to the chosen plan'**
+  String get clientPlansSubscribe;
+
+  /// No description provided for @clientPlansTrialEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your free trial has ended. Choose a plan to carry on.'**
+  String get clientPlansTrialEnded;
+
+  /// No description provided for @paymentSendTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the money to any of these'**
+  String get paymentSendTo;
+
+  /// No description provided for @paymentSendToHint.
+  ///
+  /// In en, this message translates to:
+  /// **'After the transfer, upload the receipt below so the subscription is confirmed.'**
+  String get paymentSendToHint;
 }
 
 class _AppLocalizationsDelegate
