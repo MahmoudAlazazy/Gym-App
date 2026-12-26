@@ -328,6 +328,22 @@ export function buildOpenApi(): any {
     for (const [code, description] of Object.entries(spec.responses ?? {})) {
       responses[code] = { description, content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } };
     }
+    // The document describes what the router actually answers, not only the
+    // happy path: a body or a query is validated before the handler runs (400),
+    // and a path id that names no row is a miss (404). A reader who calls this
+    // API needs those two more often than the 200.
+    if (spec.body || spec.query || spec.params) {
+      responses['400'] = {
+        description: 'A field did not validate; the envelope names each one',
+        content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
+      };
+    }
+    if (oaPath.includes('{')) {
+      responses['404'] = {
+        description: 'No resource with that id, or the path names nothing',
+        content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
+      };
+    }
     if (spec.auth !== 'public') {
       responses['401'] = { description: 'Missing, invalid or expired access token' };
       responses['403'] = { description: `Refused by the role guard (${AUTH_LABEL[spec.auth]})` };

@@ -5,7 +5,11 @@ import { runMigrations } from './migrate';
 import { initMailer } from './mailer';
 import { hashPassword } from './auth';
 import { startLiveChannel, stopLiveChannel } from './live';
-import { startWorker, stopWorker } from './jobs';
+import { registerRecurring, startWorker, stopWorker } from './jobs';
+import './retention';
+import './lifecycle';
+import { registerJob } from './jobs';
+import { sweepRateLimits } from './ratelimit';
 import { logError } from './errors';
 
 async function ensureAdmin(): Promise<void> {
@@ -45,6 +49,16 @@ async function main(): Promise<void> {
   await startLiveChannel();
   // Deliveries that outlive the request they came from.
   startWorker();
+  // Work that has to happen on a cadence: history leaves the hot tables, and a
+  // paid period that ended becomes an `expired` row instead of a calculation.
+  registerRecurring('retention.chat', 360);
+  registerRecurring('retention.errors', 360);
+  registerRecurring('subscriptions.expire', 60);
+  registerRecurring('ratelimit.sweep', 15);
+  // The shared limiter's rows expire with their window; this is what removes them.
+  registerJob('ratelimit.sweep', async () => {
+    await sweepRateLimits();
+  });
   const app = createApp();
   const server = app.listen(env.port, () => {
     console.log(`[boot] ${env.appName} API on ${env.publicBaseUrl} (port ${env.port})`);

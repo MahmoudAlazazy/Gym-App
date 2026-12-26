@@ -99,3 +99,18 @@ test('the reusable shapes are declared once', () => {
   assert.match(doc.info.description, /\/api\/v1/);
   assert.match(doc.info.description, /alias/);
 });
+
+test('every operation documents the answers the router can give', () => {
+  const gaps = [];
+  for (const spec of routes) {
+    const path = versionedPath(spec.path).replace(/:([A-Za-z0-9_]+)/g, '{$1}');
+    const op = doc.paths?.[path]?.[spec.method];
+    if (!op) { gaps.push(`${spec.method} ${path}: not documented`); continue; }
+    const codes = Object.keys(op.responses ?? {});
+    if (!codes.includes('200')) gaps.push(`${spec.method} ${path}: no 200`);
+    if ((spec.body || spec.query || spec.params) && !codes.includes('400')) gaps.push(`${spec.method} ${path}: validates but documents no 400`);
+    if (path.includes('{') && !codes.includes('404')) gaps.push(`${spec.method} ${path}: takes an id but documents no 404`);
+    if (spec.auth !== 'public' && (!codes.includes('401') || !codes.includes('403'))) gaps.push(`${spec.method} ${path}: guarded but documents no 401/403`);
+  }
+  assert.deepEqual(gaps, []);
+});

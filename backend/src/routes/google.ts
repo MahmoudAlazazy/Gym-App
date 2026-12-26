@@ -32,7 +32,7 @@ route({
     '503': 'Google sign-in is not configured on this server yet',
   },
   handler: async ({ body, req }: Ctx) => {
-    rateLimit(`google:${clientIp(req)}`, 30, 15 * 60_000);
+    await rateLimit(`google:${clientIp(req)}`, 30, 15 * 60_000);
     if (!env.googleClientIds.length) {
       throw new ApiError(
         503,

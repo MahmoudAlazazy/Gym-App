@@ -160,8 +160,8 @@ route({
       throw badRequest(`That file does not look like ${file.mimetype}. Upload the real file.`);
     }
     // Uploads are storage: cap how fast one account can fill it.
-    rateLimit(`upload:${user!.id}`, 60, 10 * 60_000);
-    rateLimit(`upload-ip:${clientIp(req)}`, 120, 10 * 60_000);
+    await rateLimit(`upload:${user!.id}`, 60, 10 * 60_000);
+    await rateLimit(`upload-ip:${clientIp(req)}`, 120, 10 * 60_000);
     // The file goes to the bucket and the row keeps its path. With no bucket
     // configured the bytes stay in the row, which is what a local run does.
     const storagePath = storageConfigured()
