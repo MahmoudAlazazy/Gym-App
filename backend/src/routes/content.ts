@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { one, q } from '../db';
 import { audit, notFound } from '../util';
 import { Ctx, route } from '../http';
+import { invalidate } from '../cache';
 
 const slug = z.string().regex(/^[a-z][a-z0-9_-]{1,40}$/);
 
@@ -13,6 +14,7 @@ route({
   tag: 'Content',
   summary: 'The published pages, for any signed-in user',
   auth: 'any',
+  cacheTtlMs: 30_000,
   handler: async () => {
     const items = await q<any>(
       `select slug, title_ar, title_en, updated_at from api.content_pages
@@ -29,6 +31,7 @@ route({
   summary: 'One published page, by slug',
   auth: 'any',
   params: z.object({ slug }),
+  cacheTtlMs: 30_000,
   handler: async ({ params }: Ctx) => {
     const page = await one<any>(
       `select slug, title_ar, title_en, body_ar, body_en, updated_at
@@ -75,6 +78,8 @@ route({
        returning *`,
       [params.slug, body.title_ar, body.title_en, body.body_ar, body.body_en, body.published, user!.id],
     );
+    // The page is different now: the cached copy is what readers would still see.
+    invalidate('/api/content/pages');
     await audit({
       actorId: user!.id,
       actorEmail: user!.email,

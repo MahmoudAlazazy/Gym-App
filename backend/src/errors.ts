@@ -12,9 +12,6 @@ import { q } from './db';
  * in here is swallowed and logged.
  */
 
-const RETENTION_DAYS = Math.max(1, Number(process.env.ERROR_RETENTION_DAYS || 30));
-let lastPrune = 0;
-
 export interface ErrorRecord {
   message: string;
   stack?: string | null;
@@ -26,18 +23,14 @@ export interface ErrorRecord {
   source?: 'request' | 'process';
 }
 
-/** At most once an hour, and never on the request's critical path. */
-function pruneOld(): void {
-  const now = Date.now();
-  if (now - lastPrune < 60 * 60_000) return;
-  lastPrune = now;
-  void q(`delete from api.error_log where created_at < now() - ($1 || ' days')::interval`, [String(RETENTION_DAYS)]).catch(
-    (error: any) => console.error('[errors] prune failed', error?.message || error),
-  );
-}
+/*
+ * Pruning used to happen here: an unbounded DELETE fired from a request, on a
+ * table that is also a record of what went wrong. It now runs as a batched job
+ * that moves rows into api.error_log_archive instead of destroying them (see
+ * src/retention.ts). Writing an error stays a write.
+ */
 
 export function logError(record: ErrorRecord): void {
-  pruneOld();
   const message = String(record.message ?? 'unknown error').slice(0, 2000);
   const stack = record.stack ? String(record.stack).slice(0, 8000) : null;
   void q(

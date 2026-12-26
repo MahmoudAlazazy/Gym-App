@@ -98,6 +98,29 @@ export async function runDueJobs(limit = 20): Promise<number> {
   return claimed.length;
 }
 
+/**
+ * Work that has to happen on a cadence rather than because a request asked.
+ *
+ * The outbox drains whatever is due; this is what puts something in it every so
+ * often (a retention sweep, an expiry pass). It is deliberately not a cron in
+ * the process: the row is still the unit of work, so two instances that both
+ * decide it is time write two rows and `for update skip locked` runs one.
+ */
+const recurring = new Map<string, { everyMs: number; lastAt: number; payload: Record<string, unknown> }>();
+
+export function registerRecurring(kind: string, everyMinutes: number, payload: Record<string, unknown> = {}): void {
+  recurring.set(kind, { everyMs: Math.max(1, everyMinutes) * 60_000, lastAt: 0, payload });
+}
+
+async function enqueueRecurring(): Promise<void> {
+  const now = Date.now();
+  for (const [kind, entry] of recurring) {
+    if (now - entry.lastAt < entry.everyMs) continue;
+    entry.lastAt = now;
+    await enqueue(kind, entry.payload);
+  }
+}
+
 let timer: NodeJS.Timeout | null = null;
 let running = false;
 
@@ -107,6 +130,7 @@ export function startWorker(intervalMs = 5_000): void {
     if (running) return;
     running = true;
     runDueJobs()
+      .then(() => enqueueRecurring())
       .catch((error: any) => console.error('[jobs] worker', error?.message || error))
       .finally(() => {
         running = false;

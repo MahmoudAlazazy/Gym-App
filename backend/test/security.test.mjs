@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import bcrypt from 'bcryptjs';
 import { bootApp, call, makeDb, token, JWT_SECRET } from './helpers.mjs';
-import { sniffMatches } from '../dist/files.js';
+import { detectMime, sniffMatches } from '../dist/files.js';
 import { resetRateLimits } from '../dist/ratelimit.js';
 
 process.env.JWT_SECRET = JWT_SECRET;
@@ -212,6 +212,31 @@ test('the sniffer accepts the real formats and rejects a mislabelled one', () =>
   assert.equal(sniffMatches('application/pdf', pdf), true);
   assert.equal(sniffMatches('image/png', html), false);
   assert.equal(sniffMatches('image/jpeg', png), false);
+});
+
+test('a voice note from a phone is audio, whatever brand the recorder wrote', () => {
+  // The 32 bytes that decide it: size, 'ftyp', the major brand, then the
+  // compatible brands. Android's MPEG4Writer writes 'isom' for AAC in an MP4,
+  // iOS writes 'M4A ', and a clip's list carries 'avc1'.
+  const isoBmff = (...brands) => {
+    const head = Buffer.alloc(8);
+    head.writeUInt32BE(28, 0);
+    head.write('ftyp', 4, 'latin1');
+    return Buffer.concat([head, Buffer.from(brands.join(''), 'latin1'), Buffer.alloc(16)]);
+  };
+  const androidNote = isoBmff('isom', '\u0000\u0000\u0002\u0000', 'isomiso2mp41');
+  const iphoneNote = isoBmff('M4A ', '\u0000\u0000\u0002\u0000', 'M4A isomiso2');
+  const clip = isoBmff('isom', '\u0000\u0000\u0002\u0000', 'isomiso2avc1mp41');
+
+  assert.equal(sniffMatches('audio/mp4', androidNote), true, 'Android AAC in an MP4');
+  assert.equal(sniffMatches('audio/mp4', iphoneNote), true, 'iOS AAC in an M4A');
+  assert.equal(sniffMatches('audio/mp4', clip), false, 'a clip is not a voice note');
+  assert.equal(sniffMatches('video/mp4', clip), true);
+
+  // The bytes of an Android note cannot tell it from a clip, so the name does.
+  assert.equal(detectMime(androidNote, 'note.m4a'), 'audio/mp4');
+  assert.equal(detectMime(androidNote, 'clip.mp4'), 'video/mp4');
+  assert.equal(detectMime(androidNote), 'video/mp4', 'no name, no claim: the brand decides');
 });
 
 test('an anonymous write never touches the idempotency store', async () => {

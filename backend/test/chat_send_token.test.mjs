@@ -25,11 +25,17 @@ const COACH_ID = '44444444-4444-4444-4444-444444444444';
 const TOKEN = 'send-token-0001';
 
 const authRow = { match: 'coalesce(u.token_version, 0)', rows: [CLIENT] };
+// The gate in front of every client route asks whether he has a coach at all
+// (`select id from api.subscriptions`) and then the chat route asks which coach
+// it is (`select coach_id from api.subscriptions`). He is on an active roster,
+// so the gate opens and the send has a coach to land in.
+const gateRow = { match: 'select id from api.subscriptions', rows: [{ id: 'sub-0001' }] };
 const subscriptionRow = { match: 'select coach_id from api.subscriptions', rows: [{ coach_id: COACH_ID }] };
 
 test('a send carries the client token to the insert', async () => {
   const db = makeDb([
     authRow,
+    gateRow,
     subscriptionRow,
     { match: 'insert into api.chat_messages', rows: [{ id: 'm1', body: 'hello', client_token: TOKEN }] },
   ]);
@@ -56,7 +62,7 @@ test('a send carries the client token to the insert', async () => {
 test('a repeated token answers with the row already written', async () => {
   // The insert refuses the second copy the way Postgres does, with 23505, and
   // the route answers with the message that is already there.
-  const db = makeDb([authRow, subscriptionRow]);
+  const db = makeDb([authRow, gateRow, subscriptionRow]);
   const insertCalls = { count: 0 };
   const realOne = db.one;
   db.one = async (text, params = []) => {
@@ -97,7 +103,7 @@ test('a repeated token answers with the row already written', async () => {
 
 test('a token the API did not write is never invented', async () => {
   // A repeat that cannot find the row is a real failure, not a silent success.
-  const db = makeDb([authRow, subscriptionRow]);
+  const db = makeDb([authRow, gateRow, subscriptionRow]);
   const realOne = db.one;
   db.one = async (text, params = []) => {
     if (text.includes('insert into api.chat_messages')) {

@@ -6,6 +6,7 @@ import { AuthUser, Role, authSource, userFromRequest } from './auth';
 import { corsOrigins } from './security';
 import { signUploadUrls } from './security';
 import { assertClientAccess } from './plans';
+import { cached } from './cache';
 
 export type Tag = 'Auth' | 'Catalogue' | 'Uploads' | 'Notifications' | 'Content' | 'Client' | 'Coach' | 'Super Admin';
 export const TAG_ORDER: Tag[] = ['Auth', 'Client', 'Coach', 'Super Admin', 'Catalogue', 'Content', 'Notifications', 'Uploads'];
@@ -32,6 +33,14 @@ export interface RouteSpec {
   query?: z.ZodTypeAny;
   params?: z.ZodTypeAny;
   responses?: Record<string, string>;
+  /**
+   * Seconds this answer may be reused for every caller.
+   *
+   * Only for a route whose answer is the same for everyone and changes when an
+   * admin edits it: catalogue rows and content pages. A per-user answer is
+   * never cached, because the cache is keyed by the route, not by the caller.
+   */
+  cacheTtlMs?: number;
   handler: (ctx: Ctx) => Promise<any>;
 }
 
@@ -157,7 +166,13 @@ export function registerRoutes(app: Express): void {
       if (!spec.params && params && typeof params.id === 'string' && !UUID.test(params.id)) {
         throw new ApiError(404, 'not_found', `No resource with id "${params.id}".`);
       }
-      const result = await spec.handler({ req, res, user, body, query, params });
+      const call = () => spec.handler({ req, res, user, body, query, params });
+      // Shared answers only: a route that reads who is asking must not be
+      // served from a cache that another account filled.
+      const shareable = Boolean(spec.cacheTtlMs) && req.method === 'GET';
+      const result = shareable
+        ? await cached(`${spec.path}|${JSON.stringify({ query, params })}`, Number(spec.cacheTtlMs), call)
+        : await call();
       if (res.headersSent) return;
       if (result && typeof result === 'object' && '__status' in result && '__body' in result) {
         res.status(Number((result as any).__status)).json((result as any).__body);
@@ -312,6 +327,22 @@ export function buildOpenApi(): any {
     };
     for (const [code, description] of Object.entries(spec.responses ?? {})) {
       responses[code] = { description, content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } };
+    }
+    // The document describes what the router actually answers, not only the
+    // happy path: a body or a query is validated before the handler runs (400),
+    // and a path id that names no row is a miss (404). A reader who calls this
+    // API needs those two more often than the 200.
+    if (spec.body || spec.query || spec.params) {
+      responses['400'] = {
+        description: 'A field did not validate; the envelope names each one',
+        content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
+      };
+    }
+    if (oaPath.includes('{')) {
+      responses['404'] = {
+        description: 'No resource with that id, or the path names nothing',
+        content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
+      };
     }
     if (spec.auth !== 'public') {
       responses['401'] = { description: 'Missing, invalid or expired access token' };

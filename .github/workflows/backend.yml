@@ -1,0 +1,62 @@
+name: API
+
+# The API had no pipeline of its own: a TypeScript change was only checked when
+# someone ran it. This runs the build and the unit tests on every change, then
+# the SQL tests against a real Postgres, because three of the audit's findings
+# were only real if the SQL under them was real.
+
+on:
+  push:
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend.yml'
+  pull_request:
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend.yml'
+  workflow_dispatch:
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: fitclub_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL_TEST: postgresql://postgres:postgres@localhost:5432/fitclub_test
+      DATABASE_SSL: 'false'
+      JWT_SECRET: ci-only-secret-that-is-long-enough-for-the-check
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Type check and build
+        run: npm run build
+
+      - name: Unit tests (no database)
+        run: node --test test/*.test.mjs
+
+      - name: Migrations and SQL tests on a real database
+        run: npm run test:db

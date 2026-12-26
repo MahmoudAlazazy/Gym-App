@@ -31,6 +31,11 @@ export function detectMime(buffer: Buffer, filename?: string): string | null {
   // A voice note recorded on a phone is an MP4 container with an audio brand.
   // Without this it read as video/mp4 and the chat stored it as a clip.
   if (isoBmff && /M4A |M4B |F4A /.test(brand)) return 'audio/mp4';
+  // Android's recorder writes AAC into an MP4 whose brand is the generic
+  // 'isom', so the bytes alone cannot tell a voice note from a clip. The name
+  // can, and it is the caller's own statement about the file: .m4a is audio.
+  const nameExt = (filename ?? '').toLowerCase().split('.').pop() ?? '';
+  if (isoBmff && (nameExt === 'm4a' || nameExt === 'aac')) return 'audio/mp4';
   if (head.toString('latin1', 0, 3) === 'ID3' || (head[0] === 0xff && (head[1]! & 0xe0) === 0xe0)) return 'audio/mpeg';
   if (isoBmff && /isom|iso2|mp41|mp42|avc1|qt {2}|M4V|mmp4/.test(brand)) {
     return /qt {2}/.test(brand) ? 'video/quicktime' : 'video/mp4';
@@ -83,8 +88,15 @@ export function sniffMatches(mime: string, buffer: Buffer): boolean {
     case 'video/mp4':
     case 'video/quicktime':
       return isIsoBmff(head) && /isom|iso2|mp41|mp42|avc1|qt {2}|M4V|mmp4/.test(head.toString('latin1', 8, 12));
-    case 'audio/mp4':
-      return isIsoBmff(head) && /M4A |M4B |F4A /.test(head.toString('latin1', 8, 12));
+    case 'audio/mp4': {
+      if (!isIsoBmff(head)) return false;
+      // The brand list, major and compatible: 'M4A ' from iOS, 'isom'/'mp41'
+      // from Android's MPEG4Writer and from ffmpeg. A clip's list carries
+      // 'avc1', and that is the one brand an audio note never has.
+      const brands = head.toString('latin1', 8, 32);
+      if (/avc1|qt {2}/.test(brands)) return false;
+      return /M4A |M4B |F4A |isom|iso2|mp41|mp42/.test(brands);
+    }
     case 'audio/mpeg':
       return head.toString('latin1', 0, 3) === 'ID3' || (head[0] === 0xff && (head[1]! & 0xe0) === 0xe0);
     case 'application/pdf':

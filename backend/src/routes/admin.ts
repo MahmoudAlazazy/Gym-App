@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { one, q, tx } from '../db';
 import { ApiError, audit, badRequest, conflict, list, notFound, pagination } from '../util';
 import { Ctx, route } from '../http';
+import { approveSubscription, rejectSubscription } from '../services/subscriptions';
 import { enqueue } from '../jobs';
 import { addMonths, clientCoachPlatformCents, commission, commissionPercent, platformOwnedCents, platformShareCents, recordPayment, refreshClientsCount, splitPayment } from '../domain';
 import { coachDecisionEmail, sendMail } from '../mailer';
@@ -862,47 +863,11 @@ route({
   path: '/api/admin/subscriptions/:id/approve',
   tag: 'Super Admin',
   summary: 'Approve a receipt: activates the subscription and books the payment',
+  description:
+    'One review has one outcome: access, the money row and the coach counter commit together, and a second approval of the same receipt writes nothing.',
   auth: 'admin',
-  handler: async ({ params, user }: Ctx) => {
-    const sub = await one<any>(
-      `select s.*, p.price_cents, p.currency, p.interval_months from api.subscriptions s join api.plans p on p.id = s.plan_id where s.id = $1`,
-      [params.id],
-    );
-    if (!sub) throw notFound('No such subscription');
-    if (sub.status === 'active') return { status: 'already_active', subscription: sub };
-    // One review, one outcome. A rejected or cancelled subscription is not a
-    // pending one, and approving it again used to write a second payment row for
-    // the same period.
-    if (sub.status !== 'pending') {
-      throw conflict(`Only a pending subscription can be approved; this one is ${sub.status}.`, 'not_pending');
-    }
-    const start = new Date();
-    const end = await addMonths(start, sub.interval_months ?? 1);
-    // Access, the money row and the coach's counter are one act: they commit
-    // together or not at all. They used to be three separate writes, so a failed
-    // payment left an active subscription that nobody had paid for.
-    const result = await tx(async (c) => {
-      const updated = await c.query(
-        `update api.subscriptions set status = 'active', started_at = $2, current_period_end = $3,
-           reviewed_by = $4, reviewed_at = now(), updated_at = now()
-         where id = $1 and status = 'pending' returning *`,
-        [params.id, start.toISOString(), end.toISOString(), user!.id],
-      );
-      if (!updated.rows.length) throw conflict('That subscription was reviewed a moment ago.', 'already_reviewed');
-      const payment = await c.query(
-        `insert into api.payments (subscription_id, client_id, coach_id, amount_cents, currency, status, method, reference, kind)
-         values ($1,$2,$3,$4,$5,'paid','transfer_receipt',$6,'client_payment') returning *`,
-        [sub.id, sub.client_id, sub.coach_id, sub.price_cents, sub.currency, sub.receipt_url ?? null],
-      );
-      await c.query(
-        `update api.coaches set clients_count = (select count(*) from api.subscriptions where coach_id = $1 and status = 'active') where user_id = $1`,
-        [sub.coach_id],
-      );
-      return { subscription: updated.rows[0], payment: payment.rows[0] };
-    });
-    await audit({ actorId: user!.id, actorEmail: user!.email, action: 'subscription.approve', entity: 'subscription', entityId: sub.id, details: { amount_cents: sub.price_cents, currency: sub.currency } });
-    return { status: 'activated', ...result };
-  },
+  responses: { '409': 'The subscription is not pending, or was reviewed a moment ago' },
+  handler: async ({ params, user }: Ctx) => approveSubscription(user!, params.id),
 });
 
 route({
@@ -912,17 +877,7 @@ route({
   summary: 'Reject a receipt',
   auth: 'admin',
   body: z.object({ reason: z.string().trim().max(500).optional() }),
-  handler: async ({ params, body, user }: Ctx) => {
-    const row = await one<any>(
-      `update api.subscriptions set status = 'rejected', review_note = $3, reviewed_by = $2, reviewed_at = now(), updated_at = now()
-        where id = $1 returning *`,
-      [params.id, user!.id, body.reason ?? null],
-    );
-    if (!row) throw notFound('No such subscription');
-    await refreshClientsCount(row.coach_id);
-    await audit({ actorId: user!.id, actorEmail: user!.email, action: 'subscription.reject', entity: 'subscription', entityId: params.id, details: { reason: body.reason ?? null } });
-    return { status: 'rejected', subscription: row };
-  },
+  handler: async ({ params, body, user }: Ctx) => rejectSubscription(user!, params.id, body.reason ?? null),
 });
 
 route({

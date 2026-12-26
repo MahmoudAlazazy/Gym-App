@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { q, one } from '../db';
 import { env } from '../env';
-import { ApiError, addMinutes, badRequest, conflict, idempotent, randomCode, randomToken, requestKey, sha256, unauthorized } from '../util';
+import { ApiError, addMinutes, audit, badRequest, conflict, idempotent, randomCode, randomToken, requestKey, sha256, unauthorized } from '../util';
+import { consumeRecoveryCode, generateRecoveryCodes, generateSecret, otpauthUri, verifyTotp } from '../mfa';
 import { Ctx, route, versionedPath } from '../http';
 import {
   AuthUser,
@@ -76,6 +77,9 @@ const verifyBody = z.object({
 const loginBody = z.object({
   email: emailSchema,
   password: z.string().min(1).max(72),
+  // Required only for an admin who has turned the second factor on. A client or
+  // a coach never sees this field, and their login is unchanged.
+  mfa_code: z.string().trim().min(6).max(12).optional(),
 });
 
 // A browser has no body to send here: its refresh token is in an HttpOnly
@@ -160,8 +164,8 @@ route({
       route: 'POST /api/auth/register',
       userId: null,
       run: async () => {
-    rateLimit(`register:${clientIp(req)}`, 20, 15 * 60_000);
-    rateLimit(`register:${body.email}`, 5, 15 * 60_000);
+    await rateLimit(`register:${clientIp(req)}`, 20, 15 * 60_000);
+    await rateLimit(`register:${body.email}`, 5, 15 * 60_000);
 
     // Any existing row is a conflict, verified or not. The launch-phase flow
     // creates accounts with email_verified_at null, so gating on that flag let a
@@ -261,7 +265,7 @@ route({
   body: verifyBody,
   responses: { '400': 'Wrong or expired code' },
   handler: async ({ body, req }: Ctx) => {
-    rateLimit(`verify:${clientIp(req)}`, 20, 15 * 60_000);
+    await rateLimit(`verify:${clientIp(req)}`, 20, 15 * 60_000);
     const pending = await one<any>(
       `select * from api.pending_registrations where lower(email) = $1`,
       [body.email],
@@ -373,8 +377,8 @@ route({
   body: z.object({ email: emailSchema }),
   responses: { '429': 'Too many attempts' },
   handler: async ({ body, req }: Ctx) => {
-    rateLimit(`resend:${body.email}`, 3, 10 * 60_000);
-    rateLimit(`resend-ip:${clientIp(req)}`, 10, 10 * 60_000);
+    await rateLimit(`resend:${body.email}`, 3, 10 * 60_000);
+    await rateLimit(`resend-ip:${clientIp(req)}`, 10, 10 * 60_000);
     const pending = await one<any>(`select * from api.pending_registrations where lower(email) = $1`, [body.email]);
     if (!pending) {
       return { status: 'nothing_pending', message: 'There is no unfinished signup for that address. Register first.' };
@@ -436,11 +440,12 @@ route({
   body: loginBody,
   responses: { '401': 'Wrong email or password', '403': 'Email not confirmed yet, or account suspended' },
   handler: async ({ body, req, res }: Ctx) => {
-    rateLimit(`login:${clientIp(req)}`, 25, 15 * 60_000);
-    rateLimit(`login:${body.email}`, 10, 15 * 60_000);
+    await rateLimit(`login:${clientIp(req)}`, 25, 15 * 60_000);
+    await rateLimit(`login:${body.email}`, 10, 15 * 60_000);
     const row = await one<any>(
       `select id, email, role, password_hash, email_verified_at, status, deleted_at,
-              coalesce(failed_login_count, 0) as failed_login_count, locked_until
+              coalesce(failed_login_count, 0) as failed_login_count, locked_until,
+              mfa_secret, mfa_enabled_at, mfa_recovery_hashes
          from api.users where lower(email) = $1`,
       [body.email],
     );
@@ -457,6 +462,29 @@ route({
     if (!ok) {
       await registerFailedLogin(row.id, Number(row.failed_login_count ?? 0));
       throw unauthorized('Wrong email or password.');
+    }
+    // The second factor, for the one account that can approve money and roles.
+    // A wrong code counts as a wrong login: it goes through the same counter and
+    // the same lockout, so the code cannot be guessed at speed.
+    if (row.mfa_enabled_at && row.role === 'admin') {
+      const code = String(body.mfa_code ?? '').trim();
+      if (!code) {
+        throw new ApiError(401, 'mfa_required', 'Enter the 6-digit code from your authenticator app.');
+      }
+      let accepted = row.mfa_secret ? verifyTotp(row.mfa_secret, code) : false;
+      if (!accepted) {
+        // A recovery code works once, and is spent in the same statement that
+        // checks it, so two logins cannot spend the same one.
+        const remaining = consumeRecoveryCode(row.mfa_recovery_hashes ?? null, code);
+        if (remaining) {
+          accepted = true;
+          await q(`update api.users set mfa_recovery_hashes = $2 where id = $1`, [row.id, remaining]);
+        }
+      }
+      if (!accepted) {
+        await registerFailedLogin(row.id, Number(row.failed_login_count ?? 0));
+        throw new ApiError(401, 'mfa_invalid', 'That code is not valid.');
+      }
     }
     if (Number(row.failed_login_count ?? 0) > 0 || row.locked_until) {
       await q(`update api.users set failed_login_count = 0, locked_until = null where id = $1`, [row.id]);
@@ -562,8 +590,8 @@ route({
   body: forgotBody,
   responses: { '502': 'The address exists but the reset email could not be sent' },
   handler: async ({ body, req }: Ctx) => {
-    rateLimit(`forgot:${body.email}`, 3, 15 * 60_000);
-    rateLimit(`forgot-ip:${clientIp(req)}`, 10, 15 * 60_000);
+    await rateLimit(`forgot:${body.email}`, 3, 15 * 60_000);
+    await rateLimit(`forgot-ip:${clientIp(req)}`, 10, 15 * 60_000);
     const user = await one<any>(`select id, email, full_name from api.users where lower(email) = $1`, [body.email]);
     if (user) {
       const code = randomCode(6);
@@ -611,7 +639,7 @@ route({
   body: resetBody,
   responses: { '400': 'Code or token invalid or expired' },
   handler: async ({ body, req }: Ctx) => {
-    rateLimit(`reset:${clientIp(req)}`, 20, 15 * 60_000);
+    await rateLimit(`reset:${clientIp(req)}`, 20, 15 * 60_000);
     let reset: any = null;
     if (body.token) {
       reset = await one<any>(`select * from api.password_resets where token_hash = $1 and consumed_at is null`, [sha256(body.token)]);
@@ -640,7 +668,7 @@ route({
   body: z.object({ email: emailSchema, code: z.string().trim().regex(/^\d{4,8}$/, 'Enter the six digits from the email') }),
   responses: { '400': 'Code invalid or expired', '429': 'Too many wrong codes' },
   handler: async ({ body, req }: Ctx) => {
-    rateLimit(`verify-reset:${clientIp(req)}`, 20, 15 * 60_000);
+    await rateLimit(`verify-reset:${clientIp(req)}`, 20, 15 * 60_000);
     const reset = await resetRowForCode(body.email, body.code);
     return { status: 'code_accepted', expires_at: reset.expires_at };
   },
@@ -688,5 +716,92 @@ route({
     await q(`update api.users set password_hash = $2, updated_at = now() where id = $1`, [user!.id, await hashPassword(body.new_password)]);
     await revokeAllForUser(user!.id);
     return { status: 'password_changed', message: 'Log in again on your devices.' };
+  },
+});
+
+/* ------------------------------ admin MFA ------------------------------ */
+
+const mfaCodeBody = z.object({ code: z.string().trim().min(6).max(12) });
+
+route({
+  method: 'post',
+  path: '/api/auth/mfa/enroll',
+  tag: 'Auth',
+  summary: 'Start the second factor on this admin account',
+  description:
+    'Returns a new secret and the otpauth:// URI an authenticator app reads. Nothing is enforced until a code from that app is confirmed at /api/auth/mfa/activate.',
+  auth: 'admin',
+  responses: { '200': 'The secret and the URI to scan', '409': 'The second factor is already on' },
+  handler: async ({ user }: Ctx) => {
+    const row = await one<any>(`select mfa_enabled_at from api.users where id = $1`, [user!.id]);
+    if (row?.mfa_enabled_at) throw conflict('The second factor is already on for this account.');
+    const secret = generateSecret();
+    await q(`update api.users set mfa_secret = $2 where id = $1`, [user!.id, secret]);
+    await audit({
+      actorId: user!.id,
+      actorEmail: user!.email,
+      action: 'mfa.enroll_started',
+      entity: 'user',
+      entityId: user!.id,
+      details: {},
+    });
+    return { secret, otpauth: otpauthUri(user!.email, secret), digits: 6, period_seconds: 30 };
+  },
+});
+
+route({
+  method: 'post',
+  path: '/api/auth/mfa/activate',
+  tag: 'Auth',
+  summary: 'Confirm the second factor with a code, and get the recovery codes',
+  description:
+    'The codes are shown once and stored only as hashes. Each one works a single time, at login, in place of the app code.',
+  auth: 'admin',
+  body: mfaCodeBody,
+  responses: { '400': 'The code is not valid', '409': 'There is no pending enrolment' },
+  handler: async ({ body, user }: Ctx) => {
+    const row = await one<any>(`select mfa_secret, mfa_enabled_at from api.users where id = $1`, [user!.id]);
+    if (!row?.mfa_secret) throw conflict('Start the enrolment first.');
+    if (row.mfa_enabled_at) throw conflict('The second factor is already on for this account.');
+    if (!verifyTotp(row.mfa_secret, body.code)) throw badRequest('That code is not valid. Check the time on your phone and try again.');
+    const { plain, hashes } = generateRecoveryCodes(10);
+    await q(`update api.users set mfa_enabled_at = now(), mfa_recovery_hashes = $2 where id = $1`, [user!.id, hashes]);
+    await audit({
+      actorId: user!.id,
+      actorEmail: user!.email,
+      action: 'mfa.enabled',
+      entity: 'user',
+      entityId: user!.id,
+      details: { recovery_codes: plain.length },
+    });
+    return { status: 'mfa_enabled', recovery_codes: plain, note: 'These are shown once. Store them somewhere safe.' };
+  },
+});
+
+route({
+  method: 'post',
+  path: '/api/auth/mfa/disable',
+  tag: 'Auth',
+  summary: 'Turn the second factor off, with a code or a recovery code',
+  auth: 'admin',
+  body: mfaCodeBody,
+  responses: { '400': 'The code is not valid', '409': 'The second factor is not on' },
+  handler: async ({ body, user }: Ctx) => {
+    const row = await one<any>(`select mfa_secret, mfa_enabled_at, mfa_recovery_hashes from api.users where id = $1`, [user!.id]);
+    if (!row?.mfa_enabled_at) throw conflict('The second factor is not on for this account.');
+    const byApp = row.mfa_secret ? verifyTotp(row.mfa_secret, body.code) : false;
+    const byRecovery = byApp ? null : consumeRecoveryCode(row.mfa_recovery_hashes ?? null, body.code);
+    if (!byApp && !byRecovery) throw badRequest('That code is not valid.');
+    await q(`update api.users set mfa_enabled_at = null, mfa_secret = null, mfa_recovery_hashes = null where id = $1`, [user!.id]);
+    await revokeAllForUser(user!.id);
+    await audit({
+      actorId: user!.id,
+      actorEmail: user!.email,
+      action: 'mfa.disabled',
+      entity: 'user',
+      entityId: user!.id,
+      details: { by_recovery_code: Boolean(byRecovery) },
+    });
+    return { status: 'mfa_disabled', message: 'Log in again on your devices.' };
   },
 });

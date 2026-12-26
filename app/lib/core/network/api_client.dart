@@ -32,8 +32,10 @@ class ApiClient {
     http.Client? httpClient,
     String? baseUrl,
     // A free instance that has gone to sleep takes tens of seconds to wake: a
-    // read that gives up at twenty reads as "no data" on the screen.
-    this.timeout = const Duration(seconds: 35),
+    // read that gives up at twenty reads as "no data" on the screen. Sixty is
+    // the cold start itself, so the first attempt after a sleep can succeed
+    // instead of being thrown away and retried.
+    this.timeout = const Duration(seconds: 60),
     // A video is not a JSON call: the same twenty seconds that suit a read
     // would cut a phone's upload off halfway and leave him with nothing.
     this.uploadTimeout = const Duration(minutes: 5),
