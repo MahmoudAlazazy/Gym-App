@@ -30,9 +30,16 @@ class MealLogHost extends StatefulWidget {
   /// button opens that plan, because a client with a coach follows what he sent
   /// rather than searching on his own; with no plan it opens the catalogue.
   final Future<NutritionPlan?> Function()? loadPlan;
-  final VoidCallback? onOpenPlan;
-  final void Function(MealSlot slot)? onAddEntry;
-  final void Function(MealSlot slot)? onAddPhoto;
+
+  /// Opens the coach's plan. It completes when that page closes, so the day
+  /// under it can be read again: a meal eaten there is a row here.
+  final Future<void> Function()? onOpenPlan;
+
+  /// Opens the catalogue or the check-in for a slot, and completes when that
+  /// page closes. The day is read again afterwards, because a row that was
+  /// written and is not on screen reads as a save that did not happen.
+  final Future<void> Function(MealSlot slot)? onAddEntry;
+  final Future<void> Function(MealSlot slot)? onAddPhoto;
 
   /// Replaces one food of the plan with something he would rather eat, then
   /// re-reads the plan so the numbers on the screen are the server's.
@@ -84,6 +91,33 @@ class _MealLogHostState extends State<MealLogHost> {
     }
   }
 
+  /// The catalogue for a slot, then the day as the server now holds it.
+  Future<void> _addEntry(MealSlot slot) async {
+    final add = widget.onAddEntry;
+    if (add == null) return;
+    await add(slot);
+    await _load();
+  }
+
+  /// The check-in for a slot, then the day: the row and the photo are both
+  /// written by the page that closed.
+  Future<void> _addPhoto(MealSlot slot) async {
+    final add = widget.onAddPhoto;
+    if (add == null) return;
+    await add(slot);
+    await _load();
+  }
+
+  /// The coach's plan, then the day and the plan again: eating a meal there is
+  /// a row here.
+  Future<void> _openPlan() async {
+    final open = widget.onOpenPlan;
+    if (open == null) return;
+    await open();
+    await _loadPlan();
+    await _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final followPlan =
@@ -98,9 +132,12 @@ class _MealLogHostState extends State<MealLogHost> {
           : (food) async {
               await widget.onSwapFood!(food);
               await _loadPlan();
+              await _load();
             },
-      onAddEntry: followPlan ? (_) => widget.onOpenPlan!() : widget.onAddEntry,
-      onAddPhoto: widget.onAddPhoto,
+      onAddEntry: followPlan
+          ? (_) => _openPlan()
+          : (widget.onAddEntry == null ? null : _addEntry),
+      onAddPhoto: widget.onAddPhoto == null ? null : _addPhoto,
     );
   }
 }

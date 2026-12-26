@@ -48,20 +48,25 @@ Map<String, WidgetBuilder> get mealsRoutes => {
       mealLog: (context) => MealLogHost(
             load: ServiceLocator.loadMealDay,
             loadPlan: ServiceLocator.nutritionRepository?.plan,
-            onOpenPlan: () {
+            // Each of these completes when the page it opens closes, so the
+            // day screen can read itself again: a meal that was just written
+            // has to be on the day it was written to.
+            onOpenPlan: () async {
               final repository = ServiceLocator.nutritionRepository;
               if (repository == null) return;
-              Navigator.of(context).push(MaterialPageRoute<void>(
+              await Navigator.of(context).push(MaterialPageRoute<void>(
                 builder: (_) => NutritionPlanScreen(
                   repository: repository,
                   pickReplacement: () => pickFoodReplacement(context),
                 ),
               ));
             },
-            onAddEntry: (slot) => context.push(mealSearch, extra: slot,
-            ),
-            onAddPhoto: (slot) => context.push(mealCheckIn, extra: slot,
-            ),
+            onAddEntry: (slot) async {
+              await context.push(mealSearch, extra: slot);
+            },
+            onAddPhoto: (slot) async {
+              await context.push(mealCheckIn, extra: slot);
+            },
             // Swapping one food of the coach's plan from the day screen: the
             // same catalogue and the same endpoint the plan screen uses.
             onSwapFood: (food) async {
