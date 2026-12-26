@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../route_paths.dart';
 import '../../../../features/catalogue/domain/entities/catalogue_exercise.dart';
 import '../../../../features/workouts/data/datasources/api_own_workout_source.dart';
+import '../../../../features/workouts/data/datasources/api_workout_detail_source.dart';
 
 /// His own workout, built by him: the card shape he approved, saved through the
 /// API, with the catalogue picker behind the add button. One builder, two doors.
@@ -52,50 +53,13 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
         final assignmentId = arguments is WorkoutArgs
             ? arguments.assignmentId
             : arguments as String?;
-        final source = ServiceLocator.workoutDetailSource;
-        final detailController = assignmentId == null || source == null
-            ? null
-            : WorkoutDetailCubit(source, assignmentId);
-        return WorkoutDetailScreen(
-          assignmentId: assignmentId ?? '',
-          controller: detailController,
-          // The play button on a row opens that movement's own page with what the
-          // coach prescribed, so the sets he ticks there are the same rows.
-          onOpenExercise: (exercise) async {
-            final arabic = Localizations.localeOf(context).languageCode == 'ar';
-            await context.push(exerciseDetail, extra: ExerciseArgs(
-                // What he reads follows his language; the muscle map is fed the
-                // catalogue's own English muscle words, which is what it knows.
-                name: arabic && (exercise.nameAr?.trim().isNotEmpty ?? false)
-                    ? exercise.nameAr!.trim()
-                    : exercise.name,
-                targetMuscle: exercise.targetMuscle,
-                secondaryMuscles: exercise.secondaryMuscles,
-                bodyPart:
-                    arabic && (exercise.bodyPartAr?.trim().isNotEmpty ?? false)
-                        ? exercise.bodyPartAr!.trim()
-                        : exercise.bodyPart,
-                equipment:
-                    arabic && (exercise.equipmentAr?.trim().isNotEmpty ?? false)
-                        ? exercise.equipmentAr!.trim()
-                        : exercise.equipment,
-                instructions: arabic && exercise.instructionsAr.isNotEmpty
-                    ? exercise.instructionsAr
-                    : exercise.instructions,
-                mediaUrl: exercise.mediaUrl,
-                mediaClipUrl: exercise.mediaClipUrl,
-                assignmentId: assignmentId,
-                workoutExerciseId: exercise.id,
-                sets: exercise.sets,
-                reps: exercise.reps,
-                targetWeightKg: exercise.targetWeightKg,
-                restSeconds: exercise.restSeconds,
-              ),
-            );
-            // Coming back from a movement, the ticks and the finished session are
-            // whatever the writes made them.
-            await detailController?.load();
-          },
+        // The page owns its controller, not this builder: a builder runs again on
+        // every router rebuild, and a cubit built here was a fresh, never-loaded
+        // one handed to a page whose State was reused - an empty session with no
+        // spinner and no error.
+        return _WorkoutDetailRoute(
+          assignmentId: assignmentId,
+          source: ServiceLocator.workoutDetailSource,
         );
       },
       // The client app has no coach logging in to build a workout, so this route
@@ -207,3 +171,84 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
         );
       },
     };
+
+/// The session page, with its controller owned by this State.
+///
+/// The route builder runs again whenever the router rebuilds - every
+/// navigation, every redirect, every refresh - and the page's State is reused
+/// across those rebuilds. A cubit built in the builder was therefore a new
+/// controller that had never loaded, and the page drew it: no session, no
+/// spinner, no error. Built here, the controller is created once, the load the
+/// page starts in initState is the only load it gets, and closing the page
+/// closes it.
+class _WorkoutDetailRoute extends StatefulWidget {
+  const _WorkoutDetailRoute({required this.assignmentId, required this.source});
+
+  /// The assignment the client tapped, or null when there is no id to open.
+  final String? assignmentId;
+
+  /// The read, or null when this build has no backend behind it.
+  final ApiWorkoutDetailSource? source;
+
+  @override
+  State<_WorkoutDetailRoute> createState() => _WorkoutDetailRouteState();
+}
+
+class _WorkoutDetailRouteState extends State<_WorkoutDetailRoute> {
+  late final WorkoutDetailCubit? _controller =
+      widget.assignmentId == null || widget.source == null
+          ? null
+          : WorkoutDetailCubit(widget.source!, widget.assignmentId!);
+
+  @override
+  void dispose() {
+    unawaited(_controller?.close());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final assignmentId = widget.assignmentId;
+    final controller = _controller;
+    return WorkoutDetailScreen(
+      assignmentId: assignmentId ?? '',
+      controller: controller,
+      // The play button on a row opens that movement's own page with what the
+      // coach prescribed, so the sets he ticks there are the same rows.
+      onOpenExercise: (exercise) async {
+        final arabic = Localizations.localeOf(context).languageCode == 'ar';
+        await context.push(exerciseDetail, extra: ExerciseArgs(
+            // What he reads follows his language; the muscle map is fed the
+            // catalogue's own English muscle words, which is what it knows.
+            name: arabic && (exercise.nameAr?.trim().isNotEmpty ?? false)
+                ? exercise.nameAr!.trim()
+                : exercise.name,
+            targetMuscle: exercise.targetMuscle,
+            secondaryMuscles: exercise.secondaryMuscles,
+            bodyPart: arabic && (exercise.bodyPartAr?.trim().isNotEmpty ?? false)
+                ? exercise.bodyPartAr!.trim()
+                : exercise.bodyPart,
+            equipment:
+                arabic && (exercise.equipmentAr?.trim().isNotEmpty ?? false)
+                    ? exercise.equipmentAr!.trim()
+                    : exercise.equipment,
+            instructions: arabic && exercise.instructionsAr.isNotEmpty
+                ? exercise.instructionsAr
+                : exercise.instructions,
+            mediaUrl: exercise.mediaUrl,
+            mediaClipUrl: exercise.mediaClipUrl,
+            assignmentId: assignmentId,
+            workoutExerciseId: exercise.id,
+            sets: exercise.sets,
+            reps: exercise.reps,
+            targetWeightKg: exercise.targetWeightKg,
+            restSeconds: exercise.restSeconds,
+          ),
+        );
+        // Coming back from a movement, the ticks and the finished session are
+        // whatever the writes made them.
+        await controller?.load();
+      },
+    );
+  }
+}
