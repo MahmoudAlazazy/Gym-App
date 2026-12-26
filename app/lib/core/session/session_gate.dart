@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../error/app_exception.dart';
+import 'session_holder.dart';
 import '../../features/auth/domain/entities/app_user.dart';
 import '../../features/auth/domain/usecases/auth_usecases.dart';
 import '../../features/onboarding/domain/usecases/goal_usecases.dart';
@@ -107,6 +108,15 @@ class SessionGate {
       return SessionDecision.unexpected(detail: '$e');
     }
     if (user == null) {
+      // A session exists but the account behind it could not be read: the
+      // server answered with nothing usable, and that is not the same as
+      // nobody being signed in. Sending him to the walkthrough made a person
+      // who had just signed in believe the login had failed and dropped him
+      // back into the register steps; the unreachable screen says what
+      // happened and offers the retry.
+      if (SessionHolder.instance.isSignedIn) {
+        return const SessionDecision(SessionDestination.unreachable);
+      }
       return const SessionDecision(SessionDestination.onboarding);
     }
 
