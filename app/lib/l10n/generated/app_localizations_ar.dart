@@ -2922,4 +2922,31 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get mealCaloriesInvalid =>
       'اكتب السعرات بالأرقام، أو سيب الخانة فاضية.';
+
+  @override
+  String get clientPlansTitle => 'الاشتراكات';
+
+  @override
+  String get clientPlansHeading => 'اختار اشتراكك';
+
+  @override
+  String get clientPlansSubtitle =>
+      'مفيش مدرب على حسابك، فاشتراكك مع النادي مباشرة. الأسعار اللي تحت هي اللي محدّدها الأدمن.';
+
+  @override
+  String get clientPlansEmpty => 'الأدمن لسه ما حطش خطط. جرّب تاني بعدين.';
+
+  @override
+  String get clientPlansSubscribe => 'اشترك في الخطة المختارة';
+
+  @override
+  String get clientPlansTrialEnded =>
+      'التجربة المجانية خلصت. اختار خطة عشان تكمّل.';
+
+  @override
+  String get paymentSendTo => 'حوّل المبلغ على أي من دول';
+
+  @override
+  String get paymentSendToHint =>
+      'بعد التحويل، ارفع صورة الإيصال تحت عشان يتأكد الاشتراك.';
 }
