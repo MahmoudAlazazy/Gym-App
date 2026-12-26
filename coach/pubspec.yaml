@@ -1,7 +1,7 @@
 name: fit_club_coach
 description: "FIT CLUB — the coach's app. Clients, programs, sessions, meal library and chat."
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.1.0+9
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
