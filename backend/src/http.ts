@@ -2,11 +2,13 @@ import { Express, NextFunction, Request, Response } from 'express';
 import { z } from 'zod';
 import { env } from './env';
 import { ApiError, pagination } from './util';
-import { AuthUser, Role, userFromRequest } from './auth';
+import { AuthUser, Role, authSource, userFromRequest } from './auth';
+import { corsOrigins } from './security';
 import { signUploadUrls } from './security';
+import { assertClientAccess } from './plans';
 
 export type Tag = 'Auth' | 'Catalogue' | 'Uploads' | 'Notifications' | 'Content' | 'Client' | 'Coach' | 'Super Admin';
-export const TAG_ORDER: Tag[] = ['Auth', 'Catalogue', 'Uploads', 'Notifications', 'Content', 'Client', 'Coach', 'Super Admin'];
+export const TAG_ORDER: Tag[] = ['Auth', 'Client', 'Coach', 'Super Admin', 'Catalogue', 'Content', 'Notifications', 'Uploads'];
 
 export type AuthLevel = 'public' | 'any' | 'client' | 'coach' | 'coach-approved' | 'admin';
 
@@ -37,7 +39,11 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const routes: RouteSpec[] = [];
 
-/** Every route is versioned: /api/client/... is served at /api/v1/client/... */
+/**
+ * Every route is versioned: /api/client/... is served at /api/v1/client/...
+ * The unversioned path keeps answering as an alias (see registerRoutes), and
+ * only the versioned path is documented.
+ */
 export const API_VERSION = 'v1';
 export function versionedPath(path: string): string {
   return path.replace(/^\/api\//, `/api/${API_VERSION}/`);
@@ -76,6 +82,23 @@ const AUTH_LABEL: Record<AuthLevel, string> = {
   admin: 'Super admin only',
 };
 
+/**
+ * The client endpoints that stay open while a trial has ended.
+ *
+ * Browsing coaches and buying a plan are how a client comes back; everything
+ * that serves the club's own material is closed until he does.
+ */
+const CLIENT_OPEN_PATHS = new Set([
+  '/api/client/home',
+  '/api/client/plan',
+  '/api/client/plan/subscribe',
+  '/api/client/coaches',
+  '/api/client/coaches/:id',
+  '/api/client/coaches/:id/plans',
+  '/api/client/subscriptions',
+  '/api/client/subscriptions/:id/cancel',
+]);
+
 function checkRole(user: AuthUser, auth: AuthLevel, path: string): void {
   if (auth === 'public' || auth === 'any') return;
   const needed: Role | null = auth === 'admin' ? 'admin' : auth === 'client' ? 'client' : 'coach';
@@ -102,10 +125,29 @@ export function registerRoutes(app: Express): void {
     const handler = async (req: Request, res: Response, next: NextFunction) => {
       try {
       const user = await userFromRequest(req);
+      // Kept on the request so a fault can name the account it happened to.
+      (req as any).userId = user?.id ?? null;
       if (spec.auth !== 'public' && !user) {
         throw new ApiError(401, 'unauthorized', 'This endpoint needs a Bearer access token');
       }
+      // A cookie session is sent by the browser itself, so another site could
+      // make the browser spend an admin's session on a write. A Bearer session
+      // cannot be borrowed that way: no other site holds the token. So the
+      // origin is checked for cookie writes, and only for them.
+      if (user && authSource(req) === 'cookie' && !['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+        const origin = String(req.headers.origin || '').replace(/\/+$/, '');
+        const allowed = corsOrigins();
+        const known = allowed === 'reflect-any' ? true : origin !== '' && allowed.includes(origin);
+        if (!known) {
+          throw new ApiError(403, 'csrf_origin', 'A cookie session may only write from a known origin.');
+        }
+      }
       if (user) checkRole(user, spec.auth, spec.path);
+      // A client whose trial has ended and who has bought no plan keeps his
+      // coach directory and his way to pay; the club's own content is closed.
+      if (user && spec.auth === 'client' && !CLIENT_OPEN_PATHS.has(spec.path)) {
+        await assertClientAccess(user.id);
+      }
       const body = spec.body ? parseStrict<any>(spec.body, req.body) : req.body;
       const query = spec.query ? parseStrict<any>(spec.query, req.query) : req.query;
       const params = spec.params ? parseStrict<any>(spec.params, req.params) : req.params;
@@ -130,7 +172,13 @@ export function registerRoutes(app: Express): void {
         next(err);
       }
     };
-    (app as any)[spec.method](versionedPath(spec.path), handler);
+    const canonical = versionedPath(spec.path);
+    (app as any)[spec.method](canonical, handler);
+    // The unversioned path answers too. Both shapes were in use - the apps call
+    // /api/v1, and an older build calls /api - and one of them 404ing was a
+    // deployment trap, not a version policy. The versioned path stays canonical:
+    // it is what the OpenAPI document describes and what api_version reports.
+    if (canonical !== spec.path) (app as any)[spec.method](spec.path, handler);
   }
 }
 
@@ -169,10 +217,21 @@ function zodToSchema(schema: z.ZodTypeAny | undefined): any {
     case 'ZodLiteral':
       return { const: def.value };
     case 'ZodOptional':
-    case 'ZodNullable':
-    case 'ZodDefault':
     case 'ZodEffects':
       return zodToSchema(def.innerType ?? def.schema) ?? {};
+    case 'ZodNullable':
+      // Nullable and default used to be dropped, so a nullable field read as
+      // required and a defaulted one as if it had no default.
+      return { ...(zodToSchema(def.innerType) ?? {}), nullable: true };
+    case 'ZodDefault': {
+      let fallback: unknown;
+      try {
+        fallback = typeof def.defaultValue === 'function' ? def.defaultValue() : undefined;
+      } catch {
+        fallback = undefined;
+      }
+      return { ...(zodToSchema(def.innerType) ?? {}), ...(fallback === undefined ? {} : { default: fallback }) };
+    }
     case 'ZodObject': {
       const shape = def.shape();
       const properties: Record<string, any> = {};
@@ -197,6 +256,32 @@ function pathParams(path: string): string[] {
   return Array.from(path.matchAll(/\{([^}]+)\}/g)).map((m) => m[1]);
 }
 
+const ENVELOPE_SCHEMA = {
+  type: 'object',
+  properties: {
+    data: { description: 'The route payload. Absent on 204.' },
+    meta: {
+      type: 'object',
+      properties: { request_id: { type: 'string' }, api_version: { type: 'string' } },
+    },
+  },
+};
+
+const ERROR_SCHEMA = {
+  type: 'object',
+  properties: {
+    error: {
+      type: 'object',
+      properties: {
+        code: { type: 'string' },
+        message: { type: 'string' },
+        details: { description: 'Field errors, or the context the guard refused on.' },
+      },
+    },
+    meta: { type: 'object', properties: { request_id: { type: 'string' } } },
+  },
+};
+
 export function buildOpenApi(): any {
   const paths: Record<string, any> = {};
   for (const spec of routes) {
@@ -219,9 +304,14 @@ export function buildOpenApi(): any {
         });
       }
     }
-    const responses: Record<string, any> = { '200': { description: 'Success' } };
+    // Every route answers inside one envelope, and every failure inside one
+    // error shape. The document said "Success" and nothing else, so a generated
+    // client had no type for either.
+    const responses: Record<string, any> = {
+      '200': { description: 'Success', content: { 'application/json': { schema: { $ref: '#/components/schemas/Envelope' } } } },
+    };
     for (const [code, description] of Object.entries(spec.responses ?? {})) {
-      responses[code] = { description };
+      responses[code] = { description, content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } };
     }
     if (spec.auth !== 'public') {
       responses['401'] = { description: 'Missing, invalid or expired access token' };
@@ -259,6 +349,13 @@ export function buildOpenApi(): any {
         'A token from one surface is refused on another: the guard answers `403 role_forbidden`.',
         '',
         'Sign in with `POST /api/auth/login`, then press **Authorize** and paste the `access_token`.',
+        '',
+        '**Versioning.** Every path here is the canonical `/api/v1/...` path. The same path without the version',
+        '(`/api/...`) also answers, as an alias kept for older builds; it is deliberately not listed again, and',
+        '`meta.api_version` always reports `v1`. Both answer with exactly the same body.',
+        '',
+        '**Shapes.** Every success is `{ data, meta }` and every failure is `{ error: { code, message, details }, meta }`,',
+        'including the ones a guard produces before the handler runs.',
       ].join('\n'),
     },
     servers: [{ url: env.publicBaseUrl }],
@@ -282,6 +379,10 @@ export function buildOpenApi(): any {
     components: {
       securitySchemes: {
         bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+      },
+      schemas: {
+        Envelope: ENVELOPE_SCHEMA,
+        Error: ERROR_SCHEMA,
       },
     },
     paths,

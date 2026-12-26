@@ -29,7 +29,10 @@ export async function readSettings(): Promise<SettingsRead> {
         commissionPercentCoachSubscription: data.commission.coach_subscription_percent,
         commissionPercentClientPayment: data.commission.client_payment_percent,
         commissionBasis: data.commission.basis ?? null,
-        updatedAt: row?.updated_at ?? new Date().toISOString(),
+        // No settings row means nobody has ever saved a rate: the screen says
+        // that instead of printing the moment the page happened to load as if
+        // it were the moment money was last changed.
+        updatedAt: row?.updated_at ?? null,
         updatedBy: null,
       },
     };
@@ -52,6 +55,11 @@ export async function saveSettings(input: {
   if (input.percentCoachSubscription !== null) body.coach_subscription_percent = input.percentCoachSubscription;
   if (input.percentClientPayment !== null) body.client_payment_percent = input.percentClientPayment;
   body.basis = input.basis;
-  if (Object.keys(body).length === 0) throw new Error('Nothing to save: both rates are empty.');
+  // The basis is always in the body, so counting keys could never be zero: the
+  // guard that looked like protection never fired. A save with no rate and no
+  // basis is what it should have refused.
+  if (input.percentCoachSubscription === null && input.percentClientPayment === null && input.basis === null) {
+    throw new Error('Nothing to save: both rates are empty and no basis is chosen.');
+  }
   await api.put('/api/v1/admin/settings/commission', body);
 }

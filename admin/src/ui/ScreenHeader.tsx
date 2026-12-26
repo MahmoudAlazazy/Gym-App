@@ -19,7 +19,12 @@ export function ScreenHeader({ eyebrow, title, avatar, subtitle, actions, rule =
         {avatar ?? null}
         <div>
           <p className="label text-red">{eyebrow}</p>
-          <h1 className="display-title mt-2 text-[42px] text-fg">{title}</h1>
+          {/* One line on a desktop, and never a word cut in half: Arabic was
+              breaking "إعدادات المنصة" mid-word, leaving a single letter alone
+              under the title. */}
+          <h1 className="display-title mt-2 text-[42px] text-fg [overflow-wrap:normal] [word-break:keep-all] md:whitespace-nowrap">
+            {title}
+          </h1>
           {rule ? <span aria-hidden className="rule-red mt-3" /> : null}
           {subtitle ? <div className="mt-3 max-w-3xl text-[13px] leading-relaxed text-fg-secondary">{subtitle}</div> : null}
         </div>

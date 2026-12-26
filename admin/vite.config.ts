@@ -1,6 +1,43 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+
+/**
+ * The document's content policy, in the HTML itself.
+ *
+ * The API sets the same policy as a header for the copy it serves, but the
+ * GitHub Pages mirror has no server to set one, and this build keeps a session
+ * in local storage: a script that ran here could read a long-lived token. The
+ * inline boot script is allowed by its own hash, so inline script stays off.
+ */
+function cspMeta(): Plugin {
+  return {
+    name: 'console-csp-meta',
+    apply: 'build',
+    transformIndexHtml(html) {
+      const api = ((globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.VITE_API_URL ?? '')
+        .trim()
+        .replace(/\/+$/, '');
+      const policy = [
+        "default-src 'self'",
+        "script-src 'self'",
+        "style-src 'self' 'unsafe-inline'",
+        `img-src 'self' data: blob:${api ? ` ${api}` : ''}`,
+        "font-src 'self' data:",
+        `connect-src 'self'${api ? ` ${api}` : ''}`,
+        "media-src 'self' blob:",
+        "object-src 'none'",
+        "base-uri 'none'",
+        "frame-ancestors 'none'",
+        "form-action 'self'",
+      ].join('; ');
+      return html.replace(
+        '</head>',
+        `    <meta http-equiv="Content-Security-Policy" content="${policy}" />\n  </head>`,
+      );
+    },
+  };
+}
 
 /** GitHub Pages serves a project site under /<repo>/, so every asset URL has to
  * carry that prefix. A hard refresh on a deep link is handled by 404.html, which
@@ -19,12 +56,16 @@ function pagesFallback(): import('vite').Plugin {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   // Where the build is served from: the GitHub Pages mirror uses /Gym-App/, the
   // copy the API serves uses /console/. Assets are fetched from this prefix, so
-  // getting it wrong leaves the page stuck on its loading screen.
-  base: (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.CONSOLE_BASE ?? '/Gym-App/',
-  plugins: [react(), tailwindcss(), pagesFallback()],
+  // getting it wrong leaves the page stuck on its loading screen. The mode picks
+  // it, so the same command works in PowerShell and in CI; CONSOLE_BASE still
+  // wins when it is set.
+  base:
+    (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.CONSOLE_BASE ??
+    (mode === 'console' ? '/console/' : '/Gym-App/'),
+  plugins: [react(), tailwindcss(), pagesFallback(), cspMeta()],
   build: {
     // Older phones in the field must parse this: es2019 with a Safari 13 floor
     // is the widest target that still ships one bundle.
@@ -43,4 +84,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

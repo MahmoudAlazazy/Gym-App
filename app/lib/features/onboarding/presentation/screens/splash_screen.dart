@@ -71,9 +71,18 @@ class _SplashScreenState extends State<SplashScreen> {
     _left = true;
     final gate = widget.gate;
     // No gate (a screenshot, a design test): the walkthrough is the safe start.
-    final decision = gate == null
-        ? const SessionDecision(SessionDestination.onboarding)
-        : await gate.decide();
+    SessionDecision decision;
+    try {
+      decision = gate == null
+          ? const SessionDecision(SessionDestination.onboarding)
+          : await gate.decide();
+    } catch (_) {
+      // Nothing may keep the first screen: the gate answers "unreachable"
+      // itself for a slow or failed read, so anything that reaches here is a
+      // fault in the read, and the screen that offers the retry is the honest
+      // place to be. Before this, the throw left the splash up for good.
+      decision = const SessionDecision(SessionDestination.unreachable);
+    }
     if (!mounted) return;
     // The router guards the screens that need a session; it reads this answer
     // rather than asking the gate a second time.

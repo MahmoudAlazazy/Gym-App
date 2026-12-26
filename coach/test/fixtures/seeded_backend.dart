@@ -299,6 +299,7 @@ class SeededBackend extends DemoBackend {
       Right(seedConversations);
 
   @override
-  Future<Either<ChatFailure, List<ChatMessage>>> loadThread(String clientId) async =>
+  Future<Either<ChatFailure, List<ChatMessage>>> loadThread(String clientId,
+          {DateTime? before, int limit = 100}) async =>
       Right(seedThread);
 }

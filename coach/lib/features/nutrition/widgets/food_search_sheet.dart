@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/ui/theme/app_colors.dart';
 import '../../../core/ui/theme/app_typography.dart';
@@ -9,7 +10,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../api_nutrition_repository.dart';
 import '../food_category.dart';
 import '../nutrition_math.dart';
-import '../nutrition_plan.dart';
+import 'food_search_cubit.dart';
 
 class FoodSearchSheet extends StatefulWidget {
   const FoodSearchSheet({super.key, required this.repository, required this.l});
@@ -24,10 +25,7 @@ class FoodSearchSheet extends StatefulWidget {
 class _FoodSearchSheetState extends State<FoodSearchSheet> {
   final _controller = TextEditingController();
   Timer? _debounce;
-  List<FoodRow> _rows = const [];
-  bool _loading = true;
-  String? _error;
-  String _shelf = 'all';
+  late final FoodSearchCubit _cubit = FoodSearchCubit(source: widget.repository);
 
   @override
   void initState() {
@@ -39,6 +37,7 @@ class _FoodSearchSheetState extends State<FoodSearchSheet> {
   void dispose() {
     _debounce?.cancel();
     _controller.dispose();
+    _cubit.close();
     super.dispose();
   }
 
@@ -47,41 +46,21 @@ class _FoodSearchSheetState extends State<FoodSearchSheet> {
     _debounce = Timer(const Duration(milliseconds: 300), () => _search(value));
   }
 
-  Future<void> _search(String query) async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      // A shelf with nothing typed asks the server for that shelf's own word,
-      // then holds the answer to the shelf: the rows on screen are the shelf,
-      // not the first page of the whole catalogue filtered down to two.
-      final shelf = FoodCategory.byId(_shelf);
-      final typed = query.trim();
-      final ask = typed.isEmpty && shelf.seed.isNotEmpty ? shelf.seed : typed;
-      final rows = await widget.repository.searchFoods(ask);
-      final kept = _shelf == 'all'
-          ? rows
-          : rows.where((row) => FoodCategory.shelfOf(row.name) == _shelf).toList(growable: false);
-      if (!mounted) return;
-      setState(() {
-        _rows = kept;
-        _loading = false;
-      });
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        // His words, not the exception's: a stack trace on screen is not a
-        // message, and the retry beside it is the action that fixes it.
-        _error = AppLocalizations.of(context).nutLoadFailed;
-        _loading = false;
-      });
-    }
-  }
+  Future<void> _search(String query) => _cubit.search(
+        query,
+        failedMessage: AppLocalizations.of(context).nutLoadFailed,
+      );
 
   @override
   Widget build(BuildContext context) {
     final l = widget.l;
+    return BlocBuilder<FoodSearchCubit, FoodSearchState>(
+      bloc: _cubit,
+      builder: (context, state) => _sheet(l, state),
+    );
+  }
+
+  Widget _sheet(AppLocalizations l, FoodSearchState state) {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: SizedBox(
@@ -116,8 +95,8 @@ class _FoodSearchSheetState extends State<FoodSearchSheet> {
                 ),
               ),
             ),
-            _shelves(l),
-            Expanded(child: _list(l)),
+            _shelves(l, state),
+            Expanded(child: _list(l, state)),
           ],
         ),
       ),
@@ -126,29 +105,31 @@ class _FoodSearchSheetState extends State<FoodSearchSheet> {
 
   /// The shelves the coach picks from. The catalogue has no category column,
   /// so a shelf is read from the food's name (see [FoodCategory]).
-  Widget _shelves(AppLocalizations l) {
+  Widget _shelves(AppLocalizations l, FoodSearchState state) {
     return SizedBox(
       height: 34,
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         children: [
-          _shelfChip(l.foodCatAll, 'all'),
-          for (final shelf in FoodCategory.shelves) _shelfChip(shelf.label(l), shelf.id),
+          _shelfChip(l.foodCatAll, 'all', state.shelf),
+          for (final shelf in FoodCategory.shelves)
+            _shelfChip(shelf.label(l), shelf.id, state.shelf),
         ],
       ),
     );
   }
 
-  Widget _shelfChip(String label, String id) {
-    final picked = _shelf == id;
+  Widget _shelfChip(String label, String id, String shelf) {
+    final picked = shelf == id;
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: 6),
       child: GestureDetector(
-        onTap: () {
-          setState(() => _shelf = id);
-          _search(_controller.text);
-        },
+        onTap: () => _cubit.selectShelf(
+          id,
+          _controller.text,
+          failedMessage: widget.l.nutLoadFailed,
+        ),
         behavior: HitTestBehavior.opaque,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 11),
@@ -171,11 +152,11 @@ class _FoodSearchSheetState extends State<FoodSearchSheet> {
     );
   }
 
-  Widget _list(AppLocalizations l) {
-    if (_loading) {
+  Widget _list(AppLocalizations l, FoodSearchState state) {
+    if (state.loading) {
       return const Center(child: CircularProgressIndicator(color: AppColors.red));
     }
-    if (_error != null) {
+    if (state.error != null) {
       return Center(
         child: TextButton(
           onPressed: () => _search(_controller.text),
@@ -183,15 +164,15 @@ class _FoodSearchSheetState extends State<FoodSearchSheet> {
         ),
       );
     }
-    if (_rows.isEmpty) {
+    if (state.rows.isEmpty) {
       return Center(child: Text(l.nutNoFoods, style: AppTypography.subtitle));
     }
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-      itemCount: _rows.length,
+      itemCount: state.rows.length,
       separatorBuilder: (_, __) => const Divider(color: AppColors.divider, height: 1),
       itemBuilder: (context, index) {
-        final food = _rows[index];
+        final food = state.rows[index];
         return ListTile(
           contentPadding: EdgeInsets.zero,
           title: ScriptText(food.displayName,

@@ -1,10 +1,13 @@
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { clientDetail } from '../../data/clientDetail';
 import { setAccountStatus } from '../../data/people';
+import { offerUndo } from '../../lib/undo';
 import { activityLabel } from '../../data/activity';
 import { formatCents } from '../../domain/money';
 import { periodLabel, SUBSCRIPTION_STATUS_LABELS, SUBSCRIPTION_STATUS_TONE } from '../../domain/subscription';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { formatDay, formatTimestamp, relativeDay } from '../../lib/format';
 import { Avatar } from '../../ui/Avatar';
 import { Badge } from '../../ui/Badge';
@@ -66,13 +69,24 @@ const EXPERIENCE_LABELS: Record<string, string> = {
  */
 export default function ClientDetailPage() {
   const { clientId = '' } = useParams();
+  // Before any early return: a hook after one changes the hook list between renders.
+  const [confirming, setConfirming] = useState(false);
   const queryClient = useQueryClient();
   const detail = useQuery({ queryKey: ['client', clientId], queryFn: () => clientDetail(clientId), enabled: clientId !== '' });
   // Suspending is the API's decision: it refuses the account on sign-in and on
   // every authenticated call, so the button only asks.
   const suspension = useMutation({
     mutationFn: (suspended: boolean) => setAccountStatus(clientId, suspended),
-    onSuccess: () => {
+    onSuccess: (_data, suspended) => {
+      offerUndo({
+        message: suspended ? t('تم وقف الحساب') : t('تم رجوع الحساب للعمل'),
+        onUndo: async () => {
+          await setAccountStatus(clientId, !suspended);
+          await queryClient.invalidateQueries({ queryKey: ['client', clientId] });
+          await queryClient.invalidateQueries({ queryKey: ['clients'] });
+          await queryClient.invalidateQueries({ queryKey: ['accounts'] });
+        },
+      });
       void queryClient.invalidateQueries({ queryKey: ['client', clientId] });
       void queryClient.invalidateQueries({ queryKey: ['clients'] });
       void queryClient.invalidateQueries({ queryKey: ['accounts'] });
@@ -132,7 +146,9 @@ export default function ClientDetailPage() {
                 <h1 className="text-2xl font-extrabold tracking-tight text-fg">{client.name ?? t('بدون اسم')}</h1>
                 <Badge tone={suspended ? 'red' : 'green'}>{suspended ? t('موقوف') : t('نشط')}</Badge>
                 {subscription ? (
-                  <Badge tone={SUBSCRIPTION_STATUS_TONE[subscription.status]}>{SUBSCRIPTION_STATUS_LABELS[subscription.status]}</Badge>
+                  <Badge tone={SUBSCRIPTION_STATUS_TONE[subscription.status]}>
+                    {subscription.status === 'active' ? t('مشترك') : SUBSCRIPTION_STATUS_LABELS[subscription.status]}
+                  </Badge>
                 ) : (
                   <Badge tone="neutral">{t('بدون اشتراك')}</Badge>
                 )}
@@ -145,12 +161,10 @@ export default function ClientDetailPage() {
                 ) : (
                   <span className="text-fg-dim">{t('لا يوجد رقم على الحساب')}</span>
                 )}
-                <span className="text-fg-dim">·</span>
-                <span>
+                <span className="before:text-fg-dim before:content-['·']">
                   {t('انضم')} {formatDay(client.joinedAt)}
                 </span>
-                <span className="text-fg-dim">·</span>
-                <span>
+                <span className="before:text-fg-dim before:content-['·']">
                   {t('آخر نشاط')} {lastActivity ? relativeDay(lastActivity) : t('لا يوجد نشاط مسجّل')}
                 </span>
               </p>
@@ -181,7 +195,7 @@ export default function ClientDetailPage() {
             <Button
               variant={suspended ? 'primary' : 'secondary'}
               disabled={suspension.isPending}
-              onClick={() => suspension.mutate(!suspended)}
+              onClick={() => setConfirming(!suspended)}
             >
               {suspended ? t('رجّع الحساب') : t('وقف الحساب')}
             </Button>
@@ -361,6 +375,28 @@ export default function ClientDetailPage() {
           </Card>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirming}
+        title={suspended ? t('ترجّع حساب العميل؟') : t('توقف حساب العميل؟')}
+        body={
+          suspended
+            ? t('الحساب يرجع نشط، ويقدر يدخل التطبيق تاني من أول دخول بعده.')
+            : t('الإيقاف مش ملصق على الصف: كل نداء من التطبيق بيترفض، والدخول الجاي ممنوع لحد ما يترجع.')
+        }
+        facts={[
+          { label: t('العميل'), value: client.name ?? t('بلا اسم') },
+          { label: t('الاشتراك'), value: subscription?.planName ?? t('لا يوجد اشتراك') },
+        ]}
+        warning={suspended ? null : t('المدرب بيشوف العميل موقوف في قائمته، والعميل مش هيقدر يستخدم التطبيق.')}
+        confirmLabel={suspended ? t('أيوه، رجّعه') : t('أيوه، وقفه')}
+        busy={suspension.isPending}
+        onConfirm={() => {
+          setConfirming(false);
+          suspension.mutate(!suspended);
+        }}
+        onClose={() => setConfirming(false)}
+      />
     </div>
   );
 }

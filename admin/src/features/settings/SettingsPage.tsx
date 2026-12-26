@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useIdentity } from '../../app/identity';
 import { readSettings, saveSettings } from '../../data/settings';
+import { offerUndo } from '../../lib/undo';
 import { earningsByCoach, revenueByMonth } from '../../data/money';
 import type { CommissionBasis } from '../../lib/database.types';
 import { commission, commissionReason, type CommissionConfig } from '../../domain/commission';
@@ -13,9 +14,11 @@ import { EmptyState } from '../../ui/EmptyState';
 import { Notice } from '../../ui/Notice';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Skeleton } from '../../ui/Skeleton';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { cn } from '../../lib/cn';
 import { t, tt } from '../../lib/copy';
 import { counted } from '../../lib/arabic';
+import { PaymentDestinationsCard } from './PaymentDestinationsCard';
 
 function parsePercent(value: string): number | null {
   const trimmed = value.trim();
@@ -24,9 +27,18 @@ function parsePercent(value: string): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
+/**
+ * A field that is not empty and not a number between 0 and 100.
+ *
+ * "12أ" parses to null, which used to read as "no rate", so the save button
+ * stayed enabled and pressing it wrote null: one wrong keystroke cleared the
+ * commission. A value the box cannot read is now a refusal, not a deletion.
+ */
 function invalidPercent(value: string): boolean {
+  const trimmed = value.trim();
+  if (trimmed === '') return false;
   const parsed = parsePercent(value);
-  return parsed !== null && (parsed < 0 || parsed > 100);
+  return parsed === null || parsed < 0 || parsed > 100;
 }
 
 /** One tap on a stepper from an empty field has to land on a usable number. */
@@ -55,17 +67,26 @@ export default function SettingsPage() {
   const [basis, setBasis] = useState<'' | CommissionBasis>('');
   const [saved, setSaved] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [confirming, setConfirming] = useState(false);
 
   const current = settings.data?.status === 'ok' ? settings.data.settings : null;
 
   useEffect(() => {
     if (!current) return;
+    // What is stored right now, kept so the undo has something to put back.
+    previous.current = {
+      percentCoachSubscription: current.commissionPercentCoachSubscription,
+      percentClientPayment: current.commissionPercentClientPayment,
+      basis: current.commissionBasis ?? null,
+    };
     setCoachPercent(current.commissionPercentCoachSubscription === null ? '' : String(current.commissionPercentCoachSubscription));
     setClientPercent(current.commissionPercentClientPayment === null ? '' : String(current.commissionPercentClientPayment));
     setBasis(current.commissionBasis ?? '');
   }, [current]);
 
-  const save = useMutation({
+    const previous = useRef<{ percentCoachSubscription: number | null; percentClientPayment: number | null; basis: CommissionBasis | null } | null>(null);
+
+const save = useMutation({
     mutationFn: () =>
       saveSettings({
         percentCoachSubscription: parsePercent(coachPercent),
@@ -75,6 +96,18 @@ export default function SettingsPage() {
       }),
     onSuccess: async () => {
       setSaved(true);
+      const before = previous.current;
+      offerUndo({
+        message: t('تم حفظ إعدادات العمولة'),
+        onUndo: before
+          ? async () => {
+              await saveSettings({ ...before, adminId: userId });
+              await queryClient.invalidateQueries({ queryKey: ['settings'] });
+              await queryClient.invalidateQueries({ queryKey: ['overview'] });
+            }
+          : null,
+        noUndoReason: t('القيم القديمة مش مقروءة، فمفيش رجوع من الشاشة دي.'),
+      });
       await queryClient.invalidateQueries({ queryKey: ['settings'] });
       await queryClient.invalidateQueries({ queryKey: ['overview'] });
     },
@@ -129,8 +162,8 @@ export default function SettingsPage() {
           title={settings.data.status === 'missing-table' ? t('جدول الإعدادات غير موجود') : t('صف الإعدادات ناقص')}
         >
           {settings.data.status === 'missing-table'
-            ? 'GET /api/admin/settings did not answer. The rates live in the API, so this is a read problem, not a missing table.'
-            : 'GET /api/admin/settings answered without a commission row.'}
+            ? t('قراءة الإعدادات لم ترجع. النسب محفوظة في الـAPI، فالمشكلة في القراءة لا في جدول ناقص.')
+            : t('قراءة الإعدادات رجعت من غير صف العمولة.')}
         </Notice>
       </div>
     );
@@ -303,18 +336,43 @@ export default function SettingsPage() {
           </div>
 
           <div className="band mt-6 flex flex-wrap items-center gap-3 px-5 py-4">
-            <Button loading={save.isPending} disabled={anyInvalid} onClick={() => save.mutate()}>
+            <Button loading={save.isPending} disabled={anyInvalid} onClick={() => setConfirming(true)}>
               {' '}{t('حفظ')}{' '}</Button>
             {saved ? <p className="text-xs text-green">{t('تم الحفظ.')}</p> : null}
             {anyInvalid ? <p className="text-xs text-red">{t('النسبة بين 0 و 100.')}</p> : null}
             {save.isError ? <p className="text-xs text-red">{save.error.message}</p> : null}
             <p className="ms-auto text-[11px] text-fg-dim">
-              {' '}{t('آخر تغيير')}{' '}{formatTimestamp(settingsRow.updatedAt)}
-              {settingsRow.updatedBy === userId ? ' by you' : settingsRow.updatedBy ? ' by another admin' : ''}.
+              {settingsRow.updatedAt
+                ? tt`آخر تغيير ${formatTimestamp(settingsRow.updatedAt)}${settingsRow.updatedBy === userId ? t(' بواسطتك') : settingsRow.updatedBy ? t(' بواسطة أدمن آخر') : ''}.`
+                : t('لم تُحفظ نسبة من هنا بعد.')}
             </p>
           </div>
         </Card>
       ) : null}
+
+      {/* Where the money is sent. It lived on the payments screen until the
+          payments screen became money only; the numbers themselves did not
+          change, only the page they are set on. */}
+      <PaymentDestinationsCard />
+
+      <ConfirmDialog
+        open={confirming}
+        title={t('تحفظ النسب دي؟')}
+        body={t('النسبة بتحكم كل حساب عمولة في شاشات المال من اللحظة دي: اللي بيتخصم من اشتراكات المدربين ومدفوعات العملاء.')}
+        facts={[
+          { label: t('نسبة اشتراك المدرب'), value: coachValue === null ? t('بدون') : `${coachValue}%` },
+          { label: t('نسبة دفع العميل'), value: clientValue === null ? t('بدون') : `${clientValue}%` },
+          { label: t('بتتطبق على'), value: basis === '' ? t('لا يوجد اختيار') : (BASIS_OPTIONS.find((option) => option.value === basis)?.label ?? '') },
+        ]}
+        warning={t('الحفظ بيغيّر أرقام كل شاشة مال، ومفيش سجل تغييرات في الواجهة يرجّع النسبة القديمة.')}
+        confirmLabel={t('أيوه، احفظ')}
+        busy={save.isPending}
+        onConfirm={() => {
+          setConfirming(false);
+          save.mutate();
+        }}
+        onClose={() => setConfirming(false)}
+      />
     </div>
   );
 }
@@ -346,7 +404,7 @@ function RateRow({
 
       <div>
         <div className="flex items-center gap-1.5">
-          <StepButton label={`Lower the ${label.toLowerCase()}`} onClick={() => onChange(step(value, -1))} disabled={value.trim() === ''}>
+          <StepButton label={tt`أنقص ${label}`} onClick={() => onChange(step(value, -1))} disabled={value.trim() === ''}>
             −
           </StepButton>
           <div
@@ -366,7 +424,7 @@ function RateRow({
             />
             <span className="text-[13px] font-semibold text-fg-dim">%</span>
           </div>
-          <StepButton label={`Raise the ${label.toLowerCase()}`} onClick={() => onChange(step(value, 1))}>
+          <StepButton label={tt`زوّد ${label}`} onClick={() => onChange(step(value, 1))}>
             +
           </StepButton>
         </div>

@@ -4,6 +4,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/mime_type.dart';
 import '../domain/coach_meal.dart';
 import 'meals_repository.dart';
+import '../../../core/utils/json_value.dart';
 
 /// The coach's meal library and the food catalogue behind it, through the API.
 ///
@@ -11,7 +12,7 @@ import 'meals_repository.dart';
 /// barcode or catalogue id column there, so those two fields come back empty and
 /// are not sent; and catalogue foods are keyed by uuid, so [CatalogueFood.fdcId]
 /// is a stable number derived from that id, used only to tell rows apart.
-class ApiMealsRepository implements MealsRepository {
+class ApiMealsRepository implements MealsRepository, PagedMealsRepository {
   ApiMealsRepository(this._api);
 
   final ApiClient _api;
@@ -26,20 +27,39 @@ class ApiMealsRepository implements MealsRepository {
   Future<List<CoachMeal>> loadMeals({String query = ''}) async {
     final q = query.trim();
     final data = await _api.get('/api/v1/coach/meals', query: {if (q.isNotEmpty) 'q': q});
-    return [
-      for (final row in _items(data))
-        CoachMeal(
-          id: row['id'] as String,
-          nameEn: row['name'] as String? ?? '',
-          nameAr: row['name_ar'] as String?,
-          kcal: _num(row['kcal']) ?? 0,
-          proteinG: _num(row['protein_g']),
-          carbsG: _num(row['carbs_g']),
-          fatG: _num(row['fat_g']),
-          photoPath: row['photo_url'] as String?,
-          createdAt: DateTime.tryParse(row['created_at'] as String? ?? '')?.toLocal(),
-        ),
-    ];
+    return [for (final row in _items(data)) _meal(row)];
+  }
+
+  CoachMeal _meal(Map<String, dynamic> row) => CoachMeal(
+        id: row['id'] as String,
+        nameEn: row['name'] as String? ?? '',
+        nameAr: row['name_ar'] as String?,
+        kcal: _num(row['kcal']) ?? 0,
+        proteinG: _num(row['protein_g']),
+        carbsG: _num(row['carbs_g']),
+        fatG: _num(row['fat_g']),
+        photoPath: row['photo_url'] as String?,
+        barcode: row['barcode'] as String?,
+        sourceFdcId: (row['source_fdc_id'] as num?)?.toInt(),
+        createdAt: JsonValue.date(row['created_at']),
+      );
+
+  @override
+  Future<MealsPage> loadMealsPage({
+    String query = '',
+    int page = 1,
+    int limit = 50,
+  }) async {
+    final q = query.trim();
+    final data = await _api.get('/api/v1/coach/meals', query: {
+      if (q.isNotEmpty) 'q': q,
+      'page': page,
+      'limit': limit,
+    });
+    return MealsPage(
+      items: [for (final row in _items(data)) _meal(row)],
+      hasMore: data is Map<String, dynamic> && data['has_more'] == true,
+    );
   }
 
   @override

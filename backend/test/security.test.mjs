@@ -214,7 +214,7 @@ test('the sniffer accepts the real formats and rejects a mislabelled one', () =>
   assert.equal(sniffMatches('image/jpeg', png), false);
 });
 
-test('a stored idempotent response is scoped to the account that stored it', async () => {
+test('an anonymous write never touches the idempotency store', async () => {
   const { idempotent } = await import('../dist/util.js');
   const seen = [];
   const dbPath = new URL('../dist/db.js', import.meta.url);
@@ -232,9 +232,19 @@ test('a stored idempotent response is scoped to the account that stored it', asy
     },
   };
   try {
-    await idempotent({ key: 'abc', route: 'POST /api/auth/register', userId: null, run: async () => ({ ok: true }) });
+    // Anonymous callers have no account to scope a stored response to, and a
+    // registration answer carries a token pair: sharing a key would share a
+    // session. So the store is not read and not written at all.
+    const result = await idempotent({ key: 'abc', route: 'POST /api/auth/register', userId: null, run: async () => ({ ok: true }) });
+    assert.deepEqual(result, { ok: true });
+    assert.equal(seen.length, 0, 'no lookup and no insert for an anonymous caller');
+
+    // A signed-in caller keeps the scoped behaviour: the lookup carries the
+    // account, so one account's key can never answer another's request.
+    const userId = '11111111-1111-1111-1111-111111111111';
+    await idempotent({ key: 'abc', route: 'POST /api/coach/application', userId, run: async () => ({ ok: true }) });
     assert.ok(seen[0].text.includes('user_id is not distinct from'), 'the lookup is scoped by account');
-    assert.deepEqual(seen[0].params, ['abc', 'POST /api/auth/register', null]);
+    assert.deepEqual(seen[0].params, ['abc', 'POST /api/coach/application', userId]);
   } finally {
     if (previous) require.cache[path] = previous; else delete require.cache[path];
     void dbPath;

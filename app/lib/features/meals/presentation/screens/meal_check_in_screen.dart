@@ -5,8 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../../core/services/document_picker.dart';
-import '../../../../core/services/media_shrink.dart';
-import '../../../../core/services/video_picker.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../domain/entities/coach_meal.dart';
@@ -14,6 +12,7 @@ import '../../domain/entities/meal_check_in_draft.dart';
 import '../../domain/entities/meal_entry.dart';
 import '../widgets/meal_coach_avatar.dart';
 import '../widgets/meal_photo_card.dart';
+import '../meal_check_in_controller.dart';
 import '../widgets/meal_slot_chip.dart';
 
 /// The client's send screen, built to his reference: back arrow, MEAL CHECK-IN,
@@ -57,51 +56,34 @@ class MealCheckInScreen extends StatefulWidget {
 }
 
 class _MealCheckInScreenState extends State<MealCheckInScreen> {
-  /// The photo he just took or chose, on top of any handed in with the route.
-  Uint8List? _photo;
-
-  Uint8List? get _bytes => _photo ?? widget.photoBytes;
-
-  /// Opens the phone's own chooser and puts what came back in the frame.
-  Future<void> _pickPhoto() async {
-    widget.onPickPhoto?.call();
-    try {
-      final picked = await widget.picker.pick();
-      if (!mounted || picked == null) return;
-      // A plate does not need five megabytes: the photo is resized and
-      // re-encoded here, so the upload is the seconds he asked for.
-      setState(() => _photo = MediaShrink.photo(picked.bytes));
-    } on AppPickerException catch (e) {
-      if (!mounted) return;
-      setState(() => _photoError = e.code);
-    }
-  }
-
-  /// What the chooser said when it refused a file, so the screen can say it.
-  String? _photoError;
-
-  late MealSlot _slot = widget.initialSlot;
-  late final _note = TextEditingController(text: widget.initialNote ?? '');
-  final _calories = TextEditingController();
-  CoachMeal? _picked;
+  late final MealCheckInController _page = MealCheckInController(
+    picker: widget.picker,
+    initialSlot: widget.initialSlot,
+    initialPhoto: widget.photoBytes,
+    initialNote: widget.initialNote,
+  );
 
   @override
   void dispose() {
-    _note.dispose();
-    _calories.dispose();
+    _page.dispose();
     super.dispose();
   }
 
-  void _pickFromLibrary(CoachMeal meal) {
-    setState(() {
-      _picked = meal;
-      _calories.text = meal.kcal.round().toString();
-      if (_note.text.trim().isEmpty) _note.text = meal.displayName;
-    });
+  /// The chooser is the phone's, and the page is what asks for it.
+  Future<void> _pickPhoto() async {
+    widget.onPickPhoto?.call();
+    await _page.pickPhoto();
   }
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _page,
+      builder: (context, _) => _form(context),
+    );
+  }
+
+  Widget _form(BuildContext context) {
     final t = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -158,13 +140,13 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
                         children: [
                           MealPhotoCard(
                             t: t,
-                            bytes: _bytes,
+                            bytes: _page.bytes,
                             onPick: _pickPhoto,
                           ),
-                          if (_photoError != null)
+                          if (_page.photoError != null)
                             Padding(
                               padding: const EdgeInsets.only(top: 6, left: 4),
-                              child: Text(_photoError!,
+                              child: Text(_page.photoError!,
                                   style: AppTypography.caption.copyWith(
                                       fontSize: 11.5,
                                       color: AppColors.textSecondary)),
@@ -190,8 +172,8 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
                             MealSlotChip(
                               t: t,
                               slot: slot,
-                              active: slot == _slot,
-                              onTap: () => setState(() => _slot = slot),
+                              active: slot == _page.slot,
+                              onTap: () => _page.chooseSlot(slot),
                             ),
                             if (slot != MealSlot.values.last)
                               const SizedBox(width: 10),
@@ -217,9 +199,9 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
                           separatorBuilder: (_, __) => const SizedBox(width: 8),
                           itemBuilder: (context, i) {
                             final meal = widget.library[i];
-                            final selected = _picked?.id == meal.id;
+                            final selected = _page.picked?.id == meal.id;
                             return GestureDetector(
-                              onTap: () => _pickFromLibrary(meal),
+                              onTap: () => _page.pickFromLibrary(meal),
                               behavior: HitTestBehavior.opaque,
                               child: Container(
                                 padding:
@@ -263,7 +245,7 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
                             const SizedBox(width: 12),
                             Expanded(
                               child: TextField(
-                                controller: _calories,
+                                controller: _page.calories,
                                 keyboardType: TextInputType.number,
                                 textAlign: TextAlign.end,
                                 style: AppTypography.bodyText
@@ -304,7 +286,7 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
                                 style: AppTypography.caption.copyWith(
                                     fontSize: 11.5, color: AppColors.textDim)),
                             TextField(
-                              controller: _note,
+                              controller: _page.note,
                               style:
                                   AppTypography.bodyText.copyWith(fontSize: 14),
                               cursorColor: AppColors.red,
@@ -351,7 +333,7 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
                         onPressed: widget.onSend == null
                             ? null
                             : () {
-                                final raw = _calories.text.trim();
+                                final raw = _page.calories.text.trim();
                                 final calories = int.tryParse(raw);
                                 // A box that says "about 600" used to send no
                                 // calories at all and the check-in went out
@@ -366,12 +348,12 @@ class _MealCheckInScreenState extends State<MealCheckInScreen> {
                                   return;
                                 }
                                 widget.onSend!(MealCheckInDraft(
-                                  slot: _slot,
-                                  note: _note.text,
+                                  slot: _page.slot,
+                                  note: _page.note.text,
                                   calories: calories,
-                                  photoBytes: _bytes,
-                                  libraryMealId: _picked?.id,
-                                  mealName: _picked?.displayName,
+                                  photoBytes: _page.bytes,
+                                  libraryMealId: _page.picked?.id,
+                                  mealName: _page.picked?.displayName,
                                 ));
                               },
                         style: ElevatedButton.styleFrom(

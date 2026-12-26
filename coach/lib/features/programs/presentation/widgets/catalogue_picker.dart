@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/error/coach_error_text.dart';
 import '../../../../core/network/api_config.dart';
@@ -9,8 +10,9 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../catalogue_picker_cubit.dart';
 import '../../../catalogue/data/catalogue_repository.dart';
-import '../../../catalogue/domain/catalogue_exercise.dart';
+import '../../../../core/ui/widgets/network_photo.dart';
 
 /// Picking exercises out of the API's catalogue, with the catalogue's own
 /// pictures. It was the last 230 lines of the program screen; nothing about what
@@ -26,12 +28,9 @@ class CataloguePicker extends StatefulWidget {
 
 class CataloguePickerState extends State<CataloguePicker> {
   final _search = TextEditingController();
-  final Set<String> _selected = {};
-  final Map<String, CatalogueExercise> _chosen = {};
+  late final CataloguePickCubit _cubit =
+      CataloguePickCubit(repository: widget.repository);
   Timer? _debounce;
-  List<CatalogueExercise> _items = const [];
-  bool _loading = true;
-  String? _error;
 
   @override
   void initState() {
@@ -43,32 +42,17 @@ class CataloguePickerState extends State<CataloguePicker> {
   void dispose() {
     _debounce?.cancel();
     _search.dispose();
+    _cubit.close();
     super.dispose();
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final page =
-          await widget.repository.loadExercises(query: _search.text, limit: 60);
-      if (!mounted) return;
-      setState(() {
-        _items = page.items;
-        _loading = false;
-      });
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _loading = false;
-        // The catalogue did not load: say that, not what the socket said.
-        if (kDebugMode) debugPrint('catalogue load failed: $error');
-        _error = coachErrorText(AppLocalizations.of(context), error);
-      });
-    }
-  }
+  Future<void> _load() => _cubit.load(
+        _search.text,
+        errorText: (error) {
+          if (kDebugMode) debugPrint('catalogue load failed: $error');
+          return coachErrorText(AppLocalizations.of(context), error);
+        },
+      );
 
   void _onSearch(String value) {
     _debounce?.cancel();
@@ -77,6 +61,13 @@ class CataloguePickerState extends State<CataloguePicker> {
 
   @override
   Widget build(BuildContext context) {
+    return BlocBuilder<CataloguePickCubit, CataloguePickState>(
+      bloc: _cubit,
+      builder: (context, state) => _picker(context, state),
+    );
+  }
+
+  Widget _picker(BuildContext context, CataloguePickState state) {
     final l = AppLocalizations.of(context);
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
     return Padding(
@@ -102,7 +93,7 @@ class CataloguePickerState extends State<CataloguePicker> {
                           style: AppTypography.title.copyWith(fontSize: 16))),
                   GestureDetector(
                     onTap: () =>
-                        Navigator.of(context).pop(_chosen.values.toList()),
+                        Navigator.of(context).pop(state.chosen.values.toList()),
                     behavior: HitTestBehavior.opaque,
                     child: Text(
                       l.newProgramDone,
@@ -135,21 +126,21 @@ class CataloguePickerState extends State<CataloguePicker> {
               ),
             ),
             Expanded(
-              child: _loading
+              child: state.loading
                   ? const Center(
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: AppColors.red))
-                  : _error != null
+                  : state.error != null
                       ? Center(
                           child: Padding(
                             padding: const EdgeInsets.all(24),
-                            child: ScriptText(_error!,
+                            child: ScriptText(state.error!,
                                 textAlign: TextAlign.center,
                                 style: AppTypography.caption
                                     .copyWith(fontSize: 12)),
                           ),
                         )
-                      : _items.isEmpty
+                      : state.items.isEmpty
                           ? Center(
                               child: ScriptText(l.newProgramNoMatches,
                                   style: AppTypography.caption
@@ -157,22 +148,14 @@ class CataloguePickerState extends State<CataloguePicker> {
                             )
                           : ListView.separated(
                               padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                              itemCount: _items.length,
+                              itemCount: state.items.length,
                               separatorBuilder: (_, __) =>
                                   const SizedBox(height: 6),
                               itemBuilder: (context, index) {
-                                final exercise = _items[index];
-                                final picked = _selected.contains(exercise.id);
+                                final exercise = state.items[index];
+                                final picked = state.selected.contains(exercise.id);
                                 return GestureDetector(
-                                  onTap: () => setState(() {
-                                    if (picked) {
-                                      _selected.remove(exercise.id);
-                                      _chosen.remove(exercise.id);
-                                    } else {
-                                      _selected.add(exercise.id);
-                                      _chosen[exercise.id] = exercise;
-                                    }
-                                  }),
+                                  onTap: () => _cubit.toggle(exercise),
                                   behavior: HitTestBehavior.opaque,
                                   child: Container(
                                     padding: const EdgeInsets.all(8),
@@ -270,12 +253,13 @@ class CatalogueThumb extends StatelessWidget {
                 child: const Icon(Icons.image_not_supported_outlined,
                     size: 14, color: AppColors.textDim),
               )
-            : Image.network(
-                '${ApiConfig.normalizedBaseUrl}$value',
+            : NetworkPhoto(
+                url: '${ApiConfig.normalizedBaseUrl}$value',
                 fit: BoxFit.cover,
-                cacheWidth:
+                decodeWidth:
                     (size * MediaQuery.of(context).devicePixelRatio).round(),
-                errorBuilder: (context, error, stack) => Container(
+                placeholder: Container(color: AppColors.surfaceAlt),
+                fallback: Container(
                   color: AppColors.surfaceAlt,
                   child: const Icon(Icons.image_not_supported_outlined,
                       size: 14, color: AppColors.textDim),

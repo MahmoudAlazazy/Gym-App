@@ -2126,7 +2126,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordTooShort.
   ///
   /// In en, this message translates to:
-  /// **'The password needs at least 6 characters.'**
+  /// **'The password needs at least 8 characters.'**
   String get passwordTooShort;
 
   /// No description provided for @passwordsDoNotMatch.
@@ -2458,6 +2458,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not live. It reads when you open it.'**
   String get chatNotLive;
+
+  /// No description provided for @chatYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get chatYou;
+
+  /// No description provided for @chatLastMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Last message {time}'**
+  String chatLastMessage(String time);
 
   /// No description provided for @chatLoadedAt.
   ///
@@ -5360,7 +5372,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordRule.
   ///
   /// In en, this message translates to:
-  /// **'At least 6 characters'**
+  /// **'At least 8 characters'**
   String get passwordRule;
 
   /// No description provided for @passwordsDontMatch.

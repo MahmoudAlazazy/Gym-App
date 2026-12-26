@@ -51,7 +51,8 @@ class ApiTargetsDataSource implements TargetsDataSource {
     final kcal = jsonDouble(raw['energy_kcal']);
     if (kcal == null) return null;
     final inputs = raw['inputs'];
-    final map = inputs is Map<String, dynamic> ? inputs : const <String, dynamic>{};
+    final map =
+        inputs is Map<String, dynamic> ? inputs : const <String, dynamic>{};
     final weight = jsonDouble(map['weight_kg']);
     return TargetSuggestion(
       energyKcal: kcal.round(),

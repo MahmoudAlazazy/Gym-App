@@ -313,7 +313,7 @@ class _A {
       );
 
   static Widget rule({double opacity = 0.12}) =>
-      Container(height: 1, color: Colors.white.withOpacity(opacity));
+      Container(height: 1, color: Colors.white.withValues(alpha: opacity));
 
   static Widget clients(List<CoachClient> clients) {
     final sessions = clients.fold<int>(0, (sum, c) => sum + c.sessionsThisWeek);
@@ -567,7 +567,7 @@ class _B {
     fontFamilyFallback: ['Cairo'],
   );
 
-  static Widget rule() => Container(height: 1, color: ink.withOpacity(0.09));
+  static Widget rule() => Container(height: 1, color: ink.withValues(alpha: 0.09));
 
   static Widget page(List<Widget> children) => Container(
         color: bg,
@@ -817,17 +817,17 @@ class _C {
             colors: [Color(0xFF1B1B21), surface],
           ),
           border: Border.all(
-            color: active ? red.withOpacity(0.55) : Colors.white.withOpacity(0.06),
+            color: active ? red.withValues(alpha: 0.55) : Colors.white.withValues(alpha: 0.06),
             width: active ? 1.2 : 1,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.55),
+              color: Colors.black.withValues(alpha: 0.55),
               blurRadius: 26,
               offset: const Offset(0, 12),
             ),
             if (active)
-              BoxShadow(color: red.withOpacity(0.16), blurRadius: 30, spreadRadius: -6),
+              BoxShadow(color: red.withValues(alpha: 0.16), blurRadius: 30, spreadRadius: -6),
           ],
         ),
         child: child,
@@ -845,7 +845,7 @@ class _C {
             colors: [Color(0xFF2A2A31), Color(0xFF17171B)],
           ),
           border: Border.all(
-            color: ring ? red.withOpacity(0.7) : Colors.white.withOpacity(0.08),
+            color: ring ? red.withValues(alpha: 0.7) : Colors.white.withValues(alpha: 0.08),
           ),
         ),
         child: Text(
@@ -862,10 +862,10 @@ class _C {
   static Widget chip(String text, {bool hot = false}) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: hot ? red.withOpacity(0.14) : Colors.white.withOpacity(0.05),
+          color: hot ? red.withValues(alpha: 0.14) : Colors.white.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(9),
           border: Border.all(
-              color: hot ? red.withOpacity(0.35) : Colors.white.withOpacity(0.07)),
+              color: hot ? red.withValues(alpha: 0.35) : Colors.white.withValues(alpha: 0.07)),
         ),
         child: Text(text,
             style: TextStyle(
@@ -1021,9 +1021,9 @@ class _C {
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 12),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.04),
+              color: Colors.white.withValues(alpha: 0.04),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white.withOpacity(0.06)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(value,

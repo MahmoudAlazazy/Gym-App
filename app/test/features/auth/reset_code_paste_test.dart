@@ -137,8 +137,8 @@ void main() {
 
     // The password step: both fields, then the save.
     final fields = find.byType(TextField);
-    await tester.enterText(fields.at(0), 'secret1');
-    await tester.enterText(fields.at(1), 'secret1');
+    await tester.enterText(fields.at(0), 'secret123');
+    await tester.enterText(fields.at(1), 'secret123');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save the password').first);
     await tester.pumpAndSettle();
@@ -197,19 +197,19 @@ void main() {
     await tester.pumpAndSettle();
 
     // Too short, and the rule is stated next to the field before it is broken.
-    expect(find.text('At least 6 characters'), findsOneWidget);
+    expect(find.text('At least 8 characters'), findsOneWidget);
     await tester.enterText(find.byType(TextField).at(0), 'abc');
     await tester.enterText(find.byType(TextField).at(1), 'abc');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save the password'));
     await tester.pumpAndSettle();
-    expect(find.text('The password needs at least 6 characters.'),
+    expect(find.text('The password needs at least 8 characters.'),
         findsOneWidget);
     expect(server.codes, isEmpty, reason: 'nothing is sent while it is invalid');
 
     // Long enough, but the two do not match.
-    await tester.enterText(find.byType(TextField).at(0), 'secret1');
-    await tester.enterText(find.byType(TextField).at(1), 'secret2');
+    await tester.enterText(find.byType(TextField).at(0), 'secret123');
+    await tester.enterText(find.byType(TextField).at(1), 'secret234');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save the password'));
     await tester.pumpAndSettle();

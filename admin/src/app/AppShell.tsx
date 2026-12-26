@@ -6,6 +6,8 @@ import { Icon, type IconName } from '../ui/Icon';
 import { cn } from '../lib/cn';
 import { t } from '../lib/copy';
 import { LanguageSwitch } from '../ui/LanguageSwitch';
+import { useLocale } from '../lib/locale';
+import { UndoHost } from '../lib/undo';
 
 type NavItem = { to: string; label: string; icon: IconName; adminOnly?: boolean };
 
@@ -23,15 +25,19 @@ const NAV: NavItem[] = [
   { to: '/subscriptions', get label() { return t('الاشتراكات'); }, icon: 'calendar' },
   { to: '/money', get label() { return t('المدفوعات'); }, icon: 'banknote' },
   { to: '/applications', get label() { return t('طلبات المدربين'); }, icon: 'check', adminOnly: true },
-  { to: '/plans', get label() { return t('باقات المدربين'); }, icon: 'card', adminOnly: true },
+  { to: '/plans', get label() { return t('الخطط والعضويات'); }, icon: 'card', adminOnly: true },
   { to: '/receipts', get label() { return t('الإيصالات'); }, icon: 'receipt', adminOnly: true },
   { to: '/notifications', get label() { return t('الإشعارات'); }, icon: 'bell', adminOnly: true },
   { to: '/people', get label() { return t('الحسابات'); }, icon: 'id-card', adminOnly: true },
   { to: '/settings', get label() { return t('الإعدادات'); }, icon: 'alert', adminOnly: true },
   { to: '/pages', get label() { return t('الصفحات'); }, icon: 'id-card', adminOnly: true },
+  { to: '/audit', get label() { return t('سجل الإجراءات'); }, icon: 'clipboard', adminOnly: true },
 ];
 
 export function AppShell() {
+  // Reading the language here is what repaints the navigation when it changes;
+  // the screens themselves are re-rendered by LocalizedScreen.
+  useLocale();
   const identity = useIdentity();
   const { signOut } = useAuth();
   const location = useLocation();
@@ -127,6 +133,7 @@ export function AppShell() {
           </div>
         </main>
       </div>
+      <UndoHost />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/di/app_scope.dart';
+import '../../../coach_onboarding/data/coach_application_repository.dart';
+import '../../di/auth_module.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/auth_surface.dart';
@@ -70,7 +71,7 @@ class NotACoachScreen extends StatelessWidget {
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => CoachApplicationFlow(
-                          repository: AppScope.of(context).application,
+                          repository: authContainer<CoachApplicationRepository>(),
                           // A submitted application ends at sign-in: there is
                           // nothing to open until the admin approves it.
                           onDone: () => session.signOut(),

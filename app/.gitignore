@@ -41,3 +41,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Plates written by the capture harnesses: output, not source.
+test/plates/*.png

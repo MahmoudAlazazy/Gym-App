@@ -522,7 +522,7 @@
   "languageStoredOnDevice": "Stored on this device. It stays after you close the app.",
   "enterYourName": "Enter your name.",
   "enterValidEmail": "Enter a valid email address.",
-  "passwordTooShort": "The password needs at least 6 characters.",
+  "passwordTooShort": "The password needs at least 8 characters.",
   "passwordsDoNotMatch": "The two passwords do not match.",
   "confirmYourEmail": "Check your email and confirm the address, then sign in.",
   "emailAlreadyUsed": "This email already has an account. Sign in instead.",
@@ -599,6 +599,15 @@
     }
   },
   "chatNotLive": "Not live. It reads when you open it.",
+  "chatYou": "You",
+  "chatLastMessage": "Last message {time}",
+  "@chatLastMessage": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "chatLoadedAt": "Last read at {time}",
   "@chatLoadedAt": {
     "placeholders": {
@@ -1247,7 +1256,7 @@
   "resetCodeTitle": "Enter the code",
   "resetCodeBody": "We sent a six-digit code to your email. Type it or paste it here.",
   "codeContinue": "Continue",
-  "passwordRule": "At least 6 characters",
+  "passwordRule": "At least 8 characters",
   "passwordsDontMatch": "The two passwords do not match.",
   "resetSavePassword": "Save the password",
   "resetChanged": "Password changed. Sign in with the new one.",

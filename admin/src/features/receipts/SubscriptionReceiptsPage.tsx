@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useIdentity } from '../../app/identity';
+import { offerUndo } from '../../lib/undo';
 import { RECEIPTS_BUCKET } from '../../data/receipts';
 import { RECEIPTS_PAGE_SIZE, listReceipts, reviewReceipt } from '../../data/subscriptionReceipts';
 import {
@@ -22,14 +23,10 @@ import { Notice } from '../../ui/Notice';
 import { Pagination } from '../../ui/Pagination';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Skeleton } from '../../ui/Skeleton';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { initials } from '../applications/ApplicationsPage';
 import { ReceiptPreview } from '../receipts/ReceiptPreview';
 import { t, tt } from '../../lib/copy';
-
-/** A missing column means the receipt delta has not been run on this project. */
-function isMissingSchema(message: string): boolean {
-  return /receipt_path|reviewed_by|column .* does not exist|PGRST204|42703/i.test(message);
-}
 
 const FILTERS: { value: ReceiptFilter; label: string }[] = [
   { value: 'pending', get label() { return t('تحت المراجعة'); } },
@@ -68,6 +65,11 @@ export default function SubscriptionReceiptsPage() {
     mutationFn: (input: { subscriptionId: string; decision: ReviewDecision; note: string | null }) =>
       reviewReceipt({ ...input, reviewerId: identity.userId }),
     onSuccess: async () => {
+      offerUndo({
+        message: t('قرار الإيصال'),
+        onUndo: null,
+        noUndoReason: t('الإجراء ده بيسجّل حركة على السيرفر ومفيش رجوع من الشاشة: التصحيح إجراء على السيرفر.'),
+      });
       setSelectedId(null);
       await queryClient.invalidateQueries({ queryKey: ['receipt-queue'] });
       await queryClient.invalidateQueries({ queryKey: ['overview'] });
@@ -166,7 +168,11 @@ export default function SubscriptionReceiptsPage() {
                       <span aria-hidden className="text-fg-dim/50">
                         /
                       </span>
-                      <span>{row.uploadedAt ? `uploaded ${formatTimestamp(row.uploadedAt)}` : `created ${formatTimestamp(row.createdAt)}`}</span>
+                      <span>
+                        {row.uploadedAt
+                          ? tt`رُفع ${formatTimestamp(row.uploadedAt)}`
+                          : tt`أُنشئ ${formatTimestamp(row.createdAt)}`}
+                      </span>
                     </>
                   }
                 />
@@ -220,21 +226,15 @@ export default function SubscriptionReceiptsPage() {
       ) : null}
 
       {queue.isError ? (
-        isMissingSchema(queue.error.message) ? (
-          <Notice tone="warn" title={t('أعمدة الإيصال ليس على المشروع بعد')}>
-            {' '}{t('هذه الشاشة تحتاج أعمدة الإيصال التي يضيفها ملف الإيصالات إلى جدول الاشتراكات. شغّل')}{' '}
-            <code className="rounded bg-white/5 px-1.5 py-0.5">/api/admin/receipts</code>{t(' ثم أعد المحاولة.')}{' '}</Notice>
-        ) : (
-          <EmptyState
-            icon="alert"
-            title={t('تعذّرت قراءة الطابور')}
-            body={queue.error.message}
-            action={
-              <Button variant="secondary" onClick={() => void queue.refetch()}>
-                {' '}{t('أعد المحاولة')}{' '}</Button>
-            }
-          />
-        )
+        <EmptyState
+          icon="alert"
+          title={t('تعذّرت قراءة الطابور')}
+          body={queue.error.message}
+          action={
+            <Button variant="secondary" onClick={() => void queue.refetch()}>
+              {' '}{t('أعد المحاولة')}{' '}</Button>
+          }
+        />
       ) : (
         <MasterDetail list={list} detail={detail} />
       )}
@@ -250,6 +250,9 @@ function ReceiptDetail(props: {
 }) {
   const { row } = props;
   const [note, setNote] = useState('');
+  // The decision waits here between the press and the write, so the person
+  // reads what it does before it happens.
+  const [pending, setPending] = useState<ReviewDecision | null>(null);
   const when = row.uploadedAt ?? row.createdAt;
   const decided = row.status !== 'pending';
   const badge = STATUS_BADGE[row.status === 'rejected' ? 'rejected' : row.status === 'active' ? 'active' : 'pending'];
@@ -259,7 +262,13 @@ function ReceiptDetail(props: {
         initials={initials(row.clientName ?? null)}
         name={clientLabel(row)}
         status={<Badge tone={badge.tone}>{badge.label}</Badge>}
-        line={<>{row.uploadedAt ? `Uploaded ${formatTimestamp(row.uploadedAt)}` : `Created ${formatTimestamp(row.createdAt)}`}</>}
+        line={
+          <>
+            {row.uploadedAt
+              ? tt`رُفع ${formatTimestamp(row.uploadedAt)}`
+              : tt`أُنشئ ${formatTimestamp(row.createdAt)}`}
+          </>
+        }
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto">
@@ -268,7 +277,7 @@ function ReceiptDetail(props: {
             <DetailRow label={t('المدرب')}>
               {row.coachName ?? <DetailMissing>{t('المدرب غير معروف')}</DetailMissing>}
             </DetailRow>
-            <DetailRow label="Plan">{tierLabel(row)}</DetailRow>
+            <DetailRow label={t('الخطة')}>{tierLabel(row)}</DetailRow>
             <DetailRow label={t('القيمة')} mono>
               {row.priceCents === null ? <DetailMissing>{t('لا يوجد سعر على الخطة')}</DetailMissing> : formatCents(row.priceCents, row.currency)}
             </DetailRow>
@@ -284,7 +293,7 @@ function ReceiptDetail(props: {
                   path={row.receiptPath}
                   bucket={RECEIPTS_BUCKET}
                   amountLabel={row.priceCents === null ? null : formatCents(row.priceCents, row.currency)}
-                  alt={tt`التحويل إيصال مرفوع من ${row.clientName ?? 'the client'}`}
+                  alt={tt`التحويل إيصال مرفوع من ${row.clientName ?? t('العميل')}`}
                 />
                 <div className="min-w-0 pt-0.5">
                   <p className="text-[12px] leading-relaxed text-fg-dim">
@@ -301,7 +310,7 @@ function ReceiptDetail(props: {
             <DetailSection label={t('القرار')}>
               <DetailRow label={t('النتيجة')}>
                 {row.status === 'rejected' ? t('مرفوض') : t('مقبول')}
-                {row.reviewedAt ? ` on ${formatTimestamp(row.reviewedAt)}` : ', with no date on the record'}
+                {row.reviewedAt ? tt` في ${formatTimestamp(row.reviewedAt)}` : t('، بلا تاريخ على السجل')}
               </DetailRow>
               <DetailRow label={t('بواسطة')}>
                 {row.reviewerName ?? <DetailMissing>{t('حساب غير مقروء الآن')}</DetailMissing>}
@@ -320,8 +329,8 @@ function ReceiptDetail(props: {
             <p className="text-[13px] text-fg-secondary">
               {row.status === 'rejected' ? t('مرفوض') : t('مقبول')}
               {row.reviewedAt
-                ? ` on ${formatTimestamp(row.reviewedAt)}${row.reviewerName ? ` by ${row.reviewerName}` : ' by an account that is no longer readable'}`
-                : ', with no date or reviewer on the record'}
+                ? tt` في ${formatTimestamp(row.reviewedAt)}${row.reviewerName ? tt` بواسطة ${row.reviewerName}` : t(' بواسطة حساب لم يعد مقروءًا')}`
+                : t('، بلا تاريخ ولا مراجع على السجل')}
             </p>
             {row.reviewNote ? (
               <p className="mt-1 text-[12px] leading-relaxed text-fg-dim">{t('ملاحظة:')}{' '}{row.reviewNote}</p>
@@ -344,16 +353,16 @@ function ReceiptDetail(props: {
                 size="sm"
                 loading={props.busy}
                 disabled={row.receiptPath === ''}
-                title={row.receiptPath === '' ? 'There is no receipt to approve.' : undefined}
-                onClick={() => props.onDecide('active', note.trim() === '' ? null : note.trim())}
+                title={row.receiptPath === '' ? t('لا يوجد إيصال لقبوله.') : undefined}
+                onClick={() => setPending('active')}
               >
                 {' '}{t('قبول')}{' '}</Button>
               <Button
                 size="sm"
                 variant="secondary"
                 disabled={props.busy || note.trim() === ''}
-                title={note.trim() === '' ? 'A refusal needs a reason: the reason is the record the client and the coach see.' : undefined}
-                onClick={() => props.onDecide('rejected', note.trim())}
+                title={note.trim() === '' ? t('الرفض يحتاج سببًا: السبب هو السجل الذي يراه العميل والمدرب.') : undefined}
+                onClick={() => setPending('rejected')}
               >
                 {' '}{t('رفض')}{' '}</Button>
             </div>
@@ -371,6 +380,32 @@ function ReceiptDetail(props: {
           </>
         )}
       </ActionBar>
+
+      <ConfirmDialog
+        open={pending !== null}
+        title={pending === 'active' ? t('قبول الإيصال؟') : t('رفض الإيصال؟')}
+        body={
+          pending === 'active'
+            ? t('ده مش تعليم على السطر: الاشتراك يتفعّل، وفترته تبدأ من دلوقتي، ودفعة تتقيّد في مالية المنصة، والعميل يشوف الاشتراك شغّال.')
+            : t('الاشتراك يتقفل بالسبب اللي كتبته، والسبب يوصل للعميل والمدرب على السجل.')
+        }
+        facts={[
+          { label: t('العميل'), value: clientLabel(row) },
+          { label: t('المدرب'), value: row.coachName ?? t('المدرب غير معروف') },
+          { label: t('الخطة'), value: tierLabel(row) },
+          { label: t('القيمة'), value: formatCents(row.priceCents, row.currency) },
+        ]}
+        warning={pending === 'active' ? t('مفيش زرار تراجع في الشاشة: التصحيح بعد كده إجراء على الخادم.') : null}
+        confirmLabel={pending === 'active' ? t('أيوه، اقبل وافعّل') : t('أيوه، ارفض')}
+        busy={props.busy}
+        onConfirm={() => {
+          const decision = pending;
+          setPending(null);
+          if (decision === 'active') props.onDecide('active', note.trim() === '' ? null : note.trim());
+          if (decision === 'rejected') props.onDecide('rejected', note.trim());
+        }}
+        onClose={() => setPending(null)}
+      />
     </div>
   );
 }

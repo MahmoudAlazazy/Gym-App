@@ -17,14 +17,17 @@ import '../../features/coach_onboarding/data/api_coach_application_repository.da
 import '../../features/coach_onboarding/data/coach_application_repository.dart';
 import '../../features/form_checks/data/api_form_checks_repository.dart';
 import '../../features/form_checks/data/form_checks_repository.dart';
+import '../../features/form_checks/di/form_checks_module.dart';
 import '../../features/home/data/api_home_source.dart';
 import '../../features/home/di/home_module.dart';
 import '../../features/meals/data/api_meals_repository.dart';
 import '../../features/meals/data/barcode_lookup.dart';
 import '../../features/meals/data/meals_repository.dart';
 import '../../features/meals/di/meals_module.dart';
+import '../../features/nutrition/di/nutrition_module.dart';
 import '../../features/memberships/data/api_memberships_repository.dart';
 import '../../features/memberships/data/memberships_repository.dart';
+import '../../features/memberships/di/memberships_module.dart';
 import '../../features/programs/data/api_programs_repository.dart';
 import '../../features/programs/data/programs_repository.dart';
 import '../../features/programs/di/programs_module.dart';
@@ -42,12 +45,17 @@ import '../session/session_expiry.dart';
 
 /// Everything a screen needs to read or write, in one place.
 ///
-/// With Supabase configured the app talks to the project; without it every
-/// repository is the demo one, which holds sample rows and saves nothing. That
-/// is what lets the whole UI be reviewed on a machine with no backend, and it
-/// is why every screen that shows demo rows carries the DEMO badge.
+/// With an API address the app talks to the FIT CLUB API; a build that asks for
+/// the demo wiring gets repositories over sample rows that save nothing. That is
+/// what lets the whole UI be reviewed on a machine with no backend, and it is
+/// why every screen that shows demo rows carries the DEMO badge.
+///
+/// The scope is also the app's composition root: the token store, the one API
+/// client and the expiry announcement are built here, held by this widget, and
+/// handed to the features. None of them is static, so two apps in one process
+/// (a test run, a second engine) never share a token, a client or a stream.
 class AppScope extends InheritedWidget {
-  const AppScope({
+  AppScope({
     super.key,
     required this.coach,
     required this.application,
@@ -63,10 +71,15 @@ class AppScope extends InheritedWidget {
     this.analysis,
     this.memberships,
     required this.demo,
+    this.expiry,
+    this.api,
+    this.tokens,
     this.home,
     this.clock,
     required super.child,
-  });
+  }) {
+    _wireContainers();
+  }
 
   final CoachRepository coach;
 
@@ -109,139 +122,95 @@ class AppScope extends InheritedWidget {
   /// reaches a database.
   final bool demo;
 
-  static AppScope of(BuildContext context) {
-    final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();
-    assert(scope != null, 'AppScope is missing above this widget');
-    return scope!;
-  }
+  /// The one API client this build owns. Null on the demo backend.
+  final ApiClient? api;
 
-  /// One place decides who answers for the account, the dashboard and the chat:
-  /// the API, and nothing else.
-  static CoachRepository _coachRepository() {
-    // The one store the whole app shares: the API client writes the pair here
-    // and the session flag reads it from the same object, so "am I signed in"
-    // cannot disagree with the tokens that are actually on the device.
-    final tokens = AppScope.tokens;
-    return ApiCoachRepository(
-      api: api,
-      tokens: tokens,
-    );
-  }
+  /// The one token store this build owns, so "am I signed in" has a single
+  /// answer. Null on the demo backend, which has no tokens.
+  final TokenStore? tokens;
 
-  static ApiHomeSource? _homeSource() {
-    if (!ApiConfig.isConfigured) return null;
-    return ApiHomeSource(api);
-  }
+  /// Where a refresh that cannot happen is announced. One per app, handed to
+  /// the client that announces it and to the session that listens. Null when a
+  /// test built the scope without one.
+  final SessionExpiry? expiry;
 
-  /// Form checks have no Supabase twin: the client app sends clips through the
-  /// API, so the coach reads the same rows there.
-  static FormChecksRepository? _formChecksRepository() {
-    if (!ApiConfig.isConfigured) return null;
-    return ApiFormChecksRepository(api);
-  }
-
-  /// Analyses live on the same server as the clips: a coach reads and writes
-  /// only his own, by the clip's id.
-  static AnalysisRepository? _analysisRepository() {
-    if (!ApiConfig.isConfigured) return null;
-    return ApiAnalysisRepository(api);
-  }
-
-  static MembershipsRepository? _membershipsRepository() {
-    if (!ApiConfig.isConfigured) return null;
-    return ApiMembershipsRepository(api);
-  }
-
-  static CoachApplicationRepository _applicationRepository() {
-    return ApiCoachApplicationRepository(api, tokens);
-  }
-
-  static SessionsRepository _sessionsRepository() {
-    return ApiSessionsRepository(api);
-  }
-
-  static AssignmentsRepository _assignmentsRepository() {
-    return ApiAssignmentsRepository(api);
-  }
-
-  static ProgramsRepository _programsRepository() {
-    return ApiProgramsRepository(api);
-  }
-
-  static ClientsRepository _clientsRepository() {
-    return ApiClientsRepository(api);
-  }
-
-  static MealsRepository _mealsRepository() {
-    return ApiMealsRepository(api);
-  }
-
-  /// The account's repository, built the same way the scope builds it, so the
-  /// container can hold the session before the widget tree exists.
-  static CoachRepository coachRepository() => _coachRepository();
-
-  /// The chat repository this build should use. Public so the chat feature's
-  /// own container can be given the same one the scope holds, instead of
-  /// building a second client that would read with a different token.
-  static ChatRepository chatRepository() => _chatRepository();
-
-  static ChatRepository _chatRepository() {
-    return ApiChatRepository(api);
-  }
-
-  static AppScope? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<AppScope>();
-
-  /// The one token store every API client shares, so "am I signed in" has a
-  /// single answer for the whole app.
-  static final SessionAwareTokenStore tokens = SessionAwareTokenStore(SecureTokenStore());
-
-  /// The API client every surface shares. One client, one store: a token saved
-  /// by any screen is the token every other screen sees.
+  /// Fills each feature's container from this scope.
   ///
-  /// Every repository in `live()` is built over this one, and nothing else
-  /// constructs an `ApiClient`. That is what makes the refresh in
-  /// `ApiClient._refreshOnce` a single refresh for the whole app: the guard is
-  /// a field on the client, so a second client would be a second refresh, and
-  /// ten screens on an expired token would fire ten of them.
-  static ApiClient? _api;
-
-  static ApiClient get api => _api ??= ApiClient(
-        tokenStore: tokens,
-        baseUrl: ApiConfig.normalizedBaseUrl,
-        // A refresh that cannot happen clears the pair; this is how the session
-        // hears about it on the spot instead of at the next launch.
-        onSessionExpired: SessionExpiry.instance.announce,
-      );
-
-  /// Wires the real project when it is configured, the demo backend when it is
-  /// not.
-  factory AppScope.live({required Widget child}) {
-    final coach = _coachRepository();
-    final clients = _clientsRepository();
-    final assignments = _assignmentsRepository();
-    final meals = _mealsRepository();
-    final home = _homeSource();
-    registerAuthModule(authContainer, repository: coach);
+  /// It runs here, not in [live] or [demo], because a scope built by hand (a
+  /// test mounting one screen) is still a scope: the containers must hold the
+  /// repositories of the scope above the screen, or the screen would ask a
+  /// container that was never filled.
+  void _wireContainers() {
+    registerAuthModule(
+      authContainer,
+      repository: coach,
+      expired: expiry?.onExpired ?? const Stream<void>.empty(),
+      application: application,
+    );
     registerHomeModule(
       homeContainer,
       clients: clients,
       assignments: assignments,
       meals: meals,
       apiHome: home,
+      clock: clock,
     );
-    final chat = _chatRepository();
-    final programs = _programsRepository();
-    final sessions = _sessionsRepository();
-    registerProgramsModule(programsContainer, repository: programs);
-    registerMealsModule(mealsContainer, repository: meals);
+    registerProgramsModule(
+      programsContainer,
+      repository: programs,
+      sessions: sessions,
+      catalogue: catalogue,
+    );
+    registerMealsModule(mealsContainer, repository: meals, barcode: barcode);
     registerClientsModule(clientsContainer, repository: clients);
     registerChatModule(chatContainer, repository: chat);
-    registerSessionsModule(sessionsContainer, repository: sessions);
+    registerSessionsModule(sessionsContainer, repository: sessions, assignments: assignments);
+    registerMembershipsModule(membershipsContainer, repository: memberships);
+    registerFormChecksModule(formChecksContainer, repository: formChecks, analysis: analysis);
+    registerNutritionModule(nutritionContainer, api: api);
+  }
+
+  static AppScope of(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();
+    assert(scope != null, 'AppScope is missing above this widget');
+    return scope!;
+  }
+
+  static AppScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppScope>();
+
+  /// Wires the real project.
+  factory AppScope.live({required Widget child}) {
+    // The one store the whole app shares: the API client writes the pair here
+    // and the session flag reads it from the same object, so "am I signed in"
+    // cannot disagree with the tokens that are actually on the device.
+    final tokens = SessionAwareTokenStore(SecureTokenStore());
+    final expiry = SessionExpiry();
+    // One client, one store: a token saved by any screen is the token every
+    // other screen sees, and the refresh guard is a field on this client, so
+    // ten screens on an expired token cause one refresh and not ten.
+    final api = ApiClient(
+      tokenStore: tokens,
+      baseUrl: ApiConfig.normalizedBaseUrl,
+      // A refresh that cannot happen clears the pair; this is how the session
+      // hears about it on the spot instead of at the next launch.
+      onSessionExpired: expiry.announce,
+    );
+
+    final coach = ApiCoachRepository(api: api, tokens: tokens);
+    final clients = ApiClientsRepository(api);
+    final assignments = ApiAssignmentsRepository(api);
+    final meals = ApiMealsRepository(api);
+    final home = ApiHomeSource(api);
+    final chat = ApiChatRepository(api);
+    final programs = ApiProgramsRepository(api);
+    final sessions = ApiSessionsRepository(api);
+
+
     return AppScope(
       coach: coach,
       home: home,
-      application: _applicationRepository(),
+      application: ApiCoachApplicationRepository(api, tokens),
       clients: clients,
       programs: programs,
       sessions: sessions,
@@ -249,30 +218,21 @@ class AppScope extends InheritedWidget {
       meals: meals,
       barcode: OpenFoodFactsLookup(),
       chat: chat,
-      catalogue: ApiConfig.isConfigured ? ApiCatalogueRepository(api) : null,
-      formChecks: _formChecksRepository(),
-      analysis: _analysisRepository(),
-      memberships: _membershipsRepository(),
+      catalogue: ApiCatalogueRepository(api),
+      formChecks: ApiFormChecksRepository(api),
+      analysis: ApiAnalysisRepository(api),
+      memberships: ApiMembershipsRepository(api),
       demo: false,
+      api: api,
+      tokens: tokens,
+      expiry: expiry,
       child: child,
     );
   }
 
   factory AppScope.demo({required Widget child, DemoBackend? backend}) {
     backend ??= DemoBackend();
-    registerAuthModule(authContainer, repository: backend);
-    registerHomeModule(
-      homeContainer,
-      clients: backend,
-      assignments: backend,
-      meals: backend,
-      clock: () => backend!.clock,
-    );
-    registerProgramsModule(programsContainer, repository: backend);
-    registerMealsModule(mealsContainer, repository: backend);
-    registerClientsModule(clientsContainer, repository: backend);
-    registerChatModule(chatContainer, repository: backend);
-    registerSessionsModule(sessionsContainer, repository: backend);
+    final expiry = SessionExpiry();
     return AppScope(
       coach: backend,
       application: backend,
@@ -284,6 +244,7 @@ class AppScope extends InheritedWidget {
       barcode: backend,
       chat: backend,
       demo: true,
+      expiry: expiry,
       // The sample rows are built around one fixed day, so the screens that
       // count "today" are given that same day.
       clock: () => backend!.clock,
@@ -295,8 +256,10 @@ class AppScope extends InheritedWidget {
   ///
   /// The API is where the coach lives and its address has a default, so a plain
   /// `flutter run` on a fresh clone is live: nothing has to be created first.
-  /// The demo wiring is for a build that was told to run without a server.
+  /// The demo wiring is for a build that was told to run without a server
+  /// (`--dart-define=DEMO_BACKEND=true`), never a build that forgot its URL.
   static Widget forThisBuild({required Widget child}) {
+    if (ApiConfig.useDemoBackend) return AppScope.demo(child: child);
     if (!ApiConfig.isConfigured) return AppScope.demo(child: child);
     return AppScope.live(child: child);
   }

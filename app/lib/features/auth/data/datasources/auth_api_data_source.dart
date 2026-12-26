@@ -47,6 +47,11 @@ class AuthApiDataSource implements AuthDataSource {
       _loginPath,
       body: {'email': email.trim(), 'password': password},
       authenticated: false,
+      // The deployed API sleeps when it is idle and takes tens of seconds to
+      // wake. One attempt gave up while the instance was still booting, which
+      // read on the phone as a sign-in that hangs and then fails; a sign-in is
+      // safe to repeat, so it gets the same second chance a read does.
+      attempts: 2,
     );
     final user = await _takeTokens(data);
     if (user == null) {

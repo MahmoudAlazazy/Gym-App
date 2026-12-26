@@ -70,8 +70,7 @@ class ExerciseRow extends StatelessWidget {
                       // catalogue carries no Arabic for a value, the code is
                       // translated here rather than printed as it came.
                       if (e.targetMuscleFor(arabic: arabic) != null)
-                        _tag(muscleName(
-                            l, e.targetMuscleFor(arabic: arabic)!,
+                        _tag(muscleName(l, e.targetMuscleFor(arabic: arabic)!,
                             arabic: arabic)),
                       _tag(arabic
                           ? equipmentName(l, e.equipment)
@@ -120,10 +119,8 @@ class ExerciseRow extends StatelessWidget {
             : RemotePhoto(
                 url,
                 fit: BoxFit.cover,
-                errorWidget: const Icon(
-                    Icons.fitness_center_rounded,
-                    size: 20,
-                    color: AppColors.textDim),
+                errorWidget: const Icon(Icons.fitness_center_rounded,
+                    size: 20, color: AppColors.textDim),
               ),
       ),
     );

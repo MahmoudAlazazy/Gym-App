@@ -1,5 +1,5 @@
 import type { Role } from '../lib/database.types';
-import { api, clearSession, storeIdentity, storeRefreshToken, storeToken, storedIdentity, storedToken } from '../lib/api';
+import { api, clearSession, storeIdentity, storedIdentity } from '../lib/api';
 
 export interface Identity {
   userId: string;
@@ -26,11 +26,9 @@ interface MeResponse {
  * whether the account is suspended, and which role the console may open.
  */
 export async function signIn(email: string, password: string): Promise<void> {
+  // The API answers with the tokens and sets them as cookies the page cannot
+  // read; the console keeps only the name and the role.
   const session = await api.post<LoginResponse>('/api/v1/auth/login', { email: email.trim(), password });
-  storeToken(session.access_token);
-  // The refresh token is what keeps him signed in past the access token's
-  // fifteen minutes: without it every reload after that asks for the password.
-  storeRefreshToken(session.refresh_token);
   storeIdentity({
     userId: session.user.id,
     email: session.user.email,
@@ -39,7 +37,22 @@ export async function signIn(email: string, password: string): Promise<void> {
   });
 }
 
+/**
+ * Signing out: the session ends on the server first, then on this device.
+ *
+ * Clearing storage alone left the refresh token valid for its whole life, so a
+ * copy of it taken off a shared machine kept working after "sign out". The API
+ * revokes it; the local session is cleared either way, because a server that
+ * cannot be reached must not leave him signed in here.
+ */
 export async function signOut(): Promise<void> {
+  try {
+    // The API revokes the refresh token and clears both cookies. There is no
+    // token here to send: the browser brings it.
+    await api.post('/api/v1/auth/logout', {});
+  } catch {
+    // The device still forgets the name below; the cookie expires on its own.
+  }
   clearSession();
 }
 
@@ -52,7 +65,8 @@ export async function signOut(): Promise<void> {
  * put on a screen.
  */
 export async function fetchIdentity(): Promise<Identity> {
-  if (!storedToken()) throw new Error('Not signed in.');
+  // No local token to check: the API answers from the cookie, and a 401 means
+  // there is no session rather than an error to show.
   const me = await api.get<MeResponse>('/api/v1/auth/me');
   const identity: Identity = {
     userId: me.user.id,

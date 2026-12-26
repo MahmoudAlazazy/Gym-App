@@ -9,20 +9,39 @@ import 'core/session/session_decision_store.dart';
 import 'core/di/container.dart';
 import 'features/workouts/presentation/widgets/muscle_map_body.dart';
 
+/// Runs one of the reads that happen before the first frame, with a budget.
+///
+/// Each of them touches the disk, the keystore or an asset, and a plugin that
+/// never answers used to leave the app on the launch screen for good: the
+/// person saw the splash and nothing else, with no screen to retry from. The
+/// work is still worth doing, so it gets a few seconds and the app starts
+/// without it when the budget runs out. The sign-up draft is the one that
+/// matters here - it is the same keystore the session tokens live in - and a
+/// draft that could not be read costs a few retyped fields, never the app.
+Future<void> _beforeFirstFrame(String what, Future<void> work,
+    {Duration budget = const Duration(seconds: 3)}) async {
+  try {
+    await work.timeout(budget);
+  } catch (error) {
+    debugPrint('[boot] $what was left out: $error');
+  }
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // The language is read before the first frame: a stored choice always wins,
   // and the first launch decides once from the device and writes it down.
   final locales = LocaleController();
-  await locales.load();
+  await _beforeFirstFrame('the stored language', locales.load());
 
   // The muscle map reads its vendored path data before the first frame.
-  await MuscleMapBody.preload();
+  await _beforeFirstFrame('the muscle map', MuscleMapBody.preload());
 
   // A sign-up that was interrupted comes back where it stopped, before the
   // first screen asks the draft anything.
-  await ServiceLocator.registrationDraft.restore();
+  await _beforeFirstFrame(
+      'the unfinished sign-up', ServiceLocator.registrationDraft.restore());
 
   // The API is where the app lives, and its address has a default, so the app
   // is wired on a plain `flutter run` with no file to create.

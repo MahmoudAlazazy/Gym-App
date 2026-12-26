@@ -109,7 +109,7 @@ async function planTree(planId: string, clientId?: string) {
   const eaten = clientId
     ? await q<any>(
         `select meal_id from api.nutrition_plan_meal_logs
-          where client_id = $1 and eaten_on = current_date
+          where client_id = $1 and eaten_on = (now() at time zone 'Africa/Cairo')::date
             and meal_id = any($2::uuid[])`,
         [clientId, meals.map((m) => m.id)],
       )
@@ -475,7 +475,7 @@ route({
       [params.mealId, user!.id],
     );
     if (!meal) throw notFound('No such meal on your plan');
-    await q(`delete from api.nutrition_plan_meal_logs where meal_id = $1 and client_id = $2 and eaten_on = current_date`, [
+    await q(`delete from api.nutrition_plan_meal_logs where meal_id = $1 and client_id = $2 and eaten_on = (now() at time zone 'Africa/Cairo')::date`, [
       params.mealId,
       user!.id,
     ]);

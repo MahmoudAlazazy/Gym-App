@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
@@ -11,14 +12,15 @@ import '../../../../core/ui/widgets/section_card.dart';
 import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../form_checks/domain/form_check.dart';
-import '../../domain/analysis_report.dart';
 import '../../domain/exercise_spec.dart';
 import '../analysis_cubit.dart';
+import '../player_chrome_cubit.dart';
+import '../widgets/analysis_report_body.dart';
 import '../analysis_text.dart';
-import '../widgets/analysis_findings.dart';
-import '../widgets/analysis_review_section.dart';
-import '../widgets/analysis_timeline.dart';
 import '../widgets/pose_overlay.dart';
+import '../../../../core/observability/app_log.dart';
+
+part 'analysis_workspace_screen_sections.dart';
 
 /// The coach's workspace for one clip: watch it, analyse it, check what the
 /// rules found, and send only what he approved.
@@ -48,12 +50,7 @@ class AnalysisWorkspaceScreen extends StatefulWidget {
 
 class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
   VideoPlayerController? _video;
-  bool _videoReady = false;
-  bool _videoFailed = false;
-  bool _overlayOn = true;
-  bool _fullscreen = false;
-  double _speed = 1;
-  Duration _position = Duration.zero;
+  final PlayerChromeCubit _chrome = PlayerChromeCubit();
   final TextEditingController _notes = TextEditingController();
   final TextEditingController _mark = TextEditingController();
 
@@ -73,21 +70,20 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
     _mark.dispose();
     _video?.removeListener(_onTick);
     _video?.dispose();
+    _chrome.close();
     super.dispose();
   }
 
   void _onTick() {
     final video = _video;
     if (video == null || !mounted) return;
-    final position = video.value.position;
-    if (position == _position) return;
-    setState(() => _position = position);
+    _chrome.tick(video.value.position);
   }
 
   Future<void> _openVideo() async {
     final url = widget.formCheck.videoUrl;
     if (url == null || url.isEmpty) {
-      setState(() => _videoFailed = true);
+      _chrome.videoFailed();
       return;
     }
     final controller = VideoPlayerController.networkUrl(Uri.parse(url));
@@ -96,41 +92,45 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
       await controller.initialize();
       if (!mounted) return;
       controller.addListener(_onTick);
-      setState(() => _videoReady = true);
-    } catch (_) {
+      _chrome.videoReady();
+    } catch (error, stack) {
+      AppLog.warn('analysis_workspace_screen', error, stack);
       if (!mounted) return;
-      setState(() => _videoFailed = true);
+      _chrome.videoFailed();
     }
   }
 
   Future<void> _seek(Duration position) async {
     final video = _video;
-    if (video == null || !_videoReady) return;
+    if (video == null || !_chrome.state.ready) return;
     await video.seekTo(position);
-    setState(() => _position = position);
+    _chrome.seeked(position);
   }
 
   void _togglePlay() {
     final video = _video;
     if (video == null) return;
-    setState(() {
-      if (video.value.isPlaying) {
-        video.pause();
-      } else {
-        video.play();
-      }
-    });
+    if (video.value.isPlaying) {
+      video.pause();
+      _chrome.setPlaying(false);
+    } else {
+      video.play();
+      _chrome.setPlaying(true);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<AnalysisCubit, AnalysisState>(
       bloc: widget.controller,
-      builder: (context, _) => _body(context),
+      builder: (context, _) => BlocBuilder<PlayerChromeCubit, PlayerChromeState>(
+        bloc: _chrome,
+        builder: (context, chrome) => _body(context, chrome),
+      ),
     );
   }
 
-  Widget _body(BuildContext context) {
+  Widget _body(BuildContext context, PlayerChromeState chrome) {
     final l = AppLocalizations.of(context);
     final text = AnalysisText(arabic: Localizations.localeOf(context).languageCode == 'ar');
     final report = _controller.report;
@@ -140,7 +140,7 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            if (!_fullscreen)
+            if (!chrome.fullscreen)
               Padding(
                 padding: const EdgeInsets.fromLTRB(8, 10, 16, 0),
                 child: Row(
@@ -174,16 +174,22 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
               ),
             Expanded(
               child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(_fullscreen ? 0 : 16, 12, _fullscreen ? 0 : 16, 30),
+                padding: EdgeInsets.fromLTRB(
+                    chrome.fullscreen ? 0 : 16, 12, chrome.fullscreen ? 0 : 16, 30),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _player(l),
-                    if (!_fullscreen) ...[
+                    _player(l, chrome),
+                    if (!chrome.fullscreen) ...[
                       const SizedBox(height: 10),
-                      _playerControls(l),
+                      _playerControls(l, chrome),
                       const SizedBox(height: 16),
-                      if (report == null) _analyseCard(l, text) else ..._reportBody(l, text, report),
+                      if (report == null) _analyseCard(l, text) else ...analysisReportBody(
+                          context, text, report, _controller, _seek,
+                          position: chrome.position,
+                          duration: _video?.value.duration,
+                          onSend: widget.onSend,
+                        ),
                     ],
                   ],
                 ),
@@ -195,15 +201,15 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
     );
   }
 
-  Widget _player(AppLocalizations l) {
+  Widget _player(AppLocalizations l, PlayerChromeState chrome) {
     final video = _video;
     final aspect = (video != null && video.value.isInitialized && video.value.aspectRatio > 0)
         ? video.value.aspectRatio
         : 16 / 9;
-    final frame = _overlayOn ? _controller.poseAt(_position.inMilliseconds) : null;
+    final frame = chrome.overlayOn ? _controller.poseAt(chrome.position.inMilliseconds) : null;
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(_fullscreen ? 0 : 16),
+      borderRadius: BorderRadius.circular(chrome.fullscreen ? 0 : 16),
       child: Container(
         color: AppColors.surface,
         child: AspectRatio(
@@ -211,7 +217,7 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              if (_videoReady && video != null)
+              if (chrome.ready && video != null)
                 FittedBox(
                   fit: BoxFit.contain,
                   child: SizedBox(
@@ -226,25 +232,27 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        _videoFailed ? Icons.videocam_off_outlined : Icons.hourglass_empty_rounded,
+                        chrome.failed
+                            ? Icons.videocam_off_outlined
+                            : Icons.hourglass_empty_rounded,
                         color: AppColors.textDim,
                         size: 24,
                       ),
                       const SizedBox(height: 8),
                       ScriptText(
-                        _videoFailed ? l.formCheckVideoFailed : l.formCheckLoadingClip,
+                        chrome.failed ? l.formCheckVideoFailed : l.formCheckLoadingClip,
                         style: AppTypography.caption.copyWith(fontSize: 11.5),
                       ),
                     ],
                   ),
                 ),
-              if (_overlayOn) PoseOverlay(frame: frame),
-              if (_fullscreen)
+              if (chrome.overlayOn) PoseOverlay(frame: frame),
+              if (chrome.fullscreen)
                 Positioned(
                   top: 8,
                   right: 8,
                   child: GestureDetector(
-                    onTap: () => setState(() => _fullscreen = false),
+                    onTap: _chrome.exitFullscreen,
                     child: Container(
                       padding: const EdgeInsets.all(8),
                       decoration: const BoxDecoration(color: AppColors.scrimStrong, shape: BoxShape.circle),
@@ -256,85 +264,6 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
           ),
         ),
       ),
-    );
-  }
-
-  Widget _playerControls(AppLocalizations l) {
-    final video = _video;
-    final playing = video?.value.isPlaying ?? false;
-    final duration = video?.value.duration ?? Duration.zero;
-    return Column(
-      children: [
-        Row(
-          children: [
-            GestureDetector(
-              onTap: _togglePlay,
-              child: Container(
-                width: 38,
-                height: 38,
-                decoration: const BoxDecoration(color: AppColors.redGlow, shape: BoxShape.circle),
-                child: Icon(
-                  playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                  color: Colors.white,
-                  size: 22,
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            // Flexible, not fixed: on a narrow phone the chips to the right of it
-            // take the width, and a fixed stamp pushed the row 43 pixels past the
-            // edge.
-            Flexible(
-              child: ScriptText(
-                '${_stamp(_position.inMilliseconds)} / ${_stamp(duration.inMilliseconds)}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.caption.copyWith(
-                  fontSize: 12,
-                  color: AppColors.textSecondary,
-                  fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
-                ),
-              ),
-            ),
-            const SizedBox(width: 6),
-            _chip(
-              label: l.analysisOverlay,
-              active: _overlayOn,
-              onTap: () => setState(() => _overlayOn = !_overlayOn),
-            ),
-            const SizedBox(width: 6),
-            _chip(
-              label: _speed == 1 ? '1x' : '0.5x',
-              active: _speed != 1,
-              onTap: () {
-                final next = _speed == 1 ? 0.5 : 1.0;
-                setState(() => _speed = next);
-                _video?.setPlaybackSpeed(next);
-              },
-            ),
-            const SizedBox(width: 6),
-            GestureDetector(
-              onTap: () => setState(() => _fullscreen = true),
-              child: const Icon(Icons.fullscreen_rounded, size: 20, color: AppColors.textSecondary),
-            ),
-          ],
-        ),
-        if (widget.formCheck.exercise != null && widget.formCheck.exercise!.trim().isNotEmpty) ...[
-          const SizedBox(height: 10),
-          ScriptText(
-            widget.formCheck.exercise!.trim(),
-            style: AppTypography.sectionTitle.copyWith(fontSize: 17),
-          ),
-        ],
-        if (widget.formCheck.note != null && widget.formCheck.note!.trim().isNotEmpty) ...[
-          const SizedBox(height: 6),
-          ScriptText(
-            widget.formCheck.note!.trim(),
-            style: AppTypography.bodyText
-                .copyWith(fontSize: 13, color: AppColors.textSecondary),
-          ),
-        ],
-      ],
     );
   }
 
@@ -359,236 +288,8 @@ class _AnalysisWorkspaceScreenState extends State<AnalysisWorkspaceScreen> {
     );
   }
 
-  Widget _analyseCard(AppLocalizations l, AnalysisText text) {
-    final exercise = _controller.exercise;
-    final running = _controller.running;
-    final progress = _controller.progress;
-    final report = _controller.report;
 
-    return SectionCard(
-      title: l.analysisFindings,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ScriptText(
-            exercise == null ? l.analysisChooseExerciseBody : l.analysisReadyBody,
-            style: AppTypography.bodyText.copyWith(fontSize: 13, color: AppColors.textSecondary),
-          ),
-          if (exercise == null) ...[
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final spec in ExerciseSpec.catalog)
-                  _chip(
-                    label: text.exerciseLabel(spec),
-                    active: _controller.exercise?.id == spec.id,
-                    onTap: () => _controller.chooseExercise(spec),
-                  ),
-              ],
-            ),
-          ],
-          if (running) ...[
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: LinearProgressIndicator(
-                      value: progress.fraction <= 0 ? null : progress.fraction,
-                      minHeight: 6,
-                      backgroundColor: AppColors.surfaceAlt,
-                      valueColor: const AlwaysStoppedAnimation<Color>(AppColors.red),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                ScriptText(
-                  '${progress.percent}%',
-                  style: AppTypography.caption.copyWith(fontSize: 11.5),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            ScriptText(
-              text.stage(progress.stage),
-              style: AppTypography.caption.copyWith(fontSize: 11.5, color: AppColors.textDim),
-            ),
-            const SizedBox(height: 12),
-            GestureDetector(
-              onTap: _controller.cancel,
-              child: ScriptText(
-                l.analysisCancel,
-                style: AppTypography.label.copyWith(fontSize: 12.5, color: AppColors.red),
-              ),
-            ),
-          ] else ...[
-            const SizedBox(height: 14),
-            PrimaryButton(
-              label: report == null ? l.analysisAnalyze : l.analysisRetry,
-              onPressed: _controller.canAnalyse ? () => _controller.analyse() : null,
-            ),
-          ],
-          if (_controller.hasFailed && !running) ...[
-            const SizedBox(height: 8),
-            ScriptText(
-              l.analysisFailedToStart,
-              style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.red),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
 
-  List<Widget> _reportBody(AppLocalizations l, AnalysisText text, AnalysisReport report) {
-    final blocked = report.limitations.where((limitation) => limitation.blocksAnalysis);
-    return [
-      if (blocked.isNotEmpty)
-        SectionCard(
-          title: l.analysisLimitations,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (final limitation in blocked)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: ScriptText(
-                    text.limitation(limitation),
-                    style: AppTypography.bodyText.copyWith(fontSize: 13),
-                  ),
-                ),
-              const SizedBox(height: 8),
-              PrimaryButton(
-                label: l.analysisRetry,
-                onPressed: _controller.canAnalyse ? () => _controller.analyse() : null,
-              ),
-            ],
-          ),
-        )
-      else ...[
-        _summary(l, text, report),
-        const SizedBox(height: 12),
-        SectionCard(
-          title: l.analysisTimeline,
-          child: AnalysisTimeline(
-            report: report,
-            position: _position,
-            duration: _video?.value.duration ?? report.clipDuration,
-            onSeek: _seek,
-            onIssueTap: (issue) => _seek(Duration(milliseconds: issue.timestampMs)),
-            stampLabel: text.stamp,
-          ),
-        ),
-        const SizedBox(height: 12),
-        AnalysisFindings(cubit: _controller, text: text, report: report, onSeek: _seek),
-        if (report.positives.isNotEmpty || report.improvements.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          SectionCard(
-            title: l.analysisObservations,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final code in report.positives)
-                  _bullet(text.positive(code), AppColors.greenBright),
-                for (final code in report.improvements)
-                  _bullet(text.improvement(code), AppColors.gold),
-              ],
-            ),
-          ),
-        ],
-        if (report.limitations.where((l) => !l.blocksAnalysis).isNotEmpty) ...[
-          const SizedBox(height: 12),
-          SectionCard(
-            title: l.analysisLimitations,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final limitation in report.limitations.where((l) => !l.blocksAnalysis))
-                  _bullet(text.limitation(limitation), AppColors.textDim),
-                if (!_controller.hasPoses)
-                  _bullet(l.analysisPoseSessionOnly, AppColors.textDim),
-              ],
-            ),
-          ),
-        ],
-        const SizedBox(height: 12),
-        AnalysisReviewSection(
-          cubit: _controller,
-          text: text,
-          position: _position,
-          onSeek: _seek,
-          onSend: widget.onSend,
-        ),
-      ],
-    ];
-  }
-
-  Widget _bullet(String line, Color color) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 6, right: 8),
-              child: Container(
-                width: 5,
-                height: 5,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
-            ),
-            Expanded(
-              child: ScriptText(line, style: AppTypography.bodyText.copyWith(fontSize: 12.5)),
-            ),
-          ],
-        ),
-      );
-
-  Widget _summary(AppLocalizations l, AnalysisText text, AnalysisReport report) {
-    final tempo = report.tempo;
-    final knee = report.angle('knee.left') ?? report.angle('knee.right');
-    final elbow = report.angle('elbow.left') ?? report.angle('elbow.right');
-    final range = knee?.rangeOfMotion ?? elbow?.rangeOfMotion;
-    return Row(
-      children: [
-        _tile(l.analysisReps, '${report.repetitionCount}'),
-        const SizedBox(width: 8),
-        _tile(
-          l.analysisTempo,
-          tempo.meanRepMs == 0 ? '—' : '${(tempo.meanRepMs / 1000).toStringAsFixed(1)}s',
-        ),
-        const SizedBox(width: 8),
-        _tile(l.analysisRange, range == null ? '—' : '${range.round()}°'),
-        const SizedBox(width: 8),
-        _tile(l.analysisConfidence, '${(report.confidence * 100).round()}%'),
-      ],
-    );
-  }
-
-  Widget _tile(String label, String value) => Expanded(
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.hairline),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ScriptText(
-                label,
-                style: AppTypography.label
-                    .copyWith(fontSize: 9.5, letterSpacing: 0.8, color: AppColors.textDim),
-              ),
-              const SizedBox(height: 4),
-              ScriptText(value, style: AppTypography.title.copyWith(fontSize: 15)),
-            ],
-          ),
-        ),
-      );
 
   String _stamp(int ms) {
     final total = (ms / 1000).floor();

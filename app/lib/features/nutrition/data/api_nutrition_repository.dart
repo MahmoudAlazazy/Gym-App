@@ -27,7 +27,8 @@ class ApiNutritionRepository implements NutritionSource {
   /// One item of his plan, replaced with a catalogue food at his own weight.
   /// The answer is the whole plan again, already recomputed by the server.
   @override
-  Future<NutritionPlan?> swapItem(String itemId, String foodId, double grams) async {
+  Future<NutritionPlan?> swapItem(
+      String itemId, String foodId, double grams) async {
     final data = await _api.put(
       '/api/v1/client/nutrition-plan/items/$itemId',
       body: {'food_id': foodId, 'amount_g': grams},
@@ -37,7 +38,8 @@ class ApiNutritionRepository implements NutritionSource {
 
   /// A whole meal replaced with one catalogue food at his own weight.
   @override
-  Future<NutritionPlan?> swapMeal(String mealId, String foodId, double grams) async {
+  Future<NutritionPlan?> swapMeal(
+      String mealId, String foodId, double grams) async {
     final data = await _api.put(
       '/api/v1/client/nutrition-plan/meals/$mealId',
       body: {'food_id': foodId, 'amount_g': grams},

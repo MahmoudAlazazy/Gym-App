@@ -1,4 +1,4 @@
-import { api } from '../lib/api';
+import { ApiError, api } from '../lib/api';
 
 /** One page the app shows: the legal and support text an admin writes. */
 export interface ContentPageRow {
@@ -34,9 +34,12 @@ export async function readPage(slug: string): Promise<ContentPage | null> {
     const data = await api.get<{ page: ContentPage }>(`/api/v1/content/pages/${slug}`);
     return data.page;
   } catch (error) {
-    // A page that has never been published is a 404 here, which is not a fault.
-    if ((error as Error).message.toLowerCase().includes('404')) return null;
-    return null;
+    // A page that has never been published answers 404, which is a real answer:
+    // the editor starts from a blank draft. Anything else is a failed read, and
+    // it must not look like "this page does not exist", or a published page
+    // shows an empty editor that saving would write over.
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
   }
 }
 

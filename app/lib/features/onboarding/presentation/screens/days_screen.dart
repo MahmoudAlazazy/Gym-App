@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../domain/entities/goal_profile.dart';
 import '../goal_profile_cubit.dart';
+import '../widgets/days_picker.dart';
 import '../widgets/questionnaire_scaffold.dart';
 
 /// "How many days per week can you work out?" — his reference, step 3.
@@ -16,6 +17,8 @@ class DaysScreen extends StatefulWidget {
 }
 
 class _DaysScreenState extends State<DaysScreen> {
+  /// The tile he picked. The picker draws the selection; the screen only needs
+  /// the number to save.
   int _selected = 1;
 
   /// The answer each tile stands for, so the number saved is the number shown.
@@ -54,33 +57,15 @@ class _DaysScreenState extends State<DaysScreen> {
       title: AppLocalizations.of(context).daysQuestion,
       actionLabel: AppLocalizations.of(context).nextWord,
       onAction: _next,
-      child: Column(
-        children: [
-          for (var row = 0; row < 2; row++) ...[
-            Row(
-              children: [
-                for (var col = 0; col < 2; col++) ...[
-                  Expanded(
-                    child: ChoiceTile(
-                      label: [
-                        AppLocalizations.of(context).days12,
-                        AppLocalizations.of(context).days34,
-                        AppLocalizations.of(context).days56,
-                        AppLocalizations.of(context).days7,
-                      ][row * 2 + col],
-                      icon: Icons.event_available_outlined,
-                      selected: _selected == row * 2 + col,
-                      onTap: () => setState(() => _selected = row * 2 + col),
-                      height: 104,
-                    ),
-                  ),
-                  if (col == 0) const SizedBox(width: 12),
-                ],
-              ],
-            ),
-            if (row == 0) const SizedBox(height: 12),
-          ],
+      child: DaysPicker(
+        labels: [
+          AppLocalizations.of(context).days12,
+          AppLocalizations.of(context).days34,
+          AppLocalizations.of(context).days56,
+          AppLocalizations.of(context).days7,
         ],
+        initialIndex: _selected,
+        onChanged: (index) => _selected = index,
       ),
     );
   }

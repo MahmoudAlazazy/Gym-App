@@ -13,6 +13,8 @@ import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/fake_image_cache.dart';
+
 /// A meal picture that does not answer leaves the app's own mark.
 ///
 /// All three tiles used to hand the failure to Flutter, which draws a red X -
@@ -88,7 +90,7 @@ Future<void> _pump(WidgetTester tester, Widget screen,
     locale: const Locale('ar'),
     supportedLocales: const [Locale('en'), Locale('ar')],
     localizationsDelegates: AppLocalizations.localizationsDelegates,
-    home: screen,
+    home: withFakeImageCache(screen, failing: true),
   ));
   // Let the load fail, which is the state under test.
   await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 400)));

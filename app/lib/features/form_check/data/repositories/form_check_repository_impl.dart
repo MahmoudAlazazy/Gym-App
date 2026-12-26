@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/error/repository_guard.dart';
 import '../../../../core/services/document_picker.dart';
@@ -49,7 +48,8 @@ class FormCheckRepositoryImpl implements FormCheckRepository {
     }
     final coachId = await _gateway.coachOf(userId);
     if (coachId == null) {
-      throw const AppException('This client has no coach yet.', code: FormCheckRepository.noCoach);
+      throw const AppException('This client has no coach yet.',
+          code: FormCheckRepository.noCoach);
     }
     return guardRepository(() async {
       final id = await _gateway.insertClip(

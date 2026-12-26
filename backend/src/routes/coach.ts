@@ -1,21 +1,26 @@
 import { z } from 'zod';
-import { one, q, tx } from '../db';
+import { one, q, scalar, tx } from '../db';
 import { ApiError, badRequest, conflict, forbidden, idempotent, list, notFound, pagination, requestKey, today } from '../util';
+import { announceChatMessage, onChatMessage } from '../live';
 import { Ctx, route } from '../http';
 import { notify } from '../notify';
-import { assertCoachOwnsClient, clientOfCoach, commission, coachPlanOwned, recordPayment, workoutOwned } from '../domain';
+import { assertCoachOwnsClient, clientOfCoach, commission, commissionPercent, coachPlanOwned, recordPayment, splitPayment, workoutOwned } from '../domain';
 
 /// A file a deleted message carried is not kept. Only a URL this API served is
 /// touched: anything else belongs to someone else and is left alone.
-async function dropUploadFor(url: string | null): Promise<void> {
+async function dropUploadFor(url: string | null, ownerId: string): Promise<void> {
   if (!url) return;
   const match = /\/uploads\/([0-9a-f-]{36})$/i.exec(url);
   if (!match) return;
-  await q(`delete from api.uploads where id = $1`, [match[1]]);
+  await q(`delete from api.uploads where id = $1 and owner_id = $2`, [match[1], ownerId]);
 }
 
 
 const uuid = z.string().uuid();
+
+/** Live chat streams one coach may hold open at once. */
+const MAX_STREAMS_PER_COACH = 2;
+const openStreams = new Map<string, number>();
 
 /* ------------------------------ profile + application (pending coaches allowed) ------------------------------ */
 
@@ -276,32 +281,19 @@ route({
 
 /* ------------------------------ clients ------------------------------ */
 
-route({
-  method: 'get',
-  path: '/api/coach/clients',
-  tag: 'Coach',
-  summary: 'My client roster',
-  auth: 'coach-approved',
-  query: z.object({ q: z.string().trim().max(80).optional() }),
-  handler: async ({ query, user }: Ctx) => {
-    const params: unknown[] = [user!.id];
-    let clause = '';
-    if (query.q) {
-      params.push(`%${query.q}%`);
-      clause = `and (u.full_name ilike $${params.length} or u.email ilike $${params.length})`;
-    }
-    const items = await q<any>(
-      `select u.id, u.email, u.full_name, u.phone, u.avatar_url,
+/// The roster row: one client as both the list and the client page show him.
+/// Written once, so the two pages cannot disagree about the same client.
+const ROSTER_COLUMNS = `select u.id, u.email, u.full_name, u.phone, u.avatar_url,
               s.id as subscription_id, s.status as subscription_status,
               s.current_period_end, s.created_at as joined_on,
               p.name as plan_name,
               (select count(*)::int from api.workout_assignments a where a.client_id = u.id and a.coach_id = $1 and a.status = 'done') as workouts_done,
               ((select count(*)::int from api.workout_assignments a
                  where a.client_id = u.id and a.coach_id = $1 and a.status = 'done'
-                   and a.scheduled_for >= date_trunc('week', current_date)::date)
+                   and a.scheduled_for >= date_trunc('week', (now() at time zone 'Africa/Cairo')::date)::date)
                + (select count(*)::int from api.sessions bs
                    where bs.client_id = u.id and bs.coach_id = $1 and bs.status = 'completed'
-                     and bs.starts_at >= date_trunc('week', current_date))) as sessions_this_week,
+                     and bs.starts_at >= date_trunc('week', (now() at time zone 'Africa/Cairo')::date))) as sessions_this_week,
               (select max(a.scheduled_for) from api.workout_assignments a
                 where a.client_id = u.id and a.coach_id = $1 and a.status = 'done') as last_trained_on,
               (select max(m.created_at) from api.chat_messages m where m.client_id = u.id and m.coach_id = $1) as last_message_at,
@@ -317,8 +309,9 @@ route({
               nx.title_ar as next_session_title_ar,
               gp.goal, gp.weight_kg, gp.height_cm, gp.age, gp.experience_level,
               gp.days_per_week, gp.place, gp.injuries, gp.notes,
-              gp.created_at as answers_at
-         from api.subscriptions s join api.users u on u.id = s.client_id
+              gp.created_at as answers_at`;
+
+const ROSTER_FROM = `from api.subscriptions s join api.users u on u.id = s.client_id
          left join api.plans p on p.id = s.plan_id
          left join lateral (select t.* from api.training_programs t
                              where t.client_id = u.id and t.coach_id = $1 and t.is_active
@@ -329,7 +322,7 @@ route({
                from api.workout_assignments a join api.workouts w on w.id = a.workout_id
               where a.client_id = u.id and a.coach_id = $1
                 and a.status in ('scheduled','in_progress')
-                and a.scheduled_for >= current_date
+                and a.scheduled_for >= (now() at time zone 'Africa/Cairo')::date
              union all
              select b.start_at as scheduled_for, b.title, b.title_ar from (
                select se.starts_at as start_at, coalesce(se.title, bw.title) as title,
@@ -341,12 +334,38 @@ route({
            ) x order by x.scheduled_for asc limit 1
          ) nx on true
          left join lateral (select g.* from api.goal_profiles g
-                             where g.client_id = u.id order by g.created_at desc limit 1) gp on true
-        where s.coach_id = $1 and s.status in ('active','past_due') and u.deleted_at is null ${clause}
-        order by u.full_name`,
+                             where g.client_id = u.id order by g.created_at desc limit 1) gp on true`;
+
+route({
+  method: 'get',
+  path: '/api/coach/clients',
+  tag: 'Coach',
+  summary: 'My client roster, a page at a time',
+  description:
+    'The roster is paged: `page` starts at 1 and `limit` is capped at 100. ' +
+    '`has_more` says whether another page exists, so a list can grow as it is scrolled ' +
+    'instead of reading every client to show the first few.',
+  auth: 'coach-approved',
+  query: z.object({
+    q: z.string().trim().max(80).optional(),
+    page: z.coerce.number().int().min(1).max(100000).optional(),
+    limit: z.coerce.number().int().min(1).max(100).optional(),
+  }),
+  handler: async ({ query, user }: Ctx) => {
+    const { page, limit, offset } = pagination(query);
+    const params: unknown[] = [user!.id];
+    let clause = '';
+    if (query.q) {
+      params.push(`%${query.q}%`);
+      clause = `and (u.full_name ilike $${params.length} or u.email ilike $${params.length})`;
+    }
+    const where = `s.coach_id = $1 and s.status in ('active','past_due') and u.deleted_at is null ${clause}`;
+    const total = await scalar<number>(`select count(*)::int ${ROSTER_FROM} where ${where}`, params);
+    const items = await q<any>(
+      `${ROSTER_COLUMNS} ${ROSTER_FROM} where ${where} order by u.full_name limit ${limit} offset ${offset}`,
       params,
     );
-    return { items };
+    return list(items, Number(total ?? items.length), page, limit);
   },
 });
 
@@ -358,6 +377,12 @@ route({
   auth: 'coach-approved',
   handler: async ({ params, user }: Ctx) => {
     const client = await clientOfCoach(user!.id, params.id);
+    // The same row the roster lists, so the page opened from the list and the
+    // page opened from a deep link show one client the same way.
+    const roster = await one<any>(
+      `${ROSTER_COLUMNS} ${ROSTER_FROM} where s.coach_id = $1 and u.id = $2 limit 1`,
+      [user!.id, params.id],
+    );
     const goal = await one<any>(`select * from api.goal_profiles where client_id = $1 order by created_at desc limit 1`, [params.id]);
     const targets = await q<any>(
       `select * from api.nutrition_targets where client_id = $1 order by effective_from desc, created_at desc limit 5`,
@@ -370,7 +395,7 @@ route({
     const assignments = await q<any>(
       `select a.id, a.scheduled_for, a.status, a.program_id, a.created_at,
               w.title, w.name_ar as title_ar, tp.title as program_title, tp.title_ar as program_title_ar,
-              (a.status <> 'scheduled' or a.scheduled_for <= current_date) as sent
+              (a.status <> 'scheduled' or a.scheduled_for <= (now() at time zone 'Africa/Cairo')::date) as sent
          from api.workout_assignments a
          join api.workouts w on w.id = a.workout_id
          left join api.training_programs tp on tp.id = a.program_id
@@ -386,7 +411,7 @@ route({
         order by e.created_at desc limit 10`,
       [params.id],
     );
-    return { client, goal_profile: goal, nutrition_targets: targets, program, recent_assignments: assignments, recent_meals: meals };
+    return { client, roster, goal_profile: goal, nutrition_targets: targets, program, recent_assignments: assignments, recent_meals: meals };
   },
 });
 
@@ -423,7 +448,7 @@ route({
     await assertCoachOwnsClient(user!.id, params.id);
     const workouts = await one<any>(
       `select count(*) filter (where status = 'done')::int as done, count(*)::int as total
-         from api.workout_assignments where client_id = $1 and coach_id = $2 and scheduled_for >= current_date - interval '30 days'`,
+         from api.workout_assignments where client_id = $1 and coach_id = $2 and scheduled_for >= (now() at time zone 'Africa/Cairo')::date - interval '30 days'`,
       [params.id, user!.id],
     );
     const sets = await one<any>(
@@ -629,11 +654,11 @@ route({
               (select coalesce(sum(e.sets),0)::int from api.workout_exercises e where e.workout_id = w.id) as total_sets,
               ((select count(*)::int from api.workout_assignments a
                  where a.workout_id = w.id and a.coach_id = $1
-                   and a.scheduled_for >= date_trunc('week', current_date)::date)
+                   and a.scheduled_for >= date_trunc('week', (now() at time zone 'Africa/Cairo')::date)::date)
                + (select count(*)::int from api.sessions bs
                    where bs.workout_id = w.id and bs.coach_id = $1 and bs.status <> 'canceled'
-                     and bs.starts_at >= date_trunc('week', current_date))) as assigned_this_week
-         from api.workouts w where w.coach_id = $1 order by w.created_at desc`,
+                     and bs.starts_at >= date_trunc('week', (now() at time zone 'Africa/Cairo')::date))) as assigned_this_week
+         from api.workouts w where w.coach_id = $1 and w.archived_at is null order by w.created_at desc`,
       [user!.id],
     );
     // The catalogue carries each exercise's picture; the row only points at it.
@@ -644,7 +669,7 @@ route({
               c.media_path, c.media_clip_path
          from api.workout_exercises e join api.workouts w on w.id = e.workout_id
          left join api.exercise_catalogue c on c.id = e.catalogue_id
-        where w.coach_id = $1 order by e.position_index, e.created_at`,
+        where w.coach_id = $1 and w.archived_at is null order by e.position_index, e.created_at`,
       [user!.id],
     );
     const byWorkout = new Map<string, any[]>();
@@ -693,23 +718,27 @@ route({
       .default([]),
   }),
   handler: async ({ body, user }: Ctx) => {
-    const workout = await one<any>(
-      `insert into api.workouts (coach_id, title, description, level, duration_minutes, cover_url)
-       values ($1,$2,$3,$4,$5,$6) returning *`,
-      [user!.id, body.title, body.description ?? null, body.level, body.duration_minutes ?? null, body.cover_url ?? null],
-    );
-    const exercises = [];
-    for (let i = 0; i < body.exercises.length; i++) {
-      const e = body.exercises[i];
-      exercises.push(
-        await one<any>(
+    // The template and its exercises are one workout: a failure half way used to
+    // leave an empty template behind.
+    return tx(async (c) => {
+      const created = await c.query(
+        `insert into api.workouts (coach_id, title, description, level, duration_minutes, cover_url)
+         values ($1,$2,$3,$4,$5,$6) returning *`,
+        [user!.id, body.title, body.description ?? null, body.level, body.duration_minutes ?? null, body.cover_url ?? null],
+      );
+      const workout = created.rows[0];
+      const exercises = [];
+      for (let i = 0; i < body.exercises.length; i++) {
+        const e = body.exercises[i];
+        const row = await c.query(
           `insert into api.workout_exercises (workout_id, catalogue_id, name, sets, reps, rest_seconds, target_muscle, video_url, notes, position_index, target_weight_kg)
            values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning *`,
-          [workout!.id, e.catalogue_id ?? null, e.name, e.sets, e.reps, e.rest_seconds, e.target_muscle ?? null, e.video_url ?? null, e.notes ?? null, i, e.target_weight_kg ?? null],
-        ),
-      );
-    }
-    return { workout, exercises };
+          [workout.id, e.catalogue_id ?? null, e.name, e.sets, e.reps, e.rest_seconds, e.target_muscle ?? null, e.video_url ?? null, e.notes ?? null, i, e.target_weight_kg ?? null],
+        );
+        exercises.push(row.rows[0]);
+      }
+      return { workout, exercises };
+    });
   },
 });
 
@@ -863,12 +892,17 @@ route({
   method: 'delete',
   path: '/api/coach/workouts/:id',
   tag: 'Coach',
-  summary: 'Delete a workout template',
+  summary: 'Retire a workout template (archived, never deleted)',
+  description:
+    'The row is archived, not dropped. `workout_assignments.workout_id` and `workout_logs.assignment_id` are ON DELETE CASCADE, so a real delete took every assignment and every logged set of every client who ever trained it with it - irreversibly. An archived template disappears from every list and cannot be assigned again, and the history stays.',
   auth: 'coach-approved',
   handler: async ({ params, user }: Ctx) => {
     await workoutOwned(user!.id, params.id);
-    await q(`delete from api.workouts where id = $1 and coach_id = $2`, [params.id, user!.id]);
-    return { status: 'deleted', id: params.id };
+    await q(`update api.workouts set archived_at = now(), updated_at = now() where id = $1 and coach_id = $2`, [
+      params.id,
+      user!.id,
+    ]);
+    return { status: 'archived', id: params.id };
   },
 });
 
@@ -1250,18 +1284,26 @@ route({
   tag: 'Coach',
   summary: 'Sessions on my calendar',
   auth: 'coach-approved',
-  query: z.object({ when: z.enum(['upcoming', 'past', 'all']).default('upcoming') }),
+  query: z.object({
+    when: z.enum(['upcoming', 'past', 'all']).default('upcoming'),
+    page: z.coerce.number().int().min(1).optional(),
+    limit: z.coerce.number().int().min(1).max(200).optional(),
+  }),
   handler: async ({ query, user }: Ctx) => {
     const filter = query.when === 'upcoming' ? `and s.starts_at >= now()` : query.when === 'past' ? `and s.starts_at < now()` : '';
+    const { page, limit, offset } = pagination(query);
+    const total = await scalar<number>(`select count(*)::int from api.sessions s where s.coach_id = $1 ${filter}`, [user!.id]);
     const items = await q<any>(
       `select s.*, u.full_name as client_name, w.title as workout_title
          from api.sessions s
          join api.users u on u.id = s.client_id
          left join api.workouts w on w.id = s.workout_id
-        where s.coach_id = $1 ${filter} order by s.starts_at desc limit 100`,
+        where s.coach_id = $1 ${filter} order by s.starts_at desc limit ${limit} offset ${offset}`,
       [user!.id],
     );
-    return { items };
+    // `items` stays where it was: the page fields are added beside it, so a
+    // client that reads only `items` keeps working unchanged.
+    return list(items, Number(total ?? items.length), page, limit);
   },
 });
 
@@ -1344,18 +1386,30 @@ route({
   method: 'get',
   path: '/api/coach/meals',
   tag: 'Coach',
-  summary: 'My meal library',
+  summary: 'My meal library, a page at a time',
+  description:
+    'Paged like the roster: `page` starts at 1, `limit` is capped at 100, and `has_more` says ' +
+    'whether another page exists.',
   auth: 'coach-approved',
-  query: z.object({ q: z.string().trim().max(80).optional() }),
+  query: z.object({
+    q: z.string().trim().max(80).optional(),
+    page: z.coerce.number().int().min(1).max(100000).optional(),
+    limit: z.coerce.number().int().min(1).max(100).optional(),
+  }),
   handler: async ({ query, user }: Ctx) => {
+    const { page, limit, offset } = pagination(query);
     const params: unknown[] = [user!.id];
     let clause = '';
     if (query.q) {
       params.push(`%${query.q}%`);
       clause = `and (name ilike $${params.length} or name_ar ilike $${params.length})`;
     }
-    const items = await q<any>(`select * from api.meals where coach_id = $1 ${clause} order by name`, params);
-    return { items };
+    const total = await scalar<number>(`select count(*)::int from api.meals where coach_id = $1 ${clause}`, params);
+    const items = await q<any>(
+      `select * from api.meals where coach_id = $1 ${clause} order by name limit ${limit} offset ${offset}`,
+      params,
+    );
+    return list(items, Number(total ?? items.length), page, limit);
   },
 });
 
@@ -1667,11 +1721,104 @@ route({
         order by created_at desc limit ${query.limit}`,
       args,
     );
-    await q(
-      `update api.chat_messages set read_at = now() where client_id = $1 and coach_id = $2 and sender_id <> $2 and read_at is null`,
+    return { items: items.reverse() };
+  },
+});
+
+route({
+  method: 'post',
+  path: '/api/coach/chat/:clientId/read',
+  tag: 'Coach',
+  summary: "Mark a client's messages read",
+  description:
+    'A read is a GET and stays one: marking messages read is a write, so it has its own call and is not repeated by a retry.',
+  auth: 'coach-approved',
+  handler: async ({ params, user }: Ctx) => {
+    await assertCoachOwnsClient(user!.id, params.clientId);
+    const row = await one<{ count: number }>(
+      `with marked as (
+         update api.chat_messages set read_at = now()
+          where client_id = $1 and coach_id = $2 and sender_id <> $2 and read_at is null
+          returning 1)
+       select count(*)::int as count from marked`,
       [params.clientId, user!.id],
     );
-    return { items: items.reverse() };
+    return { marked: row?.count ?? 0 };
+  },
+});
+
+route({
+  method: 'get',
+  path: '/api/coach/chat/:clientId/stream',
+  tag: 'Coach',
+  summary: 'Live chat: new messages for one client, as they arrive',
+  description:
+    'A server-sent stream. Each event is `event: message` with the same row the chat returns. ' +
+    'A comment line every 20 seconds keeps the connection open through proxies. ' +
+    'The client keeps a slow poll as its fallback for when the stream drops.',
+  auth: 'coach-approved',
+  handler: async ({ params, user, req, res }: Ctx) => {
+    // The same ownership check the read and the send make: a stream is not a
+    // way to watch a client that is not his.
+    await assertCoachOwnsClient(user!.id, params.clientId);
+    // An open stream holds a socket and a listener for as long as the app keeps
+    // it, and nothing used to limit how many one coach could open.
+    const open = openStreams.get(user!.id) ?? 0;
+    if (open >= MAX_STREAMS_PER_COACH) {
+      throw new ApiError(429, 'too_many_streams', 'You already have two live chats open. Close one and try again.');
+    }
+    openStreams.set(user!.id, open + 1);
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache, no-transform',
+      Connection: 'keep-alive',
+      // Nginx and Render's proxy both buffer a stream without this.
+      'X-Accel-Buffering': 'no',
+    });
+    res.write(': connected\n\n');
+    const unsubscribe = onChatMessage((signal) => {
+      if (signal.clientId !== params.clientId || signal.coachId !== user!.id) return;
+      // The signal carries ids, not the row: the stream reads the message it
+      // names. The event the app receives is the same shape it always was.
+      void (async () => {
+        try {
+          const row = signal.message ?? (await one<any>(`select * from api.chat_messages where id = $1`, [signal.messageId]));
+          if (!row) return;
+          res.write(`event: message\ndata: ${JSON.stringify(row)}\n\n`);
+        } catch (error: any) {
+          console.error('[live] stream read failed', error?.message || error);
+        }
+      })();
+    });
+    const heartbeat = setInterval(() => {
+      try {
+        res.write(': ping\n\n');
+      } catch {
+        /* the close handler below cleans up */
+      }
+    }, 20_000);
+    if (typeof heartbeat.unref === 'function') heartbeat.unref();
+    let closed = false;
+    const done = () => {
+      if (closed) return;
+      closed = true;
+      clearInterval(heartbeat);
+      unsubscribe();
+      const left = (openStreams.get(user!.id) ?? 1) - 1;
+      if (left <= 0) openStreams.delete(user!.id);
+      else openStreams.set(user!.id, left);
+      try {
+        res.end();
+      } catch {
+        /* already gone */
+      }
+    };
+    req.on('close', done);
+    req.on('error', done);
+    // A write into a socket that died throws on the response, not on the request.
+    res.on('error', done);
+    // The response stays open, so the handler returns nothing to wrap.
+    return undefined;
   },
 });
 
@@ -1707,6 +1854,13 @@ route({
       title: 'رسالة جديدة من مدربك',
       body: body.body.slice(0, 140),
       data: { coach_id: user!.id, message_id: row.id },
+    });
+    // The coach's other device, and his open stream, hear it at once.
+    await announceChatMessage({
+      clientId: params.clientId,
+      coachId: user!.id,
+      messageId: row.id,
+      message: row,
     });
     return { message: row };
   },
@@ -1745,7 +1899,7 @@ route({
         where id = $1 returning *`,
       [row.id, user!.id],
     );
-    await dropUploadFor(row.attachment_url);
+    await dropUploadFor(row.attachment_url, user!.id);
     return { status: 'deleted', message: updated };
   },
 });
@@ -1779,26 +1933,30 @@ route({
   handler: async ({ user }: Ctx) => {
     const rates = await commission();
     const coach = await one<any>(`select commission_percent from api.coaches where user_id = $1`, [user!.id]);
-    const percent = Number(coach?.commission_percent ?? rates.coach_subscription_percent);
+    // What a coach earns is what his clients pay him. His own subscription to
+    // the platform is his cost, not his income, so it is not in this number.
+    // His rate is his own where the admin set one, otherwise the admin's
+    // client-payment rate; the coach-subscription rate never applies to him.
+    const percent = commissionPercent(rates, coach?.commission_percent === null || coach?.commission_percent === undefined ? null : Number(coach.commission_percent));
     const totals = await one<any>(
       `select coalesce(sum(amount_cents),0)::bigint as gross_cents, count(*)::int as payments
-         from api.payments where coach_id = $1 and status = 'paid'`,
+         from api.payments where coach_id = $1 and status = 'paid' and kind = 'client_payment'`,
       [user!.id],
     );
     const gross = Number(totals?.gross_cents ?? 0);
-    const commissionCents = Math.round((gross * percent) / 100);
+    const share = splitPayment(gross, percent);
     const monthly = await q<any>(
       `select to_char(date_trunc('month', created_at), 'YYYY-MM') as month,
               coalesce(sum(amount_cents),0)::bigint as gross_cents, count(*)::int as payments
-         from api.payments where coach_id = $1 and status = 'paid' group by 1 order by 1 desc limit 12`,
+         from api.payments where coach_id = $1 and status = 'paid' and kind = 'client_payment' group by 1 order by 1 desc limit 12`,
       [user!.id],
     );
     return {
       commission_percent: percent,
       currency: 'EGP',
       gross_cents: gross,
-      commission_cents: commissionCents,
-      net_cents: gross - commissionCents,
+      commission_cents: share.platform_cents,
+      net_cents: share.net_cents,
       payments: Number(totals?.payments ?? 0),
       monthly,
     };
@@ -1813,9 +1971,9 @@ route({
   auth: 'coach-approved',
   handler: async ({ user }: Ctx) => {
     const clients = await one<any>(
-      `select count(*)::int as active,
-              count(*) filter (where status in ('active','past_due'))::int as total
-         from api.subscriptions where coach_id = $1 and status in ('active','past_due')`,
+      `select count(*) filter (where status in ('active','past_due'))::int as active,
+              count(distinct client_id)::int as total
+         from api.subscriptions where coach_id = $1`,
       [user!.id],
     );
     // Adherence is what the server counted, never a number the app made up:
@@ -1833,7 +1991,7 @@ route({
     const booked = await one<any>(
       `select coalesce(sum(extract(epoch from (ends_at - starts_at))), 0)::int as seconds
          from api.sessions
-        where coach_id = $1 and starts_at::date = current_date and status = 'scheduled'`,
+        where coach_id = $1 and (starts_at at time zone 'Africa/Cairo')::date = (now() at time zone 'Africa/Cairo')::date and status = 'scheduled'`,
       [user!.id],
     );
     const pending = await one<any>(
@@ -1848,7 +2006,7 @@ route({
       `select ${sessionColumns}
          from api.sessions s
          join api.users u on u.id = s.client_id
-        where s.coach_id = $1 and s.starts_at::date = current_date and s.status = 'scheduled'
+        where s.coach_id = $1 and (s.starts_at at time zone 'Africa/Cairo')::date = (now() at time zone 'Africa/Cairo')::date and s.status = 'scheduled'
         order by s.starts_at`,
       [user!.id],
     );
@@ -1882,7 +2040,8 @@ route({
       `select coalesce(sum(amount_cents),0)::bigint as gross_cents, count(*)::int as payments,
               coalesce(min(currency),'EGP') as currency
          from api.payments
-        where coach_id = $1 and status = 'paid' and created_at >= date_trunc('month', now())`,
+        where coach_id = $1 and status = 'paid' and kind = 'client_payment'
+          and created_at >= date_trunc('month', now())`,
       [user!.id],
     );
     return {
@@ -1918,15 +2077,21 @@ route({
   tag: 'Coach',
   summary: 'Payments on my subscriptions',
   auth: 'coach-approved',
-  handler: async ({ user }: Ctx) => {
+  query: z.object({
+    page: z.coerce.number().int().min(1).optional(),
+    limit: z.coerce.number().int().min(1).max(200).optional(),
+  }),
+  handler: async ({ query, user }: Ctx) => {
+    const { page, limit, offset } = pagination(query);
+    const total = await scalar<number>(`select count(*)::int from api.payments p where p.coach_id = $1`, [user!.id]);
     const items = await q<any>(
       `select p.id, p.amount_cents, p.currency, p.status, p.created_at,
               p.client_id, u.full_name as client_name
          from api.payments p left join api.users u on u.id = p.client_id
-        where p.coach_id = $1 order by p.created_at desc limit 200`,
+        where p.coach_id = $1 order by p.created_at desc limit ${limit} offset ${offset}`,
       [user!.id],
     );
-    return { items };
+    return list(items, Number(total ?? items.length), page, limit);
   },
 });
 
@@ -1936,7 +2101,16 @@ route({
   tag: 'Coach',
   summary: 'Conversations list: last message and unread count per client',
   auth: 'coach-approved',
-  handler: async ({ user }: Ctx) => {
+  query: z.object({
+    page: z.coerce.number().int().min(1).optional(),
+    limit: z.coerce.number().int().min(1).max(100).optional(),
+  }),
+  handler: async ({ query, user }: Ctx) => {
+    const { page, limit, offset } = pagination(query);
+    const total = await scalar<number>(
+      `select count(distinct m.client_id)::int from api.chat_messages m where m.coach_id = $1`,
+      [user!.id],
+    );
     const items = await q<any>(
       `select m.client_id, u.full_name as client_name, u.avatar_url,
               (array_agg(m.body order by m.created_at desc))[1] as last_message,
@@ -1945,9 +2119,9 @@ route({
          from api.chat_messages m join api.users u on u.id = m.client_id
         where m.coach_id = $1
         group by m.client_id, u.full_name, u.avatar_url
-        order by last_at desc`,
+        order by last_at desc limit ${limit} offset ${offset}`,
       [user!.id],
     );
-    return { items };
+    return list(items, Number(total ?? items.length), page, limit);
   },
 });

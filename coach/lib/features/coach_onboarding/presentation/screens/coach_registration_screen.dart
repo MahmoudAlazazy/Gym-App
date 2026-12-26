@@ -1,6 +1,7 @@
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/error/coach_error_text.dart';
 import '../../../../core/services/document_picker.dart';
@@ -9,10 +10,15 @@ import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/auth_surface.dart';
 import '../../../../core/ui/widgets/receipt_picker.dart';
 import '../../domain/entities/coach_application.dart';
+import '../coach_registration_cubit.dart';
 import '../widgets/coach_decor.dart';
+import '../widgets/registration_country_sheet.dart';
+import '../widgets/registration_step_header.dart';
 import '../widgets/coach_fields.dart';
 import '../widgets/frosted_date_picker.dart';
 import '../widgets/frosted_overlay.dart';
+
+part 'coach_registration_screen_actions.dart';
 
 /// Coach registration, three steps, laid out like his reference: centred title,
 /// numbered step header with a connecting line, icon fields, red pill.
@@ -80,7 +86,11 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
         ('Other', t.countryOther),
       ];
 
-  late var _step = widget.initialStep;
+  late final CoachRegistrationCubit _cubit = CoachRegistrationCubit(
+    initial: widget.initial,
+    initialStep: widget.initialStep,
+    initialEmail: widget.initialEmail,
+  );
   late final _name = TextEditingController(text: widget.initial?.fullName ?? '');
   late final _email = TextEditingController(
       text: widget.initial?.email ?? widget.initialEmail ?? '');
@@ -89,106 +99,16 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
       text: widget.initial?.yearsExperience?.toString() ?? '');
   late final _certs = TextEditingController(text: widget.initial?.certifications ?? '');
   late final _bio = TextEditingController(text: widget.initial?.bio ?? '');
-  late final Set<String> _specialities = {...?widget.initial?.specialities};
-  late String? _document = widget.initial?.verificationPath;
-  String? _documentName;
-  StoredDocument? _picked;
-  String? _documentError;
-  bool _picking = false;
-  late DateTime? _dob = widget.initial?.dateOfBirth;
-  late String? _country = widget.initial?.country;
-
   @override
   void dispose() {
     for (final c in [_name, _email, _phone, _years, _certs, _bio]) {
       c.dispose();
     }
+    _cubit.close();
     super.dispose();
   }
 
-  CoachApplication get _application => CoachApplication(
-        fullName: _name.text.trim(),
-        email: _email.text.trim(),
-        phone: _phone.text.trim(),
-        dateOfBirth: _dob,
-        country: _country,
-        specialities: _specialities.toList(),
-        yearsExperience: int.tryParse(_years.text.trim()),
-        certifications: _certs.text.trim(),
-        bio: _bio.text.trim(),
-        verificationPath: _document,
-      );
-
-  bool get _canAdvance {
-    switch (_step) {
-      case 0:
-        return _name.text.trim().isNotEmpty &&
-            _email.text.trim().isNotEmpty &&
-            _phone.text.trim().isNotEmpty &&
-            _dob != null &&
-            (_country?.isNotEmpty ?? false);
-      case 1:
-        return _specialities.isNotEmpty && (int.tryParse(_years.text.trim()) ?? -1) >= 0;
-      default:
-        return _document?.isNotEmpty ?? false;
-    }
-  }
-
-  Future<void> _pickDocument() async {
-    final pick = widget.onPickDocument;
-    if (pick == null || _picking) return;
-    final t = AppLocalizations.of(context);
-    setState(() {
-      _picking = true;
-      _documentError = null;
-    });
-    try {
-      final stored = await pick();
-      if (!mounted) return;
-      setState(() {
-        _picking = false;
-        if (stored != null) {
-          _document = stored.path;
-          _documentName = stored.name;
-          _picked = stored;
-        }
-      });
-    } catch (e) {
-      if (!mounted) return;
-      // A file the phone would not open is the file's answer, not the account's:
-      // the sentence says which one it was.
-      if (kDebugMode) debugPrint('coach document pick failed: $e');
-      setState(() {
-        _picking = false;
-        _documentError = coachErrorText(t, e);
-      });
-    }
-  }
-
-  Future<void> _pickDate() async {
-    final now = DateTime.now();
-    final picked = await showFrostedDatePicker(
-      context: context,
-      initialDate: _dob ?? DateTime(now.year - 25, 1, 1),
-      firstDate: DateTime(1940),
-      lastDate: DateTime(now.year - 16, 12, 31),
-      title: AppLocalizations.of(context).dateOfBirth,
-    );
-    if (picked != null) setState(() => _dob = picked);
-  }
-
-  Future<void> _pickCountry() async {
-    final t = AppLocalizations.of(context);
-    final chosen = await showFrosted<String>(
-      context: context,
-      sheet: true,
-      builder: (_) => _CountrySheet(countries: _countries(t), selected: _country),
-    );
-    if (chosen != null) setState(() => _country = chosen);
-  }
-
-  String get _dobLabel {
-    final d = _dob;
+  String _dobLabel(DateTime? d) {
     if (d == null) return '';
     final day = d.day.toString().padLeft(2, '0');
     final month = d.month.toString().padLeft(2, '0');
@@ -198,6 +118,14 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    return BlocBuilder<CoachRegistrationCubit, CoachRegistrationState>(
+      bloc: _cubit,
+      builder: (context, state) => _screen(t, state),
+    );
+  }
+
+  Widget _screen(AppLocalizations t, CoachRegistrationState state) {
+    final step = state.step;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Stack(
@@ -234,9 +162,8 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
                   child: Row(
                     children: [
                       IconButton(
-                        onPressed: () => _step == 0
-                            ? Navigator.of(context).maybePop()
-                            : setState(() => _step--),
+                        onPressed: () =>
+                            step == 0 ? Navigator.of(context).maybePop() : _cubit.back(),
                         icon: const Icon(Icons.arrow_back, size: 20),
                         color: AppColors.textPrimary,
                       ),
@@ -251,7 +178,7 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 6, 24, 0),
-                  child: _StepHeader(step: _step, labels: [
+                  child: RegistrationStepHeader(step: step, labels: [
                     t.stepPersonal,
                     t.stepProfessional,
                     t.stepVerification,
@@ -262,9 +189,9 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
                     children: [
-                      if (_step == 0) ..._personal(t),
-                      if (_step == 1) ..._professional(t),
-                      if (_step == 2) ..._verification(t),
+                      if (step == 0) ..._personal(t, state),
+                      if (step == 1) ..._professional(t, state),
+                      if (step == 2) ..._verification(t, state),
                     ],
                   ),
                 ),
@@ -274,15 +201,15 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
                   child: CoachPillButton(
-                    label: _step < 2 ? t.nextStep : t.submitApplication,
+                    label: step < 2 ? t.nextStep : t.submitApplication,
                     height: 54,
-                    onPressed: !_canAdvance
+                    onPressed: !_cubit.canAdvance
                         ? null
                         : () {
-                            if (_step < 2) {
-                              setState(() => _step++);
+                            if (step < 2) {
+                              _cubit.next();
                             } else {
-                              widget.onSubmit?.call(_application);
+                              widget.onSubmit?.call(_cubit.application);
                             }
                           },
                   ),
@@ -295,7 +222,7 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
     );
   }
 
-  List<Widget> _personal(AppLocalizations t) => [
+  List<Widget> _personal(AppLocalizations t, CoachRegistrationState state) => [
         Text(t.personalInformation,
             style: AppTypography.title.copyWith(fontSize: 20, letterSpacing: -0.3)),
         const SizedBox(height: 3),
@@ -306,7 +233,7 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
           icon: Icons.person_outline,
           label: t.fullName,
           controller: _name,
-          onChanged: (_) => setState(() {}),
+          onChanged: _cubit.setName,
         ),
         const SizedBox(height: 12),
         CoachField(
@@ -314,7 +241,7 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
           label: t.emailAddress,
           controller: _email,
           keyboard: TextInputType.emailAddress,
-          onChanged: (_) => setState(() {}),
+          onChanged: _cubit.setEmail,
         ),
         const SizedBox(height: 12),
         CoachField(
@@ -322,25 +249,25 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
           label: t.phone,
           controller: _phone,
           keyboard: TextInputType.phone,
-          onChanged: (_) => setState(() {}),
+          onChanged: _cubit.setPhone,
         ),
         const SizedBox(height: 12),
         CoachPickerField(
           icon: Icons.calendar_today_outlined,
           label: t.dateOfBirth,
-          value: _dobLabel,
+          value: _dobLabel(state.dateOfBirth),
           onTap: _pickDate,
         ),
         const SizedBox(height: 12),
         CoachPickerField(
           icon: Icons.place_outlined,
           label: t.country,
-          value: _country,
+          value: state.country,
           onTap: _pickCountry,
         ),
       ];
 
-  List<Widget> _professional(AppLocalizations t) => [
+  List<Widget> _professional(AppLocalizations t, CoachRegistrationState state) => [
         Text(t.professionalInformation,
             style: AppTypography.title.copyWith(fontSize: 20, letterSpacing: -0.3)),
         const SizedBox(height: 3),
@@ -357,27 +284,23 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
           children: [
             for (final (value, label) in _specialityOptions(t))
               GestureDetector(
-                onTap: () => setState(() {
-                  _specialities.contains(value)
-                      ? _specialities.remove(value)
-                      : _specialities.add(value);
-                }),
+                onTap: () => _cubit.toggleSpeciality(value),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                   decoration: BoxDecoration(
-                    color: _specialities.contains(value)
+                    color: state.specialities.contains(value)
                         ? AppColors.wineDeep
                         : AppColors.surfaceSunken,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                        color: _specialities.contains(value)
+                        color: state.specialities.contains(value)
                             ? AppColors.red
                             : AppColors.surfaceRaised),
                   ),
                   child: Text(label,
                       style: AppTypography.label.copyWith(
                           fontSize: 12.5,
-                          color: _specialities.contains(value)
+                          color: state.specialities.contains(value)
                               ? AppColors.textPrimary
                               : AppColors.textSecondary)),
                 ),
@@ -390,13 +313,14 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
           label: t.yearsExperience,
           controller: _years,
           keyboard: TextInputType.number,
-          onChanged: (_) => setState(() {}),
+          onChanged: _cubit.setYears,
         ),
         const SizedBox(height: 10),
         CoachField(
           icon: Icons.workspace_premium_outlined,
           label: t.certifications,
           controller: _certs,
+          onChanged: _cubit.setCertifications,
         ),
         const SizedBox(height: 10),
         CoachField(
@@ -405,17 +329,17 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
           hint: t.bioHint,
           controller: _bio,
           lines: 2,
+          onChanged: _cubit.setBio,
         ),
       ];
 
   /// The picked image's own bytes, or null for a PDF or nothing picked yet.
-  Uint8List? get _thumbnail {
-    final picked = _picked;
+  Uint8List? _thumbnail(StoredDocument? picked) {
     if (picked == null || !picked.isImage) return null;
     return picked.bytes;
   }
 
-  List<Widget> _verification(AppLocalizations t) => [
+  List<Widget> _verification(AppLocalizations t, CoachRegistrationState state) => [
         Text(t.verificationTitle,
             style: AppTypography.title.copyWith(fontSize: 20, letterSpacing: -0.3)),
         const SizedBox(height: 3),
@@ -429,206 +353,14 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
           attachedLabel: t.documentAttached,
           readyLabel: t.receiptReady,
           changeLabel: t.change,
-          thumbnail: _thumbnail,
-          fileName: _documentName,
-          picked: _document != null,
-          busy: _picking,
-          error: _documentError,
+          thumbnail: _thumbnail(state.picked),
+          fileName: state.documentName,
+          picked: state.verificationPath != null,
+          busy: state.picking,
+          error: state.documentError,
         ),
       ];
 }
 
 /// Numbered circles joined by a line, the first one red while it is the step
 /// being filled. His header, kept as a widget so all three steps share it.
-class _StepHeader extends StatelessWidget {
-  const _StepHeader({required this.step, required this.labels});
-
-  final int step;
-  final List<String> labels;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var i = 0; i < labels.length; i++) ...[
-          if (i > 0)
-            Expanded(
-              // The connector reaches both circles: the row is laid out from
-              // the top, so its offset is half the circle's height.
-              child: Padding(
-                padding: const EdgeInsets.only(top: 17, left: 2, right: 2),
-                child: Container(
-                  height: 2.5,
-                  color: step >= i ? AppColors.red : AppColors.lineSoft,
-                ),
-              ),
-            ),
-          Column(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: step == i ? AppColors.red : AppColors.surfaceDeep,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                      width: 1.4,
-                      color: step == i
-                          ? AppColors.red
-                          : step > i
-                              ? AppColors.red.withOpacity(0.65)
-                              : AppColors.textSecondary.withOpacity(0.45)),
-                ),
-                child: step > i
-                    ? const Icon(Icons.check, size: 17, color: Colors.white)
-                    : Text('${i + 1}',
-                        style: AppTypography.caption.copyWith(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: step == i ? Colors.white : AppColors.textPrimary)),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: 96,
-                child: Text(labels[i],
-                    maxLines: 2,
-                    textAlign: TextAlign.center,
-                    style: AppTypography.caption.copyWith(
-                        fontSize: 12,
-                        height: 1.15,
-                        fontWeight: step == i ? FontWeight.w700 : FontWeight.w500,
-                        color: step == i ? AppColors.textPrimary : AppColors.textSecondary)),
-              ),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// The country list, on the same frosted panel as the date picker so the two
-/// pickers read as one system.
-class _CountrySheet extends StatefulWidget {
-  const _CountrySheet({required this.countries, this.selected});
-
-  /// Stored value and the word for it in the current language.
-  final List<(String, String)> countries;
-  final String? selected;
-
-  @override
-  State<_CountrySheet> createState() => _CountrySheetState();
-}
-
-class _CountrySheetState extends State<_CountrySheet> {
-  final _query = TextEditingController();
-
-  @override
-  void dispose() {
-    _query.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final q = _query.text.trim().toLowerCase();
-    final shown = q.isEmpty
-        ? widget.countries
-        : widget.countries
-            .where((c) => c.$2.toLowerCase().contains(q) || c.$1.toLowerCase().contains(q))
-            .toList();
-
-    return FrostedPanel(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 16, 12, 10),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(t.chooseCountry,
-                      style: AppTypography.sectionTitle.copyWith(fontSize: 15)),
-                ),
-                GestureDetector(
-                  onTap: () => Navigator.of(context).pop(),
-                  behavior: HitTestBehavior.opaque,
-                  child: const Padding(
-                    padding: EdgeInsets.all(6),
-                    child: Icon(Icons.close, size: 18, color: AppColors.textDim),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
-            child: Container(
-              height: 42,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceSunken,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.surfaceRaised),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.search, size: 17, color: AppColors.textMuted),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextField(
-                      controller: _query,
-                      onChanged: (_) => setState(() {}),
-                      style: AppTypography.bodyText.copyWith(fontSize: 14),
-                      cursorColor: AppColors.red,
-                      decoration: InputDecoration(
-                        isDense: true,
-                        border: InputBorder.none,
-                        hintText: t.searchCountries,
-                        hintStyle:
-                            const TextStyle(color: AppColors.placeholder, fontSize: 13.5),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Flexible(
-            child: ListView.builder(
-              shrinkWrap: true,
-              itemCount: shown.length,
-              itemBuilder: (context, i) {
-                final (value, label) = shown[i];
-                final selected = value == widget.selected;
-                return InkWell(
-                  onTap: () => Navigator.of(context).pop(value),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(label,
-                              style: AppTypography.bodyText.copyWith(
-                                  fontSize: 14,
-                                  color: selected
-                                      ? AppColors.red
-                                      : AppColors.textPrimary)),
-                        ),
-                        if (selected)
-                          const Icon(Icons.check, size: 16, color: AppColors.red),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}

@@ -1,21 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/network/api_config.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/load_states.dart';
-import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../programs/di/programs_module.dart';
 import '../../../sessions/di/sessions_module.dart';
 import '../../../sessions/domain/coach_session.dart';
 import '../../../sessions/presentation/sessions_cubit.dart';
-import '../../../sessions/presentation/widgets/assign_sheet.dart';
 import '../../domain/training_program.dart';
+import '../program_view_cubits.dart';
 import '../programs_cubit.dart';
+import '../widgets/program_detail_header.dart';
 import 'program_editor_screen.dart';
+import '../../../../core/ui/widgets/network_photo.dart';
+
+part 'program_detail_screen_sections.dart';
 
 /// One program, week by week, as a timeline of its training days.
 ///
@@ -35,8 +39,7 @@ class ProgramDetailScreen extends StatefulWidget {
 class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
   ProgramsCubit? _programs;
   SessionsCubit? _sessions;
-  int _week = 1;
-  int? _openDay;
+  final ProgramWeekCubit _view = ProgramWeekCubit();
 
   @override
   void didChangeDependencies() {
@@ -50,6 +53,7 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
   void dispose() {
     _programs?.close();
     _sessions?.close();
+    _view.close();
     super.dispose();
   }
 
@@ -60,6 +64,18 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
     final sessions = _sessions;
     if (programs == null || sessions == null) return const SizedBox.shrink();
 
+    return BlocBuilder<ProgramWeekCubit, ProgramWeekState>(
+      bloc: _view,
+      builder: (context, view) => _screen(l, programs, sessions, view),
+    );
+  }
+
+  Widget _screen(
+    AppLocalizations l,
+    ProgramsCubit programs,
+    SessionsCubit sessions,
+    ProgramWeekState view,
+  ) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: BlocBuilder<ProgramsCubit, ProgramsState>(
@@ -95,14 +111,21 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
                   child: ListView(
                     padding: EdgeInsets.zero,
                     children: [
-                      _cover(l, program),
-                      _weekBar(l, program),
-                      _timeline(l, program, sessions.sessions),
+                      ProgramDetailCover(
+                        program: program,
+                        week: view.week,
+                        onEdit: () => _openEditor(context, program),
+                      ),
+                      _weekBar(l, program, view),
+                      _timeline(l, program, sessions.sessions, view),
                       const SizedBox(height: 18),
                     ],
                   ),
                 ),
-                _footer(l, program),
+                ProgramDetailFooter(
+                  program: program,
+                  onEdit: () => _openEditor(context, program),
+                ),
               ],
             ),
           );
@@ -130,123 +153,11 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
 
   // ---------------------------------------------------------------- the cover
 
-  Widget _cover(AppLocalizations l, TrainingProgram program) {
-    final week = _week;
-    return SizedBox(
-      height: 168,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(_artwork(program), fit: BoxFit.cover),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0x88050505), Color(0x44050505), Color(0xE6050505), Color(0xFF050505)],
-                stops: [0, 0.35, 0.85, 1],
-              ),
-            ),
-          ),
-          Positioned(
-            top: 8,
-            left: 8,
-            right: 8,
-            child: Row(
-              children: [
-                BackChevron(onTap: () => Navigator.of(context).maybePop()),
-                const Spacer(),
-                IconButton(
-                  tooltip: l.plansSortTooltip,
-                  onPressed: () => _openEditor(context, program),
-                  icon: const Icon(Icons.more_horiz_rounded, size: 22, color: AppColors.textPrimary),
-                ),
-              ],
-            ),
-          ),
-          Positioned(
-            left: 16,
-            right: 16,
-            bottom: 12,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    _statusPill(l, program.isActive),
-                    const SizedBox(width: 8),
-                    // The pill is a fixed width; the line beside it is not, and
-                    // at a narrow phone it ran 39 pixels past the edge.
-                    Flexible(
-                      child: ScriptText(
-                        '${l.plansWeeks(program.weeks)} · ${l.plansDaysPerWeek(program.daysPerWeek)}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.caption.copyWith(fontSize: 10.5, color: AppColors.textSecondary),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                ScriptText(
-                  program.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.screenTitleUpright.copyWith(fontSize: 22, height: 1.08),
-                ),
-                const SizedBox(height: 6),
-                ScriptText(
-                  l.weekOfProgram(week, program.weeks),
-                  style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.textDim),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _statusPill(AppLocalizations l, bool isActive) {
-    final color = isActive ? AppColors.greenBright : AppColors.textSecondary;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: AppColors.background.withValues(alpha: 0.75),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha: 0.45)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(isActive ? Icons.check_circle_rounded : Icons.block_rounded, size: 11, color: color),
-          const SizedBox(width: 5),
-          Text(
-            isActive ? l.plansFilterActive : l.plansFilterExpired,
-            style: AppTypography.label.copyWith(fontSize: 9.5, color: color),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// A program has no picture of its own, so the cover borrows one of the app's
-  /// own photographs, chosen from the id so it stays put between visits.
-  String _artwork(TrainingProgram program) {
-    const artwork = <String>[
-      'assets/images/gym_bg.jpg',
-      'assets/images/coach_hero.jpg',
-      'assets/images/coach_card.jpg',
-      'assets/images/coach_bg.png',
-    ];
-    return artwork[program.id.hashCode.abs() % artwork.length];
-  }
-
   // ------------------------------------------------------------- the week bar
 
-  Widget _weekBar(AppLocalizations l, TrainingProgram program) {
-    final canGoBack = _week > 1;
-    final canGoOn = _week < program.weeks;
+  Widget _weekBar(AppLocalizations l, TrainingProgram program, ProgramWeekState view) {
+    final canGoBack = _view.canGoBack();
+    final canGoOn = _view.canGoOn(program.weeks);
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       height: 42,
@@ -258,16 +169,16 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
       ),
       child: Row(
         children: [
-          _weekArrow(Icons.chevron_left_rounded, canGoBack, () => setState(() => _week--)),
+          _weekArrow(Icons.chevron_left_rounded, canGoBack, () => _view.back()),
           Expanded(
             child: Center(
               child: Text(
-                l.weekOfProgram(_week, program.weeks),
+                l.weekOfProgram(view.week, program.weeks),
                 style: AppTypography.label.copyWith(fontSize: 11.5, color: AppColors.textPrimary),
               ),
             ),
           ),
-          _weekArrow(Icons.chevron_right_rounded, canGoOn, () => setState(() => _week++)),
+          _weekArrow(Icons.chevron_right_rounded, canGoOn, () => _view.on(program.weeks)),
         ],
       ),
     );
@@ -288,52 +199,13 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
 
   // --------------------------------------------------------------- the rail
 
-  Widget _timeline(AppLocalizations l, TrainingProgram program, List<CoachSession> sessions) {
-    final days = [
-      for (final day in program.days)
-        if (day.weekIndex == _week && !day.isRest) day,
-    ]..sort((a, b) => a.dayOfWeek.compareTo(b.dayOfWeek));
-
-    if (days.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(16, 22, 16, 0),
-        child: ScriptText(
-          l.programNoDays,
-          style: AppTypography.subtitle.copyWith(fontSize: 13, color: AppColors.textDim),
-        ),
-      );
-    }
-
-    final open = _openDay ?? days.first.dayOfWeek;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      child: Stack(
-        children: [
-          Positioned(
-            left: 10.5,
-            top: 12,
-            bottom: 10,
-            child: Container(width: 1.5, color: AppColors.hairlineStrong),
-          ),
-          Column(
-            children: [
-              for (final day in days) ...[
-                _node(l, program, sessions, day, open == day.dayOfWeek),
-                const SizedBox(height: 14),
-              ],
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _node(
     AppLocalizations l,
     TrainingProgram program,
     List<CoachSession> sessions,
     ProgramDay day,
     bool open,
+    int openDay,
   ) {
     final session = _sessionFor(sessions, day);
     final exercises = session?.exercises ?? const <SessionExercise>[];
@@ -344,7 +216,7 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         GestureDetector(
-          onTap: () => setState(() => _openDay = open ? -1 : day.dayOfWeek),
+          onTap: () => _view.toggleDay(day.dayOfWeek, openDay: openDay),
           behavior: HitTestBehavior.opaque,
           child: Container(
             width: 22,
@@ -366,7 +238,7 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
         const SizedBox(width: 12),
         Expanded(
           child: GestureDetector(
-            onTap: () => setState(() => _openDay = open ? -1 : day.dayOfWeek),
+            onTap: () => _view.toggleDay(day.dayOfWeek, openDay: openDay),
             behavior: HitTestBehavior.opaque,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -404,56 +276,6 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
     );
   }
 
-  Widget _exerciseCard(AppLocalizations l, List<SessionExercise> exercises) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF101010),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.hairline),
-      ),
-      child: Column(
-        children: [
-          for (var i = 0; i < exercises.length; i++)
-            Container(
-              padding: const EdgeInsets.fromLTRB(8, 7, 10, 7),
-              decoration: BoxDecoration(
-                border: i == 0
-                    ? null
-                    : const Border(top: BorderSide(color: AppColors.hairline, width: 1)),
-              ),
-              child: Row(
-                children: [
-                  _thumb(context, exercises[i]),
-                  const SizedBox(width: 9),
-                  Expanded(
-                    child: ScriptText(
-                      exercises[i].name,
-                      maxLines: 2,
-                      style: AppTypography.bodyText.copyWith(fontSize: 11, color: AppColors.textPrimary),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    '${exercises[i].sets} × ${exercises[i].reps}',
-                    style: AppTypography.stat.copyWith(fontSize: 12, color: AppColors.textPrimary),
-                  ),
-                  const SizedBox(width: 8),
-                  SizedBox(
-                    width: 42,
-                    child: Text(
-                      l.programRestShort(exercises[i].restSeconds),
-                      textAlign: TextAlign.right,
-                      style: AppTypography.caption.copyWith(fontSize: 8.5, color: AppColors.textDim),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
   /// The exercise's own catalogue picture. A row with no catalogue entry keeps
   /// an empty tile: a borrowed photo would be a different exercise.
   Widget _thumb(BuildContext context, SessionExercise exercise) {
@@ -468,12 +290,13 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
                 color: AppColors.surfaceAlt,
                 child: const Icon(Icons.image_not_supported_outlined, size: 15, color: AppColors.textDim),
               )
-            : Image.network(
-                '${ApiConfig.normalizedBaseUrl}$path',
+            : NetworkPhoto(
+                url: '${ApiConfig.normalizedBaseUrl}$path',
                 fit: BoxFit.cover,
-                cacheWidth:
+                decodeWidth:
                     (40 * MediaQuery.of(context).devicePixelRatio).round(),
-                errorBuilder: (context, error, stack) => Container(
+                placeholder: Container(color: AppColors.surfaceAlt),
+                fallback: Container(
                   color: AppColors.surfaceAlt,
                   child: const Icon(Icons.image_not_supported_outlined, size: 15, color: AppColors.textDim),
                 ),
@@ -502,91 +325,6 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
   }
 
   // ---------------------------------------------------------------- the foot
-
-  Widget _footer(AppLocalizations l, TrainingProgram program) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
-      decoration: const BoxDecoration(
-        color: AppColors.background,
-        border: Border(top: BorderSide(color: AppColors.hairline, width: 1)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${program.assignedClients}',
-                  style: AppTypography.stat.copyWith(fontSize: 16, color: AppColors.textPrimary),
-                ),
-                const SizedBox(height: 3),
-                ScriptText(
-                  l.plansAssignedTo(program.assignedClients),
-                  maxLines: 2,
-                  style: AppTypography.caption.copyWith(fontSize: 9.5, color: AppColors.textSecondary),
-                ),
-              ],
-            ),
-          ),
-          // The two buttons and the count share one row. At a narrow phone the
-          // labels ran 63 pixels past the edge, so each button can shrink and
-          // its label scales down instead of overflowing.
-          Flexible(
-            child: GestureDetector(
-              onTap: () => AssignSheet.show(context),
-              child: Container(
-                height: 40,
-                padding: const EdgeInsets.symmetric(horizontal: 15),
-                decoration:
-                    BoxDecoration(color: AppColors.red, borderRadius: BorderRadius.circular(12)),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.add_rounded, size: 16, color: Colors.white),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          l.programAssignClient,
-                          style: AppTypography.label.copyWith(fontSize: 11.5, color: Colors.white),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 9),
-          Flexible(
-            child: GestureDetector(
-              onTap: () => _openEditor(context, program),
-              child: Container(
-                height: 40,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceAlt,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.hairlineStrong),
-                ),
-                child: Center(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      l.programEdit,
-                      style: AppTypography.label.copyWith(fontSize: 11.5, color: AppColors.textPrimary),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Future<void> _openEditor(BuildContext context, TrainingProgram program) async {
     await Navigator.of(context).push(

@@ -1,7 +1,5 @@
 import 'dart:async';
-import 'dart:typed_data';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -19,9 +17,14 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../di/chat_module.dart';
 import '../../domain/chat_message.dart';
 import '../chat_thread_cubit.dart';
+import '../voice_note_cubit.dart';
+import '../widgets/pending_message_bubble.dart';
 import '../pending_message.dart';
 import '../widgets/chat_day_divider.dart';
-import '../widgets/chat_voice_note.dart';
+import '../widgets/chat_message_row.dart';
+import '../../../../core/observability/app_log.dart';
+
+part 'chat_thread_screen_sections.dart';
 
 /// One thread with one client.
 ///
@@ -53,9 +56,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
   ChatThreadCubit? _cubit;
   bool _landedOnNewest = false;
   final VoiceRecorder _recorder = VoiceRecorder();
-  Timer? _tick;
-  bool _recording = false;
-  int _recordedSeconds = 0;
+  final VoiceNoteCubit _voice = VoiceNoteCubit();
 
   @override
   void didChangeDependencies() {
@@ -70,12 +71,21 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
         );
     _cubit = cubit;
     cubit.load();
+    // Scrolled to the oldest message on screen: ask for the page before it.
+    _scroll.addListener(_maybeLoadOlder);
+  }
+
+  void _maybeLoadOlder() {
+    if (!_scroll.hasClients) return;
+    if (_scroll.position.pixels > 48) return;
+    _cubit?.loadOlder();
   }
 
   @override
   void dispose() {
+    _scroll.removeListener(_maybeLoadOlder);
     if (widget.controller == null) _cubit?.close();
-    _tick?.cancel();
+    _voice.close();
     _recorder.dispose();
     _text.dispose();
     _scroll.dispose();
@@ -111,12 +121,13 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
   /// no recorder writes no file; both are said out loud instead of a timer that
   /// counts for nothing.
   Future<void> _startRecording() async {
-    if (_recording) return;
+    if (_voice.state.recording) return;
     final l = AppLocalizations.of(context);
     bool started;
     try {
       started = await _recorder.start();
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('chat_thread_screen', error, stack);
       started = false;
     }
     if (!mounted) return;
@@ -126,34 +137,19 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
         ..showSnackBar(SnackBar(content: ScriptText(l.chatMicDenied)));
       return;
     }
-    setState(() {
-      _recording = true;
-      _recordedSeconds = 0;
-    });
-    _tick?.cancel();
-    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() => _recordedSeconds += 1);
-    });
+    _voice.start();
   }
 
   Future<void> _cancelRecording() async {
-    _tick?.cancel();
+    _voice.cancel();
     await _recorder.cancel();
-    if (!mounted) return;
-    setState(() {
-      _recording = false;
-      _recordedSeconds = 0;
-    });
   }
 
   Future<void> _sendRecording() async {
     final l = AppLocalizations.of(context);
-    _tick?.cancel();
-    final seconds = _recordedSeconds;
-    setState(() => _recording = false);
+    final seconds = _voice.stop();
     final bytes = await _recorder.stop();
     if (!mounted) return;
-    setState(() => _recordedSeconds = 0);
     if (bytes == null || seconds < 1) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -181,219 +177,9 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
     if (cubit == null) return const SizedBox.shrink();
     return BlocBuilder<ChatThreadCubit, ChatThreadState>(
       bloc: cubit,
-      builder: (context, state) => _body(context, cubit, state),
-    );
-  }
-
-  Widget _body(BuildContext context, ChatThreadCubit cubit, ChatThreadState state) {
-    final l = AppLocalizations.of(context);
-    final messages = state.messages;
-
-    // A thread opens on its newest message, not on its first one. The list has
-    // no size until the first frame with rows in it, so the jump waits for it.
-    if (messages.isNotEmpty && !_landedOnNewest) {
-      _landedOnNewest = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
-      });
-    }
-
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.fromLTRB(8, 6, 16, 8),
-              decoration: const BoxDecoration(
-                border: Border(bottom: BorderSide(color: AppColors.hairline)),
-              ),
-              child: Row(
-                children: [
-                  BackChevron(onTap: () => Navigator.of(context).maybePop()),
-                  const SizedBox(width: 4),
-                  _avatar(l),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ScriptText(
-                          widget.clientName.isEmpty ? l.clientNoName : widget.clientName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.title.copyWith(fontSize: 15.5),
-                        ),
-                        const SizedBox(height: 2),
-                        ScriptText(
-                          messages.isEmpty
-                              ? l.noMessagesYet
-                              : l.chatLastMessage(DateLabels.time(messages.last.sentAt)),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.caption.copyWith(fontSize: 10, color: AppColors.textDim),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: state.hasFailed && messages.isEmpty
-                  ? Center(
-                      child: LoadErrorState(
-                        title: l.loadErrorTitle,
-                        message: l.loadErrorBody,
-                        retryLabel: l.retry,
-                        onRetry: state.busy ? null : cubit.load,
-                      ),
-                    )
-                  : messages.isEmpty && state.pending.isEmpty
-                      ? Center(
-                          child: EmptyState(
-                            icon: Icons.chat_bubble_outline_rounded,
-                            title: l.chatEmptyThread,
-                          ),
-                        )
-                      : ListView(
-                          controller: _scroll,
-                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                          children: _timeline(l, messages, state.pending),
-                        ),
-            ),
-            Container(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
-                border: Border(top: BorderSide(color: AppColors.hairline)),
-              ),
-              child: _recording
-                  ? Row(
-                      children: [
-                        Container(
-                          width: 10,
-                          height: 10,
-                          decoration: const BoxDecoration(color: AppColors.red, shape: BoxShape.circle),
-                        ),
-                        const SizedBox(width: 9),
-                        Text(_clock(_recordedSeconds),
-                            style: AppTypography.title.copyWith(fontSize: 15, fontFeatures: const [])),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: ScriptText(l.chatRecording,
-                              style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.textMuted)),
-                        ),
-                        GestureDetector(
-                          onTap: _cancelRecording,
-                          behavior: HitTestBehavior.opaque,
-                          child: Container(
-                            height: 40,
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            decoration: BoxDecoration(
-                              color: AppColors.field,
-                              borderRadius: BorderRadius.circular(11),
-                              border: Border.all(color: AppColors.hairline),
-                            ),
-                            alignment: Alignment.center,
-                            child: ScriptText(l.chatCancel,
-                                style: AppTypography.caption.copyWith(fontSize: 11.5)),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        GestureDetector(
-                          onTap: _sendRecording,
-                          behavior: HitTestBehavior.opaque,
-                          child: Container(
-                            height: 40,
-                            width: 46,
-                            decoration: BoxDecoration(color: AppColors.red, borderRadius: BorderRadius.circular(11)),
-                            child: const Icon(Icons.send_rounded, size: 17, color: Colors.white),
-                          ),
-                        ),
-                      ],
-                    )
-                  : Row(
-                children: [
-                  GestureDetector(
-                    onTap: _sendPhoto,
-                    behavior: HitTestBehavior.opaque,
-                    child: Container(
-                      height: 46,
-                      width: 46,
-                      decoration: BoxDecoration(
-                        color: AppColors.field,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.hairline),
-                      ),
-                      child: const Icon(Icons.image_outlined, size: 19, color: AppColors.textMuted),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  GestureDetector(
-                    onTap: _startRecording,
-                    behavior: HitTestBehavior.opaque,
-                    child: Container(
-                      height: 46,
-                      width: 40,
-                      decoration: BoxDecoration(
-                        color: AppColors.field,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.hairline),
-                      ),
-                      child: const Icon(Icons.mic_none_rounded, size: 19, color: AppColors.textMuted),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Container(
-                      height: 46,
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      decoration: BoxDecoration(
-                        color: AppColors.field,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.hairline),
-                      ),
-                      child: Center(
-                        child: TextField(
-                          controller: _text,
-                          style: AppTypography.label.copyWith(fontSize: 14),
-                          textInputAction: TextInputAction.send,
-                          onSubmitted: (_) => _send(),
-                          decoration: InputDecoration(
-                            isDense: true,
-                            filled: false,
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            contentPadding: EdgeInsets.zero,
-                            hintText: l.chatHint,
-                            hintStyle: AppTypography.subtitle
-                                .copyWith(fontSize: 13, color: AppColors.placeholder),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  GestureDetector(
-                    onTap: _send,
-                    behavior: HitTestBehavior.opaque,
-                    child: Container(
-                      height: 46,
-                      width: 46,
-                      decoration: BoxDecoration(
-                        color: AppColors.red,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(Icons.send_rounded, size: 18, color: Colors.white),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+      builder: (context, state) => BlocBuilder<VoiceNoteCubit, VoiceNoteState>(
+        bloc: _voice,
+        builder: (context, voice) => _body(context, cubit, state, voice),
       ),
     );
   }
@@ -413,12 +199,19 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
         lastDay = day;
         rows.add(chatDayDivider(l, day, message.sentAt, first: i == 0));
       }
-      rows.add(_message(l, message));
+      rows.add(ChatMessageRow(
+                      message: message,
+                      senderName: _senderName(l),
+                      onLongPress: () => _showMessageMenu(l, message),
+                    ));
     }
     // What the coach just sent sits under the last confirmed message, in the
     // order he sent it, until the server has each one.
     for (final local in pending) {
-      rows.add(_pendingBubble(l, local));
+      rows.add(PendingMessageBubble(
+          local: local,
+          onRetry: (message) => _cubit?.retry(message),
+        ));
     }
     return rows;
   }
@@ -426,126 +219,6 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
   /// A message that is on its way. It looks like the bubble it will become, and
   /// says quietly that it is still going. One that failed says so and offers
   /// the retry on the bubble itself.
-  Widget _pendingBubble(AppLocalizations l, PendingMessage local) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          ScriptText(
-            '${l.chatYou} · ${local.failed ? l.chatSendFailed : l.chatSending}',
-            style: AppTypography.caption.copyWith(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w600,
-              color: local.failed ? AppColors.red : Colors.white70,
-            ),
-          ),
-          const SizedBox(height: 4),
-          // A uniform border with a bar on one edge: Flutter cannot paint a
-          // border whose sides differ once the corners are rounded, and the
-          // bubble is rounded. The bar sits on top of the edge it marks, so the
-          // bubble looks the same and debug builds stop asserting.
-          Container(
-            constraints: const BoxConstraints(maxWidth: 300),
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              color: const Color(0x1AE6171F),
-              borderRadius: const BorderRadiusDirectional.horizontal(start: Radius.circular(12)),
-              border: Border.all(color: const Color(0x4DE6171F)),
-            ),
-            child: Stack(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
-                  child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (local.isImage)
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.memory(
-                      Uint8List.fromList(local.localBytes!),
-                      width: 220,
-                      fit: BoxFit.cover,
-                      cacheWidth:
-                          (220 * MediaQuery.of(context).devicePixelRatio).round(),
-                    ),
-                  )
-                else if (local.isAudio)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.mic_rounded, size: 16, color: Colors.white70),
-                      const SizedBox(width: 8),
-                      ScriptText(
-                        '${l.chatVoiceNote} · ${_clockText(local.seconds)}',
-                        style: AppTypography.caption.copyWith(fontSize: 10, color: Colors.white70),
-                      ),
-                    ],
-                  )
-                else
-                  ScriptText(
-                    local.body,
-                    style: AppTypography.bodyText.copyWith(fontSize: 13.5, color: Colors.white),
-                  ),
-                if (local.failed)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: GestureDetector(
-                      onTap: () => _cubit?.retry(local),
-                      behavior: HitTestBehavior.opaque,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.refresh_rounded, size: 14, color: AppColors.red),
-                          const SizedBox(width: 4),
-                          ScriptText(l.retry,
-                              style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.red)),
-                        ],
-                      ),
-                    ),
-                  )
-                else
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const SizedBox(
-                          width: 10,
-                          height: 10,
-                          child: CircularProgressIndicator(strokeWidth: 1.5, color: Colors.white54),
-                        ),
-                        const SizedBox(width: 6),
-                        ScriptText(l.chatSending,
-                            style: AppTypography.caption.copyWith(fontSize: 10, color: Colors.white54)),
-                      ],
-                    ),
-                  ),
-              ],
-                  ),
-                ),
-                PositionedDirectional(
-                  top: 0,
-                  bottom: 0,
-                  end: 0,
-                  child: Container(width: 2, color: local.failed ? AppColors.red : AppColors.red),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 2),
-        ],
-      ),
-    );
-  }
-
-  String _clockText(int? seconds) {
-    if (seconds == null) return '--:--';
-    final m = (seconds ~/ 60).toString().padLeft(2, '0');
-    final s = (seconds % 60).toString().padLeft(2, '0');
-    return '$m:$s';
-  }
 
   /// A long press offers the two kinds of delete. A message that never reached
   /// the server has nothing to delete.
@@ -599,155 +272,6 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
   }
 
   /// A message taken back from both sides: one quiet row where it was.
-  Widget _deletedMessage(AppLocalizations l, ChatMessage message) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Align(
-          alignment: message.fromMe
-              ? AlignmentDirectional.centerEnd
-              : AlignmentDirectional.centerStart,
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceCard,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.hairline),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.block, size: 14, color: AppColors.textDim),
-                const SizedBox(width: 6),
-                ScriptText(l.chatDeleted,
-                    style: AppTypography.caption.copyWith(
-                        fontSize: 12, fontStyle: FontStyle.italic, color: AppColors.textDim)),
-              ],
-            ),
-          ),
-        ),
-      );
-
-  Widget _message(AppLocalizations l, ChatMessage message) {
-    if (message.isDeleted) return _deletedMessage(l, message);
-    final mine = message.fromMe;
-    final label = mine ? '${l.chatYou} · ${DateLabels.time(message.sentAt)}' : _senderName(l);
-    final border = BorderSide(color: mine ? AppColors.red : const Color(0xFF3A3A3D), width: 2);
-    final radius = mine
-        ? const BorderRadiusDirectional.horizontal(start: Radius.circular(12))
-        : const BorderRadiusDirectional.horizontal(end: Radius.circular(12));
-    return GestureDetector(
-      onLongPress: () => _showMessageMenu(l, message),
-      child: Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-        children: [
-          ScriptText(
-            label,
-            style: AppTypography.caption.copyWith(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w600,
-              color: mine ? const Color(0xFFFF5A60) : Colors.white70,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Container(
-            constraints: const BoxConstraints(maxWidth: 300),
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              color: mine ? const Color(0x1AE6171F) : const Color(0xFF141414),
-              borderRadius: radius,
-              border: Border.all(color: mine ? const Color(0x4DE6171F) : AppColors.hairline),
-            ),
-            child: Stack(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
-                  child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (message.body.isNotEmpty)
-                  ScriptText(
-                    message.body,
-                    style: AppTypography.caption.copyWith(
-                      fontSize: 11.5,
-                      height: 1.5,
-                      color: mine ? Colors.white : const Color(0xFFE8E8EA),
-                    ),
-                  ),
-                if (message.isImage) ...[
-                  const SizedBox(height: 7),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    // A picture in a thread is read more than once, so it is kept
-                    // on the phone instead of fetched again on every rebuild.
-                    child: CachedNetworkImage(
-                      imageUrl: message.attachmentUrl!,
-                      width: 240,
-                      height: 180,
-                      fit: BoxFit.cover,
-                      memCacheWidth: 480,
-                      placeholder: (context, url) => Container(
-                        width: 240,
-                        height: 180,
-                        color: AppColors.surfaceAlt,
-                      ),
-                      errorWidget: (context, url, error) => Container(
-                        width: 240,
-                        height: 180,
-                        color: AppColors.surfaceAlt,
-                        child: const Icon(Icons.image_not_supported_outlined, size: 16, color: AppColors.textDim),
-                      ),
-                    ),
-                  ),
-                ],
-                if (message.isAudio) ...[
-                  const SizedBox(height: 7),
-                  ChatVoiceNote(
-                    url: message.attachmentUrl!,
-                    mine: mine,
-                    label: l.chatVoiceNote,
-                    knownSeconds: message.durationSeconds,
-                  ),
-                ],
-                if (message.isVideo) ...[
-                  const SizedBox(height: 7),
-                  Container(
-                    width: 240,
-                    height: 76,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1C1C1C),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.hairline),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.play_circle_fill_rounded, size: 22, color: AppColors.textMuted),
-                        const SizedBox(width: 7),
-                        ScriptText(l.chatVideo, style: AppTypography.caption.copyWith(fontSize: 11)),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
-                  ),
-                ),
-                PositionedDirectional(
-                  top: 0,
-                  bottom: 0,
-                  start: mine ? null : 0,
-                  end: mine ? 0 : null,
-                  child: Container(width: border.width, color: border.color),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-      ),
-    );
-  }
-
   String _clock(int seconds) {
     final minutes = (seconds ~/ 60).toString().padLeft(2, '0');
     final rest = (seconds % 60).toString().padLeft(2, '0');

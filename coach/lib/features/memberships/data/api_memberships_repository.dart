@@ -2,6 +2,7 @@ import '../../../core/network/api_client.dart';
 import '../domain/coach_plan.dart';
 import '../domain/coach_subscription.dart';
 import 'memberships_repository.dart';
+import '../../../core/utils/json_value.dart';
 
 /// Memberships through the FIT CLUB API. The club reviews the receipts; this
 /// reads and writes only what belongs to the coach.
@@ -16,7 +17,7 @@ class ApiMembershipsRepository implements MembershipsRepository {
   DateTime? _date(Object? raw) {
     final text = raw is String ? raw : null;
     if (text == null || text.isEmpty) return null;
-    return DateTime.tryParse(text)?.toLocal();
+    return JsonValue.date(text);
   }
 
   List<Map<String, dynamic>> _items(Object? data) => data is Map<String, dynamic>

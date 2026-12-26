@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { APPLICATIONS_PAGE_SIZE, listApplications, reviewApplication } from '../../data/applications';
+import { offerUndo } from '../../lib/undo';
 import { APPLICATION_STATUS_LABELS, type CoachApplication } from '../../domain/application';
 import type { ApplicationStatus } from '../../lib/database.types';
 import { formatDay, formatTimestamp } from '../../lib/format';
@@ -14,6 +15,7 @@ import { Notice } from '../../ui/Notice';
 import { Pagination } from '../../ui/Pagination';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Skeleton } from '../../ui/Skeleton';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { DocumentLink } from '../receipts/DocumentLink';
 import { ReceiptPreview } from '../receipts/ReceiptPreview';
 import { t, tt } from '../../lib/copy';
@@ -63,6 +65,11 @@ export default function ApplicationsPage() {
   const review = useMutation({
     mutationFn: (input: { applicationId: string; approve: boolean; note: string | null }) => reviewApplication(input),
     onSuccess: async () => {
+      offerUndo({
+        message: t('قرار طلب المدرب'),
+        onUndo: null,
+        noUndoReason: t('الإجراء ده بيسجّل حركة على السيرفر ومفيش رجوع من الشاشة: التصحيح إجراء على السيرفر.'),
+      });
       setSelectedId(null);
       await queryClient.invalidateQueries({ queryKey: ['applications'] });
       await queryClient.invalidateQueries({ queryKey: ['overview'] });
@@ -226,6 +233,7 @@ function ApplicationDetail(props: {
 }) {
   const { application } = props;
   const [note, setNote] = useState('');
+  const [pending, setPending] = useState<'approve' | 'reject' | null>(null);
   const open = application.status === 'pending' || application.status === 'draft';
   return (
     <div className="pane-enter flex min-h-0 flex-1 flex-col">
@@ -235,8 +243,10 @@ function ApplicationDetail(props: {
         status={<Badge tone={STATUS_TONE[application.status]}>{APPLICATION_STATUS_LABELS[application.status]}</Badge>}
         line={
           <>
-            {application.submittedAt ? `Submitted ${formatTimestamp(application.submittedAt)}` : `Created ${formatDay(application.createdAt)}`}
-            {open ? <span className="text-gold/90">{` / ${waitingLabel(application)}`}</span> : null}
+            {application.submittedAt
+              ? tt`أُرسل ${formatTimestamp(application.submittedAt)}`
+              : tt`أُنشئ ${formatDay(application.createdAt)}`}
+            {open ? <span className="text-gold/90">{tt` / ${waitingLabel(application)}`}</span> : null}
           </>
         }
       />
@@ -310,14 +320,14 @@ function ApplicationDetail(props: {
                 loading={props.busy}
                 disabled={application.verificationPath === null}
                 title={application.verificationPath === null ? t('قاعدة البيانات بترفض القبول من غير مستند إثبات.') : undefined}
-                onClick={() => props.onReview(true, note.trim() === '' ? null : note.trim())}
+                onClick={() => setPending('approve')}
               >
                 {' '}{t('قبول')}{' '}</Button>
               <Button
                 size="sm"
                 variant="secondary"
                 disabled={props.busy}
-                onClick={() => props.onReview(false, note.trim() === '' ? null : note.trim())}
+                onClick={() => setPending('reject')}
               >
                 {' '}{t('رفض')}{' '}</Button>
             </div>
@@ -333,8 +343,12 @@ function ApplicationDetail(props: {
           <div>
             <p className="text-[13px] text-fg-secondary">
               {application.status === 'rejected' ? t('مرفوض') : t('مقبول')}
-              {application.reviewedAt ? ` on ${formatTimestamp(application.reviewedAt)}` : ''}
-              {application.reviewedByName ? ` by ${application.reviewedByName}` : application.reviewedAt ? ' by an account that is no longer readable' : ''}
+              {application.reviewedAt ? tt` في ${formatTimestamp(application.reviewedAt)}` : ''}
+              {application.reviewedByName
+                ? tt` بواسطة ${application.reviewedByName}`
+                : application.reviewedAt
+                  ? t(' بواسطة حساب لم يعد مقروءًا')
+                  : ''}
             </p>
             {application.reviewNote ? (
               <p className="mt-1 text-[12px] leading-relaxed text-fg-dim">{t('ملاحظة:')}{' '}{application.reviewNote}</p>
@@ -344,6 +358,30 @@ function ApplicationDetail(props: {
           </div>
         )}
       </ActionBar>
+
+      <ConfirmDialog
+        open={pending !== null}
+        title={pending === 'approve' ? t('قبول الطلب؟') : t('رفض الطلب؟')}
+        body={
+          pending === 'approve'
+            ? t('القبول بيرقّي الحساب لمدرب، ويكتب صفه في الدليل، ويبعتله بريد بالنتيجة. القرار مش بيتلغى من الكونسول.')
+            : t('الرفض بيقفل الطلب بس، والحساب بيفضل زي ما هو، والسبب اللي كتبته يوصل للمتقدم.')
+        }
+        facts={[
+          { label: t('المتقدم'), value: application.fullName ?? t('متقدم من غير اسم') },
+          { label: t('البريد الإلكتروني'), value: application.email ?? t('غير مذكور') },
+          { label: t('الموبايل'), value: application.phone ?? t('غير مذكور') },
+        ]}
+        warning={pending === 'approve' ? t('الترقية مش بترجع بضغطة: إرجاع الحساب لعميل إجراء على الخادم.') : null}
+        confirmLabel={pending === 'approve' ? t('أيوه، اقبل ورقّي') : t('أيوه، ارفض')}
+        busy={props.busy}
+        onConfirm={() => {
+          const decision = pending;
+          setPending(null);
+          if (decision) props.onReview(decision === 'approve', note.trim() === '' ? null : note.trim());
+        }}
+        onClose={() => setPending(null)}
+      />
     </div>
   );
 }

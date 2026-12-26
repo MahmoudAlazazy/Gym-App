@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PLANS_PAGE_SIZE, listPlans, reviewPlan, type PlanReviewStatus, type PlanRow } from '../../data/plans';
+import { offerUndo } from '../../lib/undo';
 import { formatCents } from '../../domain/money';
 import { formatDay } from '../../lib/format';
 import { Badge } from '../../ui/Badge';
@@ -13,6 +14,7 @@ import { Notice } from '../../ui/Notice';
 import { Pagination } from '../../ui/Pagination';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Skeleton } from '../../ui/Skeleton';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { t, tt } from '../../lib/copy';
 import { initials } from '../applications/ApplicationsPage';
 
@@ -45,7 +47,14 @@ function intervalLabel(months: number): string {
  * Approving puts it on sale; refusing keeps it off sale and carries the reason
  * back to him.
  */
-export default function PlansPage() {
+/**
+ * The review queue for the tiers a coach sells.
+ *
+ * `embedded` drops this page's own header when it is mounted inside another
+ * page: one page-level title is enough, and the section label above it says
+ * what the queue is.
+ */
+export default function PlansPage({ embedded = false }: { embedded?: boolean }) {
   const [status, setStatus] = useState<PlanReviewStatus | ''>('pending');
   const [page, setPage] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -60,6 +69,11 @@ export default function PlansPage() {
   const review = useMutation({
     mutationFn: (input: { planId: string; approve: boolean; note: string | null }) => reviewPlan(input),
     onSuccess: async () => {
+      offerUndo({
+        message: t('قرار الباقة'),
+        onUndo: null,
+        noUndoReason: t('الإجراء ده بيسجّل حركة على السيرفر ومفيش رجوع من الشاشة: التصحيح إجراء على السيرفر.'),
+      });
       setSelectedId(null);
       await queryClient.invalidateQueries({ queryKey: ['plans'] });
       await queryClient.invalidateQueries({ queryKey: ['coaches'] });
@@ -185,12 +199,14 @@ export default function PlansPage() {
   );
 
   return (
-    <div className="space-y-6">
-      <ScreenHeader
-        eyebrow={t('باقات المدربين')}
-        title={t('باقات المدربين')}
-        subtitle={t('الباقة مبتظهرش للعملاء ومبتتباعش غير بعد الموافقة هنا. الرفض بيسيبها مقفولة وبيرجّع السبب للمدرب.')}
-      />
+    <div className={embedded ? 'space-y-3' : 'space-y-6'}>
+      {embedded ? null : (
+        <ScreenHeader
+          eyebrow={t('باقات المدربين')}
+          title={t('باقات المدربين')}
+          subtitle={t('الباقة مبتظهرش للعملاء ومبتتباعش غير بعد الموافقة هنا. الرفض بيسيبها مقفولة وبيرجّع السبب للمدرب.')}
+        />
+      )}
 
       {review.isError ? (
         <Notice tone="error" title={t('المراجعة ما تمتش')}>
@@ -208,6 +224,8 @@ export default function PlansPage() {
               {' '}{t('أعد المحاولة')}{' '}</Button>
           }
         />
+      ) : selectedId === null ? (
+        <section className="surface-raised rounded-card flex min-h-[22rem] flex-col overflow-hidden">{list}</section>
       ) : (
         <MasterDetail list={list} detail={detail} />
       )}
@@ -222,6 +240,7 @@ function PlanDetail(props: {
   onReview: (approve: boolean, note: string | null) => void;
 }) {
   const { plan } = props;
+  const [pending, setPending] = useState<'approve' | 'reject' | null>(null);
   const [note, setNote] = useState('');
   const open = plan.reviewStatus === 'pending';
 
@@ -291,14 +310,14 @@ function PlanDetail(props: {
               <Button
                 size="sm"
                 loading={props.busy}
-                onClick={() => props.onReview(true, note.trim() === '' ? null : note.trim())}
+                onClick={() => setPending('approve')}
               >
                 {' '}{t('اعرضها للبيع')}{' '}</Button>
               <Button
                 size="sm"
                 variant="secondary"
                 disabled={props.busy}
-                onClick={() => props.onReview(false, note.trim() === '' ? null : note.trim())}
+                onClick={() => setPending('reject')}
               >
                 {' '}{t('ارفض')}{' '}</Button>
             </div>
@@ -324,6 +343,30 @@ function PlanDetail(props: {
           </div>
         )}
       </ActionBar>
+
+      <ConfirmDialog
+        open={pending !== null}
+        title={pending === 'approve' ? t('اعرض الباقة للبيع؟') : t('رفض الباقة؟')}
+        body={
+          pending === 'approve'
+            ? t('الموافقة بتعرض الباقة على العملاء في تطبيقهم، وبعدها العميل يقدر يشترك ويدفع فيها.')
+            : t('الرفض بيسيب الباقة مقفولة ومش بتظهر للعملاء، والسبب اللي كتبته بيرجع للمدرب.')
+        }
+        facts={[
+          { label: t('المدرب'), value: plan.coachName ?? t('مدرب من غير اسم') },
+          { label: t('الباقة'), value: plan.nameAr ?? plan.name },
+          { label: t('السعر'), value: formatCents(plan.priceCents, plan.currency) },
+          { label: t('المدة'), value: intervalLabel(plan.intervalMonths) },
+        ]}
+        confirmLabel={pending === 'approve' ? t('أيوه، اعرضها') : t('أيوه، ارفض')}
+        busy={props.busy}
+        onConfirm={() => {
+          const decision = pending;
+          setPending(null);
+          if (decision) props.onReview(decision === 'approve', note.trim() === '' ? null : note.trim());
+        }}
+        onClose={() => setPending(null)}
+      />
     </div>
   );
 }

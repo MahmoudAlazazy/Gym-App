@@ -54,11 +54,19 @@ route({
       throw new ApiError(401, 'google_email_unverified', 'Google reports that email as unverified.');
     }
     const email = String(payload.email).toLowerCase();
-    const existing = await one<any>(`select id, role, status from api.users where lower(email) = $1`, [email]);
+    const existing = await one<any>(
+      `select id, role, status, deleted_at from api.users where lower(email) = $1`,
+      [email],
+    );
 
     let created = false;
     let userId: string;
     if (existing) {
+      // A soft-deleted row keeps status='active', so without this check Google
+      // sign-in quietly brought a deleted account back to life.
+      if (existing.deleted_at) {
+        throw new ApiError(403, 'account_deleted', 'This account was deleted and cannot be used again.');
+      }
       if (existing.status !== 'active') throw new ApiError(403, 'account_suspended', 'This account is suspended.');
       userId = existing.id;
       await q(

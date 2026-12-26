@@ -6,6 +6,7 @@ import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../onboarding/domain/entities/goal_profile.dart';
 import '../../domain/entities/nutrition_target.dart';
 import '../../domain/entities/target_suggestion.dart';
+import '../targets_controller.dart';
 
 /// The coach's side of the targets flow: what the app suggested, why, and the
 /// decision. Nothing here is a target until he approves it.
@@ -46,50 +47,39 @@ class TargetsScreen extends StatefulWidget {
 }
 
 class _TargetsScreenState extends State<TargetsScreen> {
-  late int _kcal = widget.suggestion.energyKcal;
-  late int _protein = widget.suggestion.proteinG;
-  late int _carb = widget.suggestion.carbG;
-  late int _fat = widget.suggestion.fatG;
-  bool _saving = false;
-  String? _error;
-  NutritionTarget? _approved;
+  late final TargetsController _page = TargetsController(
+    suggestion: widget.suggestion,
+    approve: widget.onApprove,
+  );
 
-  bool get _changed =>
-      _kcal != widget.suggestion.energyKcal ||
-      _protein != widget.suggestion.proteinG ||
-      _carb != widget.suggestion.carbG ||
-      _fat != widget.suggestion.fatG;
+  @override
+  void dispose() {
+    _page.dispose();
+    super.dispose();
+  }
 
   Future<void> _approve() async {
-    final approve = widget.onApprove;
-    if (approve == null) return;
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    try {
-      final saved = await approve(_kcal, _protein, _carb, _fat);
-      if (!mounted) return;
-      setState(() => _approved = saved);
-    } catch (e) {
-      if (!mounted) return;
-      setState(
-          () => _error = AppLocalizations.of(context).targetsNotApproved('$e'));
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
+    final t = AppLocalizations.of(context);
+    await _page.run((Object error) => t.targetsNotApproved('$error'));
   }
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _page,
+      builder: (context, _) => _pageView(context),
+    );
+  }
+
+  Widget _pageView(BuildContext context) {
     final inputs = widget.suggestion.inputs;
-    final active = _approved ?? widget.current;
+    final active = _page.approved ?? widget.current;
     // Nothing to accept when the numbers on screen are the target he is on.
     final pending = active == null ||
-        active.energyKcal != _kcal ||
-        active.proteinG != _protein ||
-        active.carbG != _carb ||
-        active.fatG != _fat;
+        active.energyKcal != _page.kcal ||
+        active.proteinG != _page.protein ||
+        active.carbG != _page.carb ||
+        active.fatG != _page.fat;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -170,45 +160,45 @@ class _TargetsScreenState extends State<TargetsScreen> {
                   if (!widget.readOnly) ...[
                     const SizedBox(height: 12),
                     _card(
-                      title: _changed
+                      title: _page.changed
                           ? AppLocalizations.of(context).targetsChanged
                           : AppLocalizations.of(context).targetsSuggestion,
                       child: Column(
                         children: [
                           if (widget.readOnly) ...[
                             _input(AppLocalizations.of(context).targetsCalories,
-                                '$_kcal'),
+                                '$_page.kcal'),
                             _input(AppLocalizations.of(context).targetsProtein,
-                                '$_protein'),
+                                '$_page.protein'),
                             _input(AppLocalizations.of(context).targetsCarbs,
-                                '$_carb'),
+                                '$_page.carb'),
                             _input(AppLocalizations.of(context).targetsFat,
-                                '$_fat'),
+                                '$_page.fat'),
                           ] else ...[
                             _numberField(
                                 AppLocalizations.of(context).targetsCalories,
-                                _kcal,
-                                (v) => setState(() => _kcal = v)),
+                                _page.kcal,
+                                (v) => _page.setKcal(v)),
                             _numberField(
                                 AppLocalizations.of(context).targetsProtein,
-                                _protein,
-                                (v) => setState(() => _protein = v)),
+                                _page.protein,
+                                (v) => _page.setProtein(v)),
                             _numberField(
                                 AppLocalizations.of(context).targetsCarbs,
-                                _carb,
-                                (v) => setState(() => _carb = v)),
+                                _page.carb,
+                                (v) => _page.setCarb(v)),
                             _numberField(
                                 AppLocalizations.of(context).targetsFat,
-                                _fat,
-                                (v) => setState(() => _fat = v)),
+                                _page.fat,
+                                (v) => _page.setFat(v)),
                           ],
                         ],
                       ),
                     ),
                   ],
-                  if (_error != null) ...[
+                  if (_page.error != null) ...[
                     const SizedBox(height: 10),
-                    Text(_error!,
+                    Text(_page.error!,
                         style: AppTypography.caption
                             .copyWith(fontSize: 12, color: AppColors.red)),
                   ],
@@ -224,9 +214,10 @@ class _TargetsScreenState extends State<TargetsScreen> {
                   child: ElevatedButton(
                     // No action wired means nothing to press: a button that
                     // only reports its own absence is not a button.
-                    onPressed: _saving || widget.onApprove == null || !pending
-                        ? null
-                        : _approve,
+                    onPressed:
+                        _page.saving || widget.onApprove == null || !pending
+                            ? null
+                            : _approve,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.red,
                       disabledBackgroundColor: AppColors.surfaceRaised,
@@ -235,7 +226,7 @@ class _TargetsScreenState extends State<TargetsScreen> {
                           borderRadius: BorderRadius.circular(12)),
                     ),
                     child: Text(
-                      _saving
+                      _page.saving
                           ? AppLocalizations.of(context).targetsApproving
                           : active == null
                               ? AppLocalizations.of(context).targetsApprove

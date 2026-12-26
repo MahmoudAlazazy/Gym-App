@@ -8,6 +8,7 @@ import '../domain/analysis_repository.dart';
 import '../domain/coach_review.dart';
 import '../domain/exercise_spec.dart';
 import '../domain/pose.dart';
+import '../../../core/observability/app_log.dart';
 
 /// One clip's analysis, as the workspace holds it.
 ///
@@ -150,7 +151,8 @@ class AnalysisCubit extends Cubit<AnalysisState> {
         review: record.review,
         loaded: true,
       ));
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('analysis_cubit', error, stack);
       if (isClosed) return;
       // Nothing stored is not a failure the coach can act on.
       emit(state.copyWith(busy: false, loaded: true));
@@ -214,7 +216,8 @@ class AnalysisCubit extends Cubit<AnalysisState> {
     if (!report.isUsable) return;
     try {
       await repository.saveReport(report);
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('analysis_cubit', error, stack);
       if (isClosed) return;
       emit(state.copyWith(notStored: true));
     }
@@ -270,7 +273,8 @@ class AnalysisCubit extends Cubit<AnalysisState> {
     emit(state.copyWith(review: review.approved(now()), sent: true));
     try {
       await repository.saveReview(review);
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('analysis_cubit', error, stack);
       if (isClosed) return true;
       emit(state.copyWith(notStored: true));
     }

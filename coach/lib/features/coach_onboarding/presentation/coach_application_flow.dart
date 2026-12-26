@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/coach_error_text.dart';
 import '../../../core/services/document_picker.dart';
@@ -8,6 +9,7 @@ import '../../../core/ui/widgets/script_text.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/coach_application_repository.dart';
 import '../domain/entities/coach_application.dart';
+import 'coach_application_cubit.dart';
 import 'screens/account_screen.dart';
 import 'screens/coach_registration_screen.dart';
 import 'screens/coach_registration_success_screen.dart';
@@ -52,28 +54,13 @@ class CoachApplicationFlow extends StatefulWidget {
 }
 
 class _CoachApplicationFlowState extends State<CoachApplicationFlow> {
-  late int _page = widget.repository.hasSession ? 1 : 0;
-  String? _email;
-  String? _password;
-  bool _busy = false;
+  late final CoachApplicationCubit _cubit =
+      CoachApplicationCubit(repository: widget.repository);
 
-  /// The document he picked, still on the phone. It is uploaded on the last
-  /// step, because uploading needs the session the account creation returns.
-  StoredDocument? _document;
-
-  /// The application that is waiting on the emailed code. It is submitted again,
-  /// unchanged, once the code is accepted and the account exists.
-  CoachApplication? _pendingApplication;
-
-  void _go(int page) => setState(() => _page = page);
-
-  /// Keeps what he typed and moves on. Nothing is sent anywhere yet.
-  void _continue(String email, String password) {
-    setState(() {
-      _email = email;
-      _password = password;
-    });
-    _go(1);
+  @override
+  void dispose() {
+    _cubit.close();
+    super.dispose();
   }
 
   Future<StoredDocument?> _pickDocument() async {
@@ -88,92 +75,37 @@ class _CoachApplicationFlowState extends State<CoachApplicationFlow> {
       bytes: picked.bytes,
       extension: picked.extension,
     );
-    _document = document;
+    _cubit.setDocument(document);
     return document;
   }
 
   Future<void> _submit(CoachApplication application) async {
     final l = AppLocalizations.of(context);
-    setState(() => _busy = true);
-    try {
-      if (!widget.repository.hasSession) {
-        final email = _email;
-        final password = _password;
-        if (email == null || password == null) {
-          throw StateError('the account details are missing');
-        }
-        final signedIn = await widget.repository.createAccount(email: email, password: password);
-        if (!mounted) return;
-        if (!signedIn) {
-          // Nothing exists on the server yet: the signup waits in a pending row
-          // until the code from the mail is entered here. The application he
-          // just filled in is kept in memory and sent after that.
-          setState(() {
-            _busy = false;
-            _pendingApplication = application;
-            _page = 3;
-          });
-          return;
-        }
-      }
-
-      final document = _document;
-      final bytes = document?.bytes;
-      final extension = document?.extension;
-      final chosen = application.verificationPath;
-      if ((bytes == null || extension == null) &&
-          chosen != null &&
-          chosen.startsWith('pending://')) {
-        // A local marker must never be stored as if it were a document on the
-        // server.
-        throw StateError('the document was not uploaded');
-      }
-      final path = bytes == null || extension == null
-          ? chosen
-          : await widget.repository.uploadDocument(bytes: bytes, extension: extension);
-
-      await widget.repository.save(application.copyWith(verificationPath: path));
-      await widget.repository.submit();
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _page = 2;
-      });
-    } catch (error) {
-      if (!mounted) return;
-      setState(() => _busy = false);
-      // The code says what happened; the sentence says what he can do. The
-      // exception itself is never put on the screen.
-      if (kDebugMode) debugPrint('coach application submit failed: $error');
-      _toast(coachErrorText(l, error));
-    }
+    final message = await _cubit.submit(
+      application,
+      errorText: (error) {
+        if (kDebugMode) debugPrint('coach application submit failed: $error');
+        return coachErrorText(l, error);
+      },
+    );
+    if (!mounted || message == null) return;
+    _toast(message);
   }
 
   /// The code from the mail. On success the account exists and the application
   /// that was waiting goes up, so the flow ends where it always did.
   Future<bool> _verifyCode(String code) async {
-    final email = _email;
-    final application = _pendingApplication;
-    if (email == null || application == null) return false;
-    setState(() => _busy = true);
-    try {
-      final ok = await widget.repository.verifyEmailCode(email: email, code: code);
-      if (!mounted) return false;
-      if (!ok) {
-        setState(() => _busy = false);
-        return false;
-      }
-      setState(() => _busy = false);
-      _pendingApplication = null;
-      await _submit(application);
-      return true;
-    } catch (error) {
-      if (!mounted) return false;
-      setState(() => _busy = false);
-      if (kDebugMode) debugPrint('coach email verification failed: $error');
-      _toast(coachErrorText(AppLocalizations.of(context), error));
-      return false;
-    }
+    final l = AppLocalizations.of(context);
+    final outcome = await _cubit.verifyCode(
+      code,
+      errorText: (error) {
+        if (kDebugMode) debugPrint('coach email verification failed: $error');
+        return coachErrorText(l, error);
+      },
+    );
+    if (!mounted) return outcome.accepted;
+    if (outcome.message != null) _toast(outcome.message!);
+    return outcome.accepted;
   }
 
   void _toast(String message) {
@@ -184,11 +116,18 @@ class _CoachApplicationFlowState extends State<CoachApplicationFlow> {
 
   @override
   Widget build(BuildContext context) {
+    return BlocBuilder<CoachApplicationCubit, CoachApplicationState>(
+      bloc: _cubit,
+      builder: (context, state) => _flow(state),
+    );
+  }
+
+  Widget _flow(CoachApplicationState state) {
     return Stack(
       children: [
-        switch (_page) {
+        switch (state.page) {
           0 => AccountScreen(
-              onContinue: _continue,
+              onContinue: _cubit.continueWithAccount,
               onSignIn: widget.onDone,
             ),
           1 => CoachRegistrationScreen(
@@ -196,17 +135,17 @@ class _CoachApplicationFlowState extends State<CoachApplicationFlow> {
               initialStep: widget.initialStep,
               onSubmit: _submit,
               onPickDocument: _pickDocument,
-              initialEmail: _email,
+              initialEmail: state.email,
             ),
           3 => CoachVerifyEmailScreen(
-              email: _email ?? '',
+              email: state.email ?? '',
               onVerify: _verifyCode,
-              onResend: () => widget.repository.resendVerificationCode(_email ?? ''),
+              onResend: () => widget.repository.resendVerificationCode(state.email ?? ''),
               onSignIn: widget.onDone,
             ),
           _ => CoachRegistrationSuccessScreen(onGoToLogin: widget.onDone),
         },
-        if (_busy)
+        if (state.busy)
           const Positioned.fill(
             child: ColoredBox(
               color: Color(0xAA000000),

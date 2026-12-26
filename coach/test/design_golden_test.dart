@@ -18,6 +18,7 @@ import 'package:fit_club_coach/features/coach_ai_analysis/data/pose_detector.dar
 import 'package:fit_club_coach/features/coach_ai_analysis/data/video_downloader.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/data/video_frame_source.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/domain/analysis_report.dart';
+import 'package:fit_club_coach/features/coach_ai_analysis/data/analysis_report_json.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/domain/analysis_repository.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/domain/coach_review.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/domain/exercise_spec.dart';
@@ -127,7 +128,7 @@ class _NoDownloader implements VideoDownloader {
 class _AnalysisRecordRepository implements AnalysisRepository {
   @override
   Future<AnalysisRecord> load(String formCheckId) async => AnalysisRecord(
-        report: AnalysisReport.fromJson(formCheckId, {
+        report: analysisReportFromJson(formCheckId, {
           'exercise_id': 'squat',
           'exercise_label': 'سكوات',
           'status': 'completed',
@@ -220,7 +221,7 @@ void main() {
     await shoot(
       tester,
       'home',
-      HomeScreen(controller: home, session: session, demo: true),
+      HomeScreen(controller: home, session: session),
       backend: demo,
     );
   });
@@ -229,7 +230,7 @@ void main() {
     final demo = DemoBackend(instant: true, at: _fixedNow);
     final clients = ClientsCubit(demo);
     await clients.load();
-    await shoot(tester, 'clients', ClientsScreen(controller: clients, demo: true), backend: demo);
+    await shoot(tester, 'clients', ClientsScreen(controller: clients), backend: demo);
   });
 
   testWidgets('client detail', (tester) async {
@@ -251,7 +252,7 @@ void main() {
     await shoot(
       tester,
       'meal-library',
-      MealLibraryScreen(controller: meals, demo: true),
+      MealLibraryScreen(controller: meals),
       backend: demo,
     );
   });
@@ -274,7 +275,7 @@ void main() {
     await shoot(
       tester,
       'conversations',
-      ConversationsScreen(controller: conversations, demo: true),
+      ConversationsScreen(controller: conversations),
       backend: demo,
     );
   });
@@ -356,7 +357,7 @@ void main() {
     await shoot(
       tester,
       'profile',
-      ProfileScreen(controller: ProfileCubit(session), session: session, demo: true),
+      ProfileScreen(controller: ProfileCubit(session), session: session),
       backend: demo,
     );
   });

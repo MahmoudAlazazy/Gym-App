@@ -89,6 +89,14 @@ class SessionGate {
       if (e.isNetwork || e.code == 'timeout') {
         return const SessionDecision(SessionDestination.unreachable);
       }
+      // The server answered, and what it said was that the token this app kept
+      // is dead and could not be renewed. That is a signed-out device, not a
+      // broken answer: the sign-in form is where it goes. Calling it
+      // "something went wrong on our side" left the person on a retry screen
+      // that retried a session which was never coming back.
+      if (e.isSessionExpired) {
+        return const SessionDecision(SessionDestination.onboarding);
+      }
       // Anything else is an answer the app cannot use. It is not a missing
       // database file: the app has no way to know that, and naming a SQL file
       // here sent the person to the wrong problem.

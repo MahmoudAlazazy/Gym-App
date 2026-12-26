@@ -42,7 +42,8 @@ class CoachesCubit extends Cubit<CoachesState> {
         specialty: state.specialty,
         busy: true));
     try {
-      final rows = await useCase(query: state.query, specialty: state.specialty);
+      final rows =
+          await useCase(query: state.query, specialty: state.specialty);
       emit(CoachesState(
           coaches: rows, query: state.query, specialty: state.specialty));
     } catch (e) {

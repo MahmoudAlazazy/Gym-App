@@ -33,4 +33,3 @@ class UploadMembershipReceipt {
   Future<String> call({required Uint8List bytes, required String extension}) =>
       _repository.uploadReceipt(bytes: bytes, extension: extension);
 }
-

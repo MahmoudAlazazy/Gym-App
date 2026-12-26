@@ -19,6 +19,8 @@ dependencies:
   # app leaves Supabase.
   http: ^1.2.0
   http_parser: ^4.0.2
+  # The SHA-256 of a certificate, for the API's certificate pinning.
+  crypto: ^3.0.5
   file_picker: ^13.6.3
   # A form-check clip has to be watched before it can be answered. Same pinned
   # version the client app records against, so the two read the same files.
@@ -29,7 +31,6 @@ dependencies:
   flutter_image_compress: ^2.5.1
   flutter_bloc: ^9.1.4
   get_it: ^9.3.0
-  go_router: ^18.2.1
   fpdart: ^1.2.0
   cached_network_image: ^4.1.2
   equatable: ^3.0.0

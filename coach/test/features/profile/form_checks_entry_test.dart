@@ -39,7 +39,6 @@ void main() {
           home: ProfileScreen(
             controller: ProfileCubit(session),
             session: session,
-            demo: true,
           ),
         ),
       ),

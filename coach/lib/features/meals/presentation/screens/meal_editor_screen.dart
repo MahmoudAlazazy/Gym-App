@@ -1,8 +1,10 @@
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/di/app_scope.dart';
+import '../../data/barcode_lookup.dart';
+import '../../data/meals_repository.dart';
+import '../../di/meals_module.dart';
 import '../../../../core/services/photo_picker.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -15,7 +17,12 @@ import '../../../../core/ui/widgets/section_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/meals_repository.dart';
 import '../../domain/coach_meal.dart';
+import '../meal_editor_cubit.dart';
 import '../meals_cubit.dart';
+import '../widgets/meal_barcode_card.dart';
+import '../widgets/meal_photo_card.dart';
+
+part 'meal_editor_screen_sections.dart';
 
 /// Writes one meal: a name, its numbers, a photo, and where the numbers came
 /// from — the catalogue, a barcode scan, or the coach's own entry.
@@ -40,37 +47,39 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
   final _fat = TextEditingController();
   final _barcode = TextEditingController();
 
-  Uint8List? _photoBytes;
-  String? _photoPath;
-  int? _sourceFdcId;
-  bool _saving = false;
-  bool _lookingUp = false;
-  String? _existingPhotoUrl;
+  late final MealEditorCubit _cubit = MealEditorCubit(meal: widget.meal);
 
   @override
   void initState() {
     super.initState();
-    final meal = widget.meal;
-    if (meal != null) {
-      _nameAr.text = meal.nameAr ?? '';
-      _nameEn.text = meal.nameEn;
-      _kcal.text = _trim(meal.kcal);
-      _protein.text = _trim(meal.proteinG);
-      _carbs.text = _trim(meal.carbsG);
-      _fat.text = _trim(meal.fatG);
-      _barcode.text = meal.barcode ?? '';
-      _photoPath = meal.photoPath;
-      _sourceFdcId = meal.sourceFdcId;
+    _mirror(_cubit.state);
+    _cubit.stream.listen(_mirror);
+  }
+
+  /// The fields mirror the draft: typing writes to the cubit, and a lookup or a
+  /// catalogue row writes back through here. A field that already holds the
+  /// value is left alone, so the cursor is never moved while he types.
+  void _mirror(MealEditorState state) {
+    void put(TextEditingController field, String value) {
+      if (field.text != value) field.text = value;
     }
+
+    put(_nameAr, state.nameAr);
+    put(_nameEn, state.nameEn);
+    put(_kcal, state.kcal);
+    put(_protein, state.protein);
+    put(_carbs, state.carbs);
+    put(_fat, state.fat);
+    put(_barcode, state.barcode);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final path = _photoPath;
-    if (path == null || path.isEmpty || _existingPhotoUrl != null) return;
+    final path = _cubit.state.photoPath;
+    if (path == null || path.isEmpty || _cubit.state.existingPhotoUrl != null) return;
     widget.repository.photoUrl(path).then((url) {
-      if (mounted) setState(() => _existingPhotoUrl = url);
+      if (mounted && url != null) _cubit.setExistingPhotoUrl(url);
     }).catchError((Object _) => null);
   }
 
@@ -83,142 +92,8 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
     _carbs.dispose();
     _fat.dispose();
     _barcode.dispose();
+    _cubit.close();
     super.dispose();
-  }
-
-  Future<void> _pickPhoto() async {
-    final l = AppLocalizations.of(context);
-    try {
-      final photo = await PhotoPickerService.pick();
-      if (photo == null || !mounted) return;
-      setState(() => _photoBytes = photo.bytes);
-      _pendingExtension = photo.extension;
-    } catch (_) {
-      if (!mounted) return;
-      _toast(l.photoFailed);
-    }
-  }
-
-  String _pendingExtension = 'jpg';
-
-  Future<void> _lookUpBarcode() async {
-    final l = AppLocalizations.of(context);
-    final code = _barcode.text.trim();
-    if (code.isEmpty) return;
-    setState(() => _lookingUp = true);
-    try {
-      final product = await AppScope.of(context).barcode.byBarcode(code);
-      if (!mounted) return;
-      if (product == null) {
-        _toast(l.barcodeNotFound);
-        return;
-      }
-      setState(() {
-        _barcode.text = product.barcode;
-        final looksArabic = RegExp(r'[\u0600-\u06FF]').hasMatch(product.name);
-        if (looksArabic) {
-          _nameAr.text = product.name;
-          if (_nameEn.text.trim().isEmpty) _nameEn.text = product.name;
-        } else {
-          _nameEn.text = product.name;
-        }
-        if (product.kcalPer100g != null) {
-          _kcal.text = _trim(product.kcalPer100g);
-        }
-        if (product.proteinPer100g != null) {
-          _protein.text = _trim(product.proteinPer100g);
-        }
-        if (product.carbsPer100g != null) {
-          _carbs.text = _trim(product.carbsPer100g);
-        }
-        if (product.fatPer100g != null) {
-          _fat.text = _trim(product.fatPer100g);
-        }
-      });
-    } catch (_) {
-      if (!mounted) return;
-      _toast(l.barcodeFailed);
-    } finally {
-      if (mounted) setState(() => _lookingUp = false);
-    }
-  }
-
-  Future<void> _pickFromCatalogue() async {
-    final food = await showModalBottomSheet<CatalogueFood>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.sheet,
-      builder: (_) => const _CatalogueSheet(),
-    );
-    if (food == null || !mounted) return;
-    setState(() {
-      _nameEn.text = food.nameEn;
-      if (food.nameAr != null && food.nameAr!.trim().isNotEmpty) {
-        _nameAr.text = food.nameAr!;
-      }
-      _kcal.text = _trim(food.kcal);
-      _protein.text = _trim(food.proteinG);
-      _carbs.text = _trim(food.carbsG);
-      _fat.text = _trim(food.fatG);
-      _sourceFdcId = food.fdcId;
-    });
-  }
-
-  Future<void> _save() async {
-    final l = AppLocalizations.of(context);
-    final nameEn = _nameEn.text.trim();
-    final nameAr = _nameAr.text.trim();
-    if (nameEn.isEmpty && nameAr.isEmpty) {
-      _toast(l.mealNameRequired);
-      return;
-    }
-    final kcal = double.tryParse(_kcal.text.trim().replaceAll(',', '.'));
-    if (kcal == null) {
-      _toast(l.kcalRequired);
-      return;
-    }
-    setState(() => _saving = true);
-    try {
-      var photoPath = _photoPath;
-      final bytes = _photoBytes;
-      if (bytes != null) {
-        photoPath = await widget.repository
-            .uploadPhoto(bytes: bytes, extension: _pendingExtension);
-      }
-      await widget.repository.saveMeal(CoachMealDraft(
-        id: widget.meal?.id,
-        nameEn: nameEn.isEmpty ? nameAr : nameEn,
-        nameAr: nameAr,
-        kcal: kcal,
-        proteinG: double.tryParse(_protein.text.trim().replaceAll(',', '.')),
-        carbsG: double.tryParse(_carbs.text.trim().replaceAll(',', '.')),
-        fatG: double.tryParse(_fat.text.trim().replaceAll(',', '.')),
-        photoPath: (photoPath?.isEmpty ?? true) ? null : photoPath,
-        barcode: _barcode.text.trim().isEmpty ? null : _barcode.text.trim(),
-        sourceFdcId: _sourceFdcId,
-      ));
-      if (!mounted) return;
-      _toast(l.mealSaved);
-      Navigator.of(context).pop(true);
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _saving = false);
-      _toast(l.saveFailed);
-    }
-  }
-
-  Future<void> _delete() async {
-    final l = AppLocalizations.of(context);
-    final meal = widget.meal;
-    if (meal == null) return;
-    try {
-      await widget.repository.deleteMeal(meal.id);
-      if (!mounted) return;
-      Navigator.of(context).pop(true);
-    } catch (_) {
-      if (!mounted) return;
-      _toast(l.saveFailed);
-    }
   }
 
   void _toast(String message) {
@@ -230,6 +105,13 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    return BlocBuilder<MealEditorCubit, MealEditorState>(
+      bloc: _cubit,
+      builder: (context, state) => _screen(l, state),
+    );
+  }
+
+  Widget _screen(AppLocalizations l, MealEditorState state) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -263,18 +145,23 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                 children: [
-                  _photoCard(context, l),
+                  MealPhotoCard(
+                      bytes: state.photoBytes,
+                      url: state.existingPhotoUrl,
+                      onTap: _pickPhoto),
                   const SizedBox(height: 14),
                   CoachField(
                       key: const ValueKey<String>('meal-name-ar'),
                       label: l.nameAr,
                       controller: _nameAr,
+                      onChanged: _cubit.setNameAr,
                       hint: l.nameAr),
                   const SizedBox(height: 12),
                   CoachField(
                       key: const ValueKey<String>('meal-name-en'),
                       label: l.nameEn,
                       controller: _nameEn,
+                      onChanged: _cubit.setNameEn,
                       hint: l.mealNameHint),
                   const SizedBox(height: 14),
                   SectionCard(
@@ -288,6 +175,7 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
                                 key: const ValueKey<String>('meal-kcal'),
                                 label: l.kcalLabel,
                                 controller: _kcal,
+                                onChanged: _cubit.setKcal,
                                 keyboardType:
                                     const TextInputType.numberWithOptions(
                                         decimal: true),
@@ -303,6 +191,7 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
                               child: CoachField(
                                 label: l.proteinLabel,
                                 controller: _protein,
+                                onChanged: _cubit.setProtein,
                                 keyboardType:
                                     const TextInputType.numberWithOptions(
                                         decimal: true),
@@ -313,6 +202,7 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
                               child: CoachField(
                                 label: l.carbsLabel,
                                 controller: _carbs,
+                                onChanged: _cubit.setCarbs,
                                 keyboardType:
                                     const TextInputType.numberWithOptions(
                                         decimal: true),
@@ -323,6 +213,7 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
                               child: CoachField(
                                 label: l.fatLabel,
                                 controller: _fat,
+                                onChanged: _cubit.setFat,
                                 keyboardType:
                                     const TextInputType.numberWithOptions(
                                         decimal: true),
@@ -334,69 +225,12 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  SectionCard(
-                    title: l.barcodeLabel,
-                    child: Column(
-                      children: [
-                        CoachField(
-                          label: l.barcodeLabel,
-                          controller: _barcode,
-                          keyboardType: TextInputType.number,
-                          hint: '6221034100706',
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: _lookingUp ? null : _lookUpBarcode,
-                                style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(
-                                      color: AppColors.hairlineStrong),
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 13),
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12)),
-                                ),
-                                icon: _lookingUp
-                                    ? const SizedBox(
-                                        width: 14,
-                                        height: 14,
-                                        child: CircularProgressIndicator(
-                                            strokeWidth: 1.6,
-                                            color: AppColors.red),
-                                      )
-                                    : const Icon(Icons.qr_code_scanner_rounded,
-                                        size: 17,
-                                        color: AppColors.textSecondary),
-                                label: ScriptText(l.barcodeLookup,
-                                    style: AppTypography.label
-                                        .copyWith(fontSize: 12.5)),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: _pickFromCatalogue,
-                                style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(
-                                      color: AppColors.hairlineStrong),
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 13),
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12)),
-                                ),
-                                icon: const Icon(Icons.menu_book_outlined,
-                                    size: 17, color: AppColors.textSecondary),
-                                label: ScriptText(l.fromCatalogue,
-                                    style: AppTypography.label
-                                        .copyWith(fontSize: 12.5)),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+                  MealBarcodeCard(
+                    controller: _barcode,
+                    onChanged: _cubit.setBarcode,
+                    lookingUp: state.lookingUp,
+                    onLookUp: _lookUpBarcode,
+                    onPickCatalogue: _pickFromCatalogue,
                   ),
                   const SizedBox(height: 14),
                   Row(
@@ -420,7 +254,7 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
               child: PrimaryButton(
                 label: l.commonSave,
-                onPressed: _saving ? null : _save,
+                onPressed: state.saving ? null : _save,
               ),
             ),
           ],
@@ -432,91 +266,6 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
   /// The card is as wide as the screen and 168 tall, so that is the most the
   /// screen can show: decoding the camera's own resolution holds ~48 MB of
   /// pixels for one preview.
-  int _photoDecodeWidth(BuildContext context) =>
-      (MediaQuery.of(context).size.width *
-              MediaQuery.of(context).devicePixelRatio)
-          .round();
-
-  Widget _photoCard(BuildContext context, AppLocalizations l) {
-    final bytes = _photoBytes;
-    final url = _existingPhotoUrl;
-    return GestureDetector(
-      onTap: _pickPhoto,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        height: 168,
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.hairline),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (bytes != null)
-              Image.memory(bytes,
-                  fit: BoxFit.cover, cacheWidth: _photoDecodeWidth(context))
-            else if (url != null)
-              Image.network(url,
-                  fit: BoxFit.cover,
-                  cacheWidth: _photoDecodeWidth(context),
-                  // A picture that will not load leaves the card that asks for
-                  // one: the framework's red X and its English error line are
-                  // not something a coach should ever be shown.
-                  errorBuilder: (context, error, stack) => const ColoredBox(
-                        color: AppColors.surfaceDeep,
-                        child: Center(
-                          child: Icon(Icons.add_a_photo_outlined,
-                              size: 30, color: AppColors.textDim),
-                        ),
-                      ))
-            else
-              const ColoredBox(
-                color: AppColors.surfaceDeep,
-                child: Center(
-                  child: Icon(Icons.add_a_photo_outlined,
-                      size: 30, color: AppColors.textDim),
-                ),
-              ),
-            Positioned(
-              left: 12,
-              bottom: 12,
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                decoration: BoxDecoration(
-                  color: const Color(0xCC050505),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.hairlineStrong),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.photo_camera_outlined,
-                        size: 14, color: Colors.white),
-                    const SizedBox(width: 7),
-                    ScriptText(
-                      (bytes == null && url == null)
-                          ? l.addPhoto
-                          : l.changePhoto,
-                      style: AppTypography.label.copyWith(fontSize: 11.5),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  static String _trim(double? value) {
-    if (value == null) return '';
-    return value == value.roundToDouble()
-        ? '${value.round()}'
-        : value.toStringAsFixed(1);
-  }
 }
 
 /// The shared food catalogue, searched by name in either language.
@@ -528,38 +277,34 @@ class _CatalogueSheet extends StatefulWidget {
 }
 
 class _CatalogueSheetState extends State<_CatalogueSheet> {
-  List<CatalogueFood> _foods = const [];
-  bool _loading = true;
-  Object? _failure;
+  late final CatalogueSearchCubit _cubit =
+      CatalogueSearchCubit(search: mealsContainer<MealsRepository>().searchCatalogue);
+  bool _asked = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_loading) return;
-    _search('');
+    if (_asked) return;
+    _asked = true;
+    _cubit.run('');
   }
 
-  Future<void> _search(String query) async {
-    try {
-      final foods = await AppScope.of(context).meals.searchCatalogue(query);
-      if (!mounted) return;
-      setState(() {
-        _foods = foods;
-        _loading = false;
-        _failure = null;
-      });
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _failure = error;
-        _loading = false;
-      });
-    }
+  @override
+  void dispose() {
+    _cubit.close();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    return BlocBuilder<CatalogueSearchCubit, CatalogueSearchState>(
+      bloc: _cubit,
+      builder: (context, state) => _sheet(l, state),
+    );
+  }
+
+  Widget _sheet(AppLocalizations l, CatalogueSearchState state) {
     return Padding(
       padding:
           EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
@@ -580,10 +325,7 @@ class _CatalogueSheetState extends State<_CatalogueSheet> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 18),
                 child: TextField(
-                  onChanged: (value) {
-                    setState(() => _loading = true);
-                    _search(value);
-                  },
+                  onChanged: _cubit.run,
                   style: AppTypography.label.copyWith(fontSize: 13.5),
                   decoration: InputDecoration(
                     hintText: l.catalogueSearch,
@@ -594,7 +336,7 @@ class _CatalogueSheetState extends State<_CatalogueSheet> {
               ),
               const SizedBox(height: 12),
               Expanded(
-                child: _loading
+                child: state.loading
                     ? const Center(
                         child: SizedBox(
                           width: 22,
@@ -603,17 +345,14 @@ class _CatalogueSheetState extends State<_CatalogueSheet> {
                               strokeWidth: 2, color: AppColors.red),
                         ),
                       )
-                    : _failure != null
+                    : state.failure != null
                         ? LoadErrorState(
                             title: l.loadErrorTitle,
                             message: l.loadErrorBody,
                             retryLabel: l.retry,
-                            onRetry: () {
-                              setState(() => _loading = true);
-                              _search('');
-                            },
+                            onRetry: () => _cubit.run(''),
                           )
-                        : _foods.isEmpty
+                        : state.foods.isEmpty
                             ? Center(
                                 child: ScriptText(l.catalogueEmpty,
                                     style: AppTypography.subtitle.copyWith(
@@ -623,11 +362,11 @@ class _CatalogueSheetState extends State<_CatalogueSheet> {
                             : ListView.separated(
                                 padding:
                                     const EdgeInsets.fromLTRB(18, 0, 18, 18),
-                                itemCount: _foods.length,
+                                itemCount: state.foods.length,
                                 separatorBuilder: (_, __) =>
                                     const Divider(height: 1),
                                 itemBuilder: (context, index) {
-                                  final food = _foods[index];
+                                  final food = state.foods[index];
                                   return ListTile(
                                     contentPadding: EdgeInsets.zero,
                                     onTap: () =>

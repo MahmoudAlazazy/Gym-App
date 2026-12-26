@@ -79,11 +79,14 @@ class CoachesScreen extends StatefulWidget {
 
 class _CoachesScreenState extends State<CoachesScreen> {
   /// Which specialty chip is on. All is index 0.
-  int _filter = 0;
+  /// The chosen chip. A notifier rather than setState: the chip row and the
+  /// list under it are what a tap changes.
+  final _filter = ValueNotifier<int>(0);
 
   /// The search box is behind the magnifier: closed until he taps it, so the
   /// list keeps the reference's clean header.
-  bool _searching = false;
+  /// True while the search field is open.
+  final _searching = ValueNotifier<bool>(false);
   final TextEditingController _search = TextEditingController();
   Timer? _debounce;
 
@@ -102,8 +105,11 @@ class _CoachesScreenState extends State<CoachesScreen> {
 
   StreamSubscription<CoachesState>? _subscription;
 
+  /// Bumped when a read lands, so the page redraws.
+  final _revision = ValueNotifier<int>(0);
+
   void _onDirectoryChanged() {
-    if (mounted) setState(() {});
+    if (mounted) _revision.value = _revision.value + 1;
   }
 
   @override
@@ -111,6 +117,9 @@ class _CoachesScreenState extends State<CoachesScreen> {
     _subscription?.cancel();
     _debounce?.cancel();
     _search.dispose();
+    _filter.dispose();
+    _searching.dispose();
+    _revision.dispose();
     super.dispose();
   }
 
@@ -121,14 +130,14 @@ class _CoachesScreenState extends State<CoachesScreen> {
     _debounce = Timer(const Duration(milliseconds: 350), () {
       final controller = widget.controller;
       if (controller == null) {
-        setState(() {});
+        _revision.value = _revision.value + 1;
       } else {
         controller.search(value).then((_) {
-          if (mounted) setState(() {});
+          if (mounted) _revision.value = _revision.value + 1;
         });
       }
     });
-    setState(() {});
+    _revision.value = _revision.value + 1;
   }
 
   /// The chips come from the specialties the directory actually has, so no chip
@@ -159,8 +168,8 @@ class _CoachesScreenState extends State<CoachesScreen> {
   List<CoachCardData> _cards(AppLocalizations l) {
     final all = _allCards(l);
     final specialties = _specialties(all);
-    final chosen = _filter > 0 && _filter <= specialties.length
-        ? specialties[_filter - 1]
+    final chosen = _filter.value > 0 && _filter.value <= specialties.length
+        ? specialties[_filter.value - 1]
         : null;
     // With no controller the demo list is filtered here; with one, the server
     // already applied the query and the chip narrows what came back.
@@ -194,10 +203,17 @@ class _CoachesScreenState extends State<CoachesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([_filter, _searching, _revision]),
+      builder: (context, _) => _page(context),
+    );
+  }
+
+  Widget _page(BuildContext context) {
     final l = AppLocalizations.of(context);
     final cards = _cards(l);
     final filters = [l.filterAll, ..._specialties(_allCards(l))];
-    if (_filter > filters.length - 1) _filter = 0;
+    if (_filter.value > filters.length - 1) _filter.value = 0;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -215,17 +231,17 @@ class _CoachesScreenState extends State<CoachesScreen> {
                   GestureDetector(
                     key: const ValueKey('coaches-search-toggle'),
                     behavior: HitTestBehavior.opaque,
-                    onTap: () => setState(() => _searching = !_searching),
+                    onTap: () => _searching.value = !_searching.value,
                     child: Padding(
                       padding: const EdgeInsets.all(4),
-                      child: Icon(_searching ? Icons.close : Icons.search,
+                      child: Icon(_searching.value ? Icons.close : Icons.search,
                           size: 23, color: Colors.white),
                     ),
                   ),
                 ],
               ),
             ),
-            if (_searching) ...[
+            if (_searching.value) ...[
               const SizedBox(height: 14),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -259,8 +275,8 @@ class _CoachesScreenState extends State<CoachesScreen> {
                 separatorBuilder: (_, __) => const SizedBox(width: 7),
                 itemBuilder: (context, index) => AppChip(
                   label: filters[index],
-                  selected: _filter == index,
-                  onTap: () => setState(() => _filter = index),
+                  selected: _filter.value == index,
+                  onTap: () => _filter.value = index,
                 ),
               ),
             ),

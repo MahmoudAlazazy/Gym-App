@@ -10,6 +10,8 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../domain/entities/food_hit.dart';
 import '../../domain/entities/meal_entry.dart';
 import '../../domain/food_category.dart';
+import '../food_search_controller.dart';
+import '../widgets/grams_sheet.dart';
 
 /// Adding something he ate, from the club's own food catalogue.
 ///
@@ -38,55 +40,28 @@ class FoodSearchScreen extends StatefulWidget {
 class _FoodSearchScreenState extends State<FoodSearchScreen> {
   final TextEditingController _query = TextEditingController();
   Timer? _debounce;
-  List<FoodHit> _hits = const [];
-  bool _busy = false;
-  bool _searched = false;
-  String? _problem;
-  late MealSlot _slot = widget.initialSlot;
+  late final FoodSearchController _ctl = FoodSearchController(
+    search: widget.search,
+    initialSlot: widget.initialSlot,
+  );
 
   @override
   void dispose() {
     _debounce?.cancel();
     _query.dispose();
+    _ctl.dispose();
     super.dispose();
   }
 
   void _onChanged(String value) {
     _debounce?.cancel();
     if (value.trim().length < 2) {
-      setState(() {
-        _hits = const [];
-        _searched = false;
-        _problem = null;
-      });
+      _ctl.clearHits();
       return;
     }
-    _debounce = Timer(const Duration(milliseconds: 350), () => _run(value));
-  }
-
-  Future<void> _run(String value) async {
-    final search = widget.search;
-    if (search == null) return;
-    setState(() {
-      _busy = true;
-      _problem = null;
-    });
-    try {
-      final hits = await search(value);
-      if (!mounted) return;
-      setState(() {
-        _hits = hits;
-        _busy = false;
-        _searched = true;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _searched = true;
-        _problem = AppLocalizations.of(context).foodSearchFailed;
-      });
-    }
+    final t = AppLocalizations.of(context);
+    _debounce = Timer(const Duration(milliseconds: 350),
+        () => _ctl.run(value, t.foodSearchFailed));
   }
 
   Future<void> _pick(FoodHit food) async {
@@ -94,26 +69,33 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
-      builder: (_) => _GramsSheet(
+      builder: (_) => GramsSheet(
           food: food,
-          initialSlot: _slot,
-          slot: _slot,
-          onSlot: (s) => setState(() => _slot = s)),
+          initialSlot: _ctl.slot,
+          slot: _ctl.slot,
+          onSlot: _ctl.chooseSlot),
     );
     if (grams == null || grams <= 0) return;
     final log = widget.onLog;
     if (log == null) return;
     try {
-      await log(food, grams, _slot);
+      await log(food, grams, _ctl.slot);
       if (mounted) unawaited(Navigator.of(context).maybePop(true));
     } catch (_) {
       if (!mounted) return;
-      setState(() => _problem = AppLocalizations.of(context).foodLogFailed);
+      _ctl.setProblem(AppLocalizations.of(context).foodLogFailed);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _ctl,
+      builder: (context, _) => _page(context),
+    );
+  }
+
+  Widget _page(BuildContext context) {
     final t = AppLocalizations.of(context);
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
     return Scaffold(
@@ -151,16 +133,16 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
                 ),
               ),
             ),
-            if (_busy)
+            if (_ctl.busy)
               const LinearProgressIndicator(minHeight: 2, color: AppColors.red),
             Expanded(
-              child: _hits.isEmpty
+              child: _ctl.hits.isEmpty
                   ? Center(
                       child: Padding(
                         padding: const EdgeInsets.all(28),
                         child: Text(
-                          _problem ??
-                              (_searched
+                          _ctl.problem ??
+                              (_ctl.searched
                                   ? t.foodSearchEmpty
                                   : t.foodSearchPrompt),
                           textAlign: TextAlign.center,
@@ -173,11 +155,11 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
                     )
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-                      itemCount: _hits.length,
+                      itemCount: _ctl.hits.length,
                       separatorBuilder: (_, __) =>
                           const Divider(height: 1, color: AppColors.hairline),
                       itemBuilder: (context, i) =>
-                          _row(context, t, _hits[i], arabic),
+                          _row(context, t, _ctl.hits[i], arabic),
                     ),
             ),
           ],
@@ -244,7 +226,9 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
   /// same leave him guessing, so a repeated name gets the English row under it.
   int _sameName(FoodHit food, bool arabic) {
     final mine = food.label(arabic: arabic).trim();
-    return _hits.where((h) => h.label(arabic: arabic).trim() == mine).length;
+    return _ctl.hits
+        .where((h) => h.label(arabic: arabic).trim() == mine)
+        .length;
   }
 
   Widget _row(
@@ -296,107 +280,3 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
 
 /// How much of it: the grams, the slot, and the numbers that weight works out
 /// to before he commits to them.
-class _GramsSheet extends StatefulWidget {
-  const _GramsSheet({
-    required this.food,
-    required this.initialSlot,
-    required this.slot,
-    required this.onSlot,
-  });
-
-  final FoodHit food;
-  final MealSlot initialSlot;
-  final MealSlot slot;
-  final void Function(MealSlot slot) onSlot;
-
-  @override
-  State<_GramsSheet> createState() => _GramsSheetState();
-}
-
-class _GramsSheetState extends State<_GramsSheet> {
-  String _slotName(AppLocalizations t, MealSlot slot) => switch (slot) {
-        MealSlot.breakfast => t.slotBreakfast,
-        MealSlot.lunch => t.slotLunch,
-        MealSlot.dinner => t.slotDinner,
-        MealSlot.snack => t.slotSnack,
-      };
-
-  final TextEditingController _grams = TextEditingController(text: '100');
-  late MealSlot _slot = widget.slot;
-
-  @override
-  void dispose() {
-    _grams.dispose();
-    super.dispose();
-  }
-
-  double get _amount {
-    final value = double.tryParse(_grams.text.trim().replaceAll(',', '.'));
-    return value == null || value <= 0 ? 0 : value;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final f = widget.food;
-    final factor = _amount / 100;
-    final kcal = f.kcalPer100 * factor;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-          16, 18, 16, 16 + MediaQuery.of(context).viewInsets.bottom),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-              f.label(
-                  arabic: Localizations.localeOf(context).languageCode == 'ar'),
-              style: AppTypography.title.copyWith(fontSize: 16)),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _grams,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  onChanged: (_) => setState(() {}),
-                  style: AppTypography.subtitle.copyWith(fontSize: 15),
-                  decoration: InputDecoration(labelText: t.foodGrams),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Text(t.kcalValue('${kcal.round()}'),
-                  style: AppTypography.title
-                      .copyWith(fontSize: 16, color: AppColors.red)),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final slot in MealSlot.values)
-                ChoiceChip(
-                  selected: _slot == slot,
-                  label: Text(_slotName(t, slot),
-                      style: AppTypography.caption.copyWith(fontSize: 12)),
-                  onSelected: (_) => setState(() => _slot = slot),
-                ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              onPressed: _amount <= 0
-                  ? null
-                  : () => Navigator.of(context).pop(_amount),
-              child: Text(t.foodAddToDay,
-                  style: AppTypography.label.copyWith(fontSize: 14)),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}

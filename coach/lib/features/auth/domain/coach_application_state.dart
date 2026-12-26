@@ -1,3 +1,5 @@
+import '../../../core/utils/json_value.dart';
+
 /// Where the coach's application stands, as the database records it.
 ///
 /// This is read from `public.coach_applications`, the table migration 16
@@ -34,7 +36,7 @@ class CoachApplicationState {
 
   static CoachApplicationState fromRow(Map<String, dynamic> row) {
     DateTime? parse(Object? value) =>
-        value is String ? DateTime.tryParse(value) : null;
+        JsonValue.day(value);
     return CoachApplicationState(
       status: statusFromWire(row['status']),
       submittedAt: parse(row['submitted_at']),

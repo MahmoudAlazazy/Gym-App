@@ -1,18 +1,23 @@
 import { z } from 'zod';
-import { one, q } from '../db';
+import { one, q, scalar, tx } from '../db';
 import { ApiError, audit, badRequest, conflict, forbidden, list, notFound, pagination, today } from '../util';
+import { announceChatMessage } from '../live';
 import { Ctx, route } from '../http';
-import { addMonths, commission, myCoachId, recordPayment } from '../domain';
+import { addMonths, commission, myCoachId, recordPayment, refreshClientsCount } from '../domain';
+import { clientAccess, paymentDestinations, platformPlans, subscribeToPlatformPlan, trialDays } from '../plans';
 import { env } from '../env';
 import { notify } from '../notify';
 
 /// A file a deleted message carried is not kept. Only a URL this API served is
 /// touched: anything else belongs to someone else and is left alone.
-async function dropUploadFor(url: string | null): Promise<void> {
+async function dropUploadFor(url: string | null, ownerId: string): Promise<void> {
   if (!url) return;
   const match = /\/uploads\/([0-9a-f-]{36})$/i.exec(url);
   if (!match) return;
-  await q(`delete from api.uploads where id = $1`, [match[1]]);
+  // Only the uploader's own file. Without the owner condition, anyone holding
+  // someone else's file URL could attach it to a message and delete the message,
+  // which took the file with it.
+  await q(`delete from api.uploads where id = $1 and owner_id = $2`, [match[1], ownerId]);
 }
 
 
@@ -41,7 +46,7 @@ route({
               w.duration_minutes, w.level,
               (select count(*)::int from api.workout_exercises we where we.workout_id = w.id) as exercise_count
          from api.workout_assignments a join api.workouts w on w.id = a.workout_id
-        where a.client_id = $1 and a.scheduled_for = current_date
+        where a.client_id = $1 and a.scheduled_for = (now() at time zone 'Africa/Cairo')::date
         order by a.created_at desc limit 1`,
       [user!.id],
     );
@@ -66,15 +71,15 @@ route({
       `select a.id, a.scheduled_for, a.status, w.title, w.name_ar as title_ar
          from api.workout_assignments a join api.workouts w on w.id = a.workout_id
         where a.client_id = $1
-          and a.scheduled_for >= date_trunc('week', current_date)::date
-          and a.scheduled_for < (date_trunc('week', current_date) + interval '7 days')::date
+          and a.scheduled_for >= date_trunc('week', (now() at time zone 'Africa/Cairo')::date)::date
+          and a.scheduled_for < (date_trunc('week', (now() at time zone 'Africa/Cairo')::date) + interval '7 days')::date
         order by a.scheduled_for`,
       [user!.id],
     );
     const mealsToday = await one<any>(
       `select coalesce(sum(energy_kcal),0)::float as kcal, coalesce(sum(protein_g),0)::float as protein_g,
               coalesce(sum(carb_g),0)::float as carb_g, coalesce(sum(fat_g),0)::float as fat_g, count(*)::int as entries
-         from api.meal_entries where client_id = $1 and eaten_on = current_date`,
+         from api.meal_entries where client_id = $1 and eaten_on = (now() at time zone 'Africa/Cairo')::date`,
       [user!.id],
     );
     const target = await one<any>(
@@ -112,14 +117,14 @@ route({
     const week = await one<any>(
       `with days as (
          select distinct completed_at::date as day from api.workout_logs
-          where client_id = $1 and completed_at >= current_date - interval '30 days'
+          where client_id = $1 and completed_at >= (now() at time zone 'Africa/Cairo')::date - interval '30 days'
        ), this_week as (
-         select count(*)::int as n from days where day >= date_trunc('week', current_date)::date
+         select count(*)::int as n from days where day >= date_trunc('week', (now() at time zone 'Africa/Cairo')::date)::date
        ), anchor as (
          -- A streak is not broken by a day that has not finished yet: count
          -- back from today when today is logged, otherwise from yesterday.
-         select case when exists (select 1 from days where day = current_date)
-                     then current_date else current_date - 1 end as day
+         select case when exists (select 1 from days where day = (now() at time zone 'Africa/Cairo')::date)
+                     then (now() at time zone 'Africa/Cairo')::date else (now() at time zone 'Africa/Cairo')::date - 1 end as day
        ), streak as (
          select count(*)::int as n
            from (select day, row_number() over (order by day desc) as rn from days) s, anchor
@@ -137,7 +142,7 @@ route({
          join api.workout_assignments a on a.id = l.assignment_id
          left join api.workout_exercises we on we.id = l.exercise_id
          left join api.exercise_catalogue ec on ec.id = we.catalogue_id
-        where l.client_id = $1 and l.completed_at >= date_trunc('week', current_date)
+        where l.client_id = $1 and l.completed_at >= date_trunc('week', (now() at time zone 'Africa/Cairo')::date)
         order by l.completed_at`,
       [user!.id],
     );
@@ -161,6 +166,9 @@ route({
       unread_messages: Number(unread?.count ?? 0),
       upcoming_sessions: upcoming,
       needs_questionnaire: !(await one(`select 1 from api.goal_profiles where client_id = $1 limit 1`, [user!.id])),
+      // What he may do right now: a coach, a paid plan, or a running trial. The
+      // home screen needs it to draw the trial banner without a second call.
+      access: await clientAccess(user!.id),
     };
   },
 });
@@ -356,6 +364,9 @@ route({
       [params.id, user!.id],
     );
     if (!row) throw notFound('No open subscription with that id');
+    // Cancelling changes who is on the coach's roster, so the stored count has
+    // to follow it or the coach page and the roster disagree.
+    await refreshClientsCount(row.coach_id);
     return { subscription: row };
   },
 });
@@ -633,8 +644,8 @@ route({
               (select count(*)::int from api.workout_exercises we where we.workout_id = w.id) as exercise_count
          from api.workout_assignments a join api.workouts w on w.id = a.workout_id
         where a.client_id = $1 and w.created_by = $1 and w.archived_at is null
-          and a.scheduled_for >= date_trunc('week', current_date)::date
-          and a.scheduled_for < date_trunc('week', current_date)::date + 7
+          and a.scheduled_for >= date_trunc('week', (now() at time zone 'Africa/Cairo')::date)::date
+          and a.scheduled_for < date_trunc('week', (now() at time zone 'Africa/Cairo')::date)::date + 7
         order by a.scheduled_for`,
       [user!.id],
     );
@@ -660,8 +671,8 @@ route({
          left join api.workouts w on w.id = d.workout_id
          left join api.workout_assignments a
                 on a.client_id = $1 and a.workout_id = d.workout_id
-               and a.scheduled_for >= date_trunc('week', current_date)::date
-               and a.scheduled_for < date_trunc('week', current_date)::date + 7
+               and a.scheduled_for >= date_trunc('week', (now() at time zone 'Africa/Cairo')::date)::date
+               and a.scheduled_for < date_trunc('week', (now() at time zone 'Africa/Cairo')::date)::date + 7
         where d.program_id = $2 and d.week_index = $3
         order by d.day_of_week`,
       [user!.id, program.id, weekIndex],
@@ -891,7 +902,7 @@ route({
               count(*) filter (where status = 'skipped')::int as skipped,
               count(*)::int as total
          from api.workout_assignments
-        where client_id = $1 and scheduled_for >= current_date - interval '30 days'`,
+        where client_id = $1 and scheduled_for >= (now() at time zone 'Africa/Cairo')::date - interval '30 days'`,
       [user!.id],
     );
     const sets = await one<any>(
@@ -903,7 +914,7 @@ route({
     );
     const meals = await one<any>(
       `select count(*)::int as entries, coalesce(avg(energy_kcal),0)::float as avg_kcal
-         from api.meal_entries where client_id = $1 and eaten_on >= current_date - interval '30 days'`,
+         from api.meal_entries where client_id = $1 and eaten_on >= (now() at time zone 'Africa/Cairo')::date - interval '30 days'`,
       [user!.id],
     );
     const weight = await q<any>(
@@ -1128,7 +1139,7 @@ route({
         where id = $1 returning *`,
       [row.id, user!.id],
     );
-    await dropUploadFor(row.attachment_url);
+    await dropUploadFor(row.attachment_url, user!.id);
     return { status: 'deleted', message: updated };
   },
 });
@@ -1154,16 +1165,22 @@ route({
   tag: 'Client',
   summary: 'My booked sessions with the coach',
   auth: 'client',
-  query: z.object({ when: z.enum(['upcoming', 'past', 'all']).default('upcoming') }),
+  query: z.object({
+    when: z.enum(['upcoming', 'past', 'all']).default('upcoming'),
+    page: z.coerce.number().int().min(1).optional(),
+    limit: z.coerce.number().int().min(1).max(100).optional(),
+  }),
   handler: async ({ query, user }: Ctx) => {
     const filter =
       query.when === 'upcoming' ? `and s.starts_at >= now()` : query.when === 'past' ? `and s.starts_at < now()` : '';
+    const { page, limit, offset } = pagination(query);
+    const total = await scalar<number>(`select count(*)::int from api.sessions s where s.client_id = $1 ${filter}`, [user!.id]);
     const items = await q<any>(
       `select s.*, u.full_name as coach_name from api.sessions s join api.users u on u.id = s.coach_id
-        where s.client_id = $1 ${filter} order by s.starts_at desc limit 50`,
+        where s.client_id = $1 ${filter} order by s.starts_at desc limit ${limit} offset ${offset}`,
       [user!.id],
     );
-    return { items };
+    return list(items, Number(total ?? items.length), page, limit);
   },
 });
 
@@ -1272,6 +1289,13 @@ route({
         body: body.body.slice(0, 140) ||
           (body.attachment_type === 'audio' ? 'رسالة صوتية' : 'مرفق'),
         data: { client_id: user!.id, message_id: row.id },
+      });
+      // The coach's open chat hears it now instead of on his next poll.
+      await announceChatMessage({
+        clientId: user!.id,
+        coachId,
+        messageId: row.id,
+        message: row,
       });
       return { message: row, duplicate: false };
     } catch (err: any) {
@@ -1406,26 +1430,31 @@ route({
     // His own workout: created_by is him and coach_id stays null, whether or not
     // he has a coach. A plan he built himself is not the coach's, so it never
     // lands in the coach's lists and only he can change it.
-    const workout = await one<any>(
-      `insert into api.workouts (coach_id, created_by, title, level, is_template)
-       values (null,$1,$2,$3,false) returning *`,
-      [user!.id, body.title, body.level],
-    );
-    for (let i = 0; i < body.exercises.length; i++) {
-      const e = body.exercises[i];
-      await q(
-        `insert into api.workout_exercises (workout_id, catalogue_id, name, sets, reps, rest_seconds, target_muscle, position_index, target_weight_kg)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-        [workout!.id, e.catalogue_id ?? null, e.name, e.sets, e.reps, e.rest_seconds, e.target_muscle ?? null, i, e.target_weight_kg ?? null],
+    // The workout, its exercises and today's assignment are one unit: a failure
+    // half way used to leave a workout nobody can see.
+    return tx(async (c) => {
+      const created = await c.query(
+        `insert into api.workouts (coach_id, created_by, title, level, is_template)
+         values (null,$1,$2,$3,false) returning *`,
+        [user!.id, body.title, body.level],
       );
-    }
-    const assignment = await one<any>(
-      `insert into api.workout_assignments (workout_id, client_id, coach_id, scheduled_for)
-       values ($1,$2,$3,$4) returning *`,
-      [workout!.id, user!.id, null, body.scheduled_for ?? today()],
-    );
-    const exercises = await q<any>(`select * from api.workout_exercises where workout_id = $1 order by position_index`, [workout!.id]);
-    return { workout, exercises, assignment };
+      const workout = created.rows[0];
+      for (let i = 0; i < body.exercises.length; i++) {
+        const e = body.exercises[i];
+        await c.query(
+          `insert into api.workout_exercises (workout_id, catalogue_id, name, sets, reps, rest_seconds, target_muscle, position_index, target_weight_kg)
+           values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+          [workout.id, e.catalogue_id ?? null, e.name, e.sets, e.reps, e.rest_seconds, e.target_muscle ?? null, i, e.target_weight_kg ?? null],
+        );
+      }
+      const assigned = await c.query(
+        `insert into api.workout_assignments (workout_id, client_id, coach_id, scheduled_for)
+         values ($1,$2,$3,$4) returning *`,
+        [workout.id, user!.id, null, body.scheduled_for ?? today()],
+      );
+      const rows = await c.query(`select * from api.workout_exercises where workout_id = $1 order by position_index`, [workout.id]);
+      return { workout, exercises: rows.rows, assignment: assigned.rows[0] };
+    });
   },
 });
 
@@ -1631,5 +1660,65 @@ route({
       [user!.id, body.cups],
     );
     return { day: row.day, cups: Number(row.cups), goal: WATER_GOAL };
+  },
+});
+
+route({
+  method: 'get',
+  path: '/api/payment-destinations',
+  tag: 'Client',
+  summary: 'Where money is sent, for any signed-in account',
+  description:
+    'The list the admin keeps: Vodafone Cash, InstaPay, a bank account, and whatever else he adds. Both apps draw it above the receipt upload, and neither carries a number of its own.',
+  auth: 'any',
+  handler: async () => ({ items: await paymentDestinations() }),
+});
+
+/* ------------------------------ the client's own plan ------------------------------ */
+
+route({
+  method: 'get',
+  path: '/api/client/plan',
+  tag: 'Client',
+  summary: "The client's own plan: his trial, his subscription, and what the platform sells",
+  description:
+    'A client with no coach gets one trial, whose length the admin sets. This read starts it the first time and reports what is left. The plans are the ones the platform sells; nothing here is invented when the admin has set none.',
+  auth: 'client',
+  handler: async ({ user }: Ctx) => {
+    const access = await clientAccess(user!.id);
+    const plans = await platformPlans();
+    return {
+      access,
+      trial_days: await trialDays(),
+      payment_destinations: await paymentDestinations(),
+      plans: plans.map((row) => ({
+        id: row.id,
+        name: row.name,
+        name_ar: row.name_ar,
+        description: row.description,
+        price_cents: Number(row.price_cents),
+        currency: row.currency ?? 'EGP',
+        interval_months: Number(row.interval_months),
+        sessions_per_month: row.sessions_per_month === null ? null : Number(row.sessions_per_month),
+        features: row.features ?? [],
+        features_ar: row.features_ar ?? [],
+      })),
+    };
+  },
+});
+
+route({
+  method: 'post',
+  path: '/api/client/plan/subscribe',
+  tag: 'Client',
+  summary: "Subscribe to the platform's own plan",
+  description:
+    'Records a client to platform payment and the subscription it buys, in one act. The payment is the platform in full: no commission applies to this stream.',
+  auth: 'client',
+  body: z.object({ plan_id: uuid }),
+  handler: async ({ body, user }: Ctx) => {
+    const result = await subscribeToPlatformPlan(user!.id, body.plan_id);
+    const access = await clientAccess(user!.id);
+    return { ...result, access };
   },
 });

@@ -1,8 +1,5 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../../core/error/app_exception.dart';
@@ -14,6 +11,7 @@ import '../../domain/repositories/form_check_repository.dart';
 import 'dart:async';
 
 import '../form_check_send_cubit.dart';
+import '../form_check_preview_controller.dart';
 import '../widgets/form_check_corners.dart';
 
 /// Reference: "FORM CHECK" - his frame with the corner brackets, the timer badge
@@ -50,14 +48,8 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
       TextEditingController(text: widget.exerciseName);
   final TextEditingController _note = TextEditingController();
 
-  /// A message for the client, in his own language, for a failure the database
-  /// or the phone produced.
-  String? _message;
-  bool _messageIsError = false;
-
-  /// The clip he chose, playing in his frame in place of the still. Null until
-  /// he records or picks one, and null again if the file cannot be played.
-  VideoPlayerController? _video;
+  /// The clip in the frame and the line under it.
+  final _preview = FormCheckPreviewController();
 
   @override
   void initState() {
@@ -69,7 +61,8 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
 
   @override
   void dispose() {
-    _video?.dispose();
+    _preview.dispose();
+    _revision.dispose();
     _subscription?.cancel();
     if (widget.controller == null) _controller.close();
     _exercise.dispose();
@@ -77,117 +70,58 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
     super.dispose();
   }
 
+  /// Bumped when the cubit's state changes, so the page redraws without
+  /// setState.
+  final _revision = ValueNotifier<int>(0);
+
   void _rebuild() {
-    if (mounted) setState(() {});
+    if (mounted) _revision.value = _revision.value + 1;
   }
 
   Future<void> _pick({required bool camera}) async {
-    setState(() {
-      _message = null;
-      _messageIsError = false;
-    });
+    _preview.clear();
     try {
       final picked =
           camera ? await widget.picker.record() : await widget.picker.browse();
       if (!mounted || picked == null) return; // cancelled
       if (picked.document.bytes.length > DocumentPicker.maxVideoBytes) {
-        setState(() {
-          _message = AppLocalizations.of(context).formCheckTooBig;
-          _messageIsError = true;
-        });
+        _preview.say(AppLocalizations.of(context).formCheckTooBig,
+            isError: true);
         return;
       }
       _controller.chooseClip(picked.document,
           durationSeconds: picked.durationSeconds);
-      await _playClip(picked.document);
+      await _preview.playClip(
+          picked.document, AppLocalizations.of(context).formCheckPreviewFailed);
     } on AppPickerException catch (e) {
       if (!mounted) return;
-      setState(() {
-        _message = switch (e.code) {
+      _preview.say(
+        switch (e.code) {
           VideoPicker.cameraDenied =>
             AppLocalizations.of(context).formCheckCameraDenied,
           VideoPicker.tooBig => AppLocalizations.of(context).formCheckTooBig,
           _ => e.code,
-        };
-        _messageIsError = true;
-      });
+        },
+        isError: true,
+      );
     }
   }
 
-  /// Puts the clip he chose into the frame and starts it, so he sees the set he
-  /// is about to send rather than a stock photo of somebody else lifting.
-  Future<void> _playClip(PickedDocument clip) async {
-    final previous = _video;
-    setState(() => _video = null);
-    await previous?.dispose();
-    VideoPlayerController next;
-    try {
-      // The picker hands back bytes, and the player reads a file: the clip is
-      // written once to the cache so it can be seen before it is sent.
-      final dir = await getTemporaryDirectory();
-      final file = File('${dir.path}/formcheck-preview.${clip.extension}');
-      await file.writeAsBytes(clip.bytes, flush: true);
-      next = VideoPlayerController.file(file);
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _message = AppLocalizations.of(context).formCheckPreviewFailed;
-        _messageIsError = true;
-      });
-      return;
-    }
-    try {
-      await next.initialize();
-      await next.setLooping(true);
-      await next.play();
-      if (!mounted) {
-        await next.dispose();
-        return;
-      }
-      setState(() => _video = next);
-    } catch (_) {
-      // A clip the phone cannot decode leaves the still in place; the send
-      // still carries the file itself, so nothing is lost.
-      await next.dispose();
-      if (!mounted) return;
-      setState(() {
-        _message = AppLocalizations.of(context).formCheckPreviewFailed;
-        _messageIsError = true;
-      });
-    }
-  }
-
-  void _togglePlayback() {
-    final video = _video;
-    if (video == null || !video.value.isInitialized) return;
-    setState(() {
-      video.value.isPlaying ? video.pause() : video.play();
-    });
-  }
+  void _togglePlayback() => _preview.togglePlayback();
 
   Future<void> _send() async {
-    setState(() {
-      _message = null;
-      _messageIsError = false;
-    });
+    _preview.clear();
     try {
       final ok = await _controller.send();
       if (!mounted) return;
-      setState(() {
-        if (ok) {
-          _messageIsError = false;
-          _message = null;
-        } else {
-          _message = _explain(_controller.failure);
-          _messageIsError = true;
-        }
-      });
+      if (ok) {
+        _preview.say(null, isError: false);
+      } else {
+        _preview.say(_explain(_controller.failure), isError: true);
+      }
     } on AppException catch (e) {
       if (!mounted) return;
-      setState(() {
-        _message = _explain(e);
-        _messageIsError = true;
-      });
+      _preview.say(_explain(e), isError: true);
     }
   }
 
@@ -219,6 +153,13 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([_preview, _revision]),
+      builder: (context, _) => _page(context),
+    );
+  }
+
+  Widget _page(BuildContext context) {
     final l = AppLocalizations.of(context);
     final clip = _controller.state.clip;
     final sent = _controller.state.sent;
@@ -325,12 +266,12 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                           style: AppTypography.subtitle.copyWith(
                               fontSize: 12.5, color: AppColors.green)),
                     ],
-                    if (_message != null) ...[
+                    if (_preview.message != null) ...[
                       const SizedBox(height: 10),
-                      Text(_message!,
+                      Text(_preview.message!,
                           style: AppTypography.caption.copyWith(
                               fontSize: 12,
-                              color: _messageIsError
+                              color: _preview.messageIsError
                                   ? AppColors.red
                                   : AppColors.textMuted)),
                     ],
@@ -489,7 +430,7 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
   /// What fills the frame: his own clip once he has one, the gym still before
   /// that. A tap on the clip pauses and resumes it.
   Widget _framePicture() {
-    final video = _video;
+    final video = _preview.video;
     if (video == null || !video.value.isInitialized) {
       return Image.asset('assets/images/formcheck.jpg', fit: BoxFit.cover);
     }

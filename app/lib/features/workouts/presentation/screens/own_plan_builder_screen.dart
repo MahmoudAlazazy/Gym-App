@@ -9,6 +9,7 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../catalogue/domain/entities/catalogue_exercise.dart';
 import '../../data/datasources/api_own_workout_source.dart';
 import '../widgets/exercise_title.dart';
+import '../own_plan_builder_controller.dart';
 import '../widgets/own_plan_parts.dart';
 
 /// His own workout, being built.
@@ -45,49 +46,33 @@ class OwnPlanBuilderScreen extends StatefulWidget {
 }
 
 class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
-  late final TextEditingController _title =
-      TextEditingController(text: widget.initialTitle ?? '');
-  late final List<OwnWorkoutItem> _items = [...widget.initialItems];
-  bool _saving = false;
-  String? _error;
+  late final OwnPlanBuilderController _page = OwnPlanBuilderController(
+    initialTitle: widget.initialTitle,
+    initialItems: widget.initialItems,
+  );
 
   @override
   void dispose() {
-    _title.dispose();
+    _page.dispose();
     super.dispose();
   }
-
-  bool get _canSave =>
-      _title.text.trim().length >= 2 && _items.isNotEmpty && !_saving;
 
   Future<void> _addExercises() async {
     final pick = widget.pickExercises;
     if (pick == null) return;
     final picked = await pick();
     if (picked == null || picked.isEmpty || !mounted) return;
-    setState(() {
-      for (final exercise in picked) {
-        if (_items.any((i) => i.catalogueId == exercise.id)) continue;
-        _items.add(OwnWorkoutItem(
-          name: exercise.name,
-          nameAr: exercise.nameAr,
-          catalogueId: exercise.id,
-          stillUrl: exercise.mediaUrl,
-        ));
-      }
-    });
+    _page.addPicked(picked);
   }
 
   Future<void> _save() async {
     final source = widget.source;
-    if (!_canSave || source == null) return;
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
+    if (!_page.canSave || source == null) return;
+    _page.setSaving(true);
+    _page.setError(null);
     try {
-      final data = await source
-          .create(OwnWorkoutDraft(title: _title.text.trim(), items: _items));
+      final data = await source.create(
+          OwnWorkoutDraft(title: _page.title.text.trim(), items: _page.items));
       final assignment = data['assignment'];
       final id = assignment is Map ? '${assignment['id'] ?? ''}' : '';
       if (!mounted) return;
@@ -95,15 +80,20 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
       Navigator.of(context).maybePop(true);
     } catch (_) {
       if (!mounted) return;
-      setState(() {
-        _saving = false;
-        _error = AppLocalizations.of(context).saveThatFailed;
-      });
+      _page.setSaving(false);
+      _page.setError(AppLocalizations.of(context).saveThatFailed);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _page,
+      builder: (context, _) => _pageView(context),
+    );
+  }
+
+  Widget _pageView(BuildContext context) {
     final l = AppLocalizations.of(context);
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
     return Scaffold(
@@ -127,8 +117,8 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: TextField(
-                      controller: _title,
-                      onChanged: (_) => setState(() {}),
+                      controller: _page.title,
+                      onChanged: (_) => _page.retitle(),
                       textInputAction: TextInputAction.done,
                       style: AppTypography.title.copyWith(fontSize: 18),
                       decoration: InputDecoration(
@@ -155,8 +145,8 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
                             borderRadius: BorderRadius.circular(12)),
                         padding: const EdgeInsets.symmetric(horizontal: 18),
                       ),
-                      onPressed: _canSave ? _save : null,
-                      child: _saving
+                      onPressed: _page.canSave ? _save : null,
+                      child: _page.saving
                           ? const SizedBox(
                               width: 16,
                               height: 16,
@@ -172,15 +162,15 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
               ),
             ),
             const Divider(height: 1, thickness: 1, color: AppColors.hairline),
-            if (_error != null)
+            if (_page.error != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                child: Text(_error!,
+                child: Text(_page.error!,
                     style: AppTypography.caption
                         .copyWith(fontSize: 12, color: AppColors.red)),
               ),
             Expanded(
-              child: _items.isEmpty
+              child: _page.items.isEmpty
                   ? Center(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -194,7 +184,7 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
                     )
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(16, 14, 16, 90),
-                      itemCount: _items.length,
+                      itemCount: _page.items.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 14),
                       itemBuilder: (context, i) => _card(context, i, arabic),
                     ),
@@ -231,7 +221,7 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
 
   Widget _card(BuildContext context, int index, bool arabic) {
     final l = AppLocalizations.of(context);
-    final item = _items[index];
+    final item = _page.items[index];
     final raw = arabic && (item.nameAr?.trim().isNotEmpty ?? false)
         ? item.nameAr!.trim()
         : item.name;
@@ -291,7 +281,7 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
               ),
               const SizedBox(width: 8),
               GestureDetector(
-                onTap: () => setState(() => _items.removeAt(index)),
+                onTap: () => _page.remove(index),
                 child: const Padding(
                   padding: EdgeInsets.all(4),
                   child: Icon(Icons.close_rounded,
@@ -307,8 +297,10 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
           for (var set = 1; set <= item.sets; set++)
             _setRow(set, item, index, arabic),
           TextButton.icon(
-            onPressed: () => setState(() => _items[index] = item.copyWith(
-                sets: item.sets >= 20 ? item.sets : item.sets + 1)),
+            onPressed: () => _page.replace(
+                index,
+                item.copyWith(
+                    sets: item.sets >= 20 ? item.sets : item.sets + 1)),
             icon: const Icon(Icons.add_rounded,
                 size: 16, color: AppColors.textSecondary),
             label: Text(l.addSet,
@@ -337,8 +329,10 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
           const Spacer(),
           PlanStepButton(Icons.remove_rounded, () {
             if (item.restSeconds <= 0) return;
-            setState(() => _items[index] = item.copyWith(
-                restSeconds: (item.restSeconds - 15).clamp(0, 600)));
+            _page.replace(
+                index,
+                item.copyWith(
+                    restSeconds: (item.restSeconds - 15).clamp(0, 600)));
           }),
           SizedBox(
             width: 62,
@@ -349,8 +343,10 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
           ),
           PlanStepButton(Icons.add_rounded, () {
             if (item.restSeconds >= 600) return;
-            setState(() => _items[index] = item.copyWith(
-                restSeconds: (item.restSeconds + 15).clamp(0, 600)));
+            _page.replace(
+                index,
+                item.copyWith(
+                    restSeconds: (item.restSeconds + 15).clamp(0, 600)));
           }),
         ],
       ),
@@ -513,8 +509,7 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
       ),
     );
     if (!mounted || value == null) return;
-    setState(
-        () => _items[index] = item.copyWith(weightKg: value.clamp(0, 1000)));
+    _page.setWeight(index, item, value);
   }
 
   Widget _box(String value, {bool alignEnd = false, IconData? trailing}) {

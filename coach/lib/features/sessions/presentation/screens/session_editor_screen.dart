@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/di/app_scope.dart';
+import '../../di/sessions_module.dart';
+import '../sessions_cubit.dart';
+import '../session_editor_cubit.dart';
+import '../widgets/session_exercise_row.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/app_chip.dart';
@@ -28,9 +32,7 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
   final _title = TextEditingController();
   final _description = TextEditingController();
   final _minutes = TextEditingController();
-  final List<SessionExercise> _exercises = [];
-  String _level = 'intermediate';
-  bool _saving = false;
+  late final SessionEditorCubit _cubit = SessionEditorCubit(existing: widget.session);
 
   @override
   void initState() {
@@ -40,8 +42,6 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
       _title.text = session.title;
       _description.text = session.description ?? '';
       _minutes.text = session.durationMinutes?.toString() ?? '';
-      _level = session.level;
-      _exercises.addAll(session.exercises);
     }
   }
 
@@ -50,37 +50,31 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
     _title.dispose();
     _description.dispose();
     _minutes.dispose();
+    _cubit.close();
     super.dispose();
   }
 
   Future<void> _save() async {
     final l = AppLocalizations.of(context);
-    if (_title.text.trim().isEmpty) {
-      _toast(l.sessionTitleRequired);
-      return;
-    }
-    if (_exercises.isEmpty) {
-      _toast(l.exerciseRequired);
-      return;
-    }
-    setState(() => _saving = true);
-    try {
-      await AppScope.of(context).sessions.saveSession(
-            id: widget.session?.id,
-            title: _title.text.trim(),
-            description: _description.text.trim(),
-            level: _level,
-            durationMinutes: int.tryParse(_minutes.text.trim()),
-            exercises: _exercises,
-          );
-      if (!mounted) return;
+    // The write goes through the sessions cubit, which owns the repository.
+    final savedId = await _cubit.save(
+      saver: sessionsContainer<SessionsCubit>(),
+      id: widget.session?.id,
+      title: _title.text,
+      description: _description.text,
+      durationMinutes: int.tryParse(_minutes.text.trim()),
+    );
+    if (!mounted) return;
+    if (savedId != null) {
       _toast(l.sessionSaved);
       Navigator.of(context).pop(true);
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _saving = false);
-      _toast(l.saveFailed);
+      return;
     }
+    _toast(switch (_cubit.state.problem) {
+      SessionEditorProblem.needsTitle => l.sessionTitleRequired,
+      SessionEditorProblem.needsExercise => l.exerciseRequired,
+      _ => l.saveFailed,
+    });
   }
 
   Future<void> _delete() async {
@@ -112,14 +106,13 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    try {
-      await AppScope.of(context).sessions.deleteSession(session.id);
-      if (!mounted) return;
+    final deleted = await sessionsContainer<SessionsCubit>().delete(session.id);
+    if (!mounted) return;
+    if (deleted) {
       Navigator.of(context).pop(true);
-    } catch (_) {
-      if (!mounted) return;
-      _toast(l.saveFailed);
+      return;
     }
+    _toast(l.saveFailed);
   }
 
   void _toast(String message) {
@@ -131,6 +124,17 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    return BlocProvider<SessionEditorCubit>.value(
+      value: _cubit,
+      child: BlocBuilder<SessionEditorCubit, SessionEditorState>(
+        builder: (context, state) => _scaffold(context, l, state),
+      ),
+    );
+  }
+
+  Widget _scaffold(
+      BuildContext context, AppLocalizations l, SessionEditorState state) {
+    final exercises = state.exercises;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -191,18 +195,18 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
                       children: [
                         AppChip(
                           label: l.levelBeginner,
-                          selected: _level == 'beginner',
-                          onTap: () => setState(() => _level = 'beginner'),
+                          selected: state.level == 'beginner',
+                          onTap: () => _cubit.setLevel('beginner'),
                         ),
                         AppChip(
                           label: l.levelIntermediate,
-                          selected: _level == 'intermediate',
-                          onTap: () => setState(() => _level = 'intermediate'),
+                          selected: state.level == 'intermediate',
+                          onTap: () => _cubit.setLevel('intermediate'),
                         ),
                         AppChip(
                           label: l.levelAdvanced,
-                          selected: _level == 'advanced',
-                          onTap: () => setState(() => _level = 'advanced'),
+                          selected: state.level == 'advanced',
+                          onTap: () => _cubit.setLevel('advanced'),
                         ),
                       ],
                     ),
@@ -217,14 +221,21 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
                           style: AppTypography.label
                               .copyWith(fontSize: 12, color: AppColors.red)),
                     ),
-                    child: _exercises.isEmpty
+                    child: exercises.isEmpty
                         ? ScriptText(l.noExercisesYet,
                             style: AppTypography.subtitle.copyWith(
                                 fontSize: 13, color: AppColors.textDim))
                         : Column(
                             children: [
-                              for (var i = 0; i < _exercises.length; i++)
-                                _exerciseRow(l, i),
+                              for (var i = 0; i < exercises.length; i++)
+                                SessionExerciseRow(
+                                  exercise: exercises[i],
+                                  index: i,
+                                  isLast: i == exercises.length - 1,
+                                  onEdit: () => _addExercise(
+                                      existing: exercises[i], index: i),
+                                  onRemove: () => _cubit.removeExercise(i),
+                                ),
                             ],
                           ),
                   ),
@@ -235,7 +246,7 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
               child: PrimaryButton(
                 label: l.commonSave,
-                onPressed: _saving ? null : _save,
+                onPressed: state.saving ? null : _save,
               ),
             ),
           ],
@@ -244,70 +255,6 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
     );
   }
 
-  Widget _exerciseRow(AppLocalizations l, int index) {
-    final exercise = _exercises[index];
-    return Padding(
-      padding: EdgeInsets.only(bottom: index == _exercises.length - 1 ? 0 : 8),
-      child: Row(
-        children: [
-          Container(
-            width: 26,
-            height: 26,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.surfaceRaised,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: ScriptText('${index + 1}',
-                style: AppTypography.caption.copyWith(fontSize: 11)),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ScriptText(exercise.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.label.copyWith(fontSize: 13.5)),
-                const SizedBox(height: 2),
-                ScriptText(
-                  // The line the client will read: sets, reps, the weight on the
-                  // bar, then the rest.
-                  exercise.targetWeightKg == null
-                      ? '${exercise.sets} × ${exercise.reps} · '
-                          '${l.restSecondsShort(exercise.restSeconds)}'
-                      : '${exercise.sets} × ${exercise.reps} · '
-                          '${_weightLabel(exercise.targetWeightKg!)} · '
-                          '${l.restSecondsShort(exercise.restSeconds)}',
-                  style: AppTypography.caption.copyWith(fontSize: 10.5),
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            onPressed: () => _addExercise(existing: exercise, index: index),
-            icon: const Icon(Icons.edit_outlined,
-                size: 16, color: AppColors.textDim),
-            visualDensity: VisualDensity.compact,
-          ),
-          IconButton(
-            onPressed: () => setState(() => _exercises.removeAt(index)),
-            icon: const Icon(Icons.close_rounded,
-                size: 16, color: AppColors.textDim),
-            visualDensity: VisualDensity.compact,
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// 40 rather than 40.0, and 42.5 kept as it is: the coach writes kilos the way
-  /// the gym does.
-  static String _weightLabel(double kg) =>
-      kg == kg.roundToDouble() ? '${kg.round()} $_kg' : '${kg.toStringAsFixed(1)} $_kg';
-
-  static const String _kg = 'كجم';
 
   /// The weight the coach means, out of the field that holds it.
   ///
@@ -328,7 +275,7 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
     final reps = TextEditingController(text: existing?.reps ?? '10');
     final rest = TextEditingController(text: '${existing?.restSeconds ?? 60}');
     final weight = TextEditingController(
-        text: existing?.targetWeightKg == null ? '' : _weightLabel(existing!.targetWeightKg!));
+        text: existing?.targetWeightKg == null ? '' : weightLabel(existing!.targetWeightKg!));
 
     final result = await showModalBottomSheet<SessionExercise>(
       context: context,
@@ -427,12 +374,6 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
     rest.dispose();
     weight.dispose();
     if (result == null || !mounted) return;
-    setState(() {
-      if (index == null) {
-        _exercises.add(result);
-      } else {
-        _exercises[index] = result;
-      }
-    });
+    _cubit.putExercise(result, index: index);
   }
 }

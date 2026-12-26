@@ -1,10 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/di/app_scope.dart';
-import '../../../../core/error/app_exception.dart';
+import '../../di/programs_module.dart';
 import '../../../../core/error/coach_error_text.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -15,9 +14,13 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../catalogue/data/catalogue_repository.dart';
 import '../../../catalogue/domain/catalogue_exercise.dart';
-import '../../../sessions/domain/coach_session.dart';
-import '../../domain/training_program.dart';
+import '../../domain/program_draft.dart';
+import '../../domain/program_saver.dart';
 import '../widgets/catalogue_picker.dart';
+import '../new_program_cubit.dart';
+import '../widgets/new_program_day_card.dart';
+
+part 'new_program_screen_sections.dart';
 
 /// Writes a program on one page: what it is called, how long it runs, and the
 /// days it is made of, each carrying the exercises the coach picked out of the
@@ -35,27 +38,13 @@ class NewProgramScreen extends StatefulWidget {
   State<NewProgramScreen> createState() => _NewProgramScreenState();
 }
 
-class _ExerciseDraft {
-  _ExerciseDraft(this.exercise);
-
-  final CatalogueExercise exercise;
-  int sets = 3;
-  String reps = '10';
-  int rest = 60;
-}
-
-class _DayDraft {
-  String name = '';
-  final List<_ExerciseDraft> exercises = [];
-}
-
 class _NewProgramScreenState extends State<NewProgramScreen> {
   final _title = TextEditingController();
   final _notes = TextEditingController();
-  final List<_DayDraft> _days = [_DayDraft(), _DayDraft(), _DayDraft()];
-  int _weeks = 4;
-  bool _saving = false;
-  String? _error;
+  /// What is being written. The rules about what a complete programme is, and
+  /// the order it is stored in, live in the draft and the saver; the screen
+  /// keeps the controllers, the spinner and the sheets.
+  late final NewProgramCubit _cubit = NewProgramCubit();
   CatalogueRepository? _catalogue;
   bool _wired = false;
 
@@ -64,32 +53,21 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
     super.didChangeDependencies();
     if (_wired) return;
     _wired = true;
-    _catalogue = AppScope.of(context).catalogue;
+    _catalogue = catalogueOrNull();
   }
 
   @override
   void dispose() {
     _title.dispose();
     _notes.dispose();
+    _cubit.close();
     super.dispose();
-  }
-
-  void _setDayCount(int count) {
-    setState(() {
-      while (_days.length > count) {
-        _days.removeLast();
-      }
-      while (_days.length < count) {
-        _days.add(_DayDraft());
-      }
-    });
   }
 
   Future<void> _pickExercises(int dayIndex) async {
     final catalogue = _catalogue;
-    final l = AppLocalizations.of(context);
     if (catalogue == null) {
-      setState(() => _error = l.newProgramCatalogueNeedsServer);
+      _cubit.catalogueMissing();
       return;
     }
     final picked = await showModalBottomSheet<List<CatalogueExercise>>(
@@ -101,102 +79,49 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
       builder: (_) => CataloguePicker(repository: catalogue),
     );
     if (picked == null || picked.isEmpty || !mounted) return;
-    setState(() {
-      final day = _days[dayIndex];
-      for (final exercise in picked) {
-        if (day.exercises.any((row) => row.exercise.id == exercise.id)) {
-          continue;
-        }
-        day.exercises.add(_ExerciseDraft(exercise));
-      }
-    });
+    _cubit.addExercises(dayIndex, picked);
   }
 
   Future<void> _save() async {
     final l = AppLocalizations.of(context);
-    final scope = AppScope.of(context);
-    final title = _title.text.trim();
-    if (title.length < 2) {
-      setState(() => _error = l.newProgramNeedName);
-      return;
-    }
-    final days = <(int, _DayDraft)>[
-      for (var i = 0; i < _days.length; i++)
-        if (_days[i].exercises.isNotEmpty) (i, _days[i]),
-    ];
-    if (days.isEmpty) {
-      setState(() => _error = l.newProgramNeedExercise);
-      return;
-    }
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    String? programId;
-    try {
-      programId = await scope.programs.createProgram(
-        title: title,
-        weeks: _weeks,
-        notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
-      );
-      final grid = <ProgramDay>[];
-      for (final (index, day) in days) {
-        final label = day.name.trim();
-        final sessionTitle = label.isEmpty
-            ? '$title · ${l.newProgramDay(index + 1)}'
-            : '$title · $label';
-        final workoutId = await scope.sessions.saveSession(
-          title: sessionTitle,
-          level: 'intermediate',
-          exercises: [
-            for (final draft in day.exercises)
-              SessionExercise(
-                catalogueId:
-                    draft.exercise.id.isEmpty ? null : draft.exercise.id,
-                name: draft.exercise.name,
-                sets: draft.sets,
-                reps: draft.reps,
-                restSeconds: draft.rest,
-                targetMuscle: draft.exercise.targetMuscle,
-                mediaPath: draft.exercise.mediaPath,
-              ),
-          ],
-        );
-        grid.add(ProgramDay(
-          weekIndex: 1,
-          dayOfWeek: index + 1,
-          label: label.isEmpty ? null : label,
-          workoutId: workoutId,
-        ));
-      }
-      await scope.programs.saveDays(programId, grid);
-      if (!mounted) return;
-      Navigator.of(context).pop(true);
-    } on AppException catch (error) {
-      if (!mounted) return;
-      if (kDebugMode) debugPrint('program save failed: $error');
-      setState(() {
-        _saving = false;
-        _error = programId == null
-            ? l.newProgramSaveFailed(coachErrorText(l, error))
-            : l.newProgramDaysNotSaved(coachErrorText(l, error));
-      });
-    } catch (error) {
-      if (!mounted) return;
-      if (kDebugMode) debugPrint('program save failed: $error');
-      setState(() {
-        _saving = false;
-        _error = programId == null
-            ? l.newProgramSaveFailed(coachErrorText(l, error))
-            : l.newProgramDaysNotSaved(coachErrorText(l, error));
-      });
-    }
+    final result = await _cubit.save(
+      saver: programsContainer<ProgramSaver>(),
+      title: _title.text,
+      notes: _notes.text,
+      dayLabel: (index) => l.newProgramDay(index + 1),
+    );
+    if (!mounted) return;
+    if (result == ProgramSaveResult.saved) Navigator.of(context).pop(true);
+  }
+
+  /// The sentence under the save button. The problem is the cubit's; the words
+  /// are the screen's, because they are language.
+  String? _problemText(AppLocalizations l, NewProgramState state) {
+    final problem = state.problem;
+    if (problem == null) return null;
+    return switch (problem) {
+      NewProgramProblem.catalogueNeedsServer => l.newProgramCatalogueNeedsServer,
+      NewProgramProblem.needsName => l.newProgramNeedName,
+      NewProgramProblem.needsExercise => l.newProgramNeedExercise,
+      NewProgramProblem.saveFailed => l.newProgramSaveFailed(coachErrorText(l, state.error)),
+      NewProgramProblem.daysNotSaved => l.newProgramDaysNotSaved(coachErrorText(l, state.error)),
+    };
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final added = _days.where((day) => day.exercises.isNotEmpty).length;
+    return BlocProvider<NewProgramCubit>.value(
+      value: _cubit,
+      child: BlocBuilder<NewProgramCubit, NewProgramState>(
+        builder: (context, state) => _scaffold(context, l, state),
+      ),
+    );
+  }
+
+  Widget _scaffold(BuildContext context, AppLocalizations l, NewProgramState state) {
+    final draft = state.draft;
+    final added = draft.addedDayCount;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -237,12 +162,12 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
                       Expanded(
                         child: _Stepper(
                           label: l.newProgramWeeks,
-                          value: '$_weeks',
-                          onMinus: _weeks > 1
-                              ? () => setState(() => _weeks -= 1)
+                          value: '${draft.weeks}',
+                          onMinus: draft.weeks > 1
+                              ? () => _cubit.setWeeks(draft.weeks - 1)
                               : null,
-                          onPlus: _weeks < 52
-                              ? () => setState(() => _weeks += 1)
+                          onPlus: draft.weeks < 52
+                              ? () => _cubit.setWeeks(draft.weeks + 1)
                               : null,
                         ),
                       ),
@@ -250,12 +175,12 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
                       Expanded(
                         child: _Stepper(
                           label: l.newProgramDaysPerWeek,
-                          value: '${_days.length}',
-                          onMinus: _days.length > 1
-                              ? () => _setDayCount(_days.length - 1)
+                          value: '${draft.days.length}',
+                          onMinus: draft.days.length > 1
+                              ? () => _cubit.setDayCount(draft.days.length - 1)
                               : null,
-                          onPlus: _days.length < 7
-                              ? () => _setDayCount(_days.length + 1)
+                          onPlus: draft.days.length < 7
+                              ? () => _cubit.setDayCount(draft.days.length + 1)
                               : null,
                         ),
                       ),
@@ -271,21 +196,28 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
                               .copyWith(fontSize: 13)),
                       const SizedBox(width: 7),
                       Text(
-                        l.newProgramDaysAdded(added, _days.length),
+                        l.newProgramDaysAdded(added, draft.days.length),
                         style: AppTypography.caption
                             .copyWith(fontSize: 10, color: AppColors.textDim),
                       ),
                     ],
                   ),
                   const SizedBox(height: 10),
-                  for (var i = 0; i < _days.length; i++) ...[
+                  for (var i = 0; i < draft.days.length; i++) ...[
                     if (i > 0) const SizedBox(height: 9),
-                    _dayCard(l, i),
+                    NewProgramDayCard(
+                      index: i,
+                      day: draft.days[i],
+                      onRename: (value) => draft.days[i].name = value,
+                      onEditExercise: (e) => _editExercise(draft.days[i], e),
+                      onRemoveExercise: (e) => _cubit.removeExercise(i, e),
+                      onPickExercises: () => _pickExercises(i),
+                    ),
                   ],
                   const SizedBox(height: 9),
                   GestureDetector(
-                    onTap: _days.length < 7
-                        ? () => _setDayCount(_days.length + 1)
+                    onTap: draft.days.length < 7
+                        ? () => _cubit.setDayCount(draft.days.length + 1)
                         : null,
                     behavior: HitTestBehavior.opaque,
                     child: Container(
@@ -322,9 +254,9 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
                 children: [
                   // Above the button, not at the end of the form: a save that
                   // refuses has to say why where the thumb already is.
-                  if (_error != null) ...[
+                  if (_problemText(l, state) != null) ...[
                     ScriptText(
-                      _error!,
+                      _problemText(l, state)!,
                       textAlign: TextAlign.center,
                       style: AppTypography.caption.copyWith(
                           fontSize: 11.5, color: const Color(0xFFFF8A8F)),
@@ -334,8 +266,8 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
                   PrimaryButton(
                 label: l.newProgramSave,
                 height: 50,
-                onPressed: _saving ? null : _save,
-                icon: _saving
+                onPressed: state.saving ? null : _save,
+                icon: state.saving
                     ? const SizedBox(
                         width: 16,
                         height: 16,
@@ -353,186 +285,16 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
     );
   }
 
-  Widget _dayCard(AppLocalizations l, int index) {
-    final day = _days[index];
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 11, 12, 12),
-      decoration: BoxDecoration(
-        color: const Color(0xFF111111),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x17FFFFFF)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text(l.newProgramDay(index + 1),
-                  style: AppTypography.title.copyWith(fontSize: 12.5)),
-              const SizedBox(width: 8),
-              Expanded(
-                child: TextFormField(
-                  initialValue: day.name,
-                  onChanged: (value) => day.name = value,
-                  textInputAction: TextInputAction.next,
-                  style: AppTypography.caption
-                      .copyWith(fontSize: 11.5, color: AppColors.textSecondary),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    hintText: l.newProgramDayNameHint,
-                    hintStyle: AppTypography.caption
-                        .copyWith(fontSize: 11.5, color: AppColors.textDim),
-                    border: InputBorder.none,
-                    contentPadding: EdgeInsets.zero,
-                  ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: day.exercises.isEmpty
-                      ? const Color(0xFF181818)
-                      : const Color(0x22E6171F),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: day.exercises.isEmpty
-                        ? const Color(0x1FFFFFFF)
-                        : const Color(0x4DE6171F),
-                  ),
-                ),
-                child: Text(
-                  l.programExercisesCount(day.exercises.length),
-                  style: AppTypography.caption.copyWith(
-                    fontSize: 9,
-                    color: day.exercises.isEmpty
-                        ? AppColors.textMuted
-                        : const Color(0xFFFF5A60),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              for (var e = 0; e < day.exercises.length; e++)
-                _exerciseChip(day, e),
-              GestureDetector(
-                onTap: () => _pickExercises(index),
-                behavior: HitTestBehavior.opaque,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(9),
-                        border: Border.all(color: const Color(0x33FFFFFF)),
-                      ),
-                      child: const Icon(Icons.add_rounded,
-                          size: 14, color: AppColors.textMuted),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(l.newProgramAddExercise,
-                        style: AppTypography.caption
-                            .copyWith(fontSize: 9.5, color: AppColors.textDim)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _exerciseChip(_DayDraft day, int index) {
+  Widget _exerciseChip(DayDraft day, int index) {
     final draft = day.exercises[index];
     return GestureDetector(
       onTap: () => _editExercise(day, index),
-      onLongPress: () => setState(() => day.exercises.removeAt(index)),
+      onLongPress: () => _cubit.removeExerciseFrom(day, index),
       behavior: HitTestBehavior.opaque,
       child: CatalogueThumb(path: draft.exercise.mediaPath, size: 40),
     );
   }
 
-  Future<void> _editExercise(_DayDraft day, int index) async {
-    final l = AppLocalizations.of(context);
-    final draft = day.exercises[index];
-    var sets = draft.sets;
-    var reps = draft.reps;
-    var rest = draft.rest;
-    final repsController = TextEditingController(text: draft.reps);
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        title: ScriptText(draft.exercise.name,
-            style: AppTypography.title.copyWith(fontSize: 15)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: _Stepper(
-                    label: l.newProgramSets,
-                    value: '$sets',
-                    onMinus: sets > 1 ? () => sets -= 1 : null,
-                    onPlus: sets < 20 ? () => sets += 1 : null,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _Stepper(
-                    label: l.newProgramRest,
-                    value: '$rest',
-                    onMinus: rest >= 15 ? () => rest -= 15 : null,
-                    onPlus: rest < 600 ? () => rest += 15 : null,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: repsController,
-              onChanged: (value) => reps = value,
-              style: AppTypography.caption.copyWith(fontSize: 12),
-              decoration:
-                  InputDecoration(labelText: l.newProgramReps, isDense: true),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: ScriptText(l.newProgramRemove,
-                style: AppTypography.caption
-                    .copyWith(fontSize: 12, color: AppColors.red)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: ScriptText(l.newProgramDone,
-                style: AppTypography.caption.copyWith(fontSize: 12)),
-          ),
-        ],
-      ),
-    );
-    if (saved == null) return;
-    if (!saved) {
-      setState(() => day.exercises.removeAt(index));
-      return;
-    }
-    setState(() {
-      draft.sets = sets;
-      draft.reps = reps.trim().isEmpty ? draft.reps : reps.trim();
-      draft.rest = rest;
-    });
-  }
 }
 
 /// A number with a minus and a plus. Used for weeks, days and the sets of an

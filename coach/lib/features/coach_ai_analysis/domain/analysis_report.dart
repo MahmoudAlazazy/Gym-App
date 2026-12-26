@@ -97,34 +97,6 @@ class FormIssue {
   /// Which repetition it belongs to, counting from 1, when it belongs to one.
   final int? repetition;
 
-  Map<String, dynamic> toJson() => <String, dynamic>{
-        'code': code,
-        'severity': severity.name,
-        'confidence': _round(confidence),
-        'timestamp_ms': timestampMs,
-        if (endMs != null) 'end_ms': endMs,
-        if (measured != null) 'measured': _round(measured!),
-        if (threshold != null) 'threshold': _round(threshold!),
-        if (unit != null) 'unit': unit,
-        if (landmarks.isNotEmpty) 'landmarks': landmarks,
-        if (repetition != null) 'repetition': repetition,
-      };
-
-  static FormIssue fromJson(Map<String, dynamic> json) => FormIssue(
-        code: json['code'] as String? ?? 'unknown',
-        severity: IssueSeverity.parse(json['severity'] as String?),
-        confidence: _toDouble(json['confidence']),
-        timestampMs: _toInt(json['timestamp_ms']),
-        endMs: json['end_ms'] == null ? null : _toInt(json['end_ms']),
-        measured: json['measured'] == null ? null : _toDouble(json['measured']),
-        threshold: json['threshold'] == null ? null : _toDouble(json['threshold']),
-        unit: json['unit'] as String?,
-        landmarks: (json['landmarks'] as List<dynamic>? ?? const <dynamic>[])
-            .whereType<num>()
-            .map((value) => value.toInt())
-            .toList(growable: false),
-        repetition: json['repetition'] == null ? null : _toInt(json['repetition']),
-      );
 }
 
 /// A stretch of the movement, named by what the body was doing.
@@ -162,22 +134,6 @@ class MovementPhase {
 
   int get durationMs => math.max(0, endMs - startMs);
 
-  Map<String, dynamic> toJson() => <String, dynamic>{
-        'kind': kind.name,
-        'start_ms': startMs,
-        'end_ms': endMs,
-        'repetition': repetition,
-      };
-
-  static MovementPhase fromJson(Map<String, dynamic> json) => MovementPhase(
-        kind: PhaseKind.values.firstWhere(
-          (value) => value.name == json['kind'],
-          orElse: () => PhaseKind.setup,
-        ),
-        startMs: _toInt(json['start_ms']),
-        endMs: _toInt(json['end_ms']),
-        repetition: _toInt(json['repetition']),
-      );
 }
 
 /// One repetition, with the timestamps that make it checkable.
@@ -215,23 +171,6 @@ class DetectedRepetition {
   /// The range the body actually moved through.
   double get rangeOfMotion => (maxAngle - minAngle).abs();
 
-  Map<String, dynamic> toJson() => <String, dynamic>{
-        'index': index,
-        'start_ms': startMs,
-        'turn_ms': turnMs,
-        'end_ms': endMs,
-        'min_angle': _round(minAngle),
-        'max_angle': _round(maxAngle),
-      };
-
-  static DetectedRepetition fromJson(Map<String, dynamic> json) => DetectedRepetition(
-        index: _toInt(json['index']),
-        startMs: _toInt(json['start_ms']),
-        turnMs: _toInt(json['turn_ms']),
-        endMs: _toInt(json['end_ms']),
-        minAngle: _toDouble(json['min_angle']),
-        maxAngle: _toDouble(json['max_angle']),
-      );
 }
 
 /// One joint's range across the whole clip.
@@ -268,27 +207,6 @@ class JointAngleMeasurement {
 
   double get rangeOfMotion => maxDegrees - minDegrees;
 
-  Map<String, dynamic> toJson() => <String, dynamic>{
-        'joint': joint,
-        'label': label,
-        if (side != null) 'side': side,
-        'min_deg': _round(minDegrees),
-        'max_deg': _round(maxDegrees),
-        'mean_deg': _round(meanDegrees),
-        'at_min_ms': atMinMs,
-        'visibility': _round(visibility),
-      };
-
-  static JointAngleMeasurement fromJson(Map<String, dynamic> json) => JointAngleMeasurement(
-        joint: json['joint'] as String? ?? '',
-        label: json['label'] as String? ?? '',
-        side: json['side'] as String?,
-        minDegrees: _toDouble(json['min_deg']),
-        maxDegrees: _toDouble(json['max_deg']),
-        meanDegrees: _toDouble(json['mean_deg']),
-        atMinMs: _toInt(json['at_min_ms']),
-        visibility: _toDouble(json['visibility']),
-      );
 }
 
 /// How the set was paced.
@@ -315,20 +233,6 @@ class TempoSummary {
     consistency: null,
   );
 
-  Map<String, dynamic> toJson() => <String, dynamic>{
-        'mean_rep_ms': meanRepMs,
-        'mean_eccentric_ms': meanEccentricMs,
-        'mean_concentric_ms': meanConcentricMs,
-        if (consistency != null) 'consistency': _round(consistency!),
-      };
-
-  static TempoSummary fromJson(Map<String, dynamic> json) => TempoSummary(
-        meanRepMs: _toInt(json['mean_rep_ms']),
-        meanEccentricMs: _toInt(json['mean_eccentric_ms']),
-        meanConcentricMs: _toInt(json['mean_concentric_ms']),
-        consistency:
-            json['consistency'] == null ? null : _toDouble(json['consistency']),
-      );
 }
 
 /// What the analysis could see, and therefore what it will not claim.
@@ -352,17 +256,6 @@ class Limitation {
   /// True when the clip could not be analysed at all, rather than partly.
   final bool blocksAnalysis;
 
-  Map<String, dynamic> toJson() => <String, dynamic>{
-        'code': code,
-        if (detail != null) 'detail': detail,
-        'blocks': blocksAnalysis,
-      };
-
-  static Limitation fromJson(Map<String, dynamic> json) => Limitation(
-        code: json['code'] as String? ?? 'unknown',
-        detail: json['detail'] as String?,
-        blocksAnalysis: json['blocks'] as bool? ?? false,
-      );
 }
 
 /// The report, as it is stored and as the coach reads it.
@@ -495,77 +388,6 @@ class AnalysisReport {
         failureReason: failureReason ?? this.failureReason,
       );
 
-  Map<String, dynamic> toJson() => <String, dynamic>{
-        'form_check_id': formCheckId,
-        'exercise_id': exerciseId,
-        'exercise_label': exerciseLabel,
-        'status': status.name,
-        'model_version': modelVersion,
-        'analysis_version': analysisVersion,
-        'created_at': createdAt.toUtc().toIso8601String(),
-        'clip_duration_ms': clipDuration.inMilliseconds,
-        'sampled_frames': sampledFrames,
-        'pose_frames': poseFrames,
-        'view': {
-          'view': view.label,
-          'confidence': _round(view.confidence),
-          'shoulder_spread': _round(view.shoulderSpread),
-          'hip_spread': _round(view.hipSpread),
-        },
-        'confidence': _round(confidence),
-        'repetitions': repetitions.map((r) => r.toJson()).toList(growable: false),
-        'phases': phases.map((p) => p.toJson()).toList(growable: false),
-        'angles': angles.map((a) => a.toJson()).toList(growable: false),
-        'issues': issues.map((i) => i.toJson()).toList(growable: false),
-        'positives': positives,
-        'improvements': improvements,
-        'limitations': limitations.map((l) => l.toJson()).toList(growable: false),
-        'tempo': tempo.toJson(),
-        if (failureReason != null) 'failure_reason': failureReason,
-      };
-
-  static AnalysisReport fromJson(String formCheckId, Map<String, dynamic> json) {
-    final view = json['view'] as Map<String, dynamic>? ?? const <String, dynamic>{};
-    return AnalysisReport(
-      formCheckId: formCheckId,
-      exerciseId: json['exercise_id'] as String? ?? '',
-      exerciseLabel: json['exercise_label'] as String? ?? '',
-      status: AnalysisStatus.parse(json['status'] as String?),
-      modelVersion: json['model_version'] as String? ?? '',
-      analysisVersion: _toInt(json['analysis_version']),
-      createdAt: DateTime.tryParse(json['created_at'] as String? ?? '')?.toLocal() ??
-          DateTime.now(),
-      clipDuration: Duration(milliseconds: _toInt(json['clip_duration_ms'])),
-      sampledFrames: _toInt(json['sampled_frames']),
-      poseFrames: _toInt(json['pose_frames']),
-      view: CameraViewEstimate(
-        view: CameraView.values.firstWhere(
-          (value) => value.name == view['view'],
-          orElse: () => CameraView.oblique,
-        ),
-        confidence: _toDouble(view['confidence']),
-        shoulderSpread: _toDouble(view['shoulder_spread']),
-        hipSpread: _toDouble(view['hip_spread']),
-      ),
-      confidence: _toDouble(json['confidence']),
-      repetitions: _list(json['repetitions'], DetectedRepetition.fromJson),
-      phases: _list(json['phases'], MovementPhase.fromJson),
-      angles: _list(json['angles'], JointAngleMeasurement.fromJson),
-      issues: _list(json['issues'], FormIssue.fromJson),
-      positives: (json['positives'] as List<dynamic>? ?? const <dynamic>[])
-          .whereType<String>()
-          .toList(growable: false),
-      improvements: (json['improvements'] as List<dynamic>? ?? const <dynamic>[])
-          .whereType<String>()
-          .toList(growable: false),
-      limitations: _list(json['limitations'], Limitation.fromJson),
-      tempo: json['tempo'] == null
-          ? TempoSummary.empty
-          : TempoSummary.fromJson(json['tempo'] as Map<String, dynamic>),
-      failureReason: json['failure_reason'] as String?,
-    );
-  }
-
   /// The version of the rules that wrote this report. Bumped when a threshold
   /// changes, so an old report is not read as if it came from the new rules.
   static const int currentAnalysisVersion = 1;
@@ -573,25 +395,4 @@ class AnalysisReport {
   /// The pose model this app bundles.
   static const String poseModelVersion = 'mediapipe-pose-landmarker-lite-1';
 
-  static List<T> _list<T>(Object? raw, T Function(Map<String, dynamic>) read) {
-    if (raw is! List) return <T>[];
-    return [
-      for (final item in raw)
-        if (item is Map<String, dynamic>) read(item),
-    ];
-  }
 }
-
-double _toDouble(Object? value) {
-  if (value is num) return value.toDouble();
-  if (value is String) return double.tryParse(value) ?? 0;
-  return 0;
-}
-
-int _toInt(Object? value) {
-  if (value is num) return value.toInt();
-  if (value is String) return int.tryParse(value) ?? 0;
-  return 0;
-}
-
-double _round(double value) => (value * 10).roundToDouble() / 10;

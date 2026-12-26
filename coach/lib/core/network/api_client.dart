@@ -6,7 +6,9 @@ import 'package:http_parser/http_parser.dart';
 
 import '../error/app_exception.dart';
 import 'api_config.dart';
+import 'certificate_pinning.dart';
 import 'token_store.dart';
+import '../observability/app_log.dart';
 
 /// The one way the app talks to the FIT CLUB API.
 ///
@@ -30,16 +32,30 @@ class ApiClient {
     // A free instance that has gone to sleep takes tens of seconds to wake: a
     // read that gives up at twenty reads as "no data" on the screen.
     this.timeout = const Duration(seconds: 35),
+    // A file is not a read: a clip on a slow connection takes longer than any
+    // answer the app waits for, so uploads get their own, longer budget.
+    this.uploadTimeout = const Duration(minutes: 2),
+    // Nothing above this is worth sending: the server refuses it, and the
+    // person waits for a refusal they could have been told at once.
+    this.maxUploadBytes = 25 * 1024 * 1024,
     this.onTokensChanged,
     this.onSessionExpired,
   })  : _tokens = tokenStore,
-        _http = httpClient ?? http.Client(),
+        _http = httpClient ?? apiHttpClientFor(baseUrl ?? ApiConfig.normalizedBaseUrl),
         _baseUrl = baseUrl ?? ApiConfig.normalizedBaseUrl;
 
   final TokenStore _tokens;
   final http.Client _http;
   final String _baseUrl;
   final Duration timeout;
+
+  /// How long a file upload may take before it gives up. Separate from
+  /// [timeout], which is sized for a JSON answer.
+  final Duration uploadTimeout;
+
+  /// The largest file the app will send. The server's own limit is the same
+  /// number, so a file refused here would have been refused there too.
+  final int maxUploadBytes;
 
   /// Called after a successful refresh so the session layer can keep the new
   /// pair where it keeps the signed-in user.
@@ -117,7 +133,8 @@ class ApiClient {
           continue;
         }
         throw const AppException('The server took too long to answer.', code: 'timeout');
-      } catch (_) {
+      } catch (error, stack) {
+        AppLog.warn('api_client', error, stack);
         if (attempt < attempts) {
           await Future<void>.delayed(Duration(milliseconds: 400 * attempt));
           continue;
@@ -148,6 +165,56 @@ class ApiClient {
     throw _errorFrom(response.statusCode, decoded);
   }
 
+  /// A server-sent stream: every `data:` line the API writes, decoded.
+  ///
+  /// The request keeps the client's own budget for the answer's headers, not for
+  /// the connection's life: a stream is meant to stay open. A 401 refreshes the
+  /// token once, the same way a read does, and a refused stream throws so the
+  /// caller can fall back to asking instead of listening.
+  Stream<Map<String, dynamic>> events(
+    String path, {
+    Map<String, dynamic>? query,
+    bool isRetry = false,
+  }) async* {
+    final headers = <String, String>{'Accept': 'text/event-stream'};
+    final token = await _tokens.readAccessToken();
+    if (token != null && token.isNotEmpty) headers['Authorization'] = 'Bearer $token';
+
+    final request = http.Request('GET', _uri(path, query));
+    request.headers.addAll(headers);
+    final response = await _http.send(request).timeout(timeout);
+
+    if (response.statusCode == 401 && !isRetry) {
+      final refreshed = await _refreshOnce();
+      if (refreshed) {
+        yield* events(path, query: query, isRetry: true);
+        return;
+      }
+      onSessionExpired?.call();
+      throw const AppException('Your session ended. Sign in again.', code: 'session_expired');
+    }
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw AppException('The live chat is not available.', code: 'http_${response.statusCode}');
+    }
+
+    var pending = '';
+    await for (final chunk in response.stream.transform(utf8.decoder)) {
+      pending += chunk;
+      var newline = pending.indexOf('\n');
+      while (newline >= 0) {
+        final line = pending.substring(0, newline).trimRight();
+        pending = pending.substring(newline + 1);
+        newline = pending.indexOf('\n');
+        // Comments (": ping") keep the connection warm and carry nothing.
+        if (!line.startsWith('data:')) continue;
+        final payload = line.substring(5).trim();
+        if (payload.isEmpty) continue;
+        final decoded = _decode(payload);
+        if (decoded is Map<String, dynamic>) yield decoded;
+      }
+    }
+  }
+
   AppException _errorFrom(int status, Object? decoded) {
     if (decoded is Map<String, dynamic>) {
       final error = decoded['error'];
@@ -167,7 +234,8 @@ class ApiClient {
     if (body.isEmpty) return null;
     try {
       return jsonDecode(body);
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('api_client', error, stack);
       return null;
     }
   }
@@ -208,7 +276,8 @@ class ApiClient {
         } else {
           await _tokens.clear();
         }
-      } catch (_) {
+      } catch (error, stack) {
+        AppLog.warn('api_client', error, stack);
         // A refresh that fails for any reason leaves the session as it was;
         // the caller sees the 401 and the session layer signs the person out.
       } finally {
@@ -224,6 +293,12 @@ class ApiClient {
   /// way, so a caller never sees a status code.
   Future<Object?> uploadFile(String path,
       {required List<int> bytes, required String filename, String? contentType, bool isRetry = false}) async {
+    if (bytes.length > maxUploadBytes) {
+      throw AppException(
+        'That file is too large to send (limit ${maxUploadBytes ~/ (1024 * 1024)} MB).',
+        code: 'file_too_large',
+      );
+    }
     final token = await _tokens.readAccessToken();
     final request = http.MultipartRequest('POST', _uri(path));
     request.headers['Accept'] = 'application/json';
@@ -240,10 +315,11 @@ class ApiClient {
 
     http.StreamedResponse streamed;
     try {
-      streamed = await _http.send(request).timeout(timeout);
+      streamed = await _http.send(request).timeout(uploadTimeout);
     } on TimeoutException {
       throw const AppException('The upload took too long.', code: 'timeout');
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('api_client', error, stack);
       throw const AppException('No connection. Check your internet and try again.', code: 'network');
     }
     final response = await http.Response.fromStream(streamed);

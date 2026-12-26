@@ -36,7 +36,19 @@ class WeeklyScheduleScreen extends StatefulWidget {
 }
 
 class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
-  DateTime? _day;
+  /// The day he tapped, when he tapped one. A notifier rather than setState:
+  /// the strip and the list under it are what a tap changes.
+  final _day = ValueNotifier<DateTime?>(null);
+
+  /// Counts finished reads, so the page redraws when the plan lands.
+  final _loaded = ValueNotifier<int>(0);
+
+  @override
+  void dispose() {
+    _day.dispose();
+    _loaded.dispose();
+    super.dispose();
+  }
 
   DateTime get _today {
     final now = (widget.clock ?? DateTime.now)();
@@ -49,7 +61,7 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
     final controller = widget.controller;
     if (controller != null && !controller.isDemo) {
       controller.load().then((_) {
-        if (mounted) setState(() {});
+        if (mounted) _loaded.value = _loaded.value + 1;
       });
     }
   }
@@ -61,10 +73,13 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
   List<DateTime> get _week {
     final today = _today;
     final monday = today.subtract(Duration(days: today.weekday - 1));
-    return [for (var i = 0; i < 7; i++) DateTime(monday.year, monday.month, monday.day + i)];
+    return [
+      for (var i = 0; i < 7; i++)
+        DateTime(monday.year, monday.month, monday.day + i)
+    ];
   }
 
-  DateTime get _selected => _day ?? _today;
+  DateTime get _selected => _day.value ?? _today;
 
   List<PlanSession> get _sessions {
     final plan = _plan;
@@ -80,6 +95,13 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([_day, _loaded]),
+      builder: (context, _) => _page(context),
+    );
+  }
+
+  Widget _page(BuildContext context) {
     final l = AppLocalizations.of(context);
     final sessions = _sessions;
     return Scaffold(
@@ -142,14 +164,14 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
         final has = (_plan?.sessions ?? const <PlanSession>[])
             .any((s) => s.date == day && s.workoutId != null);
         return GestureDetector(
-          onTap: () => setState(() => _day = day),
+          onTap: () => _day.value = day,
           child: Container(
             width: 58,
             decoration: BoxDecoration(
               color: on ? AppColors.red : AppColors.surface,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                  color: on ? AppColors.red : AppColors.hairline),
+              border:
+                  Border.all(color: on ? AppColors.red : AppColors.hairline),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -217,10 +239,8 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
                   : RemotePhoto(still,
                       fit: BoxFit.contain,
                       filterQuality: FilterQuality.medium,
-                      errorWidget: const Icon(
-                          Icons.fitness_center_rounded,
-                          size: 22,
-                          color: AppColors.textDim)),
+                      errorWidget: const Icon(Icons.fitness_center_rounded,
+                          size: 22, color: AppColors.textDim)),
             ),
           ),
           const SizedBox(width: 12),
@@ -233,8 +253,8 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
                     style: AppTypography.label.copyWith(fontSize: 14)),
                 const SizedBox(height: 4),
                 ScriptText(_meta(session, l),
-                    style: AppTypography.caption.copyWith(
-                        fontSize: 10.5, color: AppColors.textMuted)),
+                    style: AppTypography.caption
+                        .copyWith(fontSize: 10.5, color: AppColors.textMuted)),
               ],
             ),
           ),
@@ -259,8 +279,11 @@ class _WeeklyScheduleScreenState extends State<WeeklyScheduleScreen> {
   String _meta(PlanSession session, AppLocalizations l) {
     final parts = <String>[
       if (session.exerciseCount > 0) l.homeExercisesOnly(session.exerciseCount),
-      if (session.durationMinutes != null) l.homeMinutesOnly(session.durationMinutes!),
+      if (session.durationMinutes != null)
+        l.homeMinutesOnly(session.durationMinutes!),
     ];
-    return parts.isEmpty ? WeekDays.shortFor(l, session.date) : parts.join(' · ');
+    return parts.isEmpty
+        ? WeekDays.shortFor(l, session.date)
+        : parts.join(' · ');
   }
 }

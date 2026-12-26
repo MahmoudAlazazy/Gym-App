@@ -25,7 +25,8 @@ class GoalProfileState {
 
 /// The questionnaire's state: the answers so far, and the save for each step.
 class GoalProfileCubit extends Cubit<GoalProfileState> {
-  GoalProfileCubit({LoadGoalProfile? load, SaveGoalAnswers? save, GoalAnswers? initial})
+  GoalProfileCubit(
+      {LoadGoalProfile? load, SaveGoalAnswers? save, GoalAnswers? initial})
       : _load = load,
         _save = save,
         super(GoalProfileState(answers: initial ?? const GoalAnswers()));
@@ -62,8 +63,7 @@ class GoalProfileCubit extends Cubit<GoalProfileState> {
     final merged = state.answers.merge(step);
     final useCase = _save;
     if (useCase == null) {
-      emit(GoalProfileState(
-          answers: merged, completedAt: state.completedAt));
+      emit(GoalProfileState(answers: merged, completedAt: state.completedAt));
       return true;
     }
     emit(GoalProfileState(

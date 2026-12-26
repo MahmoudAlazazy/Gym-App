@@ -11,7 +11,16 @@ import '../domain/chat_message.dart';
 abstract class ChatRepository {
   Future<Either<ChatFailure, List<Conversation>>> loadConversations();
 
-  Future<Either<ChatFailure, List<ChatMessage>>> loadThread(String clientId);
+  /// One page of a thread, newest last.
+  ///
+  /// [before] asks for the messages older than that instant: the first page is
+  /// the newest hundred, and scrolling up asks for the hundred before it, so a
+  /// long conversation is never downloaded in full to show the last line.
+  Future<Either<ChatFailure, List<ChatMessage>>> loadThread(
+    String clientId, {
+    DateTime? before,
+    int limit,
+  });
 
   Stream<List<ChatMessage>> watchThread(String clientId);
 

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/di/app_scope.dart';
+import '../../data/meals_repository.dart';
+import '../../di/meals_module.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/coach_header.dart';
@@ -11,6 +12,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/coach_meal.dart';
 import '../meals_cubit.dart';
 import 'meal_editor_screen.dart';
+import '../../../../core/ui/widgets/network_photo.dart';
 
 /// The coach's own meals: what he puts together once and hands to every client
 /// who needs it.
@@ -113,11 +115,23 @@ class MealLibraryScreen extends StatelessWidget {
         ),
       );
     }
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 92),
-      itemCount: meals.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 10),
-      itemBuilder: (context, index) => _card(context, l, controller, meals[index]),
+    // The library is read a page at a time: scrolling near the end asks for the
+    // next one, so a coach with a long library reads what he scrolls to.
+    return NotificationListener<ScrollNotification>(
+      onNotification: (note) {
+        if (note.metrics.axis == Axis.vertical &&
+            note.metrics.extentAfter < 400 &&
+            (controller?.state.hasMore ?? false)) {
+          controller?.loadMore();
+        }
+        return false;
+      },
+      child: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 92),
+        itemCount: meals.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        itemBuilder: (context, index) => _card(context, l, controller, meals[index]),
+      ),
     );
   }
 
@@ -150,16 +164,15 @@ class MealLibraryScreen extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: photo == null
                   ? const Icon(Icons.restaurant_outlined, size: 20, color: AppColors.textDim)
-                  : Image.network(photo,
+                  : NetworkPhoto(
+                      url: photo,
                       fit: BoxFit.cover,
-                      cacheWidth:
+                      decodeWidth:
                           (56 * MediaQuery.of(context).devicePixelRatio).round(),
                       // A picture that does not answer is the same case as no
                       // picture: the tile's own mark, not Flutter's red X.
-                      errorBuilder: (context, error, stack) => const Icon(
-                          Icons.restaurant_outlined,
-                          size: 20,
-                          color: AppColors.textDim)),
+                      fallback: const Icon(Icons.restaurant_outlined,
+                          size: 20, color: AppColors.textDim)),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -214,7 +227,7 @@ class MealLibraryScreen extends StatelessWidget {
 
   Future<void> _openEditor(BuildContext context, {CoachMeal? meal}) async {
     final controller = this.controller;
-    final repository = AppScope.of(context).meals;
+    final repository = mealsContainer<MealsRepository>();
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => MealEditorScreen(repository: repository, meal: meal, controller: controller),

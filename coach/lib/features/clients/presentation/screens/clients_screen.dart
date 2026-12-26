@@ -112,11 +112,23 @@ class ClientsScreen extends StatelessWidget {
         ),
       );
     }
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-      itemCount: clients.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 10),
-      itemBuilder: (context, index) => _card(context, l, clients[index]),
+    // The roster is read a page at a time: the last row asks for the next one,
+    // so a coach with two hundred clients reads the ones he scrolls to.
+    return NotificationListener<ScrollNotification>(
+      onNotification: (note) {
+        if (note.metrics.axis == Axis.vertical &&
+            note.metrics.extentAfter < 400 &&
+            (controller?.state.hasMore ?? false)) {
+          controller?.loadMore();
+        }
+        return false;
+      },
+      child: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        itemCount: clients.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        itemBuilder: (context, index) => _card(context, l, clients[index]),
+      ),
     );
   }
 

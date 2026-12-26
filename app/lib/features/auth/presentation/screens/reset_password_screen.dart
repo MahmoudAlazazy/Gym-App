@@ -5,9 +5,9 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../onboarding/presentation/widgets/questionnaire_scaffold.dart';
-import '../../domain/reset_code.dart';
 import '../reset_code_formatters.dart';
 import '../auth_cubit.dart';
+import '../reset_password_controller.dart';
 
 /// The way back in when the password is gone.
 ///
@@ -42,133 +42,37 @@ class ResetPasswordScreen extends StatefulWidget {
 }
 
 class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
-  late final TextEditingController _email =
-      TextEditingController(text: widget.initialEmail ?? '');
-  final _code = TextEditingController();
-  final _password = TextEditingController();
-  final _confirm = TextEditingController();
-
-  /// 0 the address, 1 the code, 2 the new password, 3 the confirmation.
-  int _step = 0;
-  bool _busy = false;
-  bool _showPassword = false;
-  String? _problem;
-  String? _passwordProblem;
-  String? _confirmProblem;
-
-  /// A code already sitting on the clipboard when the code step opens, so the
-  /// person is offered it instead of retyping six digits from a mail app.
-  String? _clipboardCode;
+  late final ResetPasswordController _page = ResetPasswordController(
+    cubit: widget.controller,
+    initialEmail: widget.initialEmail,
+  );
 
   @override
   void dispose() {
-    _email.dispose();
-    _code.dispose();
-    _password.dispose();
-    _confirm.dispose();
+    _page.dispose();
     super.dispose();
   }
 
   Future<void> _sendCode() async {
-    final t = AppLocalizations.of(context);
-    setState(() => _problem = null);
-    final email = _email.text.trim();
-    if (!email.contains('@') || !email.contains('.')) {
-      setState(() => _problem = t.enterValidEmail);
-      return;
-    }
-    final controller = widget.controller;
-    if (controller == null) {
-      setState(() => _problem = t.demoNothingSaved);
-      return;
-    }
-    setState(() => _busy = true);
-    final ok = await controller.requestPasswordReset(email);
-    if (!mounted) return;
-    setState(() {
-      _busy = false;
-      if (!ok) {
-        final failure = controller.state.failure;
-        _problem = failure?.message ?? t.signInFailed;
-      }
-    });
-    if (!ok) return;
-    setState(() => _step = 1);
-    await _offerClipboardCode();
+    await _page.sendCode(AppLocalizations.of(context));
   }
 
-  /// Offers a code the person has just copied, without touching the field
-  /// himself. Reading the clipboard is the only way to know it is there; the
-  /// offer is a button, so nothing is filled in behind his back.
-  Future<void> _offerClipboardCode() async {
-    final data = await Clipboard.getData(Clipboard.kTextPlain);
-    final code = normalizeResetCode(data?.text ?? '');
-    if (!mounted || code.length != 6 || _code.text == code) return;
-    setState(() => _clipboardCode = code);
-  }
-
-  /// The code step. The server is asked whether the digits are right before the
-  /// screen asks for a password, so a wrong code costs one line, not a form.
   Future<void> _checkCode() async {
-    final t = AppLocalizations.of(context);
-    setState(() => _problem = null);
-    final code = normalizeResetCode(_code.text);
-    if (code.length != 6) {
-      setState(() => _problem = t.codeWord);
-      return;
-    }
-    final controller = widget.controller;
-    if (controller == null) return;
-    setState(() => _busy = true);
-    final ok = await controller.verifyResetCode(code);
-    if (!mounted) return;
-    setState(() {
-      _busy = false;
-      if (!ok) {
-        final failure = controller.state.failure;
-        _problem = failure?.message ?? t.codeRejected;
-      } else {
-        _step = 2;
-      }
-    });
+    await _page.checkCode(AppLocalizations.of(context));
   }
 
-  /// The password step: both fields, checked here before anything is sent.
   Future<void> _savePassword() async {
-    final t = AppLocalizations.of(context);
-    final password = _password.text;
-    setState(() {
-      _passwordProblem = password.length < 6 ? t.passwordTooShort : null;
-      _confirmProblem =
-          _confirm.text == password ? null : t.passwordsDontMatch;
-    });
-    if (_passwordProblem != null || _confirmProblem != null) return;
-
-    final controller = widget.controller;
-    if (controller == null) return;
-    setState(() => _busy = true);
-    final ok = await controller.resetPassword(
-        normalizeResetCode(_code.text), password);
-    if (!mounted) return;
-    setState(() {
-      _busy = false;
-      if (ok) {
-        _step = 3;
-      } else {
-        final failure = controller.state.failure;
-        _problem = failure?.message ?? t.codeRejected;
-      }
-    });
-    if (!ok) return;
+    final ok = await _page.savePassword(AppLocalizations.of(context));
+    if (!mounted || !ok) return;
     await Future<void>.delayed(widget.handoff);
     if (!mounted) return;
-    widget.onFinished?.call(_email.text.trim());
+    widget.onFinished?.call(_page.email.text.trim());
   }
 
   Widget _eye() => GestureDetector(
-        onTap: () => setState(() => _showPassword = !_showPassword),
+        onTap: _page.togglePassword,
         child: Icon(
-          _showPassword
+          _page.showPassword
               ? Icons.visibility_off_outlined
               : Icons.visibility_outlined,
           size: 18,
@@ -192,6 +96,13 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _page,
+      builder: (context, _) => _pageView(context),
+    );
+  }
+
+  Widget _pageView(BuildContext context) {
     final t = AppLocalizations.of(context);
     // The confirmation is its own state: it says the password changed, so it
     // takes its own title and its own line, not the ask for a new password.
@@ -204,11 +115,11 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     final subtitles = <String?>[
       t.forgotBody,
       t.resetCodeBody,
-      _email.text.trim(),
+      _page.email.text.trim(),
       null,
     ];
     final actions = [t.sendCode, t.codeContinue, t.resetSavePassword, ''];
-    final onAction = switch (_step) {
+    final onAction = switch (_page.step) {
       0 => _sendCode,
       1 => _checkCode,
       2 => _savePassword,
@@ -218,15 +129,15 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       showSteps: false,
       backdrop: 'assets/images/gym_bg.jpg',
       step: 1,
-      title: titles[_step],
-      subtitle: subtitles[_step],
-      actionLabel: actions[_step],
-      onAction: (_busy || _step == 3) ? null : onAction,
+      title: titles[_page.step],
+      subtitle: subtitles[_page.step],
+      actionLabel: actions[_page.step],
+      onAction: (_page.busy || _page.step == 3) ? null : onAction,
       showArrow: false,
       // Nothing is left to submit once the password has changed, so the
       // confirmation carries no button at all rather than a red empty one.
-      showAction: _step < 3,
-      subtitleWidget: _step == 3
+      showAction: _page.step < 3,
+      subtitleWidget: _page.step == 3
           ? Padding(
               // Clear of the title's descenders, which sit lower than the
               // box the title measures.
@@ -239,32 +150,27 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           : null,
       footer: Column(
         children: [
-          if (_problem != null) ...[
+          if (_page.problem != null) ...[
             const SizedBox(height: 4),
-            Text(_problem!,
+            Text(_page.problem!,
                 textAlign: TextAlign.center,
                 style: AppTypography.caption
                     .copyWith(fontSize: 12, color: AppColors.red)),
           ],
-          if (_clipboardCode != null && _step == 1) ...[
+          if (_page.clipboardCode != null && _page.step == 1) ...[
             const SizedBox(height: 6),
             TextButton.icon(
-              onPressed: _busy
-                  ? null
-                  : () => setState(() {
-                        _code.text = _clipboardCode!;
-                        _problem = null;
-                      }),
+              onPressed: _page.busy ? null : _page.pasteCode,
               icon: const Icon(Icons.content_paste, size: 16),
               label: Text(t.pasteCode,
                   style: AppTypography.label.copyWith(
                       fontSize: 12.5, color: AppColors.textSecondary)),
             ),
           ],
-          if (_step > 0 && _step < 3) ...[
+          if (_page.step > 0 && _page.step < 3) ...[
             const SizedBox(height: 6),
             TextButton(
-              onPressed: _busy ? null : _sendCode,
+              onPressed: _page.busy ? null : _sendCode,
               child: Text(t.sendCode,
                   style: AppTypography.label
                       .copyWith(fontSize: 12.5, color: AppColors.red)),
@@ -274,51 +180,50 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       ),
       child: Column(
         children: [
-          if (_step == 0) ...[
+          if (_page.step == 0) ...[
             QField(
               icon: Icons.mail_outline,
               hint: t.emailAddress,
               keyboard: TextInputType.emailAddress,
-              controller: _email,
+              controller: _page.email,
             ),
-          ] else if (_step == 1) ...[
+          ] else if (_page.step == 1) ...[
             QField(
               icon: Icons.pin_outlined,
               hint: t.codeWord,
               keyboard: TextInputType.number,
-              controller: _code,
+              controller: _page.code,
               autofillHints: const <String>[AutofillHints.oneTimeCode],
               inputFormatters: resetCodeFormatters,
             ),
-          ] else if (_step == 2) ...[
+          ] else if (_page.step == 2) ...[
             QField(
               icon: Icons.lock_outline,
               hint: t.newPasswordWord,
-              obscure: !_showPassword,
-              controller: _password,
+              obscure: !_page.showPassword,
+              controller: _page.password,
               autofillHints: const <String>[AutofillHints.newPassword],
               trailing: _eye(),
             ),
-            _fieldError(_passwordProblem),
+            _fieldError(_page.passwordProblem),
             Padding(
               padding: const EdgeInsetsDirectional.only(top: 4, start: 14),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(t.passwordRule,
-                    style: AppTypography.caption.copyWith(
-                        fontSize: 11,
-                        color: AppColors.textDim)),
+                    style: AppTypography.caption
+                        .copyWith(fontSize: 11, color: AppColors.textDim)),
               ),
             ),
             const SizedBox(height: 12),
             QField(
               icon: Icons.lock_outline,
               hint: t.confirmPassword,
-              obscure: !_showPassword,
-              controller: _confirm,
+              obscure: !_page.showPassword,
+              controller: _page.confirm,
               trailing: _eye(),
             ),
-            _fieldError(_confirmProblem),
+            _fieldError(_page.confirmProblem),
           ],
         ],
       ),

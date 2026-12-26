@@ -3,6 +3,7 @@ import 'package:fit_club_coach/core/utils/app_clock.dart';
 import '../../../core/network/api_client.dart';
 import '../domain/coach_session.dart';
 import 'assignments_repository.dart';
+import '../../../core/utils/json_value.dart';
 
 /// Putting a session on a client's calendar, through the API.
 ///
@@ -24,7 +25,7 @@ class ApiAssignmentsRepository implements AssignmentsRepository {
   DateTime _day(Object? raw) {
     final text = raw as String? ?? '';
     if (text.length >= 10) {
-      final date = DateTime.tryParse(text.substring(0, 10));
+      final date = JsonValue.day(text);
       if (date != null) return DateTime(date.year, date.month, date.day);
     }
     return AppClock.now();

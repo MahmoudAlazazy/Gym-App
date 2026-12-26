@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/di/app_scope.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/coach_field.dart';
@@ -8,10 +8,17 @@ import '../../../../core/ui/widgets/primary_button.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/widgets/section_card.dart';
-import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../sessions/domain/coach_session.dart';
+import '../../di/programs_module.dart';
 import '../../domain/training_program.dart';
+import '../program_draft_cubit.dart';
+import '../program_editor_cubit.dart';
+import '../programs_cubit.dart';
+import '../widgets/program_day_row.dart';
+import '../../../../core/observability/app_log.dart';
+
+part 'program_editor_screen_sections.dart';
 
 /// Writes a program: its name, its weeks, and which session each day carries.
 ///
@@ -42,51 +49,39 @@ const List<int> _weekOrder = [
 class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
   final _title = TextEditingController();
   final _notes = TextEditingController();
-  final Map<String, ProgramDay> _days = {};
-  List<CoachSession> _sessions = const [];
-  int _weeks = 4;
-  int _week = 1;
-  bool _saving = false;
+  late final ProgramDraftCubit _draft = ProgramDraftCubit(program: widget.program);
   bool _loaded = false;
+  ProgramEditorCubit? _cubit;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_loaded) return;
     _loaded = true;
+    // The editor's writes come from the programs feature's container, not from
+    // the screen reaching into the scope for two repositories.
+    _cubit = programsContainer<ProgramEditorCubit>();
     final program = widget.program;
     if (program != null) {
       _title.text = program.title;
       _notes.text = program.notes ?? '';
-      _weeks = program.weeks;
-      for (final day in program.days) {
-        _days['${day.weekIndex}-${day.dayOfWeek}'] = day;
-      }
     }
     _loadSessions();
   }
 
   Future<void> _loadSessions() async {
-    try {
-      final sessions = await AppScope.of(context).sessions.loadSessions();
-      if (!mounted) return;
-      setState(() => _sessions = sessions);
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _sessions = const []);
-    }
+    final sessions = await _cubit?.loadSessions() ?? const <CoachSession>[];
+    if (!mounted) return;
+    _draft.setSessions(sessions);
   }
 
   @override
   void dispose() {
     _title.dispose();
     _notes.dispose();
+    _draft.close();
     super.dispose();
   }
-
-  ProgramDay _day(int week, int weekday) =>
-      _days['$week-$weekday'] ??
-      ProgramDay(weekIndex: week, dayOfWeek: weekday);
 
   Future<void> _save() async {
     final l = AppLocalizations.of(context);
@@ -95,34 +90,23 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
       _toast(l.programTitleRequired);
       return;
     }
-    setState(() => _saving = true);
-    final repo = AppScope.of(context).programs;
-    try {
-      final String id;
-      if (widget.program == null) {
-        id = await repo.createProgram(
-          title: title,
-          weeks: _weeks,
-          notes: _notes.text.trim(),
-        );
-      } else {
-        id = widget.program!.id;
-        await repo.updateProgram(
-          id: id,
-          title: title,
-          weeks: _weeks,
-          notes: _notes.text.trim(),
-        );
-      }
-      await repo.saveDays(id, _days.values.toList());
-      if (!mounted) return;
+    _draft.saving(true);
+    final outcome = await _cubit!.save(
+      id: widget.program?.id,
+      title: title,
+      weeks: _draft.state.weeks,
+      notes: _notes.text.trim(),
+      days: _draft.state.days.values.toList(),
+    );
+    if (!mounted) return;
+    if (outcome.ok) {
       _toast(l.programSaved);
       Navigator.of(context).pop(true);
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _saving = false);
-      _toast(l.saveFailed);
+      return;
     }
+    if (outcome.error != null) AppLog.warn('program_editor_screen', outcome.error!);
+    _draft.saving(false);
+    _toast(l.saveFailed);
   }
 
   Future<void> _delete() async {
@@ -154,14 +138,13 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    try {
-      await AppScope.of(context).programs.deleteProgram(program.id);
-      if (!mounted) return;
+    final deleted = await programsContainer<ProgramsCubit>().delete(program.id);
+    if (!mounted) return;
+    if (deleted) {
       Navigator.of(context).pop(true);
-    } catch (_) {
-      if (!mounted) return;
-      _toast(l.saveFailed);
+      return;
     }
+    _toast(l.saveFailed);
   }
 
   void _toast(String message) {
@@ -173,6 +156,13 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    return BlocBuilder<ProgramDraftCubit, ProgramDraftState>(
+      bloc: _draft,
+      builder: (context, draft) => _screen(l, draft),
+    );
+  }
+
+  Widget _screen(AppLocalizations l, ProgramDraftState draft) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -226,7 +216,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
                           _stepper(Icons.add, _increment),
                         Expanded(
                           child: Center(
-                            child: ScriptText('$_weeks',
+                            child: ScriptText('${draft.weeks}',
                                 style: AppTypography.screenTitle.copyWith(
                                     fontSize: 30,
                                     height: 1,
@@ -250,14 +240,14 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
                           height: 34,
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
-                            itemCount: _weeks,
+                            itemCount: draft.weeks,
                             separatorBuilder: (_, __) =>
                                 const SizedBox(width: 6),
                             itemBuilder: (context, index) {
                               final week = index + 1;
-                              final selected = week == _week;
+                              final selected = week == draft.week;
                               return GestureDetector(
-                                onTap: () => setState(() => _week = week),
+                                onTap: () => _draft.openWeek(week),
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 12),
@@ -310,7 +300,11 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
                         const SizedBox(height: 12),
                         // Sunday first, the way the client app's week runs.
                         for (final weekday in _weekOrder)
-                          _dayRow(context, l, weekday),
+                          ProgramDayRow(
+                            weekday: weekday,
+                            day: _draft.day(draft.week, weekday),
+                            onTap: () => _pickSession(weekday),
+                          ),
                       ],
                     ),
                   ),
@@ -328,7 +322,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
               child: PrimaryButton(
                 label: l.commonSave,
-                onPressed: _saving ? null : _save,
+                onPressed: draft.saving ? null : _save,
               ),
             ),
           ],
@@ -337,171 +331,9 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
     );
   }
 
-  Widget _dayRow(BuildContext context, AppLocalizations l, int weekday) {
-    final day = _day(_week, weekday);
-    final isRest = day.isRest;
-    final label = isRest
-        ? l.restDay
-        : (day.label?.trim().isNotEmpty == true
-            ? day.label!
-            : (day.workoutTitle ?? l.restDay));
-    return Padding(
-      key: ValueKey<String>('day-$weekday'),
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
-        children: [
-          SizedBox(
-            // Wide enough for "اتنين" and "خميس" whole; the day names are
-            // words, not the three-letter stumps this used to fit.
-            width: 58,
-            child: ScriptText(DateLabels.weekday(l, weekday),
-                style: AppTypography.label
-                    .copyWith(fontSize: 12.5, color: AppColors.textSecondary)),
-          ),
-          Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => _pickSession(weekday),
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                decoration: BoxDecoration(
-                  color:
-                      isRest ? AppColors.surfaceDeep : const Color(0x1AE6171F),
-                  borderRadius: BorderRadius.circular(11),
-                  border: Border.all(
-                    color:
-                        isRest ? AppColors.hairline : const Color(0x55E6171F),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      isRest
-                          ? Icons.bedtime_outlined
-                          : Icons.fitness_center_rounded,
-                      size: 14,
-                      color: isRest ? AppColors.textDim : AppColors.red,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: ScriptText(label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.label.copyWith(
-                            fontSize: 12.5,
-                            color: isRest ? AppColors.textDim : Colors.white,
-                          )),
-                    ),
-                    const Icon(Icons.expand_more,
-                        size: 16, color: AppColors.textDim),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  void _increment() => _draft.moreWeeks();
 
-  Future<void> _pickSession(int weekday) async {
-    final l = AppLocalizations.of(context);
-    final chosen = await showModalBottomSheet<Object>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.sheet,
-      builder: (context) => SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
-          // A coach with many sessions would otherwise overflow the sheet; the
-          // list scrolls instead.
-          child: SingleChildScrollView(
-            child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ScriptText(l.pickSession,
-                  style:
-                      AppTypography.screenTitleFor(Directionality.of(context))
-                          .copyWith(fontSize: 20)),
-              const SizedBox(height: 14),
-              if (_sessions.isEmpty)
-                ScriptText(l.noSessionsToAssign,
-                    style: AppTypography.subtitle
-                        .copyWith(fontSize: 13, height: 1.5))
-              else
-                for (final session in _sessions)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    onTap: () => Navigator.of(context).pop(session),
-                    leading: Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        color: const Color(0x1AE6171F),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Icon(Icons.fitness_center_rounded,
-                          size: 15, color: AppColors.red),
-                    ),
-                    title: ScriptText(session.title,
-                        style: AppTypography.label.copyWith(fontSize: 14)),
-                    subtitle: ScriptText(
-                        '${l.exerciseCount(session.exerciseCount)} · ${l.setsCount(session.totalSets)}',
-                        style: AppTypography.caption.copyWith(fontSize: 10.5)),
-                  ),
-              const Divider(height: 22),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                onTap: () => Navigator.of(context).pop('rest'),
-                leading: Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceRaised,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(Icons.bedtime_outlined,
-                      size: 15, color: AppColors.textDim),
-                ),
-                title: ScriptText(l.makeRest,
-                    style: AppTypography.label.copyWith(fontSize: 14)),
-              ),
-            ],
-          ),
-          ),
-        ),
-      ),
-    );
-    if (!mounted || chosen == null) return;
-    setState(() {
-      if (chosen is CoachSession) {
-        _days['$_week-$weekday'] = ProgramDay(
-          weekIndex: _week,
-          dayOfWeek: weekday,
-          label: chosen.title,
-          workoutId: chosen.id,
-          workoutTitle: chosen.title,
-        );
-      } else {
-        _days.remove('$_week-$weekday');
-      }
-    });
-  }
-
-  void _increment() {
-    if (_weeks >= 52) return;
-    setState(() => _weeks += 1);
-  }
-
-  void _decrement() {
-    if (_weeks <= 1) return;
-    setState(() {
-      _weeks -= 1;
-      if (_week > _weeks) _week = _weeks;
-    });
-  }
+  void _decrement() => _draft.fewerWeeks();
 
   Widget _stepper(IconData icon, VoidCallback onTap) {
     return GestureDetector(

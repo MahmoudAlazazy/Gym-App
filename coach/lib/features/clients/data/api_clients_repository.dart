@@ -7,6 +7,8 @@ import '../domain/client_detail.dart';
 import '../domain/coach_client.dart';
 import '../domain/nutrition_targets.dart';
 import 'clients_repository.dart';
+import '../../../core/utils/json_value.dart';
+import '../../../core/data/read_cache.dart';
 
 /// The coach's roster and one client's page, through the API.
 ///
@@ -14,13 +16,18 @@ import 'clients_repository.dart';
 /// sessions, the last message and the questionnaire answers, so the list costs
 /// one request. The client page then adds that client's assignments and meal
 /// check-ins.
-class ApiClientsRepository implements ClientsRepository {
-  ApiClientsRepository(this._api);
+class ApiClientsRepository implements ClientsRepository, PagedClientsRepository {
+  ApiClientsRepository(this._api, {ReadCache? cache}) : _cache = cache ?? ReadCache();
 
   final ApiClient _api;
 
-  double? _num(Object? v) => v is num ? v.toDouble() : (v is String ? double.tryParse(v) : null);
-  int? _int(Object? v) => v is num ? v.toInt() : (v is String ? int.tryParse(v) : null);
+  /// The roster a moment ago is still the roster: coming back to the list from a
+  /// client's page reads this instead of the network. A write that changes it
+  /// invalidates it.
+  final ReadCache _cache;
+
+  double? _num(Object? v) => JsonValue.number(v);
+  int? _int(Object? v) => JsonValue.integer(v);
 
   /// A field that reads as one line but is stored as a list.
   ///
@@ -28,34 +35,37 @@ class ApiClientsRepository implements ClientsRepository {
   /// them as one sentence. An empty array is "nothing reported", not an empty
   /// line, so it comes back as null. Reading the array as a string threw and
   /// took the whole roster down with it.
-  String? _line(Object? v) {
-    if (v == null) return null;
-    if (v is String) return v.trim().isEmpty ? null : v.trim();
-    if (v is List) {
-      final parts = v
-          .whereType<String>()
-          .map((part) => part.trim())
-          .where((part) => part.isNotEmpty)
-          .toList();
-      return parts.isEmpty ? null : parts.join(', ');
-    }
-    return null;
-  }
+  String? _line(Object? v) => JsonValue.line(v);
 
-  DateTime? _date(Object? v) {
-    final raw = v as String?;
-    if (raw == null || raw.isEmpty) return null;
-    return DateTime.tryParse(raw)?.toLocal();
-  }
+  DateTime? _date(Object? v) => JsonValue.date(v);
 
-  List<Map<String, dynamic>> _items(Object? data) => data is Map<String, dynamic>
-      ? (data['items'] as List<dynamic>? ?? const <dynamic>[]).whereType<Map<String, dynamic>>().toList()
-      : const <Map<String, dynamic>>[];
+  List<Map<String, dynamic>> _items(Object? data) => JsonValue.items(data);
 
   @override
-  Future<List<CoachClient>> loadClients() async {
-    final data = await _api.get('/api/v1/coach/clients');
-    return [for (final row in _items(data)) _client(row)];
+  Future<List<CoachClient>> loadClients() => _cache.read('clients', () async {
+        final data = await _api.get('/api/v1/coach/clients');
+        return [for (final row in _items(data)) _client(row)];
+      });
+
+  /// The roster a page at a time. The first page is the one the cache holds, so
+  /// opening the list twice in a minute is still one request; later pages are
+  /// asked for as they are scrolled to.
+  @override
+  Future<ClientsPage> loadClientsPage({int page = 1, int limit = 50}) async {
+    Future<ClientsPage> ask() async {
+      final data = await _api.get('/api/v1/coach/clients', query: {
+        'page': page,
+        'limit': limit,
+      });
+      final rows = _items(data);
+      return ClientsPage(
+        items: [for (final row in rows) _client(row)],
+        hasMore: data is Map<String, dynamic> && data['has_more'] == true,
+      );
+    }
+
+    if (page > 1) return ask();
+    return _cache.read('clients', ask);
   }
 
   CoachClient _client(Map<String, dynamic> row) {
@@ -114,14 +124,20 @@ class ApiClientsRepository implements ClientsRepository {
   }
 
   @override
-  Future<ClientDetail> loadDetail(String clientId) async {
+  Future<ClientDetail> loadDetail(String clientId) => _cache.read('client:$clientId', () => _loadDetail(clientId));
+
+  Future<ClientDetail> _loadDetail(String clientId) async {
     final data = await _api.get('/api/v1/coach/clients/$clientId');
     final map = data is Map<String, dynamic> ? data : const <String, dynamic>{};
-    final clients = await loadClients();
-    final client = clients.firstWhere(
-      (c) => c.id == clientId,
-      orElse: () => CoachClient(id: clientId, fullName: (map['client'] as Map<String, dynamic>?)?['full_name'] as String?),
-    );
+    // The page's own call already carries this client in the same shape the
+    // roster lists him: no second request, and no roster to search through.
+    final row = map['roster'];
+    final client = row is Map<String, dynamic>
+        ? _client(row)
+        : CoachClient(
+            id: clientId,
+            fullName: (map['client'] as Map<String, dynamic>?)?['full_name'] as String?,
+          );
 
     final rows = (map['recent_assignments'] as List<dynamic>? ?? const <dynamic>[])
         .whereType<Map<String, dynamic>>()
@@ -210,6 +226,7 @@ class ApiClientsRepository implements ClientsRepository {
 
   @override
   Future<void> removeMealPhoto(String clientId, String mealId) async {
+    _cache.invalidate('client:$clientId');
     await _api.patch(
       '/api/v1/coach/clients/$clientId/meals/$mealId',
       body: {'photo_url': null},
@@ -218,6 +235,7 @@ class ApiClientsRepository implements ClientsRepository {
 
   @override
   Future<void> approveTargets(String clientId, TargetNumbers numbers) async {
+    _cache.invalidate('client:$clientId');
     await _api.put('/api/v1/coach/clients/$clientId/targets', body: {
       'energy_kcal': numbers.energyKcal,
       'protein_g': numbers.proteinG,

@@ -6,6 +6,7 @@ import 'package:fit_club_coach/features/coach_ai_analysis/data/pose_detector.dar
 import 'package:fit_club_coach/features/coach_ai_analysis/data/video_downloader.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/data/video_frame_source.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/domain/analysis_report.dart';
+import 'package:fit_club_coach/features/coach_ai_analysis/data/analysis_report_json.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/domain/analysis_repository.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/domain/coach_review.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/domain/exercise_spec.dart';
@@ -326,7 +327,7 @@ void main() {
     test('a stored analysis is read back with its review', () async {
       final repository = _FakeRepository()
         ..record = AnalysisRecord(
-          report: AnalysisReport.fromJson('clip-6', {
+          report: analysisReportFromJson('clip-6', {
             'exercise_id': 'squat',
             'exercise_label': 'سكوات',
             'status': 'completed',

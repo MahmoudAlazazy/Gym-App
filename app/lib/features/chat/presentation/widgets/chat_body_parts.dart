@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
+import '../../../../core/error/app_failure.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/coach_photo.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/widgets/script_text.dart';
@@ -24,6 +26,8 @@ class ChatHeader extends StatelessWidget {
     required this.title,
     required this.onBack,
     this.statusLine,
+    this.avatarUrl,
+    this.lastMessageLine,
   });
 
   final String title;
@@ -32,33 +36,61 @@ class ChatHeader extends StatelessWidget {
   /// Null while the thread is live: a live screen needs no apology.
   final String? statusLine;
 
+  /// The coach's own picture when the API carries one. Null draws the artwork
+  /// bundled in the app, the same picture his cards show.
+  final String? avatarUrl;
+
+  /// "Last message 18:26": what the thread's newest message was, so the header
+  /// says something true instead of an apology. Null falls back to the status
+  /// line.
+  final String? lastMessageLine;
+
   @override
   Widget build(BuildContext context) {
-    final line = statusLine;
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 34, 12, 10),
-          child: Row(
-            children: [
-              BackChevron(onTap: onBack),
-              const SizedBox(width: 8),
-              Expanded(
-                child: ScriptText(title,
-                    style: AppTypography.screenTitle
-                        .copyWith(fontSize: 22, height: 0.95)),
-              ),
-            ],
+    final line = lastMessageLine ?? statusLine;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(8, 30, 16, 8),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.hairline)),
+      ),
+      child: Row(
+        children: [
+          BackChevron(onTap: onBack),
+          const SizedBox(width: 4),
+          ClipOval(
+            child: SizedBox(
+              width: 36,
+              height: 36,
+              child: CoachPhoto(url: avatarUrl),
+            ),
           ),
-        ),
-        if (line != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Text(line,
-                style: AppTypography.caption
-                    .copyWith(fontSize: 10.5, color: AppColors.textMuted)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ScriptText(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.screenTitle
+                      .copyWith(fontSize: 19, height: 1.0),
+                ),
+                if (line != null) ...[
+                  const SizedBox(height: 3),
+                  ScriptText(
+                    line,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.caption.copyWith(
+                        fontSize: 10.5, color: AppColors.textMuted),
+                  ),
+                ],
+              ],
+            ),
           ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -71,9 +103,7 @@ class ChatThreadArea extends StatelessWidget {
     required this.l,
     required this.messages,
     required this.showReceipts,
-    required this.failed,
-    required this.failureTitle,
-    required this.failureMessage,
+    required this.failure,
     required this.onRetry,
     required this.progressFor,
     required this.onMenu,
@@ -87,9 +117,8 @@ class ChatThreadArea extends StatelessWidget {
   /// carries no read receipt.
   final bool showReceipts;
 
-  final bool failed;
-  final String failureTitle;
-  final String failureMessage;
+  /// The last failure, when there was one. Null on a thread that loaded.
+  final AppFailure? failure;
   final VoidCallback? onRetry;
   final double? Function(String? clientToken) progressFor;
   final void Function(ChatMessage message) onMenu;
@@ -97,14 +126,15 @@ class ChatThreadArea extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (failed) {
+    final problem = failure;
+    if (problem != null) {
       return Center(
         child: LoadErrorState(
           // The server's own answer when it gave one: a refused chat is not a
           // dead connection, and saying so sends him to his Wi-Fi for a problem
           // that is not there.
-          title: failureTitle,
-          message: failureMessage,
+          title: problem.isNetwork ? l.loadErrorTitle : l.chatRefusedTitle,
+          message: problem.isNetwork ? l.loadErrorBody : problem.message,
           retryLabel: l.retry,
           onRetry: onRetry,
         ),
@@ -327,19 +357,19 @@ class ChatComposer extends StatelessWidget {
                 const SizedBox(width: 10),
                 SizedBox(
                   height: 46,
-                  width: 84,
+                  width: 46,
                   child: ElevatedButton(
                     onPressed: canSend ? onSend : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.red,
                       disabledBackgroundColor: AppColors.surfaceRaised,
                       elevation: 0,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
+                      padding: EdgeInsets.zero,
+                      shape: const CircleBorder(),
                     ),
-                    child: Text(l.chatSend,
-                        style: AppTypography.label.copyWith(
-                            fontSize: 13, fontWeight: FontWeight.w700)),
+                    child: Icon(Icons.send_rounded,
+                        size: 20,
+                        color: canSend ? Colors.white : AppColors.textMuted),
                   ),
                 ),
               ],

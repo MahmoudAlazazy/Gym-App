@@ -7,7 +7,7 @@ import { API_VERSION, buildOpenApi, docsHtml, registerRoutes } from './http';
 import { sendUpload } from './routes/uploads';
 import { ApiError } from './util';
 import { ping } from './db';
-import { corsOriginCheck, docsCsp, securityHeaders } from './security';
+import { consoleCsp, consoleScriptHashes, corsOriginCheck, docsCsp, securityHeaders } from './security';
 import { mailMode } from './mailer';
 import { ZodError } from 'zod';
 
@@ -22,6 +22,7 @@ import './routes/coach';
 import './routes/nutrition';
 import './routes/admin';
 import './routes/content';
+import { logError } from './errors';
 
 export function createApp() {
   const app = express();
@@ -34,7 +35,16 @@ export function createApp() {
   app.use(securityHeaders);
   // Exact-match allowlist from security.ts: the API's own host, the published
   // console and the local dev servers unless CORS_ORIGINS names others.
-  app.use(cors({ origin: corsOriginCheck, methods: ['GET', 'HEAD', 'POST', 'PATCH', 'PUT', 'DELETE'], maxAge: 600 }));
+  app.use(
+    cors({
+      origin: corsOriginCheck,
+      methods: ['GET', 'HEAD', 'POST', 'PATCH', 'PUT', 'DELETE'],
+      maxAge: 600,
+      // The console's session is a cookie now, so a cross-origin console (the
+      // Pages mirror) has to be allowed to send it.
+      credentials: true,
+    }),
+  );
   // Request / correlation id for every call, echoed in responses and logs.
   app.use((req: any, res, next) => {
     const incoming = String(req.headers['x-request-id'] || '').trim();
@@ -85,6 +95,11 @@ export function createApp() {
    */
   const consoleDir = path.join(process.cwd(), 'public', 'console');
   if (fs.existsSync(consoleDir)) {
+    // The console document carries a session in local storage, so it gets the
+    // same treatment as /docs: a policy of its own, with its inline boot script
+    // allowed by hash. The hashes come from the build on disk, so the header and
+    // the document cannot drift.
+    const consolePolicy = consoleCsp(consoleScriptHashes(consoleDir), env.publicBaseUrl);
     app.use(
       '/console',
       express.static(consoleDir, {
@@ -94,6 +109,7 @@ export function createApp() {
         // The HTML names the hashed bundle of this exact deploy. It must never
         // be reused from a cache, or a browser asks for files that are gone.
         setHeaders: (res, filePath) => {
+          res.setHeader('Content-Security-Policy', consolePolicy);
           if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-store');
         },
       }),
@@ -101,6 +117,7 @@ export function createApp() {
     // A deep link such as /console/clients is the app's own route, not a file.
     app.get(['/console', '/console/*'], (_req, res) => {
       res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Content-Security-Policy', consolePolicy);
       res.sendFile(path.join(consoleDir, 'index.html'));
     });
   }
@@ -125,6 +142,15 @@ export function createApp() {
   };
   app.get('/api/health', health);
   app.get(`/api/${API_VERSION}/health`, health);
+  // Readiness answers for the database: a process that cannot reach Postgres is
+  // alive but cannot serve, and a 200 with `db: down` inside told every monitor
+  // the opposite.
+  const ready = async (_req: any, res: any) => {
+    const up = await ping();
+    res.status(up ? 200 : 503).json({ status: up ? 'ready' : 'not_ready', db: up ? 'up' : 'down' });
+  };
+  app.get('/api/health/ready', ready);
+  app.get(`/api/${API_VERSION}/health/ready`, ready);
 
   registerRoutes(app);
 
@@ -177,6 +203,17 @@ export function createApp() {
       res.status(413).json({ error: { code: 'payload_too_large', message: 'Body too large' }, meta: { request_id: (_req as any).requestId ?? null } });
       return;
     }
+    // Written down before it is answered: the response carries the request id,
+    // and this row is what that id points at.
+    logError({
+      message: err?.message || String(err),
+      stack: err?.stack ?? null,
+      method: (_req as any).method,
+      route: (_req as any).originalUrl || (_req as any).url,
+      status: 500,
+      requestId: (_req as any).requestId ?? null,
+      userId: (_req as any).userId ?? null,
+    });
     console.error('[api] unhandled error', err);
     res.status(500).json({
       error: { code: 'internal_error', message: 'Something went wrong on our side.' },

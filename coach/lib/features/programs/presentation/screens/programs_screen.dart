@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -17,6 +18,7 @@ import '../../../sessions/presentation/screens/session_editor_screen.dart';
 import '../../../sessions/presentation/sessions_cubit.dart';
 import '../../domain/training_program.dart';
 import '../programs_cubit.dart';
+import '../programs_tab_cubit.dart';
 import 'program_editor_screen.dart';
 
 /// The coach's library: the programs he wrote and the sessions they are built
@@ -32,7 +34,7 @@ class ProgramsScreen extends StatefulWidget {
 }
 
 class _ProgramsScreenState extends State<ProgramsScreen> {
-  late int _index = widget.initialIndex;
+  late final ProgramsTabCubit _tab = ProgramsTabCubit(initialIndex: widget.initialIndex);
   ProgramsCubit? _programs;
   SessionsCubit? _sessions;
 
@@ -48,18 +50,26 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
   void dispose() {
     _programs?.close();
     _sessions?.close();
+    _tab.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    return BlocBuilder<ProgramsTabCubit, ProgramsTabState>(
+      bloc: _tab,
+      builder: (context, tab) => _screen(l, tab),
+    );
+  }
+
+  Widget _screen(AppLocalizations l, ProgramsTabState tab) {
     return Scaffold(
       backgroundColor: AppColors.background,
       floatingActionButton: FloatingActionButton(
         backgroundColor: AppColors.red,
         foregroundColor: Colors.white,
-        onPressed: () => _index == 0 ? _newProgram(context) : _newSession(context),
+        onPressed: () => tab.index == 0 ? _newProgram(context) : _newSession(context),
         child: const Icon(Icons.add, size: 26),
       ),
       body: SafeArea(
@@ -87,20 +97,20 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
                 children: [
                   AppChip(
                     label: l.programsTitle,
-                    selected: _index == 0,
-                    onTap: () => setState(() => _index = 0),
+                    selected: tab.index == 0,
+                    onTap: _tab.showPrograms,
                   ),
                   const SizedBox(width: 8),
                   AppChip(
                     label: l.sessionsTitle,
-                    selected: _index == 1,
-                    onTap: () => setState(() => _index = 1),
+                    selected: tab.index == 1,
+                    onTap: _tab.showSessions,
                   ),
                 ],
               ),
             ),
             Expanded(
-              child: _index == 0 ? _programsList(l) : _sessionsList(l),
+              child: tab.index == 0 ? _programsList(l) : _sessionsList(l),
             ),
           ],
         ),

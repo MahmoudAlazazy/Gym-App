@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { rangeOfTotal, type CountKind } from '../lib/arabic';
 import { Icon } from './Icon';
 import { t } from '../lib/copy';
+import { useLocale } from '../lib/locale';
 
 interface PaginationProps {
   page: number;
@@ -12,6 +13,12 @@ interface PaginationProps {
 }
 
 export function Pagination({ page, pageSize, total, onPage, kind }: PaginationProps) {
+  // "Back" points at where the earlier page is: right in Arabic, left in
+  // English. One fixed chevron was correct in one language and backwards in the
+  // other, which is what the audit saw on every pager in the console.
+  const { locale } = useLocale();
+  const back = locale === 'ar' ? 'chevron-right' : 'chevron-left';
+  const forward = locale === 'ar' ? 'chevron-left' : 'chevron-right';
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const first = total === 0 ? 0 : page * pageSize + 1;
   const last = Math.min(total, (page + 1) * pageSize);
@@ -36,7 +43,7 @@ export function Pagination({ page, pageSize, total, onPage, kind }: PaginationPr
           aria-label={t(t('الصفحة السابقة'))}
           className="rounded-lg border border-hairline p-1.5 text-fg-secondary transition-colors hover:border-hairline-strong hover:text-fg disabled:opacity-40"
         >
-          <Icon name="chevron-right" size={16} />
+          <Icon name={back} size={16} />
         </button>
         <span dir="ltr" className="num px-2 text-[11px] text-fg-secondary">
           {page + 1} / {pages}
@@ -48,7 +55,7 @@ export function Pagination({ page, pageSize, total, onPage, kind }: PaginationPr
           aria-label={t(t('الصفحة التالية'))}
           className="rounded-lg border border-hairline p-1.5 text-fg-secondary transition-colors hover:border-hairline-strong hover:text-fg disabled:opacity-40"
         >
-          <Icon name="chevron-left" size={16} />
+          <Icon name={forward} size={16} />
         </button>
       </div>
     </div>

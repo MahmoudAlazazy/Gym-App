@@ -45,16 +45,20 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final _pages = PageController();
-  int _index = 0;
+
+  /// Which slide is showing. A notifier rather than setState: the dots and the
+  /// button are the only things a page turn changes.
+  final _index = ValueNotifier<int>(0);
 
   @override
   void dispose() {
     _pages.dispose();
+    _index.dispose();
     super.dispose();
   }
 
   void _next() {
-    if (_index < OnboardingScreen.slides.length - 1) {
+    if (_index.value < OnboardingScreen.slides.length - 1) {
       _pages.nextPage(
           duration: const Duration(milliseconds: 260), curve: Curves.easeOut);
       return;
@@ -64,6 +68,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder<int>(
+      valueListenable: _index,
+      builder: (context, index, _) => _page(context, index),
+    );
+  }
+
+  Widget _page(BuildContext context, int index) {
     // The walkthrough speaks the app's language: Arabic in the Arabic build,
     // English in the English one. The artwork is his either way.
     final l = AppLocalizations.of(context);
@@ -76,7 +87,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           PageView.builder(
             controller: _pages,
             itemCount: OnboardingScreen.slides.length,
-            onPageChanged: (i) => setState(() => _index = i),
+            onPageChanged: (i) => _index.value = i,
             itemBuilder: (context, i) => _slide(i, l),
           ),
           Positioned(
@@ -106,7 +117,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     for (var i = 0;
                         i < OnboardingScreen.slides.length;
                         i++) ...[
-                      _dot(i == _index),
+                      _dot(i == index),
                       if (i < OnboardingScreen.slides.length - 1)
                         const SizedBox(width: 9),
                     ],
@@ -116,7 +127,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 PrimaryButton(
                   // The last page finishes the walkthrough, so it says so: a
                   // button labelled NEXT there promises another page.
-                  label: _index == OnboardingScreen.slides.length - 1
+                  label: index == OnboardingScreen.slides.length - 1
                       ? l.onboardingFinish
                       : l.nextCaps,
                   height: 56,

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { readPage, readPages, savePage, type ContentPageDraft, type ContentPageRow } from '../../data/pages';
+import { offerUndo } from '../../lib/undo';
 import { formatTimestamp } from '../../lib/format';
 import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
@@ -10,6 +11,7 @@ import { Field, Input, Textarea } from '../../ui/Field';
 import { Notice } from '../../ui/Notice';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Skeleton } from '../../ui/Skeleton';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { cn } from '../../lib/cn';
 import { t } from '../../lib/copy';
 
@@ -34,6 +36,7 @@ export default function PagesPage() {
   const [slug, setSlug] = useState<string | null>(null);
   const [draft, setDraft] = useState<ContentPageDraft>(EMPTY);
   const [saved, setSaved] = useState(false);
+  const [confirming, setConfirming] = useState<null | 'publish' | 'unpublish'>(null);
 
   const rows: ContentPageRow[] = pages.data ?? [];
   const selected = rows.find((row) => row.slug === slug) ?? null;
@@ -45,24 +48,45 @@ export default function PagesPage() {
   });
 
   useEffect(() => {
+    // A failed read is not an empty page: it leaves the editor alone and the
+    // screen says the read failed, so a published page is never replaced by a
+    // blank draft that saving would write over.
+    if (page.isError) return;
     const loaded = page.data;
     if (!loaded) {
       if (slug !== null && page.data === null) setDraft(EMPTY);
       return;
     }
-    setDraft({
+    const asLoaded: ContentPageDraft = {
       title_ar: loaded.title_ar,
       title_en: loaded.title_en,
       body_ar: loaded.body_ar,
       body_en: loaded.body_en,
       published: loaded.published,
-    });
-  }, [page.data, slug]);
+    };
+    // What the page held when it was opened, kept so the undo can put it back.
+    previous.current = asLoaded;
+    setDraft(asLoaded);
+  }, [page.data, page.isError, slug]);
 
-  const save = useMutation({
+    const previous = useRef<ContentPageDraft | null>(null);
+
+const save = useMutation({
     mutationFn: () => savePage(slug as string, draft),
     onSuccess: async () => {
       setSaved(true);
+      const before = previous.current;
+      offerUndo({
+        message: t('تم حفظ الصفحة'),
+        onUndo: before
+          ? async () => {
+              await savePage(slug as string, before);
+              await queryClient.invalidateQueries({ queryKey: ['content-pages'] });
+              await queryClient.invalidateQueries({ queryKey: ['content-page', slug] });
+            }
+          : null,
+        noUndoReason: t('الصفحة اللي قبل التعديل مش مقروءة، فمفيش رجوع من الشاشة دي.'),
+      });
       await queryClient.invalidateQueries({ queryKey: ['content-pages'] });
       await queryClient.invalidateQueries({ queryKey: ['content-page', slug] });
     },
@@ -146,6 +170,12 @@ export default function PagesPage() {
               </p>
             ) : page.isPending ? (
               <Skeleton className="h-64 w-full rounded-card" />
+            ) : page.isError ? (
+              <div className="px-4 pb-4">
+                <Notice tone="error" title={t('تعذّرت قراءة الصفحة')}>
+                  {page.error.message}
+                </Notice>
+              </div>
             ) : (
               <div className="space-y-4 px-4 pb-4">
                 <Field label={t('العنوان بالعربي')} htmlFor="title-ar">
@@ -193,14 +223,7 @@ export default function PagesPage() {
                     type="button"
                     variant="ghost"
                     disabled={!canSave || save.isPending}
-                    onClick={() => {
-                      const next = { ...draft, published: !draft.published };
-                      setDraft(next);
-                      void savePage(selected.slug, next).then(async () => {
-                        setSaved(true);
-                        await queryClient.invalidateQueries({ queryKey: ['content-pages'] });
-                      });
-                    }}
+                    onClick={() => setConfirming(draft.published ? 'unpublish' : 'publish')}
                   >
                     {draft.published ? t('إلغاء النشر') : t('نشر')}
                   </Button>
@@ -212,6 +235,34 @@ export default function PagesPage() {
           </Card>
         </div>
       )}
+
+      <ConfirmDialog
+        open={confirming !== null}
+        title={confirming === 'publish' ? t('تنشر الصفحة؟') : t('تلغي نشر الصفحة؟')}
+        body={
+          confirming === 'publish'
+            ? t('الصفحة تظهر في تطبيق العميل بالنص المكتوب هنا، بالعربي والإنجليزي، من غير مراجعة تانية.')
+            : t('الصفحة تختفي من التطبيق، والعميل يشوف الحالة الفاضية بدالها. النص بيفضل محفوظ هنا.')
+        }
+        facts={[
+          { label: t('الصفحة'), value: selected?.title_ar || selected?.slug || '' },
+          { label: t('العنوان بالإنجليزي'), value: draft.title_en },
+        ]}
+        warning={confirming === 'publish' ? t('النص المنشور هو اللي بيوصل للعميل زي ما هو، فاقراه قبل النشر.') : null}
+        confirmLabel={confirming === 'publish' ? t('أيوه، انشرها') : t('أيوه، الغِ النشر')}
+        busy={save.isPending}
+        onConfirm={() => {
+          if (!selected) return;
+          const next = { ...draft, published: confirming === 'publish' };
+          setConfirming(null);
+          setDraft(next);
+          void savePage(selected.slug, next).then(async () => {
+            setSaved(true);
+            await queryClient.invalidateQueries({ queryKey: ['content-pages'] });
+          });
+        }}
+        onClose={() => setConfirming(null)}
+      />
     </div>
   );
 }

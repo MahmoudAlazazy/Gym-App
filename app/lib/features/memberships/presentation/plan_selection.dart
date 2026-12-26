@@ -23,7 +23,6 @@ int longestPlanIndex(List<MembershipPlan> plans) {
 /// A membership he holds is not a suggestion: it wins over the longest tier.
 int? heldTierIndex(List<MembershipPlan> plans, int? heldIntervalMonths) {
   if (heldIntervalMonths == null || plans.isEmpty) return null;
-  final index =
-      plans.indexWhere((p) => p.intervalMonths == heldIntervalMonths);
+  final index = plans.indexWhere((p) => p.intervalMonths == heldIntervalMonths);
   return index >= 0 ? index : null;
 }

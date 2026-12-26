@@ -120,8 +120,28 @@
   }
 
   /* The frame a data table sits in: a surface, so it is not a bare bordered box. */
+  /* The ten seconds after a decision: a bar at the foot of the screen, above
+     the page, out of the way of the list it changed. */
+  .undo-toast {
+    position: fixed;
+    inset-inline: 1rem;
+    bottom: 1rem;
+    z-index: 60;
+    margin-inline: auto;
+    max-width: 30rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-panel);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background-image: linear-gradient(180deg, rgba(28, 28, 30, 0.98) 0%, rgba(16, 16, 18, 0.98) 100%);
+    box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.9);
+    backdrop-filter: blur(10px);
+  }
+
   .table-frame {
-    overflow: hidden;
+    /* A wide table scrolls inside its own frame instead of being clipped: on a
+       phone the columns past the edge were cut off with no way to reach them. */
+    overflow-x: auto;
+    overflow-y: hidden;
     border-radius: var(--radius-panel);
     border: 1px solid var(--color-hairline);
     border-top-color: rgba(255, 255, 255, 0.13);

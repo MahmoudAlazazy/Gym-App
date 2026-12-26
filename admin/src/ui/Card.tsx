@@ -12,7 +12,7 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
 
 export function Card({ className, children, ...rest }: CardProps) {
   return (
-    <div className={cn('surface-raised rounded-card', className)} {...rest}>
+    <div className={cn('surface-raised min-w-0 rounded-card', className)} {...rest}>
       {children}
     </div>
   );
@@ -21,9 +21,11 @@ export function Card({ className, children, ...rest }: CardProps) {
 /** A card's own heading: a label and at most one action. */
 export function CardHeader({ label, action }: { label: string; action?: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-3 px-5 pt-5">
-      <span className="label text-fg-secondary">{label}</span>
-      {action}
+    <div className="flex min-w-0 items-center justify-between gap-3 px-5 pt-5">
+      {/* The label can shrink and wrap; the count beside it keeps its own width,
+          so a long heading on a phone pushes nothing past the card edge. */}
+      <span className="label min-w-0 break-words text-fg-secondary">{label}</span>
+      {action ? <span className="shrink-0">{action}</span> : null}
     </div>
   );
 }

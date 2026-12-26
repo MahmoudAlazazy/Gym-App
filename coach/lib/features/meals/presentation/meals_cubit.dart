@@ -13,9 +13,19 @@ class MealsState {
     this.photoUrls = const {},
     this.busy = false,
     this.failure,
+    this.hasMore = false,
+    this.loadingMore = false,
+    this.page = 1,
   });
 
   final List<CoachMeal> meals;
+
+  /// Whether the library has another page after the ones already read.
+  final bool hasMore;
+  final bool loadingMore;
+
+  /// How many pages have been read, so the next one is asked for by number.
+  final int page;
   final String query;
 
   /// The signed link for each stored photo, so a thumbnail is not re-signed on
@@ -54,6 +64,18 @@ class MealsCubit extends Cubit<MealsState> {
     emit(MealsState(
         meals: state.meals, query: state.query, photoUrls: state.photoUrls, busy: true));
     try {
+      if (_repo is PagedMealsRepository) {
+        final page = await (_repo as PagedMealsRepository)
+            .loadMealsPage(query: state.query, page: 1, limit: _pageSize);
+        emit(MealsState(
+          meals: page.items,
+          query: state.query,
+          photoUrls: await _photos(page.items, state.photoUrls),
+          hasMore: page.hasMore,
+          page: 1,
+        ));
+        return;
+      }
       final meals = await _repo.loadMeals(query: state.query);
       emit(MealsState(
         meals: meals,
@@ -71,6 +93,47 @@ class MealsCubit extends Cubit<MealsState> {
   }
 
   Future<void> reload() => load();
+
+  static const int _pageSize = 50;
+
+  /// The next page, added to the end of the library.
+  Future<void> loadMore() async {
+    if (state.busy || state.loadingMore || !state.hasMore) return;
+    if (_repo is! PagedMealsRepository) return;
+    final page = state.page + 1;
+    emit(MealsState(
+      meals: state.meals,
+      query: state.query,
+      photoUrls: state.photoUrls,
+      hasMore: state.hasMore,
+      loadingMore: true,
+      page: state.page,
+    ));
+    try {
+      final next = await (_repo as PagedMealsRepository)
+          .loadMealsPage(query: state.query, page: page, limit: _pageSize);
+      final seen = {for (final meal in state.meals) meal.id};
+      final added = [
+        for (final meal in next.items)
+          if (!seen.contains(meal.id)) meal,
+      ];
+      emit(MealsState(
+        meals: [...state.meals, ...added],
+        query: state.query,
+        photoUrls: await _photos(added, state.photoUrls),
+        hasMore: next.hasMore,
+        page: page,
+      ));
+    } catch (error) {
+      emit(MealsState(
+        meals: state.meals,
+        query: state.query,
+        photoUrls: state.photoUrls,
+        hasMore: state.hasMore,
+        failure: error,
+      ));
+    }
+  }
 
   Future<bool> delete(String id) async {
     if (state.busy) return false;
@@ -101,6 +164,17 @@ class MealsCubit extends Cubit<MealsState> {
         meals: state.meals, query: state.query, photoUrls: state.photoUrls, busy: true));
     try {
       await _repo.saveMeal(draft);
+      if (_repo is PagedMealsRepository) {
+        final page = await (_repo as PagedMealsRepository)
+            .loadMealsPage(query: state.query, page: 1, limit: _pageSize);
+        emit(MealsState(
+          meals: page.items,
+          query: state.query,
+          photoUrls: await _photos(page.items, state.photoUrls),
+          hasMore: page.hasMore,
+        ));
+        return true;
+      }
       final meals = await _repo.loadMeals(query: state.query);
       emit(MealsState(
         meals: meals,

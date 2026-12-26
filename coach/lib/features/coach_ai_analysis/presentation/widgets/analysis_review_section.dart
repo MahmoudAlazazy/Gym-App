@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
@@ -7,6 +8,7 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/widgets/section_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../analysis_cubit.dart';
+import '../analysis_review_cubit.dart';
 import '../analysis_text.dart';
 
 /// What the coach will send: a sentence for a moment, his own notes, and the
@@ -42,7 +44,7 @@ class AnalysisReviewSection extends StatefulWidget {
 class _AnalysisReviewSectionState extends State<AnalysisReviewSection> {
   final TextEditingController _notes = TextEditingController();
   final TextEditingController _mark = TextEditingController();
-  String? _sendingError;
+  final AnalysisReviewCubit _review = AnalysisReviewCubit();
 
   AnalysisCubit get cubit => widget.cubit;
   AnalysisText get text => widget.text;
@@ -60,6 +62,7 @@ class _AnalysisReviewSectionState extends State<AnalysisReviewSection> {
   void dispose() {
     _notes.dispose();
     _mark.dispose();
+    _review.close();
     super.dispose();
   }
 
@@ -83,9 +86,16 @@ class _AnalysisReviewSectionState extends State<AnalysisReviewSection> {
       );
 
   @override
-  Widget build(BuildContext context) => _review(AppLocalizations.of(context), text);
+  Widget build(BuildContext context) => BlocBuilder<AnalysisCubit, AnalysisState>(
+        bloc: cubit,
+        builder: (context, _) => BlocBuilder<AnalysisReviewCubit, AnalysisReviewState>(
+          bloc: _review,
+          builder: (context, state) =>
+              _card(AppLocalizations.of(context), text, state),
+        ),
+      );
 
-  Widget _review(AppLocalizations l, AnalysisText text) {
+  Widget _card(AppLocalizations l, AnalysisText text, AnalysisReviewState state) {
     final marks = cubit.review.marks;
     final canSend = (cubit.hasAccepted || _notes.text.trim().isNotEmpty || marks.isNotEmpty) &&
         !cubit.busy;
@@ -113,7 +123,6 @@ class _AnalysisReviewSectionState extends State<AnalysisReviewSection> {
                 }
                 cubit.addMark(at.inMilliseconds, note);
                 _mark.clear();
-                setState(() {});
               }),
             ],
           ),
@@ -167,10 +176,7 @@ class _AnalysisReviewSectionState extends State<AnalysisReviewSection> {
             minLines: 3,
             maxLines: 6,
             maxLength: 2000,
-            onChanged: (value) {
-              cubit.setNotes(value);
-              setState(() {});
-            },
+            onChanged: cubit.setNotes,
             style: AppTypography.bodyText.copyWith(fontSize: 13),
             decoration: InputDecoration(
               hintText: l.analysisNotesHint,
@@ -193,10 +199,10 @@ class _AnalysisReviewSectionState extends State<AnalysisReviewSection> {
                   .copyWith(fontSize: 12, color: AppColors.greenBright),
             ),
           ],
-          if (_sendingError != null) ...[
+          if (state.sendingError != null) ...[
             const SizedBox(height: 8),
             ScriptText(
-              _sendingError!,
+              state.sendingError!,
               style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.red),
             ),
           ],
@@ -216,14 +222,12 @@ class _AnalysisReviewSectionState extends State<AnalysisReviewSection> {
     final message = cubit.buildMessage(text);
     final l = AppLocalizations.of(context);
     if (message == null) {
-      setState(() => _sendingError = l.analysisNeedDecision);
+      _review.failed(l.analysisNeedDecision);
       return;
     }
-    setState(() => _sendingError = null);
+    _review.clearError();
     final ok = await cubit.send(message, deliver: onSend);
     if (!mounted) return;
-    if (!ok) {
-      setState(() => _sendingError = l.analysisSendFailed);
-    }
+    if (!ok) _review.failed(l.analysisSendFailed);
   }
 }

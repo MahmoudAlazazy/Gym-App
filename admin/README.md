@@ -1,10 +1,10 @@
 # FIT CLUB admin console
 
-The platform admin's web console for this project: coach applications, client
-subscription receipts, coaches, clients, money and commission settings. React + Vite +
-TypeScript + Tailwind, talking to Supabase directly with the publishable key and no
-server of its own. Every read is subject to the project's row level security, and the
-console refuses to render a screen unless the signed-in profile has `role = 'admin'`.
+The platform admin's web console: coach applications, client subscription receipts,
+coaches, clients, money and commission, notifications and the app's content pages.
+React + Vite + TypeScript + Tailwind, talking to the FIT CLUB API (`backend/`) over
+`/api/v1/`. There is no database client in here and no second set of rules: every read
+and every write goes through `src/lib/api.ts`, and the API decides who may do what.
 
 Node 20 or newer.
 
@@ -12,36 +12,36 @@ Node 20 or newer.
 
 ```
 npm install
-npm run dev          # http://localhost:5173/Gym-App/
-npm run build        # typecheck, then a production build into dist/
-# the two values go in .env.local: VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
+npm run dev            # http://localhost:5173/Gym-App/
+npm run typecheck      # tsc --noEmit
+npm test               # 15 unit tests, on Node's own runner, no browser
+npm run build:console  # the copy the API serves, under /console/
+npm run build:pages    # the GitHub Pages mirror, under /Gym-App/
 ```
 
-Copy `.env.example` to `.env.local` and fill both values from the Supabase project's
-settings (Project Settings, then Data API). Both are the public project URL and the
-publishable key: they are meant to reach the browser, and row level security is what
-protects the data. Without them the console shows a configuration screen instead of
-starting.
+`VITE_API_URL` points a build at the API. The `/console/` build does not need it: it is
+served by the API itself, same origin, relative paths. The Pages build does, and
+`VITE_API_URL=https://fitclub-api-9nnt.onrender.com npm run build:pages` is how it is
+made.
 
-## Deploy on GitHub Pages
+## Two copies, one source
 
-The build is already set up for a project site: `vite.config.ts` sets `base` to
-`/Gym-App/`, the router takes the same prefix from `BASE_URL`, and the build writes
-`404.html` as a copy of `index.html` so a hard refresh on a deep link like
-`/Gym-App/applications` loads the app instead of a Pages error page.
+The console is served twice, from the same source:
 
-1. Settings, then Pages.
-2. Source: Deploy from a branch.
-3. Branch: `gh-pages`, folder `/ (root)`, then Save.
+- **`/console/`** — `backend/public/console`, served by the API. The committed copy has
+  to match the source, and `npm run verify:console` fails when it does not. This is the
+  copy an admin normally opens.
+- **GitHub Pages** — the `gh-pages` branch, built with `build:pages`.
 
-The site appears at https://mahmoudalazazy.github.io/Gym-App/ a minute or two after the
-first deploy. The two `VITE_` values have to be in `.env.local` at build time, because
-Vite bakes them into the bundle: the publishable key is public by design and row level
-security is what protects the data, so the built files are safe to publish.
+Both builds carry a content policy. The API sets it as a header; the Pages copy carries
+it as a meta tag, because Pages has no server to set one. `npm run check:csp` fails a
+build that lost it or that grew an inline script.
 
-## What it needs from the database
+`.github/workflows/admin.yml` runs the type check, the tests, the `/console/` build, the
+policy check and the build-drift check on every push that touches this folder.
 
-Two SQL deltas have to have been run on the Supabase project first: the admin policies
-and the two commission rates, and the admin read policy on the receipt bucket. They live
-with the project's other SQL, not in this folder. Until they are run the console signs in
-and reports the missing objects on each screen instead of showing zeros.
+## What it needs from the API
+
+An admin account (the API decides who is one), and an API reachable from the browser.
+Nothing else: the rates, the pages, the receipts and the accounts all live in the API's
+database, and the console reports what it cannot read instead of showing zeros.

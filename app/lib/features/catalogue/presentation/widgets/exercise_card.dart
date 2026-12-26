@@ -93,12 +93,15 @@ class ExerciseCard extends StatelessWidget {
                   ScriptText(
                     arabic ? (e.nameAr ?? e.name) : e.name,
                     maxLines: 2,
-                    style: AppTypography.label.copyWith(fontSize: 12, height: 1.25),
+                    style: AppTypography.label
+                        .copyWith(fontSize: 12, height: 1.25),
                   ),
                   const SizedBox(height: 6),
                   Row(
                     children: [
-                      _tag(bodyPartName(AppLocalizations.of(context), e.bodyPart),
+                      _tag(
+                          bodyPartName(
+                              AppLocalizations.of(context), e.bodyPart),
                           accent: true),
                       const SizedBox(width: 6),
                       Expanded(

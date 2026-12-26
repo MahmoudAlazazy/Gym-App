@@ -6,8 +6,8 @@ import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../catalogue/domain/entities/catalogue_exercise.dart';
 import '../../../catalogue/presentation/exercise_terms.dart';
-import '../../domain/entities/exercise.dart';
 import '../../domain/usecases/search_exercises.dart';
+import '../exercise_picker_controller.dart';
 import '../widgets/exercise_title.dart';
 
 /// Coach-side exercise picker over the catalogue: search, filter by body part
@@ -36,82 +36,49 @@ class ExercisePickerScreen extends StatefulWidget {
 }
 
 class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
-  late final Set<String> _selected = {...widget.initiallySelected};
-  late List<CatalogueExercise> _items = [...widget.exercises];
-  String _query = '';
-  String? _bodyPart;
-  String? _equipment;
-  bool _loading = false;
-  String? _error;
+  late final ExercisePickerController _ctl = ExercisePickerController(
+    given: widget.exercises,
+    search: widget.search,
+    initiallySelected: widget.initiallySelected,
+  );
   Timer? _debounce;
-
-  bool get _live => widget.search != null;
 
   @override
   void initState() {
     super.initState();
-    if (_live) _load();
+    if (_ctl.live) _ctl.load();
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
+    _ctl.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
-    final search = widget.search;
-    if (search == null) return;
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    final result = await search(
-      query: _query.isEmpty ? null : _query,
-      bodyPart: _bodyPart,
-      equipment: _equipment,
-    );
-    if (!mounted) return;
-    setState(() {
-      _loading = false;
-      result.fold(
-        (rows) => _items = rows.map(_toRow).toList(),
-        (error) => _error = error.message,
-      );
-    });
-  }
-
-  CatalogueExercise _toRow(Exercise e) => CatalogueExercise(
-        id: e.id,
-        name: e.name,
-        bodyPart: e.bodyPart,
-        equipment: e.equipment,
-        targetMuscle: e.targetMuscle,
-      );
-
   void _onQueryChanged(String value) {
-    setState(() => _query = value);
-    if (!_live) return;
+    _ctl.setQuery(value);
+    if (!_ctl.live) return;
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 300), _load);
+    _debounce = Timer(const Duration(milliseconds: 300), _ctl.load);
   }
 
   List<String> get _bodyParts {
-    final set = _items.map((e) => e.bodyPart).toSet().toList()..sort();
+    final set = _ctl.items.map((e) => e.bodyPart).toSet().toList()..sort();
     return set;
   }
 
   List<String> get _equipmentOptions {
-    final set = _items.map((e) => e.equipment).toSet().toList()..sort();
+    final set = _ctl.items.map((e) => e.equipment).toSet().toList()..sort();
     return set;
   }
 
   List<CatalogueExercise> get _visible {
-    if (_live) return _items; // the query already went to the database
-    final q = _query.trim().toLowerCase();
-    return _items.where((e) {
-      if (_bodyPart != null && e.bodyPart != _bodyPart) return false;
-      if (_equipment != null && e.equipment != _equipment) return false;
+    if (_ctl.live) return _ctl.items; // the query already went to the database
+    final q = _ctl.query.trim().toLowerCase();
+    return _ctl.items.where((e) {
+      if (_ctl.bodyPart != null && e.bodyPart != _ctl.bodyPart) return false;
+      if (_ctl.equipment != null && e.equipment != _ctl.equipment) return false;
       if (q.isEmpty) return true;
       return e.name.toLowerCase().contains(q) ||
           (e.nameAr?.toLowerCase().contains(q) ?? false) ||
@@ -121,6 +88,13 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _ctl,
+      builder: (context, _) => _page(context),
+    );
+  }
+
+  Widget _page(BuildContext context) {
     final visible = _visible;
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -144,7 +118,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                   ),
                   Text(
                       AppLocalizations.of(context)
-                          .pickedCount(_selected.length),
+                          .pickedCount(_ctl.selected.length),
                       style: AppTypography.subtitle.copyWith(fontSize: 12.5)),
                 ],
               ),
@@ -189,31 +163,28 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                 children: [
                   _filterChip(
-                    label: _bodyPart ??
+                    label: _ctl.bodyPart ??
                         AppLocalizations.of(context).pickerBodyPart,
-                    active: _bodyPart != null,
+                    active: _ctl.bodyPart != null,
                     onTap: () => _pickFilter(
-                        _bodyParts, _bodyPart, (v) => _bodyPart = v),
+                        _bodyParts, _ctl.bodyPart, (v) => _ctl.bodyPart = v),
                   ),
                   const SizedBox(width: 8),
                   _filterChip(
-                    label: _equipment ??
+                    label: _ctl.equipment ??
                         AppLocalizations.of(context).pickerEquipment,
-                    active: _equipment != null,
-                    onTap: () => _pickFilter(
-                        _equipmentOptions, _equipment, (v) => _equipment = v),
+                    active: _ctl.equipment != null,
+                    onTap: () => _pickFilter(_equipmentOptions, _ctl.equipment,
+                        (v) => _ctl.equipment = v),
                   ),
-                  if (_bodyPart != null || _equipment != null) ...[
+                  if (_ctl.bodyPart != null || _ctl.equipment != null) ...[
                     const SizedBox(width: 8),
                     _filterChip(
                       label: AppLocalizations.of(context).exercisesClear,
                       active: false,
                       onTap: () {
-                        setState(() {
-                          _bodyPart = null;
-                          _equipment = null;
-                        });
-                        if (_live) _load();
+                        _ctl.clearFilters();
+                        if (_ctl.live) _ctl.load();
                       },
                     ),
                   ],
@@ -221,7 +192,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            if (_live && _loading)
+            if (_ctl.live && _ctl.loading)
               const Padding(
                 padding: EdgeInsets.only(top: 6),
                 child: LinearProgressIndicator(
@@ -230,7 +201,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                     color: AppColors.red),
               ),
             Expanded(
-              child: _error != null
+              child: _ctl.error != null
                   ? Center(
                       child: Padding(
                         padding: const EdgeInsets.all(24),
@@ -254,13 +225,9 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                               const SizedBox(height: 8),
                           itemBuilder: (context, i) {
                             final e = visible[i];
-                            final picked = _selected.contains(e.id);
+                            final picked = _ctl.selected.contains(e.id);
                             return GestureDetector(
-                              onTap: () => setState(() {
-                                picked
-                                    ? _selected.remove(e.id)
-                                    : _selected.add(e.id);
-                              }),
+                              onTap: () => _ctl.toggle(e.id),
                               child: Container(
                                 padding:
                                     const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -345,9 +312,9 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                 height: 46,
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: _selected.isEmpty
+                  onPressed: _ctl.selected.isEmpty
                       ? null
-                      : () => widget.onDone?.call(_selected),
+                      : () => widget.onDone?.call(_ctl.selected),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.red,
                     elevation: 0,
@@ -356,7 +323,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                   ),
                   child: Text(
                       AppLocalizations.of(context)
-                          .addToWorkout(_selected.length),
+                          .addToWorkout(_ctl.selected.length),
                       style: AppTypography.label.copyWith(
                           fontSize: 14.5, fontWeight: FontWeight.w700)),
                 ),
@@ -382,7 +349,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
               title: Text(AppLocalizations.of(context).exercisesAny,
                   style: AppTypography.label.copyWith(fontSize: 14)),
               onTap: () {
-                setState(() => assign(null));
+                assign(null);
                 Navigator.of(context).pop();
               },
             ),
@@ -393,7 +360,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                         fontSize: 14,
                         color: o == current ? AppColors.red : Colors.white)),
                 onTap: () {
-                  setState(() => assign(o));
+                  assign(o);
                   Navigator.of(context).pop();
                 },
               ),

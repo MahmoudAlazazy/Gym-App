@@ -4,13 +4,14 @@ import 'dart:async';
 ///
 /// `ApiClient` keeps its refresh on a field and calls this when the pair cannot
 /// be renewed: the tokens are already cleared by then, and the session layer has
-/// to hear it, not wait for the next launch. One instance is enough because the
-/// app builds one client.
+/// to hear it, not wait for the next launch.
+///
+/// It is created by the app that owns it and handed to the client and the
+/// session together ([AppScope]); there is no static one, so a second app in the
+/// same process - a test, a second engine - gets its own and cannot inherit a
+/// session that ended in another.
 class SessionExpiry {
   SessionExpiry();
-
-  /// The app's own, the one the client announces to.
-  static final SessionExpiry instance = SessionExpiry();
 
   final StreamController<void> _controller = StreamController<void>.broadcast();
 

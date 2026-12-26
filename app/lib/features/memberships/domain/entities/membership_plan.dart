@@ -56,8 +56,7 @@ class MembershipPlan {
   bool get isMonthly => intervalMonths == 1;
 
   /// "EGP 499", the way the rest of the app shows a price.
-  String priceTextIn(bool arabic) =>
-      Formatters.egp(priceMinor, arabic: arabic);
+  String priceTextIn(bool arabic) => Formatters.egp(priceMinor, arabic: arabic);
 }
 
 /// The client's active membership, or null when he has none.

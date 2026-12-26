@@ -1,10 +1,12 @@
 import 'package:fit_club_coach/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/utils/calendar_grid.dart';
+import '../frosted_picker_cubits.dart';
 import 'frosted_overlay.dart';
 
 /// Our own date picker, on the frosted panel instead of a Material dialog.
@@ -49,16 +51,14 @@ class FrostedDatePicker extends StatefulWidget {
 }
 
 class _FrostedDatePickerState extends State<FrostedDatePicker> {
-  late DateTime _selected = DateTime(widget.initialDate.year,
-      widget.initialDate.month, widget.initialDate.day);
-  late DateTime _month = DateTime(widget.initialDate.year, widget.initialDate.month);
+  late final FrostedDateCubit _cubit = FrostedDateCubit(widget.initialDate);
+  DateTime get _selected => _cubit.state.selected;
+  DateTime get _month => _cubit.state.month;
 
   bool get _canGoBack => _month.isAfter(DateTime(widget.firstDate.year, widget.firstDate.month));
   bool get _canGoForward => _month.isBefore(DateTime(widget.lastDate.year, widget.lastDate.month));
 
-  void _shift(int months) {
-    setState(() => _month = DateTime(_month.year, _month.month + months));
-  }
+  void _shift(int months) => _cubit.shift(months);
 
   bool get _canGoBackYear => _month.year > widget.firstDate.year;
   bool get _canGoForwardYear => _month.year < widget.lastDate.year;
@@ -68,7 +68,20 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
       !d.isAfter(DateTime(widget.lastDate.year, widget.lastDate.month, widget.lastDate.day));
 
   @override
+  void dispose() {
+    _cubit.close();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    return BlocBuilder<FrostedDateCubit, FrostedDateState>(
+      bloc: _cubit,
+      builder: (context, _) => _calendar(context),
+    );
+  }
+
+  Widget _calendar(BuildContext context) {
     final t = AppLocalizations.of(context);
     final loc = MaterialLocalizations.of(context);
     final daysInMonth = DateUtils.getDaysInMonth(_month.year, _month.month);
@@ -187,7 +200,7 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
     final isToday = DateUtils.isSameDay(date, today);
     final enabled = _enabled(date);
     return GestureDetector(
-      onTap: enabled ? () => setState(() => _selected = date) : null,
+      onTap: enabled ? () => _cubit.select(date) : null,
       behavior: HitTestBehavior.opaque,
       child: Center(
         child: Container(

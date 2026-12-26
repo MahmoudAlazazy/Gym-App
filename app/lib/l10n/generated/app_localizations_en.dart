@@ -1120,7 +1120,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enterValidEmail => 'Enter a valid email address.';
 
   @override
-  String get passwordTooShort => 'The password needs at least 6 characters.';
+  String get passwordTooShort => 'The password needs at least 8 characters.';
 
   @override
   String get passwordsDoNotMatch => 'The two passwords do not match.';
@@ -1313,6 +1313,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatNotLive => 'Not live. It reads when you open it.';
+
+  @override
+  String get chatYou => 'You';
+
+  @override
+  String chatLastMessage(String time) {
+    return 'Last message $time';
+  }
 
   @override
   String chatLoadedAt(String time) {
@@ -2882,7 +2890,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get codeContinue => 'Continue';
 
   @override
-  String get passwordRule => 'At least 6 characters';
+  String get passwordRule => 'At least 8 characters';
 
   @override
   String get passwordsDontMatch => 'The two passwords do not match.';

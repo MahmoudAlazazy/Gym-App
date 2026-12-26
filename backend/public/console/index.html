@@ -6,33 +6,21 @@
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#050505" />
     <title>FIT CLUB | Platform console</title>
-    <script>
-      // The language someone chose wins, and a fresh load is English. It is set
-      // here, before the first paint, so the page never flips in front of them.
-      (function () {
-        var locale = 'en';
-        try {
-          if (window.localStorage.getItem('fitclub.console.locale') === 'ar') locale = 'ar';
-        } catch (error) {
-          /* storage refused: English, which is the default anyway */
-        }
-        var root = document.documentElement;
-        root.lang = locale;
-        root.dir = locale === 'ar' ? 'rtl' : 'ltr';
-        document.title = locale === 'ar' ? 'FIT CLUB | لوحة تحكم المنصة' : 'FIT CLUB | Platform console';
-      })();
-    </script>
+    <!-- The language, set before the first paint. Its own file so the document
+         can carry a content policy that allows no inline script. -->
+    <script src="/console/boot-locale.js"></script>
     <link rel="preload" href="/console/fonts/BarlowCondensed-800-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/console/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/console/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/png" href="/console/fit-club-icon.png" />
-    <script type="module" crossorigin src="/console/assets/index-BEIQsN84.js"></script>
+    <script type="module" crossorigin src="/console/assets/index-gENntXjT.js"></script>
     <link rel="modulepreload" crossorigin href="/console/assets/rolldown-runtime-BLXQ4ufn.js">
     <link rel="modulepreload" crossorigin href="/console/assets/query-B-kMhrJV.js">
-    <link rel="modulepreload" crossorigin href="/console/assets/react-DKgjsOJ5.js">
-    <link rel="modulepreload" crossorigin href="/console/assets/copy-CdenI6od.js">
+    <link rel="modulepreload" crossorigin href="/console/assets/react-CFePdtKZ.js">
+    <link rel="modulepreload" crossorigin href="/console/assets/copy-BXS26OTh.js">
     <link rel="modulepreload" crossorigin href="/console/assets/router-C5AbPGWS.js">
-    <link rel="stylesheet" crossorigin href="/console/assets/index-CiIwocqI.css">
+    <link rel="stylesheet" crossorigin href="/console/assets/index-BH7_zSYj.css">
+      <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" />
   </head>
   <body>
     <div id="root">

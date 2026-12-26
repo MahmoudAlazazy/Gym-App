@@ -2,9 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:video_player/video_player.dart';
 
-import '../../../../core/di/app_scope.dart';
+import '../../di/form_checks_module.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
@@ -21,7 +22,9 @@ import '../../../coach_ai_analysis/domain/exercise_spec.dart';
 import '../../../coach_ai_analysis/presentation/analysis_cubit.dart';
 import '../../../coach_ai_analysis/presentation/screens/analysis_workspace_screen.dart';
 import '../../domain/form_check.dart';
+import '../form_check_player_cubit.dart';
 import '../form_checks_cubit.dart';
+import '../../../../core/observability/app_log.dart';
 
 /// One clip: watch it, then answer it.
 ///
@@ -41,8 +44,8 @@ class FormCheckScreen extends StatefulWidget {
 class _FormCheckScreenState extends State<FormCheckScreen> {
   final TextEditingController _reply = TextEditingController();
   VideoPlayerController? _video;
-  bool _videoReady = false;
-  bool _videoFailed = false;
+  late final FormCheckPlayerCubit _player =
+      FormCheckPlayerCubit(draft: widget.formCheck.reply ?? '');
 
   @override
   void initState() {
@@ -58,18 +61,19 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
     _reply.removeListener(_onTyped);
     _reply.dispose();
     _video?.dispose();
+    _player.close();
     super.dispose();
   }
 
   void _onTyped() {
     widget.controller.clearSent();
-    setState(() {});
+    _player.draftChanged(_reply.text);
   }
 
   Future<void> _openVideo() async {
     final url = widget.formCheck.videoUrl;
     if (url == null || url.isEmpty) {
-      setState(() => _videoFailed = true);
+      _player.videoFailed();
       return;
     }
     final controller = VideoPlayerController.networkUrl(Uri.parse(url));
@@ -77,13 +81,14 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
     try {
       await controller.initialize();
       if (!mounted) return;
-      setState(() => _videoReady = true);
+      _player.videoReady();
       await controller.play();
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('form_check_screen', error, stack);
       // A clip that cannot be played here is said plainly, not left as a black
       // box that looks like a loading screen forever.
       if (!mounted) return;
-      setState(() => _videoFailed = true);
+      _player.videoFailed();
     }
   }
 
@@ -91,11 +96,14 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
   Widget build(BuildContext context) {
     return BlocBuilder<FormChecksCubit, FormChecksState>(
       bloc: widget.controller,
-      builder: (context, _) => _body(context),
+      builder: (context, _) => BlocBuilder<FormCheckPlayerCubit, FormCheckPlayerState>(
+        bloc: _player,
+        builder: (context, player) => _body(context, player),
+      ),
     );
   }
 
-  Widget _body(BuildContext context) {
+  Widget _body(BuildContext context, FormCheckPlayerState player) {
     final l = AppLocalizations.of(context);
     final controller = widget.controller;
     // The row is read again after an answer, so the screen shows the server's
@@ -138,7 +146,7 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                 ],
               ),
               const SizedBox(height: 14),
-              _videoBox(l),
+              _videoBox(l, player),
               if (check.exercise != null && check.exercise!.isNotEmpty) ...[
                 const SizedBox(height: 14),
                 ScriptText(check.exercise!,
@@ -169,7 +177,7 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                   ),
                 ),
               ],
-              if (AppScope.of(context).analysis != null) ...[
+              if (analysisRepositoryOrNull() != null) ...[
                 const SizedBox(height: 16),
                 PrimaryButton(
                   label: l.formCheckAnalyze,
@@ -205,7 +213,7 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                 label: controller.state.busy
                     ? l.formCheckSending
                     : (check.isAnswered ? l.formCheckSendAgain : l.formCheckSend),
-                onPressed: _canSend(controller, check) ? () => _send(check) : null,
+                onPressed: _canSend(controller, check, player) ? () => _send(check) : null,
               ),
               if (_status(l, controller) != null) ...[
                 const SizedBox(height: 10),
@@ -218,9 +226,13 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
     );
   }
 
-  bool _canSend(FormChecksCubit controller, FormCheck check) {
+  bool _canSend(
+    FormChecksCubit controller,
+    FormCheck check,
+    FormCheckPlayerState player,
+  ) {
     if (controller.state.busy) return false;
-    final text = _reply.text.trim();
+    final text = player.draft.trim();
     if (text.isEmpty) return false;
     // Nothing changed since the last answer is not something to send again.
     return text != (check.reply ?? '').trim();
@@ -233,7 +245,7 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
   /// clip's own downloader. The stored reports come from the scope, so a build
   /// with no server does not offer a button that cannot save.
   Future<void> _openAnalysis(FormCheck check) async {
-    final repository = AppScope.of(context).analysis;
+    final repository = analysisRepositoryOrNull();
     if (repository == null) return;
     final controller = AnalysisCubit(
       formCheckId: check.id,
@@ -277,7 +289,7 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
     return null;
   }
 
-  Widget _videoBox(AppLocalizations l) {
+  Widget _videoBox(AppLocalizations l, FormCheckPlayerState player) {
     final video = _video;
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
@@ -285,16 +297,16 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
         width: double.infinity,
         height: 210,
         color: AppColors.surface,
-        child: _videoReady && video != null
+        child: player.ready && video != null
             ? GestureDetector(
                 onTap: () {
-                  setState(() {
-                    if (video.value.isPlaying) {
-                      video.pause();
-                    } else {
-                      video.play();
-                    }
-                  });
+                  if (video.value.isPlaying) {
+                    video.pause();
+                    _player.setPlaying(false);
+                  } else {
+                    video.play();
+                    _player.setPlaying(true);
+                  }
                 },
                 child: Stack(
                   alignment: Alignment.center,
@@ -320,7 +332,9 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      _videoFailed ? Icons.videocam_off_outlined : Icons.hourglass_empty_rounded,
+                      player.failed
+                          ? Icons.videocam_off_outlined
+                          : Icons.hourglass_empty_rounded,
                       size: 26,
                       color: AppColors.textDim,
                     ),
@@ -328,7 +342,7 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 24),
                       child: ScriptText(
-                        _videoFailed ? l.formCheckVideoFailed : l.formCheckLoadingClip,
+                        player.failed ? l.formCheckVideoFailed : l.formCheckLoadingClip,
                         textAlign: TextAlign.center,
                         style: AppTypography.caption.copyWith(fontSize: 11.5),
                       ),

@@ -1,6 +1,7 @@
 import '../../../core/network/api_client.dart';
 import '../domain/form_check.dart';
 import 'form_checks_repository.dart';
+import '../../../core/utils/json_value.dart';
 
 /// Form-check clips through the FIT CLUB API.
 class ApiFormChecksRepository implements FormChecksRepository {
@@ -13,7 +14,7 @@ class ApiFormChecksRepository implements FormChecksRepository {
   DateTime? _date(Object? raw) {
     final text = raw is String ? raw : null;
     if (text == null || text.isEmpty) return null;
-    return DateTime.tryParse(text)?.toLocal();
+    return JsonValue.date(text);
   }
 
   @override

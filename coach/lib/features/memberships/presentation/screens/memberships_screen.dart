@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/di/app_scope.dart';
+import '../../di/memberships_module.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/coach_header.dart';
@@ -43,10 +43,8 @@ class _MembershipsScreenState extends State<MembershipsScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_controller != null) return;
-    final repo = AppScope.of(context).memberships;
-    if (repo == null) return;
-    _controller = MembershipsCubit(repo);
-    _controller!.loadMemberships();
+    _controller = membershipsCubitOrNull();
+    _controller?.loadMemberships();
   }
 
   @override

@@ -5,6 +5,19 @@ import { pool, q } from './db';
 const MIGRATIONS_DIR = path.join(__dirname, '..', 'migrations');
 
 export async function runMigrations(): Promise<void> {
+  // Two instances booting together must not apply the same file twice. The lock
+  // is held for the whole run and released when the connection closes.
+  const guard = await pool.connect();
+  try {
+    await guard.query('select pg_advisory_lock(918273645)');
+    await applyAll();
+  } finally {
+    await guard.query('select pg_advisory_unlock(918273645)').catch(() => undefined);
+    guard.release();
+  }
+}
+
+async function applyAll(): Promise<void> {
   const schema = await pool.query(`select 1 from pg_namespace where nspname = 'api'`);
   if (!schema.rowCount) {
     await pool.query(`create schema api`);

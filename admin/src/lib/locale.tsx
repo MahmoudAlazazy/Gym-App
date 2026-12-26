@@ -1,4 +1,16 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  Children,
+  cloneElement,
+  createContext,
+  isValidElement,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import { documentTitle, readStoredLocale, setCopyLocale, storeLocale, type Locale } from './copy';
 
 interface LocaleValue {
@@ -45,15 +57,19 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(() => ({ locale, setLocale }), [locale, setLocale]);
 
-  return (
-    <LocaleContext.Provider value={value}>
-      {/* Keyed on the locale: a switch remounts the screens, so nothing keeps a
-          label or a direction from the previous language. */}
-      <div key={locale} className="contents">
-        {children}
-      </div>
-    </LocaleContext.Provider>
-  );
+  // A switch re-renders the tree without remounting it. Keying the wrapper on
+  // the locale threw away every screen's state, so a half-written message or a
+  // note in a review box vanished on a language tap; a fresh element for the
+  // same component re-renders it and keeps what was typed.
+  const tree = useMemo(() => {
+    const items = Children.map(children, (child) =>
+      isValidElement(child) ? cloneElement(child as ReactElement<Record<string, unknown>>) : child,
+    );
+    return <div className="contents">{items}</div>;
+    // The locale is the reason to rebuild the element, not a value it reads.
+  }, [locale, children]);
+
+  return <LocaleContext.Provider value={value}>{tree}</LocaleContext.Provider>;
 }
 
 export function useLocale(): LocaleValue {

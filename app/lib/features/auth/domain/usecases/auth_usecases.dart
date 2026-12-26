@@ -59,8 +59,7 @@ class SignOut {
 
   final AuthRepository _repository;
 
-  Future<Either<AppFailure, Unit>> call() =>
-      guardFailure(() async {
+  Future<Either<AppFailure, Unit>> call() => guardFailure(() async {
         await _repository.signOut();
         return unit;
       });

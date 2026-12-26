@@ -1,16 +1,59 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { Pool, PoolClient, QueryResultRow } from 'pg';
 import { env } from './env';
 
-/** pg 8.16+ treats sslmode=require as verify-full; Supabase's pooler uses a
- *  chain Node does not trust out of the box, so relax it to no-verify and keep
- *  the explicit ssl option below. */
-function normalizeUrl(url: string): string {
-  return url.replace(/sslmode=(require|prefer|verify-ca)/g, 'sslmode=no-verify');
+/**
+ * TLS to the database, verified.
+ *
+ * The database is Supabase, and its certificate is signed by Supabase's own
+ * authority, which Node does not ship. Without that certificate the only way to
+ * connect is `rejectUnauthorized: false`, which encrypts the traffic but lets
+ * anyone between the API and the database stand in for it. So the authority is
+ * shipped with the code (`certs/supabase-ca-2021.crt`, public material, not a
+ * secret) and the connection verifies the host it reaches.
+ *
+ * `sslmode` is deleted from the URL rather than rewritten: pg 8.16 already
+ * treats `require` as `verify-full`, the driver warns that v9 restores libpq
+ * semantics, and a URL parameter that quietly changes meaning under a routine
+ * upgrade is not something to depend on. The `ssl` object below is the whole
+ * policy, in one place, and the URL carries none.
+ */
+function caCertificate(): string {
+  const fromEnv = process.env.DATABASE_CA_CERT;
+  if (fromEnv && fromEnv.includes('BEGIN CERTIFICATE')) return fromEnv;
+  const file = path.join(__dirname, '..', 'certs', 'supabase-ca-2021.crt');
+  try {
+    return fs.readFileSync(file, 'utf8');
+  } catch {
+    // Failing loudly is the point: a silent downgrade to an unverified
+    // connection is exactly the failure this replaces.
+    throw new Error(
+      `No database CA certificate. Set DATABASE_CA_CERT, or ship ${file}. ` +
+        'Refusing to connect without verifying the server certificate.',
+    );
+  }
+}
+
+export function connectionString(url: string): string {
+  try {
+    const parsed = new URL(url);
+    parsed.searchParams.delete('sslmode');
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}
+
+/** The ssl option every connection in this process uses. */
+export function sslConfig(): { ca: string; rejectUnauthorized: true } | undefined {
+  if (!env.databaseSsl) return undefined;
+  return { ca: caCertificate(), rejectUnauthorized: true };
 }
 
 export const pool = new Pool({
-  connectionString: normalizeUrl(env.databaseUrl),
-  ssl: env.databaseSsl ? { rejectUnauthorized: false } : undefined,
+  connectionString: connectionString(env.databaseUrl),
+  ssl: sslConfig(),
   max: Number(process.env.PGPOOL_MAX || 6),
   idleTimeoutMillis: 30_000,
   connectionTimeoutMillis: 15_000,

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'token_store.dart';
@@ -34,6 +35,14 @@ class SecureTokenStore implements TokenStore {
   static const _accessKey = 'fitclub.access_token';
   static const _refreshKey = 'fitclub.refresh_token';
 
+  /// How long the keystore may take to take the pair.
+  ///
+  /// The write is the one call on the sign-in path that can never answer: a
+  /// wedged keystore left the button saying "signing in" for good, and the
+  /// person had no way out of the form. Five seconds is far longer than a
+  /// healthy write and short enough to read as a pause rather than a hang.
+  static const Duration writeBudget = Duration(seconds: 5);
+
   @override
   Future<String?> readAccessToken() async =>
       _cachedAccess ?? await _storage.read(key: _accessKey);
@@ -45,10 +54,19 @@ class SecureTokenStore implements TokenStore {
   @override
   Future<void> save(
       {required String accessToken, required String refreshToken}) async {
+    // The cache first, and it is what the rest of this launch reads: the pair
+    // is in hand either way, so a keystore that does not answer costs the copy
+    // that survives a restart (a sign-in next launch), never this one.
     _cachedAccess = accessToken;
     _cachedRefresh = refreshToken;
-    await _storage.write(key: _accessKey, value: accessToken);
-    await _storage.write(key: _refreshKey, value: refreshToken);
+    try {
+      await Future.wait<void>([
+        _storage.write(key: _accessKey, value: accessToken),
+        _storage.write(key: _refreshKey, value: refreshToken),
+      ]).timeout(writeBudget);
+    } catch (error) {
+      debugPrint('[tokens] the pair could not be written to the keystore: $error');
+    }
   }
 
   @override

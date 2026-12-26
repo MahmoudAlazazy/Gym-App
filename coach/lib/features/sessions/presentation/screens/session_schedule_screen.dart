@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/di/app_scope.dart';
+import '../../../clients/di/clients_module.dart';
+import '../../../clients/presentation/clients_cubit.dart';
+import '../../di/sessions_module.dart';
+import '../session_schedule_cubit.dart';
+import '../sessions_cubit.dart';
+import '../widgets/scheduled_workout_row.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/app_chip.dart';
@@ -13,8 +19,9 @@ import '../../../../core/ui/widgets/section_card.dart';
 import '../../../../core/utils/app_clock.dart';
 import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../clients/domain/coach_client.dart';
 import '../../domain/coach_session.dart';
+
+part 'session_schedule_screen_sections.dart';
 
 /// Books a session with a client: who, when, how long, what he trains and
 /// where.
@@ -34,90 +41,53 @@ class _SessionScheduleScreenState extends State<SessionScheduleScreen> {
   final _timeText = TextEditingController();
   final _notes = TextEditingController();
 
-  List<CoachClient> _clients = const [];
-  List<CoachSession> _workouts = const [];
-  Object? _failure;
-  bool _loading = true;
-
-  String? _clientId;
-  late DateTime _date;
-  late TimeOfDay _time;
-  int _minutes = 60;
-  CoachSession? _workout;
-  bool _online = false;
-  bool _saving = false;
-
-  @override
-  void initState() {
-    super.initState();
-    final now = AppClock.now();
-    _date = DateTime(now.year, now.month, now.day);
-    // The next full hour, so the screen opens on a time a coach could actually
-    // book instead of one that has already passed.
-    _time = TimeOfDay(hour: (now.hour + 1) % 24, minute: 0);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _syncFields();
-    });
-  }
+  SessionScheduleCubit? _cubit;
+  bool _wired = false;
 
   /// The scope is an inherited widget, so it cannot be read from `initState`:
   /// the read happens once, here, after the first build has a context.
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_loading && _failure == null && _clients.isEmpty && !_asked) {
-      _asked = true;
-      _load();
-    }
+    if (_wired) return;
+    _wired = true;
+    _cubit = SessionScheduleCubit(
+      clients: clientsContainer<ClientsCubit>(),
+      sessions: sessionsContainer<SessionsCubit>(),
+    )..load();
+    // The two fields speak the picked date and time; the first fill waits for
+    // a context that can translate.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _syncFields();
+    });
   }
-
-  bool _asked = false;
 
   @override
   void dispose() {
     _dateText.dispose();
     _timeText.dispose();
     _notes.dispose();
+    _cubit?.close();
     super.dispose();
-  }
-
-  Future<void> _load() async {
-    final scope = AppScope.of(context);
-    setState(() {
-      _loading = true;
-      _failure = null;
-    });
-    try {
-      final clients = await scope.clients.loadClients();
-      final workouts = await scope.sessions.loadSessions();
-      if (!mounted) return;
-      setState(() {
-        _clients = clients;
-        _workouts = workouts;
-        _loading = false;
-      });
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _failure = error;
-        _loading = false;
-      });
-    }
   }
 
   /// Writes the picked date and time into the two fields, in the language the
   /// screen is speaking.
   void _syncFields() {
     final l = AppLocalizations.of(context);
-    _dateText.text = DateLabels.day(l, _date);
-    _timeText.text = _time.format(context);
+    final state = _cubit!.state;
+    final date = state.date;
+    final time = state.time;
+    if (date == null || time == null) return;
+    _dateText.text = DateLabels.day(l, date);
+    _timeText.text = time.format(context);
   }
 
   Future<void> _pickDate() async {
     final now = AppClock.now();
     final picked = await showDatePicker(
       context: context,
-      initialDate: _date,
+      initialDate: _cubit!.state.date ?? now,
       firstDate: DateTime(now.year, now.month, now.day),
       lastDate: now.add(const Duration(days: 180)),
       builder: (context, child) => Theme(
@@ -132,14 +102,14 @@ class _SessionScheduleScreenState extends State<SessionScheduleScreen> {
       ),
     );
     if (picked == null) return;
-    setState(() => _date = picked);
+    _cubit!.setDate(picked);
     _syncFields();
   }
 
   Future<void> _pickTime() async {
     final picked = await showTimePicker(
       context: context,
-      initialTime: _time,
+      initialTime: _cubit!.state.time ?? TimeOfDay.now(),
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
           colorScheme: const ColorScheme.dark(
@@ -152,7 +122,7 @@ class _SessionScheduleScreenState extends State<SessionScheduleScreen> {
       ),
     );
     if (picked == null) return;
-    setState(() => _time = picked);
+    _cubit!.setTime(picked);
     _syncFields();
   }
 
@@ -164,10 +134,11 @@ class _SessionScheduleScreenState extends State<SessionScheduleScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) => _WorkoutSheet(workouts: _workouts, chosen: _workout),
+      builder: (context) =>
+          _WorkoutSheet(workouts: _cubit!.state.workouts, chosen: _cubit!.state.workout),
     );
     if (picked == null) return;
-    setState(() => _workout = picked.workout);
+    _cubit!.selectWorkout(picked.workout);
   }
 
   void _toast(String message) {
@@ -178,40 +149,31 @@ class _SessionScheduleScreenState extends State<SessionScheduleScreen> {
 
   Future<void> _schedule() async {
     final l = AppLocalizations.of(context);
-    final clientId = _clientId;
-    if (clientId == null) {
-      _toast(l.scheduleClientRequired);
-      return;
-    }
-    final startsAt = DateTime(_date.year, _date.month, _date.day, _time.hour, _time.minute);
-    if (!startsAt.isAfter(AppClock.now())) {
-      _toast(l.scheduleTimeFuture);
-      return;
-    }
-    setState(() => _saving = true);
-    try {
-      await AppScope.of(context).sessions.scheduleSession(
-            clientId: clientId,
-            startsAt: startsAt,
-            endsAt: startsAt.add(Duration(minutes: _minutes)),
-            workoutId: _workout?.id,
-            location: _online ? l.scheduleOnline : l.scheduleAtGym,
-            notes: _notes.text.trim(),
-          );
-      if (!mounted) return;
-      _toast(l.scheduleSaved);
-      Navigator.of(context).pop(true);
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _saving = false);
-      _toast(l.scheduleFailed);
+    final result = await _cubit!.schedule(
+      onlineLabel: l.scheduleOnline,
+      gymLabel: l.scheduleAtGym,
+      notes: _notes.text,
+    );
+    if (!mounted) return;
+    switch (result) {
+      case ScheduleResult.saved:
+        _toast(l.scheduleSaved);
+        Navigator.of(context).pop(true);
+      case ScheduleResult.needsClient:
+        _toast(l.scheduleClientRequired);
+      case ScheduleResult.needsFutureTime:
+        _toast(l.scheduleTimeFuture);
+      case ScheduleResult.failed:
+        _toast(l.scheduleFailed);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Scaffold(
+    return BlocBuilder<SessionScheduleCubit, SessionScheduleState>(
+      bloc: _cubit,
+      builder: (context, state) => Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
@@ -232,147 +194,20 @@ class _SessionScheduleScreenState extends State<SessionScheduleScreen> {
                 ],
               ),
             ),
-            Expanded(child: _body(l)),
+            Expanded(child: _body(l, state)),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
               child: PrimaryButton(
                 label: l.scheduleSessionAction,
-                onPressed: (_saving || _loading || _failure != null) ? null : _schedule,
+                onPressed: (state.saving || state.loading || state.failure != null)
+                    ? null
+                    : _schedule,
               ),
             ),
           ],
         ),
       ),
-    );
-  }
-
-  Widget _body(AppLocalizations l) {
-    if (_loading) {
-      return const Center(
-        child: SizedBox(
-          width: 22,
-          height: 22,
-          child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.red),
-        ),
-      );
-    }
-    if (_failure != null) {
-      return LoadErrorState(
-        title: l.loadErrorTitle,
-        message: l.loadErrorBody,
-        retryLabel: l.retry,
-        onRetry: _load,
-      );
-    }
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-      children: [
-        SectionCard(
-          title: l.scheduleClient,
-          child: _clients.isEmpty
-              ? ScriptText(l.scheduleNoClients,
-                  style: AppTypography.subtitle
-                      .copyWith(fontSize: 13, color: AppColors.textDim))
-              : Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final client in _clients)
-                      AppChip(
-                        label: (client.fullName ?? '').isEmpty ? l.clientNoName : client.fullName!,
-                        selected: client.id == _clientId,
-                        onTap: () => setState(() => _clientId = client.id),
-                      ),
-                  ],
-                ),
-        ),
-        const SizedBox(height: 14),
-        SectionCard(
-          title: l.scheduleWhen,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(child: _field(l.scheduleDate, _dateText, Icons.calendar_today_outlined, _pickDate)),
-                  const SizedBox(width: 12),
-                  Expanded(child: _field(l.scheduleTime, _timeText, Icons.schedule, _pickTime)),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  const Icon(Icons.info_outline, size: 14, color: AppColors.textDim),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: ScriptText(
-                      l.scheduleNote,
-                      style: AppTypography.caption
-                          .copyWith(fontSize: 10.5, color: AppColors.textDim),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        SectionCard(
-          title: l.scheduleDuration,
-          child: Wrap(
-            spacing: 8,
-            children: [
-              for (final minutes in const [45, 60, 90])
-                AppChip(
-                  label: l.durationChip(minutes),
-                  selected: minutes == _minutes,
-                  onTap: () => setState(() => _minutes = minutes),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        SectionCard(
-          title: l.scheduleWorkout,
-          trailing: TextButton(
-            onPressed: _workouts.isEmpty ? null : _pickWorkout,
-            child: ScriptText(l.scheduleChange,
-                style: AppTypography.label.copyWith(fontSize: 12, color: AppColors.red)),
-          ),
-          child: _workoutRow(l),
-        ),
-        const SizedBox(height: 14),
-        SectionCard(
-          title: l.schedulePlace,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Wrap(
-                spacing: 8,
-                children: [
-                  AppChip(
-                    label: l.scheduleAtGym,
-                    selected: !_online,
-                    onTap: () => setState(() => _online = false),
-                  ),
-                  AppChip(
-                    label: l.scheduleOnline,
-                    selected: _online,
-                    onTap: () => setState(() => _online = true),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              CoachField(
-                label: l.notesLabel,
-                controller: _notes,
-                hint: l.notesHint,
-                maxLines: 2,
-              ),
-            ],
-          ),
-        ),
-      ],
+      ),
     );
   }
 
@@ -392,47 +227,6 @@ class _SessionScheduleScreenState extends State<SessionScheduleScreen> {
     );
   }
 
-  Widget _workoutRow(AppLocalizations l) {
-    final workout = _workout;
-    return Row(
-      children: [
-        Container(
-          width: 34,
-          height: 34,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: AppColors.surfaceRaised,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: const Icon(Icons.fitness_center, size: 17, color: AppColors.red),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ScriptText(
-                workout?.title ?? (_workouts.isEmpty ? l.scheduleNoWorkouts : l.schedulePickWorkout),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.label.copyWith(
-                  fontSize: 13.5,
-                  color: workout == null ? AppColors.textDim : AppColors.textPrimary,
-                ),
-              ),
-              if (workout != null) ...[
-                const SizedBox(height: 2),
-                ScriptText(
-                  l.exerciseCount(workout.exerciseCount),
-                  style: AppTypography.caption.copyWith(fontSize: 10.5),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 /// What the workout sheet closed with. Null inside means the coach chose to

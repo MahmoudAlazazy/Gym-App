@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 import '../../domain/entities/goal_profile.dart';
 import '../goal_profile_cubit.dart';
+import '../widgets/place_picker.dart';
 import '../widgets/questionnaire_scaffold.dart';
 
 /// "Where do you work out?" — his reference, step 4.
@@ -16,12 +17,15 @@ class PlaceScreen extends StatefulWidget {
 }
 
 class _PlaceScreenState extends State<PlaceScreen> {
+  /// 0 for the gym, 1 for home. The picker draws the selection; the screen
+  /// only needs the answer to save.
   int _selected = 0;
 
   @override
   void initState() {
     super.initState();
-    if (widget.controller?.state.answers.environment == TrainingEnvironment.home) {
+    if (widget.controller?.state.answers.environment ==
+        TrainingEnvironment.home) {
       _selected = 1;
     }
   }
@@ -51,26 +55,11 @@ class _PlaceScreenState extends State<PlaceScreen> {
       title: AppLocalizations.of(context).whereWorkout,
       actionLabel: AppLocalizations.of(context).nextWord,
       onAction: _next,
-      child: Column(
-        children: [
-          ChoiceTile(
-            label: AppLocalizations.of(context).atGym,
-            icon: Icons.fitness_center,
-            selected: _selected == 0,
-            onTap: () => setState(() => _selected = 0),
-            height: 112,
-            large: true,
-          ),
-          const SizedBox(height: 14),
-          ChoiceTile(
-            label: AppLocalizations.of(context).atHome,
-            icon: Icons.home_outlined,
-            selected: _selected == 1,
-            onTap: () => setState(() => _selected = 1),
-            height: 112,
-            large: true,
-          ),
-        ],
+      child: PlacePicker(
+        gymLabel: AppLocalizations.of(context).atGym,
+        homeLabel: AppLocalizations.of(context).atHome,
+        initialIndex: _selected,
+        onChanged: (index) => _selected = index,
       ),
     );
   }

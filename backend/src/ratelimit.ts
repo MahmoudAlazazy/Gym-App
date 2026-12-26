@@ -1,10 +1,19 @@
 import { ApiError } from './util';
 
 const buckets = new Map<string, { count: number; resetAt: number }>();
+/** Above this many keys the expired ones are swept, so the map cannot grow forever. */
+const SWEEP_AT = 5000;
+
+function sweep(now: number): void {
+  for (const [key, bucket] of buckets) {
+    if (bucket.resetAt < now) buckets.delete(key);
+  }
+}
 
 /** Small in-process limiter: enough for one free instance, resets on restart. */
 export function rateLimit(key: string, max: number, windowMs: number): void {
   const now = Date.now();
+  if (buckets.size >= SWEEP_AT) sweep(now);
   const bucket = buckets.get(key);
   if (!bucket || bucket.resetAt < now) {
     buckets.set(key, { count: 1, resetAt: now + windowMs });

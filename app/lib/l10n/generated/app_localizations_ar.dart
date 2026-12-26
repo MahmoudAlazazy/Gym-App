@@ -1130,7 +1130,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enterValidEmail => 'اكتب بريد إلكتروني صحيح.';
 
   @override
-  String get passwordTooShort => 'كلمة السر لازم 6 حروف على الأقل.';
+  String get passwordTooShort => 'كلمة السر لازم 8 حروف على الأقل.';
 
   @override
   String get passwordsDoNotMatch => 'كلمتين السر مش زي بعض.';
@@ -1335,6 +1335,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chatNotLive => 'مش مباشر. بيقرا لما تفتح الشاشة.';
+
+  @override
+  String get chatYou => 'أنت';
+
+  @override
+  String chatLastMessage(String time) {
+    return 'آخر رسالة $time';
+  }
 
   @override
   String chatLoadedAt(String time) {
@@ -2890,7 +2898,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get codeContinue => 'متابعة';
 
   @override
-  String get passwordRule => '٦ أحرف على الأقل';
+  String get passwordRule => '٨ أحرف على الأقل';
 
   @override
   String get passwordsDontMatch => 'كلمتا السر غير متطابقتين.';

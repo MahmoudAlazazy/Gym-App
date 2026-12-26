@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
@@ -9,6 +10,7 @@ import '../../../../core/ui/widgets/primary_button.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/domain/reset_code.dart';
+import '../verify_email_cubit.dart';
 
 /// The last step of a coach registration: the six digits from the mail.
 ///
@@ -37,9 +39,7 @@ class CoachVerifyEmailScreen extends StatefulWidget {
 
 class _CoachVerifyEmailScreenState extends State<CoachVerifyEmailScreen> {
   final _code = TextEditingController();
-  bool _busy = false;
-  String? _problem;
-  String? _clipboardCode;
+  late final VerifyEmailCubit _cubit = VerifyEmailCubit(verify: widget.onVerify);
 
   @override
   void initState() {
@@ -50,6 +50,7 @@ class _CoachVerifyEmailScreenState extends State<CoachVerifyEmailScreen> {
   @override
   void dispose() {
     _code.dispose();
+    _cubit.close();
     super.dispose();
   }
 
@@ -57,33 +58,30 @@ class _CoachVerifyEmailScreenState extends State<CoachVerifyEmailScreen> {
   /// mail app. The offer is a button; nothing is filled behind his back.
   Future<void> _offerClipboardCode() async {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
-    final code = normalizeResetCode(data?.text ?? '');
-    if (!mounted || code.length != 6) return;
-    setState(() => _clipboardCode = code);
+    if (!mounted) return;
+    _cubit.offerClipboardCode(data?.text, normalize: normalizeResetCode);
   }
 
   Future<void> _submit() async {
     final l = AppLocalizations.of(context);
-    final code = normalizeResetCode(_code.text);
-    if (code.length != 6) {
-      setState(() => _problem = l.resetCodeLabel);
-      return;
-    }
-    setState(() {
-      _busy = true;
-      _problem = null;
-    });
-    final ok = await widget.onVerify(code);
-    if (!mounted) return;
-    setState(() {
-      _busy = false;
-      if (!ok) _problem = l.verifyEmailRejected;
-    });
+    await _cubit.submit(
+      _code.text,
+      normalize: normalizeResetCode,
+      notSixDigitsMessage: l.resetCodeLabel,
+      rejectedMessage: l.verifyEmailRejected,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    return BlocBuilder<VerifyEmailCubit, VerifyEmailState>(
+      bloc: _cubit,
+      builder: (context, state) => _scaffold(l, state),
+    );
+  }
+
+  Widget _scaffold(AppLocalizations l, VerifyEmailState state) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Stack(
@@ -135,17 +133,16 @@ class _CoachVerifyEmailScreenState extends State<CoachVerifyEmailScreen> {
                         keyboardType: TextInputType.number,
                         autofillHints: const <String>[AutofillHints.oneTimeCode],
                         inputFormatters: resetCodeFormatters,
-                        onChanged: (_) => setState(() {}),
                       ),
-                      if (_clipboardCode != null) ...[
+                      if (state.clipboardCode != null) ...[
                         const SizedBox(height: 6),
                         TextButton.icon(
-                          onPressed: _busy
+                          onPressed: state.busy
                               ? null
-                              : () => setState(() {
-                                    _code.text = _clipboardCode!;
-                                    _problem = null;
-                                  }),
+                              : () {
+                                  _code.text = state.clipboardCode!;
+                                  _cubit.useClipboardCode();
+                                },
                           icon: const Icon(Icons.content_paste,
                               size: 16, color: AppColors.textDim),
                           label: ScriptText(l.pasteCode,
@@ -154,9 +151,9 @@ class _CoachVerifyEmailScreenState extends State<CoachVerifyEmailScreen> {
                                   color: AppColors.textDim)),
                         ),
                       ],
-                      if (_problem != null) ...[
+                      if (state.problem != null) ...[
                         const SizedBox(height: 8),
-                        ScriptText(_problem!,
+                        ScriptText(state.problem!,
                             textAlign: TextAlign.center,
                             style: AppTypography.caption.copyWith(
                                 fontSize: 12, color: AppColors.red)),
@@ -164,11 +161,11 @@ class _CoachVerifyEmailScreenState extends State<CoachVerifyEmailScreen> {
                       const SizedBox(height: 18),
                       PrimaryButton(
                         label: l.verifyEmailAction,
-                        onPressed: _busy ? null : _submit,
+                        onPressed: state.busy ? null : _submit,
                       ),
                       const SizedBox(height: 10),
                       TextButton(
-                        onPressed: _busy ? null : widget.onResend,
+                        onPressed: state.busy ? null : widget.onResend,
                         child: ScriptText(l.resendCode,
                             style: AppTypography.caption.copyWith(
                                 fontSize: 12.5,

@@ -22,6 +22,10 @@ import 'token_store.dart';
 ///
 /// A caller gets the unwrapped `data` object or an [AppException]. It never sees
 /// a socket error, a status code or the envelope itself.
+/// What one refresh attempt settled: a new pair, a refusal of the token, or no
+/// answer at all. The last one must never end a session on its own.
+enum _RefreshOutcome { renewed, refused, unavailable }
+
 class ApiClient {
   ApiClient({
     required TokenStore tokenStore,
@@ -55,7 +59,7 @@ class ApiClient {
   /// the app must send the person back to sign in.
   final void Function()? onSessionExpired;
 
-  Future<void>? _refreshing;
+  Future<_RefreshOutcome>? _refreshing;
 
   /// How long to wait before the next attempt.
   ///
@@ -107,9 +111,13 @@ class ApiClient {
   Future<Object?> post(String path,
           {Object? body,
           Map<String, dynamic>? query,
-          bool authenticated = true}) =>
+          bool authenticated = true,
+          int? attempts}) =>
       _send('POST', path,
-          body: body, query: query, authenticated: authenticated);
+          body: body,
+          query: query,
+          authenticated: authenticated,
+          attempts: attempts);
 
   Future<Object?> put(String path,
           {Object? body,
@@ -194,17 +202,27 @@ class ApiClient {
     final decoded = _decode(response.body);
 
     if (response.statusCode == 401 && authenticated && !isRetry) {
-      final refreshed = await _refreshOnce();
-      if (refreshed) {
-        return _send(method, path,
-            body: body,
-            query: query,
-            authenticated: authenticated,
-            isRetry: true);
+      switch (await _refreshOnce()) {
+        case _RefreshOutcome.renewed:
+          return _send(method, path,
+              body: body,
+              query: query,
+              authenticated: authenticated,
+              isRetry: true);
+        case _RefreshOutcome.refused:
+          // The server refused the refresh token itself: that session is over.
+          onSessionExpired?.call();
+          throw const AppException('Your session ended. Sign in again.',
+              code: 'session_expired');
+        case _RefreshOutcome.unavailable:
+          // The server could not answer - asleep, restarting, or the connection
+          // dropped. That says nothing about the session, so the tokens stay and
+          // the person is asked to try again instead of being signed out of an
+          // account that is still perfectly valid.
+          throw const AppException(
+              'Could not reach the server. Check your internet and try again.',
+              code: 'network');
       }
-      onSessionExpired?.call();
-      throw const AppException('Your session ended. Sign in again.',
-          code: 'session_expired');
     }
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
@@ -243,19 +261,19 @@ class ApiClient {
   }
 
   /// One refresh for the whole app: concurrent callers await the same future.
-  Future<bool> _refreshOnce() {
+  Future<_RefreshOutcome> _refreshOnce() {
     final inFlight = _refreshing;
-    if (inFlight != null) {
-      return inFlight
-          .then((_) async => (await _tokens.readAccessToken()) != null);
-    }
-    final completer = Completer<void>();
+    if (inFlight != null) return inFlight;
+    final completer = Completer<_RefreshOutcome>();
     _refreshing = completer.future;
     unawaited(() async {
+      var outcome = _RefreshOutcome.unavailable;
       try {
         final refreshToken = await _tokens.readRefreshToken();
         if (refreshToken == null || refreshToken.isEmpty) {
+          // There is nothing to refresh with: no session to keep.
           await _tokens.clear();
+          outcome = _RefreshOutcome.refused;
           return;
         }
         final response = await _http
@@ -268,10 +286,16 @@ class ApiClient {
               body: jsonEncode({'refresh_token': refreshToken}),
             )
             .timeout(timeout);
-        if (response.statusCode != 200) {
+        // Only the server refusing this token ends the session. A 5xx, a 429 or
+        // a request that never arrived is the server being unavailable, and
+        // clearing the pair then is what signed people out of a live account
+        // whenever the free instance was asleep or restarting.
+        if (response.statusCode == 401 || response.statusCode == 403) {
           await _tokens.clear();
+          outcome = _RefreshOutcome.refused;
           return;
         }
+        if (response.statusCode != 200) return;
         final decoded = _decode(response.body);
         final data = decoded is Map<String, dynamic> ? decoded['data'] : null;
         if (data is Map<String, dynamic> &&
@@ -281,19 +305,16 @@ class ApiClient {
           final refresh = data['refresh_token'] as String;
           await _tokens.save(accessToken: access, refreshToken: refresh);
           onTokensChanged?.call(access, refresh);
-        } else {
-          await _tokens.clear();
+          outcome = _RefreshOutcome.renewed;
         }
       } catch (_) {
-        // A refresh that fails for any reason leaves the session as it was;
-        // the caller sees the 401 and the session layer signs the person out.
+        // A refresh that never got an answer leaves the session as it was.
       } finally {
-        completer.complete();
+        completer.complete(outcome);
         _refreshing = null;
       }
     }());
-    return completer.future
-        .then((_) async => (await _tokens.readAccessToken()) != null);
+    return completer.future;
   }
 
   /// A multipart upload: the API takes files as the `file` field. The bearer is
@@ -331,8 +352,7 @@ class ApiClient {
     // instead of the person losing the recording to a 401. The body is still in
     // memory here, so the retry costs nothing but the second send.
     if (response.statusCode == 401 && !isRetry) {
-      final refreshed = await _refreshOnce();
-      if (refreshed) {
+      if (await _refreshOnce() == _RefreshOutcome.renewed) {
         return uploadFile(path,
             bytes: bytes,
             filename: filename,

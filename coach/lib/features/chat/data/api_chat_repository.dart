@@ -6,23 +6,34 @@ import '../../../core/network/api_client.dart';
 import '../domain/chat_failure.dart';
 import '../domain/chat_message.dart';
 import 'chat_repository.dart';
+import '../../../core/utils/json_value.dart';
+import '../../../core/data/read_cache.dart';
 
 /// The coach's inbox and threads, through the FIT CLUB API.
 ///
 /// The API has no socket, so [watchThread] polls the same read: one authority,
-/// at the cost of up to [pollInterval] of freshness. Reading a thread marks the
-/// client's messages read on the server, which is why [markRead] only reads.
+/// at the cost of up to [pollInterval] of freshness. Reading is a GET and only
+/// reads; marking the client's messages read is a write, so it has its own
+/// POST ([markRead]) that a retry never repeats by accident.
 class ApiChatRepository implements ChatRepository {
-  ApiChatRepository(this._api, {this.pollInterval = const Duration(seconds: 4)});
+  ApiChatRepository(this._api,
+      {this.pollInterval = const Duration(seconds: 4), ReadCache? cache})
+      : _cache = cache ?? ReadCache(ttl: const Duration(seconds: 10));
 
   final ApiClient _api;
   final Duration pollInterval;
 
-  DateTime? _at(Object? value) => value is String ? DateTime.tryParse(value)?.toLocal() : null;
+  /// The inbox as it was a few seconds ago. Short-lived: a conversation list is
+  /// worth one screen switch, not a minute of staleness. Every send, delete and
+  /// read invalidates it.
+  final ReadCache _cache;
+
+  DateTime? _at(Object? value) => JsonValue.date(value);
 
   @override
   Future<Either<ChatFailure, List<Conversation>>> loadConversations() => guardChat(() async {
-    final data = await _api.get('/api/v1/coach/conversations');
+    final data = await _cache.read(
+        'conversations', () => _api.get('/api/v1/coach/conversations'));
     final items = data is Map<String, dynamic> ? (data['items'] as List<dynamic>?) ?? const <dynamic>[] : const <dynamic>[];
     return [
       for (final row in items.whereType<Map<String, dynamic>>())
@@ -38,8 +49,13 @@ class ApiChatRepository implements ChatRepository {
   });
 
   @override
-  Future<Either<ChatFailure, List<ChatMessage>>> loadThread(String clientId) => guardChat(() async {
-    final data = await _api.get('/api/v1/coach/chat/$clientId', query: {'limit': 100});
+  Future<Either<ChatFailure, List<ChatMessage>>> loadThread(String clientId,
+          {DateTime? before, int limit = 100}) =>
+      guardChat(() async {
+    final data = await _api.get('/api/v1/coach/chat/$clientId', query: {
+      'limit': limit,
+      if (before != null) 'before': before.toUtc().toIso8601String(),
+    });
     final items = data is Map<String, dynamic> ? (data['items'] as List<dynamic>?) ?? const <dynamic>[] : const <dynamic>[];
     return [
       for (final row in items.whereType<Map<String, dynamic>>())
@@ -58,18 +74,60 @@ class ApiChatRepository implements ChatRepository {
     ];
   });
 
+  /// The thread, live.
+  ///
+  /// The API pushes a message when it is written, so the stream is the first
+  /// way to hear about one. A stream that cannot open, or that drops, falls back
+  /// to asking on [pollInterval] with a widening gap while the thread is quiet,
+  /// and tries the stream again afterwards: the poll is the safety net, not the
+  /// way the chat works.
   @override
   Stream<List<ChatMessage>> watchThread(String clientId) async* {
     final first = await loadThread(clientId);
-    final opened = first.getOrElse((_) => const <ChatMessage>[]);
-    yield opened;
-    yield* Stream<List<ChatMessage>>.periodic(pollInterval)
-        .asyncMap((_) => loadThread(clientId))
-        .map((result) => result.getOrElse((_) => opened))
-        .handleError((Object _) {
-      // A failed poll leaves the last good thread on screen; the next tick retries.
-    });
+    var last = first.getOrElse((_) => const <ChatMessage>[]);
+    yield last;
+    while (true) {
+      var opened = false;
+      try {
+        await for (final _ in _api.events('/api/v1/coach/chat/$clientId/stream')) {
+          opened = true;
+          // The event says which message arrived; the thread is read once for
+          // the row itself, so the stream and the send path agree on one shape.
+          final next = (await loadThread(clientId)).getOrElse((_) => last);
+          if (_changed(next, last)) {
+            last = next;
+            yield next;
+          }
+        }
+      } catch (_) {
+        // Not available, or it dropped. The fallback below covers it.
+      }
+      if (opened) {
+        // It was live and then ended: a moment before trying again, so a
+        // flapping socket does not spin.
+        await Future<void>.delayed(const Duration(seconds: 2));
+        continue;
+      }
+      // No live channel: ask, less and less often while nothing changes.
+      var wait = pollInterval;
+      final idleCap = pollInterval * 5;
+      for (var attempt = 0; attempt < 15; attempt++) {
+        await Future<void>.delayed(wait);
+        final next = (await loadThread(clientId)).getOrElse((_) => last);
+        if (_changed(next, last)) {
+          last = next;
+          wait = pollInterval;
+          yield next;
+        } else {
+          wait = wait * 2 > idleCap ? idleCap : wait * 2;
+        }
+      }
+    }
   }
+
+  bool _changed(List<ChatMessage> next, List<ChatMessage> last) =>
+      next.length != last.length ||
+      (next.isNotEmpty && last.isNotEmpty && next.last.id != last.last.id);
 
   @override
   Future<Either<ChatFailure, Unit>> send({
@@ -80,6 +138,8 @@ class ApiChatRepository implements ChatRepository {
     int? attachmentDurationSeconds,
   }) =>
       guardChat(() async {
+        _cache.invalidatePrefix('thread:$clientId');
+        _cache.invalidate('conversations');
         await _api.post('/api/v1/coach/chat/$clientId', body: {
           'body': body,
           if (attachmentUrl != null) 'attachment_url': attachmentUrl,
@@ -134,6 +194,7 @@ class ApiChatRepository implements ChatRepository {
   Future<Either<ChatFailure, Unit>> deleteMessage(String clientId, String messageId,
           {required bool forEveryone}) =>
       guardChat(() async {
+        _cache.invalidatePrefix('thread:$clientId');
         await _api.delete(
           '/api/v1/coach/chat/$clientId/$messageId?scope=${forEveryone ? 'everyone' : 'me'}',
         );
@@ -142,7 +203,8 @@ class ApiChatRepository implements ChatRepository {
 
   @override
   Future<Either<ChatFailure, Unit>> markRead(String clientId) => guardChat(() async {
-        await _api.get('/api/v1/coach/chat/$clientId', query: {'limit': 1});
+        _cache.invalidate('conversations');
+        await _api.post('/api/v1/coach/chat/$clientId/read');
         return unit;
       });
 }

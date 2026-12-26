@@ -20,7 +20,8 @@ export type SentAnnouncement = {
   body: string;
   sentAt: string;
   recipientCount: number;
-  readCount: number;
+  /** Opens the API counted; null when it did not report them, never a made-up zero. */
+  readCount: number | null;
   names: string[];
 };
 
@@ -39,6 +40,7 @@ export function audienceLabel(sent: SentAnnouncement): string {
 
 /** "read by 3 of 12", or the plain truth when nobody has opened it yet. */
 export function readLabel(sent: SentAnnouncement): string {
+  if (sent.readCount === null) return t('لم يُسجَّل عدد الفتحات');
   if (sent.recipientCount === 1) return sent.readCount > 0 ? t('قُرئت') : t('لم تُفتح بعد');
   return tt`فتحها ${sent.readCount} من ${sent.recipientCount}`;
 }

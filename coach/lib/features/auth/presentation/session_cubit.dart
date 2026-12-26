@@ -4,8 +4,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/app_exception.dart';
 import '../data/coach_repository.dart';
+import 'reset_password_cubit.dart';
 import '../domain/coach_application_state.dart';
 import '../domain/coach_profile.dart';
+import '../../../core/observability/app_log.dart';
 
 enum SessionStage { loading, signedOut, ready, notCoach, notApproved, unreachable }
 
@@ -36,7 +38,7 @@ class SessionState {
 /// The coach app is coach-only: an account that signs in but is not a coach is
 /// told so plainly instead of being shown a coach's screens with nothing in
 /// them.
-class SessionCubit extends Cubit<SessionState> {
+class SessionCubit extends Cubit<SessionState> implements ResetPasswordSource {
   SessionCubit(this._repo, {Stream<void>? expired}) : super(const SessionState()) {
     // A refresh that could not happen has already cleared the tokens: the coach
     // is signed out now, not at the next launch.
@@ -71,7 +73,8 @@ class SessionCubit extends Cubit<SessionState> {
       } else {
         emit(const SessionState(stage: SessionStage.signedOut));
       }
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('session_cubit', error, stack);
       // Something else went wrong on the way: the same rule, the session is
       // kept and the screen offers the retry.
       emit(SessionState(stage: SessionStage.unreachable, profile: state.profile));
@@ -107,7 +110,8 @@ class SessionCubit extends Cubit<SessionState> {
         resetEmail: email.trim(),
       ));
       return true;
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('session_cubit', error, stack);
       emit(SessionState(stage: state.stage, profile: state.profile));
       return false;
     }
@@ -171,7 +175,8 @@ class SessionCubit extends Cubit<SessionState> {
   Future<void> signOut() async {
     try {
       await _repo.signOut();
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('session_cubit', error, stack);
       // The repository clears the stored pair before it tries to revoke it, so
       // a revoke that fails leaves nothing behind. Swallowing it here means a
       // coach with a bad connection still leaves the app when he asks to.
@@ -204,7 +209,8 @@ class SessionCubit extends Cubit<SessionState> {
         resetEmail: state.resetEmail,
       ));
       return true;
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.warn('session_cubit', error, stack);
       return false;
     }
   }

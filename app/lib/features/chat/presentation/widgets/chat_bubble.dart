@@ -33,6 +33,11 @@ class ChatBubble extends StatelessWidget {
   /// A long press: the screen decides what a delete means here.
   final VoidCallback? onMenu;
 
+  /// HH:MM for the line above an outgoing bubble. The row's own time, so two
+  /// messages a minute apart read apart.
+  static String _clock(DateTime at) =>
+      '${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}';
+
   @override
   Widget build(BuildContext context) => _bubble(context);
 
@@ -84,16 +89,48 @@ class ChatBubble extends StatelessWidget {
         alignment: mine
             ? AlignmentDirectional.centerEnd
             : AlignmentDirectional.centerStart,
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 280),
+        child: Column(
+          crossAxisAlignment:
+              mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Only the sender's side is labelled: there is one person on the
+            // other end of a client's thread, so his name over every bubble
+            // would be noise. The coach's own thread labels both sides because
+            // a coach talks to many clients.
+            if (mine)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: ScriptText(
+                  '${AppLocalizations.of(context).chatYou} · ${_clock(message.sentAt)}',
+                  style: AppTypography.caption.copyWith(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFFFF5A60),
+                  ),
+                ),
+              ),
+            Container(
+              constraints: const BoxConstraints(maxWidth: 300),
           // A photo or a clip is the bubble: no frame of padding on its sides or
           // above it, only the strip under it that the words and the tick sit in.
           padding:
               media ? EdgeInsets.zero : const EdgeInsets.fromLTRB(12, 9, 12, 9),
           clipBehavior: media ? Clip.antiAlias : Clip.none,
           decoration: BoxDecoration(
-            color: mine ? AppColors.red : AppColors.surfaceRaised,
-            borderRadius: BorderRadius.circular(14),
+            color: mine ? const Color(0x1AE6171F) : const Color(0xFF141414),
+            borderRadius: mine
+                ? const BorderRadiusDirectional.only(
+                    topStart: Radius.circular(12),
+                    topEnd: Radius.circular(12),
+                    bottomStart: Radius.circular(12),
+                  )
+                : const BorderRadiusDirectional.horizontal(
+                    end: Radius.circular(12)),
+            border: Border.all(
+              color: mine ? const Color(0x4DE6171F) : const Color(0xFF3A3A3D),
+              width: 2,
+            ),
           ),
           // Contrast, measured rather than eyeballed: white on #E6171F is 4.66:1
           // and the incoming #DCDCDE on #232323 is 10.8:1, both at or above the
@@ -160,6 +197,8 @@ class ChatBubble extends StatelessWidget {
                 ),
             ],
           ),
+        ),
+          ],
         ),
       ),
     );

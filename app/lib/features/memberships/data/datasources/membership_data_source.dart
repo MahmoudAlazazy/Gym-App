@@ -9,7 +9,6 @@ import '../../domain/entities/membership_plan.dart';
 abstract interface class MembershipDataSource {
   Future<MembershipOffers> load();
 
-
   Future<String> uploadReceipt({
     required Uint8List bytes,
     required String extension,
