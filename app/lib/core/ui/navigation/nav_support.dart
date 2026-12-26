@@ -21,6 +21,8 @@ import '../../../core/error/app_exception.dart';
 import '../../../core/session/session_decision_store.dart';
 import '../../../features/auth/presentation/auth_cubit.dart';
 import '../../../features/catalogue/presentation/screens/all_exercises_screen.dart';
+import '../../../features/coaches/presentation/coaches_cubit.dart';
+import '../../../features/coaches/presentation/screens/coaches_screen.dart';
 import '../../../features/home/presentation/home_cubit.dart';
 import '../../../features/home/presentation/screens/home_screen.dart';
 import '../../../features/notifications/presentation/notifications_cubit.dart';

@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import pg from 'pg';
+const url = fs.readFileSync('/tmp/dburl.txt','utf8').trim().replace(/[?&]sslmode=[^&]*/g,'');
+const db = new pg.Client({ connectionString: url, ssl: { rejectUnauthorized: false } });
+await db.connect();
+const q=async(s,p=[])=>(await db.query(s,p)).rows;
+console.log('SUB STATUSES', JSON.stringify(await q('select status, count(*) from api.subscriptions group by 1')));
+console.log('ASSIGN STATUSES', JSON.stringify(await q('select status, count(*) from api.workout_assignments group by 1')));
+console.log('CLIENT PROGRAMS', JSON.stringify(await q('select id,coach_id,client_id,title,weeks,is_active from api.training_programs where client_id is not null limit 3')));
+console.log('PLAN AUDIENCES', JSON.stringify(await q('select audience, review_status, count(*) from api.plans group by 1,2')));
+console.log('USERS ROLES', JSON.stringify(await q("select role,status,count(*) from api.users group by 1,2 order by 3 desc")));
+console.log('HASH SAMPLE', JSON.stringify(await q("select password_hash from api.users where role='client' limit 1")));
+console.log('COACH APPS', JSON.stringify(await q("select count(*) from api.coach_applications")));
+await db.end();
