@@ -9,5 +9,9 @@ Map<String, WidgetBuilder> get toolsRoutes => {
             loadGoal: ServiceLocator.loadGoalProfile,
             loadCurrent: ServiceLocator.loadCurrentTarget,
             suggest: ServiceLocator.suggestTargets,
+            // The one write on that page. Without it the approve button has
+            // nothing to call, and the screen keeps it disabled: a client with
+            // no coach could never put a target on his own account.
+            accept: ServiceLocator.acceptTargets,
           ),
     };
