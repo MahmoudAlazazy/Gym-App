@@ -76,8 +76,8 @@ void main() {
     await tester.pumpAndSettle();
 
     final fields = find.byType(TextField);
-    await tester.enterText(fields.at(0), 'secret1');
-    await tester.enterText(fields.at(1), 'secret1');
+    await tester.enterText(fields.at(0), 'secret12');
+    await tester.enterText(fields.at(1), 'secret12');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save the password').first);
     await tester.pumpAndSettle();

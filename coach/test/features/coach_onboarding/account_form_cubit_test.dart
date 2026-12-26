@@ -11,11 +11,15 @@ void main() {
     await cubit.close();
   });
 
-  test('the pair is ready when the address has an @ and the password is six long', () async {
+  // Eight, because the API refuses anything shorter: a form that accepts seven
+  // sends the account to a 400 and shows him a server error for his own typing.
+  test('the pair is ready when the address has an @ and the password is eight long', () async {
     final cubit = AccountFormCubit()..setEmail('coach@fit.club');
     expect(cubit.state.ready, isFalse);
-    cubit.setPassword('secret');
+    cubit.setPassword('secret12');
     expect(cubit.state.ready, isTrue);
+    cubit.setPassword('secret1');
+    expect(cubit.state.ready, isFalse, reason: 'seven is one short of what the API takes');
     cubit.setPassword('short');
     expect(cubit.state.ready, isFalse);
     await cubit.close();
