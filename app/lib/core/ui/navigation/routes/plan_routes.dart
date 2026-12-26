@@ -32,8 +32,12 @@ Map<String, WidgetBuilder> get planRoutes => {
                 if (id == null || id.isEmpty) return;
                 context.push(workoutDetail, extra: WorkoutArgs(id));
               },
-              // No plan from a coach, and nothing of his own: the way into the builder.
-              onBuildOwn: () => context.push(ownPlanBuilder),
+              // No plan from a coach, and nothing of his own: the way into the
+              // builder, and the week read again when it closes.
+              onBuildOwn: () async {
+                await context.push(ownPlanBuilder);
+                await controller.load();
+              },
             ),
           ),
       clientPlan: (context) => ClientPlanHost(

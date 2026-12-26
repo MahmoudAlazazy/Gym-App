@@ -296,7 +296,13 @@ Widget clientShell(
             if (id == null || id.isEmpty) return;
             context.push(workoutDetail, extra: WorkoutArgs(id));
           },
-          onBuildOwn: () => context.push(ownPlanBuilder),
+          // The builder writes the plan the tab draws, so the week is read
+          // again once it closes: a plan that was saved and is not on the tab
+          // reads as a save that did not happen.
+          onBuildOwn: () async {
+            await context.push(ownPlanBuilder);
+            await controller.load();
+          },
         ),
       ),
       progress: StableController<ProgressCubit>(
