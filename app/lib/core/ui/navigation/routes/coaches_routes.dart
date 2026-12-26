@@ -6,22 +6,10 @@ import 'package:go_router/go_router.dart';
 import '../route_paths.dart';
 
 Map<String, WidgetBuilder> get coachesRoutes => {
-      coaches: (context) {
-        final bell = notificationsController()..load();
-        return clientShell(
-          context,
-          bell: bell,
-          // Opened from the profile menu, so the coaches list is the tab he is
-          // on, with Home still in the bar beside it.
-          initialIndex: 1,
-          home: clientHomeTab(context,
-              controller: HomeCubit(ServiceLocator.loadHomeOverview),
-              bell: bell),
-          coaches: CoachesScreen(
-            controller: CoachesCubit(ServiceLocator.loadCoaches),
-          ),
-        );
-      },
+      // Opened from the profile menu, so the coaches list is the tab he is on,
+      // with Home still in the bar beside it. The shell owns its controllers,
+      // so a router rebuild cannot leave the tab on an unloaded cubit.
+      coaches: (context) => const ClientShellRoute(initialIndex: 1),
       // The card passes the coach it was built from, so his page shows him
       // and not the reference coach.
       coachProfile: (context) {

@@ -12,23 +12,29 @@ import '../route_paths.dart';
 Map<String, WidgetBuilder> get planRoutes => {
       // The week as a strip of days over the day's sessions, each with the
       // picture of the movement it opens with.
-      weeklySchedule: (context) => WeeklyScheduleScreen(
-            controller: WeekPlanCubit(ServiceLocator.loadWeekPlan),
-            onOpenSession: (session) {
-              final id = session.assignmentId;
-              if (id == null || id.isEmpty) return;
-              context.push(workoutDetail, extra: WorkoutArgs(id));
-            },
+      weeklySchedule: (context) => StableController<WeekPlanCubit>(
+            create: () => WeekPlanCubit(ServiceLocator.loadWeekPlan),
+            builder: (context, controller) => WeeklyScheduleScreen(
+              controller: controller,
+              onOpenSession: (session) {
+                final id = session.assignmentId;
+                if (id == null || id.isEmpty) return;
+                context.push(workoutDetail, extra: WorkoutArgs(id));
+              },
+            ),
           ),
-      yourPlan: (context) => YourPlanScreen(
-            controller: WeekPlanCubit(ServiceLocator.loadWeekPlan),
-            onOpenSession: (session) {
-              final id = session.assignmentId;
-              if (id == null || id.isEmpty) return;
-              context.push(workoutDetail, extra: WorkoutArgs(id));
-            },
-            // No plan from a coach, and nothing of his own: the way into the builder.
-            onBuildOwn: () => context.push(ownPlanBuilder),
+      yourPlan: (context) => StableController<WeekPlanCubit>(
+            create: () => WeekPlanCubit(ServiceLocator.loadWeekPlan),
+            builder: (context, controller) => YourPlanScreen(
+              controller: controller,
+              onOpenSession: (session) {
+                final id = session.assignmentId;
+                if (id == null || id.isEmpty) return;
+                context.push(workoutDetail, extra: WorkoutArgs(id));
+              },
+              // No plan from a coach, and nothing of his own: the way into the builder.
+              onBuildOwn: () => context.push(ownPlanBuilder),
+            ),
           ),
       clientPlan: (context) => ClientPlanHost(
             loadWeek: ServiceLocator.loadWeekPlan,

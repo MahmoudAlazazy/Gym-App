@@ -102,34 +102,38 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
       // opens the client's own builder, the same one the plan tab offers.
       workoutBuilder: _ownPlanBuilder,
       ownPlanBuilder: _ownPlanBuilder,
-      pushDay: (context) {
-        // The session the server holds for today, with the coach it belongs to and
-        // the exercises in it. Start opens that same assignment.
-        final controller = HomeCubit(ServiceLocator.loadHomeOverview)..load();
-        final overview = controller.state.overview;
-        return PushDayScreen(
-          controller: controller,
-          // The play button opens the exercise itself, with the session it belongs
-          // to, so the page can write the ticks for this assignment.
-          onOpenExercise: (exercise) => context.push(exerciseDetail, extra: ExerciseArgs(
-              // The name follows the page's language here too: opening the
-              // exercise from today's session showed the English catalogue name
-              // on an Arabic screen.
-              name: Localizations.localeOf(context).languageCode == 'ar' &&
-                      (exercise.nameAr?.trim().isNotEmpty ?? false)
-                  ? exercise.nameAr!.trim()
-                  : exercise.name,
-              mediaUrl: exercise.mediaUrl,
-              mediaClipUrl: exercise.clipUrl,
-              targetMuscle: exercise.targetMuscle,
-              assignmentId: overview?.today?.assignmentId,
-              workoutExerciseId: exercise.id,
-              sets: exercise.sets,
-              reps: exercise.reps,
-            ),
+      // The session the server holds for today, with the coach it belongs to
+      // and the exercises in it. Start opens that same assignment. The controller
+      // lives in the widget's State, not in this builder: a builder that runs
+      // again used to hand the page a cubit that had never loaded.
+      pushDay: (context) => StableController<HomeCubit>(
+            create: () => HomeCubit(ServiceLocator.loadHomeOverview)..load(),
+            builder: (context, controller) {
+              final overview = controller.state.overview;
+              return PushDayScreen(
+                controller: controller,
+                // The play button opens the exercise itself, with the session it
+                // belongs to, so the page can write the ticks for this assignment.
+                onOpenExercise: (exercise) =>
+                    context.push(exerciseDetail, extra: ExerciseArgs(
+                      // The name follows the page's language here too: opening the
+                      // exercise from today's session showed the English catalogue
+                      // name on an Arabic screen.
+                      name: Localizations.localeOf(context).languageCode == 'ar' &&
+                              (exercise.nameAr?.trim().isNotEmpty ?? false)
+                          ? exercise.nameAr!.trim()
+                          : exercise.name,
+                      mediaUrl: exercise.mediaUrl,
+                      mediaClipUrl: exercise.clipUrl,
+                      targetMuscle: exercise.targetMuscle,
+                      assignmentId: overview?.today?.assignmentId,
+                      workoutExerciseId: exercise.id,
+                      sets: exercise.sets,
+                      reps: exercise.reps,
+                    )),
+              );
+            },
           ),
-        );
-      },
       exerciseBrowse: (context) => ExerciseBrowseScreen(
             browse: ServiceLocator.browseCatalogue,
             onOpen: (Object? exercise) {

@@ -63,11 +63,13 @@ Map<String, WidgetBuilder> get profileRoutes => {
       // just the badge.
       // One shell, one bar, five siblings: the client's root tabs swap in
       // place and each keeps its own state.
-      formCheck: (_) => FormCheckScreen(
-            controller: FormCheckSendCubit(
+      formCheck: (context) => StableController<FormCheckSendCubit>(
+            create: () => FormCheckSendCubit(
               upload: ServiceLocator.uploadFormCheckClip,
               save: ServiceLocator.saveFormCheckClip,
             ),
+            builder: (context, controller) =>
+                FormCheckScreen(controller: controller),
           ),
       // The coaches list is the first screen after signing in, so it lives in
       // the shell with the bar under it like any other first tab.

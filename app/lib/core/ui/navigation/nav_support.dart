@@ -14,6 +14,7 @@ import 'package:go_router/go_router.dart';
 import '../../di/container.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../core/error/app_exception.dart';
@@ -137,65 +138,108 @@ Future<void> afterSignIn(BuildContext context, {SessionGate? gate}) async {
 
 /// The bell and the list share one controller per screen, built from the
 /// locator, so the badge and the rows cannot disagree.
+/// One controller for as long as the screen that shows it lives.
+///
+/// The shell is rebuilt whenever anything above it changes: a home read lands,
+/// a notification arrives, the router rebuilds its page. A controller built
+/// inside that build is a brand new controller on every rebuild while the
+/// screen's State is reused - so the screen then draws a controller that has
+/// never loaded: an empty page, no spinner and no error. This widget builds the
+/// controller once, in its own State, and keeps it until the screen goes away.
+class StableController<C extends Cubit<dynamic>> extends StatefulWidget {
+  const StableController({
+    super.key,
+    required this.create,
+    required this.builder,
+  });
+
+  /// Builds the controller. Runs once per State, so a load started here is the
+  /// only load the screen gets from its parent.
+  final C Function() create;
+
+  final Widget Function(BuildContext context, C controller) builder;
+
+  @override
+  State<StableController<C>> createState() => _StableControllerState<C>();
+}
+
+class _StableControllerState<C extends Cubit<dynamic>>
+    extends State<StableController<C>> {
+  late final C _controller = widget.create();
+
+  @override
+  void dispose() {
+    unawaited(_controller.close());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _controller);
+}
+
 /// The grouped page the profile tab shows: who he is, the training screens,
 /// the account screens, and the one row that ends the session. Every row opens
 /// a screen the app ships.
-Widget profileMenuScreen(BuildContext context) => ProfileMenuScreen(
-      controller: ProfileCubit(
+Widget profileMenuScreen(BuildContext context) =>
+    StableController<ProfileCubit>(
+      create: () => ProfileCubit(
         loadCurrentUser: ServiceLocator.loadCurrentUser,
         loadOffers: ServiceLocator.loadMembershipOffers,
         avatarRepository: ServiceLocator.avatarRepository,
         updateProfile: ServiceLocator.updateProfile,
       )..load(),
-      onOpenInfo: () => context.push(profileInfo),
-      onOpenTargets: () => context.push(targets),
-      onOpenPushDay: () => context.push(pushDay),
-      onOpenMeals: () => context.push(mealLog),
-      onOpenExerciseBrowse: () =>
-          context.push(exerciseBrowse),
-      onOpenFormCheck: () => context.push(formCheck),
-      onOpenCredits: () => context.push(credits),
-      onOpenCoachChat: () => context.push(chat),
-      onOpenMembership: () => context.push(coaches),
-      onOpenNotifications: () => context.push(notifications),
-      onOpenSupport: () => context.push(support),
-      onOpenTerms: () => context.push(terms),
-      onOpenPrivacy: () => context.push(privacy),
-      onOpenLicenses: () => context.push(licenses),
-      onClearData: () async {
-        // This device only: the session, the local choices and the cache. No
-        // request goes to the server, because nothing there is his to wipe.
-        await ServiceLocator.clearDeviceData();
-        if (context.mounted) {
-          context.go(onboarding);
-        }
-      },
-      onDeleteAccount: ServiceLocator.deleteAccount == null
-          ? null
-          : (password) async {
-              try {
-                await ServiceLocator.deleteAccount!(password: password);
-                return null;
-              } on AppException catch (error) {
-                return error.code ?? 'failed';
-              } catch (_) {
-                return 'failed';
-              }
-            },
-      onAccountDeleted: () {
-        // The account is gone, so there is nothing left to sign out of: drop
-        // what the device kept and put the walkthrough back.
-        unawaited(ServiceLocator.clearDeviceData().then((_) {
-          if (!context.mounted) return;
-          context.go(onboarding);
-        }));
-      },
-      onSignOut: () async {
-        await AuthCubit(signOut: ServiceLocator.signOut).signOut();
-        if (context.mounted) {
-          context.go(onboarding);
-        }
-      },
+      builder: (context, controller) => ProfileMenuScreen(
+        controller: controller,
+        onOpenInfo: () => context.push(profileInfo),
+        onOpenTargets: () => context.push(targets),
+        onOpenPushDay: () => context.push(pushDay),
+        onOpenMeals: () => context.push(mealLog),
+        onOpenExerciseBrowse: () =>
+            context.push(exerciseBrowse),
+        onOpenFormCheck: () => context.push(formCheck),
+        onOpenCredits: () => context.push(credits),
+        onOpenCoachChat: () => context.push(chat),
+        onOpenMembership: () => context.push(coaches),
+        onOpenNotifications: () => context.push(notifications),
+        onOpenSupport: () => context.push(support),
+        onOpenTerms: () => context.push(terms),
+        onOpenPrivacy: () => context.push(privacy),
+        onOpenLicenses: () => context.push(licenses),
+        onClearData: () async {
+          // This device only: the session, the local choices and the cache. No
+          // request goes to the server, because nothing there is his to wipe.
+          await ServiceLocator.clearDeviceData();
+          if (context.mounted) {
+            context.go(onboarding);
+          }
+        },
+        onDeleteAccount: ServiceLocator.deleteAccount == null
+            ? null
+            : (password) async {
+                try {
+                  await ServiceLocator.deleteAccount!(password: password);
+                  return null;
+                } on AppException catch (error) {
+                  return error.code ?? 'failed';
+                } catch (_) {
+                  return 'failed';
+                }
+              },
+        onAccountDeleted: () {
+          // The account is gone, so there is nothing left to sign out of: drop
+          // what the device kept and put the walkthrough back.
+          unawaited(ServiceLocator.clearDeviceData().then((_) {
+            if (!context.mounted) return;
+            context.go(onboarding);
+          }));
+        },
+        onSignOut: () async {
+          await AuthCubit(signOut: ServiceLocator.signOut).signOut();
+          if (context.mounted) {
+            context.go(onboarding);
+          }
+        },
+      ),
     );
 
 Widget profileScreen(BuildContext context) => ProfileScreen(
@@ -241,17 +285,23 @@ Widget clientShell(
       coaches: coaches,
       // The plan is the page itself: no bar over it, and every card on it
       // opens the session it names.
-      plan: YourPlanScreen(
-        controller: WeekPlanCubit(ServiceLocator.loadWeekPlan),
-        onOpenSession: (session) {
-          final id = session.assignmentId;
-          if (id == null || id.isEmpty) return;
-          context.push(workoutDetail, extra: WorkoutArgs(id));
-        },
-        onBuildOwn: () => context.push(ownPlanBuilder),
+      plan: StableController<WeekPlanCubit>(
+        create: () => WeekPlanCubit(ServiceLocator.loadWeekPlan),
+        builder: (context, controller) => YourPlanScreen(
+          controller: controller,
+          onOpenSession: (session) {
+            final id = session.assignmentId;
+            if (id == null || id.isEmpty) return;
+            context.push(workoutDetail, extra: WorkoutArgs(id));
+          },
+          onBuildOwn: () => context.push(ownPlanBuilder),
+        ),
       ),
-      progress: ProgressScreen(
-          controller: ProgressCubit(ServiceLocator.loadProgress)),
+      progress: StableController<ProgressCubit>(
+        create: () => ProgressCubit(ServiceLocator.loadProgress),
+        builder: (context, controller) =>
+            ProgressScreen(controller: controller),
+      ),
       // The library is the fourth tab, where the chat tab used to be, and it
       // reads the catalogue the same way its own route does.
       library: AllExercisesScreen(
@@ -274,6 +324,49 @@ Widget clientShell(
       profile: profileMenuScreen(context),
     ),
   );
+}
+
+/// The client's shell as a route sees it, with its three controllers owned by
+/// this State instead of by the builder.
+///
+/// A route builder runs again whenever the router rebuilds - every navigation,
+/// every redirect, every refresh - and each run used to hand the shell a new
+/// home cubit, a new bell and a new directory cubit while the tabs' States were
+/// reused. A tab then drew a controller that had never loaded: an empty page
+/// with no spinner and no error. Built here, the controllers are created once
+/// per route and kept until the route goes away.
+class ClientShellRoute extends StatefulWidget {
+  const ClientShellRoute({super.key, this.initialIndex = 0});
+
+  /// Which tab opens. The profile menu opens the directory, so it passes 1.
+  final int initialIndex;
+
+  @override
+  State<ClientShellRoute> createState() => _ClientShellRouteState();
+}
+
+class _ClientShellRouteState extends State<ClientShellRoute> {
+  late final NotificationsCubit _bell = notificationsController()..load();
+  late final HomeCubit _home = HomeCubit(ServiceLocator.loadHomeOverview);
+  late final CoachesCubit _coaches =
+      CoachesCubit(ServiceLocator.loadCoaches);
+
+  @override
+  void dispose() {
+    unawaited(_bell.close());
+    unawaited(_home.close());
+    unawaited(_coaches.close());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => clientShell(
+        context,
+        bell: _bell,
+        initialIndex: widget.initialIndex,
+        home: clientHomeTab(context, controller: _home, bell: _bell),
+        coaches: CoachesScreen(controller: _coaches),
+      );
 }
 
 /// The Home tab itself: the dashboard. Both the home route and the coaches route
