@@ -143,13 +143,13 @@ void main() {
     final cubit = _cubit(session);
     final outcome = await cubit.savePassword(
       code: '123456',
-      password: 'secret1',
-      confirm: 'secret1',
+      password: 'secret12',
+      confirm: 'secret12',
       words: _words,
     );
     expect(outcome, ResetOutcome.saved);
     expect(session.savedCode, '123456');
-    expect(session.savedPassword, 'secret1');
+    expect(session.savedPassword, 'secret12');
     expect(cubit.state.step, ResetStep.done);
     await cubit.close();
   });
@@ -161,8 +161,8 @@ void main() {
     await cubit.checkCode('123456', _words);
     await cubit.savePassword(
       code: '123456',
-      password: 'secret1',
-      confirm: 'secret1',
+      password: 'secret12',
+      confirm: 'secret12',
       words: _words,
     );
     expect(cubit.state.problem, 'server said http_500');
