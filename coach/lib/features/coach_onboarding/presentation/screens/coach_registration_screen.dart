@@ -9,6 +9,8 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/auth_surface.dart';
 import '../../../../core/ui/widgets/receipt_picker.dart';
+import '../widgets/payment_destinations.dart';
+import '../../../../core/di/app_scope.dart';
 import '../../domain/entities/coach_application.dart';
 import '../coach_registration_cubit.dart';
 import '../widgets/coach_decor.dart';
@@ -345,7 +347,16 @@ class _CoachRegistrationScreenState extends State<CoachRegistrationScreen> {
         const SizedBox(height: 3),
         Text(t.verificationBody,
             style: AppTypography.subtitle.copyWith(fontSize: 13, height: 1.5)),
-        const SizedBox(height: 22),
+        const SizedBox(height: 18),
+        // Where the money goes, before he uploads the proof of it. A screen
+        // drawn without a scope - a preview, a golden - shows no numbers rather
+        // than throwing on the way to the upload it is there to explain.
+        if (AppScope.maybeOf(context)?.api != null) ...[
+          PaymentDestinationsSection(
+            source: PaymentDestinationsSource(AppScope.maybeOf(context)!.api!),
+          ),
+          const SizedBox(height: 18),
+        ],
         ReceiptPicker(
           onTap: _pickDocument,
           pickLabel: t.uploadDocument,
