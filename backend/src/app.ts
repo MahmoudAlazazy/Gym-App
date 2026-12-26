@@ -23,6 +23,7 @@ import './routes/nutrition';
 import './routes/admin';
 import './routes/content';
 import { logError } from './errors';
+import { observe, renderMetrics } from './metrics';
 
 export function createApp() {
   const app = express();
@@ -52,6 +53,7 @@ export function createApp() {
     res.setHeader('X-Request-Id', req.requestId);
     const started = Date.now();
     res.on('finish', () => {
+      observe(req.method, req.path, res.statusCode, Date.now() - started);
       console.log(
         JSON.stringify({
           level: 'info',
@@ -129,6 +131,30 @@ export function createApp() {
 
   app.get('/openapi.json', (_req, res) => {
     res.json(buildOpenApi());
+  });
+
+  /**
+   * The numbers a monitor scrapes, in the Prometheus text format.
+   *
+   * Off unless METRICS_TOKEN is set: traffic shape and job depth are
+   * infrastructure, and this API is on the public internet. The comparison is
+   * constant time, so the token cannot be guessed a character at a time.
+   */
+  app.get('/metrics', async (req, res) => {
+    const expected = (process.env.METRICS_TOKEN || '').trim();
+    if (!expected) {
+      res.status(404).json({ error: { code: 'not_found', message: 'No route GET /metrics' } });
+      return;
+    }
+    const given = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
+    const crypto = require('crypto');
+    const a = crypto.createHash('sha256').update(given).digest();
+    const b = crypto.createHash('sha256').update(expected).digest();
+    if (given.length === 0 || !crypto.timingSafeEqual(a, b)) {
+      res.status(401).json({ error: { code: 'unauthorized', message: 'A bearer token is required.' } });
+      return;
+    }
+    res.type('text/plain; version=0.0.4').send(await renderMetrics());
   });
 
   const health = async (_req: any, res: any) => {

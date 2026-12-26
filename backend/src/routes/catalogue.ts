@@ -34,6 +34,7 @@ route({
   summary: 'Search the exercise catalogue',
   auth: 'any',
   query: listQuery,
+  cacheTtlMs: 60_000,
   handler: async ({ query }: Ctx) => {
     const { page, limit, offset } = pagination(query);
     // Only the catalogue the apps show. The set that came before it keeps its
@@ -93,6 +94,7 @@ route({
   tag: 'Catalogue',
   summary: 'One exercise with its instructions',
   auth: 'any',
+  cacheTtlMs: 300_000,
   // A catalogue id is the dataset's own ('0001'), not a uuid. Declaring it here
   // is what tells the router not to hold it to the uuid rule that keeps a bad
   // id out of Postgres on the tables that do use uuids.
@@ -113,6 +115,7 @@ route({
   tag: 'Catalogue',
   summary: 'Filter values for the catalogue screens',
   auth: 'any',
+  cacheTtlMs: 300_000,
   handler: async () => {
     // Only the visible set, with the Arabic label the filters read out. The
     // labels come from the catalogue's own taxonomy, not from a copy here.
