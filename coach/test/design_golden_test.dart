@@ -4,6 +4,10 @@ library;
 import 'package:fit_club_coach/core/demo/demo_backend.dart';
 import 'package:fit_club_coach/core/di/app_scope.dart';
 import 'package:fit_club_coach/core/ui/theme/app_theme.dart';
+import 'package:fit_club_coach/features/auth/presentation/screens/onboarding_screen.dart';
+import 'package:fit_club_coach/features/auth/presentation/screens/splash_screen.dart';
+import 'package:fit_club_coach/features/coach_onboarding/presentation/screens/coach_registration_screen.dart';
+import 'package:fit_club_coach/features/coach_onboarding/presentation/screens/coach_verify_email_screen.dart';
 import 'package:fit_club_coach/features/auth/presentation/screens/sign_in_screen.dart';
 import 'package:fit_club_coach/features/auth/presentation/session_cubit.dart';
 import 'package:fit_club_coach/features/chat/presentation/chat_thread_cubit.dart';
@@ -360,6 +364,40 @@ void main() {
       ProfileScreen(controller: ProfileCubit(session), session: session),
       backend: demo,
     );
+  });
+
+  testWidgets('splash', (tester) async {
+    await shoot(tester, 'splash', const SplashScreen());
+  });
+
+  testWidgets('onboarding, first slide', (tester) async {
+    await shoot(tester, 'onboarding-1',
+        OnboardingScreen(onFinish: () {}, initialPage: 0));
+  });
+
+  testWidgets('onboarding, second slide', (tester) async {
+    await shoot(tester, 'onboarding-2',
+        OnboardingScreen(onFinish: () {}, initialPage: 1));
+  });
+
+  testWidgets('onboarding, third slide', (tester) async {
+    await shoot(tester, 'onboarding-3',
+        OnboardingScreen(onFinish: () {}, initialPage: 2));
+  });
+
+  testWidgets('coach registration, first step', (tester) async {
+    await shoot(tester, 'registration-1', const CoachRegistrationScreen());
+  });
+
+  testWidgets('coach verify email', (tester) async {
+    await shoot(
+        tester,
+        'verify-email',
+        CoachVerifyEmailScreen(
+          email: 'ahmed.shawky@fitclub.app',
+          onVerify: (code) async => true,
+          onResend: () async {},
+        ));
   });
 
   testWidgets('sign in, English', (tester) async {
