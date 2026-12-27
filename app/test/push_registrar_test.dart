@@ -13,6 +13,7 @@ void main() {
   late List<String> forgotten;
   late String? token;
   late StreamController<String> refresh;
+  late int backgroundRegistered;
 
   PushRegistrar registrar() => PushRegistrar(
         saveToken: ({required userId, required token, required platform}) async {
@@ -22,12 +23,14 @@ void main() {
         readToken: () async => token,
         tokenRefresh: refresh.stream,
         startFirebase: () async {},
+        registerBackgroundHandler: () async => backgroundRegistered++,
       );
 
   setUp(() {
     saved = [];
     forgotten = [];
     refresh = StreamController<String>.broadcast();
+    backgroundRegistered = 0;
     token = 'tok-1';
     SessionHolder.instance.signedOut();
   });
@@ -84,6 +87,14 @@ void main() {
 
     await r.signedOut();
     expect(forgotten, ['tok-1']);
+  });
+
+  test('the background handler is registered when Firebase starts', () async {
+    final r = registrar();
+    await r.start();
+
+    expect(backgroundRegistered, 1);
+    r.dispose();
   });
 
   test('no token from the platform is not an error', () async {

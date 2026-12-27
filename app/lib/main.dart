@@ -56,6 +56,13 @@ Future<void> main() async {
 
   runApp(GymApp(locales: locales, decisions: SessionDecisionStore()));
 
+  // The notification permission is asked once, after the first frame and not
+  // while the app is still drawing. A refusal changes nothing: the in-app list
+  // keeps working, and the ask itself can never fail the start.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(ServiceLocator.notificationPresenter.ensurePermission());
+  });
+
   // Push is a best effort on top of the in-app list, and it starts after the
   // first frame: a phone with no Play services, a project with no key or a slow
   // network must never stand between the person and the app.

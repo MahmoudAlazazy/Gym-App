@@ -21,6 +21,18 @@ import '../session/session_holder.dart';
 /// Permission is not asked here: the app already asks for notification
 /// permission when it sets up its local reminders, and asking twice would be
 /// two prompts for one thing.
+/// What Firebase runs for a message that arrives while the app is not in
+/// front.
+///
+/// Nothing is drawn here: a message with a notification block is shown by the
+/// system itself, and the row behind it is already in the in-app list. It has
+/// to exist all the same, or a message that carries only data is dropped and
+/// the person is never told anything happened.
+@pragma('vm:entry-point')
+Future<void> pushBackgroundHandler(RemoteMessage message) async {
+  debugPrint('[push] background message ${message.messageId ?? ''}');
+}
+
 class PushRegistrar with WidgetsBindingObserver {
   PushRegistrar({
     required Future<void> Function({
@@ -32,6 +44,7 @@ class PushRegistrar with WidgetsBindingObserver {
     Future<String?> Function()? readToken,
     Stream<String>? tokenRefresh,
     Future<void> Function()? startFirebase,
+    Future<void> Function()? registerBackgroundHandler,
   })  : _saveToken = saveToken,
         _forgetToken = forgetToken,
         _readToken = readToken ??
@@ -41,6 +54,10 @@ class PushRegistrar with WidgetsBindingObserver {
         _startFirebase = startFirebase ??
             (() async {
               if (Firebase.apps.isEmpty) await Firebase.initializeApp();
+            }),
+        _registerBackgroundHandler = registerBackgroundHandler ??
+            (() async {
+              FirebaseMessaging.onBackgroundMessage(pushBackgroundHandler);
             });
 
   final Future<void> Function({
@@ -52,6 +69,7 @@ class PushRegistrar with WidgetsBindingObserver {
   final Future<String?> Function() _readToken;
   final Stream<String> _tokenRefresh;
   final Future<void> Function() _startFirebase;
+  final Future<void> Function() _registerBackgroundHandler;
 
   StreamSubscription<String>? _refresh;
   String? _lastToken;
@@ -70,6 +88,10 @@ class PushRegistrar with WidgetsBindingObserver {
       // never answers: none of them may hold the app. The timeout is the guard
       // for the last one.
       await _startFirebase().timeout(const Duration(seconds: 8));
+      // Without this the app is only reachable while it is in front: a message
+      // that carries no notification block is handed to the background
+      // handler, and with none registered Android drops it.
+      await _registerBackgroundHandler();
     } catch (error) {
       debugPrint('[push] firebase did not start: $error');
       return;
