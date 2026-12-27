@@ -1,0 +1,84 @@
+name: app
+
+# The client app: static analysis, the test suite, and the one check that would
+# have caught the release that shipped without network access.
+#
+# 0.1.4 shipped an APK with no INTERNET permission: Flutter declares it in the
+# debug and profile manifests only, and nothing in the repository looked at the
+# release manifest. The permission check below fails the build if it goes
+# missing again, before an APK is ever handed to anyone.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - '.github/workflows/app.yml'
+  pull_request:
+    paths:
+      - 'app/**'
+  workflow_dispatch:
+
+jobs:
+  analyze-test-permissions:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: pub get
+        run: flutter pub get
+
+      - name: analyze
+        # Warnings and errors fail the build; the info-level lints that come with
+        # a newer SDK than the project was written on do not.
+        run: flutter analyze --no-fatal-infos
+
+      - name: test
+        # Golden-image tests are tagged `golden` and skipped here: the stored
+        # PNGs were rasterised on a developer machine, and a Linux runner
+        # compares them against pixels it will never match. Everything else -
+        # the logic, the widgets, the boot path - runs.
+        #
+        # The device smoke test in integration_test/ needs an emulator, which
+        # this runner does not have; it is run by hand before a release.
+        run: flutter test --exclude-tags golden --coverage --reporter=compact
+
+      - name: coverage
+        # A number in the log, and the report kept, so coverage cannot quietly
+        # fall without anyone noticing. No threshold: a gate picked today would
+        # be a guess at tomorrow's number.
+        run: |
+          set -euo pipefail
+          report=coverage/lcov.info
+          [ -f "$report" ] || { echo "::error::no coverage report was written"; exit 1; }
+          awk -F: '/^LF:/{lf+=$2} /^LH:/{lh+=$2} END {
+            if (lf == 0) { print "::error::the coverage report is empty"; exit 1 }
+            printf "lines hit: %d of %d (%.1f%%)\n", lh, lf, 100*lh/lf
+          }' "$report"
+
+      - name: keep the coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-coverage
+          path: app/coverage/lcov.info
+          if-no-files-found: error
+
+      - name: release manifest keeps its permissions
+        run: |
+          set -euo pipefail
+          manifest=android/app/src/main/AndroidManifest.xml
+          for permission in android.permission.INTERNET; do
+            if ! grep -q "$permission" "$manifest"; then
+              echo "::error file=$manifest::missing $permission - a release build will have no network"
+              exit 1
+            fi
+          done
+          echo "release permissions present"

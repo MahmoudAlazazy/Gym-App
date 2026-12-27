@@ -1,0 +1,72 @@
+import 'package:flutter/material.dart';
+import 'package:gym_app/l10n/generated/app_localizations.dart';
+import '../../domain/entities/goal_profile.dart';
+import '../goal_profile_cubit.dart';
+import '../widgets/days_picker.dart';
+import '../widgets/questionnaire_scaffold.dart';
+
+/// "How many days per week can you work out?" — his reference, step 3.
+class DaysScreen extends StatefulWidget {
+  const DaysScreen({super.key, this.controller, this.onNext});
+
+  final GoalProfileCubit? controller;
+  final VoidCallback? onNext;
+
+  @override
+  State<DaysScreen> createState() => _DaysScreenState();
+}
+
+class _DaysScreenState extends State<DaysScreen> {
+  /// The tile he picked. The picker draws the selection; the screen only needs
+  /// the number to save.
+  int _selected = 1;
+
+  /// The answer each tile stands for, so the number saved is the number shown.
+  static const _values = [2, 4, 6, 7];
+
+  @override
+  void initState() {
+    super.initState();
+    final days = widget.controller?.state.answers.daysPerWeek;
+    if (days != null) {
+      final index = _values.indexOf(days);
+      if (index >= 0) _selected = index;
+    }
+  }
+
+  Future<void> _next() async {
+    final controller = widget.controller;
+    if (controller != null) {
+      final ok = await controller
+          .saveStep(GoalAnswers(daysPerWeek: _values[_selected]));
+      if (!mounted) return;
+      if (!ok) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).saveFailed)),
+        );
+        return;
+      }
+    }
+    widget.onNext?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return QuestionnaireScaffold(
+      step: 3,
+      title: AppLocalizations.of(context).daysQuestion,
+      actionLabel: AppLocalizations.of(context).nextWord,
+      onAction: _next,
+      child: DaysPicker(
+        labels: [
+          AppLocalizations.of(context).days12,
+          AppLocalizations.of(context).days34,
+          AppLocalizations.of(context).days56,
+          AppLocalizations.of(context).days7,
+        ],
+        initialIndex: _selected,
+        onChanged: (index) => _selected = index,
+      ),
+    );
+  }
+}

@@ -1,0 +1,113 @@
+plugins {
+    id "com.android.application"
+    id "kotlin-android"
+    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    id "dev.flutter.flutter-gradle-plugin"
+    id "com.google.gms.google-services"
+}
+
+// Release signing reads android/key.properties, which is not in the repo and
+// never should be (android/.gitignore already excludes it, *.jks and *.keystore).
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('key.properties')
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
+android {
+    // The app's identity. com.fitclub.client, not a com.example
+    // placeholder: Play refuses com.example outright, and changing this after the
+    // first upload makes the store treat it as a different app.
+    namespace = "com.fitclub.client"
+    compileSdk = flutter.compileSdkVersion
+    ndkVersion = flutter.ndkVersion
+
+    compileOptions {
+        // flutter_local_notifications uses java.time, which needs desugaring to
+        // run on the older Android versions this app still supports.
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_1_8
+    }
+
+    defaultConfig {
+        applicationId = "com.fitclub.client"
+        minSdk = flutter.minSdkVersion
+        targetSdk = flutter.targetSdkVersion
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
+    }
+
+    // The current Android Lint version crashes while analyzing image_picker_android
+    // (CommentDetector/JavaDocParser) before it can produce any useful report.
+    // Keep normal compilation and packaging enabled, but skip lintVitalRelease.
+    lint {
+        checkReleaseBuilds false
+    }
+
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            release {
+                keyAlias = keystoreProperties['keyAlias']
+                keyPassword = keystoreProperties['keyPassword']
+                storeFile = file(keystoreProperties['storeFile'])
+                storePassword = keystoreProperties['storePassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // Never the debug key: a debug-signed build cannot be uploaded, and
+            // finding that out at upload time is worse than finding it out here.
+            signingConfig = keystorePropertiesFile.exists() ? signingConfigs.release : null
+
+            // Release builds are minified and resource-shrunk. The rules in
+            // proguard-rules.pro keep the plugin entry points that are reached
+            // by name at runtime; see that file for the per-plugin list.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+// Only a release task is refused, so `flutter run` in debug still works on a
+// machine that has no keystore yet.
+def wantsRelease = gradle.startParameter.taskNames.any { it.toLowerCase().contains('release') }
+if (wantsRelease && !keystorePropertiesFile.exists()) {
+    throw new GradleException('''
+Missing android/key.properties, so this release build cannot be signed.
+
+Create a keystore once, from the app/ directory:
+
+  keytool -genkey -v -keystore ~/fitclub-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias fitclub
+
+Then write android/key.properties (it is already git-ignored):
+
+  storePassword=<the password you typed>
+  keyPassword=<the same password>
+  keyAlias=fitclub
+  storeFile=/absolute/path/to/fitclub-upload.jks
+
+Keep the .jks and both passwords somewhere safe: losing them means the app can
+never be updated under the same listing again.
+''')
+}
+
+dependencies {
+    // The desugaring runtime for the flag above. 2.1.4 is the version the
+    // desugar_jdk_libs changelog says needs AGP 8.0.0 or later, and this project
+    // is on AGP 8.1.0. The plugin's own module asks for 1.2.2, which is what
+    // Gradle would pick if nothing else asked for more; a higher version wins
+    // for the whole build and only adds APIs to the runtime, so this stays.
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
+}
+
+flutter {
+    source = "../.."
+}

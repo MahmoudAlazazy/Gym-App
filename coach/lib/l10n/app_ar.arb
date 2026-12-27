@@ -1,0 +1,947 @@
+{
+  "appTitle": "FIT CLUB — الكوتش",
+  "navHome": "الرئيسية",
+  "navClients": "العملاء",
+  "navMeals": "مكتبة الأكل",
+  "navChat": "الشات",
+  "navProfile": "حسابي",
+  "signInTitle": "دخول الكوتش",
+  "signInSubtitle": "ادخل بحساب الكوتش.",
+  "emailLabel": "الإيميل",
+  "passwordLabel": "كلمة السر",
+  "signIn": "دخول",
+  "signingIn": "بيدخل…",
+  "signInFailed": "الدخول فشل. راجع الإيميل وكلمة السر.",
+  "signOut": "خروج",
+  "notCoachTitle": "الحساب ده مش حساب كوتش",
+  "notCoachBody": "تطبيق الكوتش بيفتح لحساب كوتش بس. ادخل بالحساب اللي بتدرّب بيه.",
+  "backToSignIn": "رجوع للدخول",
+  "demoNote": "لا يوجد خادم متصل: هذه البيانات تجريبية ولا يُحفظ منها شيء.",
+  "loadErrorTitle": "مقدرتش أحمّل",
+  "loadErrorBody": "القراءة مجتش. جرّب تاني.",
+  "retry": "جرّب تاني",
+  "sessionUnreachableTitle": "مش قادرين نوصل للسيرفر",
+  "sessionUnreachableBody": "جلستك زي ما هي. اتأكد من النت وجرّب تاني.",
+  "commonCancel": "إلغاء",
+  "commonSave": "حفظ",
+  "commonDelete": "امسح",
+  "commonAdd": "ضيف",
+  "commonClose": "اقفل",
+  "commonDone": "تم",
+  "today": "اليوم",
+  "tomorrow": "بكرة",
+  "yesterday": "إمبارح",
+  "homeTitle": "لوحتك",
+  "homeGreeting": "أهلاً يا {name}",
+  "@homeGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statClients": "عميل نشط",
+  "statToday": "جلسة اليوم",
+  "statUnread": "رسالة جديدة",
+  "statMeals": "وجبة في المكتبة",
+  "todaySessions": "جلسات اليوم",
+  "todayEmpty": "لا توجد جلسات مسندة اليوم.",
+  "quickActions": "اختصارات",
+  "quickAssign": "إسناد جلسة",
+  "quickProgram": "برنامج جديد",
+  "quickMeal": "وجبة جديدة",
+  "quickChat": "افتح المحادثة",
+  "nextUp": "الجاي",
+  "clientsTitle": "العملاء",
+  "clientsSearch": "دوّر على عميل",
+  "clientsEmpty": "لا يوجد عميل باشتراك شغّال. تظهر القائمة عندما يشترك أحد معك.",
+  "noSearchResults": "لا توجد نتائج بهذه الكلمة.",
+  "sessionsThisWeek": "جلسات الأسبوع",
+  "weekOfProgram": "أسبوع {week} من {weeks}",
+  "@weekOfProgram": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "noProgramYet": "لا يوجد برنامج بعد",
+  "clientNoName": "بدون اسم",
+  "clientDetailTitle": "العميل",
+  "fromQuestionnaire": "من الاستبيان",
+  "injuriesMedical": "الإصابات والحالة الصحية",
+  "nothingReported": "لا توجد فيديوهات تحتاج مراجعة.",
+  "currentProgram": "البرنامج الحالي",
+  "upcomingSessions": "الجلسات الجاية",
+  "noUpcoming": "لا توجد جلسات مسندة.",
+  "recentMeals": "وجباته",
+  "noMealsYet": "لسه مبعتش وجبات.",
+  "assignSession": "إسناد جلسة",
+  "openChat": "افتح المحادثة",
+  "noAnswersYet": "لم يكمل الاستبيان بعد، فلا يوجد ما يُبنى عليه برنامج.",
+  "answersDraft": "لسه مخلصش الاستبيان.",
+  "goal": "الهدف",
+  "level": "المستوى",
+  "daysPerWeek": "أيام الأسبوع",
+  "place": "بيتمرن فين",
+  "weightKg": "الوزن",
+  "heightCm": "الطول",
+  "age": "السن",
+  "preferredTime": "الوقت المفضل",
+  "notAnswered": "مش متسجل",
+  "kgUnit": "{value} كجم",
+  "@kgUnit": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "cmUnit": "{value} سم",
+  "@cmUnit": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "goalLoseWeight": "تخسيس",
+  "goalBuildMuscle": "تضخيم",
+  "goalGetInShape": "لياقة",
+  "goalGeneralFitness": "لياقة عامة",
+  "levelBeginner": "مبتدئ",
+  "levelIntermediate": "متوسط",
+  "levelAdvanced": "متقدم",
+  "placeGym": "الجيم",
+  "placeHome": "البيت",
+  "timeMorning": "الصبح",
+  "timeAfternoon": "بعد الضهر",
+  "timeEvening": "بالليل",
+  "planLabel": "الباقة",
+  "phoneLabel": "الموبايل",
+  "joinedOn": "اشترك {when}",
+  "@joinedOn": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "lastTrained": "آخر جلسة {when}",
+  "@lastTrained": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "programsTitle": "البرامج",
+  "newProgram": "برنامج جديد",
+  "programName": "اسم البرنامج",
+  "weeksLabel": "الأسابيع",
+  "notesLabel": "ملاحظات",
+  "programDays": "الأيام",
+  "weekWord": "أسبوع",
+  "weekLabel": "أسبوع {n}",
+  "@weekLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "restDay": "راحة",
+  "pickSession": "اختار جلسة",
+  "makeRest": "خليها راحة",
+  "programSaved": "البرنامج اتحفظ",
+  "saveFailed": "الحفظ فشل",
+  "programsEmpty": "لا توجد برامج بعد. أنشئ برنامجًا وسيظهر هنا.",
+  "deleteProgram": "امسح البرنامج",
+  "confirmDeleteTitle": "متأكد من المسح؟",
+  "confirmDeleteBody": "هيتشال خلاص.",
+  "assignedClients": "متسند لـ {count}",
+  "@assignedClients": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "programDaysCount": "{count} يوم تمرين",
+  "@programDaysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "programTitleRequired": "اكتب اسم البرنامج الأول.",
+  "daysUnset": "لم تُحدَّد أيام بعد.",
+  "editProgram": "عدّل البرنامج",
+  "sessionsTitle": "الجلسات",
+  "newSession": "جلسة جديدة",
+  "sessionName": "اسم الجلسة",
+  "descriptionLabel": "وصف",
+  "minutesLabel": "دقايق",
+  "exercisesTitle": "التمارين",
+  "addExercise": "ضيف تمرين",
+  "exerciseName": "اسم التمرين",
+  "setsLabel": "سِتات",
+  "repsLabel": "عدّات",
+  "restSeconds": "راحة (ثانية)",
+  "noExercisesYet": "لا توجد تمارين بعد.",
+  "sessionSaved": "الجلسة اتحفظت",
+  "sessionsEmpty": "لا توجد جلسات بعد. أنشئ جلسة وستظهر هنا.",
+  "exerciseCount": "{count} تمرين",
+  "@exerciseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "setsCount": "{count} سِت",
+  "@setsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteSession": "امسح الجلسة",
+  "sessionTitleRequired": "اكتب اسم الجلسة الأول.",
+  "exerciseRequired": "ضيف تمرين واحد على الأقل.",
+  "editSession": "عدّل الجلسة",
+  "assignmentsThisWeek": "{count} هذا الأسبوع",
+  "@assignmentsThisWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assignTitle": "إسناد لعميل",
+  "pickClient": "اختار العميل",
+  "pickDate": "اختار التاريخ",
+  "assignDone": "اتسندت للعميل",
+  "assignFailed": "الإسناد فشل",
+  "noSessionsToAssign": "اعمل جلسة الأول وبعدين اسندها.",
+  "noClientsToAssign": "لا يوجد عملاء نشطون لديك بعد.",
+  "assign": "إسناد",
+  "mealsTitle": "مكتبة الوجبات",
+  "mealsSearch": "دوّر في مكتبتك",
+  "newMeal": "وجبة جديدة",
+  "nameAr": "الاسم بالعربي",
+  "nameEn": "الاسم بالإنجليزي",
+  "kcalLabel": "السعرات",
+  "proteinLabel": "بروتين (جم)",
+  "carbsLabel": "كارب (جم)",
+  "fatLabel": "دهون (جم)",
+  "addPhoto": "ضيف صورة",
+  "changePhoto": "غيّر الصورة",
+  "barcodeLabel": "الباركود",
+  "barcodeLookup": "دوّر",
+  "barcodeNotFound": "لا يوجد منتج بهذا الباركود.",
+  "barcodeFailed": "البحث فشل. جرّب تاني.",
+  "fromCatalogue": "من كتالوج الأكل",
+  "catalogueTitle": "كتالوج الأكل",
+  "catalogueSearch": "دوّر في الكتالوج",
+  "catalogueEmpty": "لا توجد نتائج بهذه الكلمة.",
+  "mealSaved": "الوجبة اتحفظت",
+  "mealsEmpty": "مكتبتك فاضية. ضيف أول وجبة.",
+  "per100g": "لكل 100 جم",
+  "mealNameRequired": "اكتب اسم للوجبة الأول.",
+  "kcalRequired": "اكتب السعرات.",
+  "numbersInvalid": "فيه رقم مش مظبوط.",
+  "photoFailed": "رفع الصورة فشل.",
+  "dataCredits": "بيانات الأكل: USDA FoodData Central (CC0) و Open Food Facts (ODbL).",
+  "kcalValue": "{value} سعرة",
+  "@kcalValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "macroLine": "بروتين {protein} · كارب {carbs} · دهون {fat}",
+  "@macroLine": {
+    "placeholders": {
+      "protein": {
+        "type": "String"
+      },
+      "carbs": {
+        "type": "String"
+      },
+      "fat": {
+        "type": "String"
+      }
+    }
+  },
+  "pickPhotoFirst": "ضيف صورة للوجبة.",
+  "editMeal": "عدّل الوجبة",
+  "chatTitle": "الشات",
+  "chatHint": "اكتب رسالة",
+  "chatSend": "إرسال",
+  "chatFailed": "الرسالة مبعتتش.",
+  "chatEmptyThread": "لا توجد رسائل بعد. ابدأ المحادثة.",
+  "conversationsEmpty": "لا توجد محادثات بعد. تُفتح المحادثة عندما يشترك معك عميل.",
+  "chatNotLive": "مش لايف · آخر قراءة {time}",
+  "@chatNotLive": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "readReceipt": "اتقرت",
+  "unreadCount": "{count} جديد",
+  "@unreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noMessagesYet": "لا توجد رسائل بعد",
+  "youPrefix": "إنت: ",
+  "chatWith": "الشات مع {name}",
+  "@chatWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileTitle": "حسابي",
+  "coachRole": "كوتش",
+  "headlineLabel": "العنوان",
+  "bioLabel": "نبذة",
+  "specialtyLabel": "التخصص",
+  "cityLabel": "المدينة",
+  "yearsLabel": "سنين الخبرة",
+  "ratingLabel": "التقييم",
+  "profileSaved": "اتحفظ",
+  "language": "اللغة",
+  "languageArabic": "العربية",
+  "languageEnglish": "English",
+  "accountSection": "الحساب",
+  "publicSection": "البروفايل العام",
+  "signOutConfirm": "تخرج؟",
+  "yearsUnit": "{count} سنة",
+  "@yearsUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clientsCountLabel": "{count, plural, =0{لا يوجد عملاء} one{عميل واحد} two{عميلان} few{{count} عملاء} many{{count} عميلًا} other{{count} عميل}}",
+  "@clientsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notListed": "مخفي من قائمة المدربين",
+  "listed": "ظاهر في قائمة المدربين",
+  "sessionExpired": "الجلسة خلصت. ادخل تاني.",
+  "weekdayMon": "اتنين",
+  "weekdayTue": "تلات",
+  "weekdayWed": "أربع",
+  "weekdayThu": "خميس",
+  "weekdayFri": "جمعة",
+  "weekdaySat": "سبت",
+  "weekdaySun": "حد",
+  "todayShort": "النهاردة",
+  "tomorrowShort": "بكرة",
+  "month1": "يناير",
+  "month2": "فبراير",
+  "month3": "مارس",
+  "month4": "أبريل",
+  "month5": "مايو",
+  "month6": "يونيو",
+  "month7": "يوليو",
+  "month8": "أغسطس",
+  "month9": "سبتمبر",
+  "month10": "أكتوبر",
+  "month11": "نوفمبر",
+  "month12": "ديسمبر",
+  "mealBreakfast": "فطار",
+  "mealLunch": "غدا",
+  "mealDinner": "عشا",
+  "mealSnack": "سناك",
+  "fullNameLabel": "الاسم",
+  "libraryCardTitle": "البرامج والجلسات",
+  "libraryCardBody": "كل برامجك وجلساتك في مكان واحد.",
+  "trainingWeekdays": "أيام التمرين: {days}",
+  "noTrainingDays": "لا توجد أيام تمرين محددة",
+  "@trainingWeekdays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "@noTrainingDays": {},
+  "nutritionNumbers": "الأرقام",
+  "restSecondsShort": "{n} ث",
+  "@restSecondsShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "macroProtein": "بروتين {value} جم",
+  "macroCarbs": "كارب {value} جم",
+  "macroFat": "دهون {value} جم",
+  "@macroProtein": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@macroCarbs": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@macroFat": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "weeksCount": "{count, plural, zero{لا توجد أسابيع} one{أسبوع واحد} two{أسبوعان} few{{count} أسابيع} many{{count} أسبوعًا} other{{count} أسبوع}}",
+  "@weeksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tileClients": "{count, plural, zero{لا يوجد عملاء} one{عميل نشط} two{عميلان نشطان} few{عملاء نشطون} many{عميل نشط} other{عملاء نشطون}}",
+  "@tileClients": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tileSessions": "{count, plural, zero{لا توجد جلسات} one{جلسة اليوم} two{جلستان اليوم} few{جلسات اليوم} many{جلسة اليوم} other{جلسات اليوم}}",
+  "@tileSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tileMessages": "{count, plural, zero{لا توجد رسائل} one{رسالة جديدة} two{رسالتان جديدتان} few{رسائل جديدة} many{رسالة جديدة} other{رسائل جديدة}}",
+  "@tileMessages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tileMeals": "{count, plural, zero{لا توجد وجبات} one{وجبة في المكتبة} two{وجبتان في المكتبة} few{وجبات في المكتبة} many{وجبة في المكتبة} other{وجبات في المكتبة}}",
+  "@tileMeals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countSessionsWeek": "{count, plural, zero{لا توجد جلسات} one{جلسة واحدة هذا الأسبوع} two{جلستان هذا الأسبوع} few{{count} جلسات هذا الأسبوع} many{{count} جلسة هذا الأسبوع} other{{count} جلسة هذا الأسبوع}}",
+  "@countSessionsWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countUnread": "{count, plural, zero{لا توجد رسائل جديدة} one{رسالة واحدة جديدة} two{رسالتان جديدتان} few{{count} رسائل جديدة} many{{count} رسالة جديدة} other{{count} رسالة جديدة}}",
+  "@countUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coachOnboardingOneA": "كل عميل",
+  "coachOnboardingOneB": "في مكان واحد",
+  "coachOnboardingOneBody": "برامج وجلسات وإجابات،\nلكل اللي بتدرّبهم",
+  "coachOnboardingTwoA": "اكتب",
+  "coachOnboardingTwoB": "البرنامج",
+  "coachOnboardingTwoBody": "جلسات ووجبات، تجهزهم\nفي دقيقة",
+  "coachOnboardingThreeA": "خليك",
+  "coachOnboardingThreeB": "جوه الشغل",
+  "coachOnboardingThreeBody": "الشات والتقدّم،\nعلى شاشة واحدة",
+  "coachOnboardingFinish": "يلا نبدأ",
+  "coachOnboardingNext": "الخطوة الجاية",
+  "coachOnboardingSkip": "تخطي",
+  "pendingApproval": "حسابك في انتظار موافقة الأدمن",
+  "pendingApprovalBody": "تطبيق الكوتش بيفتح بعد ما الأدمن يوافق على حسابك. جرّب تاني بعد كده، أو ادخل تاني بعدين.",
+  "applicationRejectedTitle": "طلبك ما اتوافقش عليه.",
+  "applicationRejectedBody": "ادخل بحساب تاني، أو كلّم الأدمن تسأله إيه اللي محتاج يتصلح.",
+  "checkAgain": "اتأكد تاني",
+  "statusDraft": "لسه ما اتبعتش",
+  "statusPending": "قيد المراجعة",
+  "statusApproved": "تمت الموافقة",
+  "statusRejected": "مرفوض",
+  "submittedOn": "اتبعت في",
+  "exerciseNameHint": "بنش برس",
+  "mealNameHint": "فراخ ورز",
+  "signInMissingFields": "اكتب الإيميل والباسورد.",
+  "reviewNoteLabel": "ملاحظة الأدمن",
+  "reapplyLine": "لو عايز تحاول تاني، كلّم الأدمن.",
+  "alreadyHaveAccount": "عندك حساب بالفعل؟",
+  "becomeCoachBody": "اجذب عملاءك بالطريقة اللي تناسبك. اعمل الخطط، حدد سعرك، وسيب الباقي على التطبيق.",
+  "bio": "عنك",
+  "bioHint": "بتدرّب إزاي ومين",
+  "certifications": "الشهادات",
+  "change": "تغيير",
+  "chooseCountry": "اختار دولتك",
+  "coachBenefit1Body": "صمّم خطط تمرين لعملائك",
+  "coachBenefit1Title": "اعمل برامج مخصوصة",
+  "coachBenefit2Body": "تابع التقدم والأداء",
+  "coachBenefit2Title": "دير عملاءك",
+  "coachBenefit3Body": "اوصل لناس أكتر وكبّر اسمك",
+  "coachBenefit3Title": "كبّر مجتمعك",
+  "coachHeroLine1": "ابقى",
+  "coachHeroLine2": "مدرب",
+  "coachRegistration": "تسجيل مدرب",
+  "confirmAction": "تأكيد",
+  "country": "الدولة",
+  "dateOfBirth": "تاريخ الميلاد",
+  "documentAttached": "الإيصال مرفوع",
+  "emailAddress": "البريد الإلكتروني",
+  "fullName": "الاسم بالكامل",
+  "goToLogin": "روح لتسجيل الدخول",
+  "login": "تسجيل الدخول",
+  "nextStep": "الخطوة التالية",
+  "personalInformation": "المعلومات الشخصية",
+  "phone": "رقم الموبايل",
+  "professionalInformation": "المعلومات المهنية",
+  "receiptReady": "جاهز للإرسال مع الطلب",
+  "registerAsCoach": "سجّل كمدرب",
+  "searchCountries": "ابحث عن دولة",
+  "skip": "تخطي",
+  "specialities": "التخصصات",
+  "stepPersonal": "بياناتك",
+  "stepProfessional": "خبرتك",
+  "stepVerification": "التحقق",
+  "submitApplication": "ابعت للمراجعة",
+  "successLine1": "تم",
+  "successLine2": "التسجيل!",
+  "tellUsAboutYourself": "احكيلنا عن نفسك",
+  "tellUsWhatYouCoach": "بتدرّب إيه؟",
+  "underReview": "طلبك تحت المراجعة. هتقدر تدخل بعد ما الأدمن يوافق عليه.",
+  "uploadDocument": "ارفع صورة الإيصال",
+  "uploadingDocument": "بيترفع...",
+  "verificationBody": "ارفع صورة إيصال التحويل الخاص بالاشتراك. الأدمن بيراجعها قبل ما يتم قبول حسابك.",
+  "verificationTitle": "إيصال الدفع",
+  "yearsExperience": "سنين الخبرة",
+  "createCoachAccount": "اعمل حساب الكوتش بتاعك",
+  "createCoachAccountBody": "هتدخل بيه بعد ما الأدمن يوافق على حسابك.",
+  "confirmEmailThenSignIn": "أكّد الإيميل بتاعك، وبعدها ادخل.",
+  "password": "الباسورد",
+  "continueLabel": "كمّل",
+  "specialityStrength": "قوة",
+  "specialityFatLoss": "تنشيف",
+  "specialityMobility": "مرونة",
+  "specialityHiit": "هاي إنتنسيتي",
+  "specialityBodybuilding": "بادي بلدنج",
+  "specialityPowerlifting": "باور لفتنج",
+  "specialityHomeTraining": "تمرين في البيت",
+  "specialityPostpartum": "ما بعد الولادة",
+  "countryEgypt": "مصر",
+  "countrySaudiArabia": "السعودية",
+  "countryUnitedArabEmirates": "الإمارات",
+  "countryKuwait": "الكويت",
+  "countryQatar": "قطر",
+  "countryJordan": "الأردن",
+  "countryBahrain": "البحرين",
+  "countryOman": "عمان",
+  "countryMorocco": "المغرب",
+  "countryTunisia": "تونس",
+  "countryAlgeria": "الجزائر",
+  "countryOther": "دولة تانية",
+  "forgotPassword": "نسيت كلمة السر؟",
+  "forgotTitle": "استعادة كلمة السر",
+  "forgotBody": "اكتب البريد الإلكتروني المسجل عندنا وهنبعتلك كود من ٦ أرقام.",
+  "sendCode": "ابعت الكود",
+  "resetTitle": "اختر كلمة سر جديدة",
+  "resetCodeLabel": "الكود المكوّن من ٦ أرقام",
+  "newPasswordLabel": "كلمة السر الجديدة",
+  "resetAction": "احفظ وادخل",
+  "resetDone": "تم تحديث كلمة السر. بنفتح حسابك.",
+  "resetCodeRejected": "الكود غلط أو انتهت صلاحيته.",
+  "resetEmailFailed": "معرفناش نبعت الكود. جرّب تاني.",
+  "resetPasswordTooShort": "كلمة السر لازم ٨ حروف على الأقل.",
+  "resetEnterEmail": "اكتب بريد إلكتروني صحيح.",
+  "targetsTitle": "السعرات والماكروز",
+  "targetsWaiting": "مستنية موافقتك",
+  "targetsNone": "لا توجد أهداف بعد. لم يطلبها، ولم تُحدَّد له.",
+  "targetsSuggestedFrom": "محسوبة من",
+  "targetFallbackWeight": "وزن افتراضي، لسه مسجلش وزنه",
+  "approveTargets": "اعتمد الأرقام دي",
+  "editTargets": "غيّر الأرقام",
+  "setTargets": "حدد الأهداف",
+  "targetsApproveTitle": "اعتماد الأهداف",
+  "targetSave": "اعتمد",
+  "targetsSaved": "تم الاعتماد. بيشوفها دلوقتي.",
+  "targetsSaveFailed": "مقدرتش أحفظ الأهداف.",
+  "targetsNumbersRequired": "اكتب السعرات والماكروز التلاتة.",
+  "targetKcalRange": "السعرات بين 500 و 8000.",
+  "targetMacroRange": "بروتين لحد 500، كارب لحد 1000، دهون لحد 400، ألياف لحد 200.",
+  "fibreLabel": "ألياف (جم)",
+  "gramsUnit": "{value} جم",
+  "@gramsUnit": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "formChecksTitle": "مراجعة الأداء",
+  "formChecksEyebrow": "مراجعة الأداء",
+  "formChecksEmpty": "لا توجد فيديوهات تحتاج مراجعة.",
+  "formChecksNotConnected": "المقاطع بتظهر هنا لما التطبيق يتوصل بالسيرفر.",
+  "formChecksNoneWaiting": "لا توجد فيديوهات تحتاج مراجعة.",
+  "formChecksWaitingCount": "{n, plural, =0{لا توجد فيديوهات تحتاج مراجعة} one{مقطع واحد بانتظار المراجعة} two{مقطعان بانتظار المراجعة} few{{n} مقاطع بانتظار المراجعة} many{{n} مقطعًا بانتظار المراجعة} other{{n} مقطع بانتظار المراجعة}}",
+  "formCheckWaiting": "مستني",
+  "formCheckAnswered": "اتجاوب",
+  "formCheckWatched": "اتشاف",
+  "formCheckNoteLabel": "اللي طلب منك تبص عليه",
+  "formCheckReplyLabel": "ردك",
+  "formCheckReplyHint": "حاجة أو اتنين يظبطهم في المجموعة الجاية.",
+  "formCheckSend": "ابعت الرد",
+  "formCheckSendAgain": "ابعت رد تاني",
+  "formCheckSending": "بيتبعت...",
+  "formCheckSent": "اتبعت. هيقراه في الشات.",
+  "formCheckFailed": "متبعتش. جرّب تاني.",
+  "formCheckAnsweredOn": "اتجاوب {when}",
+  "formCheckVideoFailed": "المقطع مش راضي يتشغل هنا.",
+  "formCheckLoadingClip": "بيفتح المقطع...",
+  "plansTitle": "خطط التدريب",
+  "plansEmpty": "لا توجد خطة بعد. يختار العميل واحدة منها لينضم إليك.",
+  "plansNotConnected": "الخطط بتظهر هنا لما التطبيق يتوصل بالسيرفر.",
+  "plansNew": "خطة جديدة",
+  "planEdit": "تعديل الخطة",
+  "planNameLabel": "الاسم",
+  "planPriceLabel": "السعر بالجنيه",
+  "planSessionsLabel": "عدد الحصص في الشهر",
+  "planLengthLabel": "مدة الخطة",
+  "planFeaturesLabel": "بيشمل إيه",
+  "planFeaturesHelper": "سطر لكل حاجة بياخدها.",
+  "planPerMonth": "شهر",
+  "planPerMonths": "{n} شهور",
+  "planStatusApproved": "معتمدة",
+  "planStatusPending": "قيد المراجعة",
+  "planStatusRejected": "مرفوضة",
+  "planNameArLabel": "الاسم بالعربي",
+  "planFeaturesArLabel": "بيشمل إيه بالعربي",
+  "planFeaturesCount": "{count, plural, =1{ميزة واحدة} other{{count} مميزات}}",
+  "planReviewNotice": "لما تحفظ، الخطة تروح للنادي للمراجعة، والعميل بيشوفها بعد الموافقة.",
+  "planReviewRefused": "النادي رفض الخطة دي:",
+  "planSaveForReview": "حفظ وإرسال للمراجعة",
+  "planSaved": "اتحفظت.",
+  "planSentForReview": "اتبعتت للمراجعة.",
+  "planRetired": "متوقفة",
+  "planRetire": "وقف الخطة",
+  "sessionsPerMonth": "{n} حصة",
+  "plansEntryBody": "الخطط اللي العميل بيختار منها",
+  "membershipsTitle": "العضويات",
+  "membershipsHeld": "مين عنده عضوية",
+  "membershipsEmpty": "لا يوجد عميل لديه عضوية معك بعد.",
+  "membershipsNotConnected": "العضويات بتظهر هنا لما التطبيق يتوصل بالسيرفر.",
+  "membershipsEntryBody": "مين عنده إيه، وبتدفع كام",
+  "membershipsClubNote": "النادي هو اللي بيستلم التحويل ويراجع الإيصال. أول ما يتم، العضوية بتبدأ لوحدها.",
+  "membershipActive": "شغالة",
+  "membershipPending": "مستنية النادي",
+  "membershipEnds": "بتنتهي {when}",
+  "earningsThisMonth": "صافي الشهر ده",
+  "earningsGross": "الإجمالي",
+  "earningsCommission": "نصيب النادي {rate}",
+  "earningsPayments": "المدفوعات",
+  "commonSaving": "جاري الحفظ...",
+  "nutritionPlanTitle": "الخطة الغذائية",
+  "nutritionPlanBlurb": "اعمل وجباته من كتالوج الأكل وابعتله الخطة. هو بيشوفها في تطبيقه وجبة وجبة.",
+  "nutritionPlanOpen": "افتح الخطة الغذائية",
+  "exerciseWeightKg": "الوزن (كجم)",
+  "nutTitle": "خطة غذائية",
+  "nutPlanTitle": "اسم الخطة",
+  "nutPlanNote": "ملاحظات للعميل",
+  "nutAddMeal": "أضف وجبة",
+  "nutMealName": "اسم الوجبة",
+  "nutMealNote": "تفاصيل الوجبة",
+  "nutAddFood": "أضف أكلة",
+  "nutSearchFood": "ابحث في كتالوج الأكل",
+  "nutGrams": "الكمية بالجرام",
+  "nutGramShort": "جم",
+  "nutSend": "ابعت الخطة للعميل",
+  "nutResend": "ابعت التعديل",
+  "nutSaving": "بيتحفظ...",
+  "nutSavedDraft": "اتحفظت كمسودة",
+  "nutSentNow": "الخطة اتبعتت للعميل",
+  "nutSent": "متبعتة",
+  "nutEmpty": "لا توجد وجبات بعد. ابدأ بإضافة وجبة.",
+  "nutEmptyMeal": "لا يوجد طعام في هذه الوجبة بعد",
+  "nutNoFoods": "لا توجد نتائج",
+  "nutRetry": "حاول تاني",
+  "nutLoadFailed": "مقدرتش أجيب الخطة",
+  "nutKcal": "سعرة",
+  "nutProtein": "بروتين",
+  "nutCarbs": "كارب",
+  "nutFat": "دهون",
+  "nutPer100": "لكل ١٠٠ جم",
+  "nutSave": "احفظ",
+  "nutCancel": "إلغاء",
+  "nutRemove": "امسح",
+  "homeMorning": "صباح الخير",
+  "homeAfternoon": "طاب يومك",
+  "homeEvening": "مساء الخير",
+  "statTotalClients": "إجمالي العملاء",
+  "statActivePlans": "البرامج النشطة",
+  "statAdherence": "التزام العملاء",
+  "todaysOverview": "ملخص اليوم",
+  "todaysSessionsTitle": "جلسات اليوم",
+  "estimatedTimeLabel": "الوقت المتوقع: {value}",
+  "viewSchedule": "عرض الجدول",
+  "yourClients": "عملاؤك",
+  "viewAll": "عرض الكل",
+  "quickCreatePlan": "إنشاء برنامج",
+  "quickAddExercise": "إضافة تمرين",
+  "quickManageClients": "إدارة العملاء",
+  "quickChatLabel": "محادثة",
+  "bannerTitle": "أقوى معًا",
+  "bannerBody": "قُد عملاءك. حقّق أكثر.",
+  "bannerCta": "ابدأ التدريب",
+  "durationHours": "{h} س",
+  "durationMinutes": "{m} د",
+  "plansSubtitle": "أنشئ خطط التدريب وأدرها",
+  "plansSearchHint": "ابحث عن خطة",
+  "plansFilterAll": "الكل",
+  "plansFilterActive": "نشطة",
+  "plansFilterExpired": "منتهية",
+  "plansCreate": "خطة جديدة",
+  "plansWeeks": "{count, plural, zero{لا أسابيع} one{أسبوع واحد} two{أسبوعان} few{{count} أسابيع} many{{count} أسبوعًا} other{{count} أسبوع}}",
+  "plansDaysPerWeek": "{count, plural, zero{لا أيام محددة} one{يوم واحد أسبوعيًا} two{يومان أسبوعيًا} few{{count} أيام أسبوعيًا} many{{count} يومًا أسبوعيًا} other{{count} يوم أسبوعيًا}}",
+  "plansAssignedTo": "{count, plural, zero{غير مسندة} one{مسندة إلى عميل واحد} two{مسندة إلى عميلين} few{مسندة إلى {count} عملاء} many{مسندة إلى {count} عميلًا} other{مسندة إلى {count} عميل}}",
+  "plansEmptyTitle": "لا توجد خطط بعد",
+  "plansEmptyBody": "أنشئ أول خطة تدريب، ثم أسند جلساتها إلى عميل.",
+  "plansNoMatch": "لا توجد خطة تطابق هذا البحث",
+  "plansEdit": "تعديل",
+  "plansAssign": "إسناد",
+  "plansSortTooltip": "ترتيب",
+  "plansSortNewest": "الأحدث أولًا",
+  "plansSortName": "الاسم (أ-ي)",
+  "programAssignClient": "إسناد عميل",
+  "programEdit": "تعديل البرنامج",
+  "programExercisesCount": "{count, plural, zero{لا تمارين} one{تمرين واحد} two{تمرينان} few{{count} تمارين} many{{count} تمرينًا} other{{count} تمرين}}",
+  "programRestShort": "راحة {seconds} ث",
+  "programNoDays": "لا توجد جلسات في هذا الأسبوع بعد.",
+  "newProgramTitle": "برنامج جديد",
+  "newProgramName": "اسم البرنامج",
+  "newProgramNameHint": "دفع، سحب، أرجل",
+  "newProgramDescription": "وصف مختصر",
+  "newProgramDescriptionHint": "ستة أسابيع، ثلاث حصص في الأسبوع",
+  "newProgramWeeks": "الأسابيع",
+  "newProgramDaysPerWeek": "أيام في الأسبوع",
+  "newProgramDays": "الأيام",
+  "newProgramDaysAdded": "{added} من {total} مضاف",
+  "newProgramAddDay": "أضف يومًا",
+  "newProgramAddExercise": "أضف تمرينًا",
+  "newProgramDay": "يوم {number}",
+  "newProgramDayNameHint": "دفع",
+  "newProgramSave": "احفظ البرنامج",
+  "newProgramSearch": "ابحث في الكتالوج",
+  "newProgramPickerTitle": "أضف تمارين",
+  "newProgramDone": "تم",
+  "newProgramRemove": "إزالة",
+  "newProgramSets": "المجموعات",
+  "newProgramReps": "التكرارات",
+  "newProgramRest": "الراحة",
+  "newProgramNeedName": "اكتب اسم البرنامج أولًا.",
+  "newProgramNeedExercise": "أضف تمرينًا واحدًا على الأقل في يوم واحد.",
+  "newProgramSaveFailed": "لم يُحفظ البرنامج: {reason}",
+  "newProgramDaysNotSaved": "أُنشئ البرنامج، لكن أيامه لم تُحفظ: {reason}",
+  "newProgramCatalogueNeedsServer": "كتالوج التمارين يُقرأ من السيرفر، وهذه النسخة بلا سيرفر.",
+  "newProgramNoMatches": "لا يوجد تمرين مطابق.",
+  "todaysNoSessions": "لا حصص اليوم",
+  "chatConversations": "المحادثات",
+  "chatSearchHint": "ابحث في المحادثات",
+  "chatNoMatch": "لا توجد محادثة مطابقة.",
+  "chatPhoto": "صورة",
+  "chatConversationsCount": "{count, plural, zero{لا محادثات} one{محادثة واحدة} two{محادثتان} few{{count} محادثات} many{{count} محادثة} other{{count} محادثة}}",
+  "@chatConversationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatUnreadCount": "{count, plural, zero{لا غير مقروء} one{واحد غير مقروء} two{اثنان غير مقروء} few{{count} غير مقروء} many{{count} غير مقروء} other{{count} غير مقروء}}",
+  "@chatUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatYou": "أنت",
+  "chatVideo": "مقطع",
+  "chatLastMessage": "آخر رسالة {time}",
+  "@chatLastMessage": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAttachFailed": "لم تُرسل الصورة. تحقق من الاتصال وحاول مرة أخرى.",
+  "chatVoiceNote": "رسالة صوتية",
+  "chatRecording": "جارٍ التسجيل",
+  "chatCancel": "إلغاء",
+  "chatSendVoice": "إرسال",
+  "chatMicDenied": "الميكروفون غير مسموح. اسمح به من إعدادات الهاتف وحاول مرة أخرى.",
+  "chatVoiceFailed": "لم تُرسل الرسالة الصوتية. تحقق من الاتصال وحاول مرة أخرى.",
+  "foodCatAll": "الكل",
+  "foodCatChicken": "دواجن",
+  "foodCatMeat": "لحوم",
+  "foodCatFish": "أسماك",
+  "foodCatEggs": "بيض",
+  "foodCatDairy": "ألبان",
+  "foodCatGrains": "نشويات",
+  "foodCatVegetables": "خضار",
+  "foodCatFruits": "فواكه",
+  "foodCatNuts": "مكسرات",
+  "foodCatDrinks": "مشروبات",
+  "foodCatSweets": "حلويات",
+  "foodCatFats": "زيوت ودهون",
+  "foodCatOther": "أخرى",
+  "nutToday": "اليوم",
+  "chatSending": "بيتبعت…",
+  "chatSendFailed": "متبعتتش",
+  "chatDeleteTitle": "حذف الرسالة",
+  "chatDeleteForMe": "حذف عندي",
+  "chatDeleteForEveryone": "حذف للطرفين",
+  "chatDeleted": "اتحذفت الرسالة",
+  "removeMealPhotoTitle": "تشيل الصورة دي؟",
+  "removeMealPhotoBody": "الصورة بس هي اللي هتتشال من المتابعة. الوجبة وأرقامها هتفضل زي ما هي.",
+  "removePhoto": "شيل",
+  "profileMore": "المزيد",
+  "formChecksEntryBody": "فيديوهات عملائك اللي محتاجة مراجعتك.",
+  "analysisTitle": "تحليل الأداء",
+  "analysisOverlay": "الهيكل",
+  "analysisFindings": "اللي لقاه التحليل",
+  "analysisChooseExerciseBody": "اسم التمرين اللي العميل كتبه مش واحد من الثمانية، اختار التمرين اللي هيشتغل عليه التحليل.",
+  "analysisReadyBody": "التحليل بيتم على الموبايل ده: المقطع بيتنزّل، الحركة بتتقري، والتقرير بيتبني هنا. مفيش حاجة بتطلع لسيرفر تحليل.",
+  "analysisAnalyze": "حلّل الفيديو",
+  "analysisRetry": "حلّل تاني",
+  "analysisCancel": "إلغاء",
+  "analysisFailedToStart": "التحليل مقدرش يبدأ.",
+  "analysisLimitations": "اللي المقطع مش قادر يقوله",
+  "analysisTimeline": "الخط الزمني",
+  "analysisObservations": "ملاحظات عامة",
+  "analysisPoseSessionOnly": "رسم الهيكل بيظهر في الجلسة اللي اتعمل فيها التحليل بس.",
+  "analysisReps": "تكرارات",
+  "analysisTempo": "الإيقاع",
+  "analysisRange": "المدى",
+  "analysisConfidence": "الثقة",
+  "analysisNoFindings": "مفيش ملاحظات على التمرين ده في المقطع.",
+  "analysisAccept": "موافق",
+  "analysisReject": "مش موافق",
+  "analysisEdit": "عدّل",
+  "analysisEditTitle": "صياغتك",
+  "analysisSave": "حفظ",
+  "analysisYourReview": "مراجعتك",
+  "analysisMarkHint": "تقدر تعلّم أي لحظة في الفيديو وتكتب عليها.",
+  "analysisMarkMoment": "علّم اللحظة",
+  "analysisMarkPlaceholder": "اكتب اللي عايز تقوله عند اللحظة اللي واقف عندها",
+  "analysisNotesLabel": "ملاحظاتك",
+  "analysisNotesHint": "حاجة أو اتنين يشتغل عليهم في الجاي.",
+  "analysisSend": "ابعت للعميل",
+  "analysisSendAgain": "ابعت تاني",
+  "analysisSending": "بيتبعت...",
+  "analysisSent": "اتبعت. هيقراه في الشات.",
+  "analysisSendFailed": "متبعتش. جرّب تاني.",
+  "analysisNotStored": "التحليل مش متحفظ على السيرفر، بس الرد بيتبعت عادي.",
+  "analysisNeedDecision": "وافق على ملاحظة واحدة على الأقل أو اكتب ملاحظتك.",
+  "formCheckAnalyze": "حلّل الأداء",
+  "cancel": "إلغاء",
+  "errGeneric": "حصلت مشكلة. جرّب تاني.",
+  "errNetwork": "مفيش اتصال. اتأكد من النت وجرّب تاني.",
+  "errTimeout": "السيرفر اتأخر في الرد. جرّب تاني.",
+  "errServer": "السيرفر مش قادر يكمّل دلوقتي. جرّب بعد شوية.",
+  "errEmailTaken": "الإيميل ده عليه حساب بالفعل. سجّل دخول، أو استخدم إيميل تاني.",
+  "errEmailNotVerified": "أكّد إيميلك الأول، وبعدها ادخل.",
+  "errSuspended": "الحساب ده موقوف. كلّم الدعم.",
+  "errLocked": "محاولات دخول كتير. استنى شوية وجرّب تاني.",
+  "errSession": "الجلسة خلصت. سجّل دخول تاني.",
+  "errNotAllowed": "مش مسموح لك تعمل ده.",
+  "errNotFound": "الحاجة اللي بتدوّر عليها مش موجودة.",
+  "errTooMany": "محاولات كتير. استنى دقيقة وجرّب تاني.",
+  "errFileTooLarge": "الملف أكبر من المسموح. صغّره وجرّب تاني.",
+  "errUpload": "الملف مطلعش. جرّب تاني.",
+  "errPickDocument": "الملف مش مقروء. جرّب ملف تاني.",
+  "pasteCode": "الصق الكود",
+  "resetCodeTitle": "أدخل الكود",
+  "resetCodeBody": "أرسلنا كودًا من ٦ أرقام إلى بريدك. اكتبه هنا أو الصقه.",
+  "codeContinue": "متابعة",
+  "passwordRule": "٨ أحرف على الأقل",
+  "passwordsDontMatch": "كلمتا السر غير متطابقتين.",
+  "resetSavePassword": "احفظ كلمة السر",
+  "resetChanged": "تم تغيير كلمة السر. سجّل الدخول بكلمة السر الجديدة.",
+  "confirmNewPasswordLabel": "تأكيد كلمة السر",
+  "verifyEmailTitle": "أكّد بريدك",
+  "verifyEmailBody": "أرسلنا كودًا من ٦ أرقام إلى بريدك. اكتبه لإنشاء الحساب.",
+  "verifyEmailAction": "أنشئ الحساب",
+  "verifyEmailRejected": "الكود غير صحيح أو انتهت صلاحيته.",
+  "resendCode": "أرسل الكود مرة أخرى",
+  "emailTaken": "هذا البريد له حساب بالفعل. سجّل الدخول.",
+  "resetChangedTitle": "تم تغيير كلمة السر",
+  "scheduleSessionAction": "جدولة الجلسة",
+  "scheduleShort": "جدولة",
+  "scheduleClient": "العميل",
+  "scheduleWhen": "الموعد",
+  "scheduleDate": "التاريخ",
+  "scheduleTime": "الوقت",
+  "scheduleDuration": "مدة الجلسة",
+  "scheduleWorkout": "التمرين",
+  "scheduleChange": "تغيير",
+  "schedulePlace": "المكان والملاحظات",
+  "scheduleAtGym": "في الجيم",
+  "scheduleOnline": "أونلاين",
+  "schedulePickWorkout": "اختار تمرين",
+  "scheduleNoWorkout": "من غير تمرين",
+  "scheduleSaved": "الجلسة اتسجلت",
+  "scheduleFailed": "مقدرناش نحجز الجلسة، جرّب تاني",
+  "scheduleClientRequired": "اختار العميل الأول",
+  "scheduleTimeFuture": "الموعد لازم يكون في المستقبل",
+  "scheduleNote": "هتتحفظ في جدولك، وهتتحسب في نسبة الالتزام",
+  "scheduleNoClients": "مفيش عملاء لسه",
+  "scheduleNoWorkouts": "مفيش تمارين لسه",
+  "nextSessionLabel": "الجلسة الجاية",
+  "durationChip": "{n} دقيقة",
+  "@durationChip": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "notesHint": "ملاحظات للعميل (اختياري)",
+  "paymentSendTo": "حوّل المبلغ على أي من دول",
+  "paymentSendToHint": "بعد التحويل، ارفع صورة الإيصال تحت عشان يتأكد الاشتراك.",
+  "foodCatLegumes": "بقوليات"
+}

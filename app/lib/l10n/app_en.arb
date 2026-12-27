@@ -1,0 +1,1286 @@
+{
+  "@@locale": "en",
+  "appTitle": "FIT CLUB",
+  "navPlans": "Plans",
+  "navProgress": "Progress",
+  "navChat": "Chat",
+  "navClients": "Clients",
+  "navHome": "Home",
+  "navPlan": "Plan",
+  "navExercises": "Exercises",
+  "navProfile": "Profile",
+  "commonCancel": "Cancel",
+  "commonSave": "Save",
+  "commonDone": "Done",
+  "commonRetry": "Try again",
+  "demoBadge": "DEMO - not saved",
+  "demoFinishNote": "Demo mode: nothing was saved.",
+  "exercisesTitle": "Exercises",
+  "exercisesSearch": "Search exercises",
+  "exercisesBodyPart": "Body part",
+  "exercisesEquipment": "Equipment",
+  "exercisesAny": "Any",
+  "exercisesClear": "Clear",
+  "exercisesEmpty": "No exercise matches that.",
+  "sessionLogEmpty": "There are no exercises in this session yet. Your coach has not added them.",
+  "clientNameFallback": "Unnamed client",
+  "macroProtein": "Protein",
+  "macroCarb": "Carbs",
+  "macroFat": "Fat",
+  "targetsWhyBody": "Energy = weight x (30 + 0.9 per training day), then the goal moves it (lose 20% off, get in shape 10% off, build 10% on). Protein is 2.0 g per kg when cutting and 1.8 otherwise, fat is 25% of the calories, carbohydrate is the rest.",
+  "targetsWeightFallback": "{kg} kg (no weight on file, so 75 kg)",
+  "@targetsWeightFallback": {
+    "placeholders": {
+      "kg": {
+        "type": "int"
+      }
+    }
+  },
+  "exercisesError": "Could not load the catalogue.",
+  "exercisesShown": "{count} shown",
+  "@exercisesShown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musclesWorked": "MUSCLES WORKED",
+  "howToDoIt": "HOW TO DO IT",
+  "front": "Front",
+  "back": "Back",
+  "language": "Language",
+  "languageEnglish": "English",
+  "languageArabic": "Arabic",
+  "foodSearchTitle": "Add from the food catalogue",
+  "foodSearchHint": "Search a food",
+  "foodSearchPrompt": "Type at least two letters: the search is the club's own food catalogue.",
+  "foodSearchEmpty": "Nothing in the catalogue matches that.",
+  "foodSearchFailed": "The catalogue did not answer. Try again.",
+  "foodLogFailed": "That could not be saved to your day. Try again.",
+  "foodPer100": "{kcal} kcal / 100 g",
+  "@foodPer100": {
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "foodMacros": "P {protein} · C {carbs} · F {fat}",
+  "@foodMacros": {
+    "placeholders": {
+      "protein": {
+        "type": "int"
+      },
+      "carbs": {
+        "type": "int"
+      },
+      "fat": {
+        "type": "int"
+      }
+    }
+  },
+  "foodGrams": "Grams",
+  "foodAddToDay": "Add to my day",
+  "foodSearchRow": "Add from the food catalogue",
+  "foodSearchRowBody": "Real foods, with their calories and macros",
+  "planMealsRow": "Your coach's meals",
+  "planMealsRowBody": "Follow the plan he sent you",
+  "membershipHeldTitle": "Your membership",
+  "membershipRenewsOn": "Renews on",
+  "membershipCancel": "Cancel membership",
+  "membershipCancelTitle": "Cancel your membership?",
+  "membershipCancelBody": "It ends now, not at the end of the period you paid for: the rest of your time with this coach is gone, and he stops seeing you as a client. To come back you subscribe again with a new receipt. There is no undo.",
+  "membershipCancelConfirm": "Cancel it",
+  "membershipCancelFailed": "The membership could not be cancelled just now. Try again.",
+  "mealCheckIn": "MEAL CHECK-IN",
+  "slotBreakfast": "Breakfast",
+  "slotLunch": "Lunch",
+  "slotDinner": "Dinner",
+  "slotSnack": "Snack",
+  "nothingLogged": "Nothing logged yet",
+  "swapFood": "Swap",
+  "gramsUnit": "g",
+  "addFood": "Add food",
+  "addPhoto": "Add a photo",
+  "ownNumbers": "your own numbers",
+  "noTargetYet": "No target set yet",
+  "noDemoYet": "No demo yet",
+  "coachCanUpload": "Your coach can upload one",
+  "minimize": "Minimize",
+  "tapToPlay": "tap to play",
+  "play": "play",
+  "coachPrefix": "Coach:",
+  "caloriesLabel": "Calories",
+  "caloriesHint": "0",
+  "fromCoachLibrary": "From your coach",
+  "receiptSent": "Sent",
+  "receiptDelivered": "Delivered",
+  "receiptRead": "Read",
+  "receiptNotSent": "Not sent yet",
+  "mealType": "Meal type",
+  "retake": "Retake",
+  "notes": "Notes",
+  "notesHint": "Post-workout lunch - 550 kcal",
+  "mealCheckInChat": "Meal check-in · {slot}\n{calories} kcal\n{note}",
+  "sendMealToCoach": "Send Meal to Coach",
+  "addPhotoPrompt": "Add a photo of the meal",
+  "changePhoto": "Change photo",
+  "becomeCoachTitle": "Become a Coach",
+  "becomeCoachBody": "Train clients on your own terms. Build the plans, set your price, and let the app handle the rest.",
+  "registerAsCoach": "Register as a Coach",
+  "coachRegistration": "Coach Registration",
+  "stepPersonal": "Personal Info",
+  "stepProfessional": "Professional Info",
+  "stepVerification": "Verification",
+  "fullName": "Full name",
+  "phone": "Phone",
+  "specialities": "Specialities",
+  "yearsExperience": "Years of experience",
+  "certifications": "Certifications",
+  "bio": "About you",
+  "bioHint": "How you coach, who you train",
+  "verificationTitle": "Payment receipt",
+  "verificationBody": "Upload a picture of the transfer receipt for your subscription. The admin reviews it before your account is approved.",
+  "uploadDocument": "Upload the receipt photo",
+  "documentAttached": "Receipt attached",
+  "submitApplication": "Submit for review",
+  "registrationSuccessful": "Registration Successful!",
+  "underReview": "Your application is under review. You can use the app now, but you cannot take clients until it is approved.",
+  "goToDashboard": "Go to Dashboard",
+  "pendingBadge": "Application under review",
+  "skip": "Skip",
+  "alreadyHaveAccount": "Already have an account?",
+  "login": "Login",
+  "coachHeroLine1": "BECOME A",
+  "coachHeroLine2": "COACH",
+  "coachBenefit1Title": "Create Custom Programs",
+  "coachBenefit1Body": "Design workout plans for your clients",
+  "coachBenefit2Title": "Manage Your Clients",
+  "coachBenefit2Body": "Track progress and performance",
+  "coachBenefit3Title": "Grow Your Community",
+  "coachBenefit3Body": "Reach more people and grow your brand",
+  "personalInformation": "Personal Information",
+  "tellUsAboutYourself": "Tell us about yourself",
+  "professionalInformation": "Professional Information",
+  "tellUsWhatYouCoach": "What do you coach?",
+  "emailAddress": "Email Address",
+  "dateOfBirth": "Date of Birth",
+  "country": "Country",
+  "chooseCountry": "Choose your country",
+  "nextStep": "Next Step",
+  "successLine1": "Registration",
+  "successLine2": "Successful!",
+  "demoNothingSaved": "Demo mode: nothing was saved.",
+  "notSaved": "Not saved",
+  "confirmAction": "Confirm",
+  "searchCountries": "Search for a country",
+  "incompleteApplication": "Some required details are missing.",
+  "saveFailed": "Could not save your application.",
+  "uploadingDocument": "Uploading...",
+  "receiptReady": "Ready to send with your application",
+  "change": "Change",
+  "continueLabel": "Continue",
+  "orWord": "or",
+  "createYourAccount": "Create Your Account",
+  "joinCommunity": "Join the fitness community and start training today.",
+  "orContinueWith": "or continue with",
+  "checkoutPayByReceipt": "Pay by transfer and send the receipt",
+  "checkoutTitle": "CHECKOUT",
+  "whatYouAreBuying": "WHAT YOU ARE BUYING",
+  "paymentMethod": "PAYMENT METHOD",
+  "cardNotConnected": "Card payment is not connected yet",
+  "fromQuestionnaire": "FROM THE QUESTIONNAIRE",
+  "injuriesMedical": "INJURIES / MEDICAL",
+  "currentProgram": "CURRENT PROGRAM",
+  "noProgramYet": "No program assigned yet.",
+  "lastSession": "LAST SESSION",
+  "assignProgram": "Assign a program",
+  "myClients": "MY CLIENTS",
+  "thisWeek": "Commitment this week",
+  "years": "Years",
+  "clients": "Clients",
+  "about": "About",
+  "plans": "Plans",
+  "coachesTitle": "COACHES",
+  "creditsTitle": "Credits & Licences",
+  "exerciseData": "Exercise data",
+  "noThirdPartyData": "No third-party exercise data is bundled yet.",
+  "mediaTitle": "Media",
+  "openSource": "Open source",
+  "openSourceBody": "Flutter and the packages listed in pubspec.yaml, under their own licences.",
+  "formCheckTitle": "FORM CHECK",
+  "exerciseWord": "Exercise",
+  "formCheckExerciseHint": "Barbell bench press",
+  "welcomeBack": "Welcome back,",
+  "messageWord": "Message",
+  "startWord": "Start",
+  "membershipsTitle": "MEMBERSHIPS",
+  "chooseTier": "Choose a tier",
+  "currentMembership": "CURRENT MEMBERSHIP",
+  "daysQuestion": "How many days per week can you work out?",
+  "goalTitle": "Your Fitness Goal",
+  "goalSubtitle": "Select the goal you want to reach.",
+  "egWeight": "e.g. 70",
+  "egHeight": "e.g. 175",
+  "egAge": "e.g. 25",
+  "injuriesTitle": "Any Injuries or Preferred Time?",
+  "injuriesSubtitle": "Let us know if you have any.",
+  "injuryLabel": "Any injury or medical condition?",
+  "preferredTime": "Preferred workout time",
+  "optional": "Optional",
+  "pickYour": "PICK YOUR",
+  "coachWord": "COACH",
+  "whereWorkout": "Where do you work out?",
+  "atGym": "At the Gym",
+  "atHome": "At Home",
+  "yourPlanTitle": "YOUR PLAN",
+  "nextUp": "Next up",
+  "targetsTitle": "TARGETS",
+  "whySuggested": "WHY THE APP SUGGESTED THIS",
+  "currentTargetTitle": "THE TARGET HE IS ON",
+  "pickExercises": "Pick exercises",
+  "searchCatalogue": "Search the catalogue",
+  "nothingMatches": "Nothing matches those filters.",
+  "targetMuscle": "TARGET",
+  "alsoWorked": "ALSO WORKED",
+  "assignToClient": "Assign to client",
+  "demoProgramNotSaved": "Demo mode: this program was not saved or sent.",
+  "pushDayTitle": "PUSH DAY",
+  "startWorkout": "Start workout",
+  "demoSessionNotSaved": "Demo mode: this session was not saved.",
+  "finishWorkout": "Finish workout",
+  "kgUnit": "kg",
+  "weightHint": "weight",
+  "newWorkout": "New workout",
+  "workoutNameHint": "Workout name",
+  "noExercisesYet": "No exercises yet. Add the first one.",
+  "addExercises": "Add exercises",
+  "workoutPlanTitle": "WORKOUT PLAN",
+  "pushDayTwoLines": "PUSH\nDAY",
+  "focusWord": "FOCUS",
+  "focusChestShouldersTriceps": "CHEST, SHOULDERS\nTRICEPS",
+  "viewPlan": "VIEW PLAN",
+  "caloriesBurned": "CALORIES BURNED",
+  "kcalUnit": "kcal",
+  "assignToClientSheet": "Assign to a client",
+  "clientWord": "Client",
+  "startDate": "Start date",
+  "noteToClient": "Note to the client (optional)",
+  "noteToClientHint": "Anything he should know before day one",
+  "sendProgram": "Send program",
+  "loadingMuscleMap": "Loading muscle map",
+  "pickWorkout": "Pick a workout",
+  "restDay": "Rest day",
+  "withCoach": "With {name}",
+  "@withCoach": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "renewsOn": "Renews {date}",
+  "@renewsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "coachLine": "Coach: {name}",
+  "@coachLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "weekOfProgram": "Week {week} of {total}",
+  "@weekOfProgram": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      }
+    }
+  },
+  "weekShort": "Week {week}/{total}",
+  "@weekShort": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      }
+    }
+  },
+  "sentToCoach": "Sent to your coach: {exercise}",
+  "@sentToCoach": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      }
+    }
+  },
+  "kcalValue": "{value} kcal",
+  "@kcalValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "pickedCount": "{count} picked",
+  "@pickedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addToWorkout": "Add {count} to workout",
+  "@addToWorkout": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogueError": "Could not load the catalogue.",
+  "workoutsError": "Could not load your workouts.",
+  "weekNumber": "Week {n}",
+  "@weekNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "programSaveFailed": "Could not save the program:",
+  "setByCoach": "Set by coach {name}",
+  "@setByCoach": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "setsCount": "{done}/{total} sets",
+  "@setsCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "setSaveFailed": "Could not save set",
+  "saveThatFailed": "Could not save that:",
+  "setNumber": "Set {number}",
+  "@setNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "exerciseCount": "{count} exercises",
+  "@exerciseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nextCaps": "NEXT",
+  "confirmMembershipTitle": "CONFIRM MEMBERSHIP",
+  "amountLabel": "AMOUNT",
+  "periodLabel": "PERIOD",
+  "periodMonthly": "Every month",
+  "periodMonths": "{n, plural, one{month} other{{n} months}}",
+  "@periodMonths": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "whatHappensNext": "WHAT HAPPENS NEXT",
+  "nextStepTransfer": "Transfer the amount to your coach, then keep the receipt.",
+  "nextStepUpload": "Upload a picture of the receipt here.",
+  "nextStepReview": "An admin reviews it. The membership becomes active after approval.",
+  "receiptSectionTitle": "THE RECEIPT",
+  "uploadReceiptLabel": "Upload the receipt picture",
+  "readingReceipt": "Reading the picture...",
+  "receiptAttached": "Receipt attached",
+  "receiptReadyToSend": "Ready to send for review",
+  "changeReceipt": "Replace",
+  "sendForReview": "Send for review",
+  "sendingRequest": "Sending...",
+  "receiptRequired": "Pick the receipt picture first.",
+  "submitFailed": "Could not send the request.",
+  "waitingTitle": "WAITING FOR REVIEW",
+  "waitingBody": "Your receipt is with the admin. The membership becomes active once it is approved.",
+  "demoReceiptNote": "Demo: nothing was uploaded and nothing was saved.",
+  "pendingMembership": "PENDING REVIEW",
+  "pendingBody": "Waiting for the admin to review your receipt.",
+  "choosePlan": "Choose {name}",
+  "@choosePlan": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yourCurrentTier": "Your current tier",
+  "noTiersCoach": "{name} has not published a tier yet.",
+  "@noTiersCoach": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noTiersYet": "No tiers yet. Memberships come from your coach, so this fills in once you have one.",
+  "perMonthShort": " / mo",
+  "perMonthLong": " / month",
+  "perMonthsShort": "{n, plural, one{month} other{{n} months}}",
+  "@perMonthsShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "perMonths": "{n, plural, one{month} other{{n} months}}",
+  "@perMonths": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "savingWorkout": "Saving...",
+  "saveWorkout": "Save workout",
+  "setupNeededTitle": "Setup not finished",
+  "setupNeededBody": "The app needs the database migrations run on the server before this screen can show real data. Run them, then open the app again.",
+  "setupNeededSchema": "The database is missing its migrations",
+  "photoFailed": "The photo did not upload. Try again.",
+  "profileNoName": "Your profile",
+  "savingPhoto": "Uploading",
+  "photoNeedsConnection": "Connect the app to add a photo.",
+  "profileRoleCoach": "Coach",
+  "profileRoleClient": "Client",
+  "accountDetails": "ACCOUNT DETAILS",
+  "profileName": "Name",
+  "profilePhone": "Phone",
+  "coachingDetails": "COACHING DETAILS",
+  "profileYears": "Experience",
+  "profileYearsValue": "{n, plural, one{year} other{{n} years}}",
+  "profileSpecialities": "Specialities",
+  "profilePlanPrice": "Plan price",
+  "profileVerification": "ID",
+  "profileOnFile": "On file",
+  "profileYourCoach": "YOUR COACH",
+  "profileYourPlan": "YOUR PLAN",
+  "profileNoCoach": "No coach yet",
+  "profileNoPlan": "No plan yet",
+  "profilePreferences": "PREFERENCES",
+  "profileMore": "MORE",
+  "@profileYearsValue": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "loadErrorTitle": "Could not reach the server",
+  "loadErrorBody": "Check your connection and try again. Nothing was lost.",
+  "specialtyStrength": "Strength",
+  "specialtyCardio": "Cardio",
+  "specialtyYoga": "Yoga",
+  "specialtyBoxing": "Boxing",
+  "specialtyNutrition": "Nutrition",
+  "specialtyRehab": "Rehab",
+  "loadSlowTitle": "The server is taking a while",
+  "loadSlowBody": "The request took longer than expected. Try again in a moment. Nothing was lost.",
+  "loadServerTitle": "Something went wrong on our side",
+  "loadServerBody": "The server returned an error. Try again shortly. Nothing was lost.",
+  "retry": "Try again",
+  "notificationsEmptyTitle": "No notifications yet",
+  "chatEmptyTitle": "No messages yet",
+  "planCoachLine": "Coach: {name}",
+  "@planCoachLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileTitle": "Profile",
+  "signOut": "Sign out",
+  "languageStoredOnDevice": "Stored on this device. It stays after you close the app.",
+  "enterYourName": "Enter your name.",
+  "enterValidEmail": "Enter a valid email address.",
+  "passwordTooShort": "The password needs at least 8 characters.",
+  "passwordsDoNotMatch": "The two passwords do not match.",
+  "confirmYourEmail": "Check your email and confirm the address, then sign in.",
+  "emailAlreadyUsed": "This email already has an account. Sign in instead.",
+  "passwordRejected": "The server refused that password. Try a stronger one.",
+  "signUpFailed": "Could not create the account.",
+  "signUpNoBackend": "This build is not connected to the server, so no account was created.",
+  "signUpRateLimited": "Too many confirmation emails in a short time. Wait an hour and try again.",
+  "signUpEmailRejected": "The server rejected that email address. Try another one.",
+  "signUpNoConnection": "We could not reach the server. Check the connection and try again.",
+  "changeTheEmail": "Change the email",
+  "accountCreatedAnswersPending": "Your account is created, but the answers did not save. Press again to finish.",
+  "noReviewsYet": "No reviews yet",
+  "creatingAccount": "Creating...",
+  "nextWord": "Next",
+  "passwordWord": "Password",
+  "confirmPassword": "Confirm Password",
+  "fullNameLabel": "Full Name",
+  "tabNotBuiltYet": "This part is not built yet.",
+  "enterWeight": "Enter your weight in kg.",
+  "enterHeight": "Enter your height in cm.",
+  "enterAge": "Enter your age.",
+  "weightKgLabel": "Weight (kg)",
+  "heightCmLabel": "Height (cm)",
+  "ageLabel": "Age",
+  "chooseDays": "Choose how many days.",
+  "days12": "1-2\nDays",
+  "days34": "3-4\nDays",
+  "days56": "5-6\nDays",
+  "days7": "7\nDays",
+  "finishWord": "Finish",
+  "progressTitle": "PROGRESS",
+  "progressFailed": "Could not read your log.",
+  "progressSessions": "Sessions",
+  "progressSets": "Sets",
+  "exercisesCountLabel": "{n, plural, one{exercise} other{exercises}}",
+  "@exercisesCountLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "setsCountLabel": "{n, plural, one{set} other{sets}}",
+  "@setsCountLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "progressVolume": "Volume",
+  "progressThisWeek": "THIS WEEK",
+  "progressRecent": "Recent sessions",
+  "progressEmpty": "Nothing logged yet. Your sets appear here as soon as you finish one.",
+  "weekdaySun": "Sun",
+  "weekdayMon": "Mon",
+  "weekdayTue": "Tue",
+  "weekdayWed": "Wed",
+  "weekdayThu": "Thu",
+  "weekdayFri": "Fri",
+  "weekdaySat": "Sat",
+  "chatTitle": "CHAT",
+  "chatEmpty": "No messages yet. Say hello to your coach.",
+  "chatHint": "Write a message",
+  "chatSend": "Send",
+  "chatFailed": "Could not send.",
+  "chatLoadFailed": "Could not read the conversation.",
+  "setsOnly": "{count} sets",
+  "@setsOnly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatNotLive": "Not live. It reads when you open it.",
+  "chatYou": "You",
+  "chatLastMessage": "Last message {time}",
+  "@chatLastMessage": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chatLoadedAt": "Last read at {time}",
+  "@chatLoadedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chatTyping": "Typing...",
+  "chatQueued": "{count} not sent yet",
+  "@chatQueued": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatAttachPhoto": "Attach a photo",
+  "attachPhoto": "Photo",
+  "attachVideo": "Video",
+  "chatAttachmentFailed": "The photo did not send.",
+  "chatImageUnavailable": "The photo could not be loaded",
+  "chatPlayVideo": "Play the clip",
+  "chatVideoUnavailable": "The clip is not showing",
+  "catalogueReadFailed": "The catalogue did not load.",
+  "catalogueLoading": "Reading the catalogue...",
+  "injuryLabelShort": "Injury or condition",
+  "demoCoachHeadline": "Strength coach",
+  "demoClientsCount": "{count}k clients",
+  "@demoClientsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "planMonthly": "Monthly",
+  "planThreeMonths": "3 Months",
+  "demoSubscribePrice": "Subscribe · {price}/month",
+  "@demoSubscribePrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "bpBack": "Back",
+  "bpChest": "Chest",
+  "bpUpperLegs": "Upper legs",
+  "bpLowerLegs": "Lower legs",
+  "bpWaist": "Waist",
+  "bpArms": "Arms",
+  "bpShoulders": "Shoulders",
+  "bpCore": "Core",
+  "bpFullBody": "Full body",
+  "bpNeck": "Neck",
+  "eqBarbell": "Barbell",
+  "eqDumbbell": "Dumbbell",
+  "eqBodyWeight": "Body weight",
+  "eqLeverageMachine": "Leverage machine",
+  "eqSledMachine": "Sled machine",
+  "eqCable": "Cable",
+  "eqMachine": "Machine",
+  "eqBands": "Bands",
+  "eqKettlebell": "Kettlebell",
+  "eqSmithMachine": "Smith machine",
+  "eqStabilityBall": "Stability ball",
+  "eqEzBarbell": "EZ barbell",
+  "accountTypeTrain": "I want to\ntrain",
+  "accountTypeCoach": "I am a\ncoach",
+  "welcomeBackTitle": "Welcome back",
+  "signInSubtitle": "Sign in to your account and pick up where you left off.",
+  "signingIn": "Signing in...",
+  "enterPassword": "Enter your password.",
+  "signInFailed": "Could not sign in.",
+  "registerAsClient": "Create an account",
+  "goToSignIn": "I already have an account",
+  "registerTab": "Create account",
+  "signInTab": "Sign in",
+  "slideOneTitleAccent": "COACH",
+  "demoCoach1Name": "Ahmed Khaled",
+  "demoCoach2Name": "Omar Hassan",
+  "demoCoach3Name": "Karim Adel",
+  "roleStrength": "Strength Coach",
+  "roleFatLoss": "Fat Loss Specialist",
+  "roleCalisthenics": "Calisthenics Coach",
+  "filterAll": "All",
+  "filterStrength": "Strength",
+  "filterFatLoss": "Fat Loss",
+  "filterCalisthenics": "Calisthenics",
+  "view": "View",
+  "subscribedBadge": "Subscribed",
+  "coachFallbackName": "Coach",
+  "statYearsUnit": "yrs",
+  "plansEmpty": "This coach has not put a membership up for sale yet. Ask him, or pick another coach.",
+  "plansFailed": "The memberships could not be loaded. Check your connection and try again.",
+  "membershipsBannerTitle": "Your membership is with your coach",
+  "membershipsBannerBody": "He sets the tiers and the prices. A transfer receipt is reviewed before it counts.",
+  "nextPaymentLabel": "NEXT PAYMENT",
+  "statusLabel": "STATUS",
+  "manageMembership": "MANAGE MEMBERSHIP",
+  "talkToCoach": "MESSAGE YOUR COACH",
+  "statYearsCaption": "years",
+  "statSessionsWeekCaption": "sessions/week",
+  "statClientsUnit": "clients",
+  "bestValue": "BEST VALUE",
+  "demoCoachBio": "Build muscle, burn fat and reach your fitness goals with personalized plans and expert guidance.",
+  "pricePerMonth": "{price} / month",
+  "@pricePerMonth": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingTitleTwoA": "RUN TOWARDS A",
+  "onboardingTitleTwoB": "HEALTHIER",
+  "onboardingTitleTwoC": "YOU",
+  "onboardingTitleThreeA": "EVERY REP",
+  "onboardingTitleThreeB": "COUNTS",
+  "onboardingTitleOne": "PICK YOUR",
+  "onboardingBodyOne": "Real coaches, real plans,\nreal progress",
+  "onboardingBodyTwo": "Every run, every set, tracked as you go.",
+  "onboardingBodyThree": "Photos, videos and numbers,\nin one place",
+  "onboardingFinish": "GET STARTED",
+  "formCheckRecord": "Record now",
+  "formCheckPickClip": "Pick a clip",
+  "formCheckChangeClip": "Change clip",
+  "formCheckSend": "Send to coach",
+  "formCheckSending": "Sending...",
+  "formCheckRetry": "Try again",
+  "formCheckNoteLabel": "Note for your coach (optional)",
+  "formCheckNoteHint": "What should he look at?",
+  "formCheckHelper": "Record the set or pick a clip you already filmed. Your coach checks the form and replies in chat.",
+  "formCheckReady": "Ready to send",
+  "formCheckUploadSlow": "The clip took too long to upload. Try again on a better connection, or send a shorter clip.",
+  "formCheckPreviewFailed": "This clip cannot be played on this phone. You can still send it to your coach.",
+  "formCheckTooBig": "That clip is larger than 10 MB. Record it from the app, or pick a shorter clip.",
+  "formCheckCameraDenied": "Allow the camera for this app from the phone settings, then try again.",
+  "formCheckMissingBucket": "The clips storage is not set up on this project yet. Ask the club to finish the setup, then try again.",
+  "formCheckNoCoach": "No coach is linked to your account yet, so there is nobody to send this to.",
+  "formCheckDemo": "Demo mode: nothing was sent.",
+  "formCheckFailed": "Not sent:",
+  "formCheckClipsTitle": "Form check clips",
+  "formCheckNoClips": "He has not sent a clip yet.",
+  "formCheckNoBackend": "Clips appear here once the app is connected.",
+  "formCheckFileGone": "The file is no longer in storage.",
+  "formCheckWatched": "watched",
+  "formCheckUnwatched": "not watched yet",
+  "closeWord": "Close",
+  "accountTypeTitle": "Choose Account Type",
+  "accountTypeHint": "You can change this later from your profile.",
+  "notifAnnouncementTitle": "A message from the FIT CLUB team",
+  "notifApplicationApprovedTitle": "Your coach application was approved",
+  "notifApplicationApprovedBody": "You are a coach now. Your clients will show up in your list.",
+  "notifApplicationRejectedTitle": "Your coach application was refused",
+  "notifApplicationRejectedBody": "You can apply again with the documents it asks for.",
+  "notifSubscriptionApprovedTitle": "Your subscription is active",
+  "notifSubscriptionApprovedBody": "Your plan is on your account now.",
+  "notifSubscriptionRejectedTitle": "Your receipt was refused",
+  "notifSubscriptionRejectedBody": "Send a clear photo of the receipt and try again.",
+  "notificationsTitle": "Notifications",
+  "notificationsEmpty": "Nothing yet. Decisions on your application and your subscription land here.",
+  "notificationsMarkAllRead": "Mark all read",
+  "notificationsUnread": "unread",
+  "notificationsNoBackend": "Notifications appear here once the app is connected.",
+  "newHere": "New here?",
+  "todayWord": "Today",
+  "yesterdayWord": "Yesterday",
+  "month1": "Jan",
+  "month2": "Feb",
+  "month3": "Mar",
+  "month4": "Apr",
+  "month5": "May",
+  "month6": "Jun",
+  "month7": "Jul",
+  "month8": "Aug",
+  "month9": "Sep",
+  "month10": "Oct",
+  "month11": "Nov",
+  "month12": "Dec",
+  "homeTodayWorkout": "Today's workout",
+  "homeWeeklyProgress": "Your weekly progress",
+  "homeCaloriesBurned": "Calories burned",
+  "homeStreak": "Streak",
+  "homeKcalValue": "{kcal} kcal",
+  "@homeKcalValue": {
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDaysValue": "{days} days",
+  "@homeDaysValue": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeFactLine": "{minutes} min • {exercises} exercises",
+  "@homeFactLine": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "exercises": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNoCoachYet": "No coach yet",
+  "homeFindCoach": "Find a coach to get a plan",
+  "homeNothingToday": "Nothing scheduled today",
+  "homeSessionToCome": "Session details to come",
+  "homeRestDay": "Rest day",
+  "homeNotTracked": "not tracked",
+  "homeMinutesOnly": "{minutes} min",
+  "homeExercisesOnly": "{exercises} exercises",
+  "@homeMinutesOnly": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@homeExercisesOnly": {
+    "placeholders": {
+      "exercises": {
+        "type": "int"
+      }
+    }
+  },
+  "demoPushDay": "Push Day",
+  "goalLoseWeight": "Lose Weight",
+  "goalBuildMuscle": "Build Muscle",
+  "goalGetFit": "Get Fit",
+  "goalStayHealthy": "Stay Healthy",
+  "planBasicDescription": "The program and the log, on your own.",
+  "planBasicFeatureOne": "A training program from your coach",
+  "planBasicFeatureTwo": "Exercise library and logs",
+  "planProDescription": "Program plus a monthly review.",
+  "planProFeatureOne": "Everything in Basic",
+  "planProFeatureTwo": "Monthly check-in with your coach",
+  "planProFeatureThree": "Meal photo review",
+  "planEliteDescription": "Direct access, adjusted every week.",
+  "planEliteFeatureOne": "Everything in Pro",
+  "planEliteFeatureTwo": "Weekly plan adjustments",
+  "planEliteFeatureThree": "Direct chat with your coach",
+  "checkoutPrice": "Price",
+  "checkoutBilled": "Billed",
+  "checkoutPerMonth": "/ month",
+  "checkoutPerMonths": "/ {months} months",
+  "checkoutMonthly": "Monthly",
+  "checkoutEveryMonths": "Every {months} months",
+  "checkoutSessions": "Sessions",
+  "checkoutSessionsAMonth": "{count} a month",
+  "checkoutParked": "No payment provider is connected to the app yet. Nothing is charged and no card details are collected here; the way to pay today is a transfer, with the receipt sent to your coach.",
+  "@checkoutPerMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "@checkoutEveryMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "@checkoutSessionsAMonth": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickerBodyPart": "Body part",
+  "pickerEquipment": "Equipment",
+  "muscleFront": "Front",
+  "muscleBack": "Back",
+  "musclePrimary": "Primary",
+  "muscleSecondary": "Secondary",
+  "targetsWeight": "Weight",
+  "targetsGoal": "Goal",
+  "targetsTrainingDays": "Training days",
+  "targetsSuggestion": "THE SUGGESTION",
+  "targetsChanged": "YOUR NUMBERS (CHANGED)",
+  "targetsCalories": "Calories",
+  "targetsCarbs": "Carbs (g)",
+  "targetsFat": "Fat (g)",
+  "targetsApprove": "Approve these targets",
+  "targetsDaysAWeek": "{days} a week",
+  "targetsWeightKg": "{kg} kg",
+  "@targetsDaysAWeek": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@targetsWeightKg": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "demoPullDay": "Pull Day",
+  "demoLegsDay": "Legs",
+  "demoRestDay": "Rest Day",
+  "demoFullBody": "Full Body",
+  "demoProgramTitle": "Mahmoud - 4 week build",
+  "clientPlanEmpty": "Your coach has not sent a plan yet. It will appear here as soon as he does.",
+  "creditsIntro": "Exercise clips are uploaded by coaches and hosted in our own storage. No third-party exercise media is redistributed in this app.",
+  "creditsFlutter": "Flutter and the packages listed in pubspec.yaml, each under its own licence.",
+  "sessionWord": "Session",
+  "notAnswered": "not answered",
+  "goalLoseWeightLower": "Lose weight",
+  "goalBuildMuscleLower": "Build muscle",
+  "goalGetInShape": "Get in shape",
+  "goalGeneralFitness": "General fitness",
+  "clientDetailNoAnswers": "No answers yet. He has not filled the questionnaire, so there is nothing here to build a plan from.",
+  "clientDetailNothingReported": "Nothing reported.",
+  "kcalOfTarget": "kcal / {kcal}",
+  "todayWorkoutCaps": "TODAY'S WORKOUT",
+  "@setsByRepsText": {
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "reps": {
+        "type": "String"
+      }
+    }
+  },
+  "setsByRepsText": "{sets} SETS X {reps} REPS",
+  "setsByReps": "{sets} SETS X {reps} REPS",
+  "@kcalOfTarget": {
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "@setsByReps": {
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutSaveFailed": "We could not save this workout. Try again.",
+  "goToLogin": "Go to Login",
+  "verifyEmailTitle": "Confirm your email",
+  "verifyEmailBody": "We sent a six-digit code to your email address. Enter it here to finish creating your account.",
+  "codeWord": "Six-digit code",
+  "verifyAction": "Verify",
+  "resendCode": "Send a new code",
+  "codeSent": "A new code is on its way.",
+  "codeRejected": "That code is wrong or has expired.",
+  "forgotPassword": "Forgot your password?",
+  "forgotTitle": "Reset your password",
+  "forgotBody": "Enter the email on your account and we will send a six-digit code.",
+  "sendCode": "Send the code",
+  "resetTitle": "Choose a new password",
+  "newPasswordWord": "New password",
+  "resetAction": "Save and sign in",
+  "resetDone": "Password updated. Opening your account.",
+  "priceLabel": "PRICE",
+  "statusActiveLabel": "Active",
+  "statusPendingLabel": "Pending review",
+  "statusExpiredLabel": "Ended",
+  "manageSheetBody": "A plan change is made with your coach. Send him a message and he will review it.",
+  "workoutPlanLabel": "WORKOUT PLAN",
+  "todaysWorkout": "TODAY'S WORKOUT",
+  "setsReps": "{sets} × {reps}",
+  "@setsReps": {
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "reps": {
+        "type": "String"
+      }
+    }
+  },
+  "restDayBody": "No workout is scheduled for today. Your coach will schedule your next session.",
+  "sessionEmptyBody": "Your coach has not added exercises to this session yet.",
+  "openWorkout": "Open session",
+  "homeFailed": "We could not load your data right now.",
+  "availableLabel": "AVAILABLE",
+  "thisWeekLabel": "This week",
+  "nextSessionsLabel": "Your next sessions",
+  "nothingScheduled": "Your coach has not scheduled anything this week yet.",
+  "scheduledState": "Scheduled",
+  "doneState": "Done",
+  "focusLabel": "FOCUS",
+  "setsRepsFull": "{sets} SETS × {reps} REPS",
+  "@setsRepsFull": {
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "reps": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutFailed": "We could not load this workout right now.",
+  "programmeLabel": "PROGRAMME",
+  "programmeFailed": "We could not load your programme right now.",
+  "programmeEmpty": "Your coach has not put sessions in this week of the programme yet.",
+  "restBetweenSets": "{seconds}s rest",
+  "@restBetweenSets": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "allCoaches": "All Coaches",
+  "coachesSearchHint": "Search coaches",
+  "coachesEmpty": "No coach matches that.",
+  "startSession": "START SESSION",
+  "restLabel": "Rest",
+  "skipRest": "Skip rest",
+  "sessionSavedTitle": "Session saved",
+  "sessionSavedBody": "Every set you ticked is in your progress.",
+  "sessionStartFailed": "We could not start this session right now.",
+  "sessionFinishFailed": "We could not save the session. Your sets are safe; try again.",
+  "doneWord": "Done",
+  "navAllScreens": "All screens",
+  "navCredits": "Credits",
+  "navContinueToQuestionnaire": "Continue to the questionnaire",
+  "navFindACoach": "Find a coach",
+  "navProgramWeek": "Program week",
+  "navWorkoutDetail": "Workout detail",
+  "navWorkoutBrowse": "Workout browse",
+  "navMuscleMap": "Muscle map",
+  "navWorkoutPlan": "Workout plan",
+  "navSectionStart": "Start and account",
+  "navSectionCoaches": "Coaches and memberships",
+  "navSectionWorkouts": "Home and workouts",
+  "navSectionPlan": "Plan",
+  "navSectionYou": "Meals, progress and profile",
+  "navSectionTools": "Coach tools",
+  "navSplash": "Splash",
+  "navOnboarding": "Onboarding",
+  "navAccountType": "Account type",
+  "navSignIn": "Sign in",
+  "navRegister": "Register",
+  "navResetPassword": "Reset password",
+  "navVerifyEmail": "Verify email",
+  "navJourneyIntro": "Journey intro",
+  "navQuestionnaire": "Questionnaire",
+  "navRegistrationSuccess": "Registration success",
+  "navCoaches": "Coaches",
+  "navCoachProfile": "Coach profile",
+  "navMembershipCheckout": "Membership checkout",
+  "navCheckoutAlternate": "Checkout (alternate)",
+  "navMemberships": "Memberships",
+  "navWorkoutDetailScreen": "Workout detail",
+  "navActiveSession": "Active session",
+  "navSessionLog": "Session log",
+  "navWorkoutBrowseScreen": "Workout browse",
+  "navExerciseDetail": "Exercise detail",
+  "navMuscleMapScreen": "Muscle map",
+  "navExercisePicker": "Exercise picker",
+  "navPushDay": "Push day",
+  "navWorkoutPlanScreen": "Workout plan",
+  "navYourPlan": "Your plan",
+  "navClientPlanScreen": "Client plan",
+  "navProgramme": "Programme",
+  "navProgramWeekScreen": "Program week",
+  "navMeals": "Meals",
+  "navMealCheckIn": "Meal check-in",
+  "navFormCheck": "Form check",
+  "navNotifications": "Notifications",
+  "navCreditsScreen": "Credits",
+  "navTargets": "Targets",
+  "navWorkoutBuilder": "Workout builder",
+  "membershipDetailTitle": "Memberships",
+  "membershipChooseTier": "Choose a tier",
+  "membershipTransferReceipt": "Transfer receipt",
+  "membershipReceiptHint": "A photo or a PDF of the transfer",
+  "membershipChooseFile": "Choose",
+  "membershipUploaded": "Uploaded",
+  "membershipSendRequest": "Send request",
+  "membershipRequestSent": "Request sent",
+  "membershipRequestSentBody": "Request sent. The club checks the transfer and starts the plan.",
+  "navMembershipDetail": "Membership detail",
+  "plansSessionExpired": "Your session ended. Sign in again to see the memberships.",
+  "statWeekSuffix": " / Week",
+  "membershipReviews": "{count, plural, =1{1 review} other{{count} reviews}}",
+  "@membershipReviews": {
+    "description": "How many reviews a coach's rating is built from"
+  },
+  "shareFailed": "The picture could not be made. Try again.",
+  "membershipSelected": "Selected",
+  "membershipViewDetails": "View details",
+  "membershipSelect": "Select",
+  "membershipContinue": "Continue with membership",
+  "chatRefusedTitle": "The chat is not open yet",
+  "workoutGone": "This workout is not available any more",
+  "profileUpdate": "Update",
+  "profileSaving": "Saving...",
+  "profileSaved": "Saved.",
+  "profileSaveFailed": "Could not save. Try again.",
+  "profileSaveNetwork": "No connection. Nothing was saved.",
+  "profileSaveInvalid": "Check the name and the phone, then try again.",
+  "profileNameRequired": "The name cannot be empty.",
+  "profilePhoneInvalid": "Enter a phone number, or leave it empty.",
+  "homeNutritionTitle": "Your nutrition plan",
+  "homeNutritionKcal": "kcal today",
+  "mineTag": "Mine",
+  "noCoachPlanTitle": "No plan from your coach",
+  "noCoachPlanBody": "Build your own: pick the exercises, set the sets, the reps and the weight, save it and start training.",
+  "buildOwnPlan": "Build your own plan",
+  "setsWord": "Sets",
+  "repsWord": "Reps",
+  "setColumnWord": "Set",
+  "previousColumnWord": "Previous",
+  "rangeColumnWord": "Range",
+  "kgColumnWord": "KG",
+  "addSet": "Add a set",
+  "addExercise": "Add an exercise",
+  "ownPlanNameHint": "Name your workout",
+  "ownPlanEmptyBody": "Add the first exercise from the catalogue.",
+  "saveWord": "Save",
+  "savePlan": "Save plan",
+  "waterTitle": "Water",
+  "waterCups": "cups of water",
+  "waterGoalReached": "goal reached",
+  "waterSaveFailed": "Could not save your water. Check your connection and tap again.",
+  "allExercises": "All exercises",
+  "seeAll": "See all",
+  "bpUpperArms": "Upper arms",
+  "bpLowerArms": "Lower arms",
+  "bpCardio": "Cardio",
+  "exerciseLibrary": "Exercise library",
+  "searchExercisesHint": "Search exercises...",
+  "filterFavourites": "Favourites",
+  "favouritesEmptyBody": "Nothing saved yet. Tap the star on an exercise to keep it here.",
+  "navLibrary": "Library",
+  "pushDayNoSession": "No session today",
+  "pushDayNoSessionBody": "A rest day, or your coach has not scheduled one yet. It will show here as soon as he does.",
+  "pushDayNoExercises": "The session is still empty",
+  "pushDayNoExercisesBody": "Your coach made the session and has not put exercises in it yet. We do not show exercises that are not his.",
+  "targetsProtein": "Protein (g)",
+  "targetsApproveNew": "Approve a new version",
+  "targetsApproving": "Approving...",
+  "targetsNotApproved": "Not approved: {reason}",
+  "targetsMacroLine": "{kcal} kcal · {protein} g protein · {carb} g carbs · {fat} g fat",
+  "targetsCoachSets": "Your coach sets these numbers. You read them here.",
+  "targetsSetBy": "Set by {name}",
+  "targetsWaitingForCoach": "Your coach has not set your numbers yet.",
+  "targetsNoCoach": "You have no coach, so the app's suggestion is yours to accept.",
+  "daySunFull": "Sunday",
+  "dayMonFull": "Monday",
+  "dayTueFull": "Tuesday",
+  "dayWedFull": "Wednesday",
+  "dayThuFull": "Thursday",
+  "dayFriFull": "Friday",
+  "daySatFull": "Saturday",
+  "profileTraining": "TRAINING",
+  "profileAccount": "ACCOUNT",
+  "profileTargets": "Targets",
+  "profilePushDay": "Today's session",
+  "profileWorkoutPlan": "Workout plan",
+  "profileMeals": "Meals",
+  "profileExerciseBrowse": "Exercises by muscle",
+  "profileCredits": "Photo credits",
+  "profileMessageCoach": "Message your coach",
+  "profileMembership": "Membership",
+  "profileNotifications": "Notifications",
+  "profileDanger": "DANGER ZONE",
+  "profileSignOutBody": "You will need your password to come back in.",
+  "profileFormCheck": "Form check",
+  "profileMyInfo": "MY INFO",
+  "profileMyInfoRow": "My details",
+  "profileSupport": "SUPPORT AND LEGAL",
+  "profileSupportFaq": "Support and questions",
+  "profileTerms": "Terms and conditions",
+  "profilePrivacy": "Privacy policy",
+  "profileLicenses": "Legal licences",
+  "profileClearData": "Clear all data",
+  "profileClearDataBody": "This device only",
+  "legalDraftBanner": "Draft - needs review before release",
+  "termsTitle": "Terms and conditions",
+  "termsBody": "FIT CLUB connects you with your coach. He sets the training and the numbers; the app carries them to you.\nYour membership is paid to your coach or the gym. The app records the membership, it does not take the money.\nCalories and macros are the app's suggestion until your coach approves them.\nTraining is your responsibility: stop if something hurts, and the app is not a substitute for a doctor.\nRefunds are agreed with your coach, not handled by the app.",
+  "privacyTitle": "Privacy policy",
+  "privacyBody": "We keep what you give us: your name, your phone, your questionnaire answers, and what you log in training and meals.\nYour data lives on the app's server, tied to your account. Your coach sees the part that belongs to your training.\nWe do not sell your data and we do not share it with anyone else.\nPhotos and clips you send for a form check are seen by your coach.\nYou can ask your coach or support to delete your account.",
+  "supportTitle": "Support and questions",
+  "supportCoachRow": "Message your coach",
+  "faqRenewQ": "How does my membership renew?",
+  "faqRenewA": "You renew from the memberships list. Payment is with your coach or the gym; the app only records the state.",
+  "faqCreditQ": "What is a credit?",
+  "faqCreditA": "A credit is a session you hold with your coach. It shows on your membership.",
+  "faqLanguageQ": "Where do I change the language?",
+  "faqLanguageA": "In My details, under preferences. The choice is kept on this device.",
+  "faqLibraryQ": "Something looks wrong in the exercise library",
+  "faqLibraryA": "Send your coach a message with the exercise's name and what is wrong with it.",
+  "clearDataTitle": "Clear this device's data",
+  "profileDeleteAccount": "Delete account",
+  "profileDeleteAccountBody": "Permanent, and there is no undo",
+  "deleteAccountTitle": "Delete your account",
+  "deleteAccountBody": "Your account is deleted on the server and cannot be used to sign in again, and every device signed into it is signed out at once. Your name, number and data disappear from your coach and from every search. The email and the phone stay bound to the deleted account, so you cannot open a new one with the same address. There is no undo.",
+  "deleteAccountPassword": "Password",
+  "deleteAccountPasswordNeeded": "Type your password so we know it is you.",
+  "deleteAccountConfirm": "Delete account",
+  "deleteAccountWrongPassword": "That password is wrong. Nothing was deleted.",
+  "deleteAccountCoachClients": "You still have clients on an active subscription. Ask the admin to move them to another coach, then delete your account.",
+  "deleteAccountAlready": "This account is already deleted.",
+  "deleteAccountFailed": "The account could not be deleted just now. Try again in a moment.",
+  "clearDataBody": "This clears from this device: your session, so you are signed out; the language you chose; and any cached data. Nothing on the server is deleted: your workouts, meals, targets and membership stay exactly as they are.",
+  "clearDataConfirm": "Clear this device",
+  "cancel": "Cancel",
+  "contentNotPublished": "This page has not been published yet.",
+  "restMinus": "−15",
+  "restPlus": "+15",
+  "restPick": "Pick the rest length",
+  "restFinished": "Rest is over",
+  "chatSendingClip": "Sending clip…",
+  "chatDeleteTitle": "Delete message",
+  "chatDeleteForMe": "Delete for me",
+  "chatDeleteForEveryone": "Delete for both",
+  "chatDeleted": "This message was deleted",
+  "chatCancel": "Cancel",
+  "addToSession": "Add to a session",
+  "weeklyScheduleTitle": "Weekly schedule",
+  "chatRecordVoice": "Record a voice note",
+  "chatMicDenied": "The microphone is not allowed. Allow it in the phone settings and try again.",
+  "chatVoiceFailed": "The voice note was not sent. Check the connection and try again.",
+  "chatRecording": "Recording…",
+  "chatRecordingFull": "That is the limit, sending it…",
+  "chatVoiceNote": "Voice note",
+  "chatVoiceUnavailable": "This note will not play.",
+  "pasteCode": "Paste the code",
+  "resetCodeTitle": "Enter the code",
+  "resetCodeBody": "We sent a six-digit code to your email. Type it or paste it here.",
+  "codeContinue": "Continue",
+  "passwordRule": "At least 8 characters",
+  "passwordsDontMatch": "The two passwords do not match.",
+  "resetSavePassword": "Save the password",
+  "resetChanged": "Password changed. Sign in with the new one.",
+  "resetChangedTitle": "Password changed",
+  "restFinishedTitle": "Rest finished",
+  "restFinishedBody": "Next set when you are ready.",
+  "mealCaloriesInvalid": "Enter the calories as a number, or leave the box empty.",
+  "clientPlansTitle": "Memberships",
+  "clientPlansHeading": "Choose your plan",
+  "clientPlansSubtitle": "No coach holds your account, so your membership is with the club itself. The prices below are the ones the admin set.",
+  "clientPlansEmpty": "The admin has not added any plans yet. Check back later.",
+  "clientPlansSubscribe": "Subscribe to the chosen plan",
+  "clientPlansTrialEnded": "Your free trial has ended. Choose a plan to carry on.",
+  "paymentSendTo": "Send the money to any of these",
+  "paymentSendToHint": "After the transfer, upload the receipt below so the subscription is confirmed.",
+  "foodCatAll": "All",
+  "foodCatChicken": "Chicken",
+  "foodCatMeat": "Meat",
+  "foodCatFish": "Fish",
+  "foodCatEggs": "Eggs",
+  "foodCatDairy": "Dairy",
+  "foodCatGrains": "Grains",
+  "foodCatVegetables": "Vegetables",
+  "foodCatFruits": "Fruits",
+  "foodCatNuts": "Nuts",
+  "foodCatLegumes": "Legumes"
+}

@@ -1,0 +1,35 @@
+import 'dart:typed_data';
+
+import '../../../../core/error/repository_guard.dart';
+import '../../domain/entities/membership_plan.dart';
+import '../../domain/repositories/membership_repository.dart';
+import '../datasources/membership_data_source.dart';
+
+class MembershipRepositoryImpl implements MembershipRepository {
+  const MembershipRepositoryImpl(this._remote);
+
+  final MembershipDataSource _remote;
+
+  @override
+  Future<MembershipOffers> load() async {
+    return guardRepository(() async {
+      return await _remote.load();
+    });
+  }
+
+  @override
+  Future<void> submit(
+      {required MembershipPlan plan, required String receiptPath}) async {
+    return guardRepository(() async {
+      await _remote.submit(plan: plan, receiptPath: receiptPath);
+    });
+  }
+
+  @override
+  Future<String> uploadReceipt(
+      {required Uint8List bytes, required String extension}) async {
+    return guardRepository(() async {
+      return await _remote.uploadReceipt(bytes: bytes, extension: extension);
+    });
+  }
+}

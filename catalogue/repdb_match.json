@@ -1,0 +1,2724 @@
+{
+ "matched": {
+  "0001": {
+   "rep_id": "sit-ups",
+   "rep_name": "Sit-Ups",
+   "how": "exact"
+  },
+  "0003": {
+   "rep_id": "air-bike",
+   "rep_name": "Air Bike",
+   "how": "exact"
+  },
+  "0017": {
+   "rep_id": "assisted-pull-ups",
+   "rep_name": "Assisted Pull Ups",
+   "how": "exact"
+  },
+  "0025": {
+   "rep_id": "bench-press",
+   "rep_name": "Barbell Bench Press",
+   "how": "exact"
+  },
+  "0031": {
+   "rep_id": "barbell-curl",
+   "rep_name": "Barbell Curl",
+   "how": "exact"
+  },
+  "0032": {
+   "rep_id": "deadlift",
+   "rep_name": "Barbell Deadlift",
+   "how": "exact"
+  },
+  "0041": {
+   "rep_id": "barbell-front-raise",
+   "rep_name": "Barbell Front Raise",
+   "how": "exact"
+  },
+  "0054": {
+   "rep_id": "barbell-lunge",
+   "rep_name": "Barbell Lunge",
+   "how": "exact"
+  },
+  "0070": {
+   "rep_id": "barbell-preacher-curl",
+   "rep_name": "Barbell Preacher Curl",
+   "how": "exact"
+  },
+  "0073": {
+   "rep_id": "barbell-pullover",
+   "rep_name": "Barbell Pullover",
+   "how": "exact"
+  },
+  "0076": {
+   "rep_id": "barbell-rear-delt-row",
+   "rep_name": "Barbell Rear Delt Row",
+   "how": "exact"
+  },
+  "0095": {
+   "rep_id": "shrug",
+   "rep_name": "Barbell Shrug",
+   "how": "exact"
+  },
+  "0119": {
+   "rep_id": "upright-row",
+   "rep_name": "Barbell Upright Row",
+   "how": "exact"
+  },
+  "0120": {
+   "rep_id": "upright-row",
+   "rep_name": "Barbell Upright Row",
+   "how": "exact"
+  },
+  "0121": {
+   "rep_id": "upright-row",
+   "rep_name": "Barbell Upright Row",
+   "how": "exact"
+  },
+  "0125": {
+   "rep_id": "barbell-wrist-curl",
+   "rep_name": "Barbell Wrist Curl",
+   "how": "exact"
+  },
+  "0126": {
+   "rep_id": "barbell-wrist-curl",
+   "rep_name": "Barbell Wrist Curl",
+   "how": "exact"
+  },
+  "0162": {
+   "rep_id": "cable-front-raise",
+   "rep_name": "Cable Front Raise",
+   "how": "exact"
+  },
+  "0178": {
+   "rep_id": "cable-lateral-raise",
+   "rep_name": "Cable Lateral Raise",
+   "how": "exact"
+  },
+  "0246": {
+   "rep_id": "cable-upright-row",
+   "rep_name": "Cable Upright Row",
+   "how": "exact"
+  },
+  "0247": {
+   "rep_id": "cable-wrist-curl",
+   "rep_name": "Cable Wrist Curl",
+   "how": "exact"
+  },
+  "0251": {
+   "rep_id": "dips",
+   "rep_name": "Chest Dips",
+   "how": "exact"
+  },
+  "0259": {
+   "rep_id": "close-grip-push-ups",
+   "rep_name": "Close Grip Push Ups",
+   "how": "exact"
+  },
+  "0260": {
+   "rep_id": "cocoons",
+   "rep_name": "Cocoons",
+   "how": "exact"
+  },
+  "0262": {
+   "rep_id": "cross-body-crunch",
+   "rep_name": "Cross-Body Crunch",
+   "how": "exact"
+  },
+  "0276": {
+   "rep_id": "dead-bug",
+   "rep_name": "Dead Bug",
+   "how": "exact"
+  },
+  "0277": {
+   "rep_id": "decline-crunch",
+   "rep_name": "Decline Crunch",
+   "how": "exact"
+  },
+  "0279": {
+   "rep_id": "decline-push-up",
+   "rep_name": "Decline Push-Up",
+   "how": "exact"
+  },
+  "0283": {
+   "rep_id": "diamond-push-ups",
+   "rep_name": "Diamond Push Ups",
+   "how": "exact"
+  },
+  "0284": {
+   "rep_id": "donkey-calf-raise",
+   "rep_name": "Donkey Calf Raise",
+   "how": "exact"
+  },
+  "0289": {
+   "rep_id": "db-bench-press",
+   "rep_name": "Dumbbell Bench Press",
+   "how": "exact"
+  },
+  "0294": {
+   "rep_id": "bicep-curl",
+   "rep_name": "Dumbbell Bicep Curl",
+   "how": "exact"
+  },
+  "0300": {
+   "rep_id": "dumbbell-deadlift",
+   "rep_name": "Dumbbell Deadlift",
+   "how": "exact"
+  },
+  "0308": {
+   "rep_id": "db-fly",
+   "rep_name": "Dumbbell Fly",
+   "how": "exact"
+  },
+  "0309": {
+   "rep_id": "dumbbell-front-raise",
+   "rep_name": "Dumbbell Front Raise",
+   "how": "exact"
+  },
+  "0310": {
+   "rep_id": "dumbbell-front-raise",
+   "rep_name": "Dumbbell Front Raise",
+   "how": "exact"
+  },
+  "0312": {
+   "rep_id": "hammer-curl",
+   "rep_name": "Dumbbell Hammer Curl",
+   "how": "exact"
+  },
+  "0313": {
+   "rep_id": "hammer-curl",
+   "rep_name": "Dumbbell Hammer Curl",
+   "how": "exact"
+  },
+  "0334": {
+   "rep_id": "lateral-raise",
+   "rep_name": "Dumbbell Lateral Raise",
+   "how": "exact"
+  },
+  "0336": {
+   "rep_id": "db-lunge",
+   "rep_name": "Dumbbell Lunge",
+   "how": "exact"
+  },
+  "0372": {
+   "rep_id": "db-preacher-curl",
+   "rep_name": "Dumbbell Preacher Curl",
+   "how": "exact"
+  },
+  "0375": {
+   "rep_id": "db-pullover",
+   "rep_name": "Dumbbell Pullover",
+   "how": "exact"
+  },
+  "0383": {
+   "rep_id": "dumbbell-reverse-fly",
+   "rep_name": "Dumbbell Reverse Fly",
+   "how": "exact"
+  },
+  "0385": {
+   "rep_id": "db-reverse-wrist-curl",
+   "rep_name": "Dumbbell Reverse Wrist Curl",
+   "how": "exact"
+  },
+  "0406": {
+   "rep_id": "db-shrug",
+   "rep_name": "Dumbbell Shrug",
+   "how": "exact"
+  },
+  "0407": {
+   "rep_id": "dumbbell-side-bend",
+   "rep_name": "Dumbbell Side Bend",
+   "how": "exact"
+  },
+  "0413": {
+   "rep_id": "db-squat",
+   "rep_name": "Dumbbell Squat",
+   "how": "exact"
+  },
+  "0437": {
+   "rep_id": "dumbbell-upright-row",
+   "rep_name": "Dumbbell Upright Row",
+   "how": "exact"
+  },
+  "0447": {
+   "rep_id": "ez-bar-curl",
+   "rep_name": "EZ-Bar Curl",
+   "how": "exact"
+  },
+  "0454": {
+   "rep_id": "ez-bar-spider-curl",
+   "rep_name": "EZ Bar Spider Curl",
+   "how": "exact"
+  },
+  "0459": {
+   "rep_id": "flutter-kicks",
+   "rep_name": "Flutter Kicks",
+   "how": "exact"
+  },
+  "0471": {
+   "rep_id": "handstand-push-ups",
+   "rep_name": "Handstand Push Ups",
+   "how": "exact"
+  },
+  "0472": {
+   "rep_id": "hanging-leg-raise",
+   "rep_name": "Hanging Leg Raise",
+   "how": "exact"
+  },
+  "0473": {
+   "rep_id": "hanging-pike",
+   "rep_name": "Hanging Pike",
+   "how": "exact"
+  },
+  "0493": {
+   "rep_id": "incline-push-ups",
+   "rep_name": "Incline Push-Up",
+   "how": "exact"
+  },
+  "0497": {
+   "rep_id": "inverted-row",
+   "rep_name": "Inverted Row",
+   "how": "exact"
+  },
+  "0499": {
+   "rep_id": "inverted-row",
+   "rep_name": "Inverted Row",
+   "how": "exact"
+  },
+  "0507": {
+   "rep_id": "jackknife-sit-up",
+   "rep_name": "Jackknife Sit-Up",
+   "how": "exact"
+  },
+  "0513": {
+   "rep_id": "jump-squat",
+   "rep_name": "Jump Squat",
+   "how": "exact"
+  },
+  "0514": {
+   "rep_id": "jump-squat",
+   "rep_name": "Jump Squat",
+   "how": "exact"
+  },
+  "0544": {
+   "rep_id": "kettlebell-pistol-squat",
+   "rep_name": "Kettlebell Pistol Squat",
+   "how": "exact"
+  },
+  "0548": {
+   "rep_id": "kettlebell-sumo-high-pull",
+   "rep_name": "Kettlebell Sumo High Pull",
+   "how": "exact"
+  },
+  "0549": {
+   "rep_id": "kettlebell-swing",
+   "rep_name": "Kettlebell Swing",
+   "how": "exact"
+  },
+  "0554": {
+   "rep_id": "kettlebell-windmills",
+   "rep_name": "Kettlebell Windmills",
+   "how": "exact"
+  },
+  "0630": {
+   "rep_id": "mountain-climbers",
+   "rep_name": "Mountain Climbers",
+   "how": "exact"
+  },
+  "0631": {
+   "rep_id": "muscle-ups",
+   "rep_name": "Muscle Ups",
+   "how": "exact"
+  },
+  "0643": {
+   "rep_id": "overhead-triceps-stretch",
+   "rep_name": "Overhead Triceps Stretch",
+   "how": "exact"
+  },
+  "0652": {
+   "rep_id": "pull-up",
+   "rep_name": "Pull-Up",
+   "how": "exact"
+  },
+  "0662": {
+   "rep_id": "push-up",
+   "rep_name": "Push-Up",
+   "how": "exact"
+  },
+  "0677": {
+   "rep_id": "ring-dips",
+   "rep_name": "Ring Dips",
+   "how": "exact"
+  },
+  "0680": {
+   "rep_id": "rope-climb",
+   "rep_name": "Rope Climb",
+   "how": "exact"
+  },
+  "0687": {
+   "rep_id": "russian-twist",
+   "rep_name": "Russian Twist",
+   "how": "exact"
+  },
+  "0688": {
+   "rep_id": "scapular-pull-ups",
+   "rep_name": "Scapular Pull Ups",
+   "how": "exact"
+  },
+  "0735": {
+   "rep_id": "sit-ups",
+   "rep_name": "Sit-Ups",
+   "how": "exact"
+  },
+  "0841": {
+   "rep_id": "weighted-pull-up",
+   "rep_name": "Weighted Pull-Up",
+   "how": "exact"
+  },
+  "0859": {
+   "rep_id": "wrist-roller",
+   "rep_name": "Wrist Roller",
+   "how": "exact"
+  },
+  "0868": {
+   "rep_id": "cable-curl",
+   "rep_name": "Cable Curl",
+   "how": "exact"
+  },
+  "0872": {
+   "rep_id": "reverse-crunches",
+   "rep_name": "Reverse Crunches",
+   "how": "exact"
+  },
+  "0970": {
+   "rep_id": "band-assisted-pull-ups",
+   "rep_name": "Band Assisted Pull Ups",
+   "how": "exact"
+  },
+  "0991": {
+   "rep_id": "band-pull-through",
+   "rep_name": "Band Pull-Through",
+   "how": "exact"
+  },
+  "1160": {
+   "rep_id": "burpees",
+   "rep_name": "Burpees",
+   "how": "exact"
+  },
+  "1273": {
+   "rep_id": "clap-push-ups",
+   "rep_name": "Clap Push-Ups",
+   "how": "exact"
+  },
+  "1306": {
+   "rep_id": "plyo-push-up",
+   "rep_name": "Plyo Push-Up",
+   "how": "exact"
+  },
+  "1326": {
+   "rep_id": "chin-ups",
+   "rep_name": "Chin-Ups",
+   "how": "exact"
+  },
+  "1366": {
+   "rep_id": "upward-dog",
+   "rep_name": "Upward-Facing Dog",
+   "how": "exact"
+  },
+  "1403": {
+   "rep_id": "neck-side-stretch",
+   "rep_name": "Neck Side Stretch",
+   "how": "exact"
+  },
+  "1409": {
+   "rep_id": "barbell-glute-bridge",
+   "rep_name": "Barbell Glute Bridge",
+   "how": "exact"
+  },
+  "1429": {
+   "rep_id": "wide-grip-pull-ups",
+   "rep_name": "Wide Grip Pull Ups",
+   "how": "exact"
+  },
+  "1459": {
+   "rep_id": "dumbbell-romanian-deadlift",
+   "rep_name": "Dumbbell Romanian Deadlift",
+   "how": "exact"
+  },
+  "1460": {
+   "rep_id": "walking-lunge",
+   "rep_name": "Walking Lunge",
+   "how": "exact"
+  },
+  "1471": {
+   "rep_id": "inchworm",
+   "rep_name": "Inchworm",
+   "how": "exact"
+  },
+  "1489": {
+   "rep_id": "sissy-squat",
+   "rep_name": "Sissy Squat",
+   "how": "exact"
+  },
+  "1628": {
+   "rep_id": "ez-bar-spider-curl",
+   "rep_name": "EZ Bar Spider Curl",
+   "how": "exact"
+  },
+  "1700": {
+   "rep_id": "dumbbell-push-press",
+   "rep_name": "Dumbbell Push Press",
+   "how": "exact"
+  },
+  "1760": {
+   "rep_id": "db-goblet-squat",
+   "rep_name": "Dumbbell Goblet Squat",
+   "how": "exact"
+  },
+  "2368": {
+   "rep_id": "split-squat",
+   "rep_name": "Split Squat",
+   "how": "exact"
+  },
+  "2612": {
+   "rep_id": "jump-rope",
+   "rep_name": "Jump Rope",
+   "how": "exact"
+  },
+  "3293": {
+   "rep_id": "archer-pull-ups",
+   "rep_name": "Archer Pull Ups",
+   "how": "exact"
+  },
+  "3294": {
+   "rep_id": "archer-push-ups",
+   "rep_name": "Archer Push Ups",
+   "how": "exact"
+  },
+  "3296": {
+   "rep_id": "front-lever",
+   "rep_name": "Front Lever",
+   "how": "exact"
+  },
+  "3297": {
+   "rep_id": "back-lever",
+   "rep_name": "Back Lever",
+   "how": "exact"
+  },
+  "3360": {
+   "rep_id": "bear-crawl",
+   "rep_name": "Bear Crawl",
+   "how": "exact"
+  },
+  "3667": {
+   "rep_id": "side-lying-hip-adduction",
+   "rep_name": "Side Lying Hip Adduction",
+   "how": "exact"
+  },
+  "3698": {
+   "rep_id": "inchworm",
+   "rep_name": "Inchworm",
+   "how": "exact"
+  }
+ },
+ "refused": [
+  {
+   "ours": "0011",
+   "ours_name": "assisted hanging knee raise",
+   "rep_name": "Hanging Knee Raise",
+   "score": 0.8,
+   "reason": "different equipment (assisted vs pull_up_bar)"
+  },
+  {
+   "ours": "0022",
+   "ours_name": "barbell pullover to press",
+   "rep_name": "Barbell Pullover",
+   "score": 0.842,
+   "reason": "name similarity only 0.84"
+  },
+  {
+   "ours": "0026",
+   "ours_name": "barbell bench squat",
+   "rep_name": "Barbell Back Squat",
+   "score": 0.865,
+   "reason": "name similarity only 0.86"
+  },
+  {
+   "ours": "0027",
+   "ours_name": "barbell bent over row",
+   "rep_name": "Cable Bent-Over Row",
+   "score": 0.8,
+   "reason": "different equipment (barbell vs cable)"
+  },
+  {
+   "ours": "0028",
+   "ours_name": "barbell clean and press",
+   "rep_name": "Dumbbell Clean and Press",
+   "score": 0.894,
+   "reason": "different equipment (barbell vs dumbbell)"
+  },
+  {
+   "ours": "0030",
+   "ours_name": "barbell close-grip bench press",
+   "rep_name": "Close-Grip Bench Press",
+   "score": 0.846,
+   "reason": "name similarity only 0.85"
+  },
+  {
+   "ours": "0033",
+   "ours_name": "barbell decline bench press",
+   "rep_name": "Barbell Bench Press",
+   "score": 0.826,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "0038",
+   "ours_name": "barbell drag curl",
+   "rep_name": "Barbell Curl",
+   "score": 0.828,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "0042",
+   "ours_name": "barbell front squat",
+   "rep_name": "Dumbbell Front Squat",
+   "score": 0.872,
+   "reason": "different equipment (barbell vs dumbbell)"
+  },
+  {
+   "ours": "0043",
+   "ours_name": "barbell full squat",
+   "rep_name": "Barbell Box Squat",
+   "score": 0.8,
+   "reason": "name similarity only 0.80"
+  },
+  {
+   "ours": "0044",
+   "ours_name": "barbell good morning",
+   "rep_name": "Banded Good Morning",
+   "score": 0.821,
+   "reason": "different equipment (barbell vs loop_band)"
+  },
+  {
+   "ours": "0046",
+   "ours_name": "barbell hack squat",
+   "rep_name": "Barbell Back Squat",
+   "score": 0.944,
+   "reason": "name similarity only 0.94"
+  },
+  {
+   "ours": "0047",
+   "ours_name": "barbell incline bench press",
+   "rep_name": "Paused Incline Bench Press",
+   "score": 0.83,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "0052",
+   "ours_name": "barbell jm bench press",
+   "rep_name": "Barbell Bench Press",
+   "score": 0.927,
+   "reason": "different target muscle (triceps vs pectorals)"
+  },
+  {
+   "ours": "0053",
+   "ours_name": "barbell jump squat",
+   "rep_name": "Barbell Box Squat",
+   "score": 0.8,
+   "reason": "name similarity only 0.80"
+  },
+  {
+   "ours": "0056",
+   "ours_name": "barbell lying close-grip triceps extension",
+   "rep_name": "EZ-Bar Lying Triceps Extension",
+   "score": 0.816,
+   "reason": "name similarity only 0.82"
+  },
+  {
+   "ours": "0057",
+   "ours_name": "barbell lying extension",
+   "rep_name": "EZ-Bar Lying Triceps Extension",
+   "score": 0.807,
+   "reason": "name similarity only 0.81"
+  },
+  {
+   "ours": "0059",
+   "ours_name": "barbell lying preacher curl",
+   "rep_name": "Barbell Preacher Curl",
+   "score": 0.875,
+   "reason": "name similarity only 0.88"
+  },
+  {
+   "ours": "0061",
+   "ours_name": "barbell lying triceps extension",
+   "rep_name": "EZ-Bar Lying Triceps Extension",
+   "score": 0.954,
+   "reason": "name similarity only 0.95"
+  },
+  {
+   "ours": "0069",
+   "ours_name": "barbell overhead squat",
+   "rep_name": "Barbell Overhead Press",
+   "score": 0.818,
+   "reason": "different target muscle (quads vs front delts/side delts)"
+  },
+  {
+   "ours": "0075",
+   "ours_name": "barbell rear delt raise",
+   "rep_name": "Barbell Rear Delt Row",
+   "score": 0.87,
+   "reason": "name similarity only 0.87"
+  },
+  {
+   "ours": "0077",
+   "ours_name": "barbell rear lunge v. 2",
+   "rep_name": "Barbell Reverse Lunge",
+   "score": 0.872,
+   "reason": "name similarity only 0.87"
+  },
+  {
+   "ours": "0078",
+   "ours_name": "barbell rear lunge",
+   "rep_name": "Barbell Reverse Lunge",
+   "score": 0.872,
+   "reason": "name similarity only 0.87"
+  },
+  {
+   "ours": "0079",
+   "ours_name": "barbell revers wrist curl v. 2",
+   "rep_name": "Dumbbell Reverse Wrist Curl",
+   "score": 0.863,
+   "reason": "different equipment (barbell vs dumbbell)"
+  },
+  {
+   "ours": "0080",
+   "ours_name": "barbell reverse curl",
+   "rep_name": "EZ-Bar Reverse Curl",
+   "score": 0.93,
+   "reason": "different target muscle (biceps vs brachialis/forearm extensors)"
+  },
+  {
+   "ours": "0081",
+   "ours_name": "barbell reverse preacher curl",
+   "rep_name": "Barbell Preacher Curl",
+   "score": 0.84,
+   "reason": "name similarity only 0.84"
+  },
+  {
+   "ours": "0082",
+   "ours_name": "barbell reverse wrist curl",
+   "rep_name": "Dumbbell Reverse Wrist Curl",
+   "score": 0.906,
+   "reason": "different equipment (barbell vs dumbbell)"
+  },
+  {
+   "ours": "0084",
+   "ours_name": "barbell rollerout",
+   "rep_name": "Barbell Ab Rollout",
+   "score": 0.833,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "0085",
+   "ours_name": "barbell romanian deadlift",
+   "rep_name": "EZ-Bar Romanian Deadlift",
+   "score": 0.943,
+   "reason": "name similarity only 0.94"
+  },
+  {
+   "ours": "0088",
+   "ours_name": "barbell seated calf raise",
+   "rep_name": "Barbell Calf Raise",
+   "score": 0.837,
+   "reason": "name similarity only 0.84"
+  },
+  {
+   "ours": "0091",
+   "ours_name": "barbell seated overhead press",
+   "rep_name": "Barbell Overhead Press",
+   "score": 0.863,
+   "reason": "name similarity only 0.86"
+  },
+  {
+   "ours": "0092",
+   "ours_name": "barbell seated overhead triceps extension",
+   "rep_name": "EZ-Bar Overhead Tricep Extension",
+   "score": 0.872,
+   "reason": "name similarity only 0.87"
+  },
+  {
+   "ours": "0096",
+   "ours_name": "barbell side bent v. 2",
+   "rep_name": "Dumbbell Side Bend",
+   "score": 0.8,
+   "reason": "different equipment (barbell vs dumbbell)"
+  },
+  {
+   "ours": "0109",
+   "ours_name": "barbell standing overhead triceps extension",
+   "rep_name": "EZ-Bar Overhead Tricep Extension",
+   "score": 0.85,
+   "reason": "name similarity only 0.85"
+  },
+  {
+   "ours": "0117",
+   "ours_name": "barbell sumo deadlift",
+   "rep_name": "Barbell Deadlift",
+   "score": 0.865,
+   "reason": "name similarity only 0.86"
+  },
+  {
+   "ours": "0118",
+   "ours_name": "barbell reverse grip bent over row",
+   "rep_name": "Reverse Grip Bent Over Row",
+   "score": 0.867,
+   "reason": "name similarity only 0.87"
+  },
+  {
+   "ours": "0122",
+   "ours_name": "barbell wide bench press",
+   "rep_name": "Barbell Bench Press",
+   "score": 0.884,
+   "reason": "name similarity only 0.88"
+  },
+  {
+   "ours": "0124",
+   "ours_name": "barbell wide squat",
+   "rep_name": "Barbell Box Squat",
+   "score": 0.8,
+   "reason": "name similarity only 0.80"
+  },
+  {
+   "ours": "0127",
+   "ours_name": "barbell zercher squat",
+   "rep_name": "Barbell Zercher Squat Hold",
+   "score": 0.894,
+   "reason": "name similarity only 0.89"
+  },
+  {
+   "ours": "0128",
+   "ours_name": "battling ropes",
+   "rep_name": "Battle Ropes",
+   "score": 0.833,
+   "reason": "different equipment (rope vs battle_rope)"
+  },
+  {
+   "ours": "0149",
+   "ours_name": "cable alternate triceps extension",
+   "rep_name": "Cable Overhead Tricep Extension",
+   "score": 0.831,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "0151",
+   "ours_name": "cable bench press",
+   "rep_name": "Barbell Bench Press",
+   "score": 0.833,
+   "reason": "different equipment (cable vs barbell)"
+  },
+  {
+   "ours": "0157",
+   "ours_name": "cable deadlift",
+   "rep_name": "Barbell Deadlift",
+   "score": 0.8,
+   "reason": "different equipment (cable vs barbell)"
+  },
+  {
+   "ours": "0165",
+   "ours_name": "cable hammer curl (with rope)",
+   "rep_name": "Cable Hammer Curl",
+   "score": 0.872,
+   "reason": "name similarity only 0.87"
+  },
+  {
+   "ours": "0168",
+   "ours_name": "cable hip adduction",
+   "rep_name": "Hip Adduction",
+   "score": 0.812,
+   "reason": "different equipment (cable vs hip_adduction_machine)"
+  },
+  {
+   "ours": "0169",
+   "ours_name": "cable incline bench press",
+   "rep_name": "Paused Incline Bench Press",
+   "score": 0.863,
+   "reason": "different equipment (cable vs barbell)"
+  },
+  {
+   "ours": "0172",
+   "ours_name": "cable incline pushdown",
+   "rep_name": "Cable Tricep Pushdown",
+   "score": 0.818,
+   "reason": "different target muscle (lats vs triceps)"
+  },
+  {
+   "ours": "0176",
+   "ours_name": "cable kneeling triceps extension",
+   "rep_name": "Cable Overhead Tricep Extension",
+   "score": 0.812,
+   "reason": "name similarity only 0.81"
+  },
+  {
+   "ours": "0179",
+   "ours_name": "cable low fly",
+   "rep_name": "Cable Fly",
+   "score": 0.818,
+   "reason": "name similarity only 0.82"
+  },
+  {
+   "ours": "0186",
+   "ours_name": "cable lying triceps extension v. 2",
+   "rep_name": "Lying Tricep Extension",
+   "score": 0.885,
+   "reason": "different equipment (cable vs dumbbell)"
+  },
+  {
+   "ours": "0189",
+   "ours_name": "cable one arm bent over row",
+   "rep_name": "Cable Bent-Over Row",
+   "score": 0.826,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "0192",
+   "ours_name": "cable one arm lateral raise",
+   "rep_name": "Cable Lateral Raise",
+   "score": 0.826,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "0194",
+   "ours_name": "cable overhead triceps extension (rope attachment)",
+   "rep_name": "Cable Overhead Tricep Extension",
+   "score": 0.8,
+   "reason": "name similarity only 0.80"
+  },
+  {
+   "ours": "0195",
+   "ours_name": "cable preacher curl",
+   "rep_name": "Barbell Preacher Curl",
+   "score": 0.85,
+   "reason": "different equipment (cable vs barbell)"
+  },
+  {
+   "ours": "0196",
+   "ours_name": "cable pull through (with rope)",
+   "rep_name": "Cable Pull-Through",
+   "score": 0.878,
+   "reason": "name similarity only 0.88"
+  },
+  {
+   "ours": "0206",
+   "ours_name": "cable reverse curl",
+   "rep_name": "Cable Reverse Fly",
+   "score": 0.857,
+   "reason": "different target muscle (biceps vs rear delts)"
+  },
+  {
+   "ours": "0210",
+   "ours_name": "cable reverse wrist curl",
+   "rep_name": "Dumbbell Reverse Wrist Curl",
+   "score": 0.824,
+   "reason": "different equipment (cable vs dumbbell)"
+  },
+  {
+   "ours": "0212",
+   "ours_name": "cable seated crunch",
+   "rep_name": "Machine Seated Crunch",
+   "score": 0.8,
+   "reason": "different equipment (cable vs ab_crunch_machine)"
+  },
+  {
+   "ours": "0219",
+   "ours_name": "cable shoulder press",
+   "rep_name": "Machine Shoulder Press",
+   "score": 0.81,
+   "reason": "different equipment (cable vs shoulder_press_machine)"
+  },
+  {
+   "ours": "0223",
+   "ours_name": "cable side crunch",
+   "rep_name": "Cable Crunch",
+   "score": 0.828,
+   "reason": "different target muscle (obliques vs abs)"
+  },
+  {
+   "ours": "0235",
+   "ours_name": "cable standing shoulder external rotation",
+   "rep_name": "Band Shoulder External Rotation",
+   "score": 0.861,
+   "reason": "different equipment (cable vs resistance_band)"
+  },
+  {
+   "ours": "0238",
+   "ours_name": "cable straight arm pulldown",
+   "rep_name": "Straight-Arm Pulldown",
+   "score": 0.875,
+   "reason": "name similarity only 0.88"
+  },
+  {
+   "ours": "0240",
+   "ours_name": "cable supine reverse fly",
+   "rep_name": "Cable Reverse Fly",
+   "score": 0.829,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "0241",
+   "ours_name": "cable triceps pushdown (v-bar)",
+   "rep_name": "Cable Tricep Pushdown",
+   "score": 0.846,
+   "reason": "name similarity only 0.85"
+  },
+  {
+   "ours": "0258",
+   "ours_name": "clock push-up",
+   "rep_name": "Clap Push-Ups",
+   "score": 0.8,
+   "reason": "name similarity only 0.80"
+  },
+  {
+   "ours": "0282",
+   "ours_name": "decline sit-up",
+   "rep_name": "Decline Push-Up",
+   "score": 0.828,
+   "reason": "different target muscle (abs vs pectorals)"
+  },
+  {
+   "ours": "0285",
+   "ours_name": "dumbbell alternate biceps curl",
+   "rep_name": "Dumbbell Bicep Curl",
+   "score": 0.8,
+   "reason": "name similarity only 0.80"
+  },
+  {
+   "ours": "0287",
+   "ours_name": "dumbbell arnold press v. 2",
+   "rep_name": "Dumbbell Svend Press",
+   "score": 0.829,
+   "reason": "different target muscle (front delts vs pectorals)"
+  },
+  {
+   "ours": "0288",
+   "ours_name": "dumbbell around pullover",
+   "rep_name": "Dumbbell Pullover",
+   "score": 0.829,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "0290",
+   "ours_name": "dumbbell bench seated press",
+   "rep_name": "Dumbbell Bench Press",
+   "score": 0.851,
+   "reason": "different target muscle (front delts vs pectorals)"
+  },
+  {
+   "ours": "0291",
+   "ours_name": "dumbbell bench squat",
+   "rep_name": "Dumbbell Goblet Squat",
+   "score": 0.829,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "0296",
+   "ours_name": "dumbbell close-grip press",
+   "rep_name": "Dumbbell Floor Press",
+   "score": 0.8,
+   "reason": "different target muscle (triceps vs pectorals)"
+  },
+  {
+   "ours": "0297",
+   "ours_name": "dumbbell concentration curl",
+   "rep_name": "Kettlebell Concentration Curl",
+   "score": 0.821,
+   "reason": "different equipment (dumbbell vs kettlebell)"
+  },
+  {
+   "ours": "0298",
+   "ours_name": "dumbbell cross body hammer curl",
+   "rep_name": "Cross Body Hammer Curl",
+   "score": 0.83,
+   "reason": "different target muscle (biceps vs brachialis/brachioradialis)"
+  },
+  {
+   "ours": "0299",
+   "ours_name": "dumbbell cuban press",
+   "rep_name": "Dumbbell Curl and Press",
+   "score": 0.884,
+   "reason": "different target muscle (rear delts vs biceps/front delts)"
+  },
+  {
+   "ours": "0301",
+   "ours_name": "dumbbell decline bench press",
+   "rep_name": "Dumbbell Bench Press",
+   "score": 0.833,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "0306",
+   "ours_name": "dumbbell decline triceps extension",
+   "rep_name": "Dumbbell Tricep Extension",
+   "score": 0.867,
+   "reason": "name similarity only 0.87"
+  },
+  {
+   "ours": "0311",
+   "ours_name": "dumbbell full can lateral raise",
+   "rep_name": "Dumbbell Lateral Raise",
+   "score": 0.83,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "0314",
+   "ours_name": "dumbbell incline bench press",
+   "rep_name": "Dumbbell Bench Press",
+   "score": 0.833,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "0315",
+   "ours_name": "dumbbell incline biceps curl",
+   "rep_name": "Dumbbell Bicep Curl",
+   "score": 0.833,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "0317",
+   "ours_name": "dumbbell incline curl v. 2",
+   "rep_name": "Dumbbell Bicep Curl",
+   "score": 0.829,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "0318",
+   "ours_name": "dumbbell incline curl",
+   "rep_name": "Dumbbell Bicep Curl",
+   "score": 0.829,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "0320",
+   "ours_name": "dumbbell incline hammer curl",
+   "rep_name": "Dumbbell Hammer Curl",
+   "score": 0.833,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "0325",
+   "ours_name": "dumbbell incline raise",
+   "rep_name": "Dumbbell Calf Raise",
+   "score": 0.829,
+   "reason": "different target muscle (front delts vs calves)"
+  },
+  {
+   "ours": "0330",
+   "ours_name": "dumbbell incline triceps extension",
+   "rep_name": "Dumbbell Tricep Extension",
+   "score": 0.867,
+   "reason": "name similarity only 0.87"
+  },
+  {
+   "ours": "0333",
+   "ours_name": "dumbbell kickback",
+   "rep_name": "Dumbbell Tricep Kickback",
+   "score": 0.81,
+   "reason": "name similarity only 0.81"
+  },
+  {
+   "ours": "0335",
+   "ours_name": "dumbbell lateral to front raise",
+   "rep_name": "Dumbbell Lateral Raise",
+   "score": 0.88,
+   "reason": "name similarity only 0.88"
+  },
+  {
+   "ours": "0348",
+   "ours_name": "dumbbell lying rear lateral raise",
+   "rep_name": "Dumbbell Lateral Raise",
+   "score": 0.8,
+   "reason": "different target muscle (rear delts vs side delts)"
+  },
+  {
+   "ours": "0351",
+   "ours_name": "dumbbell lying triceps extension",
+   "rep_name": "Dumbbell Tricep Extension",
+   "score": 0.897,
+   "reason": "name similarity only 0.90"
+  },
+  {
+   "ours": "0355",
+   "ours_name": "dumbbell one arm lateral raise",
+   "rep_name": "Dumbbell Lateral Raise",
+   "score": 0.846,
+   "reason": "name similarity only 0.85"
+  },
+  {
+   "ours": "0358",
+   "ours_name": "dumbbell one arm reverse wrist curl",
+   "rep_name": "Dumbbell Reverse Wrist Curl",
+   "score": 0.871,
+   "reason": "different target muscle (forearms vs forearm extensors)"
+  },
+  {
+   "ours": "0360",
+   "ours_name": "dumbbell one arm shoulder press v. 2",
+   "rep_name": "Dumbbell Shoulder Press",
+   "score": 0.852,
+   "reason": "name similarity only 0.85"
+  },
+  {
+   "ours": "0361",
+   "ours_name": "dumbbell one arm shoulder press",
+   "rep_name": "Dumbbell Shoulder Press",
+   "score": 0.852,
+   "reason": "name similarity only 0.85"
+  },
+  {
+   "ours": "0363",
+   "ours_name": "dumbbell one arm upright row",
+   "rep_name": "Dumbbell Upright Row",
+   "score": 0.833,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "0364",
+   "ours_name": "dumbbell one arm wrist curl",
+   "rep_name": "Dumbbell Wrist Curl",
+   "score": 0.826,
+   "reason": "different target muscle (forearms vs forearm flexors)"
+  },
+  {
+   "ours": "0368",
+   "ours_name": "dumbbell over bench reverse wrist curl",
+   "rep_name": "Dumbbell Reverse Wrist Curl",
+   "score": 0.831,
+   "reason": "different target muscle (forearms vs forearm extensors)"
+  },
+  {
+   "ours": "0369",
+   "ours_name": "dumbbell over bench wrist curl",
+   "rep_name": "Dumbbell Reverse Wrist Curl",
+   "score": 0.842,
+   "reason": "different target muscle (forearms vs forearm extensors)"
+  },
+  {
+   "ours": "0370",
+   "ours_name": "dumbbell preacher hammer curl",
+   "rep_name": "Dumbbell Preacher Curl",
+   "score": 0.863,
+   "reason": "name similarity only 0.86"
+  },
+  {
+   "ours": "0371",
+   "ours_name": "dumbbell plyo squat",
+   "rep_name": "Dumbbell Split Squat",
+   "score": 0.872,
+   "reason": "name similarity only 0.87"
+  },
+  {
+   "ours": "0373",
+   "ours_name": "dumbbell pronate-grip triceps extension",
+   "rep_name": "Dumbbell Tricep Extension",
+   "score": 0.8,
+   "reason": "name similarity only 0.80"
+  },
+  {
+   "ours": "0376",
+   "ours_name": "dumbbell raise",
+   "rep_name": "Dumbbell Calf Raise",
+   "score": 0.848,
+   "reason": "different target muscle (front delts vs calves)"
+  },
+  {
+   "ours": "0378",
+   "ours_name": "dumbbell rear fly",
+   "rep_name": "Dumbbell Reverse Fly",
+   "score": 0.865,
+   "reason": "name similarity only 0.86"
+  },
+  {
+   "ours": "0380",
+   "ours_name": "dumbbell rear lateral raise",
+   "rep_name": "Dumbbell Lateral Raise",
+   "score": 0.898,
+   "reason": "different target muscle (rear delts vs side delts)"
+  },
+  {
+   "ours": "0381",
+   "ours_name": "dumbbell rear lunge",
+   "rep_name": "Dumbbell Lunge",
+   "score": 0.848,
+   "reason": "name similarity only 0.85"
+  },
+  {
+   "ours": "0382",
+   "ours_name": "dumbbell reverse grip biceps curl",
+   "rep_name": "Dumbbell Reverse Wrist Curl",
+   "score": 0.833,
+   "reason": "different target muscle (biceps vs forearm extensors)"
+  },
+  {
+   "ours": "0384",
+   "ours_name": "dumbbell reverse preacher curl",
+   "rep_name": "Dumbbell Preacher Curl",
+   "score": 0.846,
+   "reason": "name similarity only 0.85"
+  },
+  {
+   "ours": "0386",
+   "ours_name": "dumbbell rotation reverse fly",
+   "rep_name": "Dumbbell Reverse Fly",
+   "score": 0.816,
+   "reason": "name similarity only 0.82"
+  },
+  {
+   "ours": "0391",
+   "ours_name": "dumbbell seated curl",
+   "rep_name": "Dumbbell Wrist Curl",
+   "score": 0.821,
+   "reason": "different target muscle (biceps vs forearm flexors)"
+  },
+  {
+   "ours": "0392",
+   "ours_name": "dumbbell seated front raise",
+   "rep_name": "Dumbbell Front Raise",
+   "score": 0.851,
+   "reason": "name similarity only 0.85"
+  },
+  {
+   "ours": "0395",
+   "ours_name": "dumbbell seated lateral raise v. 2",
+   "rep_name": "Dumbbell Lateral Raise",
+   "score": 0.863,
+   "reason": "name similarity only 0.86"
+  },
+  {
+   "ours": "0396",
+   "ours_name": "dumbbell seated lateral raise",
+   "rep_name": "Dumbbell Lateral Raise",
+   "score": 0.863,
+   "reason": "name similarity only 0.86"
+  },
+  {
+   "ours": "0402",
+   "ours_name": "dumbbell seated preacher curl",
+   "rep_name": "Dumbbell Preacher Curl",
+   "score": 0.863,
+   "reason": "name similarity only 0.86"
+  },
+  {
+   "ours": "0405",
+   "ours_name": "dumbbell seated shoulder press",
+   "rep_name": "Dumbbell Shoulder Press",
+   "score": 0.868,
+   "reason": "name similarity only 0.87"
+  },
+  {
+   "ours": "0409",
+   "ours_name": "dumbbell single leg calf raise",
+   "rep_name": "Single Leg Calf Raise",
+   "score": 0.824,
+   "reason": "name similarity only 0.82"
+  },
+  {
+   "ours": "0416",
+   "ours_name": "dumbbell standing biceps curl",
+   "rep_name": "Dumbbell Bicep Curl",
+   "score": 0.816,
+   "reason": "name similarity only 0.82"
+  },
+  {
+   "ours": "0417",
+   "ours_name": "dumbbell standing calf raise",
+   "rep_name": "Dumbbell Calf Raise",
+   "score": 0.809,
+   "reason": "name similarity only 0.81"
+  },
+  {
+   "ours": "0428",
+   "ours_name": "dumbbell standing preacher curl",
+   "rep_name": "Dumbbell Preacher Curl",
+   "score": 0.83,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "0429",
+   "ours_name": "dumbbell standing reverse curl",
+   "rep_name": "Dumbbell Reverse Curl",
+   "score": 0.824,
+   "reason": "different target muscle (biceps vs brachialis/forearm extensors)"
+  },
+  {
+   "ours": "0430",
+   "ours_name": "dumbbell standing triceps extension",
+   "rep_name": "Dumbbell Tricep Extension",
+   "score": 0.852,
+   "reason": "name similarity only 0.85"
+  },
+  {
+   "ours": "0431",
+   "ours_name": "dumbbell step-up",
+   "rep_name": "Dumbbell Step-Up to Balance",
+   "score": 0.8,
+   "reason": "name similarity only 0.80"
+  },
+  {
+   "ours": "0432",
+   "ours_name": "dumbbell stiff leg deadlift",
+   "rep_name": "Stiff Leg Deadlift",
+   "score": 0.8,
+   "reason": "different equipment (dumbbell vs barbell)"
+  },
+  {
+   "ours": "0436",
+   "ours_name": "dumbbell tate press",
+   "rep_name": "Dumbbell Bench Press",
+   "score": 0.821,
+   "reason": "different target muscle (triceps vs pectorals)"
+  },
+  {
+   "ours": "0438",
+   "ours_name": "dumbbell w-press",
+   "rep_name": "Dumbbell Push Press",
+   "score": 0.857,
+   "reason": "name similarity only 0.86"
+  },
+  {
+   "ours": "0449",
+   "ours_name": "ez barbell incline triceps extension",
+   "rep_name": "EZ-Bar Lying Triceps Extension",
+   "score": 0.886,
+   "reason": "name similarity only 0.89"
+  },
+  {
+   "ours": "0450",
+   "ours_name": "ez barbell jm bench press",
+   "rep_name": "EZ-Bar Bench Press",
+   "score": 0.936,
+   "reason": "different target muscle (triceps vs pectorals)"
+  },
+  {
+   "ours": "0451",
+   "ours_name": "ez barbell reverse grip curl",
+   "rep_name": "EZ Bar Reverse Grip Row",
+   "score": 0.909,
+   "reason": "name similarity only 0.91"
+  },
+  {
+   "ours": "0453",
+   "ours_name": "ez barbell seated triceps extension",
+   "rep_name": "EZ-Bar Overhead Tricep Extension",
+   "score": 0.889,
+   "reason": "name similarity only 0.89"
+  },
+  {
+   "ours": "0488",
+   "ours_name": "hyperextension (on bench)",
+   "rep_name": "Hyperextension Bench Hold",
+   "score": 0.889,
+   "reason": "name similarity only 0.89"
+  },
+  {
+   "ours": "0490",
+   "ours_name": "incline close-grip push-up",
+   "rep_name": "Close Grip Push Ups",
+   "score": 0.818,
+   "reason": "name similarity only 0.82"
+  },
+  {
+   "ours": "0498",
+   "ours_name": "inverted row with straps",
+   "rep_name": "Inverted Row",
+   "score": 0.8,
+   "reason": "different equipment (body weight vs barbell)"
+  },
+  {
+   "ours": "0517",
+   "ours_name": "kettlebell advanced windmill",
+   "rep_name": "Kettlebell Windmills",
+   "score": 0.809,
+   "reason": "name similarity only 0.81"
+  },
+  {
+   "ours": "0520",
+   "ours_name": "kettlebell alternating press",
+   "rep_name": "Kettlebell Lunge Press",
+   "score": 0.8,
+   "reason": "name similarity only 0.80"
+  },
+  {
+   "ours": "0523",
+   "ours_name": "kettlebell arnold press",
+   "rep_name": "Kettlebell Svend Press",
+   "score": 0.844,
+   "reason": "different target muscle (front delts vs pectorals)"
+  },
+  {
+   "ours": "0524",
+   "ours_name": "kettlebell bent press",
+   "rep_name": "Kettlebell Svend Press",
+   "score": 0.884,
+   "reason": "different target muscle (abs vs pectorals)"
+  },
+  {
+   "ours": "0530",
+   "ours_name": "kettlebell double windmill",
+   "rep_name": "Kettlebell Windmills",
+   "score": 0.844,
+   "reason": "name similarity only 0.84"
+  },
+  {
+   "ours": "0533",
+   "ours_name": "kettlebell front squat",
+   "rep_name": "One Arm Kettlebell Front Squat",
+   "score": 0.846,
+   "reason": "name similarity only 0.85"
+  },
+  {
+   "ours": "0534",
+   "ours_name": "kettlebell goblet squat",
+   "rep_name": "Kettlebell Goblet Lunge",
+   "score": 0.826,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "0535",
+   "ours_name": "kettlebell hang clean",
+   "rep_name": "Kettlebell Swing Clean",
+   "score": 0.884,
+   "reason": "name similarity only 0.88"
+  },
+  {
+   "ours": "0546",
+   "ours_name": "kettlebell seated press",
+   "rep_name": "Kettlebell Svend Press",
+   "score": 0.889,
+   "reason": "different target muscle (front delts vs pectorals)"
+  },
+  {
+   "ours": "0547",
+   "ours_name": "kettlebell seesaw press",
+   "rep_name": "Kettlebell Svend Press",
+   "score": 0.844,
+   "reason": "different target muscle (front delts vs pectorals)"
+  },
+  {
+   "ours": "0550",
+   "ours_name": "kettlebell thruster",
+   "rep_name": "Kettlebell Hip Thrust",
+   "score": 0.85,
+   "reason": "different target muscle (front delts vs glutes)"
+  },
+  {
+   "ours": "0551",
+   "ours_name": "kettlebell turkish get up (squat style)",
+   "rep_name": "Kettlebell Turkish Get Ups",
+   "score": 0.806,
+   "reason": "different target muscle (quads vs abs/front delts/glutes)"
+  },
+  {
+   "ours": "0558",
+   "ours_name": "kipping muscle up",
+   "rep_name": "Ring Muscle-Up",
+   "score": 0.839,
+   "reason": "name similarity only 0.84"
+  },
+  {
+   "ours": "0573",
+   "ours_name": "lever back extension",
+   "rep_name": "Back Extension",
+   "score": 0.824,
+   "reason": "name similarity only 0.82"
+  },
+  {
+   "ours": "0574",
+   "ours_name": "lever bent over row",
+   "rep_name": "Cable Bent-Over Row",
+   "score": 0.842,
+   "reason": "different equipment (barbell vs cable)"
+  },
+  {
+   "ours": "0575",
+   "ours_name": "lever bicep curl",
+   "rep_name": "TRX Bicep Curl",
+   "score": 0.812,
+   "reason": "different equipment (leverage machine vs suspension_trainer)"
+  },
+  {
+   "ours": "0577",
+   "ours_name": "lever chest press",
+   "rep_name": "Cable Chest Press",
+   "score": 0.824,
+   "reason": "different equipment (leverage machine vs cable)"
+  },
+  {
+   "ours": "0584",
+   "ours_name": "lever lateral raise",
+   "rep_name": "Cable Lateral Raise",
+   "score": 0.842,
+   "reason": "different equipment (leverage machine vs cable)"
+  },
+  {
+   "ours": "0585",
+   "ours_name": "lever leg extension",
+   "rep_name": "Single Leg Extension",
+   "score": 0.821,
+   "reason": "different equipment (leverage machine vs leg_extension)"
+  },
+  {
+   "ours": "0586",
+   "ours_name": "lever lying leg curl",
+   "rep_name": "Lying Leg Curl",
+   "score": 0.824,
+   "reason": "different equipment (leverage machine vs leg_curl)"
+  },
+  {
+   "ours": "0592",
+   "ours_name": "lever preacher curl",
+   "rep_name": "Preacher Curl",
+   "score": 0.812,
+   "reason": "different equipment (leverage machine vs ez_bar)"
+  },
+  {
+   "ours": "0594",
+   "ours_name": "lever seated calf raise",
+   "rep_name": "Seated Calf Raise",
+   "score": 0.85,
+   "reason": "different equipment (leverage machine vs seated_calf_raise_machine)"
+  },
+  {
+   "ours": "0597",
+   "ours_name": "lever seated hip abduction",
+   "rep_name": "Banded Seated Hip Abduction",
+   "score": 0.83,
+   "reason": "different equipment (leverage machine vs loop_band)"
+  },
+  {
+   "ours": "0599",
+   "ours_name": "lever seated leg curl",
+   "rep_name": "Seated Leg Curl",
+   "score": 0.833,
+   "reason": "different equipment (leverage machine vs leg_curl)"
+  },
+  {
+   "ours": "0605",
+   "ours_name": "lever standing calf raise",
+   "rep_name": "Standing Calf Raise",
+   "score": 0.864,
+   "reason": "different equipment (leverage machine vs standing_calf_raise_machine)"
+  },
+  {
+   "ours": "0606",
+   "ours_name": "lever t bar row",
+   "rep_name": "T-Bar Row",
+   "score": 0.812,
+   "reason": "different equipment (leverage machine vs barbell)"
+  },
+  {
+   "ours": "0607",
+   "ours_name": "lever triceps extension",
+   "rep_name": "TRX Triceps Extension",
+   "score": 0.864,
+   "reason": "different equipment (leverage machine vs suspension_trainer)"
+  },
+  {
+   "ours": "0613",
+   "ours_name": "lying (side) quads stretch",
+   "rep_name": "Lying Quad Stretch",
+   "score": 0.884,
+   "reason": "name similarity only 0.88"
+  },
+  {
+   "ours": "0637",
+   "ours_name": "olympic barbell triceps extension",
+   "rep_name": "Dumbbell Tricep Extension",
+   "score": 0.814,
+   "reason": "different equipment (olympic barbell vs dumbbell)"
+  },
+  {
+   "ours": "0648",
+   "ours_name": "power clean",
+   "rep_name": "Hang Power Clean",
+   "score": 0.815,
+   "reason": "different target muscle (hamstrings vs glutes/quads/traps)"
+  },
+  {
+   "ours": "0670",
+   "ours_name": "rear pull-up",
+   "rep_name": "Archer Pull Ups",
+   "score": 0.846,
+   "reason": "name similarity only 0.85"
+  },
+  {
+   "ours": "0673",
+   "ours_name": "reverse grip machine lat pulldown",
+   "rep_name": "Reverse Grip Lat Pulldown",
+   "score": 0.867,
+   "reason": "different equipment (leverage machine vs cable)"
+  },
+  {
+   "ours": "0689",
+   "ours_name": "seated leg raise",
+   "rep_name": "Seated Calf Raise",
+   "score": 0.848,
+   "reason": "different equipment (body weight vs seated_calf_raise_machine)"
+  },
+  {
+   "ours": "0710",
+   "ours_name": "side hip abduction",
+   "rep_name": "Side-Lying Hip Abduction",
+   "score": 0.857,
+   "reason": "name similarity only 0.86"
+  },
+  {
+   "ours": "0717",
+   "ours_name": "side push-up",
+   "rep_name": "Pike Push Ups",
+   "score": 0.833,
+   "reason": "different target muscle (triceps vs front delts/side delts)"
+  },
+  {
+   "ours": "0727",
+   "ours_name": "single leg calf raise (on a dumbbell)",
+   "rep_name": "Single Leg Calf Raise",
+   "score": 0.824,
+   "reason": "name similarity only 0.82"
+  },
+  {
+   "ours": "0743",
+   "ours_name": "sled hack squat",
+   "rep_name": "Hack Squat",
+   "score": 0.8,
+   "reason": "different equipment (sled machine vs hack_squat)"
+  },
+  {
+   "ours": "0746",
+   "ours_name": "smith back shrug",
+   "rep_name": "Smith Machine Shrug",
+   "score": 0.8,
+   "reason": "name similarity only 0.80"
+  },
+  {
+   "ours": "0747",
+   "ours_name": "smith behind neck press",
+   "rep_name": "Behind the Neck Press",
+   "score": 0.85,
+   "reason": "different equipment (smith machine vs barbell)"
+  },
+  {
+   "ours": "0748",
+   "ours_name": "smith bench press",
+   "rep_name": "Smith Machine Bench Press",
+   "score": 0.81,
+   "reason": "name similarity only 0.81"
+  },
+  {
+   "ours": "0750",
+   "ours_name": "smith chair squat",
+   "rep_name": "Smith Machine Squat",
+   "score": 0.833,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "0751",
+   "ours_name": "smith close-grip bench press",
+   "rep_name": "Close-Grip Bench Press",
+   "score": 0.88,
+   "reason": "different equipment (smith machine vs barbell)"
+  },
+  {
+   "ours": "0752",
+   "ours_name": "smith deadlift",
+   "rep_name": "Sumo Deadlift",
+   "score": 0.815,
+   "reason": "different equipment (smith machine vs barbell)"
+  },
+  {
+   "ours": "0753",
+   "ours_name": "smith decline bench press",
+   "rep_name": "Smith Machine Bench Press",
+   "score": 0.88,
+   "reason": "name similarity only 0.88"
+  },
+  {
+   "ours": "0755",
+   "ours_name": "smith hack squat",
+   "rep_name": "Smith Machine Squat",
+   "score": 0.8,
+   "reason": "name similarity only 0.80"
+  },
+  {
+   "ours": "0757",
+   "ours_name": "smith incline bench press",
+   "rep_name": "Smith Machine Bench Press",
+   "score": 0.88,
+   "reason": "name similarity only 0.88"
+  },
+  {
+   "ours": "0765",
+   "ours_name": "smith seated shoulder press",
+   "rep_name": "Smith Machine Shoulder Press",
+   "score": 0.8,
+   "reason": "name similarity only 0.80"
+  },
+  {
+   "ours": "0766",
+   "ours_name": "smith shoulder press",
+   "rep_name": "Smith Machine Shoulder Press",
+   "score": 0.833,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "0770",
+   "ours_name": "smith squat",
+   "rep_name": "Split Squat",
+   "score": 0.818,
+   "reason": "name similarity only 0.82"
+  },
+  {
+   "ours": "0775",
+   "ours_name": "smith upright row",
+   "rep_name": "Smith Machine Upright Row",
+   "score": 0.81,
+   "reason": "name similarity only 0.81"
+  },
+  {
+   "ours": "0778",
+   "ours_name": "spider crawl push up",
+   "rep_name": "Spiderman Push-Up",
+   "score": 0.811,
+   "reason": "name similarity only 0.81"
+  },
+  {
+   "ours": "0794",
+   "ours_name": "standing lateral stretch",
+   "rep_name": "Standing Calf Stretch",
+   "score": 0.844,
+   "reason": "different target muscle (lats vs calves)"
+  },
+  {
+   "ours": "0798",
+   "ours_name": "stationary bike walk",
+   "rep_name": "Stationary Bike",
+   "score": 0.857,
+   "reason": "different equipment (leverage machine vs stationary_bike)"
+  },
+  {
+   "ours": "0803",
+   "ours_name": "superman push-up",
+   "rep_name": "Spiderman Push-Up",
+   "score": 0.909,
+   "reason": "name similarity only 0.91"
+  },
+  {
+   "ours": "0811",
+   "ours_name": "trap bar deadlift",
+   "rep_name": "Barbell Deadlift",
+   "score": 0.865,
+   "reason": "name similarity only 0.86"
+  },
+  {
+   "ours": "0817",
+   "ours_name": "triceps stretch",
+   "rep_name": "Banded Triceps Stretch",
+   "score": 0.811,
+   "reason": "different equipment (body weight vs resistance_band)"
+  },
+  {
+   "ours": "0830",
+   "ours_name": "weighted bench dip",
+   "rep_name": "Weighted Dips",
+   "score": 0.8,
+   "reason": "different equipment (weighted vs dip_station)"
+  },
+  {
+   "ours": "0832",
+   "ours_name": "weighted crunch",
+   "rep_name": "Weighted Wall Crunch",
+   "score": 0.857,
+   "reason": "different equipment (weighted vs plates)"
+  },
+  {
+   "ours": "0852",
+   "ours_name": "weighted squat",
+   "rep_name": "Bodyweight Squat",
+   "score": 0.8,
+   "reason": "name similarity only 0.80"
+  },
+  {
+   "ours": "0857",
+   "ours_name": "wheel rollerout",
+   "rep_name": "Ab Wheel Rollout",
+   "score": 0.812,
+   "reason": "different equipment (wheel roller vs ab_wheel)"
+  },
+  {
+   "ours": "0860",
+   "ours_name": "cable kickback",
+   "rep_name": "Cable Glute Kickback",
+   "score": 0.8,
+   "reason": "different target muscle (triceps vs glutes)"
+  },
+  {
+   "ours": "0865",
+   "ours_name": "lying leg-hip raise",
+   "rep_name": "Lying Leg Raise",
+   "score": 0.882,
+   "reason": "name similarity only 0.88"
+  },
+  {
+   "ours": "0873",
+   "ours_name": "cable reverse crunch",
+   "rep_name": "Reverse Crunches",
+   "score": 0.824,
+   "reason": "name similarity only 0.82"
+  },
+  {
+   "ours": "0972",
+   "ours_name": "band bicycle crunch",
+   "rep_name": "Bicycle Crunch",
+   "score": 0.848,
+   "reason": "name similarity only 0.85"
+  },
+  {
+   "ours": "0975",
+   "ours_name": "band close-grip push-up",
+   "rep_name": "Close Grip Push Ups",
+   "score": 0.878,
+   "reason": "name similarity only 0.88"
+  },
+  {
+   "ours": "0976",
+   "ours_name": "band concentration curl",
+   "rep_name": "Concentration Curl",
+   "score": 0.878,
+   "reason": "different equipment (band vs dumbbell)"
+  },
+  {
+   "ours": "0978",
+   "ours_name": "band front raise",
+   "rep_name": "Barbell Front Raise",
+   "score": 0.8,
+   "reason": "different equipment (band vs barbell)"
+  },
+  {
+   "ours": "0981",
+   "ours_name": "band jack knife sit-up",
+   "rep_name": "Jackknife Sit-Up",
+   "score": 0.842,
+   "reason": "name similarity only 0.84"
+  },
+  {
+   "ours": "0992",
+   "ours_name": "band push sit-up",
+   "rep_name": "Banded Push-Up",
+   "score": 0.8,
+   "reason": "different target muscle (abs vs pectorals/triceps)"
+  },
+  {
+   "ours": "0993",
+   "ours_name": "band reverse fly",
+   "rep_name": "Machine Reverse Fly",
+   "score": 0.8,
+   "reason": "different equipment (band vs reverse_fly_machine)"
+  },
+  {
+   "ours": "0994",
+   "ours_name": "band reverse wrist curl",
+   "rep_name": "Dumbbell Reverse Wrist Curl",
+   "score": 0.8,
+   "reason": "different equipment (band vs dumbbell)"
+  },
+  {
+   "ours": "0997",
+   "ours_name": "band shoulder press",
+   "rep_name": "Machine Shoulder Press",
+   "score": 0.829,
+   "reason": "different equipment (band vs shoulder_press_machine)"
+  },
+  {
+   "ours": "0998",
+   "ours_name": "band side triceps extension",
+   "rep_name": "Machine Triceps Extension",
+   "score": 0.808,
+   "reason": "different equipment (band vs tricep_extension_machine)"
+  },
+  {
+   "ours": "0999",
+   "ours_name": "band single leg calf raise",
+   "rep_name": "Single Leg Calf Raise",
+   "score": 0.894,
+   "reason": "name similarity only 0.89"
+  },
+  {
+   "ours": "1004",
+   "ours_name": "band squat",
+   "rep_name": "Banded Squat",
+   "score": 0.909,
+   "reason": "different equipment (band vs loop_band)"
+  },
+  {
+   "ours": "1009",
+   "ours_name": "band stiff leg deadlift",
+   "rep_name": "Stiff Leg Deadlift",
+   "score": 0.878,
+   "reason": "different equipment (band vs barbell)"
+  },
+  {
+   "ours": "1015",
+   "ours_name": "band vertical pallof press",
+   "rep_name": "Banded Pallof Press",
+   "score": 0.8,
+   "reason": "name similarity only 0.80"
+  },
+  {
+   "ours": "1167",
+   "ours_name": "dynamic chest stretch (male)",
+   "rep_name": "Bench Chest Stretch",
+   "score": 0.8,
+   "reason": "different equipment (body weight vs flat_bench)"
+  },
+  {
+   "ours": "1253",
+   "ours_name": "lever donkey calf raise",
+   "rep_name": "Donkey Calf Raise",
+   "score": 0.85,
+   "reason": "name similarity only 0.85"
+  },
+  {
+   "ours": "1254",
+   "ours_name": "band bench press",
+   "rep_name": "Paused Bench Press",
+   "score": 0.824,
+   "reason": "different equipment (band vs barbell)"
+  },
+  {
+   "ours": "1255",
+   "ours_name": "barbell decline pullover",
+   "rep_name": "Barbell Pullover",
+   "score": 0.8,
+   "reason": "name similarity only 0.80"
+  },
+  {
+   "ours": "1257",
+   "ours_name": "barbell reverse grip incline bench press",
+   "rep_name": "Close-Grip Incline Bench Press",
+   "score": 0.8,
+   "reason": "different target muscle (pectorals vs triceps)"
+  },
+  {
+   "ours": "1259",
+   "ours_name": "behind head chest stretch",
+   "rep_name": "Banded Chest Stretch",
+   "score": 0.844,
+   "reason": "different equipment (assisted vs resistance_band)"
+  },
+  {
+   "ours": "1274",
+   "ours_name": "deep push up",
+   "rep_name": "Knee Push Ups",
+   "score": 0.833,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "1298",
+   "ours_name": "kettlebell one arm floor press",
+   "rep_name": "Kettlebell Close-Grip Floor Press",
+   "score": 0.857,
+   "reason": "different target muscle (pectorals vs triceps)"
+  },
+  {
+   "ours": "1301",
+   "ours_name": "machine inner chest press",
+   "rep_name": "Machine Chest Press",
+   "score": 0.864,
+   "reason": "different equipment (leverage machine vs chest_press_machine)"
+  },
+  {
+   "ours": "1308",
+   "ours_name": "smith wide grip bench press",
+   "rep_name": "Wide-Grip Bench Press",
+   "score": 0.875,
+   "reason": "different equipment (smith machine vs barbell)"
+  },
+  {
+   "ours": "1309",
+   "ours_name": "smith wide grip decline bench press",
+   "rep_name": "Smith Machine Decline Bench Press",
+   "score": 0.824,
+   "reason": "name similarity only 0.82"
+  },
+  {
+   "ours": "1324",
+   "ours_name": "cable upper row",
+   "rep_name": "Cable Upright Row",
+   "score": 0.812,
+   "reason": "different target muscle (upper back vs side delts/traps)"
+  },
+  {
+   "ours": "1327",
+   "ours_name": "close grip chin-up",
+   "rep_name": "Close Grip Push Ups",
+   "score": 0.833,
+   "reason": "different target muscle (lats vs pectorals/triceps)"
+  },
+  {
+   "ours": "1344",
+   "ours_name": "ez bar reverse grip bent over row",
+   "rep_name": "EZ Bar Reverse Grip Row",
+   "score": 0.844,
+   "reason": "different target muscle (upper back vs biceps/lats)"
+  },
+  {
+   "ours": "1346",
+   "ours_name": "kneeling lat stretch",
+   "rep_name": "Kneeling Wrist Stretch",
+   "score": 0.837,
+   "reason": "different target muscle (lats vs forearm flexors)"
+  },
+  {
+   "ours": "1351",
+   "ours_name": "lever t-bar reverse grip row",
+   "rep_name": "EZ Bar Reverse Grip Row",
+   "score": 0.881,
+   "reason": "different equipment (leverage machine vs ez_bar)"
+  },
+  {
+   "ours": "1354",
+   "ours_name": "medicine ball overhead slam",
+   "rep_name": "Medicine Ball Slam",
+   "score": 0.8,
+   "reason": "different equipment (medicine ball vs slam_ball)"
+  },
+  {
+   "ours": "1359",
+   "ours_name": "smith bent over row",
+   "rep_name": "Smith Machine Bent Over Row",
+   "score": 0.826,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "1361",
+   "ours_name": "smith reverse grip bent over row",
+   "rep_name": "Reverse Grip Bent Over Row",
+   "score": 0.897,
+   "reason": "different equipment (smith machine vs barbell)"
+  },
+  {
+   "ours": "1363",
+   "ours_name": "spine stretch",
+   "rep_name": "Pigeon Stretch",
+   "score": 0.815,
+   "reason": "different target muscle (spine vs glutes)"
+  },
+  {
+   "ours": "1367",
+   "ours_name": "wide grip rear pull-up",
+   "rep_name": "Wide Grip Pull Ups",
+   "score": 0.872,
+   "reason": "name similarity only 0.87"
+  },
+  {
+   "ours": "1370",
+   "ours_name": "barbell floor calf raise",
+   "rep_name": "Barbell Calf Raise",
+   "score": 0.857,
+   "reason": "name similarity only 0.86"
+  },
+  {
+   "ours": "1371",
+   "ours_name": "barbell seated calf raise",
+   "rep_name": "Barbell Calf Raise",
+   "score": 0.837,
+   "reason": "name similarity only 0.84"
+  },
+  {
+   "ours": "1372",
+   "ours_name": "barbell standing calf raise",
+   "rep_name": "Standing Calf Raise",
+   "score": 0.826,
+   "reason": "different equipment (barbell vs standing_calf_raise_machine)"
+  },
+  {
+   "ours": "1373",
+   "ours_name": "bodyweight standing calf raise",
+   "rep_name": "Bodyweight Calf Raise",
+   "score": 0.824,
+   "reason": "name similarity only 0.82"
+  },
+  {
+   "ours": "1375",
+   "ours_name": "cable standing calf raise",
+   "rep_name": "Standing Calf Raise",
+   "score": 0.864,
+   "reason": "different equipment (cable vs standing_calf_raise_machine)"
+  },
+  {
+   "ours": "1379",
+   "ours_name": "dumbbell seated calf raise",
+   "rep_name": "Dumbbell Calf Raise",
+   "score": 0.844,
+   "reason": "name similarity only 0.84"
+  },
+  {
+   "ours": "1383",
+   "ours_name": "hack calf raise",
+   "rep_name": "Hack Squat Calf Raise",
+   "score": 0.833,
+   "reason": "different equipment (sled machine vs hack_squat)"
+  },
+  {
+   "ours": "1386",
+   "ours_name": "one leg donkey calf raise",
+   "rep_name": "Donkey Calf Raise",
+   "score": 0.81,
+   "reason": "name similarity only 0.81"
+  },
+  {
+   "ours": "1388",
+   "ours_name": "peroneals stretch",
+   "rep_name": "Pigeon Stretch",
+   "score": 0.8,
+   "reason": "different target muscle (calves vs glutes)"
+  },
+  {
+   "ours": "1390",
+   "ours_name": "seated calf stretch (male)",
+   "rep_name": "Banded Calf Stretch",
+   "score": 0.842,
+   "reason": "different equipment (body weight vs resistance_band)"
+  },
+  {
+   "ours": "1398",
+   "ours_name": "standing calves calf stretch",
+   "rep_name": "Standing Calf Stretch",
+   "score": 0.875,
+   "reason": "name similarity only 0.88"
+  },
+  {
+   "ours": "1437",
+   "ours_name": "dumbbell finger curls",
+   "rep_name": "Dumbbell Bicep Curl",
+   "score": 0.8,
+   "reason": "different target muscle (forearms vs biceps)"
+  },
+  {
+   "ours": "1458",
+   "ours_name": "ez barbell seated curls",
+   "rep_name": "EZ-Bar Wrist Curl",
+   "score": 0.837,
+   "reason": "different target muscle (biceps vs forearm flexors)"
+  },
+  {
+   "ours": "1511",
+   "ours_name": "hamstring stretch",
+   "rep_name": "Wall Hamstring Stretch",
+   "score": 0.872,
+   "reason": "name similarity only 0.87"
+  },
+  {
+   "ours": "1545",
+   "ours_name": "barbell full zercher squat",
+   "rep_name": "Barbell Zercher Squat Hold",
+   "score": 0.808,
+   "reason": "name similarity only 0.81"
+  },
+  {
+   "ours": "1576",
+   "ours_name": "leg up hamstring stretch",
+   "rep_name": "Wall Hamstring Stretch",
+   "score": 0.826,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "1604",
+   "ours_name": "world greatest stretch",
+   "rep_name": "World's Greatest Stretch",
+   "score": 0.957,
+   "reason": "name similarity only 0.96"
+  },
+  {
+   "ours": "1614",
+   "ours_name": "lever preacher curl v. 2",
+   "rep_name": "Preacher Curl",
+   "score": 0.812,
+   "reason": "different equipment (leverage machine vs ez_bar)"
+  },
+  {
+   "ours": "1624",
+   "ours_name": "dumbbell reverse bench press",
+   "rep_name": "Dumbbell Bench Press",
+   "score": 0.833,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "1625",
+   "ours_name": "smith machine decline close grip bench press",
+   "rep_name": "Smith Machine Decline Bench Press",
+   "score": 0.857,
+   "reason": "different target muscle (triceps vs pectorals)"
+  },
+  {
+   "ours": "1631",
+   "ours_name": "cable concentration curl",
+   "rep_name": "Concentration Curl",
+   "score": 0.857,
+   "reason": "different equipment (cable vs dumbbell)"
+  },
+  {
+   "ours": "1632",
+   "ours_name": "cable drag curl",
+   "rep_name": "Cable Curl",
+   "score": 0.8,
+   "reason": "name similarity only 0.80"
+  },
+  {
+   "ours": "1647",
+   "ours_name": "dumbbell alternate preacher curl",
+   "rep_name": "Dumbbell Preacher Curl",
+   "score": 0.815,
+   "reason": "name similarity only 0.81"
+  },
+  {
+   "ours": "1654",
+   "ours_name": "dumbbell biceps curl reverse",
+   "rep_name": "Dumbbell Bicep Curl",
+   "score": 0.833,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "1655",
+   "ours_name": "dumbbell biceps curl squat",
+   "rep_name": "Dumbbell Bicep Curl",
+   "score": 0.87,
+   "reason": "name similarity only 0.87"
+  },
+  {
+   "ours": "1657",
+   "ours_name": "dumbbell cross body hammer curl v. 2",
+   "rep_name": "Cross Body Hammer Curl",
+   "score": 0.83,
+   "reason": "different target muscle (biceps vs brachialis/brachioradialis)"
+  },
+  {
+   "ours": "1658",
+   "ours_name": "dumbbell lunge with bicep curl",
+   "rep_name": "Dumbbell Bicep Curl",
+   "score": 0.87,
+   "reason": "name similarity only 0.87"
+  },
+  {
+   "ours": "1664",
+   "ours_name": "dumbbell high curl",
+   "rep_name": "Dumbbell Wrist Curl",
+   "score": 0.811,
+   "reason": "different target muscle (biceps vs forearm flexors)"
+  },
+  {
+   "ours": "1675",
+   "ours_name": "dumbbell reverse spider curl",
+   "rep_name": "Dumbbell Reverse Curl",
+   "score": 0.857,
+   "reason": "different target muscle (biceps vs brachialis/forearm extensors)"
+  },
+  {
+   "ours": "1677",
+   "ours_name": "dumbbell seated bicep curl",
+   "rep_name": "Dumbbell Bicep Curl",
+   "score": 0.851,
+   "reason": "name similarity only 0.85"
+  },
+  {
+   "ours": "1678",
+   "ours_name": "dumbbell seated hammer curl",
+   "rep_name": "Dumbbell Hammer Curl",
+   "score": 0.851,
+   "reason": "name similarity only 0.85"
+  },
+  {
+   "ours": "1683",
+   "ours_name": "smith machine bicep curl",
+   "rep_name": "Machine Bicep Curl",
+   "score": 0.864,
+   "reason": "different equipment (smith machine vs bicep_curl_machine)"
+  },
+  {
+   "ours": "1720",
+   "ours_name": "barbell lying back of the head tricep extension",
+   "rep_name": "EZ-Bar Lying Triceps Extension",
+   "score": 0.827,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "1722",
+   "ours_name": "cable high pulley overhead tricep extension",
+   "rep_name": "Cable Overhead Tricep Extension",
+   "score": 0.842,
+   "reason": "name similarity only 0.84"
+  },
+  {
+   "ours": "1723",
+   "ours_name": "cable one arm tricep pushdown",
+   "rep_name": "Cable Tricep Pushdown",
+   "score": 0.846,
+   "reason": "name similarity only 0.85"
+  },
+  {
+   "ours": "1728",
+   "ours_name": "cable two arm tricep kickback",
+   "rep_name": "Cable Tricep Kickback",
+   "score": 0.846,
+   "reason": "name similarity only 0.85"
+  },
+  {
+   "ours": "1731",
+   "ours_name": "dumbbell close grip press",
+   "rep_name": "Dumbbell Floor Press",
+   "score": 0.8,
+   "reason": "different target muscle (triceps vs pectorals)"
+  },
+  {
+   "ours": "1743",
+   "ours_name": "dumbbell twisting bench press",
+   "rep_name": "Dumbbell Bench Press",
+   "score": 0.816,
+   "reason": "name similarity only 0.82"
+  },
+  {
+   "ours": "1750",
+   "ours_name": "medicine ball supine chest throw",
+   "rep_name": "Medicine Ball Side Throw",
+   "score": 0.821,
+   "reason": "different target muscle (triceps vs obliques)"
+  },
+  {
+   "ours": "1751",
+   "ours_name": "barbell pin presses",
+   "rep_name": "Barbell Bench Press",
+   "score": 0.833,
+   "reason": "different target muscle (triceps vs pectorals)"
+  },
+  {
+   "ours": "1756",
+   "ours_name": "barbell single leg deadlift",
+   "rep_name": "Kettlebell Single Leg Deadlift",
+   "score": 0.842,
+   "reason": "different equipment (barbell vs kettlebell)"
+  },
+  {
+   "ours": "1757",
+   "ours_name": "dumbbell single leg deadlift",
+   "rep_name": "Kettlebell Single Leg Deadlift",
+   "score": 0.828,
+   "reason": "different equipment (dumbbell vs kettlebell)"
+  },
+  {
+   "ours": "1761",
+   "ours_name": "hanging oblique knee raise",
+   "rep_name": "Hanging Knee Raise",
+   "score": 0.818,
+   "reason": "different target muscle (obliques vs abs/hip flexors)"
+  },
+  {
+   "ours": "1764",
+   "ours_name": "hanging leg hip raise",
+   "rep_name": "Hanging Leg Raise",
+   "score": 0.895,
+   "reason": "name similarity only 0.89"
+  },
+  {
+   "ours": "1765",
+   "ours_name": "dumbbell upright row (back pov)",
+   "rep_name": "Dumbbell Upright Row",
+   "score": 0.816,
+   "reason": "name similarity only 0.82"
+  },
+  {
+   "ours": "1774",
+   "ours_name": "side bridge hip abduction",
+   "rep_name": "Side-Lying Hip Abduction",
+   "score": 0.857,
+   "reason": "name similarity only 0.86"
+  },
+  {
+   "ours": "1775",
+   "ours_name": "side plank hip adduction",
+   "rep_name": "Side Lying Hip Adduction",
+   "score": 0.875,
+   "reason": "name similarity only 0.88"
+  },
+  {
+   "ours": "2136",
+   "ours_name": "dumbbell cuban press v. 2",
+   "rep_name": "Dumbbell Curl and Press",
+   "score": 0.884,
+   "reason": "different target muscle (rear delts vs biceps/front delts)"
+  },
+  {
+   "ours": "2137",
+   "ours_name": "dumbbell arnold press",
+   "rep_name": "Dumbbell Svend Press",
+   "score": 0.829,
+   "reason": "different target muscle (front delts vs pectorals)"
+  },
+  {
+   "ours": "2138",
+   "ours_name": "stationary bike run v. 3",
+   "rep_name": "Stationary Bike",
+   "score": 0.882,
+   "reason": "different target muscle (cardiovascular system vs quads)"
+  },
+  {
+   "ours": "2144",
+   "ours_name": "cable seated chest press",
+   "rep_name": "Cable Chest Press",
+   "score": 0.829,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "2186",
+   "ours_name": "ez barbell decline triceps extension",
+   "rep_name": "EZ-Bar Lying Triceps Extension",
+   "score": 0.914,
+   "reason": "name similarity only 0.91"
+  },
+  {
+   "ours": "2188",
+   "ours_name": "dumbbell seated triceps extension",
+   "rep_name": "Dumbbell Tricep Extension",
+   "score": 0.881,
+   "reason": "name similarity only 0.88"
+  },
+  {
+   "ours": "2189",
+   "ours_name": "dumbbells seated triceps extension",
+   "rep_name": "Dumbbell Tricep Extension",
+   "score": 0.881,
+   "reason": "name similarity only 0.88"
+  },
+  {
+   "ours": "2206",
+   "ours_name": "roller reverse crunch",
+   "rep_name": "Reverse Crunches",
+   "score": 0.8,
+   "reason": "name similarity only 0.80"
+  },
+  {
+   "ours": "2294",
+   "ours_name": "dumbbell zottman preacher curl",
+   "rep_name": "Dumbbell Preacher Curl",
+   "score": 0.846,
+   "reason": "name similarity only 0.85"
+  },
+  {
+   "ours": "2298",
+   "ours_name": "inverted row on bench",
+   "rep_name": "Inverted Row",
+   "score": 0.8,
+   "reason": "different equipment (body weight vs barbell)"
+  },
+  {
+   "ours": "2327",
+   "ours_name": "dumbbell reverse grip row (female)",
+   "rep_name": "EZ Bar Reverse Grip Row",
+   "score": 0.846,
+   "reason": "different equipment (dumbbell vs ez_bar)"
+  },
+  {
+   "ours": "2397",
+   "ours_name": "dumbbell scott press",
+   "rep_name": "Dumbbell Push Press",
+   "score": 0.821,
+   "reason": "name similarity only 0.82"
+  },
+  {
+   "ours": "2398",
+   "ours_name": "close-grip push-up (on knees)",
+   "rep_name": "Close Grip Push Ups",
+   "score": 0.878,
+   "reason": "name similarity only 0.88"
+  },
+  {
+   "ours": "2432",
+   "ours_name": "ez-bar close-grip bench press",
+   "rep_name": "Close-Grip Bench Press",
+   "score": 0.8,
+   "reason": "name similarity only 0.80"
+  },
+  {
+   "ours": "2611",
+   "ours_name": "lever horizontal one leg press",
+   "rep_name": "Horizontal Leg Press",
+   "score": 0.8,
+   "reason": "different equipment (leverage machine vs leg_press)"
+  },
+  {
+   "ours": "2736",
+   "ours_name": "lever reverse grip lateral pulldown",
+   "rep_name": "Reverse Grip Lat Pulldown",
+   "score": 0.82,
+   "reason": "different equipment (leverage machine vs cable)"
+  },
+  {
+   "ours": "2796",
+   "ours_name": "dumbbell step-up lunge",
+   "rep_name": "Dumbbell Step-Up to Balance",
+   "score": 0.87,
+   "reason": "name similarity only 0.87"
+  },
+  {
+   "ours": "2803",
+   "ours_name": "dumbbell supported squat",
+   "rep_name": "Dumbbell Sumo Squat",
+   "score": 0.837,
+   "reason": "name similarity only 0.84"
+  },
+  {
+   "ours": "2810",
+   "ours_name": "barbell split squat v. 2",
+   "rep_name": "Dumbbell Split Squat",
+   "score": 0.872,
+   "reason": "different equipment (barbell vs dumbbell)"
+  },
+  {
+   "ours": "2812",
+   "ours_name": "dumbbell step-up split squat",
+   "rep_name": "Dumbbell Split Squat",
+   "score": 0.833,
+   "reason": "name similarity only 0.83"
+  },
+  {
+   "ours": "2963",
+   "ours_name": "captains chair straight leg raise",
+   "rep_name": "Captain's Chair Leg Raise",
+   "score": 0.807,
+   "reason": "name similarity only 0.81"
+  },
+  {
+   "ours": "3019",
+   "ours_name": "bench pull-ups",
+   "rep_name": "Bench Pull",
+   "score": 0.87,
+   "reason": "different equipment (body weight vs barbell)"
+  },
+  {
+   "ours": "3021",
+   "ours_name": "scapula push-up",
+   "rep_name": "Scapular Pull Ups",
+   "score": 0.839,
+   "reason": "different target muscle (serratus anterior vs lats/traps)"
+  },
+  {
+   "ours": "3168",
+   "ours_name": "bodyweight squatting row",
+   "rep_name": "Bodyweight Squat",
+   "score": 0.8,
+   "reason": "different target muscle (upper back vs glutes/quads)"
+  },
+  {
+   "ours": "3211",
+   "ours_name": "kneeling push-up (male)",
+   "rep_name": "Knee Push Ups",
+   "score": 0.857,
+   "reason": "name similarity only 0.86"
+  },
+  {
+   "ours": "3234",
+   "ours_name": "hyght dumbbell fly",
+   "rep_name": "Dumbbell Fly",
+   "score": 0.8,
+   "reason": "name similarity only 0.80"
+  },
+  {
+   "ours": "3286",
+   "ours_name": "weighted muscle up",
+   "rep_name": "Weighted Pull-Up",
+   "score": 0.824,
+   "reason": "name similarity only 0.82"
+  },
+  {
+   "ours": "3295",
+   "ours_name": "front lever reps",
+   "rep_name": "Front Lever",
+   "score": 0.846,
+   "reason": "different target muscle (upper back vs lats/pectorals)"
+  },
+  {
+   "ours": "3305",
+   "ours_name": "barbell thruster",
+   "rep_name": "Barbell Hip Thrust",
+   "score": 0.824,
+   "reason": "different target muscle (front delts vs glutes)"
+  },
+  {
+   "ours": "3313",
+   "ours_name": "weighted straight bar dip",
+   "rep_name": "Straight Bar Dips",
+   "score": 0.816,
+   "reason": "name similarity only 0.82"
+  },
+  {
+   "ours": "3327",
+   "ours_name": "full planche push-up",
+   "rep_name": "Pseudo Planche Push Ups",
+   "score": 0.81,
+   "reason": "name similarity only 0.81"
+  },
+  {
+   "ours": "3418",
+   "ours_name": "l-pull-up",
+   "rep_name": "Pull-Up",
+   "score": 0.875,
+   "reason": "name similarity only 0.88"
+  },
+  {
+   "ours": "3548",
+   "ours_name": "dumbbell single arm overhead carry",
+   "rep_name": "Dumbbell Overhead Carry",
+   "score": 0.807,
+   "reason": "name similarity only 0.81"
+  },
+  {
+   "ours": "3561",
+   "ours_name": "glute bridge march",
+   "rep_name": "Glute Bridge",
+   "score": 0.812,
+   "reason": "name similarity only 0.81"
+  },
+  {
+   "ours": "3638",
+   "ours_name": "push to run",
+   "rep_name": "Push-Up",
+   "score": 0.8,
+   "reason": "different target muscle (cardiovascular system vs pectorals/triceps)"
+  },
+  {
+   "ours": "3662",
+   "ours_name": "pike-to-cobra push-up",
+   "rep_name": "Pike Push Ups",
+   "score": 0.8,
+   "reason": "different target muscle (pectorals vs front delts/side delts)"
+  },
+  {
+   "ours": "3663",
+   "ours_name": "reverse plank with leg lift",
+   "rep_name": "Side Plank with Leg Lift",
+   "score": 0.829,
+   "reason": "different target muscle (abs vs glutes/obliques)"
+  },
+  {
+   "ours": "3785",
+   "ours_name": "incline push-up (on box)",
+   "rep_name": "Incline Push-Up",
+   "score": 0.882,
+   "reason": "name similarity only 0.88"
+  },
+  {
+   "ours": "5201",
+   "ours_name": "dumbbell waiter biceps curl",
+   "rep_name": "Dumbbell Bicep Curl",
+   "score": 0.851,
+   "reason": "name similarity only 0.85"
+  }
+ ]
+}

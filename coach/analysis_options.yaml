@@ -1,0 +1,27 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    # Real problems, not style: a file that imports what it does not use, or
+    # declares a variable it never reads, fails the build.
+    unused_import: error
+    unused_local_variable: error
+    # Deprecations are reported, not hidden. What still shows up is the Flutter
+    # SDK's own rename of `package:flutter/material.dart`; taking it means
+    # dropping the older Flutter versions the coach and client apps share, so it
+    # is a migration of its own and it is visible here until then.
+    deprecated_member_use: info
+  exclude:
+    - "lib/l10n/generated/**"
+    - build/**
+    - android/**
+    - web/**
+
+linter:
+  rules:
+    prefer_const_constructors: true
+    prefer_const_declarations: true
+    prefer_final_locals: true
+    avoid_print: true
+    directives_ordering: true
+    unawaited_futures: true

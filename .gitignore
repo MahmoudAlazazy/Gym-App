@@ -1,0 +1,65 @@
+# Build output and tool state: never in the repository.
+app/build/
+app/.dart_tool/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/.idea/
+**/*.iml
+
+# Golden-test failure output (a diff to look at, not source).
+app/test/failures/
+
+# Environment: the app reads Supabase credentials from dart-defines or a local
+# env.json. The template is committed; the real file never is.
+app/env.json
+.env
+.env.*
+
+# Working material for the build, not part of the app.
+preview/
+flutter_assets/
+patch*.py
+make_*.py
+measure*.py
+get_fonts.py
+shot.sh
+*.xlsx
+01-*.txt
+02-*.txt
+03-*.txt
+04-*.txt
+05-*.txt
+06-*.txt
+07-*.txt
+08-*.txt
+09-*.txt
+1[0-4]-*.txt
+STATUS.md
+*.sql.txt
+/*.sql
+
+# OS noise
+.DS_Store
+
+# The coach app reads the same two values from its own env.json.
+coach/env.json
+coach/build/
+coach/.dart_tool/
+coach/test/failures/
+
+# Generated localizations and the resolved dependency lock: both are written by
+# a command, not by a person, so they are not tracked. A pull therefore never
+# collides with a working copy that has just run those commands.
+#
+#   flutter pub get     writes pubspec.lock
+#   flutter gen-l10n    writes lib/l10n/generated/ (the arb files are the source)
+#
+# Run both after a fresh clone; the apps will not analyze until gen-l10n has run.
+coach/lib/l10n/generated/
+coach/pubspec.lock
+
+# The dependency tree is installed on the machine that runs the API, not kept in
+# git: a committed node_modules is a supply-chain blind spot (it is what actually
+# executes, and nothing audits it) and it hides the real dependency set.
+backend/node_modules/
+backend/test/.tmp/

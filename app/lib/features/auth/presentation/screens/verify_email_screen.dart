@@ -1,0 +1,105 @@
+import 'package:flutter/material.dart';
+import 'package:gym_app/l10n/generated/app_localizations.dart';
+
+import '../../../../core/ui/theme/app_colors.dart';
+import '../../../../core/ui/theme/app_typography.dart';
+import '../../../onboarding/presentation/widgets/questionnaire_scaffold.dart';
+import '../auth_cubit.dart';
+import '../verify_email_controller.dart';
+
+/// The last step of a sign-up: the six-digit code the API emailed.
+///
+/// The account does not exist until this succeeds, which is the whole point of
+/// the flow: a typed address nobody can read does not create anything. On
+/// success a session exists and [onVerified] lets the caller open the app.
+///
+/// The typing, the two lines and the in-flight flag live in
+/// [VerifyEmailController]; this page draws them and hands the taps over.
+class VerifyEmailScreen extends StatefulWidget {
+  const VerifyEmailScreen({super.key, this.controller, this.onVerified});
+
+  final AuthCubit? controller;
+
+  /// Called once the code was accepted and a session exists.
+  final VoidCallback? onVerified;
+
+  @override
+  State<VerifyEmailScreen> createState() => _VerifyEmailScreenState();
+}
+
+class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
+  late final VerifyEmailController _page =
+      VerifyEmailController(cubit: widget.controller);
+
+  @override
+  void dispose() {
+    _page.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit(AppLocalizations t) async {
+    await _page.submit(t);
+    if (!mounted) return;
+    if (_page.verified) widget.onVerified?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final email = widget.controller?.pendingEmail;
+    return ListenableBuilder(
+      listenable: _page,
+      builder: (context, _) {
+        final notice = _page.notice;
+        final problem = _page.problem;
+        return QuestionnaireScaffold(
+          showSteps: false,
+          backdrop: 'assets/images/gym_bg.jpg',
+          step: 1,
+          title: t.verifyEmailTitle,
+          subtitle: email == null
+              ? t.verifyEmailBody
+              : '${t.verifyEmailBody}\n$email',
+          actionLabel: t.verifyAction,
+          onAction: _page.busy ? null : () => _submit(t),
+          showArrow: false,
+          footer: Column(
+            children: [
+              if (notice != null) ...[
+                const SizedBox(height: 4),
+                Text(notice,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.caption
+                        .copyWith(fontSize: 12, color: AppColors.green)),
+              ],
+              if (problem != null) ...[
+                const SizedBox(height: 4),
+                Text(problem,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.caption
+                        .copyWith(fontSize: 12, color: AppColors.red)),
+              ],
+              const SizedBox(height: 6),
+              TextButton(
+                onPressed: _page.busy ? null : () => _page.resend(t),
+                child: Text(t.resendCode,
+                    style: AppTypography.label
+                        .copyWith(fontSize: 12.5, color: AppColors.red)),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              QField(
+                icon: Icons.password_outlined,
+                hint: t.codeWord,
+                keyboard: TextInputType.number,
+                controller: _page.code,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

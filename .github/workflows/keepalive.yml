@@ -1,0 +1,41 @@
+name: keepalive
+
+# The API runs on Render's free plan: a service with no traffic for 15 minutes
+# is put to sleep, and the next caller pays a ~13s cold start. One ping every
+# ten minutes keeps it awake.
+#
+# Only this service is pinged. The free plan keeps one always-on service per
+# account, so pinging anything else here would fight this one for it.
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: keepalive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Ping the API health endpoint
+        run: |
+          url="https://fitclub-api-9nnt.onrender.com/api/v1/health"
+          # A sleeping service needs ~15s to answer, so the timeout is generous
+          # and the retries are what keep a slow wake-up from failing the run.
+          for attempt in 1 2 3; do
+            code=$(curl -sS -o /tmp/health.json -w '%{http_code}' --max-time 45 "$url" || true)
+            echo "attempt $attempt: HTTP ${code:-no-response}"
+            if [ "$code" = "200" ]; then
+              cat /tmp/health.json
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::the API did not answer 200 after three attempts"
+          exit 1

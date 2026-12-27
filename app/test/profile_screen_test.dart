@@ -1,0 +1,227 @@
+// The golden images in this file were made on a developer machine: the
+// rasterised text and the Material icons differ between platforms and Flutter
+// versions, so a Linux runner compares them against pixels they will never
+// match. The tag keeps them out of the CI run, which is about the code, and
+// leaves them runnable here with `flutter test`.
+@Tags(['golden'])
+library;
+
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gym_app/core/ui/theme/app_theme.dart';
+import 'package:gym_app/core/ui/widgets/user_avatar.dart';
+import 'package:gym_app/features/auth/domain/entities/app_user.dart';
+import 'package:gym_app/features/auth/domain/repositories/auth_repository.dart';
+import 'package:gym_app/features/auth/domain/usecases/auth_usecases.dart';
+import 'package:gym_app/features/memberships/domain/entities/membership_plan.dart';
+import 'package:gym_app/features/memberships/domain/repositories/membership_repository.dart';
+import 'package:gym_app/features/memberships/domain/usecases/load_membership_offers.dart';
+import 'package:gym_app/features/profile/domain/repositories/avatar_repository.dart';
+import 'package:gym_app/features/profile/presentation/profile_cubit.dart';
+import 'package:gym_app/features/profile/presentation/screens/profile_screen.dart';
+import 'package:gym_app/l10n/generated/app_localizations.dart';
+
+Future<void> _loadFonts() async {
+  Future<void> load(String family, List<String> assets) async {
+    final loader = FontLoader(family);
+    for (final asset in assets) {
+      loader.addFont(rootBundle.load(asset));
+    }
+    await loader.load();
+  }
+
+  await load('Inter', [
+    'assets/fonts/Inter-400.ttf',
+    'assets/fonts/Inter-500.ttf',
+    'assets/fonts/Inter-600.ttf',
+    'assets/fonts/Inter-700.ttf',
+  ]);
+  final iconFile = File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  if (iconFile.existsSync()) {
+    final bytes = await iconFile.readAsBytes();
+    final iconLoader = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.view(bytes.buffer)));
+    await iconLoader.load();
+  }
+  await load('BarlowCondensed', [
+    'assets/fonts/BarlowCondensed-700.ttf',
+    'assets/fonts/BarlowCondensed-800.ttf',
+  ]);
+  await load('Cairo', [
+    'assets/fonts/Cairo-400.ttf',
+    'assets/fonts/Cairo-600.ttf',
+    'assets/fonts/Cairo-700.ttf',
+  ]);
+}
+
+/// A profile page, rendered from the real controller with fake readers.
+///
+/// Two things this pins: a coach and a client are different pages rather than
+/// one page with a different name, and a person with no photo gets his initial
+/// rather than a grey block. The photo case is a real image served to
+/// Image.network, so the shot shows what a phone shows.
+
+/// Serves a real photo to Image.network inside the test.
+class _PhotoHttp extends HttpOverrides {
+  _PhotoHttp(this.bytes);
+  final Uint8List bytes;
+
+  @override
+  HttpClient createHttpClient(SecurityContext? context) => _PhotoClient(bytes);
+}
+
+class _PhotoClient implements HttpClient {
+  // Every other member is unused; the image only needs getUrl and close.
+  _PhotoClient(this.bytes);
+  final Uint8List bytes;
+
+  @override
+  Future<HttpClientRequest> getUrl(Uri url) async => _PhotoRequest(bytes);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+class _PhotoRequest implements HttpClientRequest {
+  _PhotoRequest(this.bytes);
+  final Uint8List bytes;
+
+  @override
+  Future<HttpClientResponse> close() async => _PhotoResponse(bytes);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+class _PhotoResponse implements HttpClientResponse {
+  _PhotoResponse(this.bytes);
+  final Uint8List bytes;
+
+  @override
+  int get statusCode => 200;
+
+  @override
+  int get contentLength => bytes.length;
+
+  @override
+  HttpClientResponseCompressionState get compressionState =>
+      HttpClientResponseCompressionState.notCompressed;
+
+  @override
+  StreamSubscription<List<int>> listen(void Function(List<int>)? onData,
+          {Function? onError, void Function()? onDone, bool? cancelOnError}) =>
+      Stream<List<int>>.fromIterable([bytes]).listen(onData,
+          onError: onError, onDone: onDone, cancelOnError: cancelOnError);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+class _Auth implements AuthRepository {
+  @override
+  Future<void> verifyResetCode(
+      {required String email, required String code}) async {}
+
+  _Auth(this.user);
+  final AppUser user;
+
+  @override
+  Future<AppUser?> currentUser() async => user;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+class _Memberships implements MembershipRepository {
+  @override
+  Future<MembershipOffers> load() async => const MembershipOffers(
+        plans: [],
+        coachName: 'Ahmed Khaled',
+        active: ActiveMembership(
+          planName: 'Pro',
+          priceMinor: 129900,
+          intervalMonths: 3,
+          status: 'active',
+          coachName: 'Ahmed Khaled',
+        ),
+      );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+class _Avatars implements AvatarRepository {
+  @override
+  Future<String> upload(
+          {required Uint8List bytes, required String extension}) async =>
+      'https://example.test/avatar.jpg';
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+ProfileCubit _controller({required bool photo}) => ProfileCubit(
+      loadCurrentUser: LoadCurrentUser(_Auth(AppUser(
+        id: 'client-1',
+        role: UserRole.client,
+        fullName: 'Mahmoud Mohamed',
+        phone: '01023117751',
+        avatarUrl: photo ? 'https://example.test/avatar.jpg?v=1' : null,
+      ))),
+      loadOffers: LoadMembershipOffers(_Memberships()),
+      avatarRepository: _Avatars(),
+    );
+
+void main() {
+  setUpAll(_loadFonts);
+
+  {
+    for (final photo in [true, false]) {
+      for (final locale in [const Locale('en'), const Locale('ar')]) {
+        final label = 'client-${photo ? 'photo' : 'nophoto'}'
+            '-${locale.languageCode}';
+        testWidgets('profile, $label', (tester) async {
+          final photoBytes = File('assets/images/avatar.jpg').readAsBytesSync();
+          HttpOverrides.global = _PhotoHttp(photoBytes);
+          addTearDown(() => HttpOverrides.global = null);
+
+          tester.view.physicalSize = const Size(672, 1960);
+          tester.view.devicePixelRatio = 2.0;
+          addTearDown(tester.view.reset);
+
+          final controller = _controller(photo: photo);
+          await controller.load();
+
+          await tester.pumpWidget(MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.dark,
+            locale: locale,
+            supportedLocales: const [Locale('en'), Locale('ar')],
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: ProfileScreen(
+              controller: controller,
+              onOpenFormCheck: () {},
+              onSignOut: () async {},
+            ),
+          ));
+          // The photo decodes asynchronously, so the frame is pumped twice.
+          await tester.runAsync(() async {
+            await Future<void>.delayed(const Duration(milliseconds: 120));
+          });
+          await tester.pump();
+          // What the page is, not just what it looks like.
+          expect(find.text('YOUR COACH'),
+              locale.languageCode == 'en' ? findsOneWidget : findsNothing);
+          expect(find.byType(UserAvatar), findsWidgets);
+          await expectLater(find.byType(MaterialApp),
+              matchesGoldenFile('goldens/profile-$label.png'));
+        });
+      }
+    }
+  }
+}
