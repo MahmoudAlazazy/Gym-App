@@ -8,6 +8,7 @@ import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/utils/week_days.dart';
 import '../../../../core/ui/navigation/app_routes.dart';
+import '../../../../core/ui/widgets/pull_to_refresh.dart';
 import '../../domain/entities/week_plan.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -274,7 +275,10 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: PullToRefresh(
+          onRefresh: widget.controller?.load,
+          child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(12, 34, 12, 84),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -370,7 +374,7 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
                 ..._sessionList(),
             ],
           ),
-        ),
+        )),
       ),
     );
   }

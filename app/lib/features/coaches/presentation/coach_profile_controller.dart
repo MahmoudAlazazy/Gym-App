@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../memberships/domain/entities/membership_plan.dart';
@@ -27,8 +29,8 @@ class CoachProfileController extends ChangeNotifier {
       active = initialActive;
       return;
     }
-    _readOffers();
-    _readPlans();
+    unawaited(_readOffers());
+    unawaited(_readPlans());
   }
 
   /// Reads the coach's own memberships. Null with no API: the section then keeps
@@ -85,11 +87,11 @@ class CoachProfileController extends ChangeNotifier {
 
   void choose(int index) => _change(() => selected = index);
 
-  void _readOffers() {
+  Future<void> _readOffers() async {
     final offers = loadOffers;
     final id = coachId;
     if (offers == null || id == null) return;
-    offers().then((value) {
+    await offers().then((value) {
       if (_disposed) return;
       final held = value.active;
       _change(() {
@@ -103,13 +105,13 @@ class CoachProfileController extends ChangeNotifier {
     });
   }
 
-  void _readPlans() {
+  Future<void> _readPlans() async {
     final read = loadPlans;
     final id = coachId;
     if (read == null || id == null) return;
     // A failure leaves the section empty and the button off rather than showing
     // a price he never set.
-    read(id).then((loaded) {
+    await read(id).then((loaded) {
       if (_disposed) return;
       _change(() {
         plans = loaded;
@@ -137,14 +139,18 @@ class CoachProfileController extends ChangeNotifier {
 
   /// Asks for the tiers again, after a failed read.
   void retry() {
-    final read = loadPlans;
-    final id = coachId;
-    if (read == null || id == null) return;
+    unawaited(refresh());
+  }
+
+  /// Reads the page again: the coach's tiers and the membership he holds with
+  /// him. A pull from the top runs this, so the spinner lasts as long as the
+  /// two reads and the page keeps what it was showing while they run.
+  Future<void> refresh() async {
     _change(() {
       plansFailed = false;
       plansLoaded = false;
       plansError = null;
     });
-    _readPlans();
+    await Future.wait<void>([_readPlans(), _readOffers()]);
   }
 }

@@ -8,6 +8,7 @@ import '../../../../core/ui/widgets/coach_photo.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/widgets/script_text.dart';
+import '../../../../core/ui/widgets/pull_to_refresh.dart';
 import '../../domain/entities/chat_message.dart';
 import 'chat_bubble.dart';
 import 'chat_recording_bar.dart';
@@ -108,6 +109,7 @@ class ChatThreadArea extends StatelessWidget {
     required this.progressFor,
     required this.onMenu,
     required this.onLoadOlder,
+    this.onRefresh,
   });
 
   final AppLocalizations l;
@@ -123,6 +125,10 @@ class ChatThreadArea extends StatelessWidget {
   final double? Function(String? clientToken) progressFor;
   final void Function(ChatMessage message) onMenu;
   final VoidCallback onLoadOlder;
+
+  /// Reads the thread again, on a pull. The list is anchored to the bottom, so
+  /// the pull is at that end. Null when there is no thread to read.
+  final Future<void> Function()? onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -163,7 +169,10 @@ class ChatThreadArea extends StatelessWidget {
         }
         return false;
       },
-      child: ListView.separated(
+      child: PullToRefresh(
+        onRefresh: onRefresh,
+        child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
         reverse: true,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
         itemCount: messages.length,
@@ -177,7 +186,7 @@ class ChatThreadArea extends StatelessWidget {
             onMenu: () => onMenu(message),
           );
         },
-      ),
+      )),
     );
   }
 }

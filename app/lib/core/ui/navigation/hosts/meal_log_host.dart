@@ -138,6 +138,9 @@ class _MealLogHostState extends State<MealLogHost> {
           ? (_) => _openPlan()
           : (widget.onAddEntry == null ? null : _addEntry),
       onAddPhoto: widget.onAddPhoto == null ? null : _addPhoto,
+      // The same read the screen opens with, so a pull shows the server's day
+      // rather than the rows already on screen.
+      onRefresh: widget.load == null ? null : _load,
     );
   }
 }

@@ -7,6 +7,7 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/widgets/script_text.dart';
+import '../../../../core/ui/widgets/pull_to_refresh.dart';
 import '../../domain/entities/app_notification.dart';
 import '../notification_copy.dart';
 import '../notification_time.dart';
@@ -106,14 +107,17 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                 body: l.notificationsEmpty,
                               ),
                             )
-                          : ListView.separated(
+                          : PullToRefresh(
+                              onRefresh: controller.load,
+                              child: ListView.separated(
+                              physics: const AlwaysScrollableScrollPhysics(),
                               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                               itemCount: items.length,
                               separatorBuilder: (_, __) =>
                                   const SizedBox(height: 10),
                               itemBuilder: (context, i) =>
                                   _tile(l, controller, items[i]),
-                            ),
+                            )),
             ),
             if (controller != null && controller.hasUnread)
               Padding(

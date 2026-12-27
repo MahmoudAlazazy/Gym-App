@@ -10,6 +10,7 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/app_chip.dart';
+import '../../../../core/ui/widgets/pull_to_refresh.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../domain/entities/coach.dart';
 
@@ -311,7 +312,10 @@ class _CoachesScreenState extends State<CoachesScreen> {
                                         .copyWith(fontSize: 13.5)),
                       ),
                     )
-                  : ListView.separated(
+                  : PullToRefresh(
+                      onRefresh: widget.controller?.load,
+                      child: ListView.separated(
+                      physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.fromLTRB(14, 0, 14, 84),
                       itemCount: cards.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 18),
@@ -335,7 +339,7 @@ class _CoachesScreenState extends State<CoachesScreen> {
                                   ),
                         );
                       },
-                    ),
+                    )),
             ),
           ],
         ),

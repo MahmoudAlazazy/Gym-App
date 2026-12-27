@@ -9,6 +9,7 @@ import '../../../../core/ui/widgets/forward_arrow.dart';
 import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/widgets/section_title.dart';
 import '../../../../core/ui/widgets/user_avatar.dart';
+import '../../../../core/ui/widgets/pull_to_refresh.dart';
 import '../../data/api_water_repository.dart';
 import '../../domain/water_reminders.dart';
 import '../widgets/home_rows.dart';
@@ -206,7 +207,10 @@ class _HomeScreenState extends State<HomeScreen> {
       body: Column(
         children: [
           Expanded(
-            child: SingleChildScrollView(
+            child: PullToRefresh(
+                onRefresh: widget.controller?.load,
+                child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
               // The status bar plus the design's own gap, with a floor so a
               // render with no inset still shows the breathing room he drew.
               // The last 84 is the floating button's room at the end of the list.
@@ -270,7 +274,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           widget.waterReminder ?? ServiceLocator.waterReminder),
                 ],
               ),
-            ),
+            )),
           ),
           if (widget.showTabBar) _tabBar(),
         ],

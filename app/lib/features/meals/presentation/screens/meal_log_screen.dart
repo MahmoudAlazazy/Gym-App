@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
+import '../../../../core/ui/widgets/pull_to_refresh.dart';
 import '../../domain/entities/meal_entry.dart';
 import '../../../targets/domain/entities/nutrition_target.dart';
 import '../../../nutrition/domain/nutrition_plan.dart';
@@ -24,6 +25,7 @@ class MealLogScreen extends StatelessWidget {
     this.photos = const {},
     this.onAddEntry,
     this.onAddPhoto,
+    this.onRefresh,
     this.onOpenEntry,
   });
 
@@ -45,6 +47,10 @@ class MealLogScreen extends StatelessWidget {
 
   final void Function(MealSlot slot)? onAddEntry;
   final void Function(MealSlot slot)? onAddPhoto;
+
+  /// Reads the day again, on a pull from the top. Null when the screen has
+  /// nothing to read, and then a pull does nothing.
+  final Future<void> Function()? onRefresh;
   final void Function(MealEntry entry)? onOpenEntry;
 
   bool get _live => onAddEntry != null;
@@ -57,7 +63,10 @@ class MealLogScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: ListView(
+        child: PullToRefresh(
+          onRefresh: onRefresh,
+          child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
           children: [
             Text(t.mealCheckIn, style: AppTypography.screenTitle),
@@ -79,7 +88,7 @@ class MealLogScreen extends StatelessWidget {
                       AppTypography.caption.copyWith(color: AppColors.textDim)),
             ],
           ],
-        ),
+        )),
       ),
     );
   }

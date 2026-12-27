@@ -5,6 +5,7 @@ import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
+import '../../../../core/ui/widgets/pull_to_refresh.dart';
 import '../../../../core/utils/week_days.dart';
 import '../../domain/entities/progress_summary.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -66,7 +67,10 @@ class _ProgressScreenState extends State<ProgressScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: PullToRefresh(
+          onRefresh: widget.controller?.load,
+          child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(12, 34, 12, 84),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -98,7 +102,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               ],
             ],
           ),
-        ),
+        )),
       ),
     );
   }

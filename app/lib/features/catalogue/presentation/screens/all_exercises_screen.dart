@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
+import '../../../../core/ui/widgets/pull_to_refresh.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/catalogue_exercise.dart';
 import '../../domain/usecases/browse_catalogue.dart';
@@ -272,7 +273,10 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
                 .copyWith(color: AppColors.textSecondary)),
       );
     }
-    return GridView.builder(
+    return PullToRefresh(
+      onRefresh: _ctl.load,
+      child: GridView.builder(
+      physics: const AlwaysScrollableScrollPhysics(),
       controller: _scroll,
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -292,6 +296,6 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
         onTap:
             widget.onOpen == null ? null : () => widget.onOpen!(_ctl.rows[i]),
       ),
-    );
+    ));
   }
 }

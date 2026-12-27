@@ -335,6 +335,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 progressFor: (token) => cubit?.state.progressFor(token),
                 onMenu: _showMessageMenu,
                 onLoadOlder: () => cubit?.loadOlder(),
+                onRefresh: cubit?.load,
               ),
             ),
             // Typing is presence, so it is only ever shown while the other

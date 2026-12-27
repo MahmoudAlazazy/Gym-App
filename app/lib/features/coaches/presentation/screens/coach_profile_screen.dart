@@ -13,6 +13,7 @@ import '../widgets/coach_profile_parts.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
+import '../../../../core/ui/widgets/pull_to_refresh.dart';
 import '../../../memberships/domain/entities/membership_plan.dart';
 import '../specialty_labels.dart';
 import '../../../memberships/domain/usecases/load_membership_offers.dart';
@@ -178,11 +179,14 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
       backgroundColor: AppColors.background,
       body: Stack(
         children: [
-          SingleChildScrollView(
+          PullToRefresh(
+            onRefresh: _page.refresh,
+            child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.only(
                 bottom: 132 + MediaQuery.of(context).padding.bottom),
             child: body,
-          ),
+          )),
           if (_chosenPlan != null && _page.active == null)
             Positioned(
               left: 17,
