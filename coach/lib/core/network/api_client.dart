@@ -263,7 +263,15 @@ class ApiClient {
             )
             .timeout(timeout);
         if (response.statusCode != 200) {
-          await _tokens.clear();
+          // Only a refusal ends the session. A 5xx or a 429 says nothing about
+          // the refresh token: a server waking from sleep answers 502/503, and
+          // clearing the pair for that signed a coach out of a session that was
+          // still good every time he opened the app on a cold server.
+          if (response.statusCode == 400 ||
+              response.statusCode == 401 ||
+              response.statusCode == 403) {
+            await _tokens.clear();
+          }
           return;
         }
         final decoded = _decode(response.body);
