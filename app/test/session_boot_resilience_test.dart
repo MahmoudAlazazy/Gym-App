@@ -13,6 +13,9 @@ import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/features/auth/domain/entities/app_user.dart';
 import 'package:gym_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:gym_app/features/auth/domain/usecases/auth_usecases.dart';
+import 'package:gym_app/features/onboarding/domain/entities/goal_profile.dart';
+import 'package:gym_app/features/onboarding/domain/repositories/goal_profile_repository.dart';
+import 'package:gym_app/features/onboarding/domain/usecases/goal_usecases.dart';
 import 'package:gym_app/features/onboarding/presentation/screens/splash_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -30,6 +33,26 @@ class _ExpiredSession implements AuthRepository {
   Future<AppUser?> currentUser() async =>
       throw const AppException('Your session ended. Sign in again.',
           code: 'session_expired');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// A session read that answers, so the gate moves on to the questionnaire.
+class _SignedIn implements AuthRepository {
+  @override
+  Future<AppUser?> currentUser() async =>
+      const AppUser(id: 'u1', role: UserRole.client, fullName: 'أحمد');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// A questionnaire read that never answers: the second request on the boot
+/// path, and the one that used to have no budget of its own.
+class _SilentQuestionnaire implements GoalProfileRepository {
+  @override
+  Future<GoalProfile?> load() => Completer<GoalProfile?>().future;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -82,6 +105,25 @@ void main() {
     final gate = SessionGate(loadCurrentUser: LoadCurrentUser(_ExpiredSession()));
     final decision = await gate.decide();
     expect(decision.destination, SessionDestination.onboarding);
+  });
+
+  test('a questionnaire read that never answers still opens the app', () async {
+    final gate = SessionGate(
+      loadCurrentUser: LoadCurrentUser(_SignedIn()),
+      loadGoalProfile: LoadGoalProfile(_SilentQuestionnaire()),
+      // The real budget is forty-five seconds; the behaviour is the same at any
+      // length, and a test may not wait that long.
+      bootBudget: const Duration(milliseconds: 50),
+    );
+    final started = DateTime.now();
+    final decision = await gate.decide();
+    final waited = DateTime.now().difference(started);
+
+    // The account is known and signed in, so the app opens and the
+    // questionnaire is one screen away - never the retry screen, and never a
+    // splash held for the client's three sixty-second attempts.
+    expect(decision.destination, SessionDestination.clientStart);
+    expect(waited, lessThan(const Duration(seconds: 2)));
   });
 
   test('a keystore that never answers does not hold the sign-in', () async {

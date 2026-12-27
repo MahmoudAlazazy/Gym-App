@@ -54,7 +54,7 @@ class SessionGate {
   const SessionGate({
     this.loadCurrentUser,
     this.loadGoalProfile,
-    this.bootBudget = const Duration(seconds: 12),
+    this.bootBudget = const Duration(seconds: 45),
   });
 
   final LoadCurrentUser? loadCurrentUser;
@@ -62,11 +62,22 @@ class SessionGate {
 
   /// How long the splash may spend asking the server who this is.
   ///
-  /// The read itself retries three times at 35 seconds each, so an unreachable
-  /// or sleeping server used to hold the first screen for up to 105 seconds
-  /// before it said anything. Twelve seconds is longer than a cold start of the
-  /// deployed API measured here (12.8 s) and short enough that nobody waits on
-  /// a blank brand frame; the app retries from its own screens afterwards.
+  /// The read itself retries three times, so an unreachable or sleeping server
+  /// used to hold the first screen for up to three minutes before it said
+  /// anything. A budget is still right: the first screen must not be a blank
+  /// brand frame for ever.
+  ///
+  /// The number is the deployed API's own cold start, measured twice from
+  /// outside: 12.8 s when this was written, 12.34 s on 27 Dec 2026 - and that
+  /// was `/api/health`, the lightest endpoint there is. `/auth/me` has to wake
+  /// the same instance and then read the account, so it is slower, and a phone
+  /// on 4G adds the radio's own time on top. A twelve-second budget therefore
+  /// lost the race it was supposed to win: the gate gave up while the server
+  /// was still waking, the person saw "the server is taking a while", and the
+  /// retry then worked because the instance was awake by then. Forty-five
+  /// seconds is more than three times the measured wake, still under the
+  /// client's own sixty-second request timeout, and it is the one budget the
+  /// whole boot path uses.
   final Duration bootBudget;
 
   Future<SessionDecision> decide() async {
@@ -126,7 +137,7 @@ class SessionGate {
     final readGoal = loadGoalProfile;
     if (readGoal != null) {
       try {
-        final goal = await readGoal();
+        final goal = await readGoal().timeout(bootBudget);
         if (goal == null) {
           return const SessionDecision(SessionDestination.clientQuestionnaire);
         }
@@ -137,6 +148,13 @@ class SessionGate {
         // goes into the app, where the questionnaire is one screen away. Before
         // this, the failure escaped decide() and the sign-in left him on the
         // form he had just filled in.
+        return const SessionDecision(SessionDestination.clientStart);
+      } on TimeoutException {
+        // Same reasoning, and the same budget as the read above: this is the
+        // second request the first screen waits on, and without a budget of its
+        // own it could hold the splash for the client's three attempts at sixty
+        // seconds each. A questionnaire that could not be read is one screen
+        // away inside the app, not a reason to keep him on a brand frame.
         return const SessionDecision(SessionDestination.clientStart);
       }
     }
