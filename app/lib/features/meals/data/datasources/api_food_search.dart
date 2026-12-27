@@ -17,12 +17,13 @@ class ApiFoodSearch implements FoodSearchSource {
   static double? _opt(Object? v) =>
       v is num ? v.toDouble() : (v is String ? double.tryParse(v) : null);
 
+  /// A query is a search; no query is the catalogue's own first page, which is
+  /// what the picker opens on: the client sees food before he types anything.
   @override
-  Future<List<FoodHit>> call(String query, {int limit = 25}) async {
+  Future<List<FoodHit>> call(String query, {int limit = 50}) async {
     final trimmed = query.trim();
-    if (trimmed.isEmpty) return const [];
-    final data = await _api
-        .get('/api/v1/catalogue/foods', query: {'q': trimmed, 'limit': limit});
+    final data = await _api.get('/api/v1/catalogue/foods',
+        query: {if (trimmed.isNotEmpty) 'q': trimmed, 'limit': limit});
     final items = data is Map<String, dynamic>
         ? (data['items'] as List<dynamic>? ?? const <dynamic>[])
         : const <dynamic>[];

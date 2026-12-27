@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// The plan screen's rules, without a widget tree: what a meal holds, what a
 /// new amount does to its numbers, and what the coach is told after a write.
 class _Source implements NutritionPlanSource {
-  _Source({this.existing, this.failLoad = false, this.failSave = false});
+  _Source({this.failLoad = false, this.failSave = false});
 
   NutritionPlan? existing;
   final bool failLoad;
@@ -45,7 +45,7 @@ NutritionPlanCubit _cubit(_Source source) => NutritionPlanCubit(
       defaultTitle: 'Omar — خطة',
     );
 
-FoodRow _food({double kcal = 200, double protein = 10}) =>
+FoodRow _food() =>
     const FoodRow(id: 'f-1', name: 'Rice', nameAr: 'أرز', kcal: 200, protein: 10, carbs: 40, fat: 2);
 
 void main() {

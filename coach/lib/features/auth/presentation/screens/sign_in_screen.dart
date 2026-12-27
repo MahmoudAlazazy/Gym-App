@@ -1,5 +1,9 @@
+<<<<<<< HEAD
 // ignore: deprecated_member_use
 import 'package:material_ui/material_ui.dart';
+=======
+import 'package:flutter/material.dart';
+>>>>>>> ab07b01fcfeaa46af7939aaf7635c76ba0a69131
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../coach_onboarding/data/coach_application_repository.dart';

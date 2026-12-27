@@ -27,10 +27,16 @@ class _FoodSearchSheetState extends State<FoodSearchSheet> {
   Timer? _debounce;
   late final FoodSearchCubit _cubit = FoodSearchCubit(source: widget.repository);
 
+  bool _poolAsked = false;
+
   @override
-  void initState() {
-    super.initState();
-    _search('');
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_poolAsked) return;
+    _poolAsked = true;
+    // The catalogue's own page and one page per shelf, before he types: the
+    // sheet opens on food, and a shelf costs no request after that.
+    _cubit.loadPool(failedMessage: widget.l.nutLoadFailed);
   }
 
   @override
@@ -125,11 +131,7 @@ class _FoodSearchSheetState extends State<FoodSearchSheet> {
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: 6),
       child: GestureDetector(
-        onTap: () => _cubit.selectShelf(
-          id,
-          _controller.text,
-          failedMessage: widget.l.nutLoadFailed,
-        ),
+        onTap: () => _cubit.selectShelf(id),
         behavior: HitTestBehavior.opaque,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 11),

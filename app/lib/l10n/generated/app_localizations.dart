@@ -5464,6 +5464,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'After the transfer, upload the receipt below so the subscription is confirmed.'**
   String get paymentSendToHint;
+
+  /// No description provided for @foodCatAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get foodCatAll;
+
+  /// No description provided for @foodCatChicken.
+  ///
+  /// In en, this message translates to:
+  /// **'Chicken'**
+  String get foodCatChicken;
+
+  /// No description provided for @foodCatMeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Meat'**
+  String get foodCatMeat;
+
+  /// No description provided for @foodCatFish.
+  ///
+  /// In en, this message translates to:
+  /// **'Fish'**
+  String get foodCatFish;
+
+  /// No description provided for @foodCatEggs.
+  ///
+  /// In en, this message translates to:
+  /// **'Eggs'**
+  String get foodCatEggs;
+
+  /// No description provided for @foodCatDairy.
+  ///
+  /// In en, this message translates to:
+  /// **'Dairy'**
+  String get foodCatDairy;
+
+  /// No description provided for @foodCatGrains.
+  ///
+  /// In en, this message translates to:
+  /// **'Grains'**
+  String get foodCatGrains;
+
+  /// No description provided for @foodCatVegetables.
+  ///
+  /// In en, this message translates to:
+  /// **'Vegetables'**
+  String get foodCatVegetables;
+
+  /// No description provided for @foodCatFruits.
+  ///
+  /// In en, this message translates to:
+  /// **'Fruits'**
+  String get foodCatFruits;
+
+  /// No description provided for @foodCatNuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Nuts'**
+  String get foodCatNuts;
+
+  /// No description provided for @foodCatLegumes.
+  ///
+  /// In en, this message translates to:
+  /// **'Legumes'**
+  String get foodCatLegumes;
 }
 
 class _AppLocalizationsDelegate

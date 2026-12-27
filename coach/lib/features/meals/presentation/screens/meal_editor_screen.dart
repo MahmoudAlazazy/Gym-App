@@ -13,9 +13,9 @@ import '../../../../core/ui/widgets/load_states.dart';
 import '../../../../core/ui/widgets/primary_button.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
+import '../../../nutrition/food_category.dart';
 import '../../../../core/ui/widgets/section_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../data/meals_repository.dart';
 import '../../domain/coach_meal.dart';
 import '../meal_editor_cubit.dart';
 import '../meals_cubit.dart';
@@ -286,7 +286,8 @@ class _CatalogueSheetState extends State<_CatalogueSheet> {
     super.didChangeDependencies();
     if (_asked) return;
     _asked = true;
-    _cubit.run('');
+    // The catalogue's own page and one page per shelf, before he types.
+    _cubit.loadPool();
   }
 
   @override
@@ -301,6 +302,49 @@ class _CatalogueSheetState extends State<_CatalogueSheet> {
     return BlocBuilder<CatalogueSearchCubit, CatalogueSearchState>(
       bloc: _cubit,
       builder: (context, state) => _sheet(l, state),
+    );
+  }
+
+  /// The shelves: one row, "all" first. Picking one narrows the rows already on
+  /// the phone, so it is instant and asks the server nothing.
+  Widget _shelves(AppLocalizations l, CatalogueSearchState state) => SizedBox(
+        height: 34,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          children: [
+            _shelfChip(l.foodCatAll, 'all', state.shelf),
+            for (final shelf in FoodCategory.shelves)
+              _shelfChip(shelf.label(l), shelf.id, state.shelf),
+          ],
+        ),
+      );
+
+  Widget _shelfChip(String label, String id, String shelf) {
+    final picked = shelf == id;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 6),
+      child: GestureDetector(
+        onTap: () => _cubit.selectShelf(id),
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 11),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: picked ? AppColors.red : AppColors.surfaceAlt,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: picked ? AppColors.red : AppColors.hairline),
+          ),
+          child: ScriptText(
+            label,
+            style: AppTypography.caption.copyWith(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: picked ? Colors.white : AppColors.textSecondary,
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -334,6 +378,7 @@ class _CatalogueSheetState extends State<_CatalogueSheet> {
                   ),
                 ),
               ),
+              _shelves(l, state),
               const SizedBox(height: 12),
               Expanded(
                 child: state.loading
@@ -350,7 +395,7 @@ class _CatalogueSheetState extends State<_CatalogueSheet> {
                             title: l.loadErrorTitle,
                             message: l.loadErrorBody,
                             retryLabel: l.retry,
-                            onRetry: () => _cubit.run(''),
+                            onRetry: _cubit.loadPool,
                           )
                         : state.foods.isEmpty
                             ? Center(

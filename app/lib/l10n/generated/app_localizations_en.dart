@@ -2941,4 +2941,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get paymentSendToHint =>
       'After the transfer, upload the receipt below so the subscription is confirmed.';
+
+  @override
+  String get foodCatAll => 'All';
+
+  @override
+  String get foodCatChicken => 'Chicken';
+
+  @override
+  String get foodCatMeat => 'Meat';
+
+  @override
+  String get foodCatFish => 'Fish';
+
+  @override
+  String get foodCatEggs => 'Eggs';
+
+  @override
+  String get foodCatDairy => 'Dairy';
+
+  @override
+  String get foodCatGrains => 'Grains';
+
+  @override
+  String get foodCatVegetables => 'Vegetables';
+
+  @override
+  String get foodCatFruits => 'Fruits';
+
+  @override
+  String get foodCatNuts => 'Nuts';
+
+  @override
+  String get foodCatLegumes => 'Legumes';
 }

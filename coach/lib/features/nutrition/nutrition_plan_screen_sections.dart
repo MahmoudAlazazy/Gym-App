@@ -45,10 +45,10 @@ extension _NutritionPlanScreenStateSections on _NutritionPlanScreenState {
           ),
         ),
         const SizedBox(height: 14),
-        if (plan!.meals.isEmpty)
+        if (plan.meals.isEmpty)
           SectionCard(child: Text(l.nutEmpty, style: AppTypography.subtitle)),
-        for (final meal in plan!.meals) ...[
-          _mealCard(plan!, meal, l),
+        for (final meal in plan.meals) ...[
+          _mealCard(plan, meal, l),
           const SizedBox(height: 10),
         ],
         const SizedBox(height: 2),

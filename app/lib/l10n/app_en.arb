@@ -1271,5 +1271,16 @@
   "clientPlansSubscribe": "Subscribe to the chosen plan",
   "clientPlansTrialEnded": "Your free trial has ended. Choose a plan to carry on.",
   "paymentSendTo": "Send the money to any of these",
-  "paymentSendToHint": "After the transfer, upload the receipt below so the subscription is confirmed."
+  "paymentSendToHint": "After the transfer, upload the receipt below so the subscription is confirmed.",
+  "foodCatAll": "All",
+  "foodCatChicken": "Chicken",
+  "foodCatMeat": "Meat",
+  "foodCatFish": "Fish",
+  "foodCatEggs": "Eggs",
+  "foodCatDairy": "Dairy",
+  "foodCatGrains": "Grains",
+  "foodCatVegetables": "Vegetables",
+  "foodCatFruits": "Fruits",
+  "foodCatNuts": "Nuts",
+  "foodCatLegumes": "Legumes"
 }

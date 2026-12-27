@@ -39,8 +39,12 @@ Future<void> _loadFonts() async {
     'assets/fonts/BarlowCondensed-700.ttf',
     'assets/fonts/BarlowCondensed-800.ttf',
   ]);
-  final iconFile = File(
-      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconFile = File([
+    '/workspace/flutter-sdk/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+  ].firstWhere((p) => File(p).existsSync(),
+      orElse: () =>
+          '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'));
   if (iconFile.existsSync()) {
     final bytes = await iconFile.readAsBytes();
     await (FontLoader('MaterialIcons')

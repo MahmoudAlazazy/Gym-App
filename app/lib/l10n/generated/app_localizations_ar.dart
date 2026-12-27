@@ -2949,4 +2949,37 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get paymentSendToHint =>
       'بعد التحويل، ارفع صورة الإيصال تحت عشان يتأكد الاشتراك.';
+
+  @override
+  String get foodCatAll => 'الكل';
+
+  @override
+  String get foodCatChicken => 'دواجن';
+
+  @override
+  String get foodCatMeat => 'لحوم';
+
+  @override
+  String get foodCatFish => 'أسماك';
+
+  @override
+  String get foodCatEggs => 'بيض';
+
+  @override
+  String get foodCatDairy => 'ألبان';
+
+  @override
+  String get foodCatGrains => 'نشويات';
+
+  @override
+  String get foodCatVegetables => 'خضار';
+
+  @override
+  String get foodCatFruits => 'فواكه';
+
+  @override
+  String get foodCatNuts => 'مكسرات';
+
+  @override
+  String get foodCatLegumes => 'بقوليات';
 }

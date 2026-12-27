@@ -27,9 +27,13 @@ class _Headline {
 /// above the button with real space, and the whole column respects the bottom
 /// safe area so a gesture-nav phone does not put the button under the bar.
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key, this.onSkip});
+  const OnboardingScreen({super.key, this.onSkip, this.initialSlide = 0});
 
   final VoidCallback? onSkip;
+
+  /// Which slide opens. The app always opens the first; a capture of one slide
+  /// on its own passes its own index, so the strip does not have to be swiped.
+  final int initialSlide;
 
   /// One entry per slide: the artwork, and nothing else. The headline for each
   /// slide is built from copy in [_headlines].
@@ -44,11 +48,11 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  final _pages = PageController();
+  late final _pages = PageController(initialPage: widget.initialSlide);
 
   /// Which slide is showing. A notifier rather than setState: the dots and the
   /// button are the only things a page turn changes.
-  final _index = ValueNotifier<int>(0);
+  late final _index = ValueNotifier<int>(widget.initialSlide);
 
   @override
   void dispose() {
