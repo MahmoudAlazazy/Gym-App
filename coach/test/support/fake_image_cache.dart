@@ -16,10 +16,15 @@ import 'package:flutter_cache_manager/src/result/file_response.dart';
 /// temp directory - no plugin, no database - and fails every other URL, which is
 /// exactly what a screen's "picture did not load" path needs to be tested.
 class FakeImageCache implements BaseCacheManager {
-  FakeImageCache({this.failing = false});
+  FakeImageCache({this.failing = false, Uint8List? picture})
+      : _picture = picture;
 
   /// True when every picture should fail, for the fallback tests.
   final bool failing;
+
+  /// A real picture to answer with, so a capture can show a loaded photo
+  /// instead of the fallback a blank 1x1 leaves.
+  final Uint8List? _picture;
   File? _file;
 
   /// A 1x1 transparent PNG.
@@ -37,7 +42,7 @@ class FakeImageCache implements BaseCacheManager {
     if (existing != null) return existing;
     const fs = LocalFileSystem();
     final file = fs.file('${fs.systemTempDirectory.path}/fake-image-cache.png')
-      ..writeAsBytesSync(_png);
+      ..writeAsBytesSync(_picture ?? _png);
     _file = file;
     return file;
   }

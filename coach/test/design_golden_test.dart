@@ -58,6 +58,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:fit_club_coach/core/ui/widgets/network_photo.dart';
+
+import 'support/fake_image_cache.dart';
 import 'support/frozen_clock.dart';
 import 'support/material_icon_font.dart';
 
@@ -190,13 +196,13 @@ void main() {
     Locale locale = const Locale('ar'),
     DemoBackend? backend,
     bool settleLoads = false,
+    bool withPictures = false,
   }) async {
     tester.view.physicalSize = physical;
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
-      AppScope.demo(
+    final Widget app = AppScope.demo(
         backend: backend ?? DemoBackend(instant: true, at: _fixedNow),
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
@@ -206,7 +212,18 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           home: screen,
         ),
-      ),
+      );
+    await tester.pumpWidget(
+      withPictures
+          ? ImageCacheScope(
+              cacheManager: FakeImageCache(
+                picture: Uint8List.fromList(
+                  File('assets/images/coach_card.jpg').readAsBytesSync(),
+                ),
+              ),
+              child: app,
+            )
+          : app,
     );
     if (settleLoads) {
       // A screen that loads its own data from the scope reads it after the
@@ -491,6 +508,7 @@ void main() {
       ProgramDetailScreen(programId: programs.first.id),
       backend: demo,
       settleLoads: true,
+      withPictures: true,
     );
   });
 
