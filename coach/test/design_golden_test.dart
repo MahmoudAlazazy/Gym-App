@@ -29,7 +29,20 @@ import 'package:fit_club_coach/features/coach_ai_analysis/domain/exercise_spec.d
 import 'package:fit_club_coach/features/coach_ai_analysis/domain/pose.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/presentation/analysis_cubit.dart';
 import 'package:fit_club_coach/features/coach_ai_analysis/presentation/screens/analysis_workspace_screen.dart';
+import 'package:fit_club_coach/features/auth/presentation/screens/session_unreachable_screen.dart';
+import 'package:fit_club_coach/features/form_checks/data/form_checks_repository.dart';
 import 'package:fit_club_coach/features/form_checks/domain/form_check.dart';
+import 'package:fit_club_coach/features/form_checks/presentation/form_checks_cubit.dart';
+import 'package:fit_club_coach/features/form_checks/presentation/screens/form_check_screen.dart';
+import 'package:fit_club_coach/features/form_checks/presentation/screens/form_checks_screen.dart';
+import 'package:fit_club_coach/features/memberships/data/memberships_repository.dart';
+import 'package:fit_club_coach/features/memberships/domain/coach_plan.dart';
+import 'package:fit_club_coach/features/memberships/domain/coach_subscription.dart';
+import 'package:fit_club_coach/features/memberships/presentation/memberships_cubit.dart';
+import 'package:fit_club_coach/features/memberships/presentation/screens/memberships_screen.dart';
+import 'package:fit_club_coach/features/programs/presentation/screens/new_program_screen.dart';
+import 'package:fit_club_coach/features/programs/presentation/screens/program_detail_screen.dart';
+import 'package:fit_club_coach/features/programs/presentation/screens/program_plans_screen.dart';
 import 'package:fit_club_coach/features/home/presentation/home_cubit.dart';
 import 'package:fit_club_coach/features/home/presentation/screens/home_screen.dart';
 import 'package:fit_club_coach/features/meals/presentation/meals_cubit.dart';
@@ -176,6 +189,7 @@ void main() {
     Size physical = const Size(672, 1456),
     Locale locale = const Locale('ar'),
     DemoBackend? backend,
+    bool settleLoads = false,
   }) async {
     tester.view.physicalSize = physical;
     tester.view.devicePixelRatio = 2.0;
@@ -194,6 +208,14 @@ void main() {
         ),
       ),
     );
+    if (settleLoads) {
+      // A screen that loads its own data from the scope reads it after the
+      // first frame; give that read the wall clock it needs, or the picture
+      // catches the screen before the rows arrive.
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 150)),
+      );
+    }
     await tester.runAsync(() async {
       for (final element in find.byType(Image).evaluate()) {
         final widget = element.widget as Image;
@@ -202,6 +224,14 @@ void main() {
     });
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
+    if (settleLoads) {
+      // A card background is a decoration, not an Image widget, so the precache
+      // above never reaches it. Give the decode real time, then paint it.
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      await tester.pump();
+    }
 
     await expectLater(
       find.byType(MaterialApp),
@@ -412,4 +442,150 @@ void main() {
       backend: demo,
     );
   });
+
+  testWidgets('memberships', (tester) async {
+    final demo = DemoBackend(instant: true, at: _fixedNow);
+    final memberships = MembershipsCubit(_Memberships());
+    await memberships.loadMemberships();
+    await shoot(
+      tester,
+      'memberships',
+      MembershipsScreen(controller: memberships),
+      backend: demo,
+    );
+    await memberships.close();
+  });
+
+  testWidgets('form checks', (tester) async {
+    final demo = DemoBackend(instant: true, at: _fixedNow);
+    final checks = FormChecksCubit(_FormChecks());
+    await checks.load();
+    await shoot(
+      tester,
+      'form-checks',
+      FormChecksScreen(controller: checks),
+      backend: demo,
+    );
+    await checks.close();
+  });
+
+  testWidgets('form check', (tester) async {
+    final demo = DemoBackend(instant: true, at: _fixedNow);
+    final checks = FormChecksCubit(_FormChecks());
+    await checks.load();
+    await shoot(
+      tester,
+      'form-check',
+      FormCheckScreen(formCheck: _clips.first, controller: checks),
+      backend: demo,
+    );
+    await checks.close();
+  });
+
+  testWidgets('program detail', (tester) async {
+    final demo = DemoBackend(instant: true, at: _fixedNow);
+    final programs = await demo.loadPrograms();
+    await shoot(
+      tester,
+      'program-detail',
+      ProgramDetailScreen(programId: programs.first.id),
+      backend: demo,
+      settleLoads: true,
+    );
+  });
+
+  testWidgets('program plans', (tester) async {
+    await shoot(tester, 'program-plans', const ProgramPlansScreen(),
+        settleLoads: true);
+  });
+
+  testWidgets('new program', (tester) async {
+    await shoot(tester, 'new-program', const NewProgramScreen());
+  });
+
+  testWidgets('server unreachable', (tester) async {
+    final demo = DemoBackend(instant: true, at: _fixedNow);
+    final session = SessionCubit(demo);
+    await session.restore();
+    await shoot(
+      tester,
+      'server-unreachable',
+      SessionUnreachableScreen(session: session),
+      backend: demo,
+    );
+  });
+}
+
+const _clips = [
+  FormCheck(
+    id: 'clip-1',
+    clientId: 'c1',
+    clientName: 'أحمد سيد',
+    exercise: 'سكوات',
+    videoUrl: 'https://example.test/clip.mp4',
+    status: 'waiting',
+  ),
+  FormCheck(
+    id: 'clip-2',
+    clientId: 'c2',
+    clientName: 'منة الله حسن',
+    exercise: 'رفعة أرضية',
+    videoUrl: 'https://example.test/clip2.mp4',
+    status: 'answered',
+  ),
+];
+
+class _FormChecks implements FormChecksRepository {
+  @override
+  Future<List<FormCheck>> load() async => _clips;
+
+  @override
+  Future<void> markWatched(String id) async {}
+
+  @override
+  Future<void> reply({required String id, required String body}) async {}
+}
+
+class _Memberships implements MembershipsRepository {
+  @override
+  Future<List<CoachPlan>> plans() async => const [];
+
+  @override
+  Future<void> savePlan(CoachPlanDraft draft) async {}
+
+  @override
+  Future<void> retirePlan(String id) async {}
+
+  @override
+  Future<List<CoachSubscription>> subscriptions() async => [
+        CoachSubscription(
+          id: 's1',
+          clientName: 'أحمد سيد',
+          clientEmail: 'ahmed@example.test',
+          planName: 'باقة ١٢ حصة',
+          status: 'active',
+          startedAt: DateTime(2026, 11, 1),
+          currentPeriodEnd: DateTime(2027, 1, 1),
+          priceCents: 240000,
+        ),
+        CoachSubscription(
+          id: 's2',
+          clientName: 'منة الله حسن',
+          clientEmail: 'menna@example.test',
+          planName: 'باقة ٨ حصص',
+          status: 'active',
+          startedAt: DateTime(2026, 12, 1),
+          currentPeriodEnd: DateTime(2027, 1, 1),
+          priceCents: 180000,
+        ),
+      ];
+
+  @override
+  Future<CoachEarnings> earnings() async => const CoachEarnings(
+        commissionPercent: 15,
+        grossCents: 420000,
+        commissionCents: 63000,
+        netCents: 357000,
+        payments: 2,
+      );
 }
