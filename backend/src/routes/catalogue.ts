@@ -215,8 +215,16 @@ route({
   query: z.object({
     q: z.string().trim().max(80).optional(),
     barcode: z.string().trim().max(40).optional(),
+    // One kind of food at a time. The catalogue is thousands of rows and a
+    // client that wants the fruit does not want to page through the meat.
+    type: z
+      .enum(['poultry', 'meat', 'fish', 'eggs', 'dairy', 'carbs', 'vegetables', 'fruits', 'nuts', 'legumes', 'other'])
+      .optional(),
     page: z.coerce.number().int().min(1).default(1),
-    limit: z.coerce.number().int().min(1).max(100).default(20),
+    // A page big enough to hold the whole catalogue, so a client can cache it in
+    // one go. The cap is the largest page this endpoint serves, not a promise of
+    // that many rows.
+    limit: z.coerce.number().int().min(1).max(1000).default(20),
   }),
   handler: async ({ query }: Ctx) => {
     const { page, limit, offset } = pagination(query);
@@ -225,6 +233,10 @@ route({
     if (query.barcode) {
       params.push(query.barcode);
       where.push(`barcode = $${params.length}`);
+    }
+    if (query.type) {
+      params.push(query.type);
+      where.push(`food_type = $${params.length}`);
     }
     // One parameter holds what he typed; the wildcards are added in SQL so the
     // same value can rank the results without a second placeholder.
@@ -245,7 +257,7 @@ route({
     const total = await one<{ count: string }>(`select count(*)::text as count from api.foods ${clause}`, params);
     const order = `order by ${rank}name`;
     const items = await q<any>(
-      `select id, name, name_ar, barcode, kcal, protein_g, carbs_g, fat_g, fibre_g, sugar_g, source
+      `select id, name, name_ar, barcode, kcal, protein_g, carbs_g, fat_g, fibre_g, sugar_g, source, food_type
          from api.foods ${clause} ${order} limit ${limit} offset ${offset}`,
       params,
     );
