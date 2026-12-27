@@ -59,7 +59,7 @@ async function resetRowForCode(email: string, code: string): Promise<any> {
 
 // Eight characters minimum. The old six matched the app's form, which is not a
 // security argument: this account sees a client's weight, injuries and photos.
-const passwordSchema = z.string().min(8, 'Password must be at least 8 characters').max(72);
+export const passwordSchema = z.string().min(8, 'Password must be at least 8 characters').max(72);
 
 const registerBody = z.object({
   email: emailSchema,

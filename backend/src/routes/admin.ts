@@ -7,6 +7,8 @@ import { enqueue } from '../jobs';
 import { addMonths, clientCoachPlatformCents, commission, commissionPercent, platformOwnedCents, platformShareCents, recordPayment, refreshClientsCount, splitPayment } from '../domain';
 import { coachDecisionEmail, sendMail } from '../mailer';
 import { paymentDestinations } from '../plans';
+import { hashPassword } from '../auth';
+import { passwordSchema } from './auth';
 
 const uuid = z.string().uuid();
 
@@ -213,6 +215,40 @@ route({
     }
     await audit({ actorId: user!.id, actorEmail: user!.email, action: 'user.update', entity: 'user', entityId: params.id, details: body });
     return { user: row };
+  },
+});
+
+route({
+  method: 'post',
+  path: '/api/admin/users/:id/password',
+  tag: 'Super Admin',
+  summary: 'Set the password on one account',
+  description:
+    'A password can never be read back, so an account whose password drifted had no way home. This is that way, and it clears the lockout too: the wrong tries that made someone ask for this are the same ones that locked the account.',
+  auth: 'admin',
+  params: z.object({ id: uuid }),
+  body: z.object({ password: passwordSchema }),
+  handler: async ({ params, body, user }: Ctx) => {
+    const row = await one<{ id: string; email: string }>(
+      `select id, email from api.users where id = $1 and deleted_at is null`,
+      [params.id],
+    );
+    if (!row) throw notFound('No such account');
+    await q(
+      `update api.users set password_hash = $2, failed_login_count = 0, locked_until = null, updated_at = now()
+        where id = $1`,
+      [row.id, await hashPassword(body.password)],
+    );
+    // The audit line names the account, never the password.
+    await audit({
+      actorId: user!.id,
+      actorEmail: user!.email,
+      action: 'user.password.set',
+      entity: 'user',
+      entityId: row.id,
+      details: { email: row.email },
+    });
+    return { status: 'updated', email: row.email };
   },
 });
 
