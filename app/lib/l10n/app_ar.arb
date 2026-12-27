@@ -1230,5 +1230,16 @@
   "clientPlansSubscribe": "اشترك في الخطة المختارة",
   "clientPlansTrialEnded": "التجربة المجانية خلصت. اختار خطة عشان تكمّل.",
   "paymentSendTo": "حوّل المبلغ على أي من دول",
-  "paymentSendToHint": "بعد التحويل، ارفع صورة الإيصال تحت عشان يتأكد الاشتراك."
+  "paymentSendToHint": "بعد التحويل، ارفع صورة الإيصال تحت عشان يتأكد الاشتراك.",
+  "foodCatAll": "الكل",
+  "foodCatChicken": "دواجن",
+  "foodCatMeat": "لحوم",
+  "foodCatFish": "أسماك",
+  "foodCatEggs": "بيض",
+  "foodCatDairy": "ألبان",
+  "foodCatGrains": "نشويات",
+  "foodCatVegetables": "خضار",
+  "foodCatFruits": "فواكه",
+  "foodCatNuts": "مكسرات",
+  "foodCatLegumes": "بقوليات"
 }

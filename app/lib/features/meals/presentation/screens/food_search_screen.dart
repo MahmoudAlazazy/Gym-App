@@ -5,11 +5,13 @@ import 'package:gym_app/l10n/generated/app_localizations.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
+import '../../../../core/ui/widgets/app_chip.dart';
 import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../domain/entities/food_hit.dart';
 import '../../domain/entities/meal_entry.dart';
 import '../../domain/food_category.dart';
+import '../../domain/food_shelf.dart';
 import '../food_search_controller.dart';
 import '../widgets/grams_sheet.dart';
 
@@ -44,6 +46,18 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
     search: widget.search,
     initialSlot: widget.initialSlot,
   );
+
+  bool _poolAsked = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_poolAsked) return;
+    _poolAsked = true;
+    // The catalogue's own page and one page per shelf, before he types a letter:
+    // the picker opens on food, not on an empty screen asking for a search.
+    _ctl.loadPool(AppLocalizations.of(context).foodSearchFailed);
+  }
 
   @override
   void dispose() {
@@ -123,7 +137,6 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
               child: TextField(
                 controller: _query,
                 onChanged: _onChanged,
-                autofocus: true,
                 style: AppTypography.subtitle.copyWith(fontSize: 14),
                 decoration: InputDecoration(
                   hintText: t.foodSearchHint,
@@ -133,12 +146,19 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
                 ),
               ),
             ),
-            if (_ctl.busy)
+            _shelves(t),
+            if (_ctl.busy || _ctl.loadingPool)
               const LinearProgressIndicator(minHeight: 2, color: AppColors.red),
             Expanded(
               child: _ctl.hits.isEmpty
                   ? Center(
-                      child: Padding(
+                      child: _ctl.loadingPool
+                          ? const SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2, color: AppColors.red))
+                          : Padding(
                         padding: const EdgeInsets.all(28),
                         child: Text(
                           _ctl.problem ??
@@ -167,6 +187,30 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
       ),
     );
   }
+
+  /// The shelves: one row, "all" first. Picking one narrows the rows already
+  /// on the phone, so it is instant and asks the server nothing.
+  Widget _shelves(AppLocalizations t) => SizedBox(
+        height: 36,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+          children: [
+            _shelfChip(t.foodCatAll, null),
+            for (final shelf in FoodShelf.values)
+              _shelfChip(shelf.label(t), shelf),
+          ],
+        ),
+      );
+
+  Widget _shelfChip(String label, FoodShelf? shelf) => Padding(
+        padding: const EdgeInsetsDirectional.only(end: 7),
+        child: AppChip(
+          label: label,
+          selected: _ctl.shelf == shelf,
+          onTap: () => _ctl.selectShelf(shelf),
+        ),
+      );
 
   /// The picture beside a food, from what the food is.
   ///
