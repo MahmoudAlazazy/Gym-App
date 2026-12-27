@@ -33,7 +33,19 @@ class ApiCoachRepository implements CoachRepository {
       return await _load();
     } on AppException catch (error) {
       // A stored token the server no longer accepts is the same as signed out.
-      if (error.code == 'auth' || error.code == 'session_expired' || error.code == 'unauthorized') {
+      if (error.code == 'session_expired') {
+        // The client clears the pair only when the server actually refused the
+        // refresh. A pair still in the store means the refresh never got an
+        // answer - a sleeping server, a dropped connection - and that is not a
+        // sign-out: the session is kept and the gate offers the retry.
+        final kept = await _tokens.readAccessToken();
+        if (kept != null && kept.isNotEmpty) {
+          throw const AppException('The server did not answer.', code: 'timeout');
+        }
+        _cached = null;
+        return null;
+      }
+      if (error.code == 'auth' || error.code == 'unauthorized') {
         await _tokens.clear();
         _cached = null;
         return null;
