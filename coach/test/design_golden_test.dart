@@ -58,12 +58,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'dart:io';
-import 'dart:typed_data';
-
-import 'package:fit_club_coach/core/ui/widgets/network_photo.dart';
-
-import 'support/fake_image_cache.dart';
 import 'support/frozen_clock.dart';
 import 'support/material_icon_font.dart';
 
@@ -196,13 +190,13 @@ void main() {
     Locale locale = const Locale('ar'),
     DemoBackend? backend,
     bool settleLoads = false,
-    bool withPictures = false,
   }) async {
     tester.view.physicalSize = physical;
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
 
-    final Widget app = AppScope.demo(
+    await tester.pumpWidget(
+      AppScope.demo(
         backend: backend ?? DemoBackend(instant: true, at: _fixedNow),
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
@@ -212,18 +206,7 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           home: screen,
         ),
-      );
-    await tester.pumpWidget(
-      withPictures
-          ? ImageCacheScope(
-              cacheManager: FakeImageCache(
-                picture: Uint8List.fromList(
-                  File('assets/images/coach_card.jpg').readAsBytesSync(),
-                ),
-              ),
-              child: app,
-            )
-          : app,
+      ),
     );
     if (settleLoads) {
       // A screen that loads its own data from the scope reads it after the
@@ -243,11 +226,14 @@ void main() {
     await tester.pumpAndSettle();
     if (settleLoads) {
       // A card background is a decoration, not an Image widget, so the precache
-      // above never reaches it. Give the decode real time, then paint it.
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)),
-      );
-      await tester.pump();
+      // above never reaches it, and a network photo resolves through the cache
+      // manager's own future. Give both the real clock, then paint what landed.
+      for (var i = 0; i < 4; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 150)),
+        );
+        await tester.pump();
+      }
     }
 
     await expectLater(
@@ -508,7 +494,6 @@ void main() {
       ProgramDetailScreen(programId: programs.first.id),
       backend: demo,
       settleLoads: true,
-      withPictures: true,
     );
   });
 

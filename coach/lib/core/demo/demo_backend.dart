@@ -293,19 +293,8 @@ class DemoBackend
         description: 'صدر وكتف وتراي',
         durationMinutes: 65,
         exercises: [
-          SessionExercise(
-              name: 'Bench Press',
-              sets: 4,
-              reps: '8',
-              restSeconds: 120,
-              targetMuscle: 'chest',
-              mediaPath: '/uploads/catalogue/bench-press.jpg'),
-          SessionExercise(
-              name: 'Incline Dumbbell Press',
-              sets: 3,
-              reps: '10',
-              restSeconds: 90,
-              mediaPath: '/uploads/catalogue/incline-press.jpg'),
+          SessionExercise(name: 'Bench Press', sets: 4, reps: '8', restSeconds: 120, targetMuscle: 'chest'),
+          SessionExercise(name: 'Incline Dumbbell Press', sets: 3, reps: '10', restSeconds: 90),
           SessionExercise(name: 'Overhead Press', sets: 3, reps: '8', restSeconds: 90),
           SessionExercise(name: 'Cable Fly', sets: 3, reps: '12', restSeconds: 60),
           SessionExercise(name: 'Triceps Pushdown', sets: 3, reps: '12', restSeconds: 60),
