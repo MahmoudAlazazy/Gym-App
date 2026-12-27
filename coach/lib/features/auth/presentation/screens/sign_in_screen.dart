@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../coach_onboarding/data/coach_application_repository.dart';
 import '../../di/auth_module.dart';

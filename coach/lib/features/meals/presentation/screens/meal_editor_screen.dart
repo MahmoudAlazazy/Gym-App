@@ -16,7 +16,6 @@ import '../../../../core/ui/widgets/script_text.dart';
 import '../../../nutrition/food_category.dart';
 import '../../../../core/ui/widgets/section_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../data/meals_repository.dart';
 import '../../domain/coach_meal.dart';
 import '../meal_editor_cubit.dart';
 import '../meals_cubit.dart';

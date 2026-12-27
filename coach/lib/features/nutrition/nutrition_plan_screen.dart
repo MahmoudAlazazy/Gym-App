@@ -88,8 +88,6 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
     super.dispose();
   }
 
-  static double? scaled(double? per100, double grams) => scaledPer100(per100, grams);
-
   /// The two fields are typed in by the coach, so they are the screen's. They
   /// are filled from the plan the first time it arrives, and never overwritten
   /// after that: what he has typed wins until he saves it.
@@ -253,11 +251,6 @@ class _NutritionPlanScreenState extends State<NutritionPlanScreen> {
       ),
     );
   }
-
-  Widget _bar(Color color) => Container(height: 7, color: color);
-
-  TextStyle _barLabel() =>
-      AppTypography.caption.copyWith(fontSize: 9.5, color: AppColors.textDim);
 
   Widget _bottomBar(AppLocalizations l, NutritionPlanState state) {
     final plan = state.plan;

@@ -10,10 +10,10 @@ import 'package:flutter_test/flutter_test.dart';
 /// The programme being written, without the screen: what a stepper does to the
 /// draft, what a save refuses, and what it says when the server refuses first.
 class _Programs implements ProgramsRepository {
-  _Programs({this.failCreate = false, this.failGrid = false});
+  _Programs({this.failCreate = false});
 
   final bool failCreate;
-  final bool failGrid;
+  bool failGrid = false;
   final List<TrainingProgram> created = [];
   int grids = 0;
 

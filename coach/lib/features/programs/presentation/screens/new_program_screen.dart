@@ -284,17 +284,6 @@ class _NewProgramScreenState extends State<NewProgramScreen> {
       ),
     );
   }
-
-  Widget _exerciseChip(DayDraft day, int index) {
-    final draft = day.exercises[index];
-    return GestureDetector(
-      onTap: () => _editExercise(day, index),
-      onLongPress: () => _cubit.removeExerciseFrom(day, index),
-      behavior: HitTestBehavior.opaque,
-      child: CatalogueThumb(path: draft.exercise.mediaPath, size: 40),
-    );
-  }
-
 }
 
 /// A number with a minus and a plus. Used for weeks, days and the sets of an

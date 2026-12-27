@@ -316,31 +316,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-
-  Widget _badge(String value, String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: const Color(0xCC050505),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.hairlineStrong),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ScriptText(value,
-              style: AppTypography.label.copyWith(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.gold)),
-          const SizedBox(width: 5),
-          ScriptText(label,
-              style: AppTypography.caption.copyWith(fontSize: 9.5)),
-        ],
-      ),
-    );
-  }
-
   Future<void> _confirmSignOut(BuildContext context, AppLocalizations l) async {
     final confirmed = await showDialog<bool>(
       context: context,
