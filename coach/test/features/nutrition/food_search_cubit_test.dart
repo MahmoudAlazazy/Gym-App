@@ -44,16 +44,36 @@ void main() {
     await cubit.close();
   });
 
-  test('a shelf asks for its own word and keeps only its own rows', () async {
+  test('the pool opens on everything and asks for each shelf once', () async {
     final source = _Source(rows: const [
       FoodRow(id: '2', name: 'Chicken breast', kcal: 165),
       FoodRow(id: '1', name: 'Rice', kcal: 130),
     ]);
     final cubit = FoodSearchCubit(source: source);
-    await cubit.search('', failedMessage: 'no');
-    await cubit.selectShelf('chicken', '', failedMessage: 'no');
+    await cubit.loadPool(failedMessage: 'no');
+    // One page of everything, then one page per shelf: the pool is filled
+    // before the coach touches a chip.
+    expect(source.asked.first, '');
+    expect(source.asked.length, greaterThan(1));
+    expect(cubit.state.rows.length, 2);
+    await cubit.close();
+  });
+
+  test('a shelf narrows what the sheet holds, and asks for nothing', () async {
+    final source = _Source(rows: const [
+      FoodRow(id: '2', name: 'Chicken breast', kcal: 165),
+      FoodRow(id: '1', name: 'Rice', kcal: 130),
+    ]);
+    final cubit = FoodSearchCubit(source: source);
+    await cubit.loadPool(failedMessage: 'no');
+    final asked = source.asked.length;
+    cubit.selectShelf('chicken');
+    expect(source.asked.length, asked);
     expect(cubit.state.shelf, 'chicken');
     expect(cubit.state.rows.map((row) => row.name), ['Chicken breast']);
+    // "All" gives the whole pool back.
+    cubit.selectShelf('all');
+    expect(cubit.state.rows.length, 2);
     await cubit.close();
   });
 }

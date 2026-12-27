@@ -6,6 +6,7 @@ import '../../../core/observability/app_log.dart';
 import '../data/meals_repository.dart';
 import '../domain/coach_meal.dart';
 import '../domain/meal_form.dart';
+import '../../nutrition/food_category.dart';
 
 /// What saving the meal ended in, in the screen's words.
 enum MealSaveOutcome { saved, needsName, needsCalories, failed }
@@ -248,22 +249,39 @@ class MealEditorCubit extends Cubit<MealEditorState> {
 /// The shared food catalogue as the sheet shows it: the rows, and whether the
 /// last search is still in the air.
 class CatalogueSearchState {
-  const CatalogueSearchState({this.foods = const [], this.loading = true, this.failure});
+  const CatalogueSearchState({
+    this.foods = const [],
+    this.pool = const [],
+    this.loading = true,
+    this.failure,
+    this.shelf = 'all',
+  });
 
   final List<CatalogueFood> foods;
+
+  /// Every row the sheet holds: the catalogue's own first page and one page per
+  /// shelf, read once when it opens. A shelf narrows this on the phone, so
+  /// picking one asks the server nothing.
+  final List<CatalogueFood> pool;
+
   final bool loading;
   final Object? failure;
+  final String shelf;
 
   CatalogueSearchState copyWith({
     List<CatalogueFood>? foods,
+    List<CatalogueFood>? pool,
     bool? loading,
     Object? failure,
     bool clearFailure = false,
+    String? shelf,
   }) =>
       CatalogueSearchState(
         foods: foods ?? this.foods,
+        pool: pool ?? this.pool,
         loading: loading ?? this.loading,
         failure: clearFailure ? null : (failure ?? this.failure),
+        shelf: shelf ?? this.shelf,
       );
 }
 
@@ -276,13 +294,55 @@ class CatalogueSearchCubit extends Cubit<CatalogueSearchState> {
   /// top of a newer one.
   int _ask = 0;
 
+  /// Fills the pool, then shows it: what the sheet opens on, so the coach sees
+  /// food before he types and every shelf has rows under it.
+  Future<void> loadPool() async {
+    final mine = ++_ask;
+    emit(state.copyWith(loading: true, clearFailure: true));
+    final answers = await Future.wait<List<CatalogueFood>>([
+      for (final query in ['', ...FoodCategory.shelves.map((s) => s.seed)])
+        search(query).catchError((Object _) => const <CatalogueFood>[]),
+    ]);
+    if (isClosed || mine != _ask) return;
+    final seen = <String>{};
+    final loaded = <CatalogueFood>[
+      for (final rows in answers)
+        for (final row in rows)
+          if (seen.add('${row.nameEn}|${row.nameAr ?? ''}')) row,
+    ]..sort((a, b) => a.nameEn.toLowerCase().compareTo(b.nameEn.toLowerCase()));
+    emit(state.copyWith(
+      pool: loaded,
+      foods: _keepTo(loaded),
+      loading: false,
+      clearFailure: true,
+    ));
+  }
+
+  /// A shelf, or "all": pure filtering of what the sheet already holds.
+  void selectShelf(String id) => emit(state.copyWith(
+        shelf: id,
+        foods: _ofShelf(state.pool, id),
+        clearFailure: true,
+      ));
+
+  List<CatalogueFood> _keepTo(List<CatalogueFood> rows) =>
+      _ofShelf(rows, state.shelf);
+
+  static List<CatalogueFood> _ofShelf(List<CatalogueFood> rows, String shelf) =>
+      shelf == 'all'
+          ? rows
+          : rows
+              .where((row) =>
+                  FoodCategory.shelfOf(row.nameEn, nameAr: row.nameAr) == shelf)
+              .toList(growable: false);
+
   Future<void> run(String query) async {
     final mine = ++_ask;
     emit(state.copyWith(loading: true, clearFailure: true));
     try {
       final foods = await search(query);
       if (isClosed || mine != _ask) return;
-      emit(state.copyWith(foods: foods, loading: false, clearFailure: true));
+      emit(state.copyWith(foods: _keepTo(foods), loading: false, clearFailure: true));
     } catch (error) {
       if (isClosed || mine != _ask) return;
       emit(state.copyWith(failure: error, loading: false));
