@@ -75,8 +75,29 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            ndk {
+                // Generate .sym files in BUNDLE-METADATA, as required by
+                // Flutter's release AAB verification.
+                debugSymbolLevel = "FULL"
+            }
         }
     }
+
+    // Some third-party native libraries (notably mediapipe_vision) cannot be
+    // processed by the NDK 28 strip tool on Windows. Keep their symbols in the
+    // bundle so Gradle skips the failing strip step.
+    packaging {
+        jniLibs {
+            keepDebugSymbols += "**/*.so"
+        }
+    }
+}
+
+// AGP's Windows strip task can fail on third-party native libraries (for
+// example MediaPipe). Keep the unstripped .so files instead; this is valid for
+// an AAB and retains symbols for crash diagnostics.
+tasks.matching { it.name == "stripReleaseDebugSymbols" }.configureEach {
+    enabled = false
 }
 
 // A release build without signing material fails here, with the fix in the
