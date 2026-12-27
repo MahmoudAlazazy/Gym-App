@@ -12,6 +12,8 @@ import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/core/network/api_client.dart';
 import 'package:gym_app/core/network/token_store.dart';
 import 'package:gym_app/features/catalogue/domain/entities/catalogue_exercise.dart';
+import 'package:gym_app/features/catalogue/domain/repositories/catalogue_repository.dart';
+import 'package:gym_app/features/catalogue/domain/usecases/browse_catalogue.dart';
 import 'package:gym_app/features/catalogue/presentation/screens/all_exercises_screen.dart';
 import 'package:gym_app/features/chat/presentation/screens/chat_screen.dart';
 import 'package:gym_app/features/checkout/presentation/screens/checkout_screen.dart';
@@ -114,6 +116,44 @@ final MembershipPlan _plan = const MembershipPlan(
   featuresAr: ['١٢ حصة', 'خطة تغذية', 'متابعة على الشات'],
 );
 
+final DateTime _today = DateTime(2026, 12, 27);
+
+final List<MealEntry> _meals = [
+  MealEntry(
+      id: 'm-1',
+      eatenOn: _today,
+      slot: MealSlot.breakfast,
+      name: 'شوفان باللبن والموز',
+      amount: 250,
+      unit: 'جم',
+      energyKcal: 420,
+      proteinG: 22,
+      carbG: 58,
+      fatG: 10),
+  MealEntry(
+      id: 'm-2',
+      eatenOn: _today,
+      slot: MealSlot.lunch,
+      name: 'صدور دجاج مع أرز وسلطة',
+      amount: 450,
+      unit: 'جم',
+      energyKcal: 720,
+      proteinG: 55,
+      carbG: 70,
+      fatG: 18),
+  MealEntry(
+      id: 'm-3',
+      eatenOn: _today,
+      slot: MealSlot.snack,
+      name: 'زبادي يوناني مع لوز',
+      amount: 200,
+      unit: 'جم',
+      energyKcal: 310,
+      proteinG: 18,
+      carbG: 14,
+      fatG: 19),
+];
+
 const List<CatalogueExercise> _exercises = [
   CatalogueExercise(
       id: 'e-1',
@@ -171,6 +211,20 @@ const List<CatalogueExercise> _exercises = [
       targetMuscle: 'Quads'),
 ];
 
+/// The catalogue the library draws from, handed over without a server.
+class _Catalogue implements CatalogueRepository {
+  @override
+  Future<List<CatalogueExercise>> browse(
+          {String query = '',
+          String? bodyPart,
+          String? equipment,
+          int limit = 50}) async =>
+      _exercises;
+
+  @override
+  Future<CatalogueExercise?> byId(String id) async => null;
+}
+
 /// The session the coach assigned, handed over without a server.
 class _DetailSource extends ApiWorkoutDetailSource {
   _DetailSource() : super(ApiClient(tokenStore: InMemoryTokenStore()));
@@ -182,10 +236,10 @@ class _DetailSource extends ApiWorkoutDetailSource {
         coachName: 'Ahmed Khaled',
         focus: ['Chest', 'Shoulders', 'Triceps'],
         exercises: [
-          DetailExercise(id: 'x-1', name: 'Bench press', nameAr: 'بنش برس', sets: 4, reps: '10', targetMuscle: 'Chest', targetWeightKg: 60, restSeconds: 90),
-          DetailExercise(id: 'x-2', name: 'Incline dumbbell press', nameAr: 'بنش دمبل عالي', sets: 3, reps: '12', targetMuscle: 'Chest', targetWeightKg: 22, restSeconds: 75),
-          DetailExercise(id: 'x-3', name: 'Cable fly', nameAr: 'كابل فلاي', sets: 3, reps: '15', targetMuscle: 'Chest', targetWeightKg: 15, restSeconds: 60),
-          DetailExercise(id: 'x-4', name: 'Shoulder press', nameAr: 'كتف أمامي', sets: 4, reps: '10', targetMuscle: 'Shoulders', targetWeightKg: 20, restSeconds: 75),
+          DetailExercise(id: 'x-1', name: 'Bench press', nameAr: 'بنش برس', sets: 4, reps: '10', targetMuscle: 'Chest', targetMuscleAr: 'الصدر', bodyPart: 'Chest', bodyPartAr: 'الصدر', equipment: 'Barbell', equipmentAr: 'بار', targetWeightKg: 60, restSeconds: 90),
+          DetailExercise(id: 'x-2', name: 'Incline dumbbell press', nameAr: 'بنش دمبل عالي', sets: 3, reps: '12', targetMuscle: 'Chest', targetMuscleAr: 'الصدر', bodyPart: 'Chest', bodyPartAr: 'الصدر', equipment: 'Dumbbell', equipmentAr: 'دمبل', targetWeightKg: 22, restSeconds: 75),
+          DetailExercise(id: 'x-3', name: 'Cable fly', nameAr: 'كابل فلاي', sets: 3, reps: '15', targetMuscle: 'Chest', targetMuscleAr: 'الصدر', bodyPart: 'Chest', bodyPartAr: 'الصدر', equipment: 'Cable', equipmentAr: 'كابل', targetWeightKg: 15, restSeconds: 60),
+          DetailExercise(id: 'x-4', name: 'Shoulder press', nameAr: 'كتف أمامي', sets: 4, reps: '10', targetMuscle: 'Shoulders', targetMuscleAr: 'الأكتاف', bodyPart: 'Shoulders', bodyPartAr: 'الأكتاف', equipment: 'Dumbbell', equipmentAr: 'دمبل', targetWeightKg: 20, restSeconds: 75),
         ],
       );
 }
@@ -217,7 +271,8 @@ void main() {
   });
 
   testWidgets('05 the library', (tester) async {
-    await _pump(tester, AllExercisesScreen(exercises: _exercises));
+    await _pump(
+        tester, AllExercisesScreen(browse: BrowseCatalogue(_Catalogue())));
     await _shoot(tester, '05-library-ar');
   });
 
@@ -238,6 +293,9 @@ void main() {
     final cubit = WorkoutDetailCubit(_DetailSource(), 'a-1');
     await cubit.load();
     await _pump(tester, WorkoutDetailScreen(assignmentId: 'a-1', controller: cubit));
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 600)));
+    await tester.pump();
     await _shoot(tester, '07-session-ar');
   });
 
@@ -246,7 +304,9 @@ void main() {
         tester,
         MealLogScreen(
           day: DateTime(2026, 12, 27),
-          entries: const <MealEntry>[],
+          entries: _meals,
+          onAddEntry: (_) {},
+          onAddPhoto: (_) {},
         ));
     await _shoot(tester, '08-meal-day-ar');
   });
