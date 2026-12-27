@@ -315,7 +315,12 @@ Widget clientShell(
       library: AllExercisesScreen(
         browse: ServiceLocator.browseCatalogue,
         favourites: ServiceLocator.favourites,
+        // The catalogue row's own id travels with the page, the same argument
+        // the library route passes: without it the movement has nothing to be
+        // added to a session by, and the same page offered different actions
+        // depending on which list opened it.
         onOpen: (exercise) => context.push(exerciseDetail, extra: ExerciseArgs(
+            id: exercise.id,
             name: exercise.name,
             targetMuscle: exercise.targetMuscle,
             secondaryMuscles: exercise.secondaryMuscles,
