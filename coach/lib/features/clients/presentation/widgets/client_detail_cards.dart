@@ -546,6 +546,11 @@ Widget _pillButton(BuildContext context, String label, VoidCallback onTap) {
 ///
 /// The plate on the end is his own most recent check-in photo, when he has one.
 /// Nothing is drawn there for a client who has never sent a meal.
+/// How tall the approve button is, and how wide the plate is: the reference's
+/// own proportions against the card's width.
+const double _targetsButtonHeight = 32;
+const double _targetsPlateWidth = 104;
+
 Widget clientTargetsCard({
   required BuildContext context,
   required AppLocalizations l,
@@ -568,11 +573,13 @@ Widget clientTargetsCard({
       ),
       child: Stack(
         children: [
+          // The plate runs from the card's top edge down to the button, and
+          // bleeds off the end of the card, as the reference draws it.
           PositionedDirectional(
             end: 0,
             top: 0,
-            bottom: 52,
-            width: 112,
+            bottom: _targetsButtonHeight + 12,
+            width: _targetsPlateWidth,
             child: ShaderMask(
               shaderCallback: (rect) => LinearGradient(
                 begin: Directionality.of(context) == TextDirection.rtl
@@ -582,21 +589,20 @@ Widget clientTargetsCard({
                     ? Alignment.centerLeft
                     : Alignment.centerRight,
                 colors: const [Colors.transparent, Colors.black],
-                stops: const [0, 0.55],
+                stops: const [0, 0.5],
               ).createShader(rect),
               blendMode: BlendMode.dstIn,
               child: _plate(plateUrl),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+            padding: const EdgeInsets.all(12),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 _targetRing(l, kcal),
-                const SizedBox(width: 12),
-                Container(width: 1, height: 96, color: AppColors.hairline),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
+                Container(width: 1, height: 84, color: AppColors.hairline),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -604,7 +610,7 @@ Widget clientTargetsCard({
                       Row(
                         children: [
                           const Icon(Icons.local_florist_rounded,
-                              size: 15, color: AppColors.red),
+                              size: 14, color: AppColors.red),
                           const SizedBox(width: 6),
                           Expanded(
                             child: ScriptText(
@@ -617,20 +623,21 @@ Widget clientTargetsCard({
                           ),
                         ],
                       ),
-                      const SizedBox(height: 9),
+                      const SizedBox(height: 8),
                       Padding(
-                        padding: const EdgeInsetsDirectional.only(end: 88),
+                        padding: const EdgeInsetsDirectional.only(
+                            end: _targetsPlateWidth - 4),
                         child: Row(
                           children: [
                             _macroChip('P', numbers?.proteinG),
-                            const SizedBox(width: 7),
+                            const SizedBox(width: 6),
                             _macroChip('C', numbers?.carbG),
-                            const SizedBox(width: 7),
+                            const SizedBox(width: 6),
                             _macroChip('F', numbers?.fatG),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 11),
+                      const SizedBox(height: 8),
                       _approveButton(l, waiting, onApprove),
                     ],
                   ),
@@ -764,11 +771,17 @@ Widget _macroChip(String letter, int? value) {
               style: AppTypography.caption
                   .copyWith(fontSize: 9.5, color: AppColors.textMuted)),
           const SizedBox(height: 2),
-          ScriptText(
-            value == null ? '—' : '$value',
-            maxLines: 1,
-            style: AppTypography.label
-                .copyWith(fontSize: 12, fontWeight: FontWeight.w700),
+          // A target runs to four digits, and a chip on a small phone is
+          // narrow: the number shrinks to fit rather than losing its last
+          // digit to the edge.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: ScriptText(
+              value == null ? '—' : '$value',
+              maxLines: 1,
+              style: AppTypography.label
+                  .copyWith(fontSize: 12, fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ),
@@ -780,34 +793,37 @@ Widget _approveButton(AppLocalizations l, bool waiting, VoidCallback onTap) {
   return Material(
     key: const ValueKey<String>('targets-action'),
     color: AppColors.red,
-    borderRadius: BorderRadius.circular(11),
+    borderRadius: BorderRadius.circular(_targetsButtonHeight / 2),
     child: InkWell(
-      borderRadius: BorderRadius.circular(11),
+      borderRadius: BorderRadius.circular(_targetsButtonHeight / 2),
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(10, 9, 8, 9),
-        child: Row(
-          children: [
-            const Icon(Icons.check_circle_rounded,
-                size: 16, color: Colors.white),
-            const SizedBox(width: 7),
-            Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: ScriptText(
-                  l.approveTargets,
-                  maxLines: 1,
-                  style: AppTypography.label.copyWith(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white),
+      child: SizedBox(
+        height: _targetsButtonHeight,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(11, 0, 9, 0),
+          child: Row(
+            children: [
+              const Icon(Icons.check_circle_rounded,
+                  size: 16, color: Colors.white),
+              const SizedBox(width: 7),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: ScriptText(
+                    l.approveTargets,
+                    maxLines: 1,
+                    style: AppTypography.label.copyWith(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white),
+                  ),
                 ),
               ),
-            ),
-            const Icon(Icons.chevron_right_rounded,
-                size: 16, color: Colors.white),
-          ],
+              const Icon(Icons.chevron_right_rounded,
+                  size: 16, color: Colors.white),
+            ],
+          ),
         ),
       ),
     ),
@@ -822,21 +838,21 @@ Widget clientPlanCard({
   required VoidCallback onOpen,
 }) {
   return Container(
-    padding: const EdgeInsets.fromLTRB(14, 13, 14, 14),
+    padding: const EdgeInsets.all(12),
     decoration: _cardDecoration(),
     child: Row(
       children: [
         Container(
-          width: 34,
-          height: 34,
+          width: 26,
+          height: 26,
           decoration: BoxDecoration(
             color: const Color(0x26E6171F),
-            borderRadius: BorderRadius.circular(11),
+            borderRadius: BorderRadius.circular(8),
           ),
           child: const Icon(Icons.menu_book_rounded,
-              size: 18, color: AppColors.red),
+              size: 15, color: AppColors.red),
         ),
-        const SizedBox(width: 11),
+        const SizedBox(width: 10),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -844,19 +860,20 @@ Widget clientPlanCard({
               ScriptText(l.nutritionPlanTitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.sectionTitle.copyWith(fontSize: 14)),
-              const SizedBox(height: 4),
+                  style: AppTypography.sectionTitle
+                      .copyWith(fontSize: 15, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 5),
               ScriptText(
                 l.nutritionPlanBlurb,
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,
                 style:
-                    AppTypography.caption.copyWith(fontSize: 10.5, height: 1.4),
+                    AppTypography.caption.copyWith(fontSize: 10, height: 1.5),
               ),
             ],
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
         _outlineButton(
             context, l.nutritionPlanOpenShort, Icons.menu_book_rounded, onOpen),
       ],
@@ -869,28 +886,35 @@ Widget _outlineButton(
   return Material(
     color: Colors.transparent,
     child: InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(17),
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 6, 8),
+        height: 34,
+        padding: const EdgeInsetsDirectional.fromSTEB(6, 0, 3, 0),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(17),
           border: Border.all(color: AppColors.hairlineStrong),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 13, color: Colors.white),
-            const SizedBox(width: 5),
-            ScriptText(label,
-                maxLines: 1,
-                style: AppTypography.caption.copyWith(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white)),
-            const SizedBox(width: 1),
-            _chevron(context, size: 13, color: Colors.white),
-          ],
+        child: SizedBox(
+          width: 73,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 12, color: Colors.white),
+                const SizedBox(width: 4),
+                ScriptText(label,
+                    maxLines: 1,
+                    style: AppTypography.label.copyWith(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white)),
+                const SizedBox(width: 1),
+                _chevron(context, size: 12, color: Colors.white),
+              ],
+            ),
+          ),
         ),
       ),
     ),
@@ -960,6 +984,54 @@ Widget clientMealsSection({
   );
 }
 
+/// The meal's picture on its own: the photo, dark around it, and a way out.
+void _showPhoto(BuildContext context, MealCheckIn meal) {
+  showDialog<void>(
+    context: context,
+    barrierColor: const Color(0xF2050505),
+    builder: (dialogContext) => Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.all(16),
+      child: Stack(
+        alignment: Alignment.topRight,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: AspectRatio(
+              aspectRatio: 3 / 4,
+              child: meal.photoUrl == null
+                  ? const _FoodPhoto()
+                  : NetworkPhoto(
+                      url: meal.photoUrl!,
+                      fit: BoxFit.cover,
+                      decodeWidth: (MediaQuery.of(dialogContext).size.width *
+                              MediaQuery.of(dialogContext).devicePixelRatio)
+                          .round(),
+                      placeholder: const _FoodPhoto(),
+                      fallback: const _FoodPhoto(),
+                    ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: Material(
+              color: const Color(0xCC050505),
+              shape: const CircleBorder(),
+              child: IconButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                tooltip:
+                    MaterialLocalizations.of(dialogContext).closeButtonTooltip,
+                icon: const Icon(Icons.close_rounded,
+                    size: 20, color: Colors.white),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 Widget _mealRow(BuildContext context, AppLocalizations l, MealCheckIn meal,
     VoidCallback onTap) {
   return Material(
@@ -972,25 +1044,31 @@ Widget _mealRow(BuildContext context, AppLocalizations l, MealCheckIn meal,
         decoration: _cardDecoration(),
         child: Row(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: SizedBox(
-                width: 54,
-                height: 54,
-                child: meal.photoUrl == null
-                    ? const _FoodPhoto()
-                    : NetworkPhoto(
-                        url: meal.photoUrl!,
-                        fit: BoxFit.cover,
-                        decodeWidth:
-                            (54 * MediaQuery.of(context).devicePixelRatio)
-                                .round(),
-                        placeholder: const _FoodPhoto(),
-                        fallback: const _FoodPhoto(),
-                      ),
+            // The picture opens the picture; the rest of the row opens the
+            // check-in. A tap on the photo is caught here before the row's own
+            // gesture can take it.
+            GestureDetector(
+              onTap: () => _showPhoto(context, meal),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: SizedBox(
+                  width: 76,
+                  height: 76,
+                  child: meal.photoUrl == null
+                      ? const _FoodPhoto()
+                      : NetworkPhoto(
+                          url: meal.photoUrl!,
+                          fit: BoxFit.cover,
+                          decodeWidth:
+                              (76 * MediaQuery.of(context).devicePixelRatio)
+                                  .round(),
+                          placeholder: const _FoodPhoto(),
+                          fallback: const _FoodPhoto(),
+                        ),
+                ),
               ),
             ),
-            const SizedBox(width: 11),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

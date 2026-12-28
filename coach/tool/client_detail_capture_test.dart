@@ -142,6 +142,17 @@ Future<void> _shoot(WidgetTester tester, String name, Widget screen, Locale loca
     }
   });
   await tester.pumpAndSettle();
+  if (name == 'client-detail-en') {
+    for (final t in tester.widgetList<Text>(find.byType(Text))) {
+      final d = t.data;
+    }
+    final r132 = tester.getRect(find.text('132'));
+    final chip = tester.getRect(find
+        .ancestor(of: find.text('132'), matching: find.byType(Container))
+        .first);
+    {
+    }
+  }
   await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
   if (height < 2000) {
     tester.view.physicalSize = const Size(728, 2600);
@@ -170,6 +181,7 @@ void main() {
     final controller = ClientDetailCubit(repo, _clientId);
     await tester.runAsync(() => controller.load());
     expect(controller.detail, isNotNull, reason: 'live detail came back');
+    final sp = controller.detail!.targets.startingPoint;
     await _shoot(
       tester,
       'client-detail-en',
