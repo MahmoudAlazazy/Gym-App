@@ -1,342 +1,1011 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/network_photo.dart';
-import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../core/ui/widgets/script_text.dart';
-import '../../../../core/ui/widgets/section_card.dart';
+import '../../../../core/ui/widgets/user_avatar.dart';
 import '../../../../core/utils/date_labels.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../sessions/domain/coach_session.dart';
 import '../../domain/client_answers.dart';
 import '../../domain/client_detail.dart';
 import '../../domain/coach_client.dart';
+import '../../domain/nutrition_targets.dart';
 import '../answer_labels.dart';
 
-/// The cards a client's page is made of, out of the screen.
+/// The pieces a client's page is drawn from.
 ///
-/// Each one draws one thing about one client and takes what it draws; the screen
-/// keeps the state, the reads and the sheet that removes a photo.
+/// Each one takes what it draws and nothing else: the screen keeps the reads,
+/// the sheets and the decisions, so a card never talks to the network.
 
-Widget clientIdentity(
-  BuildContext context,
-  AppLocalizations l,
-  CoachClient client,
-) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [Color(0xFF1B0C0E), AppColors.surface],
+const double _radius = 18;
+const Color _cardFill = Color(0xFF121212);
+const Color _wineFill = Color(0xFF1B0C0E);
+
+BoxDecoration _cardDecoration({Gradient? gradient}) => BoxDecoration(
+      color: gradient == null ? _cardFill : null,
+      gradient: gradient,
+      borderRadius: BorderRadius.circular(_radius),
+      border: Border.all(color: AppColors.hairline),
+    );
+
+/// A chevron that points the way the reader reads.
+Widget _chevron(BuildContext context, {double size = 15, Color color = AppColors.textSecondary}) {
+  return Transform.flip(
+    flipX: Directionality.of(context) == TextDirection.rtl,
+    child: Icon(Icons.chevron_right_rounded, size: size, color: color),
+  );
+}
+
+/* ------------------------------- the hero ------------------------------- */
+
+/// The dark band the name sits on: the gym, faded into the page.
+///
+/// The picture carries no person on purpose. Client photos are off in this
+/// build, so a stock face here would say "this is him" and be wrong.
+Widget clientHero({
+  required BuildContext context,
+  required AppLocalizations l,
+  required CoachClient client,
+  required int unread,
+  required VoidCallback onBack,
+  required VoidCallback onBell,
+}) {
+  final name = client.name.isEmpty ? l.clientNoName : client.name;
+  return SizedBox(
+    height: 176,
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset(
+          'assets/images/auth_bg.jpg',
+          fit: BoxFit.cover,
+          alignment: const Alignment(0, 0.75),
+          errorBuilder: (_, __, ___) => const ColoredBox(color: AppColors.surfaceDeep),
         ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.hairline),
-      ),
-      child: Row(
-        children: [
-          UserAvatar(name: client.name, photoUrl: client.avatarUrl, size: 54),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ScriptText(client.name.isEmpty ? l.clientNoName : client.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.title.copyWith(fontSize: 17)),
-                const SizedBox(height: 5),
-                Row(
-                  children: [
-                    if (client.planName != null) ...[
-                      Flexible(
-                        child: Container(
-                          constraints: const BoxConstraints(minWidth: 38),
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
-                          decoration: BoxDecoration(
-                            color: const Color(0x1AE6171F),
-                            borderRadius: BorderRadius.circular(7),
-                            border: Border.all(color: const Color(0x55E6171F)),
-                          ),
-                          child: ScriptText(
-                              client.planNameIn(
-                                      Localizations.localeOf(context)
-                                              .languageCode ==
-                                          'ar') ??
-                                  client.planName!,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.caption
-                                  .copyWith(fontSize: 10, color: AppColors.red)),
-                        ),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x59050505), Color(0x99050505), AppColors.background],
+              stops: [0, 0.72, 1],
+            ),
+          ),
+        ),
+        PositionedDirectional(
+          top: 10,
+          start: 12,
+          end: 12,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _circleButton(
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                onTap: onBack,
+                child: const Icon(Icons.arrow_back_rounded, size: 19, color: Colors.white),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ScriptText(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.title.copyWith(fontSize: 21, height: 1.1),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(height: 3),
+                      ScriptText(
+                        l.fitnessClient,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.caption.copyWith(fontSize: 11.5),
+                      ),
                     ],
-                    if (client.joinedOn != null)
-                      Flexible(
-                        child: ScriptText(
-                          l.joinedOn(DateLabels.short(l, client.joinedOn!)),
-                          style: AppTypography.caption.copyWith(fontSize: 10.5),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  _circleButton(
+                    tooltip: l.openChat,
+                    onTap: onBell,
+                    child: const Icon(Icons.notifications_none_rounded,
+                        size: 20, color: Colors.white),
+                  ),
+                  if (unread > 0)
+                    PositionedDirectional(
+                      top: 6,
+                      end: 6,
+                      child: Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: AppColors.red,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: AppColors.background, width: 1.4),
                         ),
                       ),
-                  ],
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+Widget _circleButton({
+  required Widget child,
+  required VoidCallback onTap,
+  String? tooltip,
+}) {
+  return Tooltip(
+    message: tooltip ?? '',
+    child: Material(
+      color: const Color(0x66000000),
+      shape: const CircleBorder(side: BorderSide(color: AppColors.hairlineStrong)),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox(width: 40, height: 40, child: Center(child: child)),
+      ),
+    ),
+  );
+}
+
+/* ----------------------------- the identity ----------------------------- */
+
+/// Who he is, what he bought, and how much he has trained this week.
+Widget clientIdentityCard(BuildContext context, AppLocalizations l, CoachClient client) {
+  final arabic = Localizations.localeOf(context).languageCode == 'ar';
+  final plan = client.planNameIn(arabic);
+  final name = client.name.isEmpty ? l.clientNoName : client.name;
+
+  return Container(
+    padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+    decoration: _cardDecoration(
+      gradient: const LinearGradient(
+        begin: AlignmentDirectional.topStart,
+        end: AlignmentDirectional.bottomEnd,
+        colors: [_wineFill, _cardFill],
+      ),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        SizedBox(
+          width: 68,
+          height: 68,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(
+                child: Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: const Color(0x66E6171F), width: 1.6),
+                  ),
+                  child: UserAvatar(name: client.name, size: 60),
+                ),
+              ),
+              PositionedDirectional(
+                bottom: 0,
+                end: 2,
+                child: Container(
+                  width: 22,
+                  height: 22,
+                  decoration: BoxDecoration(
+                    color: AppColors.red,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: _wineFill, width: 1.6),
+                  ),
+                  child: const Icon(Icons.workspace_premium_rounded,
+                      size: 12, color: Colors.white),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 11),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ScriptText(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.title.copyWith(fontSize: 18, height: 1.1),
+              ),
+              if (plan != null) ...[
+                const SizedBox(height: 7),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+                  decoration: BoxDecoration(
+                    color: const Color(0x26E6171F),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0x59E6171F)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.calendar_month_rounded,
+                          size: 11, color: AppColors.red),
+                      const SizedBox(width: 5),
+                      ScriptText(
+                        plan,
+                        maxLines: 1,
+                        style: AppTypography.caption.copyWith(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.red),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              if (client.joinedOn != null) ...[
+                const SizedBox(height: 7),
+                ScriptText(
+                  l.joinedOn(DateLabels.short(l, client.joinedOn!)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.caption.copyWith(fontSize: 10.5, color: AppColors.textMuted),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(width: 6),
+        Container(width: 1, height: 56, color: AppColors.hairlineStrong),
+        const SizedBox(width: 8),
+        SizedBox(
+          width: 88,
+          child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.bar_chart_rounded, size: 19, color: AppColors.red),
+            const SizedBox(height: 6),
+            ScriptText(
+              l.sessionsThisWeek,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              style: AppTypography.caption.copyWith(fontSize: 8.5, height: 1.2),
+            ),
+            const SizedBox(height: 2),
+            ScriptText(
+              '${client.sessionsThisWeek}',
+              style: AppTypography.title.copyWith(fontSize: 24, height: 1, color: AppColors.red),
+            ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/* ------------------------------- the tiles ------------------------------- */
+
+/// Goal, weight, height and age, in one row, each in its own tile.
+Widget clientStatTiles(AppLocalizations l, ClientAnswers? answers) {
+  final tiles = <({IconData icon, String label, String? value})>[
+    (icon: Icons.fitness_center_rounded, label: l.goal, value: AnswerLabels.goal(l, answers?.goal)),
+    (
+      icon: Icons.monitor_weight_outlined,
+      label: l.weightKg,
+      value: answers?.weightKg == null ? null : l.kgUnit('${answers!.weightKg!.round()}'),
+    ),
+    (
+      icon: Icons.straighten_rounded,
+      label: l.heightCm,
+      value: answers?.heightCm == null ? null : l.cmUnit('${answers!.heightCm!.round()}'),
+    ),
+    (icon: Icons.cake_outlined, label: l.age, value: answers?.age?.toString()),
+  ];
+
+  return Row(
+    children: [
+      for (var i = 0; i < tiles.length; i++) ...[
+        if (i > 0) const SizedBox(width: 8),
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 11),
+            decoration: BoxDecoration(
+              color: _cardFill,
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: AppColors.hairline),
+            ),
+            child: Column(
+              children: [
+                Icon(tiles[i].icon, size: 18, color: AppColors.textMuted),
+                const SizedBox(height: 7),
+                ScriptText(
+                  tiles[i].label,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.caption.copyWith(fontSize: 9.5),
+                ),
+                const SizedBox(height: 3),
+                ScriptText(
+                  tiles[i].value ?? l.notAnswered,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.label.copyWith(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: tiles[i].value == null ? AppColors.textDim : Colors.white,
+                  ),
                 ),
               ],
             ),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              ScriptText('${client.sessionsThisWeek}',
-                  style: AppTypography.screenTitle.copyWith(
-                      fontSize: 26, height: 1, fontStyle: FontStyle.normal, color: AppColors.red)),
-              const SizedBox(height: 2),
-              ScriptText(l.sessionsThisWeek,
-                  style: AppTypography.caption.copyWith(fontSize: 9.5)),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ],
+  );
+}
 
-Widget clientAnswersCard(AppLocalizations l, ClientAnswers? answers) {
-    if (answers == null) {
-      return SectionCard(
-        title: l.fromQuestionnaire,
-        child: ScriptText(l.noAnswersYet,
-            style: AppTypography.subtitle
-                .copyWith(fontSize: 13, height: 1.5, color: AppColors.textDim)),
-      );
-    }
-    return SectionCard(
-      title: l.fromQuestionnaire,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          KeyValueRow(label: l.goal, value: AnswerLabels.goal(l, answers.goal), emptyLabel: l.notAnswered),
-          KeyValueRow(label: l.level, value: AnswerLabels.level(l, answers.experience), emptyLabel: l.notAnswered),
-          KeyValueRow(
-            label: l.daysPerWeek,
-            value: answers.daysPerWeek?.toString(),
-            emptyLabel: l.notAnswered,
-          ),
-          KeyValueRow(label: l.place, value: AnswerLabels.place(l, answers.environment), emptyLabel: l.notAnswered),
-          KeyValueRow(
-            label: l.weightKg,
-            value: answers.weightKg == null ? null : l.kgUnit('${answers.weightKg!.round()}'),
-            emptyLabel: l.notAnswered,
-          ),
-          KeyValueRow(
-            label: l.heightCm,
-            value: answers.heightCm == null ? null : l.cmUnit('${answers.heightCm!.round()}'),
-            emptyLabel: l.notAnswered,
-          ),
-          KeyValueRow(label: l.age, value: answers.age?.toString(), emptyLabel: l.notAnswered),
-          KeyValueRow(
-            label: l.preferredTime,
-            value: AnswerLabels.timeOfDay(l, answers.preferredTime),
-            emptyLabel: l.notAnswered,
-          ),
-          if (!answers.completed)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: ScriptText(l.answersDraft,
-                  style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.gold)),
-            ),
-        ],
-      ),
-    );
-  }
+/* ---------------------------- the questionnaire ---------------------------- */
 
-Widget clientProgramCard(AppLocalizations l, CoachClient client) {
-    return SectionCard(
-      title: l.currentProgram,
-      child: client.hasProgram
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ScriptText(client.programTitle!,
-                    style: AppTypography.label.copyWith(fontSize: 14.5, fontWeight: FontWeight.w700)),
-                if (client.programWeek != null && client.programWeeks != null) ...[
-                  const SizedBox(height: 4),
-                  ScriptText(l.weekOfProgram(client.programWeek!, client.programWeeks!),
-                      style: AppTypography.subtitle.copyWith(fontSize: 12)),
-                ],
-              ],
-            )
-          : ScriptText(l.noProgramYet,
-              style: AppTypography.subtitle.copyWith(fontSize: 13, color: AppColors.textDim)),
-    );
-  }
-
-Widget clientUpcomingCard(AppLocalizations l, List<Assignment> upcoming) {
-    return SectionCard(
-      title: l.upcomingSessions,
-      child: upcoming.isEmpty
-          ? ScriptText(l.noUpcoming,
-              style: AppTypography.subtitle.copyWith(fontSize: 13, color: AppColors.textDim))
-          : Column(
-              children: [
-                for (var i = 0; i < upcoming.length; i++)
-                  Padding(
-                    padding: EdgeInsets.only(bottom: i == upcoming.length - 1 ? 0 : 10),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 34,
-                          height: 34,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceRaised,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: ScriptText('${upcoming[i].scheduledFor.day}',
-                              style: AppTypography.label.copyWith(fontSize: 13)),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ScriptText(upcoming[i].title.isEmpty ? l.noProgramYet : upcoming[i].title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.label.copyWith(fontSize: 13.5)),
-                              const SizedBox(height: 2),
-                              ScriptText(
-                                '${DateLabels.day(l, upcoming[i].scheduledFor)} · '
-                                '${DateLabels.time(upcoming[i].scheduledFor)}',
-                                style: AppTypography.caption.copyWith(fontSize: 10.5),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Icon(Icons.check_circle_outline,
-                            size: 15,
-                            color: upcoming[i].sent ? AppColors.green : AppColors.textDim),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-    );
-  }
-
-Widget clientMealsCard(
+/// The four answers he gave that change what the coach writes for him.
+Widget clientQuestionnaireCard(
   BuildContext context,
   AppLocalizations l,
-  List<MealCheckIn> meals, {
-  required void Function(MealCheckIn meal) onRemovePhoto,
+  ClientAnswers? answers, {
+  required VoidCallback onViewDetails,
 }) {
-    return SectionCard(
-      title: l.recentMeals,
-      child: meals.isEmpty
-          ? ScriptText(l.noMealsYet,
-              style: AppTypography.subtitle.copyWith(fontSize: 13, color: AppColors.textDim))
-          : SizedBox(
-              height: 132,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: meals.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 10),
-                itemBuilder: (context, index) {
-                  final meal = meals[index];
-                  return Container(
-                    width: 104,
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceRaised,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppColors.hairline),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(
-                          height: 74,
-                          width: double.infinity,
-                          child: meal.photoUrl == null
-                              ? const ColoredBox(
-                                  color: AppColors.surfaceCard,
-                                  child: Icon(Icons.restaurant_outlined,
-                                      size: 20, color: AppColors.textDim),
-                                )
-                              : Stack(
-                                  fit: StackFit.expand,
-                                  children: [
-                                    NetworkPhoto(
-                                        url: meal.photoUrl!,
-                                        fit: BoxFit.cover,
-                                        decodeWidth: (104 *
-                                                MediaQuery.of(context)
-                                                    .devicePixelRatio)
-                                            .round(),
-                                        placeholder: const ColoredBox(
-                                            color: AppColors.surfaceCard),
-                                        fallback: const ColoredBox(
-                                              color: AppColors.surfaceCard,
-                                              child: Icon(
-                                                  Icons.restaurant_outlined,
-                                                  size: 20,
-                                                  color: AppColors.textDim),
-                                            )),
-                                    // The wrong photo can be the client's own
-                                    // mistake; the coach can take it off without
-                                    // touching the entry.
-                                    Positioned(
-                                      top: 2,
-                                      left: 2,
-                                      child: GestureDetector(
-                                        onTap: () => onRemovePhoto(meal),
-                                        child: Container(
-                                          width: 22,
-                                          height: 22,
-                                          decoration: const BoxDecoration(
-                                            color: Colors.black54,
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: const Icon(Icons.close_rounded,
-                                              size: 13, color: Colors.white),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ScriptText(
-                                meal.libraryMealName ?? mealTypeLabel(l, meal.mealType),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.label.copyWith(fontSize: 11.5),
-                              ),
-                              const SizedBox(height: 2),
-                              ScriptText(
-                                meal.calories == null ? l.notAnswered : l.kcalValue('${meal.calories}'),
-                                style: AppTypography.caption.copyWith(fontSize: 10),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
+  final fields = <({IconData icon, String label, String? value})>[
+    (
+      icon: Icons.bar_chart_rounded,
+      label: l.level,
+      value: AnswerLabels.level(l, answers?.experience),
+    ),
+    (
+      icon: Icons.fitness_center_rounded,
+      label: l.place,
+      value: AnswerLabels.place(l, answers?.environment),
+    ),
+    (
+      icon: Icons.calendar_month_rounded,
+      label: l.daysPerWeek,
+      value: answers?.daysPerWeek?.toString(),
+    ),
+    (
+      icon: Icons.schedule_rounded,
+      label: l.preferredTime,
+      value: AnswerLabels.timeOfDay(l, answers?.preferredTime),
+    ),
+  ];
+
+  Widget field(int index) {
+    final f = fields[index];
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(f.icon, size: 17, color: AppColors.red),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ScriptText(f.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.caption.copyWith(fontSize: 11)),
+              const SizedBox(height: 3),
+              ScriptText(
+                f.value ?? l.notAnswered,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.label.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: f.value == null ? AppColors.textDim : Colors.white,
+                ),
               ),
-            ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
+  return Container(
+    padding: const EdgeInsets.fromLTRB(14, 13, 14, 14),
+    decoration: _cardDecoration(),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Icon(Icons.assignment_outlined, size: 17, color: AppColors.red),
+            const SizedBox(width: 8),
+            Expanded(
+              child: ScriptText(
+                l.fromQuestionnaire,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.sectionTitle.copyWith(fontSize: 13),
+              ),
+            ),
+            const SizedBox(width: 6),
+            _pillButton(context, l.viewDetails, onViewDetails),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                children: [
+                  field(0),
+                  const SizedBox(height: 14),
+                  field(2),
+                ],
+              ),
+            ),
+            Container(
+              width: 1,
+              height: 78,
+              margin: const EdgeInsets.symmetric(horizontal: 12),
+              color: AppColors.hairline,
+            ),
+            Expanded(
+              child: Column(
+                children: [
+                  field(1),
+                  const SizedBox(height: 14),
+                  field(3),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+
+Widget _pillButton(BuildContext context, String label, VoidCallback onTap) {
+  return Material(
+    color: Colors.transparent,
+    child: InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsetsDirectional.fromSTEB(9, 5, 5, 5),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.hairlineStrong),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ScriptText(label,
+                maxLines: 1,
+                style: AppTypography.caption.copyWith(
+                    fontSize: 10.5, fontWeight: FontWeight.w600, color: Colors.white)),
+            const SizedBox(width: 1),
+            _chevron(context, size: 13, color: Colors.white),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/* --------------------------- the nutrition targets --------------------------- */
+
+/// What he eats to: the ring, the three macros, and the decision to approve.
+///
+/// The plate on the end is his own most recent check-in photo, when he has one.
+/// Nothing is drawn there for a client who has never sent a meal.
+Widget clientTargetsCard({
+  required BuildContext context,
+  required AppLocalizations l,
+  required CoachNutritionTarget? numbers,
+  required bool waiting,
+  required String? plateUrl,
+  required VoidCallback onApprove,
+}) {
+  final kcal = numbers?.energyKcal;
+
+  return ClipRRect(
+    borderRadius: BorderRadius.circular(_radius),
+    child: Container(
+      decoration: _cardDecoration(
+        gradient: const LinearGradient(
+          begin: AlignmentDirectional.centerStart,
+          end: AlignmentDirectional.centerEnd,
+          colors: [_wineFill, _cardFill],
+        ),
+      ),
+      child: Stack(
+        children: [
+          if (plateUrl != null)
+            PositionedDirectional(
+              end: 0,
+              top: 34,
+              bottom: 0,
+              width: 104,
+              child: ShaderMask(
+                shaderCallback: (rect) => LinearGradient(
+                  begin: Directionality.of(context) == TextDirection.rtl
+                      ? Alignment.centerRight
+                      : Alignment.centerLeft,
+                  end: Directionality.of(context) == TextDirection.rtl
+                      ? Alignment.centerLeft
+                      : Alignment.centerRight,
+                  colors: const [Colors.transparent, Colors.black],
+                  stops: const [0, 0.55],
+                ).createShader(rect),
+                blendMode: BlendMode.dstIn,
+                child: NetworkPhoto(
+                  url: plateUrl,
+                  fit: BoxFit.cover,
+                  decodeWidth: 208,
+                  placeholder: const ColoredBox(color: _wineFill),
+                  fallback: const ColoredBox(color: _wineFill),
+                ),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                _targetRing(l, kcal),
+                const SizedBox(width: 13),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.local_florist_rounded,
+                              size: 15, color: AppColors.red),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: ScriptText(
+                              l.targetsTitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.label.copyWith(
+                                  fontSize: 13, fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 9),
+                      Row(
+                        children: [
+                          _macroChip('P', numbers?.proteinG),
+                          const SizedBox(width: 7),
+                          _macroChip('C', numbers?.carbG),
+                          const SizedBox(width: 7),
+                          _macroChip('F', numbers?.fatG),
+                        ],
+                      ),
+                      const SizedBox(height: 11),
+                      _approveButton(l, waiting, onApprove),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+Widget _targetRing(AppLocalizations l, int? kcal) {
+  return SizedBox(
+    width: 86,
+    height: 86,
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        CustomPaint(
+          size: const Size(86, 86),
+          painter: _RingPainter(progress: kcal == null ? 0.08 : 0.74),
+        ),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.local_fire_department_rounded, size: 15, color: AppColors.red),
+            const SizedBox(height: 2),
+            ScriptText(
+              kcal == null ? '—' : '$kcal',
+              maxLines: 1,
+              style: AppTypography.title.copyWith(
+                  fontSize: kcal == null ? 20 : 23, height: 1, color: Colors.white),
+            ),
+            const SizedBox(height: 1),
+            ScriptText('kcal',
+                maxLines: 1,
+                style: AppTypography.caption.copyWith(fontSize: 9.5, color: AppColors.red)),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+
+class _RingPainter extends CustomPainter {
+  const _RingPainter({required this.progress});
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centre = Offset(size.width / 2, size.height / 2);
+    final radius = size.width / 2 - 3.5;
+    final track = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 5
+      ..color = const Color(0x1FFFFFFF);
+    canvas.drawCircle(centre, radius, track);
+
+    final arc = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 5
+      ..strokeCap = StrokeCap.round
+      ..shader = const SweepGradient(
+        startAngle: -math.pi / 2,
+        endAngle: 3 * math.pi / 2,
+        colors: [AppColors.red, Color(0xFFFF5A5F)],
+      ).createShader(Rect.fromCircle(center: centre, radius: radius));
+    canvas.drawArc(
+      Rect.fromCircle(center: centre, radius: radius),
+      -math.pi / 2,
+      2 * math.pi * progress.clamp(0, 1),
+      false,
+      arc,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter oldDelegate) => oldDelegate.progress != progress;
+}
+
+Widget _macroChip(String letter, int? value) {
+  return Expanded(
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1C1C1C),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.hairline),
+      ),
+      child: Column(
+        children: [
+          ScriptText(letter,
+              maxLines: 1,
+              style: AppTypography.caption.copyWith(fontSize: 9.5, color: AppColors.textMuted)),
+          const SizedBox(height: 2),
+          ScriptText(
+            value == null ? '—' : '$value',
+            maxLines: 1,
+            style: AppTypography.label.copyWith(fontSize: 12, fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+Widget _approveButton(AppLocalizations l, bool waiting, VoidCallback onTap) {
+  return Material(
+    key: const ValueKey<String>('targets-action'),
+    color: AppColors.red,
+    borderRadius: BorderRadius.circular(11),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(11),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(10, 9, 8, 9),
+        child: Row(
+          children: [
+            const Icon(Icons.check_circle_rounded, size: 16, color: Colors.white),
+            const SizedBox(width: 7),
+            Expanded(
+              child: ScriptText(
+                waiting ? l.approveTargets : l.editTargets,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.label.copyWith(
+                    fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white),
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded, size: 16, color: Colors.white),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/* ---------------------------- the nutrition plan ---------------------------- */
+
+Widget clientPlanCard({
+  required BuildContext context,
+  required AppLocalizations l,
+  required VoidCallback onOpen,
+}) {
+  return Container(
+    padding: const EdgeInsets.fromLTRB(14, 13, 14, 14),
+    decoration: _cardDecoration(),
+    child: Row(
+      children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: const Color(0x26E6171F),
+            borderRadius: BorderRadius.circular(11),
+          ),
+          child: const Icon(Icons.menu_book_rounded, size: 18, color: AppColors.red),
+        ),
+        const SizedBox(width: 11),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ScriptText(l.nutritionPlanTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.sectionTitle.copyWith(fontSize: 14)),
+              const SizedBox(height: 4),
+              ScriptText(
+                l.nutritionPlanBlurb,
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.caption.copyWith(fontSize: 10.5, height: 1.4),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 10),
+        _outlineButton(context, l.nutritionPlanOpenShort, Icons.menu_book_rounded, onOpen),
+      ],
+    ),
+  );
+}
+
+Widget _outlineButton(
+    BuildContext context, String label, IconData icon, VoidCallback onTap) {
+  return Material(
+    color: Colors.transparent,
+    child: InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 6, 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.hairlineStrong),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 13, color: Colors.white),
+            const SizedBox(width: 5),
+            ScriptText(label,
+                maxLines: 1,
+                style: AppTypography.caption.copyWith(
+                    fontSize: 10.5, fontWeight: FontWeight.w600, color: Colors.white)),
+            const SizedBox(width: 1),
+            _chevron(context, size: 13, color: Colors.white),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/* ----------------------------- the meal check-ins ----------------------------- */
+
+/// The newest meal he sent, as one row, with the way into the rest.
+Widget clientMealsSection({
+  required BuildContext context,
+  required AppLocalizations l,
+  required List<MealCheckIn> meals,
+  required VoidCallback onViewAll,
+  required void Function(MealCheckIn meal) onOpenMeal,
+}) {
+  final first = meals.isEmpty ? null : meals.first;
+
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(
+        children: [
+          const Icon(Icons.restaurant_rounded, size: 18, color: AppColors.red),
+          const SizedBox(width: 9),
+          Expanded(
+            child: ScriptText(l.recentMeals,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.sectionTitle.copyWith(fontSize: 14.5)),
+          ),
+          InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: onViewAll,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(6, 2, 2, 2),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ScriptText(l.viewAll,
+                      maxLines: 1,
+                      style: AppTypography.caption.copyWith(
+                          fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.red)),
+                  const SizedBox(width: 1),
+                  _chevron(context, size: 14, color: AppColors.red),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 10),
+      if (first == null)
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+          decoration: _cardDecoration(),
+          child: ScriptText(l.noMealsYet,
+              style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.textDim)),
+        )
+      else
+        _mealRow(context, l, first, () => onOpenMeal(first)),
+    ],
+  );
+}
+
+Widget _mealRow(BuildContext context, AppLocalizations l, MealCheckIn meal, VoidCallback onTap) {
+  return Material(
+    color: Colors.transparent,
+    child: InkWell(
+      borderRadius: BorderRadius.circular(_radius),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(9),
+        decoration: _cardDecoration(),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: SizedBox(
+                width: 54,
+                height: 54,
+                child: meal.photoUrl == null
+                    ? const ColoredBox(
+                        color: AppColors.surfaceCard,
+                        child: Icon(Icons.restaurant_outlined,
+                            size: 20, color: AppColors.textDim),
+                      )
+                    : NetworkPhoto(
+                        url: meal.photoUrl!,
+                        fit: BoxFit.cover,
+                        decodeWidth: (54 *
+                                MediaQuery.of(context).devicePixelRatio)
+                            .round(),
+                        placeholder: const ColoredBox(color: AppColors.surfaceCard),
+                        fallback: const ColoredBox(
+                          color: AppColors.surfaceCard,
+                          child: Icon(Icons.restaurant_outlined,
+                              size: 20, color: AppColors.textDim),
+                        ),
+                      ),
+              ),
+            ),
+            const SizedBox(width: 11),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ScriptText(
+                    meal.libraryMealName ?? mealTypeLabel(l, meal.mealType),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.label.copyWith(fontSize: 13, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 4),
+                  ScriptText(
+                    meal.calories == null ? l.notAnswered : l.kcalValue('${meal.calories}'),
+                    maxLines: 1,
+                    style: AppTypography.caption.copyWith(fontSize: 11.5),
+                  ),
+                ],
+              ),
+            ),
+            _chevron(context, size: 18, color: AppColors.textMuted),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/* ------------------------------- the actions ------------------------------- */
+
+/// The two things a coach does from this page, held at the bottom.
+Widget clientActionBar({
+  required BuildContext context,
+  required AppLocalizations l,
+  required VoidCallback onAssign,
+  required VoidCallback onChat,
+}) {
+  return Container(
+    padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+    decoration: const BoxDecoration(
+      color: AppColors.background,
+      border: Border(top: BorderSide(color: AppColors.hairline)),
+    ),
+    child: Row(
+      children: [
+        Expanded(
+          flex: 3,
+          child: ElevatedButton.icon(
+            onPressed: onAssign,
+            icon: const Icon(Icons.person_add_alt_1_rounded, size: 18, color: Colors.white),
+            label: ScriptText(l.assignSession,
+                maxLines: 1,
+                style: AppTypography.label.copyWith(
+                    fontSize: 13.5, fontWeight: FontWeight.w700, color: Colors.white)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.red,
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          flex: 2,
+          child: OutlinedButton.icon(
+            onPressed: onChat,
+            icon: const Icon(Icons.chat_bubble_outline_rounded, size: 17),
+            label: ScriptText(l.openChat,
+                maxLines: 1,
+                style: AppTypography.label.copyWith(
+                    fontSize: 12.5, fontWeight: FontWeight.w600)),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.white,
+              side: const BorderSide(color: AppColors.hairlineStrong),
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 String mealTypeLabel(AppLocalizations l, String type) => switch (type) {
-        'breakfast' => l.mealBreakfast,
-        'dinner' => l.mealDinner,
-        'snack' => l.mealSnack,
-        _ => l.mealLunch,
-      };
+      'breakfast' => l.mealBreakfast,
+      'dinner' => l.mealDinner,
+      'snack' => l.mealSnack,
+      _ => l.mealLunch,
+    };

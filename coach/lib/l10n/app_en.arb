@@ -1009,5 +1009,9 @@
   "notesHint": "Notes for the client (optional)",
   "paymentSendTo": "Send the money to any of these",
   "paymentSendToHint": "After the transfer, upload the receipt below so the subscription is confirmed.",
-  "foodCatLegumes": "Legumes"
+  "foodCatLegumes": "Legumes",
+  "fitnessClient": "Fitness Client",
+  "viewDetails": "View details",
+  "nutritionPlanOpenShort": "Open plan"
 }
+

@@ -34,14 +34,14 @@ void main() {
     await tester.pumpWidget(_app(DemoBackend(instant: true, at: _now), 'c1'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Waiting for your approval'), findsOneWidget);
-    expect(find.text('2450 kcal'), findsOneWidget);
-    expect(find.text('P 150 · C 268 · F 68'), findsOneWidget);
-    // The inputs the coach judges the numbers by, not just the numbers.
-    expect(find.text('Worked out from'), findsOneWidget);
-    expect(find.text('Goal: Build muscle'), findsOneWidget);
-    expect(find.text('Weight: 78 kg'), findsOneWidget);
-    expect(find.text('Height: 178 cm'), findsOneWidget);
+    // The ring carries the calories and the three chips carry the macros, so a
+    // suggestion waiting for him reads the same way an approved one does; the
+    // button under it is what says the numbers are still his to approve.
+    expect(find.text('2450'), findsOneWidget);
+    expect(find.text('150'), findsOneWidget);
+    expect(find.text('268'), findsOneWidget);
+    expect(find.text('68'), findsOneWidget);
+    expect(find.text('Approve these numbers'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey<String>('targets-action')));
     await tester.pumpAndSettle();
@@ -58,9 +58,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Approved. He sees them now.'), findsOneWidget);
-    expect(find.text('Waiting for your approval'), findsNothing);
-    expect(find.text('Approved'), findsWidgets);
-    expect(find.text('2450 kcal'), findsOneWidget);
+    expect(find.text('Change the numbers'), findsOneWidget);
+    expect(find.text('2450'), findsOneWidget);
   });
 
   testWidgets('a client on approved numbers shows them, and offers a change', (tester) async {
@@ -71,10 +70,11 @@ void main() {
     await tester.pumpWidget(_app(DemoBackend(instant: true, at: _now), 'c2'));
     await tester.pumpAndSettle();
 
-    expect(find.text('1900 kcal'), findsOneWidget);
-    expect(find.text('P 165 · C 150 · F 58'), findsOneWidget);
-    expect(find.text('Fibre (g): 32 g'), findsOneWidget);
+    expect(find.text('1900'), findsOneWidget);
+    expect(find.text('165'), findsOneWidget);
+    expect(find.text('150'), findsOneWidget);
+    expect(find.text('58'), findsOneWidget);
     expect(find.text('Change the numbers'), findsOneWidget);
-    expect(find.text('Waiting for your approval'), findsNothing);
+    expect(find.text('Approve these numbers'), findsNothing);
   });
 }

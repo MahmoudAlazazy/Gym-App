@@ -943,5 +943,9 @@
   "notesHint": "ملاحظات للعميل (اختياري)",
   "paymentSendTo": "حوّل المبلغ على أي من دول",
   "paymentSendToHint": "بعد التحويل، ارفع صورة الإيصال تحت عشان يتأكد الاشتراك.",
-  "foodCatLegumes": "بقوليات"
+  "foodCatLegumes": "بقوليات",
+  "fitnessClient": "عميل فيتنس",
+  "viewDetails": "عرض التفاصيل",
+  "nutritionPlanOpenShort": "افتح الخطة"
 }
+
