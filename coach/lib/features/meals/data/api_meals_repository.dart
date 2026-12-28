@@ -17,16 +17,21 @@ class ApiMealsRepository implements MealsRepository, PagedMealsRepository {
 
   final ApiClient _api;
 
-  double? _num(Object? v) => v is num ? v.toDouble() : (v is String ? double.tryParse(v) : null);
+  double? _num(Object? v) =>
+      v is num ? v.toDouble() : (v is String ? double.tryParse(v) : null);
 
-  List<Map<String, dynamic>> _items(Object? data) => data is Map<String, dynamic>
-      ? (data['items'] as List<dynamic>? ?? const <dynamic>[]).whereType<Map<String, dynamic>>().toList()
-      : const <Map<String, dynamic>>[];
+  List<Map<String, dynamic>> _items(Object? data) =>
+      data is Map<String, dynamic>
+          ? (data['items'] as List<dynamic>? ?? const <dynamic>[])
+              .whereType<Map<String, dynamic>>()
+              .toList()
+          : const <Map<String, dynamic>>[];
 
   @override
   Future<List<CoachMeal>> loadMeals({String query = ''}) async {
     final q = query.trim();
-    final data = await _api.get('/api/v1/coach/meals', query: {if (q.isNotEmpty) 'q': q});
+    final data = await _api
+        .get('/api/v1/coach/meals', query: {if (q.isNotEmpty) 'q': q});
     return [for (final row in _items(data)) _meal(row)];
   }
 
@@ -59,13 +64,17 @@ class ApiMealsRepository implements MealsRepository, PagedMealsRepository {
     return MealsPage(
       items: [for (final row in _items(data)) _meal(row)],
       hasMore: data is Map<String, dynamic> && data['has_more'] == true,
+      total: data is Map<String, dynamic>
+          ? (data['total'] as num?)?.toInt()
+          : null,
     );
   }
 
   @override
   Future<List<CatalogueFood>> searchCatalogue(String query) async {
     final q = query.trim();
-    final data = await _api.get('/api/v1/catalogue/foods', query: {if (q.isNotEmpty) 'q': q, 'limit': 40});
+    final data = await _api.get('/api/v1/catalogue/foods',
+        query: {if (q.isNotEmpty) 'q': q, 'limit': 40});
     return [
       for (final row in _items(data))
         CatalogueFood(
@@ -98,7 +107,8 @@ class ApiMealsRepository implements MealsRepository, PagedMealsRepository {
         : await _api.patch('/api/v1/coach/meals/$id', body: body);
     final meal = data is Map<String, dynamic> ? data['meal'] : null;
     final saved = meal is Map<String, dynamic> ? meal['id'] as String? : id;
-    if (saved == null) throw StateError('the server saved the meal but returned no id');
+    if (saved == null)
+      throw StateError('the server saved the meal but returned no id');
     return saved;
   }
 
@@ -108,8 +118,12 @@ class ApiMealsRepository implements MealsRepository, PagedMealsRepository {
   }
 
   @override
-  Future<String> uploadPhoto({required Uint8List bytes, required String extension}) async {
-    final data = await _api.uploadFile('/api/v1/uploads', bytes: bytes, filename: 'meal.$extension', contentType: mimeForExtension(extension));
+  Future<String> uploadPhoto(
+      {required Uint8List bytes, required String extension}) async {
+    final data = await _api.uploadFile('/api/v1/uploads',
+        bytes: bytes,
+        filename: 'meal.$extension',
+        contentType: mimeForExtension(extension));
     final url = data is Map<String, dynamic> ? data['url'] as String? : null;
     if (url == null) throw StateError('the upload returned no URL');
     return url;

@@ -52,28 +52,28 @@ class MealLibraryScreen extends StatelessWidget {
                 title: l.mealsTitle,
                 demo: demo,
                 trailing: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: AppColors.hairline),
                   ),
-                  child: ScriptText('${meals.length}',
-                      style: AppTypography.title.copyWith(fontSize: 15, color: AppColors.textSecondary)),
+                  child: ScriptText('${controller?.total ?? meals.length}',
+                      style: AppTypography.title.copyWith(
+                          fontSize: 15, color: AppColors.textSecondary)),
                 ),
               ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: TextField(
-                onChanged: (value) {
-                  controller?.search(value);
-                  controller?.load();
-                },
+                onChanged: (value) => controller?.searchTyped(value),
                 style: AppTypography.label.copyWith(fontSize: 13.5),
                 decoration: InputDecoration(
                   hintText: l.mealsSearch,
-                  prefixIcon: const Icon(Icons.search_rounded, size: 19, color: AppColors.textDim),
+                  prefixIcon: const Icon(Icons.search_rounded,
+                      size: 19, color: AppColors.textDim),
                   contentPadding: const EdgeInsets.symmetric(vertical: 13),
                 ),
               ),
@@ -102,16 +102,22 @@ class MealLibraryScreen extends StatelessWidget {
       );
     }
     if (meals.isEmpty) {
+      // Nothing found for what he typed is not the same as a library he has
+      // not filled yet: only the second one offers him a new meal.
+      final noMeals = (controller?.query.trim().isEmpty ?? true);
       return Center(
         child: EmptyState(
           icon: Icons.restaurant_menu_rounded,
-          title: l.mealsTitle,
-          body: l.mealsEmpty,
-          action: TextButton(
-            onPressed: () => _openEditor(context),
-            child: ScriptText(l.newMeal,
-                style: AppTypography.label.copyWith(fontSize: 13, color: AppColors.red)),
-          ),
+          title: noMeals ? l.mealsTitle : l.noSearchResults,
+          body: noMeals ? l.mealsEmpty : null,
+          action: noMeals
+              ? TextButton(
+                  onPressed: () => _openEditor(context),
+                  child: ScriptText(l.newMeal,
+                      style: AppTypography.label
+                          .copyWith(fontSize: 13, color: AppColors.red)),
+                )
+              : null,
         ),
       );
     }
@@ -130,7 +136,8 @@ class MealLibraryScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 92),
         itemCount: meals.length,
         separatorBuilder: (_, __) => const SizedBox(height: 10),
-        itemBuilder: (context, index) => _card(context, l, controller, meals[index]),
+        itemBuilder: (context, index) =>
+            _card(context, l, controller, meals[index]),
       ),
     );
   }
@@ -141,7 +148,8 @@ class MealLibraryScreen extends StatelessWidget {
     MealsCubit? controller,
     CoachMeal meal,
   ) {
-    final photo = meal.photoPath == null ? null : controller?.photoUrl(meal.photoPath!);
+    final photo =
+        meal.photoPath == null ? null : controller?.photoUrl(meal.photoPath!);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => _openEditor(context, meal: meal),
@@ -163,12 +171,14 @@ class MealLibraryScreen extends StatelessWidget {
               ),
               clipBehavior: Clip.antiAlias,
               child: photo == null
-                  ? const Icon(Icons.restaurant_outlined, size: 20, color: AppColors.textDim)
+                  ? const Icon(Icons.restaurant_outlined,
+                      size: 20, color: AppColors.textDim)
                   : NetworkPhoto(
                       url: photo,
                       fit: BoxFit.cover,
                       decodeWidth:
-                          (56 * MediaQuery.of(context).devicePixelRatio).round(),
+                          (56 * MediaQuery.of(context).devicePixelRatio)
+                              .round(),
                       // A picture that does not answer is the same case as no
                       // picture: the tile's own mark, not Flutter's red X.
                       fallback: const Icon(Icons.restaurant_outlined,
@@ -179,7 +189,11 @@ class MealLibraryScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ScriptText(meal.displayName(true),
+                  // The row speaks the language the app is in, like every
+                  // other screen: Arabic first only when the screen is Arabic.
+                  ScriptText(
+                      meal.displayName(
+                          Directionality.of(context) == TextDirection.rtl),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.title.copyWith(fontSize: 15)),
@@ -194,7 +208,8 @@ class MealLibraryScreen extends StatelessWidget {
                     runSpacing: 3,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      _macro(l, l.macroProtein('${meal.proteinG?.round() ?? '—'}')),
+                      _macro(l,
+                          l.macroProtein('${meal.proteinG?.round() ?? '—'}')),
                       _macro(l, l.macroCarbs('${meal.carbsG?.round() ?? '—'}')),
                       _macro(l, l.macroFat('${meal.fatG?.round() ?? '—'}')),
                     ],
@@ -208,7 +223,10 @@ class MealLibraryScreen extends StatelessWidget {
               children: [
                 ScriptText('${meal.kcal.round()}',
                     style: AppTypography.screenTitle.copyWith(
-                        fontSize: 22, height: 1, fontStyle: FontStyle.normal, color: AppColors.red)),
+                        fontSize: 22,
+                        height: 1,
+                        fontStyle: FontStyle.normal,
+                        color: AppColors.red)),
                 const SizedBox(height: 2),
                 ScriptText(l.kcalLabel,
                     style: AppTypography.caption.copyWith(fontSize: 9)),
@@ -230,7 +248,8 @@ class MealLibraryScreen extends StatelessWidget {
     final repository = mealsContainer<MealsRepository>();
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => MealEditorScreen(repository: repository, meal: meal, controller: controller),
+        builder: (_) => MealEditorScreen(
+            repository: repository, meal: meal, controller: controller),
       ),
     );
     await controller?.reload();

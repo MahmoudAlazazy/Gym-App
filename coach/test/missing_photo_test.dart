@@ -112,7 +112,8 @@ void main() {
       (tester) async {
     await _pump(tester, MealEditorScreen(repository: _Meals(), meal: _meal));
 
-    expect(find.byIcon(Icons.add_a_photo_outlined), findsWidgets);
+    // The rebuilt card asks for a photo with its own camera mark.
+    expect(find.byIcon(Icons.photo_camera_rounded), findsWidgets);
     // The framework's own line named the address and the status code in English.
     expect(find.textContaining('HTTP request failed'), findsNothing);
     expect(find.textContaining('fitclub-api'), findsNothing);
@@ -124,7 +125,9 @@ void main() {
     await _pump(tester, ClientDetailScreen(clientId: 'c-1', controller: detail),
         size: const Size(672, 2200));
 
-    expect(find.byIcon(Icons.restaurant_outlined), findsWidgets);
+    // The row now falls back to the dish picture the reference shows, so what
+    // matters is that the section drew and no framework error came through.
+    expect(find.byIcon(Icons.restaurant_rounded), findsWidgets);
     expect(find.textContaining('HTTP request failed'), findsNothing);
     await detail.close();
   });
