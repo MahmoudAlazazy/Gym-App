@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import 'program_filter_icons.dart';
 
@@ -109,7 +110,7 @@ class _ProgramFilterSheetState extends State<ProgramFilterSheet> {
                       fontSize: 13.5,
                       height: 1.0,
                       fontWeight: FontWeight.w600,
-                      color: kFilterInk),
+                      color: AppColors.textPrimary),
                 ),
               ),
               const Positioned(
@@ -169,7 +170,7 @@ class _ProgramFilterSheetState extends State<ProgramFilterSheet> {
                     _button(
                       label: l.programsFilterClear,
                       background: _grayBtn,
-                      foreground: kFilterInk,
+                      foreground: AppColors.textPrimary,
                       onTap: _clear,
                     ),
                     const SizedBox(width: 21.4),
@@ -212,7 +213,7 @@ class _ProgramFilterSheetState extends State<ProgramFilterSheet> {
                     height: 1.0,
                     letterSpacing: -0.2,
                     fontWeight: FontWeight.w500,
-                    color: kFilterInk),
+                    color: AppColors.textPrimary),
               ),
             ),
             const SizedBox(height: 20),
@@ -244,7 +245,7 @@ class _ProgramFilterSheetState extends State<ProgramFilterSheet> {
             color: _tileBg,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-                color: selected ? _blue : const Color(0x00000000),
+                color: selected ? _blue : AppColors.hairline,
                 width: selected ? 2 : 1),
           ),
           child: Stack(
@@ -262,7 +263,7 @@ class _ProgramFilterSheetState extends State<ProgramFilterSheet> {
                         fontSize: 10.8,
                         height: 1.0,
                         fontWeight: FontWeight.w500,
-                        color: kFilterInk)),
+                        color: AppColors.textPrimary)),
               ),
             ],
           ),
@@ -283,7 +284,15 @@ class _ProgramFilterSheetState extends State<ProgramFilterSheet> {
             height: 36.7,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-                color: background, borderRadius: BorderRadius.circular(11)),
+              color: background,
+              borderRadius: BorderRadius.circular(11),
+              // The secondary button is the same dark as the sheet under it;
+              // a hairline is what makes it read as a button at all.
+              border: Border.all(
+                  color: foreground == Colors.white
+                      ? Colors.transparent
+                      : AppColors.hairline),
+            ),
             child: Text(label,
                 style: TextStyle(
                     fontFamily: 'Cairo',
@@ -303,12 +312,12 @@ class _Divider extends StatelessWidget {
       Container(height: 0.7, color: _dividerColor);
 }
 
-const Color _sheetBg = Color(0xFFF8F9FB);
-const Color _tileBg = Color(0xFFFFFFFF);
-const Color _dividerColor = Color(0xFFE5E6E8);
+const Color _sheetBg = AppColors.sheet;
+const Color _tileBg = AppColors.surface;
+const Color _dividerColor = AppColors.hairline;
 const Color _blue = Color(0xFF008CFF);
-const Color _grayBtn = Color(0xFFF3F4F8);
-const Color _handle = Color(0xFFC7CAD1);
+const Color _grayBtn = AppColors.surfaceDeep;
+const Color _handle = Color(0x33FFFFFF);
 const double _divider1 = 58.3;
 const double _sectionH = 167.3;
 const double _tileH = 101.7;

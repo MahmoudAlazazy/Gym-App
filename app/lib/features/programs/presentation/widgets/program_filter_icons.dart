@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/ui/theme/app_colors.dart';
+
 /// The four marks the filter sheet draws, at the sizes and weights his
 /// reference uses: three bars for a level, and the kit itself for equipment.
-const Color kFilterInk = Color(0xFF101A2B);
+///
+/// The ink is the app's own: the sheet is the app's dark surface now, not the
+/// light one from the reference, so the marks are drawn in its text colour and
+/// a hollow bar is filled with the tile it sits on.
+const Color kFilterInk = AppColors.textPrimary;
+const Color kFilterTile = AppColors.surface;
 
 class LevelBars extends StatelessWidget {
   const LevelBars({super.key, required this.filled});
@@ -36,7 +43,7 @@ class _LevelPainter extends CustomPainter {
                 Rect.fromLTWH(
                     left + 1.35, top + 1.35, w - 2.7, heights[i] - 2.7),
                 const Radius.circular(0.9)),
-            Paint()..color = Colors.white);
+            Paint()..color = kFilterTile);
       }
     }
   }
