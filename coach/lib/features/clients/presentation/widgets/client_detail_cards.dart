@@ -34,10 +34,14 @@ BoxDecoration _cardDecoration({Gradient? gradient}) => BoxDecoration(
 /// A chevron that points the way the reader reads.
 Widget _chevron(BuildContext context,
     {double size = 15, Color color = AppColors.textSecondary}) {
-  return Transform.flip(
-    flipX: Directionality.of(context) == TextDirection.rtl,
-    child: Icon(Icons.chevron_right_rounded, size: size, color: color),
-  );
+  // The arrow points the way forward, so it turns around in Arabic. Material
+  // mirrors a chevron on its own, so the glyph is pinned to a left-to-right
+  // context or it would flip back the wrong way.
+  final forward = Directionality.of(context) == TextDirection.rtl
+      ? Icons.chevron_left_rounded
+      : Icons.chevron_right_rounded;
+  return Icon(forward,
+      size: size, color: color, textDirection: TextDirection.ltr);
 }
 
 /* ------------------------------- the hero ------------------------------- */
@@ -638,7 +642,7 @@ Widget clientTargetsCard({
                         ),
                       ),
                       const SizedBox(height: 8),
-                      _approveButton(l, waiting, onApprove),
+                      _approveButton(context, l, waiting, onApprove),
                     ],
                   ),
                 ),
@@ -789,7 +793,8 @@ Widget _macroChip(String letter, int? value) {
   );
 }
 
-Widget _approveButton(AppLocalizations l, bool waiting, VoidCallback onTap) {
+Widget _approveButton(BuildContext context, AppLocalizations l, bool waiting,
+    VoidCallback onTap) {
   return Material(
     key: const ValueKey<String>('targets-action'),
     color: AppColors.red,
@@ -820,8 +825,7 @@ Widget _approveButton(AppLocalizations l, bool waiting, VoidCallback onTap) {
                   ),
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded,
-                  size: 16, color: Colors.white),
+              _chevron(context, size: 16, color: Colors.white),
             ],
           ),
         ),
