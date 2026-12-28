@@ -49,6 +49,7 @@ const String credits = '/credits';
 const String clientPlan = '/plan/client';
 const String exerciseBrowse = '/exercises';
 const String library = '/catalogue';
+const String programs = '/programs';
 const String exerciseDetail = '/exercises/detail';
 const String exercisePicker = '/exercises/picker';
 const String muscleMap = '/exercises/muscle-map';

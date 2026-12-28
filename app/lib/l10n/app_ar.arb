@@ -1241,5 +1241,19 @@
   "foodCatVegetables": "خضار",
   "foodCatFruits": "فواكه",
   "foodCatNuts": "مكسرات",
-  "foodCatLegumes": "بقوليات"
+  "foodCatLegumes": "بقوليات",
+  "programsTitle": "البرامج",
+  "programsExplore": "استكشف",
+  "programsFilter": "الفلتر",
+  "programsFilterClear": "مسح الفلاتر",
+  "programsFilterShow": "عرض {count} نتائج",
+  "programsEmpty": "مفيش برامج بالفلتر ده.",
+  "programsStart": "اختار برنامج جاهز",
+  "programLevelBeginner": "مبتدئ",
+  "programLevelIntermediate": "متوسط",
+  "programLevelAdvanced": "متقدم",
+  "programKitGym": "صالة رياضية",
+  "programKitDumbbell": "دمبل",
+  "programKitNone": "بدون",
+  "programRoutines": "{count} روتينات"
 }

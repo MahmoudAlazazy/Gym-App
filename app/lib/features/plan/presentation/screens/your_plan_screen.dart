@@ -29,6 +29,7 @@ class YourPlanScreen extends StatefulWidget {
       this.controller,
       this.onOpenSession,
       this.onBuildOwn,
+      this.onOpenPrograms,
       this.clock});
 
   /// Today, as the screen reads it. Null uses the device clock; a test passes a
@@ -43,6 +44,10 @@ class YourPlanScreen extends StatefulWidget {
 
   /// The way into the builder, offered when the week is empty.
   final VoidCallback? onBuildOwn;
+
+  /// The way to the ready-made programs, shown in the same place and under the
+  /// same rule: only when the coach has not made a plan.
+  final VoidCallback? onOpenPrograms;
 
   @override
   State<YourPlanScreen> createState() => _YourPlanScreenState();
@@ -276,105 +281,111 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: PullToRefresh(
-          onRefresh: widget.controller?.load,
-          child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(12, 34, 12, 84),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
+            onRefresh: widget.controller?.load,
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(12, 34, 12, 84),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  BackChevron(onTap: () => Navigator.of(context).maybePop()),
-                  const SizedBox(width: 8),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Text(AppLocalizations.of(context).yourPlanTitle,
-                          style: AppTypography.screenTitle
-                              .copyWith(fontSize: 28, height: 0.95)),
-                      const SizedBox(height: 6),
-                      Text(
-                        // The line under the title follows the screen's own
-                        // language, with no English left in it.
-                        _view.coachName == null ||
-                                _view.coachName!.trim().isEmpty
-                            ? AppLocalizations.of(context).homeNoCoachYet
-                            : AppLocalizations.of(context)
-                                .planCoachLine(_view.coachName ?? ''),
-                        style: AppTypography.subtitle.copyWith(fontSize: 12.5),
+                      BackChevron(
+                          onTap: () => Navigator.of(context).maybePop()),
+                      const SizedBox(width: 8),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(AppLocalizations.of(context).yourPlanTitle,
+                              style: AppTypography.screenTitle
+                                  .copyWith(fontSize: 28, height: 0.95)),
+                          const SizedBox(height: 6),
+                          Text(
+                            // The line under the title follows the screen's own
+                            // language, with no English left in it.
+                            _view.coachName == null ||
+                                    _view.coachName!.trim().isEmpty
+                                ? AppLocalizations.of(context).homeNoCoachYet
+                                : AppLocalizations.of(context)
+                                    .planCoachLine(_view.coachName ?? ''),
+                            style:
+                                AppTypography.subtitle.copyWith(fontSize: 12.5),
+                          ),
+                        ],
                       ),
+                      const Spacer(),
+                      const Icon(Icons.calendar_month_outlined,
+                          size: 22, color: Colors.white),
                     ],
                   ),
-                  const Spacer(),
-                  const Icon(Icons.calendar_month_outlined,
-                      size: 22, color: Colors.white),
-                ],
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                height: 88,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    for (var i = 0; i < 7; i++)
-                      Column(
-                        children: [
-                          ScriptText(
-                            WeekDays.shortFor(
-                                AppLocalizations.of(context), _weekDates[i]),
-                            style: AppTypography.subtitle.copyWith(
-                              fontSize: 12,
-                              color: i == _selectedIndex
-                                  ? Colors.white
-                                  : AppColors.textSecondary,
-                            ),
-                          ),
-                          const SizedBox(height: 7),
-                          GestureDetector(
-                            onTap: () => _day.value = i,
-                            child: Container(
-                              width: 44,
-                              height: 44,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: i == _selectedIndex
-                                    ? AppColors.red
-                                    : AppColors.surface,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: i == _selectedIndex
-                                      ? AppColors.red
-                                      : AppColors.hairline,
-                                ),
-                              ),
-                              child: Text(
-                                '${dates[i].day}',
-                                style: AppTypography.title.copyWith(
-                                  fontSize: 17,
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    height: 88,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        for (var i = 0; i < 7; i++)
+                          Column(
+                            children: [
+                              ScriptText(
+                                WeekDays.shortFor(AppLocalizations.of(context),
+                                    _weekDates[i]),
+                                style: AppTypography.subtitle.copyWith(
+                                  fontSize: 12,
                                   color: i == _selectedIndex
                                       ? Colors.white
                                       : AppColors.textSecondary,
                                 ),
                               ),
-                            ),
+                              const SizedBox(height: 7),
+                              GestureDetector(
+                                onTap: () => _day.value = i,
+                                child: Container(
+                                  width: 44,
+                                  height: 44,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: i == _selectedIndex
+                                        ? AppColors.red
+                                        : AppColors.surface,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: i == _selectedIndex
+                                          ? AppColors.red
+                                          : AppColors.hairline,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '${dates[i].day}',
+                                    style: AppTypography.title.copyWith(
+                                      fontSize: 17,
+                                      color: i == _selectedIndex
+                                          ? Colors.white
+                                          : AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                  ],
-                ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  if (_view.isEmpty &&
+                      widget.controller != null &&
+                      !widget.controller!.isDemo) ...[
+                    _buildOwnOffer(),
+                    if (widget.onOpenPrograms != null) ...[
+                      const SizedBox(height: 10),
+                      _readyProgramsOffer(),
+                    ],
+                  ] else
+                    ..._sessionList(),
+                ],
               ),
-              const SizedBox(height: 18),
-              if (_view.isEmpty &&
-                  widget.controller != null &&
-                  !widget.controller!.isDemo)
-                _buildOwnOffer()
-              else
-                ..._sessionList(),
-            ],
-          ),
-        )),
+            )),
       ),
     );
   }
@@ -433,6 +444,34 @@ class _YourPlanScreenState extends State<YourPlanScreen> {
   /// The week as the design lays it out: the next session in its own card, the
   /// finished ones ticked, and everything else in one grouped panel. The second
   /// finished card is 65 high in the reference rather than 73, kept as drawn.
+  /// One row, the same shape as the builder's offer under it, for the programs
+  /// the club already made. It appears only when there is no coach plan.
+  Widget _readyProgramsOffer() {
+    final l = AppLocalizations.of(context);
+    return GestureDetector(
+      onTap: widget.onOpenPrograms,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 15),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.hairline),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.grid_view_rounded,
+                size: 18, color: AppColors.textSecondary),
+            const SizedBox(width: 8),
+            Text(l.programsStart,
+                style: AppTypography.label
+                    .copyWith(fontSize: 13.5, color: AppColors.textPrimary)),
+          ],
+        ),
+      ),
+    );
+  }
+
   List<Widget> _sessionList() {
     final l = AppLocalizations.of(context);
     // The big card is the coach's next session. His own always sit in the panel

@@ -302,6 +302,7 @@ Widget clientShell(
             await context.push(ownPlanBuilder);
             await controller.load();
           },
+          onOpenPrograms: () => context.push(programs),
         ),
       ),
       progress: StableController<ProgressCubit>(

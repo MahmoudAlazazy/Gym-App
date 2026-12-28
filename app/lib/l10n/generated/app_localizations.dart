@@ -5530,6 +5530,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Legumes'**
   String get foodCatLegumes;
+
+  /// No description provided for @programsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Programs'**
+  String get programsTitle;
+
+  /// No description provided for @programsExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get programsExplore;
+
+  /// No description provided for @programsFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get programsFilter;
+
+  /// No description provided for @programsFilterClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get programsFilterClear;
+
+  /// No description provided for @programsFilterShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {count} results'**
+  String programsFilterShow(Object count);
+
+  /// No description provided for @programsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No programs match that filter.'**
+  String get programsEmpty;
+
+  /// No description provided for @programsStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a ready-made program'**
+  String get programsStart;
+
+  /// No description provided for @programLevelBeginner.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner'**
+  String get programLevelBeginner;
+
+  /// No description provided for @programLevelIntermediate.
+  ///
+  /// In en, this message translates to:
+  /// **'Intermediate'**
+  String get programLevelIntermediate;
+
+  /// No description provided for @programLevelAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get programLevelAdvanced;
+
+  /// No description provided for @programKitGym.
+  ///
+  /// In en, this message translates to:
+  /// **'Gym'**
+  String get programKitGym;
+
+  /// No description provided for @programKitDumbbell.
+  ///
+  /// In en, this message translates to:
+  /// **'Dumbbells'**
+  String get programKitDumbbell;
+
+  /// No description provided for @programKitNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment-free'**
+  String get programKitNone;
+
+  /// No description provided for @programRoutines.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} routines'**
+  String programRoutines(Object count);
 }
 
 class _AppLocalizationsDelegate
