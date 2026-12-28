@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -8,13 +7,9 @@ import '../../di/meals_module.dart';
 import '../../../../core/services/photo_picker.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
-import '../../../../core/ui/widgets/coach_field.dart';
 import '../../../../core/ui/widgets/load_states.dart';
-import '../../../../core/ui/widgets/primary_button.dart';
-import '../../../../core/ui/widgets/screen_header.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../nutrition/food_category.dart';
-import '../../../../core/ui/widgets/section_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/coach_meal.dart';
 import '../meal_editor_cubit.dart';
@@ -77,7 +72,8 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final path = _cubit.state.photoPath;
-    if (path == null || path.isEmpty || _cubit.state.existingPhotoUrl != null) return;
+    if (path == null || path.isEmpty || _cubit.state.existingPhotoUrl != null)
+      return;
     widget.repository.photoUrl(path).then((url) {
       if (mounted && url != null) _cubit.setExistingPhotoUrl(url);
     }).catchError((Object _) => null);
@@ -118,112 +114,21 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(10, 6, 16, 6),
-              child: Row(
-                children: [
-                  BackChevron(onTap: () => Navigator.of(context).maybePop()),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: ScriptText(
-                      widget.meal == null ? l.newMeal : l.editMeal,
-                      style: AppTypography.screenTitleFor(
-                              Directionality.of(context))
-                          .copyWith(fontSize: 23),
-                    ),
-                  ),
-                  if (widget.meal != null)
-                    IconButton(
-                      onPressed: _delete,
-                      tooltip: l.commonDelete,
-                      icon: const Icon(Icons.delete_outline,
-                          size: 20, color: AppColors.textDim),
-                    ),
-                ],
-              ),
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+              child: _header(l),
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
                 children: [
                   MealPhotoCard(
                       bytes: state.photoBytes,
                       url: state.existingPhotoUrl,
                       onTap: _pickPhoto),
                   const SizedBox(height: 14),
-                  CoachField(
-                      key: const ValueKey<String>('meal-name-ar'),
-                      label: l.nameAr,
-                      controller: _nameAr,
-                      onChanged: _cubit.setNameAr,
-                      hint: l.nameAr),
-                  const SizedBox(height: 12),
-                  CoachField(
-                      key: const ValueKey<String>('meal-name-en'),
-                      label: l.nameEn,
-                      controller: _nameEn,
-                      onChanged: _cubit.setNameEn,
-                      hint: l.mealNameHint),
+                  _mealInformationCard(l),
                   const SizedBox(height: 14),
-                  SectionCard(
-                    title: l.nutritionNumbers,
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: CoachField(
-                                key: const ValueKey<String>('meal-kcal'),
-                                label: l.kcalLabel,
-                                controller: _kcal,
-                                onChanged: _cubit.setKcal,
-                                keyboardType:
-                                    const TextInputType.numberWithOptions(
-                                        decimal: true),
-                                hint: '620',
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: CoachField(
-                                label: l.proteinLabel,
-                                controller: _protein,
-                                onChanged: _cubit.setProtein,
-                                keyboardType:
-                                    const TextInputType.numberWithOptions(
-                                        decimal: true),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: CoachField(
-                                label: l.carbsLabel,
-                                controller: _carbs,
-                                onChanged: _cubit.setCarbs,
-                                keyboardType:
-                                    const TextInputType.numberWithOptions(
-                                        decimal: true),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: CoachField(
-                                label: l.fatLabel,
-                                controller: _fat,
-                                onChanged: _cubit.setFat,
-                                keyboardType:
-                                    const TextInputType.numberWithOptions(
-                                        decimal: true),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
+                  _nutritionCard(l),
                   const SizedBox(height: 14),
                   MealBarcodeCard(
                     controller: _barcode,
@@ -232,17 +137,17 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
                     onLookUp: _lookUpBarcode,
                     onPickCatalogue: _pickFromCatalogue,
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
                   Row(
                     children: [
                       const Icon(Icons.info_outline,
-                          size: 13, color: AppColors.textDim),
+                          size: 12, color: AppColors.textDim),
                       const SizedBox(width: 7),
                       Expanded(
                         child: ScriptText(l.dataCredits,
                             style: AppTypography.caption.copyWith(
-                                fontSize: 10,
-                                height: 1.5,
+                                fontSize: 9.5,
+                                height: 1.45,
                                 color: AppColors.textDim)),
                       ),
                     ],
@@ -251,17 +156,422 @@ class _MealEditorScreenState extends State<MealEditorScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
-              child: PrimaryButton(
-                label: l.commonSave,
-                onPressed: state.saving ? null : _save,
-              ),
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
+              child: _saveButton(l, state),
             ),
           ],
         ),
       ),
     );
   }
+
+  Widget _header(AppLocalizations l) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return Row(
+      children: [
+        GestureDetector(
+          onTap: () => Navigator.of(context).maybePop(),
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceAlt,
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.hairline),
+            ),
+            child: Icon(
+                rtl ? Icons.arrow_forward_rounded : Icons.arrow_back_rounded,
+                size: 18,
+                color: Colors.white,
+                textDirection: TextDirection.ltr),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ScriptText(widget.meal == null ? l.newMeal : l.editMeal,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.sectionTitle
+                      .copyWith(fontSize: 19, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 2),
+              ScriptText(l.newMealSubtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.caption
+                      .copyWith(fontSize: 11.5, color: AppColors.textDim)),
+            ],
+          ),
+        ),
+        if (widget.meal != null)
+          IconButton(
+            onPressed: _delete,
+            tooltip: l.commonDelete,
+            icon: const Icon(Icons.delete_outline,
+                size: 20, color: AppColors.textDim),
+          )
+        else
+          const Icon(Icons.favorite_border_rounded,
+              size: 26, color: AppColors.red),
+      ],
+    );
+  }
+
+  /// One card of the form: a red glyph, its title, and whatever the card holds.
+  Widget _mealCard({
+    required IconData icon,
+    required String title,
+    required Widget child,
+    Widget? trailing,
+  }) =>
+      Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.hairline),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: 18, color: AppColors.red),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: ScriptText(title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.sectionTitle
+                          .copyWith(fontSize: 15, fontWeight: FontWeight.w700)),
+                ),
+                if (trailing != null) trailing,
+              ],
+            ),
+            const SizedBox(height: 12),
+            child,
+          ],
+        ),
+      );
+
+  Widget _mealField({
+    Key? key,
+    required TextEditingController controller,
+    required String hint,
+    ValueChanged<String>? onChanged,
+    TextInputType? keyboardType,
+    bool arabic = false,
+    bool centered = false,
+    double height = 44,
+    double fontSize = 13.5,
+  }) =>
+      Container(
+        key: key,
+        height: height,
+        alignment:
+            centered ? Alignment.center : AlignmentDirectional.centerStart,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceDeep,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.hairline),
+        ),
+        child: TextField(
+          controller: controller,
+          onChanged: onChanged,
+          keyboardType: keyboardType,
+          textAlign: centered ? TextAlign.center : TextAlign.start,
+          textDirection: arabic ? TextDirection.rtl : null,
+          style: AppTypography.bodyText.copyWith(
+              fontSize: fontSize,
+              fontWeight: centered ? FontWeight.w700 : FontWeight.w500),
+          decoration: InputDecoration(
+            isDense: true,
+            border: InputBorder.none,
+            contentPadding: EdgeInsets.zero,
+            hintText: hint,
+            hintStyle: AppTypography.bodyText.copyWith(
+                fontSize: fontSize,
+                fontWeight: FontWeight.w400,
+                color: AppColors.placeholder),
+          ),
+        ),
+      );
+
+  Widget _mealInformationCard(AppLocalizations l) => _mealCard(
+        icon: Icons.restaurant_rounded,
+        title: l.mealInformation,
+        child: Column(
+          children: [
+            _infoRow(
+              badge: ScriptText('Aa',
+                  style: AppTypography.label.copyWith(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white)),
+              label: l.nameAr,
+              field: _mealField(
+                key: const ValueKey<String>('meal-name-ar'),
+                controller: _nameAr,
+                hint: l.nameArHint,
+                onChanged: _cubit.setNameAr,
+                arabic: true,
+              ),
+            ),
+            const SizedBox(height: 14),
+            _infoRow(
+              badge: const Icon(Icons.language_rounded,
+                  size: 17, color: AppColors.red),
+              label: l.nameEn,
+              field: _mealField(
+                key: const ValueKey<String>('meal-name-en'),
+                controller: _nameEn,
+                hint: l.nameEnHint,
+                onChanged: _cubit.setNameEn,
+              ),
+            ),
+          ],
+        ),
+      );
+
+  Widget _infoRow({
+    required Widget badge,
+    required String label,
+    required Widget field,
+  }) =>
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceDeep,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppColors.hairline),
+            ),
+            child: badge,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(top: 2, bottom: 6),
+                  child: ScriptText(label,
+                      maxLines: 1,
+                      style: AppTypography.label.copyWith(
+                          fontSize: 12.5, color: AppColors.textSecondary)),
+                ),
+                field,
+              ],
+            ),
+          ),
+        ],
+      );
+
+  Widget _nutritionCard(AppLocalizations l) => _mealCard(
+        icon: Icons.local_fire_department_rounded,
+        title: l.nutritionValues,
+        trailing: _unitPill(l),
+        child: Column(
+          children: [
+            Container(
+              height: 56,
+              padding: const EdgeInsetsDirectional.only(start: 10, end: 12),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceDeep,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0x40E6171F)),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: const BoxDecoration(
+                        color: AppColors.redGlow, shape: BoxShape.circle),
+                    child: const Icon(Icons.local_fire_department_rounded,
+                        size: 18, color: AppColors.red),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TextField(
+                      key: const ValueKey<String>('meal-kcal'),
+                      controller: _kcal,
+                      onChanged: _cubit.setKcal,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      style: AppTypography.bodyText
+                          .copyWith(fontSize: 17, fontWeight: FontWeight.w600),
+                      decoration: InputDecoration(
+                        isDense: true,
+                        border: InputBorder.none,
+                        contentPadding: EdgeInsets.zero,
+                        hintText: l.kcalExample,
+                        hintStyle: AppTypography.bodyText.copyWith(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w400,
+                            color: AppColors.placeholder),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  ScriptText(l.kcalUnit,
+                      style: AppTypography.caption
+                          .copyWith(fontSize: 12.5, color: AppColors.textDim)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: _macroColumn(l, Icons.fitness_center_rounded,
+                      l.proteinLabel, _protein, _cubit.setProtein),
+                ),
+                _macroDivider(),
+                Expanded(
+                  child: _macroColumn(l, Icons.grass_rounded, l.carbsLabel,
+                      _carbs, _cubit.setCarbs),
+                ),
+                _macroDivider(),
+                Expanded(
+                  child: _macroColumn(l, Icons.water_drop_rounded, l.fatLabel,
+                      _fat, _cubit.setFat),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+
+  Widget _unitPill(AppLocalizations l) => PopupMenuButton<String>(
+        padding: EdgeInsets.zero,
+        tooltip: l.kcalLabel,
+        color: AppColors.surfaceAlt,
+        position: PopupMenuPosition.under,
+        onSelected: (_) {},
+        itemBuilder: (_) => [
+          PopupMenuItem<String>(
+            value: 'kcal',
+            child: ScriptText(l.kcalLabel,
+                style: AppTypography.label.copyWith(fontSize: 12)),
+          ),
+        ],
+        child: Container(
+          height: 30,
+          padding: const EdgeInsetsDirectional.only(start: 11, end: 7),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceDeep,
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: AppColors.hairline),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ScriptText(l.kcalLabel,
+                  maxLines: 1,
+                  style: AppTypography.label
+                      .copyWith(fontSize: 11.5, color: Colors.white)),
+              const SizedBox(width: 4),
+              const Icon(Icons.keyboard_arrow_down_rounded,
+                  size: 16, color: AppColors.textSecondary),
+            ],
+          ),
+        ),
+      );
+
+  Widget _macroColumn(AppLocalizations l, IconData icon, String label,
+          TextEditingController controller, ValueChanged<String> onChanged) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 15, color: AppColors.red),
+              const SizedBox(width: 6),
+              Expanded(
+                child: ScriptText(label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.label.copyWith(
+                        fontSize: 11.5, color: AppColors.textSecondary)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Container(
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceDeep,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppColors.hairline),
+            ),
+            child: TextField(
+              controller: controller,
+              onChanged: onChanged,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              textAlign: TextAlign.center,
+              style: AppTypography.bodyText
+                  .copyWith(fontSize: 13, fontWeight: FontWeight.w700),
+              decoration: InputDecoration(
+                isDense: true,
+                isCollapsed: true,
+                filled: false,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
+                contentPadding: EdgeInsets.zero,
+                hintText: '0',
+                hintStyle: AppTypography.bodyText.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textSecondary),
+              ),
+            ),
+          ),
+        ],
+      );
+
+  Widget _macroDivider() => Container(
+        width: 1,
+        height: 46,
+        margin: const EdgeInsets.symmetric(horizontal: 8),
+        color: AppColors.divider,
+      );
+
+  Widget _saveButton(AppLocalizations l, MealEditorState state) => Material(
+        color: AppColors.red,
+        borderRadius: BorderRadius.circular(24),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: state.saving ? null : _save,
+          child: SizedBox(
+            height: 48,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.check_circle_rounded,
+                    size: 20, color: Colors.white),
+                const SizedBox(width: 8),
+                ScriptText(l.commonSave,
+                    style: AppTypography.label.copyWith(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white)),
+              ],
+            ),
+          ),
+        ),
+      );
 
   /// The card is as wide as the screen and 168 tall, so that is the most the
   /// screen can show: decoding the camera's own resolution holds ~48 MB of
@@ -277,8 +587,8 @@ class _CatalogueSheet extends StatefulWidget {
 }
 
 class _CatalogueSheetState extends State<_CatalogueSheet> {
-  late final CatalogueSearchCubit _cubit =
-      CatalogueSearchCubit(search: mealsContainer<MealsRepository>().searchCatalogue);
+  late final CatalogueSearchCubit _cubit = CatalogueSearchCubit(
+      search: mealsContainer<MealsRepository>().searchCatalogue);
   bool _asked = false;
 
   @override
@@ -333,7 +643,8 @@ class _CatalogueSheetState extends State<_CatalogueSheet> {
           decoration: BoxDecoration(
             color: picked ? AppColors.red : AppColors.surfaceAlt,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: picked ? AppColors.red : AppColors.hairline),
+            border:
+                Border.all(color: picked ? AppColors.red : AppColors.hairline),
           ),
           child: ScriptText(
             label,

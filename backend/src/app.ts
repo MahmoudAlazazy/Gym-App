@@ -15,6 +15,7 @@ import './routes/auth';
 import './routes/account';
 import './routes/google';
 import './routes/catalogue';
+import './routes/programs';
 import './routes/uploads';
 import './routes/notifications';
 import './routes/client';

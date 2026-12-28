@@ -7,6 +7,7 @@ import '../../../../core/ui/widgets/pull_to_refresh.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/catalogue_exercise.dart';
 import '../../domain/usecases/browse_catalogue.dart';
+import '../../domain/usecases/load_catalogue_filters.dart';
 import '../exercise_terms.dart';
 import '../../domain/favourites_source.dart';
 import '../all_exercises_controller.dart';
@@ -36,6 +37,7 @@ class AllExercisesScreen extends StatefulWidget {
     this.onOpen,
     this.pageSize = 40,
     this.favourites,
+    this.filterValues,
   });
 
   final BrowseCatalogue? browse;
@@ -49,6 +51,10 @@ class AllExercisesScreen extends StatefulWidget {
   /// The saved list, on the server. Null with no backend, which is also what
   /// hides the heart.
   final FavouritesSource? favourites;
+
+  /// The filter values the catalogue offers. Null without an API, and then the
+  /// sheets read the rows the screen was handed.
+  final LoadCatalogueFilters? filterValues;
 
   static const List<MuscleFilter> filters = [
     MuscleFilter(['chest']),
@@ -75,6 +81,7 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
     favourites: widget.favourites,
     pageSize: widget.pageSize,
     search: _search,
+    filters: widget.filterValues,
   );
 
   @override
@@ -83,6 +90,7 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
     _search.addListener(_ctl.load);
     _ctl.load();
     _ctl.loadSaved();
+    _ctl.loadOptions();
   }
 
   @override
@@ -190,55 +198,126 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
         ),
       );
 
-  Widget _chips(AppLocalizations l) => ListView.separated(
+  Widget _chips(AppLocalizations l) => ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: AllExercisesScreen.filters.length + 2,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (context, i) {
-          final selected = i == _ctl.chip;
-          final label = i == 0
-              ? l.filterAll
-              : i == 1
-                  ? l.filterFavourites
-                  : AllExercisesScreen.filters[i - 2].label(l);
-          return GestureDetector(
-            onTap: () => _ctl.pick(i),
-            behavior: HitTestBehavior.opaque,
-            child: Container(
-              alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(horizontal: 15),
-              decoration: BoxDecoration(
-                color: selected ? AppColors.red : AppColors.surface,
-                borderRadius: BorderRadius.circular(11),
-                border: Border.all(
-                    color: selected ? AppColors.red : AppColors.hairline),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (i == 1) ...[
-                    Icon(Icons.star_rounded,
-                        size: 14,
-                        color:
-                            selected ? Colors.white : AppColors.textSecondary),
-                    const SizedBox(width: 5),
-                  ],
-                  ScriptText(label,
-                      style: AppTypography.label.copyWith(
-                        fontSize: 12.5,
-                        fontWeight:
-                            selected ? FontWeight.w700 : FontWeight.w500,
-                        color:
-                            selected ? Colors.white : AppColors.textSecondary,
-                      ),
-                      maxLines: 1),
-                ],
-              ),
+        children: [
+          _chip(
+            label: l.filterAll,
+            selected: _ctl.chip == 0 && _ctl.equipment == null,
+            onTap: _ctl.clearFilters,
+          ),
+          const SizedBox(width: 8),
+          _chip(
+            label: l.filterFavourites,
+            selected: _ctl.chip == 1,
+            star: true,
+            onTap: () => _ctl.pick(1),
+          ),
+          const SizedBox(width: 8),
+          // The third filter: what the exercise needs. It narrows the same list
+          // the search and the muscle chips narrow, so the three hold together.
+          _chip(
+            label: _ctl.equipment == null
+                ? l.exercisesEquipment
+                : equipmentName(l, _ctl.equipment!),
+            selected: _ctl.equipment != null,
+            onTap: () => _pickEquipment(l),
+          ),
+          for (var i = 0; i < AllExercisesScreen.filters.length; i++) ...[
+            const SizedBox(width: 8),
+            _chip(
+              label: AllExercisesScreen.filters[i].label(l),
+              selected: _ctl.chip == i + 2,
+              onTap: () => _ctl.pick(i + 2),
             ),
-          );
-        },
+          ],
+        ],
       );
+
+  Widget _chip(
+          {required String label,
+          required bool selected,
+          bool star = false,
+          required VoidCallback onTap}) =>
+      GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 15),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.red : AppColors.surface,
+            borderRadius: BorderRadius.circular(11),
+            border: Border.all(
+                color: selected ? AppColors.red : AppColors.hairline),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (star) ...[
+                Icon(Icons.star_rounded,
+                    size: 14,
+                    color: selected ? Colors.white : AppColors.textSecondary),
+                const SizedBox(width: 5),
+              ],
+              ScriptText(label,
+                  style: AppTypography.label.copyWith(
+                    fontSize: 12.5,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: selected ? Colors.white : AppColors.textSecondary,
+                  ),
+                  maxLines: 1),
+            ],
+          ),
+        ),
+      );
+
+  /// The equipment sheet: every value the catalogue counts, plus "all" to drop
+  /// the filter. The values are codes ('barbell'), shown in the reader's words.
+  Future<void> _pickEquipment(AppLocalizations l) async {
+    final options = _ctl.equipmentOptions;
+    final chosen = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: AppColors.sheet,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 6),
+              child: ScriptText(l.exercisesEquipment,
+                  style: AppTypography.label
+                      .copyWith(fontSize: 13, color: AppColors.textSecondary)),
+            ),
+            ListTile(
+              title: ScriptText(l.exercisesAny,
+                  style: AppTypography.bodyText
+                      .copyWith(color: AppColors.textSecondary)),
+              trailing: _ctl.equipment == null
+                  ? const Icon(Icons.check, size: 18, color: AppColors.red)
+                  : null,
+              onTap: () => Navigator.pop(context, ''),
+            ),
+            for (final code in options)
+              ListTile(
+                title: ScriptText(equipmentName(l, code),
+                    style: AppTypography.bodyText),
+                trailing: code == _ctl.equipment
+                    ? const Icon(Icons.check, size: 18, color: AppColors.red)
+                    : null,
+                onTap: () => Navigator.pop(context, code),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (chosen == null) return; // dismissed: leave the filter as it was
+    _ctl.chooseEquipment(chosen.isEmpty ? null : chosen);
+  }
 
   Widget _list(AppLocalizations l) {
     if (_ctl.failed) {
@@ -274,28 +353,29 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
       );
     }
     return PullToRefresh(
-      onRefresh: _ctl.load,
-      child: GridView.builder(
-      physics: const AlwaysScrollableScrollPhysics(),
-      controller: _scroll,
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 0.64,
-      ),
-      itemCount: _ctl.rows.length,
-      itemBuilder: (context, i) => ExerciseCard(
-        exercise: _ctl.rows[i],
-        arabic: Localizations.localeOf(context).languageCode == 'ar',
-        saved: _ctl.saved.contains(_ctl.rows[i].id),
-        onToggleSaved: widget.favourites == null
-            ? null
-            : () => _ctl.toggleSaved(_ctl.rows[i].id),
-        onTap:
-            widget.onOpen == null ? null : () => widget.onOpen!(_ctl.rows[i]),
-      ),
-    ));
+        onRefresh: _ctl.load,
+        child: GridView.builder(
+          physics: const AlwaysScrollableScrollPhysics(),
+          controller: _scroll,
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            childAspectRatio: 0.64,
+          ),
+          itemCount: _ctl.rows.length,
+          itemBuilder: (context, i) => ExerciseCard(
+            exercise: _ctl.rows[i],
+            arabic: Localizations.localeOf(context).languageCode == 'ar',
+            saved: _ctl.saved.contains(_ctl.rows[i].id),
+            onToggleSaved: widget.favourites == null
+                ? null
+                : () => _ctl.toggleSaved(_ctl.rows[i].id),
+            onTap: widget.onOpen == null
+                ? null
+                : () => widget.onOpen!(_ctl.rows[i]),
+          ),
+        ));
   }
 }

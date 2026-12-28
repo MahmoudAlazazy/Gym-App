@@ -1,0 +1,88 @@
+import 'package:flutter/foundation.dart';
+
+import '../domain/entities/program_summary.dart';
+import '../domain/usecases/browse_programs.dart';
+
+/// The ready-made programs: the rows on screen, the two filters, and the total
+/// the filter sheet's button shows.
+///
+/// The sheet asks for its own count while it is open, with the selection it is
+/// holding and not yet applied, so the number on the button is the number of
+/// programs that selection would leave.
+class ProgramsController extends ChangeNotifier {
+  ProgramsController({required this.browse});
+
+  /// Null without an API, and then the screen shows what it was handed.
+  final BrowsePrograms? browse;
+
+  List<ProgramSummary> rows = const [];
+  int total = 0;
+  String? level;
+  String? equipment;
+  bool loading = false;
+  bool failed = false;
+
+  bool _disposed = false;
+
+  bool get hasFilter => level != null || equipment != null;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  void _change(void Function() change) {
+    change();
+    if (!_disposed) notifyListeners();
+  }
+
+  Future<void> load() async {
+    final read = browse;
+    if (read == null) return;
+    _change(() {
+      loading = true;
+      failed = false;
+    });
+    try {
+      final page = await read(level: level, equipment: equipment, limit: 50);
+      if (_disposed) return;
+      _change(() {
+        rows = page.items;
+        total = page.total;
+        loading = false;
+      });
+    } catch (_) {
+      if (_disposed) return;
+      _change(() {
+        failed = true;
+        loading = false;
+      });
+    }
+  }
+
+  /// What the sheet came back with. The caller reloads afterwards.
+  void apply({String? level, String? equipment}) {
+    _change(() {
+      this.level = level;
+      this.equipment = equipment;
+    });
+  }
+
+  void clearFilters() => apply(level: null, equipment: null);
+
+  /// The count for a selection that has not been applied yet.
+  ///
+  /// The endpoint answers the total for any filter, so the sheet asks it rather
+  /// than counting a list that may only be one page of the answer.
+  Future<int> countFor({String? level, String? equipment}) async {
+    final read = browse;
+    if (read == null) return rows.length;
+    try {
+      final page = await read(level: level, equipment: equipment, limit: 1);
+      return page.total;
+    } catch (_) {
+      return total;
+    }
+  }
+}

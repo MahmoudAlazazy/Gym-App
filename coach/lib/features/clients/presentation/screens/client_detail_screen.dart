@@ -5,8 +5,7 @@ import '../../di/clients_module.dart';
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/load_states.dart';
-import '../../../../core/ui/widgets/primary_button.dart';
-import '../../../../core/ui/widgets/screen_header.dart';
+import '../../../../core/ui/widgets/network_photo.dart';
 import '../../../../core/ui/widgets/script_text.dart';
 import '../../../../core/ui/widgets/section_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -21,8 +20,12 @@ import '../clients_cubit.dart';
 import '../widgets/target_sheet.dart';
 import '../widgets/client_detail_cards.dart';
 
-/// One client: what he answered, what he is running, what is coming, and what
-/// he has sent in. The coach reads it before he writes anything.
+/// One client, on the screen the coach works from: who he is, the four answers
+/// that shape his plan, the numbers he eats to, and what he has sent in.
+///
+/// Everything here is his own data. A field he never answered says so, and a
+/// number the coach has not set yet shows a dash, because a made-up value on
+/// this screen becomes a made-up plan.
 class ClientDetailScreen extends StatefulWidget {
   const ClientDetailScreen({super.key, required this.clientId, this.controller});
 
@@ -66,217 +69,314 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
     final l = AppLocalizations.of(context);
     final detail = controller.detail;
     final client = detail?.client ?? CoachClient(id: widget.clientId);
-    final name = client.name.isEmpty ? l.clientNoName : client.name;
+    final targets = detail?.targets ?? const ClientTargets();
+    final numbers = targets.startingPoint;
+    final meals = detail?.recentMeals ?? const <MealCheckIn>[];
+    final plate = _firstPhoto(meals);
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 6, 16, 6),
-              child: Row(
-                children: [
-                  BackChevron(onTap: () => Navigator.of(context).maybePop()),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: ScriptText(name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.title.copyWith(fontSize: 18)),
-                  ),
-                  IconButton(
-                    onPressed: () => _openChat(context, client),
-                    tooltip: l.openChat,
-                    icon: const Icon(Icons.chat_bubble_outline_rounded,
-                        size: 20, color: AppColors.textSecondary),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: controller.hasFailed
-                  ? Center(
-                      child: LoadErrorState(
-                        title: l.loadErrorTitle,
-                        message: l.loadErrorBody,
-                        retryLabel: l.retry,
-                        onRetry: controller.busy ? null : controller.load,
-                      ),
-                    )
-                  : ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
-                      children: [
-                        clientIdentity(context, l, client),
-                        const SizedBox(height: 12),
-                        clientAnswersCard(l, detail?.client.answers),
-                        const SizedBox(height: 12),
-                        _targetsCard(context, l, controller),
-                        const SizedBox(height: 14),
-                        _nutritionPlanCard(context, l, client),
-                        const SizedBox(height: 12),
-                        SectionCard(
-                          title: l.injuriesMedical,
-                          child: ScriptText(
-                            _text(detail?.client.answers?.injuries) ?? l.nothingReported,
-                            style: AppTypography.subtitle.copyWith(
-                              fontSize: 13,
-                              height: 1.5,
-                              color: _text(detail?.client.answers?.injuries) == null
-                                  ? AppColors.textDim
-                                  : Colors.white,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        clientProgramCard(l, client),
-                        const SizedBox(height: 12),
-                        clientUpcomingCard(l, detail?.upcoming ?? const []),
-                        const SizedBox(height: 12),
-                        clientMealsCard(
-                          context,
-                          l,
-                          detail?.recentMeals ?? const [],
-                          onRemovePhoto: (meal) => _removeMealPhoto(context, meal),
-                        ),
-                      ],
-                    ),
-            ),
-            _actions(context, l, client),
-          ],
-        ),
-      ),
-    );
-  }
-
-
-
-  /// His nutrition plan: the coach builds it out of the food catalogue and sends
-  /// it, and the client reads the same plan in his own app.
-  Widget _nutritionPlanCard(BuildContext context, AppLocalizations l, CoachClient client) {
-    return SectionCard(
-      title: l.nutritionPlanTitle,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      body: Column(
         children: [
-          ScriptText(l.nutritionPlanBlurb,
-              style: AppTypography.subtitle
-                  .copyWith(fontSize: 13, height: 1.5, color: AppColors.textDim)),
-          const SizedBox(height: 12),
-          PrimaryButton(
-            label: l.nutritionPlanOpen,
-            height: 44,
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => NutritionPlanScreen(clientId: client.id, clientName: client.name),
-            )),
+          Expanded(
+            child: controller.hasFailed
+                ? Center(
+                    child: LoadErrorState(
+                      title: l.loadErrorTitle,
+                      message: l.loadErrorBody,
+                      retryLabel: l.retry,
+                      onRetry: controller.busy ? null : controller.load,
+                    ),
+                  )
+                : ListView(
+                    padding: EdgeInsets.zero,
+                    children: [
+                      clientHero(
+                        context: context,
+                        l: l,
+                        client: client,
+                        unread: client.unreadMessages,
+                        onBack: () => Navigator.of(context).maybePop(),
+                        onBell: () => _openChat(context, client),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+                        child: Column(
+                          children: [
+                            clientIdentityCard(context, l, client),
+                            const SizedBox(height: 12),
+                            clientStatTiles(l, detail?.client.answers),
+                            const SizedBox(height: 12),
+                            clientQuestionnaireCard(
+                              context,
+                              l,
+                              detail?.client.answers,
+                              onViewDetails: () => _openAnswersSheet(context, detail),
+                            ),
+                            const SizedBox(height: 12),
+                            clientTargetsCard(
+                              context: context,
+                              l: l,
+                              numbers: numbers,
+                              waiting: targets.suggested != null,
+                              plateUrl: plate,
+                              onApprove: () => _openTargetSheet(
+                                context,
+                                controller,
+                                targets.suggested ?? targets.approved,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            clientPlanCard(
+                              context: context,
+                              l: l,
+                              onOpen: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => NutritionPlanScreen(
+                                      clientId: client.id, clientName: client.name),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            clientMealsSection(
+                              context: context,
+                              l: l,
+                              meals: meals,
+                              onViewAll: () => _openMealsSheet(context, controller, meals),
+                              onOpenMeal: (_) =>
+                                  _openMealsSheet(context, controller, meals),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+          clientActionBar(
+            context: context,
+            l: l,
+            onAssign: () => AssignSheet.show(context, clientId: client.id),
+            onChat: () => _openChat(context, client),
           ),
         ],
       ),
     );
   }
 
-  /// The numbers he eats to. A suggestion is shown with the inputs it came
-  /// from, because the coach is being asked to judge numbers, not to trust them.
-  Widget _targetsCard(BuildContext context, AppLocalizations l, ClientDetailCubit controller) {
-    final targets = controller.detail?.targets ?? const ClientTargets();
-    final suggested = targets.suggested;
-    final approved = targets.approved;
-    final numbers = targets.startingPoint;
-    final inputs = suggested?.inputs;
+  static String? _firstPhoto(List<MealCheckIn> meals) {
+    for (final meal in meals) {
+      final url = meal.photoUrl;
+      if (url != null && url.trim().isNotEmpty) return url;
+    }
+    return null;
+  }
 
-    return SectionCard(
-      title: l.targetsTitle,
-      trailing: suggested != null
-          ? ScriptText(l.targetsWaiting,
-              style: AppTypography.caption.copyWith(fontSize: 10, color: AppColors.gold))
-          : approved != null
-              ? ScriptText(l.statusApproved,
-                  style: AppTypography.caption.copyWith(fontSize: 10, color: AppColors.green))
-              : null,
-      child: numbers == null
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ScriptText(l.targetsNone,
-                    style: AppTypography.subtitle
-                        .copyWith(fontSize: 13, height: 1.5, color: AppColors.textDim)),
-                const SizedBox(height: 12),
-                _targetsButton(context, controller, l.setTargets, null),
-              ],
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ScriptText(l.kcalValue('${numbers.energyKcal}'),
-                    style: AppTypography.screenTitle
-                        .copyWith(fontSize: 24, height: 1.1, color: AppColors.red)),
-                const SizedBox(height: 6),
-                ScriptText(
-                  l.macroLine('${numbers.proteinG}', '${numbers.carbG}', '${numbers.fatG}'),
-                  style: AppTypography.subtitle.copyWith(fontSize: 12.5),
+  /// The whole questionnaire, for the answers that do not fit on the page.
+  Future<void> _openAnswersSheet(BuildContext context, ClientDetail? detail) {
+    final l = AppLocalizations.of(context);
+    final answers = detail?.client.answers;
+    return showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.sheet,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheet) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.62,
+        maxChildSize: 0.9,
+        builder: (sheet, scroll) => ListView(
+          controller: scroll,
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 22),
+          children: [
+            Center(
+              child: Container(
+                width: 38,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.hairlineStrong,
+                  borderRadius: BorderRadius.circular(2),
                 ),
-                if (numbers.fibreG != null) ...[
-                  const SizedBox(height: 3),
-                  ScriptText('${l.fibreLabel}: ${l.gramsUnit('${numbers.fibreG}')}',
-                      style: AppTypography.caption.copyWith(fontSize: 11)),
-                ],
-                if (inputs != null && (!inputs.isEmpty || inputs.usedFallbackWeight)) ...[
-                  const SizedBox(height: 12),
-                  Text(l.targetsSuggestedFrom,
-                      style: AppTypography.label.copyWith(
-                          fontSize: 10, letterSpacing: 1, color: AppColors.textDim)),
-                  const SizedBox(height: 7),
-                  Wrap(
-                    spacing: 7,
-                    runSpacing: 7,
-                    children: [
-                      if (AnswerLabels.goal(l, inputs.goal) != null)
-                        _factChip('${l.goal}: ${AnswerLabels.goal(l, inputs.goal)!}'),
-                      if (inputs.weightKg != null)
-                        _factChip('${l.weightKg}: ${l.kgUnit('${inputs.weightKg!.round()}')}'),
-                      if (inputs.heightCm != null)
-                        _factChip('${l.heightCm}: ${l.cmUnit('${inputs.heightCm!.round()}')}'),
-                      if (inputs.age != null) _factChip('${l.age}: ${inputs.age}'),
-                      if (inputs.daysPerWeek != null)
-                        _factChip('${l.daysPerWeek}: ${inputs.daysPerWeek}'),
-                      if (inputs.usedFallbackWeight) _factChip(l.targetFallbackWeight),
-                    ],
-                  ),
-                ],
-                const SizedBox(height: 14),
-                _targetsButton(
-                  context,
-                  controller,
-                  suggested != null ? l.approveTargets : l.editTargets,
-                  suggested ?? approved,
-                ),
-              ],
+              ),
             ),
+            const SizedBox(height: 16),
+            ScriptText(l.fromQuestionnaire,
+                style: AppTypography.sectionTitle.copyWith(fontSize: 16)),
+            const SizedBox(height: 14),
+            KeyValueRow(
+                label: l.goal,
+                value: AnswerLabels.goal(l, answers?.goal),
+                emptyLabel: l.notAnswered),
+            KeyValueRow(
+                label: l.level,
+                value: AnswerLabels.level(l, answers?.experience),
+                emptyLabel: l.notAnswered),
+            KeyValueRow(
+                label: l.place,
+                value: AnswerLabels.place(l, answers?.environment),
+                emptyLabel: l.notAnswered),
+            KeyValueRow(
+                label: l.daysPerWeek,
+                value: answers?.daysPerWeek?.toString(),
+                emptyLabel: l.notAnswered),
+            KeyValueRow(
+                label: l.preferredTime,
+                value: AnswerLabels.timeOfDay(l, answers?.preferredTime),
+                emptyLabel: l.notAnswered),
+            KeyValueRow(
+                label: l.weightKg,
+                value: answers?.weightKg == null
+                    ? null
+                    : l.kgUnit('${answers!.weightKg!.round()}'),
+                emptyLabel: l.notAnswered),
+            KeyValueRow(
+                label: l.heightCm,
+                value: answers?.heightCm == null
+                    ? null
+                    : l.cmUnit('${answers!.heightCm!.round()}'),
+                emptyLabel: l.notAnswered),
+            KeyValueRow(
+                label: l.age, value: answers?.age?.toString(), emptyLabel: l.notAnswered),
+            KeyValueRow(
+                label: l.injuriesMedical,
+                value: _text(answers?.injuries),
+                emptyLabel: l.nothingReported),
+            if (answers != null && !answers.completed)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: ScriptText(l.answersDraft,
+                    style: AppTypography.caption.copyWith(fontSize: 11, color: AppColors.gold)),
+              ),
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _factChip(String text) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceRaised,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppColors.hairline),
-        ),
-        child: ScriptText(text, style: AppTypography.caption.copyWith(fontSize: 10.5)),
-      );
-
-  Widget _targetsButton(
+  /// Every check-in he sent, newest first. The photo can still be taken off
+  /// here: it is his entry, and the picture is the only part that goes.
+  Future<void> _openMealsSheet(
     BuildContext context,
     ClientDetailCubit controller,
-    String label,
-    CoachNutritionTarget? start,
+    List<MealCheckIn> meals,
   ) {
-    return PrimaryButton(
-      key: const ValueKey<String>('targets-action'),
-      label: label,
-      height: 44,
-      radius: 12,
-      onPressed: controller.busy ? null : () => _openTargetSheet(context, controller, start),
+    final l = AppLocalizations.of(context);
+    return showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.sheet,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheet) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.55,
+        maxChildSize: 0.9,
+        builder: (sheet, scroll) => ListView.separated(
+          controller: scroll,
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 22),
+          itemCount: meals.length + 1,
+          separatorBuilder: (_, __) => const SizedBox(height: 10),
+          itemBuilder: (sheet, index) {
+            if (index == 0) {
+              return Column(
+                children: [
+                  Center(
+                    child: Container(
+                      width: 38,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.hairlineStrong,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      ScriptText(l.recentMeals,
+                          style: AppTypography.sectionTitle.copyWith(fontSize: 16)),
+                    ],
+                  ),
+                ],
+              );
+            }
+            final meal = meals[index - 1];
+            return Container(
+              padding: const EdgeInsets.all(9),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceInset,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.hairline),
+              ),
+              child: Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: SizedBox(
+                      width: 52,
+                      height: 52,
+                      child: meal.photoUrl == null
+                          ? const ColoredBox(
+                              color: AppColors.surfaceCard,
+                              child: Icon(Icons.restaurant_outlined,
+                                  size: 18, color: AppColors.textDim),
+                            )
+                          : NetworkPhoto(
+                              url: meal.photoUrl!,
+                              fit: BoxFit.cover,
+                              decodeWidth: (52 * MediaQuery.of(context).devicePixelRatio)
+                                  .round(),
+                              placeholder:
+                                  const ColoredBox(color: AppColors.surfaceCard),
+                              fallback: const ColoredBox(
+                                color: AppColors.surfaceCard,
+                                child: Icon(Icons.restaurant_outlined,
+                                    size: 18, color: AppColors.textDim),
+                              ),
+                            ),
+                    ),
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ScriptText(
+                          meal.libraryMealName ?? mealTypeLabel(l, meal.mealType),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.label
+                              .copyWith(fontSize: 13, fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 4),
+                        ScriptText(
+                          meal.calories == null
+                              ? l.notAnswered
+                              : l.kcalValue('${meal.calories}'),
+                          maxLines: 1,
+                          style: AppTypography.caption.copyWith(fontSize: 11.5),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (meal.photoUrl != null)
+                    IconButton(
+                      tooltip: l.removePhoto,
+                      onPressed: () async {
+                        Navigator.of(sheet).pop();
+                        await _removeMealPhoto(context, meal);
+                      },
+                      icon: const Icon(Icons.hide_image_outlined,
+                          size: 18, color: AppColors.textMuted),
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 
@@ -295,8 +395,6 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
     );
   }
 
-
-
   /// Asks before taking a client's photo off: it is his check-in, and the
   /// picture is the only part of it that goes.
   Future<void> _removeMealPhoto(BuildContext context, MealCheckIn meal) async {
@@ -310,62 +408,17 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialog).pop(false),
-            child: Text(l.commonCancel,
-                style: const TextStyle(color: AppColors.textMuted)),
+            child: Text(l.commonCancel, style: const TextStyle(color: AppColors.textMuted)),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialog).pop(true),
-            child: Text(l.removePhoto,
-                style: const TextStyle(color: AppColors.red)),
+            child: Text(l.removePhoto, style: const TextStyle(color: AppColors.red)),
           ),
         ],
       ),
     );
     if (confirmed != true || !mounted) return;
     await _controller?.removeMealPhoto(meal.id);
-  }
-
-
-  Widget _actions(BuildContext context, AppLocalizations l, CoachClient client) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-      decoration: const BoxDecoration(
-        color: AppColors.background,
-        border: Border(top: BorderSide(color: AppColors.hairline)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 2,
-            child: ElevatedButton(
-              onPressed: () => AssignSheet.show(context, clientId: client.id),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.red,
-                elevation: 0,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
-              ),
-              child: ScriptText(l.assignSession,
-                  style: AppTypography.label
-                      .copyWith(fontSize: 13.5, fontWeight: FontWeight.w700, color: Colors.white)),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: OutlinedButton(
-              onPressed: () => _openChat(context, client),
-              style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: AppColors.hairlineStrong),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
-              ),
-              child: ScriptText(l.openChat,
-                  style: AppTypography.label.copyWith(fontSize: 13, fontWeight: FontWeight.w600)),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 
   void _openChat(BuildContext context, CoachClient client) {
@@ -380,5 +433,4 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
     final text = value?.trim();
     return (text == null || text.isEmpty) ? null : text;
   }
-
 }

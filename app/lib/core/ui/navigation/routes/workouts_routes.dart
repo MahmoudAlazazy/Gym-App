@@ -14,34 +14,35 @@ import '../../../../features/workouts/data/datasources/api_workout_detail_source
 Widget _ownPlanBuilder(BuildContext context) {
   // A movement the catalogue handed over arrives as the session's first row.
   final seed = ModalRoute.of(context)?.settings.arguments;
-  final initial = seed is List<OwnWorkoutItem> ? seed : const <OwnWorkoutItem>[];
+  final initial =
+      seed is List<OwnWorkoutItem> ? seed : const <OwnWorkoutItem>[];
   return OwnPlanBuilderScreen(
-      source: ServiceLocator.ownWorkoutSource,
-      initialItems: initial,
-      pickExercises: () async {
-        final ids = await Navigator.of(context).push<Set<String>>(
-          MaterialPageRoute(
-            // The picker reads the same catalogue the library tab reads: the
-            // old search use case answers from a source this build does not
-            // have, and an empty picker is what that looked like.
-            builder: (_) => CataloguePickerHost(
-              browse: ServiceLocator.browseCatalogue,
-              onDone: (selected) => Navigator.of(context).pop(selected),
-            ),
+    source: ServiceLocator.ownWorkoutSource,
+    initialItems: initial,
+    pickExercises: () async {
+      final ids = await Navigator.of(context).push<Set<String>>(
+        MaterialPageRoute(
+          // The picker reads the same catalogue the library tab reads: the
+          // old search use case answers from a source this build does not
+          // have, and an empty picker is what that looked like.
+          builder: (_) => CataloguePickerHost(
+            browse: ServiceLocator.browseCatalogue,
+            onDone: (selected) => Navigator.of(context).pop(selected),
           ),
-        );
-        if (ids == null || ids.isEmpty) return null;
-        final repo = ServiceLocator.catalogueRepository;
-        if (repo == null) return null;
-        final rows = <CatalogueExercise>[];
-        for (final id in ids) {
-          final row = await repo.byId(id);
-          if (row != null) rows.add(row);
-        }
-        return rows;
-      },
-      onSaved: (_) => Navigator.of(context).pop(true),
-    );
+        ),
+      );
+      if (ids == null || ids.isEmpty) return null;
+      final repo = ServiceLocator.catalogueRepository;
+      if (repo == null) return null;
+      final rows = <CatalogueExercise>[];
+      for (final id in ids) {
+        final row = await repo.byId(id);
+        if (row != null) rows.add(row);
+      }
+      return rows;
+    },
+    onSaved: (_) => Navigator.of(context).pop(true),
+  );
 }
 
 Map<String, WidgetBuilder> get workoutsRoutes => {
@@ -78,12 +79,13 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
                 controller: controller,
                 // The play button opens the exercise itself, with the session it
                 // belongs to, so the page can write the ticks for this assignment.
-                onOpenExercise: (exercise) =>
-                    context.push(exerciseDetail, extra: ExerciseArgs(
+                onOpenExercise: (exercise) => context.push(exerciseDetail,
+                    extra: ExerciseArgs(
                       // The name follows the page's language here too: opening the
                       // exercise from today's session showed the English catalogue
                       // name on an Arabic screen.
-                      name: Localizations.localeOf(context).languageCode == 'ar' &&
+                      name: Localizations.localeOf(context).languageCode ==
+                                  'ar' &&
                               (exercise.nameAr?.trim().isNotEmpty ?? false)
                           ? exercise.nameAr!.trim()
                           : exercise.name,
@@ -100,9 +102,12 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
           ),
       exerciseBrowse: (context) => ExerciseBrowseScreen(
             browse: ServiceLocator.browseCatalogue,
+            filters: ServiceLocator.catalogueFilters,
             onOpen: (Object? exercise) {
               if (exercise is! CatalogueExercise) return;
-              context.push(exerciseDetail, extra: ExerciseArgs(
+              context.push(
+                exerciseDetail,
+                extra: ExerciseArgs(
                   name: exercise.name,
                   targetMuscle: exercise.targetMuscle,
                   secondaryMuscles: exercise.secondaryMuscles,
@@ -121,8 +126,7 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
         if (args == null) return const RouteErrorScreen(route: exerciseDetail);
         return EntryBarHost(
           entries: [
-            NavEntry(
-                AppLocalizations.of(context).navMuscleMap,
+            NavEntry(AppLocalizations.of(context).navMuscleMap,
                 () => context.push(muscleMap, extra: args)),
           ],
           child: ExerciseDetailScreen(
@@ -146,8 +150,7 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
             // he is building; inside a session it is already in one.
             onAddToSession: args.id == null
                 ? null
-                : () => context.push(ownPlanBuilder,
-                    extra: [
+                : () => context.push(ownPlanBuilder, extra: [
                       OwnWorkoutItem(
                         name: args.name,
                         catalogueId: args.id,
@@ -217,7 +220,9 @@ class _WorkoutDetailRouteState extends State<_WorkoutDetailRoute> {
       // coach prescribed, so the sets he ticks there are the same rows.
       onOpenExercise: (exercise) async {
         final arabic = Localizations.localeOf(context).languageCode == 'ar';
-        await context.push(exerciseDetail, extra: ExerciseArgs(
+        await context.push(
+          exerciseDetail,
+          extra: ExerciseArgs(
             // What he reads follows his language; the muscle map is fed the
             // catalogue's own English muscle words, which is what it knows.
             name: arabic && (exercise.nameAr?.trim().isNotEmpty ?? false)
@@ -225,9 +230,10 @@ class _WorkoutDetailRouteState extends State<_WorkoutDetailRoute> {
                 : exercise.name,
             targetMuscle: exercise.targetMuscle,
             secondaryMuscles: exercise.secondaryMuscles,
-            bodyPart: arabic && (exercise.bodyPartAr?.trim().isNotEmpty ?? false)
-                ? exercise.bodyPartAr!.trim()
-                : exercise.bodyPart,
+            bodyPart:
+                arabic && (exercise.bodyPartAr?.trim().isNotEmpty ?? false)
+                    ? exercise.bodyPartAr!.trim()
+                    : exercise.bodyPart,
             equipment:
                 arabic && (exercise.equipmentAr?.trim().isNotEmpty ?? false)
                     ? exercise.equipmentAr!.trim()

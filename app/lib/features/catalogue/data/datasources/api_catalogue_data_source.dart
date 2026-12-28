@@ -1,6 +1,7 @@
 import '../../../../core/network/api_cache.dart';
 import '../../../../core/network/media_url.dart';
 import '../../domain/entities/catalogue_exercise.dart';
+import '../../domain/entities/catalogue_filters.dart';
 import 'catalogue_data_source.dart';
 
 /// The catalogue over the FIT CLUB API, read through the cache.
@@ -47,6 +48,33 @@ class ApiCatalogueDataSource implements CatalogueDataSource {
         : data;
     if (map is! Map<Object?, Object?>) return null;
     return _map(map.map((key, value) => MapEntry('$key', value)));
+  }
+
+  /// The filter values, each row {value, label_ar, count}. Only the code is
+  /// kept: it is what the catalogue stores and what it filters on, and the
+  /// screens turn it into words with their own map.
+  @override
+  Future<CatalogueFilters> filters() async {
+    final data = await _api.get('/api/v1/catalogue/meta', ttl: ttl);
+    final map = data is Map<Object?, Object?>
+        ? data.map((key, value) => MapEntry('$key', value))
+        : const <String, dynamic>{};
+    return CatalogueFilters(
+      bodyParts: _values(map['body_parts']),
+      equipment: _values(map['equipment']),
+      targetMuscles: _values(map['target_muscles']),
+    );
+  }
+
+  List<String> _values(Object? raw) {
+    if (raw is! List) return const <String>[];
+    final out = <String>{};
+    for (final row in raw) {
+      final value = row is Map<Object?, Object?> ? row['value'] : row;
+      if (value is String && value.trim().isNotEmpty) out.add(value.trim());
+    }
+    final sorted = out.toList()..sort();
+    return sorted;
   }
 
   List<Map<String, dynamic>> _items(Object? data) {

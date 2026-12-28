@@ -15,6 +15,7 @@ import 'package:gym_app/core/ui/navigation/route_error_screen.dart';
 import 'package:gym_app/core/ui/navigation/route_paths.dart' as paths;
 import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/features/catalogue/domain/entities/catalogue_exercise.dart';
+import 'package:gym_app/features/catalogue/domain/entities/catalogue_filters.dart';
 import 'package:gym_app/features/catalogue/domain/repositories/catalogue_repository.dart';
 import 'package:gym_app/features/catalogue/domain/usecases/browse_catalogue.dart';
 import 'package:gym_app/features/catalogue/presentation/screens/all_exercises_screen.dart';
@@ -44,6 +45,9 @@ class _Catalogue implements CatalogueRepository {
 
   @override
   Future<CatalogueExercise?> byId(String id) async => null;
+
+  @override
+  Future<CatalogueFilters> filters() async => const CatalogueFilters();
 }
 
 Widget _app(GoRouter router) => MaterialApp.router(
@@ -66,18 +70,18 @@ void main() {
             browse: BrowseCatalogue(_Catalogue()),
             favourites: null,
             // The argument the app's library tab and library route pass.
-            onOpen: (exercise) =>
-                context.push(paths.exerciseDetail, extra: ExerciseArgs(
-                      id: exercise.id,
-                      name: exercise.name,
-                      targetMuscle: exercise.targetMuscle,
-                      secondaryMuscles: exercise.secondaryMuscles,
-                      bodyPart: exercise.bodyPart,
-                      equipment: exercise.equipment,
-                      instructions: exercise.instructions,
-                      mediaUrl: exercise.mediaUrl,
-                      mediaClipUrl: exercise.mediaClipUrl,
-                    )),
+            onOpen: (exercise) => context.push(paths.exerciseDetail,
+                extra: ExerciseArgs(
+                  id: exercise.id,
+                  name: exercise.name,
+                  targetMuscle: exercise.targetMuscle,
+                  secondaryMuscles: exercise.secondaryMuscles,
+                  bodyPart: exercise.bodyPart,
+                  equipment: exercise.equipment,
+                  instructions: exercise.instructions,
+                  mediaUrl: exercise.mediaUrl,
+                  mediaClipUrl: exercise.mediaClipUrl,
+                )),
           ),
         ),
         ...appRouteEntries(),
@@ -94,8 +98,7 @@ void main() {
     expect(find.byType(ExerciseDetailScreen), findsOneWidget);
   });
 
-  testWidgets('a session card opens the assignment it carries',
-      (tester) async {
+  testWidgets('a session card opens the assignment it carries', (tester) async {
     const id = 'd0b00c43-d929-4af3-aad5-ef6b9d394582';
     final router = GoRouter(
       initialLocation: '/start',
@@ -105,8 +108,8 @@ void main() {
           builder: (context, state) => Scaffold(
             body: Center(
               child: TextButton(
-                onPressed: () => context
-                    .push(paths.workoutDetail, extra: const WorkoutArgs(id)),
+                onPressed: () => context.push(paths.workoutDetail,
+                    extra: const WorkoutArgs(id)),
                 child: const Text('open session'),
               ),
             ),

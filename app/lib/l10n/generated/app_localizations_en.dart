@@ -2974,4 +2974,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get foodCatLegumes => 'Legumes';
+
+  @override
+  String get programsTitle => 'Programs';
+
+  @override
+  String get programsExplore => 'Explore';
+
+  @override
+  String get programsFilter => 'Filter';
+
+  @override
+  String get programsFilterClear => 'Clear filters';
+
+  @override
+  String programsFilterShow(Object count) {
+    return 'Show $count results';
+  }
+
+  @override
+  String get programsEmpty => 'No programs match that filter.';
+
+  @override
+  String get programsStart => 'Pick a ready-made program';
+
+  @override
+  String get programLevelBeginner => 'Beginner';
+
+  @override
+  String get programLevelIntermediate => 'Intermediate';
+
+  @override
+  String get programLevelAdvanced => 'Advanced';
+
+  @override
+  String get programKitGym => 'Gym';
+
+  @override
+  String get programKitDumbbell => 'Dumbbells';
+
+  @override
+  String get programKitNone => 'Equipment-free';
+
+  @override
+  String programRoutines(Object count) {
+    return '$count routines';
+  }
 }

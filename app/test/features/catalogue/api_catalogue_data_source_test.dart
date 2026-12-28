@@ -88,6 +88,43 @@ void main() {
     expect(warm.elapsedMilliseconds, lessThan(5));
   });
 
+  test('the filter values come from the catalogue, in sorted order', () async {
+    final mock = MockClient((request) async {
+      calls.add(request.url);
+      return http.Response(
+        jsonEncode({
+          'data': {
+            'body_parts': [
+              {'value': 'upper legs', 'label_ar': 'x', 'count': 40},
+              {'value': 'chest', 'label_ar': 'y', 'count': 60},
+            ],
+            'equipment': [
+              {'value': 'barbell', 'label_ar': 'z', 'count': 30},
+              {'value': 'dumbbell', 'label_ar': 'w', 'count': 22},
+            ],
+            'target_muscles': [
+              {'value': 'pectorals', 'label_ar': 'v', 'count': 18},
+            ],
+          },
+          'meta': {'request_id': 'r2'},
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
+    final client = ApiClient(
+        tokenStore: tokens, httpClient: mock, baseUrl: 'https://api.test');
+    final source = ApiCatalogueDataSource(CachedApiClient(client));
+
+    final filters = await source.filters();
+
+    expect(filters.bodyParts, ['chest', 'upper legs']);
+    expect(filters.equipment, ['barbell', 'dumbbell']);
+    expect(filters.targetMuscles, ['pectorals']);
+    expect(filters.isEmpty, isFalse);
+    expect(calls.single.path, '/api/v1/catalogue/meta');
+  });
+
   test('a different filter is a different read', () async {
     final source = sourceWith(Duration.zero);
 

@@ -4,12 +4,18 @@ import '../../../di/service_locator.dart';
 
 import 'package:go_router/go_router.dart';
 import '../../../../features/plan/presentation/client_plan_host.dart';
+import '../../../../features/programs/presentation/screens/programs_screen.dart';
 import '../../../../features/plan/presentation/screens/weekly_schedule_screen.dart';
 import '../../../../features/plan/presentation/week_plan_cubit.dart';
 import '../nav_support.dart';
 import '../route_paths.dart';
 
 Map<String, WidgetBuilder> get planRoutes => {
+      // The ready-made programs. Reached from the plan tab's empty state, which
+      // is the only place it belongs: a client with a coach-made plan does not
+      // see it.
+      programs: (context) =>
+          ProgramsScreen(browse: ServiceLocator.browsePrograms),
       // The week as a strip of days over the day's sessions, each with the
       // picture of the movement it opens with.
       weeklySchedule: (context) => StableController<WeekPlanCubit>(
@@ -44,7 +50,8 @@ Map<String, WidgetBuilder> get planRoutes => {
             loadWeek: ServiceLocator.loadWeekPlan,
             onOpenSession: (session) {
               if (session.assignmentId.isEmpty) return;
-              context.push(workoutDetail, extra: WorkoutArgs(session.assignmentId));
+              context.push(workoutDetail,
+                  extra: WorkoutArgs(session.assignmentId));
             },
           ),
     };

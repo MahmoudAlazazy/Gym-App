@@ -1,4 +1,5 @@
 import '../../domain/entities/catalogue_exercise.dart';
+import '../../domain/entities/catalogue_filters.dart';
 
 /// What the catalogue repository needs, from whichever backend answers.
 ///
@@ -14,4 +15,6 @@ abstract class CatalogueDataSource {
   });
 
   Future<CatalogueExercise?> byId(String id);
+
+  Future<CatalogueFilters> filters();
 }

@@ -1282,5 +1282,19 @@
   "foodCatVegetables": "Vegetables",
   "foodCatFruits": "Fruits",
   "foodCatNuts": "Nuts",
-  "foodCatLegumes": "Legumes"
+  "foodCatLegumes": "Legumes",
+  "programsTitle": "Programs",
+  "programsExplore": "Explore",
+  "programsFilter": "Filter",
+  "programsFilterClear": "Clear filters",
+  "programsFilterShow": "Show {count} results",
+  "programsEmpty": "No programs match that filter.",
+  "programsStart": "Pick a ready-made program",
+  "programLevelBeginner": "Beginner",
+  "programLevelIntermediate": "Intermediate",
+  "programLevelAdvanced": "Advanced",
+  "programKitGym": "Gym",
+  "programKitDumbbell": "Dumbbells",
+  "programKitNone": "Equipment-free",
+  "programRoutines": "{count} routines"
 }

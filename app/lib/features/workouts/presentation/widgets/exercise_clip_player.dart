@@ -39,6 +39,9 @@ class _ExerciseClipPlayerState extends State<ExerciseClipPlayer> {
       await controller.initialize();
       await controller.setLooping(true);
       await controller.setVolume(0);
+      // Half speed: the clients said the movement played too fast to follow.
+      // One number, so a different pace is a different number, not a new clip.
+      await controller.setPlaybackSpeed(0.5);
       if (!mounted) {
         await controller.dispose();
         return;

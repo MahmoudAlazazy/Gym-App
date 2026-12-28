@@ -196,8 +196,7 @@ Widget profileMenuScreen(BuildContext context) =>
         onOpenTargets: () => context.push(targets),
         onOpenPushDay: () => context.push(pushDay),
         onOpenMeals: () => context.push(mealLog),
-        onOpenExerciseBrowse: () =>
-            context.push(exerciseBrowse),
+        onOpenExerciseBrowse: () => context.push(exerciseBrowse),
         onOpenFormCheck: () => context.push(formCheck),
         onOpenCredits: () => context.push(credits),
         onOpenCoachChat: () => context.push(chat),
@@ -303,6 +302,7 @@ Widget clientShell(
             await context.push(ownPlanBuilder);
             await controller.load();
           },
+          onOpenPrograms: () => context.push(programs),
         ),
       ),
       progress: StableController<ProgressCubit>(
@@ -315,11 +315,14 @@ Widget clientShell(
       library: AllExercisesScreen(
         browse: ServiceLocator.browseCatalogue,
         favourites: ServiceLocator.favourites,
+        filterValues: ServiceLocator.catalogueFilters,
         // The catalogue row's own id travels with the page, the same argument
         // the library route passes: without it the movement has nothing to be
         // added to a session by, and the same page offered different actions
         // depending on which list opened it.
-        onOpen: (exercise) => context.push(exerciseDetail, extra: ExerciseArgs(
+        onOpen: (exercise) => context.push(
+          exerciseDetail,
+          extra: ExerciseArgs(
             id: exercise.id,
             name: exercise.name,
             targetMuscle: exercise.targetMuscle,
@@ -361,8 +364,7 @@ class ClientShellRoute extends StatefulWidget {
 class _ClientShellRouteState extends State<ClientShellRoute> {
   late final NotificationsCubit _bell = notificationsController()..load();
   late final HomeCubit _home = HomeCubit(ServiceLocator.loadHomeOverview);
-  late final CoachesCubit _coaches =
-      CoachesCubit(ServiceLocator.loadCoaches);
+  late final CoachesCubit _coaches = CoachesCubit(ServiceLocator.loadCoaches);
 
   @override
   void dispose() {

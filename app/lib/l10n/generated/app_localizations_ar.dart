@@ -2982,4 +2982,50 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get foodCatLegumes => 'بقوليات';
+
+  @override
+  String get programsTitle => 'البرامج';
+
+  @override
+  String get programsExplore => 'استكشف';
+
+  @override
+  String get programsFilter => 'الفلتر';
+
+  @override
+  String get programsFilterClear => 'مسح الفلاتر';
+
+  @override
+  String programsFilterShow(Object count) {
+    return 'عرض $count نتائج';
+  }
+
+  @override
+  String get programsEmpty => 'مفيش برامج بالفلتر ده.';
+
+  @override
+  String get programsStart => 'اختار برنامج جاهز';
+
+  @override
+  String get programLevelBeginner => 'مبتدئ';
+
+  @override
+  String get programLevelIntermediate => 'متوسط';
+
+  @override
+  String get programLevelAdvanced => 'متقدم';
+
+  @override
+  String get programKitGym => 'صالة رياضية';
+
+  @override
+  String get programKitDumbbell => 'دمبل';
+
+  @override
+  String get programKitNone => 'بدون';
+
+  @override
+  String programRoutines(Object count) {
+    return '$count روتينات';
+  }
 }

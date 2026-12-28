@@ -12,7 +12,10 @@ Map<String, WidgetBuilder> get catalogueRoutes => {
       library: (context) => AllExercisesScreen(
             browse: ServiceLocator.browseCatalogue,
             favourites: ServiceLocator.favourites,
-            onOpen: (exercise) => context.push(exerciseDetail, extra: ExerciseArgs(
+            filterValues: ServiceLocator.catalogueFilters,
+            onOpen: (exercise) => context.push(
+              exerciseDetail,
+              extra: ExerciseArgs(
                 id: exercise.id,
                 name: exercise.name,
                 targetMuscle: exercise.targetMuscle,
