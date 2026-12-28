@@ -52,15 +52,38 @@ Future<void> _signIn(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Scrolls the editor's list until [target] is built and on screen.
+///
+/// The meal editor is a list of cards, so a card below the fold is not in the
+/// tree at all and ensureVisible alone cannot find it.
+Future<void> _scrollTo(WidgetTester tester, Finder target) async {
+  if (target.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(target, 220,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+  }
+  await tester.ensureVisible(target.first);
+  await tester.pumpAndSettle();
+}
+
+/// The text field a key belongs to: some keys sit on the field itself and some
+/// on the row that wraps it, and the rebuilt editor uses both.
+Finder _fieldFor(String key) {
+  final keyed = find.byKey(ValueKey<String>(key));
+  final inner = find.descendant(of: keyed, matching: find.byType(TextField));
+  return inner.evaluate().isNotEmpty ? inner.first : keyed.first;
+}
+
 /// Types into the field carrying this key, wherever it sits on the screen.
 Future<void> _type(WidgetTester tester, String key, String text) async {
-  await tester.enterText(
-    find
-        .descendant(of: find.byKey(ValueKey<String>(key)), matching: find.byType(TextField))
-        .first,
-    text,
-  );
+  await _scrollTo(tester, find.byKey(ValueKey<String>(key)));
+  await tester.enterText(_fieldFor(key), text);
+  await tester.pumpAndSettle();
 }
+
+/// What a field currently holds.
+String _fieldText(WidgetTester tester, String key) =>
+    tester.widget<TextField>(_fieldFor(key)).controller!.text;
 
 Future<void> _openTab(WidgetTester tester, int index) async {
   await tester.tap(find.byKey(ValueKey<String>('nav-$index')));
@@ -180,23 +203,21 @@ void main() {
     await tester.tap(find.byIcon(Icons.add).first);
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('من كتالوج الأكل'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('من كتالوج الأكل'));
+    await _scrollTo(tester, find.text('اختر من كتالوج الأكل'));
+    await tester.tap(find.text('اختر من كتالوج الأكل'));
     await tester.pumpAndSettle();
     expect(find.text('كتالوج الأكل'), findsOneWidget, reason: 'the catalogue sheet opened');
 
+    // The sheet lists the whole pool, and a food can sit below the fold, so
+    // narrow it by name first: the search runs on both languages, and typing
+    // the English one leaves the Arabic row as the only 'حمص' on screen.
+    await tester.enterText(find.byType(TextField).last, 'hummus');
+    await tester.pumpAndSettle();
     await tester.tap(find.text('حمص'));
     await tester.pumpAndSettle();
 
-    final kcal = tester
-        .widget<TextField>(find
-            .descendant(
-                of: find.byKey(const ValueKey<String>('meal-kcal')),
-                matching: find.byType(TextField))
-            .first)
-        .controller!
-        .text;
+    await _scrollTo(tester, find.byKey(const ValueKey<String>('meal-kcal')));
+    final kcal = _fieldText(tester, 'meal-kcal');
     expect(kcal, isNotEmpty, reason: 'the catalogue wrote the calories into the field');
   });
 
