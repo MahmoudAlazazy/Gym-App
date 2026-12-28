@@ -240,11 +240,11 @@
   "proteinLabel": "بروتين (جم)",
   "carbsLabel": "كارب (جم)",
   "fatLabel": "دهون (جم)",
-  "addPhoto": "ضيف صورة",
+  "addPhoto": "أضف صورة",
   "changePhoto": "غيّر الصورة",
   "barcodeLabel": "الباركود",
   "barcodeLookup": "دوّر",
-  "barcodeNotFound": "لا يوجد منتج بهذا الباركود.",
+  "barcodeNotFound": "غير موجود في قاعدة البيانات. اكتب الاسم والسعرات بنفسك.",
   "barcodeFailed": "البحث فشل. جرّب تاني.",
   "fromCatalogue": "من كتالوج الأكل",
   "catalogueTitle": "كتالوج الأكل",
@@ -257,7 +257,7 @@
   "kcalRequired": "اكتب السعرات.",
   "numbersInvalid": "فيه رقم مش مظبوط.",
   "photoFailed": "رفع الصورة فشل.",
-  "dataCredits": "بيانات الأكل: USDA FoodData Central (CC0) و Open Food Facts (ODbL).",
+  "dataCredits": "بيانات الأكل: ⁦USDA FoodData Central (CC0) · Open Food Facts (ODbL)⁩",
   "kcalValue": "{value} سعرة",
   "@kcalValue": {
     "placeholders": {
@@ -946,6 +946,15 @@
   "foodCatLegumes": "بقوليات",
   "fitnessClient": "عميل فيتنس",
   "viewDetails": "عرض التفاصيل",
-  "nutritionPlanOpenShort": "افتح الخطة"
+  "nutritionPlanOpenShort": "افتح الخطة",
+  "newMealSubtitle": "تابع تقدمك الغذائي",
+  "photoHint": "التقط صورة أو اختر من المعرض",
+  "mealInformation": "بيانات الوجبة",
+  "nameArHint": "أدخل اسم الوجبة بالعربية...",
+  "nameEnHint": "أدخل اسم الوجبة بالإنجليزية...",
+  "nutritionValues": "القيم الغذائية",
+  "kcalExample": "مثال 620",
+  "kcalUnit": "سعر",
+  "barcodeHint": "أدخل رقم الباركود...",
+  "chooseCatalogue": "اختر من كتالوج الأكل"
 }
-
