@@ -45,7 +45,12 @@ jobs:
         run: flutter analyze --no-fatal-infos
 
       - name: Test
-        run: flutter test --coverage
+        # The golden plates are recorded on a machine with the platform's own
+        # font rendering; this runner rasterises text differently, so twelve of
+        # them fail on an anti-aliasing difference with the screen unchanged.
+        # coach/dart_test.yaml says the same thing, and the app workflow already
+        # skips them the same way.
+        run: flutter test --exclude-tags golden --coverage --reporter=compact
 
       - name: Keep the coverage report
         uses: actions/upload-artifact@v4
