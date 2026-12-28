@@ -3028,4 +3028,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String programRoutines(Object count) {
     return '$count روتينات';
   }
+
+  @override
+  String get programsLevel => 'المستوى';
+
+  @override
+  String get programsEquipment => 'المعدة';
 }

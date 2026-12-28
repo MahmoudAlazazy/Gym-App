@@ -3020,4 +3020,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String programRoutines(Object count) {
     return '$count routines';
   }
+
+  @override
+  String get programsLevel => 'Level';
+
+  @override
+  String get programsEquipment => 'Equipment';
 }

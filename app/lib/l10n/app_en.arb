@@ -1296,5 +1296,7 @@
   "programKitGym": "Gym",
   "programKitDumbbell": "Dumbbells",
   "programKitNone": "Equipment-free",
-  "programRoutines": "{count} routines"
+  "programRoutines": "{count} routines",
+  "programsLevel": "Level",
+  "programsEquipment": "Equipment"
 }

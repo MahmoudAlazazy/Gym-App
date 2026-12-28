@@ -5614,6 +5614,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} routines'**
   String programRoutines(Object count);
+
+  /// No description provided for @programsLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get programsLevel;
+
+  /// No description provided for @programsEquipment.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment'**
+  String get programsEquipment;
 }
 
 class _AppLocalizationsDelegate

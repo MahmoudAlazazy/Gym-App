@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/ui/theme/app_colors.dart';
+import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import 'program_filter_icons.dart';
 
@@ -117,7 +118,7 @@ class _ProgramFilterSheetState extends State<ProgramFilterSheet> {
                   top: _divider1, left: 0, right: 0, child: _Divider()),
               _section(
                 divider: _divider1,
-                header: 'Level',
+                header: l.programsLevel,
                 tiles: [
                   for (var i = 0; i < _levels.length; i++)
                     _tile(
@@ -139,7 +140,7 @@ class _ProgramFilterSheetState extends State<ProgramFilterSheet> {
                   child: _Divider()),
               _section(
                 divider: _divider1 + _sectionH,
-                header: 'Equipment',
+                header: l.programsEquipment,
                 tiles: [
                   _tile(
                     selected: _equipment == 'gym',
@@ -176,7 +177,7 @@ class _ProgramFilterSheetState extends State<ProgramFilterSheet> {
                     const SizedBox(width: 21.4),
                     _button(
                       label: l.programsFilterShow(_count ?? 0),
-                      background: _blue,
+                      background: AppColors.red,
                       foreground: Colors.white,
                       onTap: () => Navigator.of(context).pop(
                           ProgramFilterChoice(
@@ -207,8 +208,7 @@ class _ProgramFilterSheetState extends State<ProgramFilterSheet> {
               alignment: AlignmentDirectional.centerStart,
               child: Text(
                 header,
-                style: const TextStyle(
-                    fontFamily: 'Inter',
+                style: AppTypography.label.copyWith(
                     fontSize: 14,
                     height: 1.0,
                     letterSpacing: -0.2,
@@ -245,7 +245,7 @@ class _ProgramFilterSheetState extends State<ProgramFilterSheet> {
             color: _tileBg,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-                color: selected ? _blue : AppColors.hairline,
+                color: selected ? AppColors.red : AppColors.hairline,
                 width: selected ? 2 : 1),
           ),
           child: Stack(
@@ -315,7 +315,6 @@ class _Divider extends StatelessWidget {
 const Color _sheetBg = AppColors.sheet;
 const Color _tileBg = AppColors.surface;
 const Color _dividerColor = AppColors.hairline;
-const Color _blue = Color(0xFF008CFF);
 const Color _grayBtn = AppColors.surfaceDeep;
 const Color _handle = Color(0x33FFFFFF);
 const double _divider1 = 58.3;

@@ -1255,5 +1255,7 @@
   "programKitGym": "صالة رياضية",
   "programKitDumbbell": "دمبل",
   "programKitNone": "بدون",
-  "programRoutines": "{count} روتينات"
+  "programRoutines": "{count} روتينات",
+  "programsLevel": "المستوى",
+  "programsEquipment": "المعدة"
 }
