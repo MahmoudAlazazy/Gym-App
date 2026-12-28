@@ -21,6 +21,13 @@ class FormCheckRepositoryImpl implements FormCheckRepository {
   static const String notSignedIn = 'not_signed_in';
 
   @override
+  Future<bool> hasCoach() async {
+    final userId = _gateway.currentUserId;
+    if (userId == null) return false;
+    return guardRepository(() async => await _gateway.coachOf(userId) != null);
+  }
+
+  @override
   Future<String> uploadClip(PickedDocument clip) async {
     final userId = _gateway.currentUserId;
     if (userId == null) {

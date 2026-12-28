@@ -2,6 +2,15 @@ import '../../../../core/services/document_picker.dart';
 import '../entities/form_check_clip.dart';
 import '../repositories/form_check_repository.dart';
 
+class LoadCoachPresence {
+  const LoadCoachPresence(this._repository);
+
+  final FormCheckRepository _repository;
+
+  /// True when a coach is linked to the signed-in client.
+  Future<bool> call() => _repository.hasCoach();
+}
+
 class UploadFormCheckClip {
   const UploadFormCheckClip(this._repository);
 

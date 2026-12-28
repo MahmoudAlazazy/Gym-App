@@ -5626,6 +5626,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Equipment'**
   String get programsEquipment;
+
+  /// No description provided for @formCheckAnalyse.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyse my form'**
+  String get formCheckAnalyse;
+
+  /// No description provided for @formCheckAnalysing.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysing...'**
+  String get formCheckAnalysing;
+
+  /// No description provided for @formCheckAnalysisNeedsClip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a clip first.'**
+  String get formCheckAnalysisNeedsClip;
+
+  /// No description provided for @formCheckAnalysisFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The analysis did not run.'**
+  String get formCheckAnalysisFailed;
+
+  /// No description provided for @formCheckAnalysisTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Movement analysis'**
+  String get formCheckAnalysisTitle;
+
+  /// No description provided for @formCheckAnalysisOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'On this phone'**
+  String get formCheckAnalysisOnPhone;
+
+  /// No description provided for @formCheckMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Mistakes'**
+  String get formCheckMistakes;
+
+  /// No description provided for @formCheckGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get formCheckGood;
+
+  /// No description provided for @formCheckWhatToFix.
+  ///
+  /// In en, this message translates to:
+  /// **'What to fix'**
+  String get formCheckWhatToFix;
+
+  /// No description provided for @formCheckGeneralNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'General notes on the movement'**
+  String get formCheckGeneralNotes;
+
+  /// No description provided for @formCheckNoReps.
+  ///
+  /// In en, this message translates to:
+  /// **'No complete repetition was counted in this clip.'**
+  String get formCheckNoReps;
+
+  /// No description provided for @formCheckNoFindings.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here needs correcting.'**
+  String get formCheckNoFindings;
+
+  /// No description provided for @formCheckAnalysisCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the analysis'**
+  String get formCheckAnalysisCancel;
 }
 
 class _AppLocalizationsDelegate

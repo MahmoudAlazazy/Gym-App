@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/forward_arrow.dart';
 import '../../../../core/ui/widgets/script_text.dart';
+import '../../../../features/form_check/analysis/presentation/form_check_analysis_cubit.dart';
 import '../nav_support.dart';
 import '../route_paths.dart';
 
@@ -67,9 +68,21 @@ Map<String, WidgetBuilder> get profileRoutes => {
             create: () => FormCheckSendCubit(
               upload: ServiceLocator.uploadFormCheckClip,
               save: ServiceLocator.saveFormCheckClip,
+              loadCoach: ServiceLocator.loadCoachPresence,
             ),
-            builder: (context, controller) =>
-                FormCheckScreen(controller: controller),
+            builder: (context, controller) {
+              final createAnalysis = ServiceLocator.formCheckAnalysis;
+              if (createAnalysis == null) {
+                return FormCheckScreen(controller: controller);
+              }
+              return StableController<FormCheckAnalysisCubit>(
+                create: createAnalysis,
+                builder: (context, analysis) => FormCheckScreen(
+                  controller: controller,
+                  analysis: analysis,
+                ),
+              );
+            },
           ),
       // The coaches list is the first screen after signing in, so it lives in
       // the shell with the bar under it like any other first tab.

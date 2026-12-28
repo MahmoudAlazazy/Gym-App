@@ -3034,4 +3034,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get programsEquipment => 'المعدة';
+
+  @override
+  String get formCheckAnalyse => 'حلّل الحركة';
+
+  @override
+  String get formCheckAnalysing => 'بيحلّل الحركة...';
+
+  @override
+  String get formCheckAnalysisNeedsClip => 'اختار مقطع الأول.';
+
+  @override
+  String get formCheckAnalysisFailed => 'التحليل مشتغلش.';
+
+  @override
+  String get formCheckAnalysisTitle => 'تحليل الحركة';
+
+  @override
+  String get formCheckAnalysisOnPhone => 'اتعمل على الموبايل';
+
+  @override
+  String get formCheckMistakes => 'غلطات';
+
+  @override
+  String get formCheckGood => 'حلو';
+
+  @override
+  String get formCheckWhatToFix => 'إيه اللي تعمله';
+
+  @override
+  String get formCheckGeneralNotes => 'ملاحظات عامة على الحركة';
+
+  @override
+  String get formCheckNoReps => 'مفيش تكرار كامل اتعدّ في المقطع.';
+
+  @override
+  String get formCheckNoFindings => 'مفيش حاجة ظاهرة تستاهل التصحيح.';
+
+  @override
+  String get formCheckAnalysisCancel => 'وقف التحليل';
 }

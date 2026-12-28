@@ -38,6 +38,10 @@ import '../../features/coaches/domain/usecases/load_coaches.dart';
 import '../../features/credits/data/datasources/api_attribution_data_source.dart';
 import '../../features/credits/domain/usecases/load_attributions.dart';
 import '../../features/credits/domain/repositories/attribution_repository.dart';
+import '../../features/form_check/analysis/data/analysis_pipeline.dart';
+import '../../features/form_check/analysis/data/pose_detector.dart';
+import '../../features/form_check/analysis/data/video_frame_source.dart';
+import '../../features/form_check/analysis/presentation/form_check_analysis_cubit.dart';
 import '../../features/form_check/data/datasources/api_form_check_gateway.dart';
 import '../../features/form_check/data/repositories/form_check_repository_impl.dart';
 import '../../features/form_check/domain/repositories/form_check_repository.dart';
@@ -504,6 +508,26 @@ abstract final class ServiceLocator {
   static UploadFormCheckClip? get uploadFormCheckClip {
     final repo = _formCheckRepository;
     return repo == null ? null : UploadFormCheckClip(repo);
+  }
+
+  /// The on-device form check, with the phone's own decoder and the bundled
+  /// pose model. Null in a build with no API: the screen then says the check is
+  /// not available instead of showing a report that could not be stored.
+  static FormCheckAnalysisCubit Function()? get formCheckAnalysis {
+    if (_formCheckRepository == null) return null;
+    return () => FormCheckAnalysisCubit(
+          pipeline: AnalysisPipeline(
+            frames: DeviceVideoFrameSource(),
+            detector: MediaPipePoseDetector(),
+          ),
+        );
+  }
+
+  /// Whether a coach is linked, so the form-check screen can offer the
+  /// on-device check instead of a send that would be refused.
+  static LoadCoachPresence? get loadCoachPresence {
+    final repo = _formCheckRepository;
+    return repo == null ? null : LoadCoachPresence(repo);
   }
 
   static SaveFormCheckClip? get saveFormCheckClip {

@@ -1298,5 +1298,18 @@
   "programKitNone": "Equipment-free",
   "programRoutines": "{count} routines",
   "programsLevel": "Level",
-  "programsEquipment": "Equipment"
+  "programsEquipment": "Equipment",
+  "formCheckAnalyse": "Analyse my form",
+  "formCheckAnalysing": "Analysing...",
+  "formCheckAnalysisNeedsClip": "Pick a clip first.",
+  "formCheckAnalysisFailed": "The analysis did not run.",
+  "formCheckAnalysisTitle": "Movement analysis",
+  "formCheckAnalysisOnPhone": "On this phone",
+  "formCheckMistakes": "Mistakes",
+  "formCheckGood": "Good",
+  "formCheckWhatToFix": "What to fix",
+  "formCheckGeneralNotes": "General notes on the movement",
+  "formCheckNoReps": "No complete repetition was counted in this clip.",
+  "formCheckNoFindings": "Nothing here needs correcting.",
+  "formCheckAnalysisCancel": "Stop the analysis"
 }

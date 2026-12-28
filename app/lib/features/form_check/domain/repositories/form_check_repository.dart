@@ -13,6 +13,10 @@ abstract interface class FormCheckRepository {
   /// This client has no coach, so there is nobody to send a clip to.
   static const String noCoach = 'no_coach';
 
+  /// Whether a coach is linked to this client. The screen asks once so it can
+  /// offer the on-device check instead of a send that would be refused.
+  Future<bool> hasCoach();
+
   /// Stores the file in the private clips bucket and returns its path.
   Future<String> uploadClip(PickedDocument clip);
 

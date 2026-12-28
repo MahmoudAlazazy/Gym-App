@@ -1257,5 +1257,18 @@
   "programKitNone": "بدون",
   "programRoutines": "{count} روتينات",
   "programsLevel": "المستوى",
-  "programsEquipment": "المعدة"
+  "programsEquipment": "المعدة",
+  "formCheckAnalyse": "حلّل الحركة",
+  "formCheckAnalysing": "بيحلّل الحركة...",
+  "formCheckAnalysisNeedsClip": "اختار مقطع الأول.",
+  "formCheckAnalysisFailed": "التحليل مشتغلش.",
+  "formCheckAnalysisTitle": "تحليل الحركة",
+  "formCheckAnalysisOnPhone": "اتعمل على الموبايل",
+  "formCheckMistakes": "غلطات",
+  "formCheckGood": "حلو",
+  "formCheckWhatToFix": "إيه اللي تعمله",
+  "formCheckGeneralNotes": "ملاحظات عامة على الحركة",
+  "formCheckNoReps": "مفيش تكرار كامل اتعدّ في المقطع.",
+  "formCheckNoFindings": "مفيش حاجة ظاهرة تستاهل التصحيح.",
+  "formCheckAnalysisCancel": "وقف التحليل"
 }

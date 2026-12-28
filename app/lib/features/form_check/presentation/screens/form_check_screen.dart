@@ -10,6 +10,9 @@ import '../../../../core/ui/theme/app_typography.dart';
 import '../../domain/repositories/form_check_repository.dart';
 import 'dart:async';
 
+import '../../analysis/presentation/form_check_analysis_cubit.dart';
+import '../../analysis/presentation/form_check_analysis_text.dart';
+import '../../analysis/presentation/widgets/form_check_report.dart';
 import '../form_check_send_cubit.dart';
 import '../form_check_preview_controller.dart';
 import '../widgets/form_check_corners.dart';
@@ -25,12 +28,17 @@ class FormCheckScreen extends StatefulWidget {
   const FormCheckScreen({
     super.key,
     this.controller,
+    this.analysis,
     this.picker = const VideoPicker(),
     this.exerciseName = '',
   });
 
   /// Null means this build has no backend: the screen says so and sends nothing.
   final FormCheckSendCubit? controller;
+
+  /// The on-device analysis, for a client with no coach. Null builds one; a
+  /// build without the pipeline says so rather than pretending to a report.
+  final FormCheckAnalysisCubit? analysis;
 
   final VideoPicker picker;
 
@@ -42,6 +50,9 @@ class FormCheckScreen extends StatefulWidget {
 
 class _FormCheckScreenState extends State<FormCheckScreen> {
   StreamSubscription<FormCheckSendState>? _subscription;
+  StreamSubscription<FormCheckAnalysisState>? _analysisSubscription;
+  late final FormCheckAnalysisCubit _analysis =
+      widget.analysis ?? FormCheckAnalysisCubit();
   late final FormCheckSendCubit _controller =
       widget.controller ?? FormCheckSendCubit();
   late final TextEditingController _exercise =
@@ -57,6 +68,10 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
     if (widget.exerciseName.isNotEmpty)
       _controller.setExerciseName(widget.exerciseName);
     _subscription = _controller.stream.listen((_) => _rebuild());
+    _analysisSubscription = _analysis.stream.listen((_) => _rebuild());
+    // Which flow this client gets. A failure leaves it unknown, and unknown
+    // keeps the flow he has always had.
+    _controller.loadCoachPresence();
   }
 
   @override
@@ -64,7 +79,9 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
     _preview.dispose();
     _revision.dispose();
     _subscription?.cancel();
+    _analysisSubscription?.cancel();
     if (widget.controller == null) _controller.close();
+    if (widget.analysis == null) _analysis.close();
     _exercise.dispose();
     _note.dispose();
     super.dispose();
@@ -108,6 +125,27 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
   }
 
   void _togglePlayback() => _preview.togglePlayback();
+
+  /// True once the server has said this client has no coach.
+  bool get _noCoach => _controller.hasCoach == false;
+
+  FormCheckAnalysisText get _analysisText => FormCheckAnalysisText(
+      arabic: Localizations.localeOf(context).languageCode == 'ar');
+
+  /// Runs the check on the phone, for a client with nobody to send a clip to.
+  Future<void> _analyse() async {
+    _preview.clear();
+    final clip = _controller.state.clip;
+    if (clip == null) {
+      _preview.say(AppLocalizations.of(context).formCheckAnalysisNeedsClip, isError: true);
+      return;
+    }
+    await _analysis.run(
+      bytes: clip.bytes,
+      extension: clip.extension,
+      exerciseName: _controller.state.exerciseName.trim(),
+    );
+  }
 
   Future<void> _send() async {
     _preview.clear();
@@ -212,26 +250,62 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    Text(l.formCheckNoteLabel,
-                        style: AppTypography.label.copyWith(
-                            fontSize: 12, color: AppColors.textMuted)),
-                    const SizedBox(height: 6),
-                    _field(
-                      child: TextField(
-                        controller: _note,
-                        onChanged: _controller.setNote,
-                        maxLines: 2,
-                        style: AppTypography.label.copyWith(fontSize: 13.5),
-                        decoration: InputDecoration(
-                          isDense: true,
-                          border: InputBorder.none,
-                          hintText: l.formCheckNoteHint,
-                          hintStyle:
-                              AppTypography.subtitle.copyWith(fontSize: 13),
+                    if (!_noCoach) ...[
+                      const SizedBox(height: 12),
+                      Text(l.formCheckNoteLabel,
+                          style: AppTypography.label.copyWith(
+                              fontSize: 12, color: AppColors.textMuted)),
+                      const SizedBox(height: 6),
+                      _field(
+                        child: TextField(
+                          controller: _note,
+                          onChanged: _controller.setNote,
+                          maxLines: 2,
+                          style: AppTypography.label.copyWith(fontSize: 13.5),
+                          decoration: InputDecoration(
+                            isDense: true,
+                            border: InputBorder.none,
+                            hintText: l.formCheckNoteHint,
+                            hintStyle:
+                                AppTypography.subtitle.copyWith(fontSize: 13),
+                          ),
                         ),
                       ),
-                    ),
+                    ],
+                    if (_noCoach && _analysis.state.isRunning) ...[
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: AppColors.red),
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            '${_analysisText.stage(_analysis.state.progress.stage)} · ${_analysis.state.progress.percent}%',
+                            style: AppTypography.subtitle.copyWith(fontSize: 12.5),
+                          ),
+                        ],
+                      ),
+                    ],
+                    if (_noCoach && _analysis.state.report != null)
+                      FormCheckReport(
+                        report: _analysis.state.report!,
+                        text: _analysisText,
+                        exerciseName: _controller.state.exerciseName.trim(),
+                      ),
+                    if (_noCoach && _analysis.state.status == FormCheckAnalysisStatus.failed) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        _analysis.state.failureReason == null
+                            ? l.formCheckAnalysisFailed
+                            : _analysisText.failure(_analysis.state.failureReason),
+                        style: AppTypography.caption
+                            .copyWith(fontSize: 12, color: AppColors.red),
+                      ),
+                    ],
                     const SizedBox(height: 14),
                     Text(
                       clip == null
@@ -335,9 +409,14 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                     height: 48,
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: _controller.canSend && !_controller.busy
-                          ? _send
-                          : null,
+                      onPressed: _noCoach
+                          ? (_analysis.isAvailable &&
+                                  _controller.state.clip != null &&
+                                  _controller.state.exerciseName.trim().isNotEmpty &&
+                                  !_analysis.state.isRunning
+                              ? _analyse
+                              : null)
+                          : (_controller.canSend && !_controller.busy ? _send : null),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.red,
                         disabledBackgroundColor: AppColors.surfaceRaised,
@@ -346,9 +425,13 @@ class _FormCheckScreenState extends State<FormCheckScreen> {
                             borderRadius: BorderRadius.circular(12)),
                       ),
                       child: Text(
-                        _controller.failure != null && _controller.fileIsStored
-                            ? l.formCheckRetry
-                            : l.formCheckSend,
+                        _noCoach
+                            ? (_analysis.state.isRunning
+                                ? l.formCheckAnalysing
+                                : l.formCheckAnalyse)
+                            : (_controller.failure != null && _controller.fileIsStored
+                                ? l.formCheckRetry
+                                : l.formCheckSend),
                         style: AppTypography.label.copyWith(
                             fontSize: 13.5, fontWeight: FontWeight.w700),
                       ),

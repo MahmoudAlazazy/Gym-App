@@ -105,7 +105,19 @@ class PatternAnalysisEngine {
     final ruleLimitations = blocked ? const <Limitation>[] : evaluator.limitations(context);
 
     final angles = <JointAngleMeasurement>[
-      for (final key in <String>['knee.left', 'knee.right', 'elbow.left', 'elbow.right', 'trunk'])
+      for (final key in <String>[
+        'knee.left',
+        'knee.right',
+        'elbow.left',
+        'elbow.right',
+        'hip.left',
+        'hip.right',
+        'shoulderAbduction.left',
+        'shoulderAbduction.right',
+        'ankle.left',
+        'ankle.right',
+        'trunk',
+      ])
         if (series[key]?.summarize() case final summary?) summary,
     ];
 
@@ -175,6 +187,16 @@ class PatternAnalysisEngine {
       return _widestSeries(series);
     }
     final joint = spec.signal.joint;
+    if (joint == 'trunk') {
+      // A single midline series, not one per side.
+      final trunk = series['trunk'];
+      if (trunk == null) return null;
+      return JointAngleSeries(
+        joint: trunk.joint,
+        label: spec.signal.label,
+        samples: trunk.samples,
+      );
+    }
     final left = series['$joint.left'];
     final right = series['$joint.right'];
     if (spec.signal.side == 'both' && left != null && right != null) {

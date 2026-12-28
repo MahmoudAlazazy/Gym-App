@@ -103,6 +103,10 @@ abstract final class PatternCatalogue {
       'triceps extension', 'pushdown', 'skull crusher', 'skullcrusher', 'kickback',
       'overhead extension', 'french press', 'tate press', 'close-grip press', 'close grip press',
     ]),
+    // A leg curl and a leg extension are named after the elbow movements and
+    // are not elbow movements: both are caught before the curl rule reads them.
+    (MovementPattern.hinge, <String>['leg curl', 'hamstring curl', 'nordic curl']),
+    (MovementPattern.squat, <String>['leg extension', 'knee extension']),
     (MovementPattern.curl, <String>['curl', 'preacher', 'concentration', 'spider']),
     (MovementPattern.raise, <String>[
       'lateral raise', 'front raise', 'side raise', 'scaption', 'y-raise', 'plate raise',

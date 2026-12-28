@@ -3026,4 +3026,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get programsEquipment => 'Equipment';
+
+  @override
+  String get formCheckAnalyse => 'Analyse my form';
+
+  @override
+  String get formCheckAnalysing => 'Analysing...';
+
+  @override
+  String get formCheckAnalysisNeedsClip => 'Pick a clip first.';
+
+  @override
+  String get formCheckAnalysisFailed => 'The analysis did not run.';
+
+  @override
+  String get formCheckAnalysisTitle => 'Movement analysis';
+
+  @override
+  String get formCheckAnalysisOnPhone => 'On this phone';
+
+  @override
+  String get formCheckMistakes => 'Mistakes';
+
+  @override
+  String get formCheckGood => 'Good';
+
+  @override
+  String get formCheckWhatToFix => 'What to fix';
+
+  @override
+  String get formCheckGeneralNotes => 'General notes on the movement';
+
+  @override
+  String get formCheckNoReps =>
+      'No complete repetition was counted in this clip.';
+
+  @override
+  String get formCheckNoFindings => 'Nothing here needs correcting.';
+
+  @override
+  String get formCheckAnalysisCancel => 'Stop the analysis';
 }

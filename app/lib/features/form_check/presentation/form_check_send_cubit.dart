@@ -16,6 +16,7 @@ class FormCheckSendState {
     this.durationSeconds,
     this.busy = false,
     this.failure,
+    this.hasCoach,
   });
 
   const FormCheckSendState.initial() : this();
@@ -32,6 +33,10 @@ class FormCheckSendState {
   final bool busy;
   final Object? failure;
 
+  /// Whether a coach is linked. Null means nobody has asked yet, and the screen
+  /// keeps the flow it has always had.
+  final bool? hasCoach;
+
   FormCheckSendState copyWith({
     PickedDocument? clip,
     String? uploadedPath,
@@ -44,6 +49,7 @@ class FormCheckSendState {
     bool? busy,
     Object? failure,
     bool clearFailure = false,
+    bool? hasCoach,
   }) =>
       FormCheckSendState(
         clip: clip ?? this.clip,
@@ -56,6 +62,7 @@ class FormCheckSendState {
             clearDuration ? null : (durationSeconds ?? this.durationSeconds),
         busy: busy ?? this.busy,
         failure: clearFailure ? null : (failure ?? this.failure),
+        hasCoach: hasCoach ?? this.hasCoach,
       );
 }
 
@@ -67,15 +74,32 @@ class FormCheckSendState {
 /// two files. Choosing a different clip clears the stored path, because that is
 /// a different file.
 class FormCheckSendCubit extends Cubit<FormCheckSendState> {
-  FormCheckSendCubit({this.upload, this.save})
+  FormCheckSendCubit({this.upload, this.save, this.loadCoach})
       : super(const FormCheckSendState.initial());
 
   final UploadFormCheckClip? upload;
   final SaveFormCheckClip? save;
+  final LoadCoachPresence? loadCoach;
 
   /// True when the app is running without a backend, which the screen must say
   /// rather than pretend the clip was sent.
   bool get isDemo => upload == null || save == null;
+
+  /// True when a coach is linked, null while nobody has asked.
+  bool? get hasCoach => state.hasCoach;
+
+  /// Asks the server once whether this client has a coach. A failure leaves the
+  /// answer unknown, which keeps the flow he has always had rather than
+  /// switching him to the on-device check because a request failed.
+  Future<void> loadCoachPresence() async {
+    if (loadCoach == null) return;
+    try {
+      final value = await loadCoach!();
+      emit(state.copyWith(hasCoach: value));
+    } catch (_) {
+      // Unknown, not "no coach": nothing changes on screen.
+    }
+  }
 
   PickedDocument? get clip => state.clip;
   String? get uploadedPath => state.uploadedPath;
