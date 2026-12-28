@@ -108,8 +108,8 @@ void main() {
 
     // Level, then Equipment, three tiles each, in his order.
     for (final label in [
-      'Level',
-      'Equipment',
+      'المستوى',
+      'المعدة',
       'مبتدئ',
       'متوسط',
       'متقدم',
@@ -119,8 +119,9 @@ void main() {
     ]) {
       expect(find.text(label), findsOneWidget, reason: 'missing $label');
     }
-    // Goal is gone.
+    // Goal is gone, in either language.
     expect(find.text('Goal'), findsNothing);
+    expect(find.text('الهدف'), findsNothing);
     expect(find.text('عرض 6 نتائج'), findsOneWidget);
   });
 
