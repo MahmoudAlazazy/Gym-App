@@ -32,7 +32,7 @@ void main() {
               padding: const EdgeInsets.all(16),
               child: clientMealsSection(
                 context: context,
-                l: AppLocalizations.of(context)!,
+                l: AppLocalizations.of(context),
                 meals: meals,
                 onViewAll: () {},
                 onOpenMeal: (_) => opened++,
