@@ -23,6 +23,10 @@ import '../../features/catalogue/data/repositories/catalogue_repository_impl.dar
 import '../../features/catalogue/domain/repositories/catalogue_repository.dart';
 import '../../features/catalogue/domain/usecases/browse_catalogue.dart';
 import '../../features/catalogue/domain/usecases/load_catalogue_filters.dart';
+import '../../features/programs/data/datasources/api_program_catalogue_data_source.dart';
+import '../../features/programs/data/repositories/program_catalogue_repository_impl.dart';
+import '../../features/programs/domain/repositories/program_catalogue_repository.dart';
+import '../../features/programs/domain/usecases/browse_programs.dart';
 import '../../features/chat/data/datasources/api_chat_source.dart';
 import '../../features/chat/data/repositories/chat_repository_impl.dart';
 import '../../features/chat/domain/repositories/chat_repository.dart';
@@ -99,6 +103,7 @@ import '../session/session_gate.dart';
 abstract final class ServiceLocator {
   static TokenStore? _tokenStore;
   static CatalogueRepository? _catalogueRepository;
+  static ProgramCatalogueRepository? _programCatalogueRepository;
   static MealRepository? _mealRepository;
   static ApiNutritionRepository? _nutritionRepository;
   static ExerciseRepository? _exerciseRepository;
@@ -173,6 +178,11 @@ abstract final class ServiceLocator {
     _apiClient = apiClient;
     _catalogueRepository = CatalogueRepositoryImpl(
         ApiCatalogueDataSource(CachedApiClient(apiClient, cache: cache)));
+    // The ready-made programs: the club's catalogue, on the same client and the
+    // same cache as everything else the client screens read.
+    _programCatalogueRepository = ProgramCatalogueRepositoryImpl(
+        ApiProgramCatalogueDataSource(
+            CachedApiClient(apiClient, cache: cache)));
     _mealRepository = MealRepositoryImpl(ApiMealDataSource(apiClient));
     // The nutrition plan is the coach's, read through the API on the same
     // account: there is no local copy of it to fall back to.
@@ -250,6 +260,14 @@ abstract final class ServiceLocator {
   static WaterReminder? get waterReminder => _waterReminder;
   static WaterReminder? _waterReminder;
   static ExerciseRepository? get exerciseRepository => _exerciseRepository;
+
+  static ProgramCatalogueRepository? get programCatalogueRepository =>
+      _programCatalogueRepository;
+
+  static BrowsePrograms? get browsePrograms {
+    final repo = _programCatalogueRepository;
+    return repo == null ? null : BrowsePrograms(repo);
+  }
 
   static BrowseCatalogue? get browseCatalogue {
     final repo = _catalogueRepository;
