@@ -22,6 +22,7 @@ import '../../features/catalogue/data/datasources/api_catalogue_data_source.dart
 import '../../features/catalogue/data/repositories/catalogue_repository_impl.dart';
 import '../../features/catalogue/domain/repositories/catalogue_repository.dart';
 import '../../features/catalogue/domain/usecases/browse_catalogue.dart';
+import '../../features/catalogue/domain/usecases/load_catalogue_filters.dart';
 import '../../features/chat/data/datasources/api_chat_source.dart';
 import '../../features/chat/data/repositories/chat_repository_impl.dart';
 import '../../features/chat/domain/repositories/chat_repository.dart';
@@ -170,8 +171,8 @@ abstract final class ServiceLocator {
       onSessionExpired: _sessionEnded,
     );
     _apiClient = apiClient;
-    _catalogueRepository =
-        CatalogueRepositoryImpl(ApiCatalogueDataSource(CachedApiClient(apiClient, cache: cache)));
+    _catalogueRepository = CatalogueRepositoryImpl(
+        ApiCatalogueDataSource(CachedApiClient(apiClient, cache: cache)));
     _mealRepository = MealRepositoryImpl(ApiMealDataSource(apiClient));
     // The nutrition plan is the coach's, read through the API on the same
     // account: there is no local copy of it to fall back to.
@@ -183,7 +184,8 @@ abstract final class ServiceLocator {
     // The exercise catalogue is reference data on the API, cached like the
     // browse screen caches it: the library, the picker and a plan row all read
     // the same rows, so they cannot disagree.
-    _exerciseRepository = ApiExerciseDataSource(CachedApiClient(apiClient, cache: cache));
+    _exerciseRepository =
+        ApiExerciseDataSource(CachedApiClient(apiClient, cache: cache));
     // The goal profile and the attribution are API reads too. The source
     // implements the repository itself: it maps the API's goal names to the
     // app's and throws the same AppException the screens already handle.
@@ -191,11 +193,12 @@ abstract final class ServiceLocator {
     _attributionRepository = ApiAttributionDataSource(apiClient);
     _coachDirectoryRepository =
         CoachDirectoryRepositoryImpl(ApiCoachDataSource(apiClient));
-    _authRepository = AuthRepositoryImpl(AuthApiDataSource(apiClient, tokenStore));
-    _homeRepository =
-        HomeRepositoryImpl(ApiHomeDataSource(CachedApiClient(apiClient, cache: cache)));
-    _weekPlanRepository =
-        WeekPlanRepositoryImpl(ApiWeekPlanDataSource(CachedApiClient(apiClient, cache: cache)));
+    _authRepository =
+        AuthRepositoryImpl(AuthApiDataSource(apiClient, tokenStore));
+    _homeRepository = HomeRepositoryImpl(
+        ApiHomeDataSource(CachedApiClient(apiClient, cache: cache)));
+    _weekPlanRepository = WeekPlanRepositoryImpl(
+        ApiWeekPlanDataSource(CachedApiClient(apiClient, cache: cache)));
     _membershipRepository =
         MembershipRepositoryImpl(ApiMembershipDataSource(apiClient));
     // One coach's tiers, asked for by the coach the client opened. The API is the
@@ -208,9 +211,11 @@ abstract final class ServiceLocator {
         ApiConfig.isConfigured ? ApiClientPlanSource(apiClient) : null;
     _paymentDestinationsSource =
         ApiConfig.isConfigured ? ApiPaymentDestinationsSource(apiClient) : null;
-    _progressRepository = ProgressRepositoryImpl(ApiProgressDataSource(apiClient));
+    _progressRepository =
+        ProgressRepositoryImpl(ApiProgressDataSource(apiClient));
     _chatRepository = ChatRepositoryImpl(ApiChatSource(apiClient));
-    _formCheckRepository = FormCheckRepositoryImpl(ApiFormCheckGateway(apiClient));
+    _formCheckRepository =
+        FormCheckRepositoryImpl(ApiFormCheckGateway(apiClient));
     _targetsRepository = TargetsRepositoryImpl(ApiTargetsDataSource(apiClient));
     _notificationsRepository =
         NotificationsRepositoryImpl(ApiNotificationsGateway(apiClient));
@@ -249,6 +254,13 @@ abstract final class ServiceLocator {
   static BrowseCatalogue? get browseCatalogue {
     final repo = _catalogueRepository;
     return repo == null ? null : BrowseCatalogue(repo);
+  }
+
+  /// The filter values the catalogue offers, for the sheets that used to open
+  /// with nothing in them.
+  static LoadCatalogueFilters? get catalogueFilters {
+    final repo = _catalogueRepository;
+    return repo == null ? null : LoadCatalogueFilters(repo);
   }
 
   static LoadMealDay? get loadMealDay {
@@ -560,7 +572,8 @@ abstract final class ServiceLocator {
 
   /// Where the money is sent. Null in a build with no API: the payment screen
   /// then shows the receipt step alone instead of an empty list.
-  static Future<List<PaymentDestination>> Function()? get loadPaymentDestinations {
+  static Future<List<PaymentDestination>> Function()?
+      get loadPaymentDestinations {
     final source = _paymentDestinationsSource;
     return source == null ? null : source.read;
   }

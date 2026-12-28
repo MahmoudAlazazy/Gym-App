@@ -5,6 +5,7 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../domain/entities/catalogue_exercise.dart';
 import '../../domain/usecases/browse_catalogue.dart';
+import '../../domain/usecases/load_catalogue_filters.dart';
 import '../catalogue_browse_controller.dart';
 import '../exercise_terms.dart';
 import '../widgets/exercise_row.dart';
@@ -20,11 +21,17 @@ class ExerciseBrowseScreen extends StatefulWidget {
     this.exercises = const [],
     this.browse,
     this.onOpen,
+    this.filters,
   });
 
   final List<CatalogueExercise> exercises;
   final BrowseCatalogue? browse;
   final void Function(CatalogueExercise exercise)? onOpen;
+
+  /// Where the two sheets get their options. Without it they are read off
+  /// [exercises], which is what a capture hands in and what the live route used
+  /// to leave empty: both sheets opened with nothing but "all" in them.
+  final LoadCatalogueFilters? filters;
 
   @override
   State<ExerciseBrowseScreen> createState() => _ExerciseBrowseScreenState();
@@ -38,9 +45,16 @@ class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
     search: _search,
   );
 
+  /// What the body-part and equipment sheets offer.
+  List<String> _bodyPartOptions = const [];
+  List<String> _equipmentOptions = const [];
+
   @override
   void initState() {
     super.initState();
+    _bodyPartOptions = _bodyPartOptionsFromRows;
+    _equipmentOptions = _equipmentOptionsFromRows;
+    _loadOptions();
     _search.addListener(_ctl.load);
     // Open with the list, not with an empty screen that waits for a keystroke.
     // The read is cache-first, so a second visit paints the previous rows while
@@ -59,14 +73,30 @@ class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
     super.dispose();
   }
 
-  List<String> get _bodyParts {
-    final set = <String>{for (final e in widget.exercises) e.bodyPart};
+  /// The catalogue's own filter values, when there is one to ask.
+  Future<void> _loadOptions() async {
+    final source = widget.filters;
+    if (source == null) return;
+    try {
+      final loaded = await source();
+      if (!mounted || loaded.isEmpty) return;
+      setState(() {
+        _bodyPartOptions = loaded.bodyParts;
+        _equipmentOptions = loaded.equipment;
+      });
+    } catch (_) {
+      // The sheets keep the values read off the rows rather than opening empty.
+    }
+  }
+
+  List<String> get _equipmentOptionsFromRows {
+    final set = <String>{for (final e in widget.exercises) e.equipment};
     final list = set.toList()..sort();
     return list;
   }
 
-  List<String> get _equipmentOptions {
-    final set = <String>{for (final e in widget.exercises) e.equipment};
+  List<String> get _bodyPartOptionsFromRows {
+    final set = <String>{for (final e in widget.exercises) e.bodyPart};
     final list = set.toList()..sort();
     return list;
   }
@@ -150,8 +180,12 @@ class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
                         : bodyPartName(
                             AppLocalizations.of(context), _ctl.bodyPart!),
                     active: _ctl.bodyPart != null,
-                    onTap: () => _pick(_bodyParts, _ctl.bodyPart,
-                        (v) => _ctl.chooseBodyPart(v)),
+                    onTap: () => _pick(
+                        _bodyPartOptions,
+                        _ctl.bodyPart,
+                        (v) => _ctl.chooseBodyPart(v),
+                        (code) =>
+                            bodyPartName(AppLocalizations.of(context), code)),
                   ),
                   const SizedBox(width: 8),
                   _chip(
@@ -160,8 +194,12 @@ class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
                         : equipmentName(
                             AppLocalizations.of(context), _ctl.equipment!),
                     active: _ctl.equipment != null,
-                    onTap: () => _pick(_equipmentOptions, _ctl.equipment,
-                        (v) => _ctl.chooseEquipment(v)),
+                    onTap: () => _pick(
+                        _equipmentOptions,
+                        _ctl.equipment,
+                        (v) => _ctl.chooseEquipment(v),
+                        (code) =>
+                            equipmentName(AppLocalizations.of(context), code)),
                   ),
                   if (_ctl.bodyPart != null || _ctl.equipment != null) ...[
                     const SizedBox(width: 8),
@@ -245,8 +283,8 @@ class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
     );
   }
 
-  Future<void> _pick(
-      List<String> options, String? current, void Function(String?) set) async {
+  Future<void> _pick(List<String> options, String? current,
+      void Function(String?) set, String Function(String) label) async {
     final chosen = await showModalBottomSheet<String?>(
       context: context,
       backgroundColor: AppColors.sheet,
@@ -265,7 +303,7 @@ class _ExerciseBrowseScreenState extends State<ExerciseBrowseScreen> {
             ),
             for (final o in options)
               ListTile(
-                title: Text(o, style: AppTypography.bodyText),
+                title: Text(label(o), style: AppTypography.bodyText),
                 trailing: o == current
                     ? const Icon(Icons.check, size: 18, color: AppColors.red)
                     : null,

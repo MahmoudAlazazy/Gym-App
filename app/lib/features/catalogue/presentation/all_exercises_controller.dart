@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../domain/entities/catalogue_exercise.dart';
 import '../domain/favourites_source.dart';
 import '../domain/usecases/browse_catalogue.dart';
+import '../domain/usecases/load_catalogue_filters.dart';
 import 'screens/all_exercises_screen.dart';
 
 /// The catalogue list with its chips, its search and its hearts.
@@ -17,6 +18,7 @@ class AllExercisesController extends ChangeNotifier {
     required this.favourites,
     required this.pageSize,
     required this.search,
+    this.filters,
   });
 
   /// The rows the screen was handed, for a build with no API.
@@ -31,10 +33,24 @@ class AllExercisesController extends ChangeNotifier {
   final int pageSize;
   final TextEditingController search;
 
+  /// The filter values the catalogue offers. Null without an API, and then the
+  /// options come from the rows the screen was handed.
+  final LoadCatalogueFilters? filters;
+
   List<CatalogueExercise> rows = const [];
 
   /// 0 all, 1 favourites, then the muscle filters.
   int chip = 0;
+
+  /// The equipment code the list is narrowed to, if any. It is its own filter,
+  /// not a chip index: the muscle chips are a fixed list the page draws, and
+  /// this one's values come from the catalogue.
+  String? equipment;
+
+  /// What the equipment sheet offers: the codes the catalogue counts, or the
+  /// ones read off the rows handed in.
+  List<String> bodyPartOptions = const [];
+  List<String> equipmentOptions = const [];
 
   bool loading = false;
   bool failed = false;
@@ -127,7 +143,7 @@ class AllExercisesController extends ChangeNotifier {
       // from the server and the rows are the same rows.
       if (chip == 1) {
         final lists = await Future.wait([
-          read(query: query, limit: pageSize),
+          read(query: query, equipment: equipment, limit: pageSize),
         ]);
         if (_disposed) return;
         _change(() {
@@ -140,12 +156,19 @@ class AllExercisesController extends ChangeNotifier {
         });
         return;
       }
+      // One request per filter value, each carrying the search text and the
+      // chosen equipment, so the three filters narrow one list instead of
+      // replacing each other.
       final lists = await Future.wait([
         if (filter == null)
-          read(query: query, limit: pageSize)
+          read(query: query, equipment: equipment, limit: pageSize)
         else
           for (final code in filter.codes)
-            read(query: query, bodyPart: code, limit: pageSize),
+            read(
+                query: query,
+                bodyPart: code,
+                equipment: equipment,
+                limit: pageSize),
       ]);
       if (_disposed) return;
       _change(() {
@@ -160,6 +183,59 @@ class AllExercisesController extends ChangeNotifier {
       });
     }
   }
+
+  /// The values the equipment sheet offers. The catalogue counts them over the
+  /// visible rows; without an API they are read off the rows handed in.
+  Future<void> loadOptions() async {
+    final source = filters;
+    if (source != null) {
+      try {
+        final loaded = await source();
+        if (_disposed) return;
+        if (!loaded.isEmpty) {
+          _change(() {
+            bodyPartOptions = loaded.bodyParts;
+            equipmentOptions = loaded.equipment;
+          });
+          return;
+        }
+      } catch (_) {
+        // No catalogue to ask: fall back to the rows this screen was handed.
+      }
+    }
+    _change(() {
+      bodyPartOptions = _codes((e) => e.bodyPart);
+      equipmentOptions = _codes((e) => e.equipment);
+    });
+  }
+
+  List<String> _codes(String Function(CatalogueExercise) of) {
+    final set = <String>{
+      for (final e in given)
+        if (of(e).isNotEmpty) of(e),
+    };
+    return set.toList()..sort();
+  }
+
+  /// The equipment sheet's answer. It narrows the same list the muscle chip and
+  /// the search narrow, so all three hold at once.
+  void chooseEquipment(String? value) {
+    if (equipment == value) return;
+    _change(() => equipment = value);
+    load();
+  }
+
+  /// Back to the whole catalogue: no muscle chip, no equipment.
+  void clearFilters() {
+    if (chip == 0 && equipment == null) return;
+    _change(() {
+      chip = 0;
+      equipment = null;
+    });
+    load();
+  }
+
+  bool get hasFilter => chip > 0 || equipment != null;
 
   void pick(int next) {
     if (chip == next) return;
