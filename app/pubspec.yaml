@@ -64,6 +64,15 @@ dependencies:
   integration_test:
     sdk: flutter
 
+  # Google's own MediaPipe vision tasks, the same versions the coach app runs:
+  # the pose model runs on the client's phone, on frames decoded from his own
+  # clip. No frame leaves the device and nothing is billed per analysis.
+  mediapipe_vision: ^0.7.0
+  # Frames out of the clip, with their presentation times, through the phone's
+  # own decoder. No FFmpeg: a few hundred kilobytes instead of a hundred
+  # megabytes, and no GPL.
+  video_frames: ^1.3.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -119,6 +128,14 @@ flutter:
 # zone (0.64 of the 108dp canvas, already built into the file, so inset is 0),
 # on the black the artwork sits on, so the red border reads as the icon shape
 # instead of being cropped away by the launcher mask.
+# Which MediaPipe models are bundled into the app. The build hook puts the named
+# model in assets/mediapipe/ and refuses a file that does not match its pinned
+# SHA-256.
+hooks:
+  user_defines:
+    mediapipe_vision:
+      models: [pose_landmarker]
+
 flutter_launcher_icons:
   android: "ic_launcher"
   ios: false
