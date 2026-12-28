@@ -133,9 +133,13 @@ Future<void> _shoot(WidgetTester tester, String name, Widget screen, Locale loca
   // The hero's picture decodes off the frame, and a golden does not wait for
   // it: without this the band comes out black even though the app shows it.
   await tester.runAsync(() async {
-    await precacheImage(
-        const AssetImage('assets/images/auth_bg.jpg'),
-        tester.element(find.byType(MaterialApp)));
+    for (final asset in const [
+      'assets/images/home_coach.jpg',
+      'assets/images/meal_dish.jpg',
+    ]) {
+      await precacheImage(
+          AssetImage(asset), tester.element(find.byType(MaterialApp)));
+    }
   });
   await tester.pumpAndSettle();
   await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));

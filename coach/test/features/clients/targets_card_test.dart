@@ -58,7 +58,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Approved. He sees them now.'), findsOneWidget);
-    expect(find.text('Change the numbers'), findsOneWidget);
+    expect(find.text('Approve these numbers'), findsOneWidget);
     expect(find.text('2450'), findsOneWidget);
   });
 
@@ -74,7 +74,7 @@ void main() {
     expect(find.text('165'), findsOneWidget);
     expect(find.text('150'), findsOneWidget);
     expect(find.text('58'), findsOneWidget);
-    expect(find.text('Change the numbers'), findsOneWidget);
-    expect(find.text('Approve these numbers'), findsNothing);
+    expect(find.text('Approve these numbers'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('targets-action')), findsOneWidget);
   });
 }
