@@ -233,12 +233,13 @@ void main() {
       await _tap(tester, _chip('المجموعة العضلية'), 'المجموعة العضلية');
       expect(find.text('الجزء العلوي'), findsOneWidget);
       expect(find.text('الجزء السفلي'), findsOneWidget);
-      expect(find.text('الجسم كامل'), findsOneWidget);
-      await _tap(tester, find.byKey(const ValueKey('filter-tile-quads')),
-          'عضلات الفخذ الأمامية');
+      // A tile from the top group, so the sheet does not have to be scrolled:
+      // the groups below the fold are not built until they are reached.
+      await _tap(
+          tester, find.byKey(const ValueKey('filter-tile-pectorals')), 'الصدر');
       await _tap(tester, find.byKey(const ValueKey('filter-count')), 'عرض');
 
-      expect(calls.last['target'], 'quads');
+      expect(calls.last['target'], 'pectorals');
       expect(calls.last['equipment'], 'barbell');
     });
   });
