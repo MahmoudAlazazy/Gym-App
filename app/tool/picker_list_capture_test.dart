@@ -75,7 +75,12 @@ class _Catalogue implements CatalogueRepository {
       [
         for (final (id, name, part) in _rows)
           CatalogueExercise(
-              id: id, name: name, nameAr: name, bodyPart: part),
+              id: id,
+              name: name,
+              nameAr: name,
+              bodyPart: part,
+              equipment: 'barbell',
+              targetMuscle: part),
       ];
 
   @override
