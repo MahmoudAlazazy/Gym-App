@@ -18,6 +18,7 @@ class _FakeCatalogue implements BrowseCatalogue {
     String query = '',
     String? bodyPart,
     String? equipment,
+    String? target,
     int limit = 50,
     int page = 1,
   }) async {
