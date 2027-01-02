@@ -56,6 +56,13 @@ jobs:
         run: npm run build
 
       - name: Unit tests (no database)
+        # The database tests are in the same glob, and this job exports
+        # DATABASE_URL_TEST, so they ran here too - in parallel with each other
+        # and again in the step below, against one Postgres, truncating each
+        # other's rows. Emptying the variable for this step is what makes it the
+        # unit run it claims to be.
+        env:
+          DATABASE_URL_TEST: ''
         run: node --test test/*.test.mjs
 
       - name: Migrations and SQL tests on a real database

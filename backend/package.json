@@ -14,7 +14,7 @@
     "typecheck": "./node_modules/.bin/tsc -p tsconfig.json --noEmit",
     "test": "./node_modules/.bin/tsc -p tsconfig.json && node --test test/*.test.mjs",
     "seed": "node dist/seed.js",
-    "test:db": "node --test test/db.*.test.mjs"
+    "test:db": "node --test --test-concurrency=1 test/db.*.test.mjs"
   },
   "dependencies": {
     "@types/bcryptjs": "^2.4.6",
