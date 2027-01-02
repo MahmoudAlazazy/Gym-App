@@ -19,6 +19,7 @@ class _FakeCatalogue implements BrowseCatalogue {
     String? bodyPart,
     String? equipment,
     int limit = 50,
+    int page = 1,
   }) async {
     calls++;
     return const [
