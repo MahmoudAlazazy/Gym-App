@@ -1,0 +1,69 @@
+name: client captures
+
+# A picture of every client-app screen, produced on a runner because the agent
+# machines have no Flutter.
+#
+# The harnesses under app/tool/ are golden tests: each one pumps a real screen
+# and writes it to tool/goldens with --update-goldens. Running all of them here
+# and uploading the folder gives one complete set, in the order the files run.
+#
+# Trigger: by hand (workflow_dispatch), or by a push that touches a harness or
+# this file. It is deliberately not on every app push - it is minutes of runner
+# time for pictures nobody asked for that day.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'app/tool/**'
+      - '.github/workflows/captures.yml'
+
+concurrency:
+  group: client-captures-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  captures:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: pub get
+        run: flutter pub get
+
+      - name: capture every harness
+        # One harness at a time, and one failing harness does not stop the rest:
+        # a picture of nineteen screens is worth more than none because the
+        # twentieth threw.
+        run: |
+          set -uo pipefail
+          mkdir -p tool/goldens
+          for f in tool/*_capture_test.dart tool/*_preview_test.dart; do
+            echo "::group::$f"
+            flutter test --no-pub --update-goldens "$f" || echo "::warning file=$f::produced nothing"
+            echo "::endgroup::"
+          done
+          echo "--- captured files"
+          find tool/goldens -name '*.png' -newermt '-30 minutes' | sort | head -100
+          count=$(find tool/goldens -name '*.png' | wc -l)
+          echo "goldens on disk: $count"
+          if [ "$count" -eq 0 ]; then
+            echo "::error::no screens were captured"
+            exit 1
+          fi
+
+      - name: keep the pictures
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-screens
+          path: app/tool/goldens
+          if-no-files-found: error

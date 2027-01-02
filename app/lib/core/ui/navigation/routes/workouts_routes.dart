@@ -165,6 +165,10 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
           ),
         );
       },
+      // Parked, not deleted: ExercisePickerScreen - the picker's own list, with
+      // its own rows and no paging - is what answered here before the library
+      // grid could page. It stays in the tree, named here so it reads as parked
+      // rather than orphaned, until he says whether to keep or drop it.
       exercisePicker: (_) => CataloguePickerHost(
             browse: ServiceLocator.browseCatalogue,
           ),
