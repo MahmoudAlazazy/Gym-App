@@ -80,8 +80,11 @@ void main() {
     expect(body['workout_id'], 'w-1');
     // A local time sent without a zone would be read as the server's own clock.
     expect(body['starts_at'], endsWith('Z'));
+    // The same instant, not a fixed offset: the runner's zone is UTC and the
+    // phone's is Cairo, and hard-coding 18:00 here failed on every CI run.
     expect(
-      DateTime.parse(body['starts_at'] as String).isAtSameMomentAs(DateTime.utc(2026, 12, 20, 18, 0)),
+      DateTime.parse(body['starts_at'] as String).isAtSameMomentAs(
+          DateTime(2026, 12, 20, 20, 0).toUtc()),
       isTrue,
     );
     expect(body['ends_at'], endsWith('Z'));
