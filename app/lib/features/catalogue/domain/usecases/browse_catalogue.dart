@@ -1,8 +1,8 @@
 import '../entities/catalogue_exercise.dart';
 import '../repositories/catalogue_repository.dart';
 
-/// Browse the shared catalogue: search text plus optional body-part and
-/// equipment filters.
+/// Browse the shared catalogue: search text plus optional body-part, equipment
+/// and target-muscle filters.
 class BrowseCatalogue {
   const BrowseCatalogue(this._repository);
 
@@ -12,6 +12,7 @@ class BrowseCatalogue {
     String query = '',
     String? bodyPart,
     String? equipment,
+    String? target,
     int limit = 50,
     int page = 1,
   }) {
@@ -19,6 +20,7 @@ class BrowseCatalogue {
       query: query,
       bodyPart: bodyPart,
       equipment: equipment,
+      target: target,
       limit: limit,
       page: page,
     );
