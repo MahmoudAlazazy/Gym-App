@@ -12,6 +12,7 @@ class OwnWorkoutItem {
     this.repHigh = 10,
     this.restSeconds = 60,
     this.weightKg,
+    this.note,
     this.exerciseId,
   });
 
@@ -25,6 +26,9 @@ class OwnWorkoutItem {
   final int restSeconds;
   final double? weightKg;
 
+  /// His ملاحظة: a line about this movement, saved with the routine.
+  final String? note;
+
   /// Set once the row exists on the server, when he edits a workout he saved.
   final String? exerciseId;
 
@@ -34,6 +38,7 @@ class OwnWorkoutItem {
     int? repHigh,
     int? restSeconds,
     double? weightKg,
+    String? note,
     bool clearWeight = false,
   }) =>
       OwnWorkoutItem(
@@ -46,6 +51,7 @@ class OwnWorkoutItem {
         repHigh: repHigh ?? this.repHigh,
         restSeconds: restSeconds ?? this.restSeconds,
         weightKg: clearWeight ? null : (weightKg ?? this.weightKg),
+        note: note ?? this.note,
         exerciseId: exerciseId,
       );
 
@@ -60,6 +66,7 @@ class OwnWorkoutItem {
         'reps': reps,
         'rest_seconds': restSeconds,
         if (weightKg != null) 'target_weight_kg': weightKg,
+        if (note != null && note!.trim().isNotEmpty) 'note': note!.trim(),
       };
 }
 
