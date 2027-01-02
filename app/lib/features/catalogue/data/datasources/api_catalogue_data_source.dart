@@ -40,6 +40,26 @@ class ApiCatalogueDataSource implements CatalogueDataSource {
   }
 
   @override
+  Future<int> count(
+      {String query = '', String? bodyPart, String? equipment}) async {
+    // One row is enough: the answer carries the total for the whole filter.
+    final data = await _api.get(
+      '/api/v1/catalogue/exercises',
+      query: {
+        if (query.trim().isNotEmpty) 'q': query.trim(),
+        if (bodyPart != null && bodyPart.isNotEmpty) 'body_part': bodyPart,
+        if (equipment != null && equipment.isNotEmpty) 'equipment': equipment,
+        'limit': 1,
+      },
+      ttl: ttl,
+    );
+    final map = data is Map<Object?, Object?> ? data : const <String, Object?>{};
+    final total = map['total'];
+    if (total is num) return total.toInt();
+    return int.tryParse('$total') ?? 0;
+  }
+
+  @override
   Future<CatalogueExercise?> byId(String id) async {
     final data = await _api.get('/api/v1/catalogue/exercises/$id', ttl: ttl);
     // The endpoint answers { exercise: {...} }; older shapes used { item: {...} }

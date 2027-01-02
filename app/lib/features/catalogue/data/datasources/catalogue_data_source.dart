@@ -18,4 +18,6 @@ abstract class CatalogueDataSource {
   Future<CatalogueExercise?> byId(String id);
 
   Future<CatalogueFilters> filters();
+
+  Future<int> count({String query, String? bodyPart, String? equipment});
 }

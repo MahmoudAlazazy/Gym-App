@@ -46,6 +46,11 @@ class _Catalogue implements CatalogueRepository {
 
   @override
   Future<CatalogueExercise?> byId(String id) async => null;
+  @override
+  Future<int> count({String query = '', String? bodyPart, String? equipment}) async =>
+      (await browse(query: query, bodyPart: bodyPart, equipment: equipment))
+          .length;
+
 
   @override
   Future<CatalogueFilters> filters() async => const CatalogueFilters();

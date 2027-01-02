@@ -285,6 +285,15 @@ abstract final class ServiceLocator {
     return repo == null ? null : LoadCatalogueFilters(repo);
   }
 
+  /// How many exercises a filter would return, for the sheet's red button.
+  static Future<int> Function({String? bodyPart, String? equipment})?
+      get catalogueCount {
+    final repo = _catalogueRepository;
+    if (repo == null) return null;
+    return ({String? bodyPart, String? equipment}) =>
+        repo.count(bodyPart: bodyPart, equipment: equipment);
+  }
+
   static LoadMealDay? get loadMealDay {
     final repo = _mealRepository;
     return repo == null ? null : LoadMealDay(repo);

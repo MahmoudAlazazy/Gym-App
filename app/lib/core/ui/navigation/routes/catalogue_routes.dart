@@ -18,6 +18,7 @@ Map<String, WidgetBuilder> get catalogueRoutes => {
             browse: ServiceLocator.browseCatalogue,
             favourites: ServiceLocator.favourites,
             filterValues: ServiceLocator.catalogueFilters,
+            count: ServiceLocator.catalogueCount,
             onOpen: (exercise) => context.push(
               exerciseDetail,
               extra: ExerciseArgs(

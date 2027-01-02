@@ -30,4 +30,8 @@ class CatalogueRepositoryImpl implements CatalogueRepository {
 
   @override
   Future<CatalogueFilters> filters() => _remote.filters();
+
+  @override
+  Future<int> count({String query = '', String? bodyPart, String? equipment}) =>
+      _remote.count(query: query, bodyPart: bodyPart, equipment: equipment);
 }

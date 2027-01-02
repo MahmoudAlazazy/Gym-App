@@ -67,6 +67,11 @@ class _Replay implements CatalogueRepository {
   @override
   Future<CatalogueExercise?> byId(String id) async =>
       rows.where((r) => r.id == id).firstOrNull;
+  @override
+  Future<int> count({String query = '', String? bodyPart, String? equipment}) async =>
+      (await browse(query: query, bodyPart: bodyPart, equipment: equipment))
+          .length;
+
 
   /// The values the picker's sheets offer, off the rows this harness replays.
   @override

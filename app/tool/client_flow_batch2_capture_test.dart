@@ -225,6 +225,11 @@ class _Catalogue implements CatalogueRepository {
 
   @override
   Future<CatalogueExercise?> byId(String id) async => null;
+  @override
+  Future<int> count({String query = '', String? bodyPart, String? equipment}) async =>
+      (await browse(query: query, bodyPart: bodyPart, equipment: equipment))
+          .length;
+
 
   // The capture asks the screen for the values its sheets offer. They come off
   // the rows this harness already holds, which is what the real repository does

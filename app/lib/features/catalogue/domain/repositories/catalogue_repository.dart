@@ -19,4 +19,8 @@ abstract interface class CatalogueRepository {
   /// The body parts, equipment and target muscles the catalogue can be
   /// filtered by.
   Future<CatalogueFilters> filters();
+
+  /// How many rows match, without reading them: the filter sheets print it on
+  /// their button before anything is applied.
+  Future<int> count({String query = '', String? bodyPart, String? equipment});
 }

@@ -88,6 +88,11 @@ class _Answered implements CatalogueRepository {
 
   @override
   Future<CatalogueExercise?> byId(String id) async => null;
+  @override
+  Future<int> count({String query = '', String? bodyPart, String? equipment}) async =>
+      (await browse(query: query, bodyPart: bodyPart, equipment: equipment))
+          .length;
+
 
   /// The values the sheets offer, off the rows this harness replays - what the
   /// real repository reads from /catalogue/meta.

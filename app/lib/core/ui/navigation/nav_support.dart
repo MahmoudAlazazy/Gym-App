@@ -316,6 +316,7 @@ Widget clientShell(
         browse: ServiceLocator.browseCatalogue,
         favourites: ServiceLocator.favourites,
         filterValues: ServiceLocator.catalogueFilters,
+            count: ServiceLocator.catalogueCount,
         // The catalogue row's own id travels with the page, the same argument
         // the library route passes: without it the movement has nothing to be
         // added to a session by, and the same page offered different actions

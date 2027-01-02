@@ -48,6 +48,9 @@ class AllExercisesController extends ChangeNotifier {
   /// this one's values come from the catalogue.
   String? equipment;
 
+  /// The body part chosen in the muscle sheet, as the catalogue stores it.
+  String? bodyPart;
+
   /// What the equipment sheet offers: the codes the catalogue counts, or the
   /// ones read off the rows handed in.
   List<String> bodyPartOptions = const [];
@@ -151,7 +154,7 @@ class AllExercisesController extends ChangeNotifier {
       return;
     }
     final query = search.text.trim();
-    final filter = muscle;
+    final filter = bodyPart == null ? muscle : MuscleFilter([bodyPart!]);
     _page = 1;
     more = true;
     _change(() {
@@ -211,7 +214,7 @@ class AllExercisesController extends ChangeNotifier {
     final read = browse;
     if (read == null || !more || loadingMore || loading) return;
     final query = search.text.trim();
-    final filter = muscle;
+    final filter = bodyPart == null ? muscle : MuscleFilter([bodyPart!]);
     if (chip == 1) return; // the saved list is one page on purpose
     _change(() {
       loadingMore = true;
