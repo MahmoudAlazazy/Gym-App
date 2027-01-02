@@ -137,15 +137,18 @@ void main() {
       await open(tester);
       await _tap(tester, _chip('الأدوات'), 'الأدوات');
       // The three codes the catalogue counts, in the reader's words.
-      expect(_option('بار'), findsOneWidget);
-      expect(_option('دمبل'), findsOneWidget);
-      expect(_option('وزن الجسم'), findsOneWidget);
+      expect(find.text('بار'), findsOneWidget);
+      expect(find.text('دمبل'), findsOneWidget);
+      expect(find.text('وزن الجسم'), findsOneWidget);
+      // The sheet carries the count button, not a bare list.
+      expect(find.textContaining('عرض'), findsOneWidget);
     });
 
     testWidgets('equipment narrows the list on its own', (tester) async {
       await open(tester);
       await _tap(tester, _chip('الأدوات'), 'الأدوات');
-      await _tap(tester, _option('دمبل'), 'دمبل');
+      await _tap(tester, find.text('دمبل'), 'دمبل');
+      await _tap(tester, find.textContaining('عرض'), 'عرض N نتائج');
 
       expect(calls.last['equipment'], 'dumbbell');
       expect(calls.last['query'], '');
@@ -158,9 +161,14 @@ void main() {
     testWidgets('search, muscle and equipment all hold at once',
         (tester) async {
       await open(tester);
-      await _tap(tester, _chip('الصدر'), 'الصدر');
+      await _tap(tester, _chip('المجموعة العضلية'), 'المجموعة العضلية');
+      await _tap(tester, find.text('الصدر'), 'الصدر');
+      await _tap(tester, find.textContaining('عرض'), 'عرض N نتائج');
+
       await _tap(tester, _chip('الأدوات'), 'الأدوات');
-      await _tap(tester, _option('بار'), 'بار');
+      await _tap(tester, find.text('بار'), 'بار');
+      await _tap(tester, find.textContaining('عرض'), 'عرض N نتائج');
+
       await tester.enterText(find.byType(TextField), 'press');
       await tester.pumpAndSettle();
 
@@ -172,27 +180,36 @@ void main() {
     testWidgets('the all chip clears the muscle and the equipment',
         (tester) async {
       await open(tester);
-      await _tap(tester, _chip('الصدر'), 'الصدر');
+      await _tap(tester, _chip('المجموعة العضلية'), 'المجموعة العضلية');
+      await _tap(tester, find.text('الصدر'), 'الصدر');
+      await _tap(tester, find.textContaining('عرض'), 'عرض N نتائج');
       await _tap(tester, _chip('الأدوات'), 'الأدوات');
-      await _tap(tester, _option('بار'), 'بار');
+      await _tap(tester, find.text('بار'), 'بار');
+      await _tap(tester, find.textContaining('عرض'), 'عرض N نتائج');
       expect(calls.last['equipment'], 'barbell');
+      expect(calls.last['bodyPart'], 'chest');
 
       await _tap(tester, _chip('الكل'), 'الكل');
       expect(calls.last['bodyPart'], isNull);
       expect(calls.last['equipment'], isNull);
     });
 
-    testWidgets('the legs chip still asks for both legs, with the equipment',
+    testWidgets('the muscle sheet groups his three headings and keeps the kit',
         (tester) async {
       await open(tester);
       await _tap(tester, _chip('الأدوات'), 'الأدوات');
-      await _tap(tester, _option('بار'), 'بار');
-      await _tap(tester, _chip('الفخذ والساق'), 'الفخذ والساق');
+      await _tap(tester, find.text('بار'), 'بار');
+      await _tap(tester, find.textContaining('عرض'), 'عرض N نتائج');
 
-      final lastTwo = calls.sublist(calls.length - 2);
-      expect(lastTwo.map((c) => c['bodyPart']).toSet(),
-          {'upper legs', 'lower legs'});
-      expect(lastTwo.every((c) => c['equipment'] == 'barbell'), isTrue);
+      await _tap(tester, _chip('المجموعة العضلية'), 'المجموعة العضلية');
+      expect(find.text('الجزء العلوي'), findsOneWidget);
+      expect(find.text('الجزء السفلي'), findsOneWidget);
+      expect(find.text('أخرى'), findsOneWidget);
+      await _tap(tester, find.text('الفخذ'), 'الفخذ');
+      await _tap(tester, find.textContaining('عرض'), 'عرض N نتائج');
+
+      expect(calls.last['bodyPart'], 'upper legs');
+      expect(calls.last['equipment'], 'barbell');
     });
   });
 

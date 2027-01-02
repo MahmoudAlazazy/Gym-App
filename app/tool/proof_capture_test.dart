@@ -171,6 +171,9 @@ void main() {
     await tester.tap(find.text('الصدر').first);
     await tester.pumpAndSettle();
     await _shoot(tester, '04-muscle-sheet-count');
+    await tester.tap(find.textContaining('عرض').first);
+    await tester.pumpAndSettle();
+    await _shoot(tester, '04b-muscle-applied');
   });
 
   testWidgets('05 past the first page', (tester) async {

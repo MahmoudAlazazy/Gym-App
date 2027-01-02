@@ -340,47 +340,14 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
   }
 
   Future<void> _pickEquipment(AppLocalizations l) async {
-    final options = _ctl.equipmentOptions;
-    final chosen = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: AppColors.sheet,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
-      builder: (context) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 6),
-              child: ScriptText(l.exercisesEquipment,
-                  style: AppTypography.label
-                      .copyWith(fontSize: 13, color: AppColors.textSecondary)),
-            ),
-            ListTile(
-              title: ScriptText(l.exercisesAny,
-                  style: AppTypography.bodyText
-                      .copyWith(color: AppColors.textSecondary)),
-              trailing: _ctl.equipment == null
-                  ? const Icon(Icons.check, size: 18, color: AppColors.red)
-                  : null,
-              onTap: () => Navigator.pop(context, ''),
-            ),
-            for (final code in options)
-              ListTile(
-                title: ScriptText(equipmentName(l, code),
-                    style: AppTypography.bodyText),
-                trailing: code == _ctl.equipment
-                    ? const Icon(Icons.check, size: 18, color: AppColors.red)
-                    : null,
-                onTap: () => Navigator.pop(context, code),
-              ),
-          ],
-        ),
-      ),
+    final choice = await showEquipmentSheet(
+      context,
+      current: _ctl.equipment,
+      options: _ctl.equipmentOptions,
+      countFor: (code) => _countFor(bodyPart: _ctl.bodyPart, equipment: code),
     );
-    if (chosen == null) return; // dismissed: leave the filter as it was
-    _ctl.chooseEquipment(chosen.isEmpty ? null : chosen);
+    if (choice == null) return;
+    _ctl.chooseEquipment(choice.cleared ? null : choice.code);
   }
 
   Widget _list(AppLocalizations l) {
