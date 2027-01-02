@@ -268,26 +268,14 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
                       ? CrossAxisAlignment.end
                       : CrossAxisAlignment.start,
                   children: [
+                    // He took the sets and reps chips off this card: the set
+                    // table underneath already carries both, and the numbers
+                    // themselves are untouched.
                     ScriptText(name,
                         textAlign: arabic ? TextAlign.right : TextAlign.left,
                         softWrap: true,
                         style: AppTypography.title
                             .copyWith(fontSize: 16, height: 1.2)),
-                    const SizedBox(height: 6),
-                    Row(
-                      mainAxisAlignment: arabic
-                          ? MainAxisAlignment.end
-                          : MainAxisAlignment.start,
-                      children: [
-                        PlanFactChip(l.setsWord, '${item.sets}'),
-                        const SizedBox(width: 8),
-                        PlanFactChip(
-                            l.repsWord,
-                            arabic
-                                ? '${item.repHigh}–${item.repLow}'
-                                : '${item.repLow}–${item.repHigh}'),
-                      ],
-                    ),
                   ],
                 ),
               ),
