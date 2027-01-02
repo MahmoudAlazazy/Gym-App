@@ -149,7 +149,7 @@ void main() {
         AllExercisesScreen(
             browse: BrowseCatalogue(repo),
             filterValues: LoadCatalogueFilters(repo)));
-    await tester.tap(find.text('الأدوات'));
+    await tester.tap(find.text('الأدوات').first);
     await tester.pumpAndSettle();
     await _shoot(tester, '02-equipment-sheet');
   });
@@ -161,9 +161,12 @@ void main() {
         AllExercisesScreen(
             browse: BrowseCatalogue(repo),
             filterValues: LoadCatalogueFilters(repo)));
-    await tester.tap(find.text('الصدر'));
+    await tester.tap(find.text('المجموعة العضلية').first);
     await tester.pumpAndSettle();
-    await _shoot(tester, '03-muscle-filtered');
+    await _shoot(tester, '03-muscle-sheet');
+    await tester.tap(find.text('الصدر').first);
+    await tester.pumpAndSettle();
+    await _shoot(tester, '04-muscle-sheet-count');
   });
 
   testWidgets('05 past the first page', (tester) async {
