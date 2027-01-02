@@ -65,5 +65,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: client-screens
-          path: app/tool/goldens
+          # Two folders: most harnesses write tool/goldens, and the ones built
+          # to his mockups write tool/mockups. Both are screens worth keeping.
+          path: |
+            app/tool/goldens
+            app/tool/mockups
           if-no-files-found: error
