@@ -53,6 +53,7 @@ ProgramSummary _p(String id, String split, int routines,
       title: split,
       routineCount: routines,
       level: level,
+      goal: goal,
       equipment: equipment,
       muscles: muscles,
     );
