@@ -14,12 +14,14 @@ class CatalogueRepositoryImpl implements CatalogueRepository {
     String? bodyPart,
     String? equipment,
     int limit = 50,
+    int page = 1,
   }) {
     return _remote.browse(
       query: query,
       bodyPart: bodyPart,
       equipment: equipment,
       limit: limit,
+      page: page,
     );
   }
 

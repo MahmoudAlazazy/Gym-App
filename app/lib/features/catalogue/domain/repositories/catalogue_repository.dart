@@ -10,6 +10,7 @@ abstract interface class CatalogueRepository {
     String? bodyPart,
     String? equipment,
     int limit = 50,
+    int page = 1,
   });
 
   /// One row by id, with its instructions.

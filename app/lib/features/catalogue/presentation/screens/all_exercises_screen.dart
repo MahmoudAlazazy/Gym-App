@@ -96,9 +96,18 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
   void initState() {
     super.initState();
     _search.addListener(_ctl.load);
+    _scroll.addListener(_onScroll);
     _ctl.load();
     _ctl.loadSaved();
     _ctl.loadOptions();
+  }
+
+  /// Near the end of the list, ask for the next page. The controller ignores the
+  /// call when a page is already on its way or the catalogue is exhausted.
+  void _onScroll() {
+    if (!_scroll.hasClients) return;
+    final position = _scroll.position;
+    if (position.pixels >= position.maxScrollExtent - 400) _ctl.loadMore();
   }
 
   @override

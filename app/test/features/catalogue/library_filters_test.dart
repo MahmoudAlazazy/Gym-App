@@ -27,6 +27,7 @@ class _Repo implements CatalogueRepository {
     String? bodyPart,
     String? equipment,
     int limit = 50,
+    int page = 1,
   }) async {
     calls.add({
       'query': query,

@@ -79,6 +79,7 @@ class _Answered implements CatalogueRepository {
     String? bodyPart,
     String? equipment,
     int limit = 50,
+    int page = 1,
   }) async {
     final key = _key(query, bodyPart);
     asked.add(key);

@@ -29,7 +29,8 @@ class _Catalogue implements CatalogueRepository {
           {String query = '',
           String? bodyPart,
           String? equipment,
-          int limit = 50}) async =>
+          int limit = 50,
+          int page = 1}) async =>
       const [
         CatalogueExercise(
             id: 'ex-1',

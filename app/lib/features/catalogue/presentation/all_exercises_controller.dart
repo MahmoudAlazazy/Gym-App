@@ -55,6 +55,13 @@ class AllExercisesController extends ChangeNotifier {
 
   bool loading = false;
   bool failed = false;
+
+  /// Which page of the catalogue is on screen, and whether there is another one
+  /// behind it. A page that comes back short is the last one: the catalogue
+  /// says nothing else about where it ends.
+  int _page = 1;
+  bool more = true;
+  bool loadingMore = false;
   Set<String> saved = const {};
 
   bool _disposed = false;
@@ -145,6 +152,8 @@ class AllExercisesController extends ChangeNotifier {
     }
     final query = search.text.trim();
     final filter = muscle;
+    _page = 1;
+    more = true;
     _change(() {
       loading = true;
       failed = false;
@@ -185,12 +194,58 @@ class AllExercisesController extends ChangeNotifier {
       _change(() {
         rows = [for (final list in lists) ...list];
         loading = false;
+        more = lists.any((list) => list.length >= pageSize);
       });
     } catch (_) {
       if (_disposed) return;
       _change(() {
         loading = false;
         failed = true;
+      });
+    }
+  }
+
+  /// The next page, appended. The whole catalogue is reachable this way: the
+  /// library scrolls until a page comes back short.
+  Future<void> loadMore() async {
+    final read = browse;
+    if (read == null || !more || loadingMore || loading) return;
+    final query = search.text.trim();
+    final filter = muscle;
+    if (chip == 1) return; // the saved list is one page on purpose
+    _change(() {
+      loadingMore = true;
+    });
+    try {
+      final next = _page + 1;
+      final lists = await Future.wait([
+        if (filter == null)
+          read(
+              query: query,
+              equipment: equipment,
+              limit: pageSize,
+              page: next)
+        else
+          for (final code in filter.codes)
+            read(
+                query: query,
+                bodyPart: code,
+                equipment: equipment,
+                limit: pageSize,
+                page: next),
+      ]);
+      if (_disposed) return;
+      final added = [for (final list in lists) ...list];
+      _change(() {
+        rows = [...rows, ...added];
+        _page = next;
+        more = lists.any((list) => list.length >= pageSize);
+        loadingMore = false;
+      });
+    } catch (_) {
+      if (_disposed) return;
+      _change(() {
+        loadingMore = false;
       });
     }
   }

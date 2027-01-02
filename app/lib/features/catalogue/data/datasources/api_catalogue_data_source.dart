@@ -23,6 +23,7 @@ class ApiCatalogueDataSource implements CatalogueDataSource {
     String? bodyPart,
     String? equipment,
     int limit = 50,
+    int page = 1,
   }) async {
     final data = await _api.get(
       '/api/v1/catalogue/exercises',
@@ -31,6 +32,7 @@ class ApiCatalogueDataSource implements CatalogueDataSource {
         if (bodyPart != null && bodyPart.isNotEmpty) 'body_part': bodyPart,
         if (equipment != null && equipment.isNotEmpty) 'equipment': equipment,
         'limit': limit,
+        'page': page,
       },
       ttl: ttl,
     );

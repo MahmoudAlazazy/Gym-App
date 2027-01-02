@@ -12,6 +12,7 @@ abstract class CatalogueDataSource {
     String? bodyPart,
     String? equipment,
     int limit,
+    int page,
   });
 
   Future<CatalogueExercise?> byId(String id);
