@@ -4,6 +4,7 @@ import '../../../di/service_locator.dart';
 
 import 'package:go_router/go_router.dart';
 import '../../../../features/plan/presentation/client_plan_host.dart';
+import '../../../../features/programs/presentation/routine_presets.dart';
 import '../../../../features/programs/presentation/screens/programs_screen.dart';
 import '../../../../features/plan/presentation/screens/weekly_schedule_screen.dart';
 import '../../../../features/plan/presentation/week_plan_cubit.dart';
@@ -20,8 +21,8 @@ Map<String, WidgetBuilder> get planRoutes => {
             browse: ServiceLocator.browsePrograms,
             // A routine tile is a filter over the exercise library, so it opens
             // the library already narrowed rather than a screen of its own.
-            onRoutine: (preset) => Navigator.of(context).push(
-              MaterialPageRoute(
+            onRoutine: (RoutinePreset preset) => Navigator.of(context).push(
+              MaterialPageRoute<void>(
                 builder: (_) => AllExercisesScreen(
                   browse: ServiceLocator.browseCatalogue,
                   favourites: ServiceLocator.favourites,
