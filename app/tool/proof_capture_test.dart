@@ -21,6 +21,7 @@ import 'package:gym_app/features/catalogue/domain/usecases/browse_catalogue.dart
 import 'package:gym_app/features/catalogue/domain/usecases/load_catalogue_filters.dart';
 import 'package:gym_app/features/catalogue/presentation/screens/all_exercises_screen.dart';
 import 'package:gym_app/features/catalogue/presentation/widgets/exercise_card.dart';
+import 'package:gym_app/features/catalogue/presentation/widgets/exercise_filter_sheets.dart';
 import 'package:gym_app/features/form_check/presentation/screens/form_check_screen.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
 
@@ -75,6 +76,24 @@ Future<void> _pump(WidgetTester tester, Widget screen) async {
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     home: screen,
   ));
+  await tester.pumpAndSettle();
+}
+
+/// The sheet tiles draw from asset files, and a golden does not wait for an
+/// image to decode on its own: without this the plates come out as empty white
+/// circles. precacheImage inside runAsync decodes them for real.
+Future<void> _precacheArt(WidgetTester tester) async {
+  final context = tester.element(find.byType(MaterialApp));
+  final assets = <String>{
+    for (final group in [...muscleGroups, ...equipmentGroups])
+      for (final option in group.options)
+        if (option.asset.isNotEmpty) option.asset,
+  };
+  await tester.runAsync(() async {
+    for (final asset in assets) {
+      await precacheImage(AssetImage(asset), context);
+    }
+  });
   await tester.pumpAndSettle();
 }
 
@@ -159,6 +178,7 @@ void main() {
         AllExercisesScreen(
             browse: BrowseCatalogue(repo),
             filterValues: LoadCatalogueFilters(repo)));
+    await _precacheArt(tester);
     await tester.tap(find.text('الأدوات').first);
     await tester.pumpAndSettle();
     await _shoot(tester, '02-equipment-sheet');
@@ -171,6 +191,7 @@ void main() {
         AllExercisesScreen(
             browse: BrowseCatalogue(repo),
             filterValues: LoadCatalogueFilters(repo)));
+    await _precacheArt(tester);
     await tester.tap(find.text('المجموعة العضلية').first);
     await tester.pumpAndSettle();
     await _shoot(tester, '03-muscle-sheet');
