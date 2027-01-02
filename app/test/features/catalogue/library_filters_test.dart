@@ -80,6 +80,12 @@ final _rows = [
 ];
 
 Future<void> _pump(WidgetTester tester, Widget child) async {
+  // The sheets are tall: the default 800x600 surface puts their lower tiles
+  // outside the tree, and a tap there would miss. A phone-shaped surface keeps
+  // the whole sheet on screen.
+  tester.view.physicalSize = const Size(800, 1600);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
   await tester.pumpWidget(MaterialApp(
     theme: AppTheme.dark,
     locale: const Locale('ar'),
@@ -103,6 +109,8 @@ Finder _option(String label) =>
 
 Future<void> _tap(WidgetTester tester, Finder finder, String what) async {
   expect(finder, findsWidgets, reason: 'nothing on screen offers "$what"');
+  await tester.ensureVisible(finder.first);
+  await tester.pumpAndSettle();
   await tester.tap(finder.first);
   await tester.pumpAndSettle();
 }
