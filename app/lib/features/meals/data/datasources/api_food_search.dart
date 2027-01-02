@@ -22,8 +22,14 @@ class ApiFoodSearch implements FoodSearchSource {
   @override
   Future<List<FoodHit>> call(String query, {int limit = 50}) async {
     final trimmed = query.trim();
+    // source: 'egypt' - his instruction is that the food he sees is Egyptian
+    // food, in Arabic, in Egyptian portions, not the USDA seed.
     final data = await _api.get('/api/v1/catalogue/foods',
-        query: {if (trimmed.isNotEmpty) 'q': trimmed, 'limit': limit});
+        query: {
+          if (trimmed.isNotEmpty) 'q': trimmed,
+          'source': 'egypt',
+          'limit': limit,
+        });
     final items = data is Map<String, dynamic>
         ? (data['items'] as List<dynamic>? ?? const <dynamic>[])
         : const <dynamic>[];
@@ -39,6 +45,8 @@ class ApiFoodSearch implements FoodSearchSource {
           carbsPer100: _num(raw['carbs_g']),
           fatPer100: _num(raw['fat_g']),
           fibrePer100: _opt(raw['fibre_g']),
+          portionLabel: raw['portion_label'] as String?,
+          portionGrams: _opt(raw['portion_grams']),
         ),
     ];
   }
