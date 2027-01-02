@@ -47,7 +47,7 @@ jobs:
         run: |
           set -uo pipefail
           mkdir -p tool/goldens
-          for f in tool/own_builder_capture_test.dart tool/programs_live_capture_test.dart tool/proof_capture_test.dart; do
+          for f in tool/routine_builder_capture_test.dart tool/programs_live_capture_test.dart tool/proof_capture_test.dart; do
             echo "::group::$f"
             flutter test --no-pub --update-goldens "$f" || echo "::warning file=$f::produced nothing"
             echo "::endgroup::"
