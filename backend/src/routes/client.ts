@@ -1421,6 +1421,8 @@ route({
           // along; the client's own builder needs it too, or the set rows have
           // nothing to start from.
           target_weight_kg: z.coerce.number().min(0).max(1000).nullable().optional(),
+          // His ملاحظة: a line about this movement, kept on the row.
+          note: z.string().trim().max(300).nullable().optional(),
         }),
       )
       .min(1)
@@ -1442,9 +1444,9 @@ route({
       for (let i = 0; i < body.exercises.length; i++) {
         const e = body.exercises[i];
         await c.query(
-          `insert into api.workout_exercises (workout_id, catalogue_id, name, sets, reps, rest_seconds, target_muscle, position_index, target_weight_kg)
-           values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-          [workout.id, e.catalogue_id ?? null, e.name, e.sets, e.reps, e.rest_seconds, e.target_muscle ?? null, i, e.target_weight_kg ?? null],
+          `insert into api.workout_exercises (workout_id, catalogue_id, name, sets, reps, rest_seconds, target_muscle, position_index, target_weight_kg, note)
+           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+          [workout.id, e.catalogue_id ?? null, e.name, e.sets, e.reps, e.rest_seconds, e.target_muscle ?? null, i, e.target_weight_kg ?? null, e.note ?? null],
         );
       }
       const assigned = await c.query(
