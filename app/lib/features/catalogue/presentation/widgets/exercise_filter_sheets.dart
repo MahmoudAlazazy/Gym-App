@@ -11,14 +11,16 @@ import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../exercise_terms.dart' show equipmentName;
 
-/// The colours his screenshots use for the sheet. The app is dark; these two
-/// sheets are not, because the pictures he sent are drawn on white cards.
-const Color _sheetBg = Color(0xFFF2F2F7);
-const Color _cardBg = Color(0xFFFFFFFF);
-const Color _ink = Color(0xFF1C1C1E);
-const Color _muted = Color(0xFF8A8A8E);
-const Color _clearBg = Color(0xFFE9E9EE);
-const Color _hairline = Color(0xFFE3E3E8);
+/// His layout in the app's own colours: his sheet was white, he asked for the
+/// same thing in our theme, so the cards are the app's surface and the words
+/// are the app's text. Only the little art plates stay white, because that is
+/// how his illustrations are drawn.
+const Color _sheetBg = AppColors.sheet;
+const Color _cardBg = AppColors.surface;
+const Color _ink = AppColors.textPrimary;
+const Color _muted = AppColors.textSecondary;
+const Color _clearBg = AppColors.surfaceRaised;
+const Color _hairline = AppColors.hairline;
 
 const String _art = 'assets/exercise_filters/';
 
@@ -307,7 +309,7 @@ class _SheetBodyState extends State<_SheetBody> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                  color: const Color(0xFFC7C7CC),
+                  color: const Color(0x33FFFFFF),
                   borderRadius: BorderRadius.circular(2)),
             ),
             Padding(
@@ -419,17 +421,23 @@ class _SheetBodyState extends State<_SheetBody> {
   Widget _art(FilterOption option) {
     if (option.asset.isEmpty) {
       return const SizedBox(
-        width: 46,
-        height: 46,
+        width: 48,
+        height: 48,
         child: Icon(Icons.more_horiz_rounded, size: 26, color: _muted),
       );
     }
-    return Image.asset(
-      option.asset,
-      width: 52,
-      height: 52,
-      fit: BoxFit.contain,
-      filterQuality: FilterQuality.medium,
+    return Container(
+      width: 48,
+      height: 48,
+      decoration: const BoxDecoration(
+          color: Colors.white, shape: BoxShape.circle),
+      clipBehavior: Clip.antiAlias,
+      padding: const EdgeInsets.all(3),
+      child: Image.asset(
+        option.asset,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.medium,
+      ),
     );
   }
 
@@ -452,7 +460,8 @@ class _SheetBodyState extends State<_SheetBody> {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                       color: _clearBg,
-                      borderRadius: BorderRadius.circular(14)),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: _hairline)),
                   child: Text(l.programsFilterClear,
                       style: const TextStyle(
                           fontSize: 13.5,
