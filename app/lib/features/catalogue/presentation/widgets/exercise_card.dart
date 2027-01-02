@@ -21,6 +21,7 @@ class ExerciseCard extends StatelessWidget {
     this.onTap,
     this.arabic = false,
     this.saved = false,
+    this.picked = false,
     this.onToggleSaved,
   });
 
@@ -33,6 +34,11 @@ class ExerciseCard extends StatelessWidget {
   final bool saved;
   final VoidCallback? onToggleSaved;
 
+  /// Whether this card is ticked in a picking flow (the workout's add-exercises
+  /// sheet). The same red border and the same tick the picker used before it
+  /// became this grid; nothing new is drawn.
+  final bool picked;
+
   /// The tallest the picture is allowed to be drawn, which is the still's own
   /// size. Anything larger would be an upscale.
   static const double stillSize = 150;
@@ -40,13 +46,13 @@ class ExerciseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final e = exercise;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
+    final card = Container(
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.hairline),
+          border: Border.all(
+              color: picked ? AppColors.red : AppColors.hairline,
+              width: picked ? 1.4 : 1),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -126,7 +132,32 @@ class ExerciseCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
+      );
+    return GestureDetector(
+      onTap: onTap,
+      child: picked
+          ? Stack(
+              children: [
+                card,
+                // The tick sits in the same corner the heart uses, in the
+                // picker's own red.
+                Positioned(
+                  top: 6,
+                  left: 6,
+                  child: Container(
+                    width: 26,
+                    height: 26,
+                    decoration: BoxDecoration(
+                      color: Colors.black54,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Icon(Icons.check_circle_rounded,
+                        size: 15, color: AppColors.red),
+                  ),
+                ),
+              ],
+            )
+          : card,
     );
   }
 

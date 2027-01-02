@@ -38,6 +38,8 @@ class AllExercisesScreen extends StatefulWidget {
     this.pageSize = 40,
     this.favourites,
     this.filterValues,
+    this.initiallySelected = const <String>{},
+    this.onDone,
   });
 
   final BrowseCatalogue? browse;
@@ -55,6 +57,11 @@ class AllExercisesScreen extends StatefulWidget {
   /// The filter values the catalogue offers. Null without an API, and then the
   /// sheets read the rows the screen was handed.
   final LoadCatalogueFilters? filterValues;
+
+  /// Picking mode: the ids already ticked, and where they go when he taps Done.
+  /// With no [onDone] this is the library, and a tap opens the exercise.
+  final Set<String> initiallySelected;
+  final void Function(Set<String> selected)? onDone;
 
   static const List<MuscleFilter> filters = [
     MuscleFilter(['chest']),
@@ -82,6 +89,7 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
     pageSize: widget.pageSize,
     search: _search,
     filters: widget.filterValues,
+    initiallyPicked: widget.initiallySelected,
   );
 
   @override
@@ -142,18 +150,30 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
                       .copyWith(fontSize: 24, letterSpacing: -0.5),
                   maxLines: 1),
             ),
-            // The library's own mark: the app's red, one rounded tile, the same
-            // weight as the header text.
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: const Color(0x29FF3B3B),
-                borderRadius: BorderRadius.circular(11),
+            // The library's own mark, or - while exercises are being picked for
+            // a workout - the way out of the sheet, in the same red the picker
+            // used for its Done.
+            if (widget.onDone != null)
+              GestureDetector(
+                onTap: () => widget.onDone!(_ctl.picked),
+                behavior: HitTestBehavior.opaque,
+                child: Text(l.doneWord,
+                    style: AppTypography.caption.copyWith(
+                        fontSize: 13,
+                        color: AppColors.red,
+                        fontWeight: FontWeight.w700)),
+              )
+            else
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: const Color(0x29FF3B3B),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: const Icon(Icons.fitness_center_rounded,
+                    size: 19, color: AppColors.red),
               ),
-              child: const Icon(Icons.fitness_center_rounded,
-                  size: 19, color: AppColors.red),
-            ),
           ],
         ),
       );
@@ -369,12 +389,15 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
             exercise: _ctl.rows[i],
             arabic: Localizations.localeOf(context).languageCode == 'ar',
             saved: _ctl.saved.contains(_ctl.rows[i].id),
-            onToggleSaved: widget.favourites == null
+            picked: _ctl.picked.contains(_ctl.rows[i].id),
+            onToggleSaved: widget.onDone != null || widget.favourites == null
                 ? null
                 : () => _ctl.toggleSaved(_ctl.rows[i].id),
-            onTap: widget.onOpen == null
-                ? null
-                : () => widget.onOpen!(_ctl.rows[i]),
+            onTap: widget.onDone != null
+                ? () => _ctl.togglePicked(_ctl.rows[i].id)
+                : widget.onOpen == null
+                    ? null
+                    : () => widget.onOpen!(_ctl.rows[i]),
           ),
         ));
   }

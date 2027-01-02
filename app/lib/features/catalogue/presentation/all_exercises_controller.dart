@@ -19,7 +19,8 @@ class AllExercisesController extends ChangeNotifier {
     required this.pageSize,
     required this.search,
     this.filters,
-  });
+    Set<String> initiallyPicked = const <String>{},
+  }) : picked = {...initiallyPicked};
 
   /// The rows the screen was handed, for a build with no API.
   final List<CatalogueExercise> given;
@@ -84,6 +85,16 @@ class AllExercisesController extends ChangeNotifier {
     } catch (_) {
       // Nothing to do: the hearts stay as they were.
     }
+  }
+
+  /// The ids ticked in a picking flow (the workout's add-exercises sheet).
+  /// Nothing is written here: the caller gets them back when he taps Done.
+  Set<String> picked;
+
+  void togglePicked(String id) {
+    _change(() {
+      picked = picked.contains(id) ? ({...picked}..remove(id)) : {...picked, id};
+    });
   }
 
   /// Saving is one tap and one row: shown at once, put back if the server says
