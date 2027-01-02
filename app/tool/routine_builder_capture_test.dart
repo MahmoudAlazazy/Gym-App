@@ -1,6 +1,7 @@
 // The routine builder, drawn from the code on this commit: his header, the
-// title field, and one card per exercise with his two chips - الراحة and ملاحظة -
-// over the set table and its add-set row.
+// title field, and one card per exercise: still, name, his two chips - الراحة
+// and ملاحظة - then the set table and its add-set row. The sets and reps chips
+// he struck out are gone; the numbers live in the table.
 import 'dart:io';
 
 import 'package:flutter/material.dart';
