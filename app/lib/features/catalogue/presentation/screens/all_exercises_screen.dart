@@ -42,6 +42,8 @@ class AllExercisesScreen extends StatefulWidget {
     this.initiallySelected = const <String>{},
     this.onDone,
     this.count,
+    this.initialEquipment,
+    this.initialBodyPart,
   });
 
   final BrowseCatalogue? browse;
@@ -68,6 +70,11 @@ class AllExercisesScreen extends StatefulWidget {
   /// How many rows a filter would return, for the sheets' red button. Null
   /// without an API, and then the sheet counts the rows it was handed.
   final FilterCount? count;
+
+  /// A filter the screen opens with, for a routine tile that is a filter over
+  /// the catalogue rather than a screen of its own.
+  final String? initialEquipment;
+  final String? initialBodyPart;
 
   static const List<MuscleFilter> filters = [
     MuscleFilter(['chest']),
@@ -107,6 +114,12 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
     super.initState();
     _search.addListener(_ctl.load);
     _scroll.addListener(_onScroll);
+    if (widget.initialEquipment != null) {
+      _ctl.equipment = widget.initialEquipment;
+    }
+    if (widget.initialBodyPart != null) {
+      _ctl.bodyPart = widget.initialBodyPart;
+    }
     _ctl.load();
     _ctl.loadSaved();
     _ctl.loadOptions();

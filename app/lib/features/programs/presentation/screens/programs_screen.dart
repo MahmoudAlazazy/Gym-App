@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../routine_presets.dart';
+
 import '../../../../core/ui/theme/app_colors.dart';
 import '../../../../core/ui/theme/app_typography.dart';
 import '../../../../core/ui/widgets/script_text.dart';
@@ -18,6 +20,7 @@ import '../widgets/program_filter_sheet.dart';
 /// selected at that moment.
 class ProgramsScreen extends StatefulWidget {
   const ProgramsScreen({
+    this.onRoutine,
     super.key,
     this.browse,
     this.programs = const [],
@@ -32,6 +35,10 @@ class ProgramsScreen extends StatefulWidget {
 
   final void Function(ProgramSummary program)? onOpen;
 
+  /// A routine tile is a filter over the exercise catalogue, not a screen of
+  /// its own, so tapping one hands the preset back to whoever opened this page.
+  final void Function(RoutinePreset preset)? onRoutine;
+
   @override
   State<ProgramsScreen> createState() => _ProgramsScreenState();
 }
@@ -39,6 +46,10 @@ class ProgramsScreen extends StatefulWidget {
 class _ProgramsScreenState extends State<ProgramsScreen> {
   late final ProgramsController _ctl = ProgramsController(browse: widget.browse)
     ..rows = widget.programs;
+
+  /// Whether the full list is on screen. His layout shows three cards and a
+  /// button that opens the rest.
+  bool _all = false;
 
   @override
   void initState() {
@@ -114,9 +125,35 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: Row(children: [_filterChip(l)]),
+                child: Row(
+                  children: [
+                    _filterChip(l),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Row(
+                        children: [
+                          _groupChip(l.programsLevel, _ctl.level == null
+                              ? null
+                              : [
+                                  l.programLevelBeginner,
+                                  l.programLevelIntermediate,
+                                  l.programLevelAdvanced
+                                ][[
+                                  'beginner',
+                                  'intermediate',
+                                  'advanced'
+                                ].indexOf(_ctl.level!)]),
+                          const SizedBox(width: 8),
+                          _groupChip(l.targetsGoal, _goalLabel(l, _ctl.goal)),
+                          const SizedBox(width: 8),
+                          _groupChip(l.programsEquipment, _kitLabel(l)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              Expanded(child: _list(l)),
+              Expanded(child: _body(l)),
             ],
           ),
         ),
@@ -154,7 +191,51 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
     );
   }
 
-  Widget _list(AppLocalizations l) {
+  String? _goalLabel(AppLocalizations l, String? goal) => switch (goal) {
+        'build_muscle' => l.goalBuildMuscle,
+        'get_in_shape' => l.goalGetFit,
+        'general_fitness' => l.goalStayHealthy,
+        'lose_weight' => l.goalLoseWeight,
+        _ => null,
+      };
+
+  String? _kitLabel(AppLocalizations l) => switch (_ctl.equipment) {
+        'gym' => l.programKitGym,
+        'dumbbell' => l.programKitDumbbell,
+        'none' => l.programKitNone,
+        _ => null,
+      };
+
+  /// One of the three filter words. It shows what that filter is set to, or its
+  /// own name when it is not set, and tapping it opens the same sheet the
+  /// الفلاتر chip opens.
+  Widget _groupChip(String label, String? value) => Expanded(
+        child: GestureDetector(
+          onTap: _openFilter,
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            height: 34,
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            decoration: BoxDecoration(
+              color: value == null ? AppColors.surface : AppColors.wine,
+              borderRadius: BorderRadius.circular(11),
+              border: Border.all(
+                  color: value == null ? AppColors.hairline : AppColors.red),
+            ),
+            child: ScriptText(value ?? label,
+                style: AppTypography.label.copyWith(
+                    fontSize: 11.5,
+                    fontWeight: value == null ? FontWeight.w500 : FontWeight.w700,
+                    color: value == null
+                        ? AppColors.textSecondary
+                        : AppColors.textPrimary),
+                maxLines: 1),
+          ),
+        ),
+      );
+
+  Widget _body(AppLocalizations l) {
     if (_ctl.failed) {
       return Center(
         child: ScriptText(l.loadErrorTitle,
@@ -171,24 +252,106 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
                 strokeWidth: 2.2, color: AppColors.red)),
       );
     }
-    if (_ctl.rows.isEmpty) {
-      return Center(
-        child: ScriptText(l.programsEmpty,
-            style: AppTypography.bodyText
-                .copyWith(color: AppColors.textSecondary)),
-      );
-    }
-    return ListView.separated(
+    final rows = _all ? _ctl.rows : _ctl.rows.take(3).toList();
+    return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-      itemCount: _ctl.rows.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 10),
-      itemBuilder: (context, i) {
-        final program = _ctl.rows[i];
-        return GestureDetector(
-          onTap: widget.onOpen == null ? null : () => widget.onOpen!(program),
-          child: ProgramCard(program: program, first: i == 0),
-        );
-      },
+      children: [
+        if (rows.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: Center(
+              child: ScriptText(l.programsEmpty,
+                  style: AppTypography.bodyText
+                      .copyWith(color: AppColors.textSecondary)),
+            ),
+          ),
+        for (var i = 0; i < rows.length; i++) ...[
+          if (i > 0) const SizedBox(height: 10),
+          GestureDetector(
+            onTap: widget.onOpen == null
+                ? null
+                : () => widget.onOpen!(rows[i]),
+            child: ProgramCard(program: rows[i], first: i == 0),
+          ),
+        ],
+        if (!_all) ...[
+          const SizedBox(height: 12),
+          _showAllButton(l),
+        ],
+        const SizedBox(height: 22),
+        ScriptText('الروتينات',
+            style: AppTypography.title.copyWith(fontSize: 18),
+            maxLines: 1),
+        const SizedBox(height: 12),
+        _routines(),
+      ],
     );
   }
+
+  Widget _showAllButton(AppLocalizations l) => GestureDetector(
+        onTap: () => setState(() => _all = true),
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          height: 44,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.hairline),
+          ),
+          child: ScriptText('عرض كل البرامج (${_ctl.total})',
+              style: AppTypography.label.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary),
+              maxLines: 1),
+        ),
+      );
+
+  /// His eight routine tiles, in his order. Each is the closest real filter
+  /// over the exercise catalogue; the ones the catalogue cannot answer yet are
+  /// marked in the report, not faked here.
+  Widget _routines() => GridView.count(
+        crossAxisCount: 2,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 10,
+        crossAxisSpacing: 10,
+        childAspectRatio: 2.1,
+        children: [
+          for (final preset in routinePresets)
+            GestureDetector(
+              key: ValueKey('routine-${preset.id}'),
+              onTap: widget.onRoutine == null
+                  ? null
+                  : () => widget.onRoutine!(preset),
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.hairline),
+                ),
+                child: Row(
+                  children: [
+                    Icon(preset.icon,
+                        size: 22, color: AppColors.textSecondary),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: ScriptText(preset.label,
+                          style: AppTypography.label.copyWith(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary),
+                          maxLines: 2),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      );
+
+
 }
