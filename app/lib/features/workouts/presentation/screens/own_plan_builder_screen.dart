@@ -10,7 +10,6 @@ import '../../../catalogue/domain/entities/catalogue_exercise.dart';
 import '../../data/datasources/api_own_workout_source.dart';
 import '../widgets/exercise_title.dart';
 import '../own_plan_builder_controller.dart';
-import '../widgets/own_plan_parts.dart';
 
 /// His own workout, being built.
 ///
