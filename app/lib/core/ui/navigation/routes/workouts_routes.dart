@@ -6,6 +6,7 @@ import '../nav_support.dart';
 import 'package:go_router/go_router.dart';
 import '../route_paths.dart';
 import '../../../../features/catalogue/domain/entities/catalogue_exercise.dart';
+import '../../../../features/catalogue/presentation/screens/all_exercises_screen.dart';
 import '../../../../features/workouts/data/datasources/api_own_workout_source.dart';
 import '../../../../features/workouts/data/datasources/api_workout_detail_source.dart';
 
@@ -100,25 +101,29 @@ Map<String, WidgetBuilder> get workoutsRoutes => {
               );
             },
           ),
-      exerciseBrowse: (context) => ExerciseBrowseScreen(
+      // One exercise screen, not two: /exercises opens the library grid the
+      // Library tab opens, with the same card, chips and sheets. The list that
+      // used to answer here (with its own EN/ع switch and a one-page cap) stays
+      // in the tree untouched, reachable from nowhere until he says what to do
+      // with it.
+      exerciseBrowse: (context) => AllExercisesScreen(
             browse: ServiceLocator.browseCatalogue,
-            filters: ServiceLocator.catalogueFilters,
-            onOpen: (Object? exercise) {
-              if (exercise is! CatalogueExercise) return;
-              context.push(
-                exerciseDetail,
-                extra: ExerciseArgs(
-                  name: exercise.name,
-                  targetMuscle: exercise.targetMuscle,
-                  secondaryMuscles: exercise.secondaryMuscles,
-                  bodyPart: exercise.bodyPart,
-                  equipment: exercise.equipment,
-                  instructions: exercise.instructions,
-                  mediaUrl: exercise.mediaUrl,
-                  mediaClipUrl: exercise.mediaClipUrl,
-                ),
-              );
-            },
+            favourites: ServiceLocator.favourites,
+            filterValues: ServiceLocator.catalogueFilters,
+            onOpen: (exercise) => context.push(
+              exerciseDetail,
+              extra: ExerciseArgs(
+                id: exercise.id,
+                name: exercise.name,
+                targetMuscle: exercise.targetMuscle,
+                secondaryMuscles: exercise.secondaryMuscles,
+                bodyPart: exercise.bodyPart,
+                equipment: exercise.equipment,
+                instructions: exercise.instructions,
+                mediaUrl: exercise.mediaUrl,
+                mediaClipUrl: exercise.mediaClipUrl,
+              ),
+            ),
           ),
       exerciseDetail: (context) {
         final args = RouteArgs.require<ExerciseArgs>(
