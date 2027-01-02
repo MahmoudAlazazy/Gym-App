@@ -99,7 +99,12 @@ void main() {
     expect(repo.calls, hasLength(1));
     expect(repo.calls.single['level'], isNull);
     expect(repo.calls.single['equipment'], isNull);
+    // His layout shows three cards, then the button that opens the rest.
     expect(find.text('Push/Pull/Legs'), findsOneWidget);
+    expect(find.text('Madcow 5×5'), findsNothing);
+    expect(find.text('عرض كل البرامج (6)'), findsOneWidget);
+
+    await _tap(tester, find.text('عرض كل البرامج (6)'), 'عرض كل البرامج');
     expect(find.text('Madcow 5×5'), findsOneWidget);
   });
 
@@ -108,9 +113,14 @@ void main() {
     await open(tester);
     await openSheet(tester);
 
-    // Level, then Equipment, three tiles each, in his order.
+    // Level, then Goal, then Equipment, in his order.
     for (final label in [
       'المستوى',
+      'الهدف',
+      'بناء عضل',
+      'لياقة',
+      'صحة أفضل',
+      'خسارة الوزن',
       'المعدة',
       'مبتدئ',
       'متوسط',
@@ -121,9 +131,6 @@ void main() {
     ]) {
       expect(find.text(label), findsOneWidget, reason: 'missing $label');
     }
-    // Goal is gone, in either language.
-    expect(find.text('Goal'), findsNothing);
-    expect(find.text('الهدف'), findsNothing);
     expect(find.text('عرض 6 نتائج'), findsOneWidget);
   });
 
@@ -177,14 +184,16 @@ void main() {
     await _tap(tester, find.text('عرض 6 نتائج'), 'the show button');
     expect(repo.calls.last['level'], isNull);
     expect(repo.calls.last['equipment'], isNull);
-    expect(find.text('Madcow 5×5'), findsOneWidget);
+    // Three cards on the page; the rest behind his button.
+    expect(find.text('Push/Pull/Legs'), findsOneWidget);
   });
 
   testWidgets('a program with no level still shows its facts line',
       (tester) async {
     await open(tester);
-    // Madcow 5x5: no level, no kit, so only the routine count.
-    expect(find.text('3 روتينات'), findsOneWidget);
-    expect(find.text('2 روتينات · مبتدئ'), findsOneWidget);
+    // The three cards on the page carry their facts line; a program with no
+    // level simply shows fewer facts on it.
+    expect(find.text('3 روتينات · مبتدئ · صالة رياضية'), findsOneWidget);
+    expect(find.text('3 روتينات · متوسط · صالة رياضية'), findsNWidgets(2));
   });
 }

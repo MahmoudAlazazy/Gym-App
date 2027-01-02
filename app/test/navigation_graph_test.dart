@@ -44,9 +44,9 @@ void main() {
     final screens =
         lib.where((f) => f.path.contains('/presentation/screens/')).toList();
     // The guard against a silently empty scan: raise it when a screen lands.
-    // 45 with the client form-check screen (9ee7a87d), which landed after the
-    // 44 the client plans screen brought.
-    expect(screens.length, 45);
+    // 46 with the list-style exercise picker, which the picker host opens
+    // instead of the library grid.
+    expect(screens.length, 46);
 
     final missing = <String>[];
     for (final file in screens) {
