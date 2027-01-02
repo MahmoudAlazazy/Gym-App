@@ -289,6 +289,7 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
   }
 
   Widget _showAllButton(AppLocalizations l) => GestureDetector(
+        key: const ValueKey('show-all-programs'),
         onTap: () => setState(() => _all = true),
         behavior: HitTestBehavior.opaque,
         child: Container(
