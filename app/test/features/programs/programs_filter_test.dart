@@ -20,6 +20,7 @@ class _Catalogue implements ProgramCatalogueRepository {
     String query = '',
     String? level,
     String? equipment,
+    String? goal,
     int page = 1,
     int limit = 50,
   }) async {
@@ -38,7 +39,7 @@ class _Catalogue implements ProgramCatalogueRepository {
 }
 
 ProgramSummary _p(String id, String split, int routines,
-        {String? level, String? equipment}) =>
+        {String? level, String? equipment, String? goal}) =>
     ProgramSummary(
       id: id,
       split: split,

@@ -46,7 +46,7 @@ Future<void> _loadFonts() async {
 }
 
 ProgramSummary _p(String id, String split, int routines,
-        {String? level, String? equipment, List<String> muscles = const []}) =>
+        {String? level, String? equipment, String? goal, List<String> muscles = const []}) =>
     ProgramSummary(
       id: id,
       split: split,
@@ -95,6 +95,7 @@ class _Catalogue implements ProgramCatalogueRepository {
     String query = '',
     String? level,
     String? equipment,
+    String? goal,
     int page = 1,
     int limit = 50,
   }) async {
