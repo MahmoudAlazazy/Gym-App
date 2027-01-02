@@ -19,6 +19,7 @@ import 'package:gym_app/core/network/token_store.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/features/catalogue/data/datasources/api_catalogue_data_source.dart';
 import 'package:gym_app/features/catalogue/domain/entities/catalogue_exercise.dart';
+import 'package:gym_app/features/catalogue/domain/entities/catalogue_filters.dart';
 import 'package:gym_app/features/catalogue/domain/repositories/catalogue_repository.dart';
 import 'package:gym_app/features/catalogue/domain/usecases/browse_catalogue.dart';
 import 'package:gym_app/features/catalogue/presentation/screens/all_exercises_screen.dart';
@@ -86,6 +87,22 @@ class _Answered implements CatalogueRepository {
 
   @override
   Future<CatalogueExercise?> byId(String id) async => null;
+
+  /// The values the sheets offer, off the rows this harness replays - what the
+  /// real repository reads from /catalogue/meta.
+  @override
+  Future<CatalogueFilters> filters() async {
+    final rows = answers.values.expand((rows) => rows);
+    return CatalogueFilters(
+      bodyParts: {for (final r in rows) r.bodyPart}.toList()..sort(),
+      equipment: {for (final r in rows) r.equipment}.toList()..sort(),
+      targetMuscles: {
+        for (final r in rows)
+          if ((r.targetMuscle ?? '').isNotEmpty) r.targetMuscle!,
+      }.toList()
+        ..sort(),
+    );
+  }
 }
 
 void main() {

@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_app/core/ui/navigation/hosts/catalogue_picker_host.dart';
 import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/features/catalogue/domain/entities/catalogue_exercise.dart';
+import 'package:gym_app/features/catalogue/domain/entities/catalogue_filters.dart';
 import 'package:gym_app/features/catalogue/domain/repositories/catalogue_repository.dart';
 import 'package:gym_app/features/catalogue/domain/usecases/browse_catalogue.dart';
 import 'package:gym_app/l10n/generated/app_localizations.dart';
@@ -65,6 +66,18 @@ class _Replay implements CatalogueRepository {
   @override
   Future<CatalogueExercise?> byId(String id) async =>
       rows.where((r) => r.id == id).firstOrNull;
+
+  /// The values the picker's sheets offer, off the rows this harness replays.
+  @override
+  Future<CatalogueFilters> filters() async => CatalogueFilters(
+        bodyParts: {for (final r in rows) r.bodyPart}.toList()..sort(),
+        equipment: {for (final r in rows) r.equipment}.toList()..sort(),
+        targetMuscles: {
+          for (final r in rows)
+            if ((r.targetMuscle ?? '').isNotEmpty) r.targetMuscle!,
+        }.toList()
+          ..sort(),
+      );
 }
 
 void main() {

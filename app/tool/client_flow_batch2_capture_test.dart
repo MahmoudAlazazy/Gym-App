@@ -12,6 +12,7 @@ import 'package:gym_app/core/ui/theme/app_theme.dart';
 import 'package:gym_app/core/network/api_client.dart';
 import 'package:gym_app/core/network/token_store.dart';
 import 'package:gym_app/features/catalogue/domain/entities/catalogue_exercise.dart';
+import 'package:gym_app/features/catalogue/domain/entities/catalogue_filters.dart';
 import 'package:gym_app/features/catalogue/domain/repositories/catalogue_repository.dart';
 import 'package:gym_app/features/catalogue/domain/usecases/browse_catalogue.dart';
 import 'package:gym_app/features/catalogue/presentation/screens/all_exercises_screen.dart';
@@ -223,6 +224,20 @@ class _Catalogue implements CatalogueRepository {
 
   @override
   Future<CatalogueExercise?> byId(String id) async => null;
+
+  // The capture asks the screen for the values its sheets offer. They come off
+  // the rows this harness already holds, which is what the real repository does
+  // with /catalogue/meta.
+  @override
+  Future<CatalogueFilters> filters() async => CatalogueFilters(
+        bodyParts: {for (final r in _exercises) r.bodyPart}.toList()..sort(),
+        equipment: {for (final r in _exercises) r.equipment}.toList()..sort(),
+        targetMuscles: {
+          for (final r in _exercises)
+            if ((r.targetMuscle ?? '').isNotEmpty) r.targetMuscle!,
+        }.toList()
+          ..sort(),
+      );
 }
 
 /// The session the coach assigned, handed over without a server.
