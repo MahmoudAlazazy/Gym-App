@@ -173,10 +173,10 @@ void main() {
     await tester.tap(find.text('المجموعة العضلية').first);
     await tester.pumpAndSettle();
     await _shoot(tester, '03-muscle-sheet');
-    await tester.tap(find.text('الصدر').first);
+    await tester.tap(find.byKey(const ValueKey('filter-tile-pectorals')));
     await tester.pumpAndSettle();
     await _shoot(tester, '04-muscle-sheet-count');
-    await tester.tap(find.textContaining('عرض').first);
+    await tester.tap(find.byKey(const ValueKey('filter-count')));
     await tester.pumpAndSettle();
     await _shoot(tester, '04b-muscle-applied');
   });

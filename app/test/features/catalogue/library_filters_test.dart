@@ -157,19 +157,21 @@ void main() {
         (tester) async {
       await open(tester);
       await _tap(tester, _chip('الأدوات'), 'الأدوات');
-      // The three codes the catalogue counts, in the reader's words.
-      expect(find.text('بار'), findsOneWidget);
-      expect(find.text('دمبل'), findsOneWidget);
-      expect(find.text('بدون'), findsOneWidget);
+      // The three codes the catalogue counts, in the reader's words. The keys
+      // are the tiles' own: a card behind the sheet can carry the same words.
+      expect(find.byKey(const ValueKey('filter-tile-barbell')), findsOneWidget);
+      expect(find.byKey(const ValueKey('filter-tile-dumbbell')), findsOneWidget);
+      expect(find.byKey(const ValueKey('filter-tile-body weight')), findsOneWidget);
       // The sheet carries the count button, not a bare list.
-      expect(find.textContaining('عرض'), findsOneWidget);
+      expect(find.byKey(const ValueKey('filter-count')), findsOneWidget);
     });
 
     testWidgets('equipment narrows the list on its own', (tester) async {
       await open(tester);
       await _tap(tester, _chip('الأدوات'), 'الأدوات');
-      await _tap(tester, find.text('دمبل'), 'دمبل');
-      await _tap(tester, find.textContaining('عرض'), 'عرض N نتائج');
+      await _tap(
+          tester, find.byKey(const ValueKey('filter-tile-dumbbell')), 'دمبل');
+      await _tap(tester, find.byKey(const ValueKey('filter-count')), 'عرض');
 
       expect(calls.last['equipment'], 'dumbbell');
       expect(calls.last['query'], '');
@@ -184,12 +186,14 @@ void main() {
         (tester) async {
       await open(tester);
       await _tap(tester, _chip('المجموعة العضلية'), 'المجموعة العضلية');
-      await _tap(tester, find.text('الصدر'), 'الصدر');
-      await _tap(tester, find.textContaining('عرض'), 'عرض N نتائج');
+      await _tap(
+          tester, find.byKey(const ValueKey('filter-tile-pectorals')), 'الصدر');
+      await _tap(tester, find.byKey(const ValueKey('filter-count')), 'عرض');
 
       await _tap(tester, _chip('الأدوات'), 'الأدوات');
-      await _tap(tester, find.text('بار'), 'بار');
-      await _tap(tester, find.textContaining('عرض'), 'عرض N نتائج');
+      await _tap(
+          tester, find.byKey(const ValueKey('filter-tile-barbell')), 'بار');
+      await _tap(tester, find.byKey(const ValueKey('filter-count')), 'عرض');
 
       await tester.enterText(find.byType(TextField), 'press');
       await tester.pumpAndSettle();
@@ -203,11 +207,13 @@ void main() {
         (tester) async {
       await open(tester);
       await _tap(tester, _chip('المجموعة العضلية'), 'المجموعة العضلية');
-      await _tap(tester, find.text('الصدر'), 'الصدر');
-      await _tap(tester, find.textContaining('عرض'), 'عرض N نتائج');
+      await _tap(
+          tester, find.byKey(const ValueKey('filter-tile-pectorals')), 'الصدر');
+      await _tap(tester, find.byKey(const ValueKey('filter-count')), 'عرض');
       await _tap(tester, _chip('الأدوات'), 'الأدوات');
-      await _tap(tester, find.text('بار'), 'بار');
-      await _tap(tester, find.textContaining('عرض'), 'عرض N نتائج');
+      await _tap(
+          tester, find.byKey(const ValueKey('filter-tile-barbell')), 'بار');
+      await _tap(tester, find.byKey(const ValueKey('filter-count')), 'عرض');
       expect(calls.last['equipment'], 'barbell');
       expect(calls.last['target'], 'pectorals');
 
@@ -220,15 +226,17 @@ void main() {
         (tester) async {
       await open(tester);
       await _tap(tester, _chip('الأدوات'), 'الأدوات');
-      await _tap(tester, find.text('بار'), 'بار');
-      await _tap(tester, find.textContaining('عرض'), 'عرض N نتائج');
+      await _tap(
+          tester, find.byKey(const ValueKey('filter-tile-barbell')), 'بار');
+      await _tap(tester, find.byKey(const ValueKey('filter-count')), 'عرض');
 
       await _tap(tester, _chip('المجموعة العضلية'), 'المجموعة العضلية');
       expect(find.text('الجزء العلوي'), findsOneWidget);
       expect(find.text('الجزء السفلي'), findsOneWidget);
       expect(find.text('الجسم كامل'), findsOneWidget);
-      await _tap(tester, find.text('عضلات الفخذ الأمامية'), 'عضلات الفخذ الأمامية');
-      await _tap(tester, find.textContaining('عرض'), 'عرض N نتائج');
+      await _tap(tester, find.byKey(const ValueKey('filter-tile-quads')),
+          'عضلات الفخذ الأمامية');
+      await _tap(tester, find.byKey(const ValueKey('filter-count')), 'عرض');
 
       expect(calls.last['target'], 'quads');
       expect(calls.last['equipment'], 'barbell');

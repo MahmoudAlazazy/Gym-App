@@ -380,6 +380,7 @@ class _SheetBodyState extends State<_SheetBody> {
   Widget _tile(FilterOption option) {
     final selected = option.code != null && _chosen == option.code;
     return GestureDetector(
+      key: ValueKey('filter-tile-${option.code ?? option.label}'),
       onTap: () => _pick(option),
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -442,6 +443,7 @@ class _SheetBodyState extends State<_SheetBody> {
           children: [
             Expanded(
               child: GestureDetector(
+                key: const ValueKey('filter-clear'),
                 onTap: () => Navigator.of(context)
                     .pop(const FilterChoice(cleared: true)),
                 behavior: HitTestBehavior.opaque,
@@ -462,6 +464,7 @@ class _SheetBodyState extends State<_SheetBody> {
             const SizedBox(width: 10),
             Expanded(
               child: GestureDetector(
+                key: const ValueKey('filter-count'),
                 onTap: _counting
                     ? null
                     : () => Navigator.of(context).pop(FilterChoice(
