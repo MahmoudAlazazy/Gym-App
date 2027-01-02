@@ -14,6 +14,12 @@ const listQuery = z.object({
   q: z.string().trim().max(80).optional(),
   level: z.enum(['beginner', 'intermediate', 'advanced']).optional(),
   equipment: z.enum(['gym', 'dumbbell', 'none']).optional(),
+  // The goal a program is for. The four values are the app's own goal words,
+  // the same ones the questionnaire stores, and every visible program now
+  // carries one.
+  goal: z
+    .enum(['lose_weight', 'build_muscle', 'get_in_shape', 'general_fitness'])
+    .optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
 });
@@ -22,7 +28,7 @@ route({
   method: 'get',
   path: '/api/programs/catalogue',
   tag: 'Catalogue',
-  summary: 'The ready-made programs, filtered by level and equipment',
+  summary: 'The ready-made programs, filtered by level, equipment and goal',
   auth: 'any',
   query: listQuery,
   cacheTtlMs: 60_000,
@@ -42,6 +48,10 @@ route({
     if (query.equipment) {
       params.push(query.equipment);
       where.push(`equipment = $${params.length}`);
+    }
+    if (query.goal) {
+      params.push(query.goal);
+      where.push(`goal = $${params.length}`);
     }
     const clause = where.join(' and ');
 
@@ -88,9 +98,15 @@ route({
         where is_visible and equipment is not null
         group by 1 order by 1`,
     );
+    const goals = await q<any>(
+      `select goal as value, count(*)::int as count
+         from api.program_catalogue
+        where is_visible and goal is not null
+        group by 1 order by 1`,
+    );
     const total = await q<{ count: string }>(
       `select count(*)::text as count from api.program_catalogue where is_visible`,
     );
-    return { levels, equipment, total: Number(total[0]?.count ?? 0) };
+    return { levels, equipment, goals, total: Number(total[0]?.count ?? 0) };
   },
 });
