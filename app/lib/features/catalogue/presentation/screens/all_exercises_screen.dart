@@ -67,7 +67,7 @@ class AllExercisesScreen extends StatefulWidget {
 
   /// How many rows a filter would return, for the sheets' red button. Null
   /// without an API, and then the sheet counts the rows it was handed.
-  final Future<int> Function({String? bodyPart, String? equipment})? count;
+  final FilterCount? count;
 
   static const List<MuscleFilter> filters = [
     MuscleFilter(['chest']),
@@ -87,6 +87,10 @@ class AllExercisesScreen extends StatefulWidget {
 
 class _AllExercisesScreenState extends State<AllExercisesScreen> {
   final _search = TextEditingController();
+
+  /// The words on the two filter chips: the tile he tapped, not the code.
+  String? _muscleLabel;
+  String? _equipmentLabel;
   final ScrollController _scroll = ScrollController();
   late final AllExercisesController _ctl = AllExercisesController(
     given: widget.exercises,
@@ -240,7 +244,13 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
           _chip(
             label: l.filterAll,
             selected: _ctl.chip == 0 && _ctl.equipment == null,
-            onTap: _ctl.clearFilters,
+            onTap: () {
+              setState(() {
+                _muscleLabel = null;
+                _equipmentLabel = null;
+              });
+              _ctl.clearFilters();
+            },
           ),
           const SizedBox(width: 8),
           _chip(
@@ -256,17 +266,13 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
           // the count on its button; the chip row that used to list them one
           // by one is gone.
           _chip(
-            label: _ctl.bodyPart == null
-                ? 'المجموعة العضلية'
-                : bodyPartName(l, _ctl.bodyPart!),
-            selected: _ctl.bodyPart != null,
+            label: _muscleLabel ?? 'المجموعة العضلية',
+            selected: _ctl.bodyPart != null || _ctl.target != null,
             onTap: () => _pickMuscle(l),
           ),
           const SizedBox(width: 8),
           _chip(
-            label: _ctl.equipment == null
-                ? l.exercisesEquipment
-                : equipmentName(l, _ctl.equipment!),
+            label: _equipmentLabel ?? l.exercisesEquipment,
             selected: _ctl.equipment != null,
             onTap: () => _pickEquipment(l),
           ),
@@ -316,11 +322,13 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
   /// The count the sheets' red button carries: the catalogue's own answer for
   /// the pending filter, or the rows this screen already holds when there is no
   /// API to ask.
-  Future<int> _countFor({String? bodyPart, String? equipment}) async {
+  Future<int> _countFor(
+      {String? bodyPart, String? target, String? equipment}) async {
     final ask = widget.count;
     if (ask != null) {
       try {
-        return await ask(bodyPart: bodyPart, equipment: equipment);
+        return await ask(
+            bodyPart: bodyPart, target: target, equipment: equipment);
       } catch (_) {
         // A count that cannot be read is not a reason to keep the sheet shut.
       }
@@ -331,23 +339,39 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
   Future<void> _pickMuscle(AppLocalizations l) async {
     final choice = await showMuscleSheet(
       context,
-      current: _ctl.bodyPart,
-      countFor: (code) => _countFor(bodyPart: code, equipment: _ctl.equipment),
+      current: _ctl.target ?? _ctl.bodyPart,
+      countFor: ({String? bodyPart, String? target, String? equipment}) =>
+          _countFor(
+              bodyPart: bodyPart,
+              target: target,
+              equipment: _ctl.equipment),
+      otherTargets: _ctl.targetOptions,
     );
     if (choice == null) return;
-    _ctl.bodyPart = choice.cleared ? null : choice.code;
-    await _ctl.load();
+    setState(() {
+      _muscleLabel = choice.cleared ? null : choice.label;
+    });
+    _ctl.chooseMuscle(
+        bodyPart: choice.cleared ? null : choice.bodyPart,
+        target: choice.cleared ? null : choice.target);
   }
 
   Future<void> _pickEquipment(AppLocalizations l) async {
     final choice = await showEquipmentSheet(
       context,
       current: _ctl.equipment,
-      options: _ctl.equipmentOptions,
-      countFor: (code) => _countFor(bodyPart: _ctl.bodyPart, equipment: code),
+      countFor: ({String? bodyPart, String? target, String? equipment}) =>
+          _countFor(
+              bodyPart: _ctl.bodyPart,
+              target: _ctl.target,
+              equipment: equipment),
+      otherEquipment: _ctl.equipmentOptions,
     );
     if (choice == null) return;
-    _ctl.chooseEquipment(choice.cleared ? null : choice.code);
+    setState(() {
+      _equipmentLabel = choice.cleared ? null : choice.label;
+    });
+    _ctl.chooseEquipment(choice.cleared ? null : choice.equipment);
   }
 
   Widget _list(AppLocalizations l) {

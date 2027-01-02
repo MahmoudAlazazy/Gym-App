@@ -113,6 +113,7 @@ class _Paged implements CatalogueRepository {
     String query = '',
     String? bodyPart,
     String? equipment,
+    String? target,
     int limit = 50,
     int page = 1,
   }) async =>
@@ -122,7 +123,11 @@ class _Paged implements CatalogueRepository {
   Future<CatalogueExercise?> byId(String id) async => null;
 
   @override
-  Future<int> count({String query = '', String? bodyPart, String? equipment}) async =>
+  Future<int> count(
+      {String query = '',
+      String? bodyPart,
+      String? equipment,
+      String? target}) async =>
       _rows(bodyPart: bodyPart, limit: 500).length;
 
   @override

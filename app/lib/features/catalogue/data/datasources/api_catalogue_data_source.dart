@@ -22,6 +22,7 @@ class ApiCatalogueDataSource implements CatalogueDataSource {
     String query = '',
     String? bodyPart,
     String? equipment,
+    String? target,
     int limit = 50,
     int page = 1,
   }) async {
@@ -31,6 +32,7 @@ class ApiCatalogueDataSource implements CatalogueDataSource {
         if (query.trim().isNotEmpty) 'q': query.trim(),
         if (bodyPart != null && bodyPart.isNotEmpty) 'body_part': bodyPart,
         if (equipment != null && equipment.isNotEmpty) 'equipment': equipment,
+        if (target != null && target.isNotEmpty) 'target_muscle': target,
         'limit': limit,
         'page': page,
       },
@@ -41,7 +43,10 @@ class ApiCatalogueDataSource implements CatalogueDataSource {
 
   @override
   Future<int> count(
-      {String query = '', String? bodyPart, String? equipment}) async {
+      {String query = '',
+      String? bodyPart,
+      String? equipment,
+      String? target}) async {
     // One row is enough: the answer carries the total for the whole filter.
     final data = await _api.get(
       '/api/v1/catalogue/exercises',
@@ -49,6 +54,7 @@ class ApiCatalogueDataSource implements CatalogueDataSource {
         if (query.trim().isNotEmpty) 'q': query.trim(),
         if (bodyPart != null && bodyPart.isNotEmpty) 'body_part': bodyPart,
         if (equipment != null && equipment.isNotEmpty) 'equipment': equipment,
+        if (target != null && target.isNotEmpty) 'target_muscle': target,
         'limit': 1,
       },
       ttl: ttl,

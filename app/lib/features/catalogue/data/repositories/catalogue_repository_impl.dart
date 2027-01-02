@@ -13,6 +13,7 @@ class CatalogueRepositoryImpl implements CatalogueRepository {
     String query = '',
     String? bodyPart,
     String? equipment,
+    String? target,
     int limit = 50,
     int page = 1,
   }) {
@@ -20,6 +21,7 @@ class CatalogueRepositoryImpl implements CatalogueRepository {
       query: query,
       bodyPart: bodyPart,
       equipment: equipment,
+      target: target,
       limit: limit,
       page: page,
     );
@@ -32,6 +34,14 @@ class CatalogueRepositoryImpl implements CatalogueRepository {
   Future<CatalogueFilters> filters() => _remote.filters();
 
   @override
-  Future<int> count({String query = '', String? bodyPart, String? equipment}) =>
-      _remote.count(query: query, bodyPart: bodyPart, equipment: equipment);
+  Future<int> count(
+          {String query = '',
+          String? bodyPart,
+          String? equipment,
+          String? target}) =>
+      _remote.count(
+          query: query,
+          bodyPart: bodyPart,
+          equipment: equipment,
+          target: target);
 }

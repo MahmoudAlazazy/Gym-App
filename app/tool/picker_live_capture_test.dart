@@ -59,6 +59,7 @@ class _Replay implements CatalogueRepository {
     String query = '',
     String? bodyPart,
     String? equipment,
+    String? target,
     int limit = 50,
     int page = 1,
   }) async =>
@@ -68,7 +69,11 @@ class _Replay implements CatalogueRepository {
   Future<CatalogueExercise?> byId(String id) async =>
       rows.where((r) => r.id == id).firstOrNull;
   @override
-  Future<int> count({String query = '', String? bodyPart, String? equipment}) async =>
+  Future<int> count(
+      {String query = '',
+      String? bodyPart,
+      String? equipment,
+      String? target}) async =>
       (await browse(query: query, bodyPart: bodyPart, equipment: equipment))
           .length;
 

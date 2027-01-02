@@ -11,6 +11,7 @@ abstract class CatalogueDataSource {
     String query,
     String? bodyPart,
     String? equipment,
+    String? target,
     int limit,
     int page,
   });
@@ -19,5 +20,6 @@ abstract class CatalogueDataSource {
 
   Future<CatalogueFilters> filters();
 
-  Future<int> count({String query, String? bodyPart, String? equipment});
+  Future<int> count(
+      {String query, String? bodyPart, String? equipment, String? target});
 }

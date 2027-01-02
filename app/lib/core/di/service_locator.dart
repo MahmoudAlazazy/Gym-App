@@ -286,12 +286,13 @@ abstract final class ServiceLocator {
   }
 
   /// How many exercises a filter would return, for the sheet's red button.
-  static Future<int> Function({String? bodyPart, String? equipment})?
+  static Future<int> Function(
+      {String? bodyPart, String? equipment, String? target})?
       get catalogueCount {
     final repo = _catalogueRepository;
     if (repo == null) return null;
-    return ({String? bodyPart, String? equipment}) =>
-        repo.count(bodyPart: bodyPart, equipment: equipment);
+    return ({String? bodyPart, String? equipment, String? target}) => repo
+        .count(bodyPart: bodyPart, equipment: equipment, target: target);
   }
 
   static LoadMealDay? get loadMealDay {

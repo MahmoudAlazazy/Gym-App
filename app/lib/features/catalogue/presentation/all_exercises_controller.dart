@@ -51,10 +51,16 @@ class AllExercisesController extends ChangeNotifier {
   /// The body part chosen in the muscle sheet, as the catalogue stores it.
   String? bodyPart;
 
+  /// The target muscle chosen in the muscle sheet. Most of his tiles are a
+  /// muscle, not a body part, so this is the filter they set; كارديو and
+  /// الجسم كامل are the two that set [bodyPart] instead.
+  String? target;
+
   /// What the equipment sheet offers: the codes the catalogue counts, or the
   /// ones read off the rows handed in.
   List<String> bodyPartOptions = const [];
   List<String> equipmentOptions = const [];
+  List<String> targetOptions = const [];
 
   bool loading = false;
   bool failed = false;
@@ -135,6 +141,8 @@ class AllExercisesController extends ChangeNotifier {
     final query = search.text.trim().toLowerCase();
     final filter = muscle;
     final filtered = given.where((e) {
+      if (bodyPart != null && e.bodyPart != bodyPart) return false;
+      if (target != null && e.targetMuscle != target) return false;
       if (filter != null && !filter.codes.contains(e.bodyPart)) return false;
       if (query.isEmpty) return true;
       return e.name.toLowerCase().contains(query) ||
@@ -166,7 +174,11 @@ class AllExercisesController extends ChangeNotifier {
       // from the server and the rows are the same rows.
       if (chip == 1) {
         final lists = await Future.wait([
-          read(query: query, equipment: equipment, limit: pageSize),
+          read(
+              query: query,
+              equipment: equipment,
+              target: target,
+              limit: pageSize),
         ]);
         if (_disposed) return;
         _change(() {
@@ -184,13 +196,18 @@ class AllExercisesController extends ChangeNotifier {
       // replacing each other.
       final lists = await Future.wait([
         if (filter == null)
-          read(query: query, equipment: equipment, limit: pageSize)
+          read(
+              query: query,
+              equipment: equipment,
+              target: target,
+              limit: pageSize)
         else
           for (final code in filter.codes)
             read(
                 query: query,
                 bodyPart: code,
                 equipment: equipment,
+                target: target,
                 limit: pageSize),
       ]);
       if (_disposed) return;
@@ -226,6 +243,7 @@ class AllExercisesController extends ChangeNotifier {
           read(
               query: query,
               equipment: equipment,
+              target: target,
               limit: pageSize,
               page: next)
         else
@@ -234,6 +252,7 @@ class AllExercisesController extends ChangeNotifier {
                 query: query,
                 bodyPart: code,
                 equipment: equipment,
+                target: target,
                 limit: pageSize,
                 page: next),
       ]);
@@ -265,6 +284,7 @@ class AllExercisesController extends ChangeNotifier {
           _change(() {
             bodyPartOptions = loaded.bodyParts;
             equipmentOptions = loaded.equipment;
+            targetOptions = loaded.targetMuscles;
           });
           return;
         }
@@ -296,15 +316,31 @@ class AllExercisesController extends ChangeNotifier {
 
   /// Back to the whole catalogue: no muscle chip, no equipment.
   void clearFilters() {
-    if (chip == 0 && equipment == null) return;
+    if (chip == 0 && equipment == null && bodyPart == null && target == null) {
+      return;
+    }
     _change(() {
       chip = 0;
       equipment = null;
+      bodyPart = null;
+      target = null;
     });
     load();
   }
 
-  bool get hasFilter => chip > 0 || equipment != null;
+  /// The muscle sheet's answer. One tile at a time: a body part for the two
+  /// tiles the catalogue stores that way, a target muscle for the rest.
+  void chooseMuscle({String? bodyPart, String? target}) {
+    _change(() {
+      this.bodyPart = bodyPart;
+      this.target = target;
+      chip = 0;
+    });
+    load();
+  }
+
+  bool get hasFilter =>
+      chip > 0 || equipment != null || bodyPart != null || target != null;
 
   void pick(int next) {
     if (chip == next) return;

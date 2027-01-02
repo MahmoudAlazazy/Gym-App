@@ -26,6 +26,7 @@ class _Repo implements CatalogueRepository {
     String query = '',
     String? bodyPart,
     String? equipment,
+    String? target,
     int limit = 50,
     int page = 1,
   }) async {
@@ -33,6 +34,7 @@ class _Repo implements CatalogueRepository {
       'query': query,
       'bodyPart': bodyPart,
       'equipment': equipment,
+      'target': target,
     });
     final q = query.trim().toLowerCase();
     return rows.where((e) {
@@ -40,8 +42,9 @@ class _Repo implements CatalogueRepository {
           e.name.toLowerCase().contains(q) ||
           (e.nameAr ?? '').toLowerCase().contains(q);
       final byPart = bodyPart == null || e.bodyPart == bodyPart;
+      final byTarget = target == null || e.targetMuscle == target;
       final byKit = equipment == null || e.equipment == equipment;
-      return byText && byPart && byKit;
+      return byText && byPart && byTarget && byKit;
     }).toList();
   }
 
@@ -54,7 +57,11 @@ class _Repo implements CatalogueRepository {
   }
 
   @override
-  Future<int> count({String query = '', String? bodyPart, String? equipment}) async =>
+  Future<int> count(
+      {String query = '',
+      String? bodyPart,
+      String? equipment,
+      String? target}) async =>
       (await browse(query: query, bodyPart: bodyPart, equipment: equipment))
           .length;
 
@@ -66,17 +73,22 @@ class _Repo implements CatalogueRepository {
       );
 }
 
-CatalogueExercise _row(String id, String name, String part, String kit) =>
+CatalogueExercise _row(
+        String id, String name, String part, String kit, String target) =>
     CatalogueExercise(
-        id: id, name: name, bodyPart: part, equipment: kit, targetMuscle: part);
+        id: id,
+        name: name,
+        bodyPart: part,
+        equipment: kit,
+        targetMuscle: target);
 
 final _rows = [
-  _row('1', 'barbell bench press', 'chest', 'barbell'),
-  _row('2', 'dumbbell fly', 'chest', 'dumbbell'),
-  _row('3', 'cable crossover', 'chest', 'barbell'),
-  _row('4', 'pull up', 'back', 'body weight'),
-  _row('5', 'barbell row', 'back', 'barbell'),
-  _row('6', 'squat', 'upper legs', 'barbell'),
+  _row('1', 'barbell bench press', 'chest', 'barbell', 'pectorals'),
+  _row('2', 'dumbbell fly', 'chest', 'dumbbell', 'pectorals'),
+  _row('3', 'cable crossover', 'chest', 'barbell', 'pectorals'),
+  _row('4', 'pull up', 'back', 'body weight', 'lats'),
+  _row('5', 'barbell row', 'back', 'barbell', 'lats'),
+  _row('6', 'squat', 'upper legs', 'barbell', 'quads'),
 ];
 
 Future<void> _pump(WidgetTester tester, Widget child) async {
@@ -138,6 +150,7 @@ void main() {
       expect(calls.single['query'], '');
       expect(calls.single['bodyPart'], isNull);
       expect(calls.single['equipment'], isNull);
+      expect(calls.single['target'], isNull);
     });
 
     testWidgets('the equipment sheet lists the catalogue\'s own values',
@@ -147,7 +160,7 @@ void main() {
       // The three codes the catalogue counts, in the reader's words.
       expect(find.text('بار'), findsOneWidget);
       expect(find.text('دمبل'), findsOneWidget);
-      expect(find.text('وزن الجسم'), findsOneWidget);
+      expect(find.text('بدون'), findsOneWidget);
       // The sheet carries the count button, not a bare list.
       expect(find.textContaining('عرض'), findsOneWidget);
     });
@@ -161,6 +174,7 @@ void main() {
       expect(calls.last['equipment'], 'dumbbell');
       expect(calls.last['query'], '');
       expect(calls.last['bodyPart'], isNull);
+      expect(calls.last['target'], isNull);
       // Only the dumbbell row is left on screen.
       expect(find.text('dumbbell fly'), findsOneWidget);
       expect(find.text('barbell bench press'), findsNothing);
@@ -181,7 +195,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(calls.last['query'], 'press');
-      expect(calls.last['bodyPart'], 'chest');
+      expect(calls.last['target'], 'pectorals');
       expect(calls.last['equipment'], 'barbell');
     });
 
@@ -195,10 +209,10 @@ void main() {
       await _tap(tester, find.text('بار'), 'بار');
       await _tap(tester, find.textContaining('عرض'), 'عرض N نتائج');
       expect(calls.last['equipment'], 'barbell');
-      expect(calls.last['bodyPart'], 'chest');
+      expect(calls.last['target'], 'pectorals');
 
       await _tap(tester, _chip('الكل'), 'الكل');
-      expect(calls.last['bodyPart'], isNull);
+      expect(calls.last['target'], isNull);
       expect(calls.last['equipment'], isNull);
     });
 
@@ -212,11 +226,11 @@ void main() {
       await _tap(tester, _chip('المجموعة العضلية'), 'المجموعة العضلية');
       expect(find.text('الجزء العلوي'), findsOneWidget);
       expect(find.text('الجزء السفلي'), findsOneWidget);
-      expect(find.text('أخرى'), findsOneWidget);
-      await _tap(tester, find.text('الفخذ'), 'الفخذ');
+      expect(find.text('الجسم كامل'), findsOneWidget);
+      await _tap(tester, find.text('عضلات الفخذ الأمامية'), 'عضلات الفخذ الأمامية');
       await _tap(tester, find.textContaining('عرض'), 'عرض N نتائج');
 
-      expect(calls.last['bodyPart'], 'upper legs');
+      expect(calls.last['target'], 'quads');
       expect(calls.last['equipment'], 'barbell');
     });
   });

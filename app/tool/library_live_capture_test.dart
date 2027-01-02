@@ -78,6 +78,7 @@ class _Answered implements CatalogueRepository {
     String query = '',
     String? bodyPart,
     String? equipment,
+    String? target,
     int limit = 50,
     int page = 1,
   }) async {
@@ -89,7 +90,11 @@ class _Answered implements CatalogueRepository {
   @override
   Future<CatalogueExercise?> byId(String id) async => null;
   @override
-  Future<int> count({String query = '', String? bodyPart, String? equipment}) async =>
+  Future<int> count(
+      {String query = '',
+      String? bodyPart,
+      String? equipment,
+      String? target}) async =>
       (await browse(query: query, bodyPart: bodyPart, equipment: equipment))
           .length;
 

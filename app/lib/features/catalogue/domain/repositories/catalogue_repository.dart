@@ -9,6 +9,7 @@ abstract interface class CatalogueRepository {
     String query = '',
     String? bodyPart,
     String? equipment,
+    String? target,
     int limit = 50,
     int page = 1,
   });
@@ -22,5 +23,10 @@ abstract interface class CatalogueRepository {
 
   /// How many rows match, without reading them: the filter sheets print it on
   /// their button before anything is applied.
-  Future<int> count({String query = '', String? bodyPart, String? equipment});
+  Future<int> count({
+    String query = '',
+    String? bodyPart,
+    String? equipment,
+    String? target,
+  });
 }
