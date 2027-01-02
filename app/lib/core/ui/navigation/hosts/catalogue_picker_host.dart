@@ -9,7 +9,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../features/catalogue/domain/usecases/browse_catalogue.dart';
-import '../../../../features/catalogue/presentation/screens/all_exercises_screen.dart';
+import '../../../../features/catalogue/presentation/screens/exercise_picker_screen.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_typography.dart';
@@ -51,7 +51,9 @@ class CataloguePickerHost extends StatelessWidget {
         ],
       );
     }
-    return AllExercisesScreen(
+    // His layout for the picker: a list, not the library grid. The library tab
+    // keeps the grid; this screen is the picker only.
+    return ExercisePickerScreen(
       browse: read,
       initiallySelected: initiallySelected,
       onDone: onDone,
