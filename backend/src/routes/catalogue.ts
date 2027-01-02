@@ -234,6 +234,10 @@ route({
     type: z
       .enum(['poultry', 'meat', 'fish', 'eggs', 'dairy', 'carbs', 'vegetables', 'fruits', 'nuts', 'legumes', 'other'])
       .optional(),
+    // Which table the row came from. The client app asks for 'egypt' only: his
+    // instruction is that the food he sees is Egyptian food, in Arabic, in
+    // Egyptian portions, not the USDA seed.
+    source: z.string().trim().max(24).optional(),
     page: z.coerce.number().int().min(1).default(1),
     // A page big enough to hold the whole catalogue, so a client can cache it in
     // one go. The cap is the largest page this endpoint serves, not a promise of
@@ -251,6 +255,10 @@ route({
     if (query.type) {
       params.push(query.type);
       where.push(`food_type = $${params.length}`);
+    }
+    if (query.source) {
+      params.push(query.source);
+      where.push(`source = $${params.length}`);
     }
     // One parameter holds what he typed; the wildcards are added in SQL so the
     // same value can rank the results without a second placeholder.
@@ -271,7 +279,8 @@ route({
     const total = await one<{ count: string }>(`select count(*)::text as count from api.foods ${clause}`, params);
     const order = `order by ${rank}name`;
     const items = await q<any>(
-      `select id, name, name_ar, barcode, kcal, protein_g, carbs_g, fat_g, fibre_g, sugar_g, source, food_type
+      `select id, name, name_ar, barcode, kcal, protein_g, carbs_g, fat_g, fibre_g, sugar_g, source, food_type,
+              portion_label, portion_grams
          from api.foods ${clause} ${order} limit ${limit} offset ${offset}`,
       params,
     );
