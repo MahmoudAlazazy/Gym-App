@@ -44,8 +44,9 @@ void main() {
     final screens =
         lib.where((f) => f.path.contains('/presentation/screens/')).toList();
     // The guard against a silently empty scan: raise it when a screen lands.
-    // 44 with the client plans screen the platform's own plan is sold on.
-    expect(screens.length, 44);
+    // 45 with the client form-check screen (9ee7a87d), which landed after the
+    // 44 the client plans screen brought.
+    expect(screens.length, 45);
 
     final missing = <String>[];
     for (final file in screens) {
