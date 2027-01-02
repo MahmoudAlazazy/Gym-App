@@ -179,7 +179,9 @@ void main() {
             browse: BrowseCatalogue(repo),
             filterValues: LoadCatalogueFilters(repo)));
     await _precacheArt(tester);
-    await tester.tap(find.text('الأدوات').first);
+    await tester.ensureVisible(find.byKey(const ValueKey('chip-equipment')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('chip-equipment')));
     await tester.pumpAndSettle();
     await _shoot(tester, '02-equipment-sheet');
   });
@@ -192,7 +194,7 @@ void main() {
             browse: BrowseCatalogue(repo),
             filterValues: LoadCatalogueFilters(repo)));
     await _precacheArt(tester);
-    await tester.tap(find.text('المجموعة العضلية').first);
+    await tester.tap(find.byKey(const ValueKey('chip-muscle')));
     await tester.pumpAndSettle();
     await _shoot(tester, '03-muscle-sheet');
     await tester.tap(find.byKey(const ValueKey('filter-tile-pectorals')));

@@ -266,12 +266,14 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
           // the count on its button; the chip row that used to list them one
           // by one is gone.
           _chip(
+            key: const ValueKey('chip-muscle'),
             label: _muscleLabel ?? 'المجموعة العضلية',
             selected: _ctl.bodyPart != null || _ctl.target != null,
             onTap: () => _pickMuscle(l),
           ),
           const SizedBox(width: 8),
           _chip(
+            key: const ValueKey('chip-equipment'),
             label: _equipmentLabel ?? l.exercisesEquipment,
             selected: _ctl.equipment != null,
             onTap: () => _pickEquipment(l),
@@ -280,11 +282,13 @@ class _AllExercisesScreenState extends State<AllExercisesScreen> {
       );
 
   Widget _chip(
-          {required String label,
+          {Key? key,
+          required String label,
           required bool selected,
           bool star = false,
           required VoidCallback onTap}) =>
       GestureDetector(
+        key: key,
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: Container(
