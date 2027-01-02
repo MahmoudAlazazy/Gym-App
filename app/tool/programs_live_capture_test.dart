@@ -135,6 +135,8 @@ Future<void> _shoot(WidgetTester tester, String name, Size physical,
 }
 
 void main() {
+  // The shots below are his programs layout: the filter row, three cards, the
+  // show-all button and the routines grid, then the sheet with its three groups.
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     HttpOverrides.global = null;
