@@ -5,6 +5,7 @@ abstract class ProgramCatalogueDataSource {
     String query,
     String? level,
     String? equipment,
+    String? goal,
     int page,
     int limit,
   });

@@ -12,6 +12,7 @@ class ProgramCatalogueRepositoryImpl implements ProgramCatalogueRepository {
     String query = '',
     String? level,
     String? equipment,
+    String? goal,
     int page = 1,
     int limit = 50,
   }) {
@@ -19,6 +20,7 @@ class ProgramCatalogueRepositoryImpl implements ProgramCatalogueRepository {
       query: query,
       level: level,
       equipment: equipment,
+      goal: goal,
       page: page,
       limit: limit,
     );

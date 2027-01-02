@@ -144,3 +144,32 @@ class _KitPainter extends CustomPainter {
   @override
   bool shouldRepaint(_KitPainter old) => old.kind != kind;
 }
+
+/// The goal tiles' marks: one glyph per goal word the app stores, drawn in the
+/// app's icon set so they sit beside the level bars and the kit marks without
+/// inventing artwork.
+class GoalIcon extends StatelessWidget {
+  const GoalIcon(this.goal, {super.key});
+
+  /// 'build_muscle' | 'get_in_shape' | 'general_fitness' | 'lose_weight'.
+  final String goal;
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = switch (goal) {
+      'build_muscle' => Icons.fitness_center_rounded,
+      'get_in_shape' => Icons.bolt_rounded,
+      'general_fitness' => Icons.favorite_rounded,
+      'lose_weight' => Icons.trending_down_rounded,
+      _ => Icons.flag_rounded,
+    };
+    return SizedBox(
+      width: 22,
+      height: 20,
+      child: FittedBox(
+        fit: BoxFit.contain,
+        child: Icon(icon, size: 20, color: kFilterInk),
+      ),
+    );
+  }
+}

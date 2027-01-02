@@ -7,13 +7,15 @@ import 'program_filter_icons.dart';
 
 /// What the sheet hands back. Nulls mean "no filter".
 class ProgramFilterChoice {
-  const ProgramFilterChoice({this.level, this.equipment});
+  const ProgramFilterChoice({this.level, this.equipment, this.goal});
   final String? level;
   final String? equipment;
+  final String? goal;
 }
 
-/// The programs filter, built to his reference: Level, then Equipment, three
-/// tiles each, in that order. The Goal section is not here - he took it out.
+/// The programs filter, built to his reference: Level, then Goal, then
+/// Equipment. The goal tiles are the app's own four goal words, the same ones
+/// the questionnaire stores, and every visible program carries one.
 ///
 /// The number on the button is the live total for the selection the sheet is
 /// holding, so it changes as he taps, before anything is applied.
@@ -22,14 +24,17 @@ class ProgramFilterSheet extends StatefulWidget {
     super.key,
     this.initialLevel,
     this.initialEquipment,
+    this.initialGoal,
     required this.count,
   });
 
   final String? initialLevel;
   final String? initialEquipment;
+  final String? initialGoal;
 
   /// The number of programs a selection would leave.
-  final Future<int> Function({String? level, String? equipment}) count;
+  final Future<int> Function({String? level, String? equipment, String? goal})
+      count;
 
   @override
   State<ProgramFilterSheet> createState() => _ProgramFilterSheetState();
@@ -37,9 +42,16 @@ class ProgramFilterSheet extends StatefulWidget {
 
 class _ProgramFilterSheetState extends State<ProgramFilterSheet> {
   static const _levels = ['beginner', 'intermediate', 'advanced'];
+  static const _goals = [
+    'build_muscle',
+    'get_in_shape',
+    'general_fitness',
+    'lose_weight',
+  ];
 
   late String? _level = widget.initialLevel;
   late String? _equipment = widget.initialEquipment;
+  late String? _goal = widget.initialGoal;
   int? _count;
 
   @override
@@ -49,7 +61,8 @@ class _ProgramFilterSheetState extends State<ProgramFilterSheet> {
   }
 
   Future<void> _refreshCount() async {
-    final n = await widget.count(level: _level, equipment: _equipment);
+    final n =
+        await widget.count(level: _level, equipment: _equipment, goal: _goal);
     if (!mounted) return;
     setState(() => _count = n);
   }
@@ -64,10 +77,16 @@ class _ProgramFilterSheetState extends State<ProgramFilterSheet> {
     _refreshCount();
   }
 
+  void _toggleGoal(String value) {
+    setState(() => _goal = _goal == value ? null : value);
+    _refreshCount();
+  }
+
   void _clear() {
     setState(() {
       _level = null;
       _equipment = null;
+      _goal = null;
     });
     _refreshCount();
   }
@@ -78,7 +97,7 @@ class _ProgramFilterSheetState extends State<ProgramFilterSheet> {
     return Directionality(
       textDirection: Directionality.of(context),
       child: SizedBox(
-        height: 492,
+        height: 659.3,
         child: Container(
           decoration: const BoxDecoration(
             color: _sheetBg,
@@ -140,6 +159,30 @@ class _ProgramFilterSheetState extends State<ProgramFilterSheet> {
                   child: _Divider()),
               _section(
                 divider: _divider1 + _sectionH,
+                header: l.targetsGoal,
+                tiles: [
+                  for (final goal in _goals)
+                    _tile(
+                      selected: _goal == goal,
+                      onTap: () => _toggleGoal(goal),
+                      icon: GoalIcon(goal),
+                      label: [
+                        l.goalBuildMuscle,
+                        l.goalGetFit,
+                        l.goalStayHealthy,
+                        l.goalLoseWeight,
+                      ][_goals.indexOf(goal)],
+                      width: _goalTileW,
+                    ),
+                ],
+              ),
+              const Positioned(
+                  top: _divider1 + _sectionH * 2,
+                  left: 0,
+                  right: 0,
+                  child: _Divider()),
+              _section(
+                divider: _divider1 + _sectionH * 2,
                 header: l.programsEquipment,
                 tiles: [
                   _tile(
@@ -163,7 +206,7 @@ class _ProgramFilterSheetState extends State<ProgramFilterSheet> {
                 ],
               ),
               Positioned(
-                top: _divider1 + _sectionH * 2 - 15.3 + 47.7,
+                top: _divider1 + _sectionH * 3 - 15.3 + 47.7,
                 left: 17.7,
                 right: 17.7,
                 child: Row(
@@ -181,7 +224,9 @@ class _ProgramFilterSheetState extends State<ProgramFilterSheet> {
                       foreground: Colors.white,
                       onTap: () => Navigator.of(context).pop(
                           ProgramFilterChoice(
-                              level: _level, equipment: _equipment)),
+                              level: _level,
+                              equipment: _equipment,
+                              goal: _goal)),
                     ),
                   ],
                 ),
@@ -234,12 +279,13 @@ class _ProgramFilterSheetState extends State<ProgramFilterSheet> {
     required VoidCallback onTap,
     required Widget icon,
     required String label,
+    double width = _tileW,
   }) =>
       GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: Container(
-          width: _tileW,
+          width: width,
           height: _tileH,
           decoration: BoxDecoration(
             color: _tileBg,
@@ -322,4 +368,8 @@ const double _sectionH = 167.3;
 const double _tileH = 101.7;
 const double _tileW = 104.7;
 const double _gap = 7.9;
+
+/// Four goal tiles share the row the three level tiles use, so each is a little
+/// narrower: (324 - three gaps) / 4.
+const double _goalTileW = 75.1;
 const double _pageMargin = 15;

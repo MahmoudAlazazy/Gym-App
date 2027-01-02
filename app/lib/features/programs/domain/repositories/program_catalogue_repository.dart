@@ -9,6 +9,7 @@ abstract interface class ProgramCatalogueRepository {
     String query = '',
     String? level,
     String? equipment,
+    String? goal,
     int page = 1,
     int limit = 50,
   });

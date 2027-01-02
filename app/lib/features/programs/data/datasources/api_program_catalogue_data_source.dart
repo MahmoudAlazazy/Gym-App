@@ -19,6 +19,7 @@ class ApiProgramCatalogueDataSource implements ProgramCatalogueDataSource {
     String query = '',
     String? level,
     String? equipment,
+    String? goal,
     int page = 1,
     int limit = 50,
   }) async {
@@ -28,6 +29,7 @@ class ApiProgramCatalogueDataSource implements ProgramCatalogueDataSource {
         if (query.trim().isNotEmpty) 'q': query.trim(),
         if (level != null && level.isNotEmpty) 'level': level,
         if (equipment != null && equipment.isNotEmpty) 'equipment': equipment,
+        if (goal != null && goal.isNotEmpty) 'goal': goal,
         'page': page,
         'limit': limit,
       },
@@ -65,6 +67,9 @@ class ApiProgramCatalogueDataSource implements ProgramCatalogueDataSource {
       equipment: (row['equipment'] as String?)?.trim().isEmpty == true
           ? null
           : row['equipment'] as String?,
+      goal: (row['goal'] as String?)?.trim().isEmpty == true
+          ? null
+          : row['goal'] as String?,
       muscles: [
         if (muscles is List)
           for (final m in muscles) '$m',

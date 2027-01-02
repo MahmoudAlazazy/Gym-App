@@ -11,6 +11,7 @@ class ProgramSummary {
     required this.routineCount,
     this.level,
     this.equipment,
+    this.goal,
     this.muscles = const [],
   });
 
@@ -25,6 +26,10 @@ class ProgramSummary {
 
   /// 'gym' | 'dumbbell' | 'none'. Null for the same reason.
   final String? equipment;
+
+  /// 'lose_weight' | 'build_muscle' | 'get_in_shape' | 'general_fitness', the
+  /// app's own goal words. Every visible program carries one.
+  final String? goal;
 
   /// The muscle words the card carries, as the catalogue spells them.
   final List<String> muscles;

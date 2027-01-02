@@ -60,12 +60,16 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
       builder: (_) => ProgramFilterSheet(
         initialLevel: _ctl.level,
         initialEquipment: _ctl.equipment,
-        count: ({String? level, String? equipment}) =>
-            _ctl.countFor(level: level, equipment: equipment),
+        initialGoal: _ctl.goal,
+        count: ({String? level, String? equipment, String? goal}) =>
+            _ctl.countFor(level: level, equipment: equipment, goal: goal),
       ),
     );
     if (choice == null) return; // dismissed: the list stays as it was
-    _ctl.apply(level: choice.level, equipment: choice.equipment);
+    _ctl.apply(
+        level: choice.level,
+        equipment: choice.equipment,
+        goal: choice.goal);
     await _ctl.load();
   }
 

@@ -19,12 +19,15 @@ class ProgramsController extends ChangeNotifier {
   int total = 0;
   String? level;
   String? equipment;
+
+  /// The goal the list is narrowed to, in the app's own goal words.
+  String? goal;
   bool loading = false;
   bool failed = false;
 
   bool _disposed = false;
 
-  bool get hasFilter => level != null || equipment != null;
+  bool get hasFilter => level != null || equipment != null || goal != null;
 
   @override
   void dispose() {
@@ -45,7 +48,8 @@ class ProgramsController extends ChangeNotifier {
       failed = false;
     });
     try {
-      final page = await read(level: level, equipment: equipment, limit: 50);
+      final page =
+          await read(level: level, equipment: equipment, goal: goal, limit: 50);
       if (_disposed) return;
       _change(() {
         rows = page.items;
@@ -62,24 +66,26 @@ class ProgramsController extends ChangeNotifier {
   }
 
   /// What the sheet came back with. The caller reloads afterwards.
-  void apply({String? level, String? equipment}) {
+  void apply({String? level, String? equipment, String? goal}) {
     _change(() {
       this.level = level;
       this.equipment = equipment;
+      this.goal = goal;
     });
   }
 
-  void clearFilters() => apply(level: null, equipment: null);
+  void clearFilters() => apply(level: null, equipment: null, goal: null);
 
   /// The count for a selection that has not been applied yet.
   ///
   /// The endpoint answers the total for any filter, so the sheet asks it rather
   /// than counting a list that may only be one page of the answer.
-  Future<int> countFor({String? level, String? equipment}) async {
+  Future<int> countFor({String? level, String? equipment, String? goal}) async {
     final read = browse;
     if (read == null) return rows.length;
     try {
-      final page = await read(level: level, equipment: equipment, limit: 1);
+      final page =
+          await read(level: level, equipment: equipment, goal: goal, limit: 1);
       return page.total;
     } catch (_) {
       return total;
