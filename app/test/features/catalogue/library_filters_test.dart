@@ -49,14 +49,14 @@ class _Repo implements CatalogueRepository {
   Future<CatalogueExercise?> byId(String id) async {
     for (final row in rows) {
       if (row.id == id) return row;
+    }
+    return null;
+  }
+
   @override
   Future<int> count({String query = '', String? bodyPart, String? equipment}) async =>
       (await browse(query: query, bodyPart: bodyPart, equipment: equipment))
           .length;
-
-    }
-    return null;
-  }
 
   @override
   Future<CatalogueFilters> filters() async => const CatalogueFilters(

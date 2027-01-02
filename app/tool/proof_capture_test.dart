@@ -122,6 +122,10 @@ class _Paged implements CatalogueRepository {
   Future<CatalogueExercise?> byId(String id) async => null;
 
   @override
+  Future<int> count({String query = '', String? bodyPart, String? equipment}) async =>
+      _rows(bodyPart: bodyPart, limit: 500).length;
+
+  @override
   Future<CatalogueFilters> filters() async => const CatalogueFilters(
         bodyParts: ['chest', 'back', 'shoulders', 'waist'],
         equipment: ['barbell', 'dumbbell'],
