@@ -52,67 +52,76 @@ class ExerciseCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              height: stillSize,
-              width: double.infinity,
-              child: Stack(
-                children: [
-                  Positioned.fill(child: _still(e)),
-                  if (onToggleSaved != null)
-                    Positioned(
-                      top: 6,
-                      left: 6,
-                      child: GestureDetector(
-                        onTap: onToggleSaved,
-                        child: Container(
-                          width: 26,
-                          height: 26,
-                          decoration: BoxDecoration(
-                            color: Colors.black54,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Icon(
-                            saved
-                                ? Icons.favorite_rounded
-                                : Icons.favorite_border_rounded,
-                            size: 15,
-                            color: saved ? AppColors.red : Colors.white,
+            // A card with no still keeps no picture box: reserving one left a
+            // tall blank area above the name. The words take the card instead,
+            // the name at the top and the two tags at the foot of it.
+            if (e.mediaUrl != null)
+              SizedBox(
+                height: stillSize,
+                width: double.infinity,
+                child: Stack(
+                  children: [
+                    Positioned.fill(child: _still(e)),
+                    if (onToggleSaved != null)
+                      Positioned(
+                        top: 6,
+                        left: 6,
+                        child: GestureDetector(
+                          onTap: onToggleSaved,
+                          child: Container(
+                            width: 26,
+                            height: 26,
+                            decoration: BoxDecoration(
+                              color: Colors.black54,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Icon(
+                              saved
+                                  ? Icons.favorite_rounded
+                                  : Icons.favorite_border_rounded,
+                              size: 15,
+                              color: saved ? AppColors.red : Colors.white,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ScriptText(
-                    arabic ? (e.nameAr ?? e.name) : e.name,
-                    maxLines: 2,
-                    style: AppTypography.label
-                        .copyWith(fontSize: 12, height: 1.25),
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      _tag(
-                          bodyPartName(
-                              AppLocalizations.of(context), e.bodyPart),
-                          accent: true),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: _tag(
-                            equipmentName(
-                                AppLocalizations.of(context), e.equipment),
-                            accent: false),
-                      ),
-                    ],
-                  ),
-                ],
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    ScriptText(
+                      arabic ? (e.nameAr ?? e.name) : e.name,
+                      maxLines: 2,
+                      style: AppTypography.label
+                          .copyWith(fontSize: 12, height: 1.25),
+                    ),
+                    // No picture, no dead space: the tags sit at the bottom of
+                    // the card instead of under a gap. With a picture they stay
+                    // right under the name, where they have always been.
+                    if (e.mediaUrl == null) const Spacer() else const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        _tag(
+                            bodyPartName(
+                                AppLocalizations.of(context), e.bodyPart),
+                            accent: true),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: _tag(
+                              equipmentName(
+                                  AppLocalizations.of(context), e.equipment),
+                              accent: false),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
