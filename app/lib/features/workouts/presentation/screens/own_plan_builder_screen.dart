@@ -323,7 +323,14 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
             ],
           ),
           const SizedBox(height: 10),
-          _restRow(l, index, item),
+          // His two chips side by side: the rest and the note.
+          Row(
+            children: [
+              Expanded(child: _restChip(l, index, item)),
+              const SizedBox(width: 8),
+              Expanded(child: _noteChip(index, item)),
+            ],
+          ),
           const SizedBox(height: 8),
           _tableHeader(l, arabic),
           for (var set = 1; set <= item.sets; set++)
@@ -344,46 +351,132 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
     );
   }
 
-  Widget _restRow(AppLocalizations l, int index, OwnWorkoutItem item) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceAlt,
-        borderRadius: BorderRadius.circular(12),
+  String _clock(int seconds) =>
+      '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
+
+  Widget _restChip(AppLocalizations l, int index, OwnWorkoutItem item) =>
+      GestureDetector(
+        key: ValueKey('rest-chip-$index'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _pickRest(index, item),
+        child: _chipBox(
+          icon: Icons.timer_outlined,
+          label: '${l.restLabel}: ${_clock(item.restSeconds)}',
+        ),
+      );
+
+  Widget _noteChip(int index, OwnWorkoutItem item) => GestureDetector(
+        key: ValueKey('note-chip-$index'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _writeNote(index, item),
+        child: _chipBox(
+          icon: Icons.sticky_note_2_outlined,
+          label: (item.note?.trim().isNotEmpty ?? false)
+              ? item.note!.trim()
+              : 'ملاحظة',
+          filled: item.note?.trim().isNotEmpty ?? false,
+        ),
+      );
+
+  Widget _chipBox(
+          {required IconData icon,
+          required String label,
+          bool filled = false}) =>
+      Container(
+        height: 38,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceAlt,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+              color: filled ? AppColors.red : AppColors.hairline),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 15, color: AppColors.red),
+            const SizedBox(width: 6),
+            Expanded(
+              child: ScriptText(label,
+                  style: AppTypography.label.copyWith(
+                      fontSize: 12,
+                      color: filled
+                          ? AppColors.textPrimary
+                          : AppColors.textSecondary),
+                  maxLines: 1),
+            ),
+          ],
+        ),
+      );
+
+  /// The rest, picked from the values a coach actually uses.
+  Future<void> _pickRest(int index, OwnWorkoutItem item) async {
+    const choices = [30, 45, 60, 90, 120, 180, 240];
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      backgroundColor: AppColors.surfaceAlt,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            for (final seconds in choices)
+              ListTile(
+                key: ValueKey('rest-$seconds'),
+                title: Text(_clock(seconds),
+                    style: AppTypography.bodyText.copyWith(fontSize: 14)),
+                trailing: seconds == item.restSeconds
+                    ? const Icon(Icons.check, size: 18, color: AppColors.red)
+                    : null,
+                onTap: () => Navigator.of(context).pop(seconds),
+              ),
+          ],
+        ),
       ),
-      child: Row(
-        children: [
-          const Icon(Icons.timer_outlined, size: 15, color: AppColors.red),
-          const SizedBox(width: 6),
-          Text(l.restLabel,
-              style: AppTypography.label
-                  .copyWith(fontSize: 12, color: AppColors.textSecondary)),
-          const Spacer(),
-          PlanStepButton(Icons.remove_rounded, () {
-            if (item.restSeconds <= 0) return;
-            _page.replace(
-                index,
-                item.copyWith(
-                    restSeconds: (item.restSeconds - 15).clamp(0, 600)));
-          }),
-          SizedBox(
-            width: 62,
-            child: Text(
-                '${item.restSeconds ~/ 60}:${(item.restSeconds % 60).toString().padLeft(2, '0')}',
-                textAlign: TextAlign.center,
-                style: AppTypography.title.copyWith(fontSize: 14)),
+    );
+    if (picked == null) return;
+    _page.replace(index, item.copyWith(restSeconds: picked));
+  }
+
+  /// His ملاحظة: one line about this movement, saved with the routine.
+  Future<void> _writeNote(int index, OwnWorkoutItem item) async {
+    final controller = TextEditingController(text: item.note ?? '');
+    final text = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.surfaceAlt,
+        title: Text('ملاحظة',
+            style: AppTypography.title.copyWith(fontSize: 16)),
+        content: TextField(
+          key: const ValueKey('note-field'),
+          controller: controller,
+          autofocus: true,
+          maxLength: 300,
+          maxLines: 3,
+          style: AppTypography.bodyText.copyWith(fontSize: 14),
+          decoration: const InputDecoration(
+            hintText: 'اكتب ملاحظة عن التمرين',
+            border: OutlineInputBorder(),
           ),
-          PlanStepButton(Icons.add_rounded, () {
-            if (item.restSeconds >= 600) return;
-            _page.replace(
-                index,
-                item.copyWith(
-                    restSeconds: (item.restSeconds + 15).clamp(0, 600)));
-          }),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('إلغاء'),
+          ),
+          TextButton(
+            key: const ValueKey('note-save'),
+            onPressed: () => Navigator.of(context).pop(controller.text),
+            child: const Text('حفظ'),
+          ),
         ],
       ),
     );
+    if (text == null) return;
+    _page.replace(index, item.copyWith(note: text.trim()));
   }
+
+
 
   Widget _tableHeader(AppLocalizations l, bool arabic) {
     final style =
