@@ -197,6 +197,8 @@ void main() {
     // The three cards on the page carry their facts line; a program with no
     // level simply shows fewer facts on it.
     expect(find.text('3 روتينات · مبتدئ · صالة رياضية'), findsOneWidget);
-    expect(find.textContaining('روتينات'), findsNWidgets(3));
+    // The section heading «الروتينات» also carries the word, so the facts line
+    // is what the match has to be: the cards put a dot after the count.
+    expect(find.textContaining('روتينات ·'), findsNWidgets(3));
   });
 }
