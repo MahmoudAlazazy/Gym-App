@@ -1,6 +1,7 @@
 // Proof shots: one picture per recent client change, each with the change
 // visible in the frame - the sheet open, a filter applied, a tick on a card,
-// the list past its first page.
+// the list past its first page. The sheets are drawn in the app's dark theme
+// with his white art plates, which is what these shots are here to show.
 //
 //   flutter test --no-pub --update-goldens tool/proof_capture_test.dart
 //
