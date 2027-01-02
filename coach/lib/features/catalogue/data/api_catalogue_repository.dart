@@ -18,7 +18,11 @@ class ApiCatalogueRepository implements CatalogueRepository {
       if (query.trim().isNotEmpty) 'q': query.trim(),
       if (bodyPart != null && bodyPart.isNotEmpty) 'body_part': bodyPart,
       'limit': limit,
-      'offset': offset,
+      // The API pages by `page` and rejects a key it does not know: an `offset`
+      // here came back as a 400, and the picker then said the catalogue did not
+      // load. The offset this repository takes is turned into the page the API
+      // understands.
+      'page': limit <= 0 ? 1 : (offset ~/ limit) + 1,
     });
     final map = data is Map<String, dynamic> ? data : const <String, dynamic>{};
     final rows = map['items'];

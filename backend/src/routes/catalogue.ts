@@ -24,7 +24,14 @@ const listQuery = z.object({
   equipment: z.string().trim().max(40).optional(),
   target_muscle: z.string().trim().max(40).optional(),
   page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
+  // The picker in the client app holds a whole page of the catalogue at once
+  // and filters it on the phone, so it asks for more than the shared cap.
+  limit: z.coerce.number().int().min(1).max(500).default(20),
+  // A coach build already on a phone pages by offset instead of page. The query
+  // is parsed strictly, so an unknown key is a 400 and the picker reports that
+  // the catalogue did not load; accepting the offset is what keeps that build
+  // reading the catalogue without a new APK.
+  offset: z.coerce.number().int().min(0).optional(),
 });
 
 route({
@@ -36,7 +43,14 @@ route({
   query: listQuery,
   cacheTtlMs: 60_000,
   handler: async ({ query }: Ctx) => {
-    const { page, limit, offset } = pagination(query);
+    // Not the shared pagination: it clamps every route to 100 rows, which is
+    // what turned the picker's 500 into a 400 before the request reached
+    // Postgres. This is reference data behind a one-minute cache, so the wider
+    // page is paid once.
+    const page = Math.max(1, Number(query.page ?? 1) || 1);
+    const limit = Math.min(500, Math.max(1, Number(query.limit ?? 20) || 20));
+    const offset =
+      query.offset === undefined ? (page - 1) * limit : Math.max(0, Number(query.offset) || 0);
     // Only the catalogue the apps show. The set that came before it keeps its
     // rows and its ids, and old workouts still resolve against it by id, but it
     // is not searchable.
