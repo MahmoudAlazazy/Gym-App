@@ -105,38 +105,24 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
               child: Row(
                 children: [
+                  // His header: إلغاء on one side, the title in the middle, حفظ
+                  // on the other.
                   GestureDetector(
                     onTap: () => Navigator.of(context).maybePop(),
-                    child: Icon(
-                        Directionality.of(context) == TextDirection.rtl
-                            ? Icons.chevron_right
-                            : Icons.chevron_left,
-                        size: 26,
-                        color: Colors.white),
+                    behavior: HitTestBehavior.opaque,
+                    child: Text('إلغاء',
+                        style: AppTypography.label.copyWith(
+                            fontSize: 14, color: AppColors.textSecondary)),
                   ),
-                  const SizedBox(width: 10),
                   Expanded(
-                    child: TextField(
-                      controller: _page.title,
-                      onChanged: (_) => _page.retitle(),
-                      textInputAction: TextInputAction.done,
-                      style: AppTypography.title.copyWith(fontSize: 18),
-                      decoration: InputDecoration(
-                        hintText: l.ownPlanNameHint,
-                        hintStyle: AppTypography.title
-                            .copyWith(fontSize: 18, color: AppColors.textDim),
-                        isDense: true,
-                        contentPadding:
-                            const EdgeInsets.symmetric(vertical: 10),
-                        border: const UnderlineInputBorder(
-                          borderSide: BorderSide(color: AppColors.hairline),
-                        ),
-                      ),
+                    child: Center(
+                      child: ScriptText('إنشاء روتين',
+                          style: AppTypography.title.copyWith(fontSize: 16),
+                          maxLines: 1),
                     ),
                   ),
-                  const SizedBox(width: 12),
                   SizedBox(
-                    height: 40,
+                    height: 38,
                     child: FilledButton(
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.red,
@@ -153,9 +139,35 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
                               child: CircularProgressIndicator(
                                   strokeWidth: 2, color: Colors.white),
                             )
-                          : Text(l.savePlan,
-                              style: AppTypography.label
-                                  .copyWith(fontSize: 13, color: Colors.white)),
+                          : Text('حفظ',
+                              style: AppTypography.label.copyWith(
+                                  fontSize: 13, color: Colors.white)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _page.title,
+                      onChanged: (_) => _page.retitle(),
+                      textInputAction: TextInputAction.done,
+                      style: AppTypography.title.copyWith(fontSize: 18),
+                      decoration: InputDecoration(
+                        hintText: 'عنوان الروتين',
+                        hintStyle: AppTypography.title
+                            .copyWith(fontSize: 18, color: AppColors.textDim),
+                        isDense: true,
+                        contentPadding:
+                            const EdgeInsets.symmetric(vertical: 10),
+                        border: const UnderlineInputBorder(
+                          borderSide: BorderSide(color: AppColors.hairline),
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -279,14 +291,34 @@ class _OwnPlanBuilderScreenState extends State<OwnPlanBuilderScreen> {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              GestureDetector(
-                onTap: () => _page.remove(index),
-                child: const Padding(
-                  padding: EdgeInsets.all(4),
-                  child: Icon(Icons.close_rounded,
-                      size: 18, color: AppColors.textDim),
-                ),
+              const SizedBox(width: 4),
+              // His overflow: the row's own menu, where removing the exercise
+              // and adding another set live.
+              PopupMenuButton<String>(
+                key: ValueKey('exercise-menu-$index'),
+                icon: const Icon(Icons.more_vert_rounded,
+                    size: 18, color: AppColors.textDim),
+                color: AppColors.surfaceAlt,
+                onSelected: (value) {
+                  if (value == 'remove') _page.remove(index);
+                  if (value == 'set') {
+                    _page.replace(
+                        index,
+                        item.copyWith(
+                            sets: item.sets >= 20 ? item.sets : item.sets + 1));
+                  }
+                },
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                      value: 'set',
+                      child: Text(l.addSet,
+                          style: AppTypography.label.copyWith(fontSize: 13))),
+                  PopupMenuItem(
+                      value: 'remove',
+                      child: Text('حذف التمرين',
+                          style: AppTypography.label
+                              .copyWith(fontSize: 13, color: AppColors.red))),
+                ],
               ),
             ],
           ),
